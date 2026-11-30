@@ -72,8 +72,10 @@ Crate boundaries:
   code stay UI-free and unit-tested.
 - `hiero-store` knows nothing about specific diagram types. Type-specific fields go in the JSON
   `props` columns, defined by each type's `Props` struct (flattened into the element's JSON
-  next to its fieldless `Kind` enum). Keep that JSON the same as the
-  prototype's (camelCase, kebab-case kind tags), so prototype `.zip` files import unchanged.
+  next to its fieldless `Kind` enum). Keep that JSON the same as the prototype's (camelCase,
+  kebab-case kind tags), so prototype `.zip` files import unchanged. A type's own diagram-level
+  fields, such as a C4 diagram's `structurizrView`, go in the diagram's `fields` JSON column,
+  named by `DiagramTypeId::diagram_fields` and checked by the type's `check_file_diagram`.
 - Diagram crates put `ui` (and their `hiero-editor` dependency) behind a default `ui` feature.
   `hiero-registry` and the MCP server use them with `default-features = false`.
   `cargo tree -p hiero-mcp -i egui` must find nothing.

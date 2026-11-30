@@ -78,6 +78,9 @@ struct FileDiagram<'a> {
     tags: &'a [DiagramTag],
     #[serde(skip_serializing_if = "<[_]>::is_empty")]
     scenes: &'a [DiagramScene],
+    /// The type's own diagram-level fields, such as a C4 diagram's `structurizrView`.
+    #[serde(flatten)]
+    fields: &'a BTreeMap<String, Value>,
     elements: Vec<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     connections: Option<Vec<Value>>,
@@ -126,6 +129,7 @@ fn file_diagram(diagram: &StoredDiagram) -> FileDiagram<'_> {
         subtype: diagram.subtype.as_deref(),
         tags: &diagram.tags,
         scenes: &diagram.scenes,
+        fields: &diagram.fields,
         elements: diagram
             .content
             .elements
@@ -337,6 +341,12 @@ pub fn diagram_from_json(diagram: &Value) -> Result<StoredDiagram, DiagramFileEr
             .get("scenes")
             .and_then(|v| serde_json::from_value(v.clone()).ok())
             .unwrap_or_default(),
+        fields: diagram_type
+            .diagram_fields()
+            .iter()
+            .filter_map(|key| Some(((*key).to_owned(), d.get(*key)?.clone())))
+            .filter(|(_, v)| !v.is_null())
+            .collect(),
         content: StoredContent {
             elements,
             connections,

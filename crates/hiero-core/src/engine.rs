@@ -11,6 +11,7 @@ use std::hash::Hash;
 
 use serde::Serialize;
 use serde::de::DeserializeOwned;
+use serde_json::{Map, Value};
 
 use crate::file_check::{DescriptionRule, Field};
 use crate::geometry::{DEFAULT_CANVAS, GRID, MAX_CANVAS, Point, Rect, Size, fmt_num, snap_by};
@@ -276,6 +277,55 @@ pub trait DiagramType: Sized + 'static {
     /// file checks them.
     fn file_fields(_kind: Self::Kind) -> &'static [Field] {
         &[]
+    }
+
+    /// The fields an element as a file has it can have beyond its kind's `file_fields`, which
+    /// depend on the element itself, such as a C4 deployment node's technology and count:
+    /// checked with them. Unset means only its kind's.
+    fn more_file_fields(_kind: Self::Kind, _element: &Map<String, Value>) -> &'static [Field] {
+        &[]
+    }
+
+    /// The fields an element can have that `check_file_element` checks itself, such as a C4
+    /// element's Structurizr details, beyond those with simple rules.
+    const ELEMENT_CHECKED_KEYS: &'static [&'static str] = &[];
+    /// The same for an arrow, checked by `check_file_arrow`.
+    const ARROW_CHECKED_KEYS: &'static [&'static str] = &[];
+
+    /// Checks what an element in a file has beyond the common fields and its `file_fields`:
+    /// the `ELEMENT_CHECKED_KEYS`. `at` names it, for the message, such as "“Booking”".
+    fn check_file_element(
+        _kind: Self::Kind,
+        _element: &Map<String, Value>,
+        _at: &str,
+    ) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// Checks an arrow in a file of a diagram of `subtype` beyond its `ARROW_FIELDS`: the
+    /// `ARROW_CHECKED_KEYS`, and what its diagram's sub type allows. `at` names it.
+    fn check_file_arrow(
+        _arrow: &Map<String, Value>,
+        _subtype: Option<&str>,
+        _at: &str,
+    ) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// Checks a file's diagram-level fields of the type's own (see
+    /// `DiagramTypeId::diagram_fields`), given its elements. The message is the whole of it,
+    /// such as "The diagram: …".
+    fn check_file_diagram(
+        _diagram: &Map<String, Value>,
+        _elements: &[Value],
+    ) -> Result<(), String> {
+        Ok(())
+    }
+
+    /// Whether one element can have several arrows to another on a diagram of `subtype`:
+    /// `REPEATED_ARROWS`, or on a dynamic C4 diagram, steps told apart by their order.
+    fn repeated_arrows(_subtype: Option<&str>) -> bool {
+        Self::REPEATED_ARROWS
     }
 
     /// An arrow's properties as stored, with each value in its one canonical form, such as

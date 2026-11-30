@@ -650,6 +650,7 @@ pub fn new_diagram(
         subtype: None,
         tags: Vec::new(),
         scenes: Vec::new(),
+        fields: std::collections::BTreeMap::new(),
         content: ops(diagram_type).new_content(),
     };
     diagram.set_line_weight(LineWeight::Medium);

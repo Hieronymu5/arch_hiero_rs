@@ -93,7 +93,7 @@ fn missing(key: &str) -> String {
     format!("“{key}” is missing.")
 }
 
-fn must_be(key: &str, what: &str) -> String {
+pub fn must_be(key: &str, what: &str) -> String {
     format!("“{key}” must be {what}.")
 }
 
@@ -101,11 +101,11 @@ fn blank(key: &str) -> String {
     format!("“{key}” must not be blank.")
 }
 
-fn one_of(key: &str, values: &[&str]) -> String {
+pub fn one_of(key: &str, values: &[&str]) -> String {
     format!("“{key}” must be one of: {}.", values.join(", "))
 }
 
-fn left_out(key: &str) -> String {
+pub fn left_out(key: &str) -> String {
     format!("“{key}” must be left out when it’s empty or the default.")
 }
 
@@ -132,7 +132,7 @@ fn capital_a(label: &str) -> String {
     format!("{} {label}", article(label))
 }
 
-fn chars(text: &str) -> usize {
+pub fn chars(text: &str) -> usize {
     text.chars().count()
 }
 
@@ -142,7 +142,7 @@ fn is_blank(text: &str) -> bool {
 
 /// Whether a value is one that's left out rather than written: nothing, `false`, blank text,
 /// or an empty list or object.
-fn is_empty(value: &Value) -> bool {
+pub fn is_empty(value: &Value) -> bool {
     match value {
         Value::Null | Value::Bool(false) => true,
         Value::String(s) => is_blank(s),
@@ -153,7 +153,7 @@ fn is_empty(value: &Value) -> bool {
 }
 
 /// The alphabetically first key of `object` that `allowed` doesn't accept.
-fn first_unknown(object: &Object, allowed: impl Fn(&str) -> bool) -> Option<&str> {
+pub fn first_unknown(object: &Object, allowed: impl Fn(&str) -> bool) -> Option<&str> {
     object
         .keys()
         .map(String::as_str)
@@ -538,11 +538,15 @@ pub fn check_diagram<T: DiagramType>(diagram: &Object) -> Result<(), String> {
                 | "tags"
                 | "scenes"
         ) || (has_colors && k == colors_key)
+            || T::ID.diagram_fields().contains(&k)
     };
     if let Some(key) = first_unknown(diagram, allowed) {
         return Err(at(format!("“{key}” isn’t a field a diagram has.")));
     }
-    check_content::<T>(elements, connections)?;
+    // The type's own fields, such as a C4 diagram's Structurizr view.
+    T::check_file_diagram(diagram, elements)?;
+    let subtype = diagram.get("subtype").and_then(Value::as_str);
+    check_content_of::<T>(elements, connections, subtype)?;
     check_element_tags(elements, &tag_ids)?;
     if T::ID.tags_hold_arrows() {
         check_arrow_tags::<T>(elements, connections, &tag_ids)?;
@@ -693,6 +697,16 @@ pub fn check_content<T: DiagramType>(
     elements: &[Value],
     connections: &[Value],
 ) -> Result<(), String> {
+    check_content_of::<T>(elements, connections, None)
+}
+
+/// Checks elements and arrows as `check_content` does, of a diagram of `subtype`, which can
+/// allow more, such as a dynamic C4 diagram's repeated steps.
+pub fn check_content_of<T: DiagramType>(
+    elements: &[Value],
+    connections: &[Value],
+    subtype: Option<&str>,
+) -> Result<(), String> {
     // 16 to 23. Each element on its own.
     let kinds: Vec<(String, &'static KindInfo<T::Kind>)> = T::kinds()
         .into_iter()
@@ -720,7 +734,7 @@ pub fn check_content<T: DiagramType>(
     // 26 to 32. Each arrow.
     let mut pairs = BTreeSet::new();
     for value in connections {
-        check_arrow::<T>(value, &by_id, &mut ids, &mut pairs)?;
+        check_arrow::<T>(value, &by_id, &mut ids, &mut pairs, subtype)?;
     }
     Ok(())
 }
@@ -812,6 +826,7 @@ fn check_element<'a, T: DiagramType>(
     }
     // 22.
     let fields = T::file_fields(info.kind);
+    let more = T::more_file_fields(info.kind, object);
     let allowed = |k: &str| {
         matches!(
             k,
@@ -825,10 +840,16 @@ fn check_element<'a, T: DiagramType>(
                 | "subDiagramId"
                 | "tags"
         ) || (info.has_description && k == "description")
-            || fields.iter().any(|f| f.key == k)
+            || fields.iter().chain(more).any(|f| f.key == k)
+            || T::ELEMENT_CHECKED_KEYS.contains(&k)
     };
     if let Some(key) = first_unknown(object, allowed) {
         return Err(at(format!("“{key}” isn’t a field {} has.", a(info.label))));
+    }
+    // The type's own, such as a C4 element's Structurizr details and look.
+    T::check_file_element(info.kind, object, &prefix)?;
+    for f in more {
+        field(object, f).map_err(at)?;
     }
     // 23.
     if info.has_description {
@@ -892,6 +913,7 @@ fn check_arrow<'a, T: DiagramType>(
     by_id: &BTreeMap<&str, &Checked<T::Kind>>,
     ids: &mut BTreeSet<&'a str>,
     pairs: &mut BTreeSet<(&'a str, &'a str)>,
+    subtype: Option<&str>,
 ) -> Result<(), String> {
     let object = value.as_object();
     let text = |key: &str| {
@@ -943,7 +965,7 @@ fn check_arrow<'a, T: DiagramType>(
             a(target.info.label)
         )));
     }
-    if !pairs.insert((source_id, target_id)) && !T::REPEATED_ARROWS {
+    if !pairs.insert((source_id, target_id)) && !T::repeated_arrows(subtype) {
         return Err(at(format!(
             "There’s already {} from “{}” to “{}”.",
             noun.with_article(),
@@ -971,6 +993,7 @@ fn check_arrow<'a, T: DiagramType>(
         matches!(k, "id" | "sourceId" | "targetId")
             || (T::ID.tags_hold_arrows() && k == "tags")
             || T::ARROW_FIELDS.iter().any(|f| f.key == k)
+            || T::ARROW_CHECKED_KEYS.contains(&k)
     };
     if let Some(key) = first_unknown(object, allowed) {
         return Err(at(format!(
@@ -978,6 +1001,8 @@ fn check_arrow<'a, T: DiagramType>(
             noun.with_article()
         )));
     }
+    // The type's own, such as a C4 relationship's Structurizr details and order.
+    T::check_file_arrow(object, subtype, &prefix)?;
     // 32.
     for f in T::ARROW_FIELDS {
         field(object, f).map_err(at)?;

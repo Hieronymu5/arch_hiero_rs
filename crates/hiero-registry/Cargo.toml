@@ -19,5 +19,8 @@ hiero-high-level.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
+[dev-dependencies]
+hiero-store.workspace = true
+
 [lints]
 workspace = true

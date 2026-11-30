@@ -74,6 +74,11 @@ pub struct StoredDiagram {
     pub tags: Vec<DiagramTag>,
     /// The diagram's scenes, in the order they're stepped through.
     pub scenes: Vec<DiagramScene>,
+    /// The diagram-level fields its type has of its own, by the key a file names them with
+    /// (see [`DiagramTypeId::diagram_fields`](crate::model::DiagramTypeId::diagram_fields)),
+    /// such as a C4 diagram's `structurizrView`, kept as the file has them: each left out when
+    /// unset. The store keeps them without knowing what they mean.
+    pub fields: BTreeMap<String, Value>,
     pub content: StoredContent,
 }
 

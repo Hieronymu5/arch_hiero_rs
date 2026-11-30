@@ -9,9 +9,13 @@ use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
 use hiero_core::geometry::Size;
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
 
+use serde_json::{Map, Value};
+
+use crate::file_rules;
 use crate::model::{
     ARROW_DESCRIPTION_MAX, ARROW_TECHNOLOGY_MAX, BoundaryType, C4, C4Arrow, C4Kind, C4Props, Color,
-    ContainerType, DESCRIPTION_MAX, PALETTE, TECHNOLOGY_MAX, TYPE_NAME_MAX,
+    ContainerType, DESCRIPTION_MAX, ExtraShape, MAX_INSTANCE_COUNT, ModelDetails, PALETTE,
+    Perspective, TECHNOLOGY_MAX, TYPE_NAME_MAX,
 };
 
 const COLOR_FIELD: Field = Field {
@@ -58,10 +62,21 @@ const CONTAINER_TYPE_FIELD: Field = Field {
 const BOUNDARY_TYPE_FIELD: Field = Field {
     key: "boundaryType",
     rule: FieldRule::OneOf {
-        values: &["container"],
+        values: &["container", "group", "deployment-node", "enterprise"],
         default: Some("system"),
     },
 };
+
+/// A deployment node's boundary also names its technology and how many there are.
+const DEPLOYMENT_NODE_FIELDS: &[Field] = &[
+    TECHNOLOGY_FIELD,
+    Field {
+        key: "instanceCount",
+        rule: FieldRule::CountOrRange {
+            max: MAX_INSTANCE_COUNT,
+        },
+    },
+];
 
 /// Every element has a colour. People and systems can name their own type; containers have a
 /// type that sets their shape, and a technology, as components do; boundaries say what
@@ -93,19 +108,71 @@ fn clean(text: Option<String>) -> Option<String> {
     text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())
 }
 
+/// Model details as stored: their text trimmed, and blank text, tags, properties, and
+/// perspective fields left out.
+pub fn normalized_details(details: ModelDetails) -> ModelDetails {
+    ModelDetails {
+        model_id: clean(details.model_id),
+        labels: details
+            .labels
+            .into_iter()
+            .filter_map(|l| clean(Some(l)))
+            .collect(),
+        url: clean(details.url),
+        properties: details
+            .properties
+            .into_iter()
+            .filter_map(|(k, v)| Some((clean(Some(k))?, clean(Some(v))?)))
+            .collect(),
+        perspectives: details
+            .perspectives
+            .into_iter()
+            .filter_map(|p| {
+                Some(Perspective {
+                    name: clean(Some(p.name))?,
+                    description: clean(p.description),
+                    value: clean(p.value),
+                    url: clean(p.url),
+                })
+            })
+            .collect(),
+    }
+}
+
 /// A relationship as stored: its text trimmed and blank text left out.
 pub fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
     C4Arrow {
         description: clean(arrow.description),
         technology: clean(arrow.technology),
+        kind: arrow.kind,
+        order: clean(arrow.order),
+        details: normalized_details(arrow.details),
     }
 }
 
-/// The shape an element is drawn as.
+/// The shape an element is drawn as: its own, when it has one and isn't a boundary, else its
+/// kind's or its container type's. The shapes no kind has are drawn as boxes until they're
+/// drawn as themselves.
 pub fn shape_of(element: &El<C4>) -> C4Shape {
+    if element.kind != C4Kind::Boundary
+        && let Some(shape) = element.props.c4_shape
+    {
+        return match shape {
+            ExtraShape::Person | ExtraShape::Robot => C4Shape::Person,
+            ExtraShape::Browser => C4Shape::Browser,
+            ExtraShape::Folder => C4Shape::Folder,
+            ExtraShape::Terminal => C4Shape::Terminal,
+            ExtraShape::Bucket => C4Shape::Bucket,
+            ExtraShape::Cylinder => C4Shape::Cylinder,
+            ExtraShape::Pipe => C4Shape::Pipe,
+            ExtraShape::Hexagon => C4Shape::Hexagon,
+            ExtraShape::Component => C4Shape::Component,
+            _ => C4Shape::Box,
+        };
+    }
     match element.kind {
         C4Kind::Person => C4Shape::Person,
-        C4Kind::System => C4Shape::Box,
+        C4Kind::System | C4Kind::Element | C4Kind::InfrastructureNode => C4Shape::Box,
         C4Kind::Container => ContainerType::shape(element.props.container_type),
         C4Kind::Component => C4Shape::Component,
         C4Kind::Boundary => C4Shape::Boundary,
@@ -123,21 +190,42 @@ pub fn type_line(element: &El<C4>) -> String {
     {
         return format!("[{own}]");
     }
+    let deployment_node = is_deployment_node(element);
     let name = match element.kind {
         C4Kind::Person => "Person",
         C4Kind::System => "Software System",
         C4Kind::Container => "Container",
         C4Kind::Component => "Component",
+        C4Kind::Element => "Element",
+        C4Kind::InfrastructureNode => "Infrastructure Node",
         C4Kind::Boundary => BoundaryType::type_name(props.boundary_type),
     };
-    match props
+    // A group's shows no type.
+    if name.is_empty() {
+        return String::new();
+    }
+    let line = match props
         .technology
         .as_deref()
-        .filter(|_| element.kind.has_technology())
+        .filter(|_| element.kind.has_technology() || deployment_node)
     {
         Some(technology) => format!("[{name}: {technology}]"),
         None => format!("[{name}]"),
+    };
+    // How many there are, such as "×3" or "×2-6", as Structurizr shows a deployment node's.
+    match props
+        .instance_count
+        .filter(|c| deployment_node && !c.is_one())
+    {
+        Some(count) => format!("{line} ×{count}"),
+        None => line,
     }
+}
+
+/// Whether `element` is a deployment node: a boundary round what's deployed on it.
+pub fn is_deployment_node(element: &El<C4>) -> bool {
+    element.kind == C4Kind::Boundary
+        && element.props.boundary_type == Some(BoundaryType::DeploymentNode)
 }
 
 /// Such as "Container (Database, MySQL, red)" or "Boundary (Container)": what sets it apart.
@@ -228,12 +316,25 @@ fn extra_details(eng: &Engine<C4>, element: &Laid<C4>) -> Vec<String> {
 
 /// The element's properties with only those its kind has, and its text trimmed.
 fn kept(kind: C4Kind, props: C4Props) -> C4Props {
+    let boundary_type = props.boundary_type.filter(|_| kind == C4Kind::Boundary);
+    let deployment_node = boundary_type == Some(BoundaryType::DeploymentNode);
     C4Props {
         color: props.color,
         container_type: props.container_type.filter(|_| kind == C4Kind::Container),
-        boundary_type: props.boundary_type.filter(|_| kind == C4Kind::Boundary),
-        technology: clean(props.technology).filter(|_| kind.has_technology()),
+        boundary_type,
+        technology: clean(props.technology).filter(|_| kind.has_technology() || deployment_node),
         type_name: clean(props.type_name).filter(|_| kind.has_custom_type()),
+        instance_count: props
+            .instance_count
+            .filter(|c| deployment_node && !c.is_one()),
+        c4_shape: props.c4_shape.filter(|_| kind != C4Kind::Boundary),
+        fill_color: clean(props.fill_color),
+        stroke_color: clean(props.stroke_color),
+        font_color: clean(props.font_color),
+        border_style: props.border_style,
+        opacity: props.opacity.filter(|o| *o < 100),
+        icon: clean(props.icon),
+        details: normalized_details(props.details),
     }
 }
 
@@ -336,11 +437,50 @@ impl DiagramType for C4 {
 
     fn file_fields(kind: C4Kind) -> &'static [Field] {
         match kind {
-            C4Kind::Person | C4Kind::System => PERSON_FIELDS,
+            C4Kind::Person | C4Kind::System | C4Kind::Element => PERSON_FIELDS,
             C4Kind::Container => CONTAINER_FIELDS,
-            C4Kind::Component => COMPONENT_FIELDS,
+            C4Kind::Component | C4Kind::InfrastructureNode => COMPONENT_FIELDS,
             C4Kind::Boundary => BOUNDARY_FIELDS,
         }
+    }
+
+    fn more_file_fields(kind: C4Kind, element: &Map<String, Value>) -> &'static [Field] {
+        let deployment_node = kind == C4Kind::Boundary
+            && element.get("boundaryType").and_then(Value::as_str) == Some("deployment-node");
+        if deployment_node {
+            DEPLOYMENT_NODE_FIELDS
+        } else {
+            &[]
+        }
+    }
+
+    const ELEMENT_CHECKED_KEYS: &'static [&'static str] = file_rules::ELEMENT_KEYS;
+    const ARROW_CHECKED_KEYS: &'static [&'static str] = file_rules::ARROW_KEYS;
+
+    fn check_file_element(
+        kind: C4Kind,
+        element: &Map<String, Value>,
+        at: &str,
+    ) -> Result<(), String> {
+        file_rules::check_element(kind == C4Kind::Boundary, element, at)
+    }
+
+    fn check_file_arrow(
+        arrow: &Map<String, Value>,
+        subtype: Option<&str>,
+        at: &str,
+    ) -> Result<(), String> {
+        file_rules::check_arrow(arrow, subtype, at)
+    }
+
+    fn check_file_diagram(diagram: &Map<String, Value>, elements: &[Value]) -> Result<(), String> {
+        file_rules::check_diagram(diagram, elements)
+    }
+
+    /// A dynamic diagram's steps can go the same way more than once, told apart by their
+    /// order.
+    fn repeated_arrows(subtype: Option<&str>) -> bool {
+        subtype == Some("dynamic")
     }
 
     fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
@@ -368,6 +508,14 @@ impl DiagramType for C4 {
 
     /// A container's size comes from its type, such as a queue's lower cylinder.
     fn natural_size(element: &El<Self>, info: &'static KindInfo<C4Kind>) -> Size {
+        if let Some(size) = element
+            .props
+            .c4_shape
+            .filter(|_| element.kind != C4Kind::Boundary)
+            .and_then(ExtraShape::size)
+        {
+            return size;
+        }
         if element.kind == C4Kind::Container {
             ContainerType::size(element.props.container_type)
         } else {
@@ -489,8 +637,10 @@ pub(crate) mod tests {
                 "System",
                 "Container",
                 "Component",
+                "Element",
                 "System",
                 "Container",
+                "Group",
                 "Website",
                 "Static Content",
                 "Backend",
@@ -498,19 +648,34 @@ pub(crate) mod tests {
                 "Queue",
                 "Topic",
                 "Store",
-                "Database"
+                "Database",
+                "Deployment Node",
+                "Infrastructure Node"
             ]
         );
-        // The boundaries and the kinds of container each come under a heading of their own.
+        // Only a deployment diagram offers the last two, after the rest, so theirs keep their
+        // shortcuts.
+        let hidden: Vec<&str> = PALETTE
+            .iter()
+            .filter(|k| k.palette_hidden)
+            .map(KindInfo::entry_label)
+            .collect();
+        assert_eq!(hidden, ["Deployment Node", "Infrastructure Node"]);
+        // The boundaries, the kinds of container, and the deployment's each come under a
+        // heading of their own.
         let headings: Vec<(&str, &str)> = PALETTE
             .iter()
             .filter_map(|k| Some((k.palette_heading?, k.entry_label())))
             .collect();
         assert_eq!(
             headings,
-            [("Boundaries", "System"), ("Containers", "Website")]
+            [
+                ("Boundaries", "System"),
+                ("Containers", "Website"),
+                ("Deployment", "Deployment Node")
+            ]
         );
-        // The kinds themselves are still five, a boundary still called one.
+        // The kinds themselves are seven, a boundary still called one.
         let kinds: Vec<(C4Kind, &str)> = C4::kinds().iter().map(|k| (k.kind, k.label)).collect();
         assert_eq!(
             kinds,
@@ -519,7 +684,9 @@ pub(crate) mod tests {
                 (C4Kind::System, "System"),
                 (C4Kind::Container, "Container"),
                 (C4Kind::Component, "Component"),
-                (C4Kind::Boundary, "Boundary")
+                (C4Kind::Element, "Element"),
+                (C4Kind::Boundary, "Boundary"),
+                (C4Kind::InfrastructureNode, "Infrastructure Node")
             ]
         );
         // Each boundary entry adds a boundary of its type, named after it.
@@ -673,6 +840,7 @@ pub(crate) mod tests {
         let arrow = normalized_arrow(C4Arrow {
             description: Some(" Uses ".into()),
             technology: Some(" ".into()),
+            ..C4Arrow::default()
         });
         assert_eq!(arrow.description.as_deref(), Some("Uses"));
         assert_eq!(arrow.technology, None);
@@ -680,7 +848,8 @@ pub(crate) mod tests {
             arrow_title(
                 &C4Arrow {
                     description: Some("Reads from".into()),
-                    technology: Some("SQL".into())
+                    technology: Some("SQL".into()),
+                    ..C4Arrow::default()
                 },
                 true,
                 "Database"
@@ -689,7 +858,7 @@ pub(crate) mod tests {
         );
         let long = C4Arrow {
             description: Some("x".repeat(151)),
-            technology: None,
+            ..C4Arrow::default()
         };
         assert!(C4::validate_arrow(&long).is_err());
     }

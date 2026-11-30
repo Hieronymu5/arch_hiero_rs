@@ -37,6 +37,7 @@ pub struct DiagramSnapshot {
     pub subtype: Option<String>,
     pub tags: Vec<DiagramTag>,
     pub scenes: Vec<DiagramScene>,
+    pub fields: BTreeMap<String, Value>,
     pub content: StoredContent,
 }
 
@@ -51,6 +52,7 @@ impl DiagramSnapshot {
             subtype: diagram.subtype.clone(),
             tags: diagram.tags.clone(),
             scenes: diagram.scenes.clone(),
+            fields: diagram.fields.clone(),
             content: diagram.content.clone(),
         }
     }
@@ -65,6 +67,7 @@ impl DiagramSnapshot {
         diagram.subtype.clone_from(&self.subtype);
         diagram.tags.clone_from(&self.tags);
         diagram.scenes.clone_from(&self.scenes);
+        diagram.fields.clone_from(&self.fields);
         diagram.content.clone_from(&self.content);
     }
 
@@ -95,6 +98,10 @@ impl DiagramSnapshot {
         }
         if !self.scenes.is_empty() {
             value["scenes"] = json!(self.scenes);
+        }
+        // Each of the type's own fields, as a file has it: none, for the same reason.
+        for (key, field) in &self.fields {
+            value[key] = field.clone();
         }
         value
     }
@@ -214,6 +221,7 @@ mod tests {
             colors: BTreeMap::new(),
             tags: Vec::new(),
             scenes: Vec::new(),
+            fields: std::collections::BTreeMap::new(),
             line_weight: None,
             canvas: None,
             subtype: None,

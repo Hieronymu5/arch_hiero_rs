@@ -458,6 +458,12 @@ ALTER TABLE diagrams ADD COLUMN tags TEXT CHECK (tags IS NULL OR json_valid(tags
 ALTER TABLE diagrams ADD COLUMN scenes TEXT CHECK (scenes IS NULL OR json_valid(scenes));
 ";
 
+/// Adds a diagram's own fields for its type, such as a C4 diagram's Structurizr view, as one
+/// JSON object, left out when it has none.
+const MIGRATION_12: &str = r"
+ALTER TABLE diagrams ADD COLUMN fields TEXT CHECK (fields IS NULL OR json_valid(fields));
+";
+
 fn migrations() -> Migrations<'static> {
     Migrations::new(vec![
         M::up(MIGRATION_1),
@@ -471,6 +477,7 @@ fn migrations() -> Migrations<'static> {
         M::up(MIGRATION_9),
         M::up(MIGRATION_10),
         M::up(MIGRATION_11),
+        M::up(MIGRATION_12),
     ])
 }
 
@@ -1096,7 +1103,7 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
     let row = conn
         .query_row(
             "SELECT type, name, description, colors, created_at, updated_at, revision,
-                    line_weight, canvas_width, canvas_height, subtype, tags, scenes
+                    line_weight, canvas_width, canvas_height, subtype, tags, scenes, fields
              FROM diagrams WHERE id = ?1",
             params![id.0],
             |row| {
@@ -1114,6 +1121,7 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
                     row.get::<_, Option<String>>(10)?,
                     row.get::<_, Option<String>>(11)?,
                     row.get::<_, Option<String>>(12)?,
+                    row.get::<_, Option<String>>(13)?,
                 ))
             },
         )
@@ -1132,6 +1140,7 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
         subtype,
         tags,
         scenes,
+        fields,
     )) = row
     else {
         return Ok(None);
@@ -1208,6 +1217,12 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
             subtype,
             tags: read_list(tags.as_deref(), "tags")?,
             scenes: read_list(scenes.as_deref(), "scenes")?,
+            fields: fields
+                .as_deref()
+                .map(serde_json::from_str)
+                .transpose()
+                .map_err(|_| StoreError::Corrupt("A diagram's fields are damaged.".into()))?
+                .unwrap_or_default(),
             content: StoredContent {
                 elements,
                 connections,
@@ -1238,8 +1253,8 @@ fn insert_diagram(tx: &Transaction<'_>, diagram: &StoredDiagram) -> Result<()> {
     tx.execute(
         "INSERT INTO diagrams (id, type, name, description, colors, line_weight, content_hash,
                                revision, next_version, created_at, updated_at,
-                               canvas_width, canvas_height, subtype, tags, scenes)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 1, ?8, ?9, ?10, ?11, ?12, ?13, ?14)",
+                               canvas_width, canvas_height, subtype, tags, scenes, fields)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 1, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
         params![
             m.id.0,
             m.diagram_type.as_str(),
@@ -1255,9 +1270,15 @@ fn insert_diagram(tx: &Transaction<'_>, diagram: &StoredDiagram) -> Result<()> {
             diagram.subtype,
             list_json(&diagram.tags),
             list_json(&diagram.scenes),
+            fields_json(&diagram.fields),
         ],
     )?;
     insert_content(tx, &m.id, &diagram.content)
+}
+
+/// A diagram's own fields for their column: NULL when there are none.
+fn fields_json(fields: &BTreeMap<String, Value>) -> Option<String> {
+    (!fields.is_empty()).then(|| serde_json::to_string(fields).expect("fields serialise"))
 }
 
 fn insert_content(tx: &Transaction<'_>, id: &DiagramId, content: &StoredContent) -> Result<()> {
@@ -1306,7 +1327,7 @@ fn write_record(tx: &Transaction<'_>, diagram: &StoredDiagram, revision: i64) ->
         "UPDATE diagrams SET name = ?2, description = ?3, colors = ?4, line_weight = ?5,
                 content_hash = ?6, revision = revision + 1, updated_at = ?7,
                 canvas_width = ?9, canvas_height = ?10, subtype = ?11, tags = ?12,
-                scenes = ?13
+                scenes = ?13, fields = ?14
          WHERE id = ?1 AND revision = ?8",
         params![
             m.id.0,
@@ -1322,6 +1343,7 @@ fn write_record(tx: &Transaction<'_>, diagram: &StoredDiagram, revision: i64) ->
             diagram.subtype,
             list_json(&diagram.tags),
             list_json(&diagram.scenes),
+            fields_json(&diagram.fields),
         ],
     )?;
     if changed == 0 {
@@ -1389,6 +1411,7 @@ mod tests {
             subtype: None,
             tags: Vec::new(),
             scenes: Vec::new(),
+            fields: std::collections::BTreeMap::new(),
             content: StoredContent {
                 elements: vec![
                     StoredElement::from_json(&json!({"id": "a", "kind": "actor", "label": "A", "x": 40, "y": 40})).unwrap(),

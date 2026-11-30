@@ -3,6 +3,7 @@
 //! a container (whose type, such as a website, a service, a queue, or a database, sets its
 //! shape), a component, and a boundary. See `docs/diagrams/c4.md`.
 
+pub mod file_rules;
 pub mod model;
 pub mod rules;
 pub mod scene;

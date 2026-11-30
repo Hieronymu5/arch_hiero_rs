@@ -985,7 +985,10 @@ impl<T: DiagramView> Editor<T> {
                 _ => None,
             })
         });
-        let Some(kind) = pressed.and_then(|index| T::palette().get(index)) else {
+        let Some(kind) = pressed
+            .and_then(|index| T::palette().get(index))
+            .filter(|k| !k.palette_hidden)
+        else {
             return;
         };
         let pointer = ui.input(|i| i.pointer.latest_pos());
@@ -1011,6 +1014,9 @@ impl<T: DiagramView> Editor<T> {
                 .small(),
         );
         for (index, kind) in T::palette().iter().enumerate() {
+            if kind.palette_hidden {
+                continue;
+            }
             if let Some(text) = kind.palette_heading {
                 ui.add_space(6.0);
                 heading(ui, text);

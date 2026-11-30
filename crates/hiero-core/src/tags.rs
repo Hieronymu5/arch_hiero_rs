@@ -806,6 +806,7 @@ mod tests {
             subtype: None,
             tags: tags(),
             scenes: vec![scene("a", &["core"]), scene("b", &["core", "pay"])],
+            fields: std::collections::BTreeMap::new(),
             content: StoredContent {
                 elements: vec![element],
                 connections: Vec::new(),
@@ -886,6 +887,7 @@ mod tests {
             subtype: None,
             tags: tags(),
             scenes: vec![scene("a", &["core"])],
+            fields: std::collections::BTreeMap::new(),
             content: StoredContent {
                 elements: Vec::new(),
                 connections: vec![connection],

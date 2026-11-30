@@ -212,8 +212,8 @@ fn the_diagram_s_own_fields() {
         "The diagram: “subtype” must be left out when it’s empty or the default."
     );
     assert_eq!(
-        refused(c4(), set(D, "subtype", json!("landscape"))),
-        "The diagram: “subtype” must be one of: container, component."
+        refused(c4(), set(D, "subtype", json!("system"))),
+        "The diagram: “subtype” must be one of: container, component, landscape, deployment, dynamic."
     );
     assert_eq!(
         refused(c(), set(D, "subtype", json!("container"))),

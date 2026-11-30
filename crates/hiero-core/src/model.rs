@@ -103,6 +103,19 @@ const C4_SUBTYPES: &[Subtype] = &[
         id: "component",
         label: "Component",
     },
+    // The kinds of view Structurizr adds.
+    Subtype {
+        id: "landscape",
+        label: "Landscape",
+    },
+    Subtype {
+        id: "deployment",
+        label: "Deployment",
+    },
+    Subtype {
+        id: "dynamic",
+        label: "Dynamic",
+    },
 ];
 
 impl DiagramTypeId {
@@ -176,6 +189,16 @@ impl DiagramTypeId {
     /// Whether diagrams of this type have arrows. Deployed component diagrams don't.
     pub const fn has_arrows(self) -> bool {
         !matches!(self, Self::DeployedComponent)
+    }
+
+    /// The diagram-level fields the type has of its own, beyond those every diagram has, as a
+    /// file names them: a C4 diagram's `compact` and `structurizrView` (see
+    /// [`StoredDiagram::fields`](crate::stored::StoredDiagram::fields)).
+    pub const fn diagram_fields(self) -> &'static [&'static str] {
+        match self {
+            Self::C4 => &["compact", "structurizrView"],
+            _ => &[],
+        }
     }
 
     /// Whether the type's tags hold its arrows rather than its elements, as a sequence
@@ -445,6 +468,10 @@ pub struct KindInfo<K: 'static> {
     /// The entry's text in the palette, and the name of an element added from it, when it
     /// differs from the kind's label, such as a C4 boundary's "System" under "Boundaries".
     pub palette_label: Option<&'static str>,
+    /// Left out of the palette, such as a C4 deployment node, which only a deployment diagram
+    /// offers: elements of its kind are still drawn and edited as any other's. Such entries go
+    /// after the others, so theirs keep their shortcuts.
+    pub palette_hidden: bool,
 }
 
 impl<K: Copy> KindInfo<K> {
@@ -466,6 +493,7 @@ impl<K: Copy> KindInfo<K> {
             connects_to: &[],
             palette_heading: None,
             palette_label: None,
+            palette_hidden: false,
         }
     }
 

@@ -1,0 +1,253 @@
+{
+  "format": "arch-hiero-diagram",
+  "version": 1,
+  "diagram": {
+    "id": "physical-1",
+    "name": "Data centre",
+    "type": "physical",
+    "description": "Where the shop runs.\nOne network, three zones.",
+    "physicalColors": {
+      "servers": "#aaddaa",
+      "zoneNames": "#112233"
+    },
+    "elements": [
+      {
+        "id": "end-user",
+        "kind": "zone",
+        "label": "End User",
+        "zoneColor": "red",
+        "x": 20,
+        "y": 20
+      },
+      {
+        "id": "shopper",
+        "kind": "user",
+        "label": "Shopper",
+        "parentId": "end-user",
+        "x": 60,
+        "y": 60
+      },
+      {
+        "id": "partner",
+        "kind": "zone",
+        "label": "Partner",
+        "zoneColor": "yellow",
+        "x": 700,
+        "y": 20
+      },
+      {
+        "id": "cloud",
+        "kind": "zone",
+        "label": "Cloud",
+        "zoneColor": "green",
+        "x": 1360,
+        "y": 20
+      },
+      {
+        "id": "backup",
+        "kind": "storage",
+        "label": "Backups",
+        "parentId": "cloud",
+        "x": 1400,
+        "y": 60
+      },
+      {
+        "id": "edge",
+        "kind": "firewall",
+        "label": "Edge firewall",
+        "x": 260,
+        "y": 200
+      },
+      {
+        "id": "intranet",
+        "kind": "network",
+        "label": "Intranet",
+        "x": 20,
+        "y": 260
+      },
+      {
+        "id": "perimeter",
+        "kind": "zone",
+        "label": "Perimeter",
+        "parentId": "intranet",
+        "x": 20,
+        "y": 300,
+        "width": 1020,
+        "height": 200
+      },
+      {
+        "id": "lb",
+        "kind": "load-balancer",
+        "label": "Web LB",
+        "parentId": "perimeter",
+        "x": 60,
+        "y": 320
+      },
+      {
+        "id": "gw",
+        "kind": "gateway",
+        "label": "API gateway",
+        "parentId": "perimeter",
+        "x": 240,
+        "y": 320
+      },
+      {
+        "id": "business",
+        "kind": "zone",
+        "label": "Business",
+        "parentId": "intranet",
+        "x": 20,
+        "y": 500,
+        "width": 1020,
+        "height": 200
+      },
+      {
+        "id": "web",
+        "kind": "server",
+        "label": "Web",
+        "serverType": "virtual-machine",
+        "instanceCount": 3,
+        "parentId": "business",
+        "x": 60,
+        "y": 520
+      },
+      {
+        "id": "app",
+        "kind": "server",
+        "label": "App",
+        "serverType": "container",
+        "parentId": "business",
+        "x": 240,
+        "y": 520,
+        "instanceCount": "50-100"
+      },
+      {
+        "id": "batch",
+        "kind": "server",
+        "label": "Batch",
+        "parentId": "business",
+        "x": 420,
+        "y": 520
+      },
+      {
+        "id": "restricted",
+        "kind": "zone",
+        "label": "Restricted",
+        "parentId": "intranet",
+        "x": 20,
+        "y": 700,
+        "width": 1020,
+        "height": 200
+      },
+      {
+        "id": "pg",
+        "kind": "database",
+        "label": "Orders",
+        "databaseType": "postgresql",
+        "instanceCount": 2,
+        "parentId": "restricted",
+        "x": 60,
+        "y": 720
+      },
+      {
+        "id": "my",
+        "kind": "database",
+        "label": "Catalogue",
+        "databaseType": "mysql",
+        "parentId": "restricted",
+        "x": 200,
+        "y": 720
+      },
+      {
+        "id": "ora",
+        "kind": "database",
+        "label": "Finance",
+        "databaseType": "oracle",
+        "parentId": "restricted",
+        "x": 340,
+        "y": 720
+      },
+      {
+        "id": "mongo",
+        "kind": "database",
+        "label": "Sessions",
+        "databaseType": "mongodb",
+        "parentId": "restricted",
+        "x": 480,
+        "y": 720
+      },
+      {
+        "id": "ms",
+        "kind": "database",
+        "label": "HR",
+        "databaseType": "mssql",
+        "parentId": "restricted",
+        "x": 620,
+        "y": 720
+      },
+      {
+        "id": "cass",
+        "kind": "database",
+        "label": "Events",
+        "databaseType": "cassandra",
+        "parentId": "restricted",
+        "x": 760,
+        "y": 720
+      },
+      {
+        "id": "plain-db",
+        "kind": "database",
+        "label": "Scratch",
+        "parentId": "restricted",
+        "x": 900,
+        "y": 720
+      }
+    ],
+    "connections": [
+      {
+        "id": "p1",
+        "sourceId": "shopper",
+        "targetId": "edge",
+        "protocol": "HTTPS",
+        "port": "443"
+      },
+      {
+        "id": "p2",
+        "sourceId": "edge",
+        "targetId": "lb",
+        "protocol": "HTTPS",
+        "port": "443"
+      },
+      {
+        "id": "p3",
+        "sourceId": "lb",
+        "targetId": "web",
+        "protocol": "HTTP",
+        "port": "8080-8090,9000-9010"
+      },
+      {
+        "id": "p4",
+        "sourceId": "web",
+        "targetId": "pg",
+        "protocol": "TCP",
+        "port": "5432"
+      },
+      {
+        "id": "p5",
+        "sourceId": "gw",
+        "targetId": "app",
+        "protocol": "gRPC over TLS 1.3 v2",
+        "port": "50051"
+      },
+      {
+        "id": "p6",
+        "sourceId": "batch",
+        "targetId": "backup",
+        "protocol": "TCP",
+        "port": "445"
+      }
+    ],
+    "createdAt": "2026-10-01T09:00:00.000Z",
+    "updatedAt": "2026-10-02T10:30:00Z"
+  }
+}

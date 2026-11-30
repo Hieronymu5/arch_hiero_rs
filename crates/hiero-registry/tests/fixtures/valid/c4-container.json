@@ -1,0 +1,125 @@
+{
+  "format": "arch-hiero-diagram",
+  "version": 1,
+  "diagram": {
+    "id": "c4-container-1",
+    "name": "Internet banking",
+    "type": "c4",
+    "subtype": "container",
+    "description": "The containers of the internet banking system.",
+    "elements": [
+      {
+        "id": "customer",
+        "kind": "person",
+        "label": "Customer",
+        "typeName": "Bank Customer",
+        "description": "Banks online.",
+        "x": 40,
+        "y": 40
+      },
+      {
+        "id": "bank",
+        "kind": "boundary",
+        "label": "Internet Banking",
+        "description": "Lets customers bank online.",
+        "x": 20,
+        "y": 240,
+        "width": 600,
+        "height": 400
+      },
+      {
+        "id": "web",
+        "kind": "container",
+        "label": "Web Application",
+        "containerType": "web-application",
+        "technology": "Java and Spring MVC",
+        "description": "Delivers the single-page app.",
+        "parentId": "bank",
+        "x": 40,
+        "y": 260
+      },
+      {
+        "id": "api",
+        "kind": "container",
+        "label": "Accounts API",
+        "containerType": "service",
+        "technology": "Java",
+        "parentId": "bank",
+        "x": 320,
+        "y": 260
+      },
+      {
+        "id": "queue",
+        "kind": "container",
+        "label": "Statements",
+        "containerType": "queue",
+        "parentId": "bank",
+        "color": "green",
+        "x": 40,
+        "y": 440
+      },
+      {
+        "id": "db",
+        "kind": "container",
+        "label": "Database",
+        "technology": "Oracle",
+        "parentId": "bank",
+        "x": 320,
+        "y": 440
+      },
+      {
+        "id": "api-box",
+        "kind": "boundary",
+        "label": "API",
+        "boundaryType": "container",
+        "x": 700,
+        "y": 600
+      },
+      {
+        "id": "sign-in",
+        "kind": "component",
+        "label": "Sign In",
+        "technology": "Spring MVC",
+        "parentId": "api-box",
+        "x": 720,
+        "y": 640
+      },
+      {
+        "id": "mail",
+        "kind": "system",
+        "label": "E-mail System",
+        "color": "red",
+        "x": 700,
+        "y": 240
+      }
+    ],
+    "connections": [
+      {
+        "id": "r1",
+        "sourceId": "customer",
+        "targetId": "web",
+        "description": "Visits"
+      },
+      {
+        "id": "r2",
+        "sourceId": "web",
+        "targetId": "api",
+        "description": "Makes API calls to",
+        "technology": "JSON/HTTPS"
+      },
+      {
+        "id": "r3",
+        "sourceId": "api",
+        "targetId": "db",
+        "technology": "SQL/TCP"
+      },
+      {
+        "id": "r4",
+        "sourceId": "api",
+        "targetId": "mail"
+      }
+    ],
+    "createdAt": "2026-11-02T10:00:00.000Z",
+    "updatedAt": "2026-11-02T10:30:00.000Z"
+  }
+}

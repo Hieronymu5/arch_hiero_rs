@@ -1,11 +1,20 @@
 //! The C4 diagram type, its kinds of element, and the properties elements and arrows have.
 //!
-//! One type covers the C4 model's context, container, and component diagrams: which of them a
-//! diagram is, its sub type, only names it. Every diagram offers the same five elements: a
-//! person, a system, a container (whose type, such as a website or a database, sets its shape),
-//! a component, and a boundary (around a system or a container).
+//! One type covers the C4 model's diagrams: which of them a diagram is, its sub type, only
+//! names it. They offer seven kinds of element: a person, a system, a container (whose type,
+//! such as a website or a database, sets its shape), a component, an element of a kind of its
+//! own, such as a policy, a boundary (round a system, a container, a group, or a deployment
+//! node), and, on a deployment diagram, an infrastructure node, such as a load balancer. A
+//! boundary round an enterprise only comes from Structurizr workspaces.
+//!
+//! Elements and relationships can also carry what a Structurizr model has about them (see
+//! [`ModelDetails`]), and an element its own look: a shape, colours, a border, opacity, and an
+//! icon.
+
+use std::collections::BTreeMap;
 
 use hiero_core::c4::{BOUNDARY_FOOTER, C4Shape};
+use hiero_core::count::InstanceCount;
 use hiero_core::geometry::Size;
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
 use hiero_core::palette::{BLUE, FillColors, GREEN, ORANGE, RED};
@@ -25,20 +34,27 @@ pub enum C4Kind {
     Container,
     /// A part of a container.
     Component,
-    /// A line round what a system or a container holds.
+    /// A line round what a system, a container, a group, or a deployment node holds.
     Boundary,
+    /// An element of a kind of its own, such as a policy: Structurizr's custom element.
+    Element,
+    /// Infrastructure on a deployment diagram, such as a load balancer or a firewall.
+    InfrastructureNode,
 }
 
 impl C4Kind {
     /// Whether its type can be named, in place of the usual "Person" or "Software System",
     /// such as a "Customer" or an "External System".
     pub const fn has_custom_type(self) -> bool {
-        matches!(self, Self::Person | Self::System)
+        matches!(self, Self::Person | Self::System | Self::Element)
     }
 
     /// Whether it names the technology it's built with.
     pub const fn has_technology(self) -> bool {
-        matches!(self, Self::Container | Self::Component)
+        matches!(
+            self,
+            Self::Container | Self::Component | Self::InfrastructureNode
+        )
     }
 }
 
@@ -132,16 +148,30 @@ impl ContainerType {
 #[serde(rename_all = "kebab-case")]
 pub enum BoundaryType {
     Container,
+    /// A group of elements, which shows no type.
+    Group,
+    /// A deployment node, such as a server or a cloud region, with a technology and a count.
+    DeploymentNode,
+    /// An enterprise: only from Structurizr workspaces, so it isn't offered.
+    Enterprise,
 }
 
 impl BoundaryType {
-    /// Every choice, a system first.
-    pub const CHOICES: [Option<Self>; 2] = [None, Some(Self::Container)];
+    /// Every choice offered, a system first. An enterprise only comes from Structurizr.
+    pub const CHOICES: [Option<Self>; 4] = [
+        None,
+        Some(Self::Container),
+        Some(Self::Group),
+        Some(Self::DeploymentNode),
+    ];
 
     pub const fn label(boundary_type: Option<Self>) -> &'static str {
         match boundary_type {
             None => "System",
             Some(Self::Container) => "Container",
+            Some(Self::Group) => "Group",
+            Some(Self::DeploymentNode) => "Deployment node",
+            Some(Self::Enterprise) => "Enterprise",
         }
     }
 
@@ -153,7 +183,7 @@ impl BoundaryType {
         }
         Self::CHOICES
             .into_iter()
-            .find(|t| Self::label(*t) == entry.entry_label())
+            .find(|t| Self::label(*t).eq_ignore_ascii_case(entry.entry_label()))
             .flatten()
     }
 
@@ -162,8 +192,132 @@ impl BoundaryType {
         match boundary_type {
             None => "Software System",
             Some(Self::Container) => "Container",
+            Some(Self::Group) => "",
+            Some(Self::DeploymentNode) => "Deployment Node",
+            Some(Self::Enterprise) => "Enterprise",
         }
     }
+}
+
+/// A shape an element can have of its own, whatever its kind's or container type's, as
+/// Structurizr's 19: a box with round corners or square ones (`Square`, Structurizr's Box), a
+/// person, a browser, a folder, a terminal, a bucket, a cylinder, a pipe, a hexagon, a
+/// component, an ellipse, a circle, a diamond, a robot, a window, a shell, and a mobile device,
+/// upright or on its side.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ExtraShape {
+    Box,
+    Square,
+    Person,
+    Browser,
+    Folder,
+    Terminal,
+    Bucket,
+    Cylinder,
+    Pipe,
+    Hexagon,
+    Component,
+    Ellipse,
+    Circle,
+    Diamond,
+    Robot,
+    Window,
+    Shell,
+    MobilePortrait,
+    MobileLandscape,
+}
+
+impl ExtraShape {
+    /// Every shape, with its label, in the order offered.
+    pub const ALL: [(Self, &'static str); 19] = [
+        (Self::Box, "Rounded box"),
+        (Self::Square, "Box"),
+        (Self::Person, "Person"),
+        (Self::Browser, "Web browser"),
+        (Self::Folder, "Folder"),
+        (Self::Terminal, "Terminal"),
+        (Self::Bucket, "Bucket"),
+        (Self::Cylinder, "Cylinder"),
+        (Self::Pipe, "Pipe"),
+        (Self::Hexagon, "Hexagon"),
+        (Self::Component, "Component"),
+        (Self::Ellipse, "Ellipse"),
+        (Self::Circle, "Circle"),
+        (Self::Diamond, "Diamond"),
+        (Self::Robot, "Robot"),
+        (Self::Window, "Window"),
+        (Self::Shell, "Shell"),
+        (Self::MobilePortrait, "Mobile device"),
+        (Self::MobileLandscape, "Mobile device on its side"),
+    ];
+
+    /// The size an element in this shape starts at, when it needs other proportions than its
+    /// kind's, such as a phone's, which is tall.
+    pub const fn size(self) -> Option<Size> {
+        match self {
+            Self::Circle => Some(Size::new(180.0, 180.0)),
+            Self::MobilePortrait => Some(Size::new(160.0, 260.0)),
+            Self::MobileLandscape => Some(Size::new(280.0, 160.0)),
+            _ => None,
+        }
+    }
+}
+
+/// How an element's border is drawn, other than solid, which unset means.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum BorderStyle {
+    Dashed,
+    Dotted,
+}
+
+/// A view of an element or relationship from one angle, such as "Security", as Structurizr
+/// has: a description, a value such as "High", and a URL. Its name is unique among its
+/// element's or relationship's.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Perspective {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<String>,
+    /// Where to read more: http or https.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+}
+
+/// What an element or relationship can carry from a Structurizr model besides what's drawn:
+/// which model item it is, and that item's tags, link, properties, and perspectives. Each is
+/// left out when there's none.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ModelDetails {
+    /// The model element or relationship it is, the same on every diagram it's on: a DSL
+    /// identifier or canonical name, such as "voyago.booking".
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_id: Option<String>,
+    /// Structurizr's tags, such as "Database", each once, without commas. Unlike the
+    /// diagram's tags, they classify and style what they're on, and don't hide it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub labels: Vec<String>,
+    /// A link to more about it: http or https.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    /// Name and value pairs.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub properties: BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub perspectives: Vec<Perspective>,
+}
+
+/// What a relationship is, other than a call, which unset means: asynchronous, as Structurizr's
+/// interaction style, drawn dotted; or on a dynamic diagram, the answer to an earlier step.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RelationshipKind {
+    Async,
+    Return,
 }
 
 /// An element's colour other than blue, which unset means. The C4 model's usual choice is blue
@@ -222,6 +376,32 @@ pub struct C4Props {
     /// or "Software System".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub type_name: Option<String>,
+    /// How many of a deployment node there are, such as 3 or "2-6". Unset means one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub instance_count: Option<InstanceCount>,
+    /// Its shape, for the shapes no kind or container type has, such as a robot. Unset means
+    /// its kind's, or its container type's. A boundary has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub c4_shape: Option<ExtraShape>,
+    /// Its own fill, border, and text colours, as `#rrggbb`, in place of its colour's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fill_color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stroke_color: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub font_color: Option<String>,
+    /// Unset means solid.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub border_style: Option<BorderStyle>,
+    /// How opaque it is, from 0 to 99 percent. Unset means 100: not see-through.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub opacity: Option<u8>,
+    /// An icon, as a Base64 image data URI, drawn at the top of its text, or in a boundary's
+    /// top-left corner.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
+    #[serde(flatten)]
+    pub details: ModelDetails,
 }
 
 /// A relationship: what one element does with another, and how.
@@ -234,6 +414,15 @@ pub struct C4Arrow {
     /// Such as "JSON/HTTPS", shown in square brackets under the description.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub technology: Option<String>,
+    /// Unset means a call.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<RelationshipKind>,
+    /// Where a dynamic diagram's step comes in its sequence, such as "1" or "2.1": shown before
+    /// its description.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub order: Option<String>,
+    #[serde(flatten)]
+    pub details: ModelDetails,
 }
 
 /// The longest element description, technology, and relationship description and technology.
@@ -262,7 +451,14 @@ const ELEMENTS: i32 = 1;
 use C4Kind as K;
 
 /// Everything but a boundary takes arrows.
-const TARGETS: &[C4Kind] = &[K::Person, K::System, K::Container, K::Component];
+const TARGETS: &[C4Kind] = &[
+    K::Person,
+    K::System,
+    K::Container,
+    K::Component,
+    K::Element,
+    K::InfrastructureNode,
+];
 
 const fn element(kind: C4Kind, label: &'static str, size: Size) -> KindInfo<C4Kind> {
     KindInfo {
@@ -287,6 +483,8 @@ const fn boundary(boundary_type: Option<BoundaryType>) -> KindInfo<C4Kind> {
             K::System,
             K::Container,
             K::Component,
+            K::Element,
+            K::InfrastructureNode,
             K::Boundary,
         ],
         container_look: ContainerLook::Region,
@@ -313,19 +511,24 @@ const fn container(container_type: Option<ContainerType>) -> KindInfo<C4Kind> {
     )
 }
 
-/// The elements offered in a C4 diagram's palette: Person, System, Container, and Component,
-/// then the two boundaries and the kinds of container, each under a heading.
-pub static PALETTE: [KindInfo<C4Kind>; 14] = [
+/// The elements offered in a C4 diagram's palette: Person, System, Container, Component, and
+/// Element, then the boundaries and the kinds of container, each under a heading, and last
+/// those only a deployment diagram offers, hidden here.
+pub static PALETTE: [KindInfo<C4Kind>; 18] = [
     element(K::Person, "Person", PERSON_SIZE),
     element(K::System, "System", SYSTEM_SIZE),
     container(None),
     element(K::Component, "Component", COMPONENT_SIZE),
-    // A boundary round a system, then one round a container, under a heading of their own.
+    // An element of a kind of its own, such as a policy: Structurizr's custom element.
+    element(K::Element, "Element", SYSTEM_SIZE),
+    // A boundary round a system, then one round a container, and a group, under a heading of
+    // their own.
     KindInfo {
         palette_heading: Some("Boundaries"),
         ..boundary(None)
     },
     boundary(Some(BoundaryType::Container)),
+    boundary(Some(BoundaryType::Group)),
     // The kinds of container, under a heading of their own.
     KindInfo {
         palette_heading: Some("Containers"),
@@ -338,4 +541,18 @@ pub static PALETTE: [KindInfo<C4Kind>; 14] = [
     container(Some(ContainerType::Topic)),
     container(Some(ContainerType::Store)),
     container(Some(ContainerType::Database)),
+    // Only on deployment diagrams, after the rest, so theirs keep their shortcuts.
+    KindInfo {
+        palette_heading: Some("Deployment"),
+        palette_label: Some("Deployment Node"),
+        palette_hidden: true,
+        ..boundary(Some(BoundaryType::DeploymentNode))
+    },
+    KindInfo {
+        palette_hidden: true,
+        ..element(K::InfrastructureNode, "Infrastructure Node", SYSTEM_SIZE)
+    },
 ];
+
+/// The most of a deployment node there can be.
+pub const MAX_INSTANCE_COUNT: u32 = 9999;

@@ -1,0 +1,83 @@
+{
+  "format": "arch-hiero-diagram",
+  "version": 1,
+  "diagram": {
+    "id": "deployed-1",
+    "name": "Customer portal deployment, production, with every layer and component it has, Customer portal deplo",
+    "type": "deployed-component",
+    "description": "The portal in production.\nAs deployed in October.",
+    "elements": [
+      {
+        "id": "web-layer",
+        "kind": "layer",
+        "label": "Web",
+        "characteristics": ["Internet facing", "PCI DSS"],
+        "x": 20,
+        "y": 20,
+        "width": 860,
+        "height": 390
+      },
+      {
+        "id": "portal",
+        "kind": "component",
+        "label": "Portal",
+        "description": "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\nLine 10\nLine 11\nLine 12\nLine 13\nLine 14\nLine 15\nLine 16\nLine 17\nLine 18\nLine 19\nLine 20",
+        "protocols": ["HTTPS", "JWT", "XSRF", "CSP", "HSTS"],
+        "techStack": ["docker", "nginx", "angular"],
+        "instanceCount": 3,
+        "parentId": "web-layer",
+        "x": 40,
+        "y": 80,
+        "width": 540,
+        "height": 310
+      },
+      {
+        "id": "cdn",
+        "kind": "component",
+        "label": "CDN",
+        "description": "Caches static files",
+        "dependency": "external",
+        "parentId": "web-layer",
+        "x": 600,
+        "y": 80,
+        "width": 260,
+        "height": 310
+      },
+      {
+        "id": "api-layer",
+        "kind": "layer",
+        "label": "Services",
+        "x": 20,
+        "y": 430,
+        "width": 860,
+        "height": 260
+      },
+      {
+        "id": "orders",
+        "kind": "component",
+        "label": "Orders API",
+        "protocols": ["REST"],
+        "techStack": ["postgresql", "springboot", "java"],
+        "dependency": "internal",
+        "parentId": "api-layer",
+        "x": 40,
+        "y": 480,
+        "width": 260,
+        "height": 190,
+        "instanceCount": "50+"
+      },
+      {
+        "id": "auth",
+        "kind": "component",
+        "label": "Sign-in",
+        "parentId": "api-layer",
+        "x": 320,
+        "y": 480,
+        "width": 260,
+        "height": 190
+      }
+    ],
+    "createdAt": "2026-10-01T11:00:00.000+02:00",
+    "updatedAt": "2026-10-02T10:30:00.000Z"
+  }
+}
