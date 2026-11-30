@@ -105,12 +105,16 @@ Text on a fill is black or white, whichever has more contrast (WCAG). This uses
 `hiero_core::color::readable_text`.
 
 **Schemes.** Settings' Appearance tab has a Scheme dropdown above the colours, offering ten
-schemes to start from (`hiero_core::color_schemes`): Classic (the defaults), Harbour, Sage,
-Sandstone, Graphite, Clear Sight, Slate, Blueprint, Evergreen, and High Contrast. Each sets all
-nine colours, and shows its four key colours (applications, components, data, processes) as
-dots. Picking one sets every colour to it; the dropdown reads Custom once a colour differs from
+schemes to start from (`hiero_core::color_schemes`): Classic (the defaults), Sandy Beach,
+Fiery, Citrus Forest, Sunset Coral Reef, Fiery Aurora Nights, and Bright Summer Mix (each from a
+popular Coolors palette), Sandstone, Clear Sight, and High Contrast. Each sets all nine colours,
+and shows its four key colours (applications, components, data, processes) as dots. Picking one sets every colour to it; the dropdown reads Custom once a colour differs from
 every scheme. Every scheme's fills keep their text to WCAG AA (4.5:1) in light and on the dark
 canvas, and its section names against its domains.
+
+In dark mode, the scheme dots and the colour swatches (a physical diagram's too) show the
+colours as the dark canvas draws them, with a hint saying so; the pickers still set the light
+colours they come from.
 
 ## Line weight
 

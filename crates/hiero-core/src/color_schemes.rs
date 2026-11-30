@@ -67,20 +67,62 @@ pub const DIAGRAM_COLOR_SCHEMES: [DiagramColorScheme; 10] = [
             "#0b3d91",
         ],
     },
+    // From the Coolors palette Sandy Beach Sunset: #264653 #2a9d8f #e9c46a #f4a261.
     DiagramColorScheme {
-        id: "harbour",
-        name: "Harbour",
+        id: "sandy-beach",
+        name: "Sandy Beach",
         colors: [
-            "#f2f5f7", "#cdeceb", "#9ecdcc", "#d5dde3", "#fde8b0", "#0f6e6e", "#1c2a33", "#2f3d47",
-            "#0d4f57",
+            "#f4f6f5", "#cdebe7", "#f7bf8f", "#d8dedf", "#f0d68f", "#264653", "#1b2a30", "#2c3b41",
+            "#264653",
         ],
     },
+    // From the Coolors palette Fiery Ice Cream Delight: #003049 #d62828 #f77f00 #fcbf49.
     DiagramColorScheme {
-        id: "sage",
-        name: "Sage",
+        id: "fiery",
+        name: "Fiery",
         colors: [
-            "#f4f6f1", "#dcead2", "#b5caac", "#d9dccf", "#f3dcc4", "#3f6b3a", "#232a1f", "#383f33",
-            "#2f5130",
+            "#f6f5f2", "#fde3b0", "#fbb36b", "#dcd8d2", "#c8dbe6", "#b51f1f", "#14202a", "#26323c",
+            "#003049",
+        ],
+    },
+    // From the Coolors palette Forest Sun Citrus: #5fad56 #f2c14e #f78154 #4d9078.
+    DiagramColorScheme {
+        id: "citrus-forest",
+        name: "Citrus Forest",
+        colors: [
+            "#f4f6f3", "#d3ebcf", "#f9b293", "#d7dcd5", "#f5d27e", "#36705b", "#1a2a22", "#2c3c33",
+            "#2f6350",
+        ],
+    },
+    // From the Coolors palette Sunset Coral Reef: #f79256 #fbd1a2 #7dcfb6 #00b2ca, as strong
+    // as each colour can be and keep its text readable on the dark canvas too. Its cyan is
+    // darkened for processes, to take white text as they do in the other schemes.
+    DiagramColorScheme {
+        id: "sunset-coral-reef",
+        name: "Sunset Coral Reef",
+        colors: [
+            "#f7f5f2", "#fbd1a2", "#7dcfb6", "#dcd9d5", "#f9a776", "#008091", "#1d2a2c", "#2f3d40",
+            "#00606d",
+        ],
+    },
+    // From the Coolors palette Fiery Aurora Nights: #d7263d #f46036 #2e294e #1b998b, as strong
+    // as each colour can be and keep its text readable on the dark canvas too.
+    DiagramColorScheme {
+        id: "fiery-aurora-nights",
+        name: "Fiery Aurora Nights",
+        colors: [
+            "#f5f4f7", "#76c2b9", "#f9a48c", "#dad8e0", "#d7263d", "#2e294e", "#1c1a2e", "#2e2c40",
+            "#2e294e",
+        ],
+    },
+    // From the Coolors palette Bright Summer Mix: #006ba6 #0496ff #ffbc42 #d81159, as strong
+    // as each colour can be and keep its text readable on the dark canvas too.
+    DiagramColorScheme {
+        id: "bright-summer-mix",
+        name: "Bright Summer Mix",
+        colors: [
+            "#f3f6f9", "#70c3ff", "#d81159", "#d6dde4", "#ffbc42", "#006ba6", "#0f2233", "#223446",
+            "#006ba6",
         ],
     },
     DiagramColorScheme {
@@ -92,43 +134,11 @@ pub const DIAGRAM_COLOR_SCHEMES: [DiagramColorScheme; 10] = [
         ],
     },
     DiagramColorScheme {
-        id: "graphite",
-        name: "Graphite",
-        colors: [
-            "#f6f6f6", "#e2e2e2", "#bcbcbc", "#d0d0d0", "#f0f0f0", "#4a4a4a", "#1a1a1a", "#333333",
-            "#2a2a2a",
-        ],
-    },
-    DiagramColorScheme {
         id: "clear",
         name: "Clear Sight",
         colors: [
             "#f5f5f5", "#cfe7f7", "#93cbed", "#d9d9d9", "#f7ef9e", "#b04a00", "#000000", "#222222",
             "#005a8f",
-        ],
-    },
-    DiagramColorScheme {
-        id: "slate",
-        name: "Slate",
-        colors: [
-            "#f3f5f7", "#dfe5ec", "#b6bfc9", "#d3d8de", "#ffdc9e", "#3b4c60", "#1b232c", "#2e3843",
-            "#2b3a4c",
-        ],
-    },
-    DiagramColorScheme {
-        id: "blueprint",
-        name: "Blueprint",
-        colors: [
-            "#f2f7fa", "#d8eef8", "#a7c2d6", "#cfdde6", "#fbfdff", "#123d6e", "#0f2440", "#1d3557",
-            "#123d6e",
-        ],
-    },
-    DiagramColorScheme {
-        id: "evergreen",
-        name: "Evergreen",
-        colors: [
-            "#f3f6f3", "#d5efdf", "#a7cbb6", "#d2dbd5", "#fff0a8", "#1d5e3a", "#16261c", "#2a3a30",
-            "#17502f",
         ],
     },
     DiagramColorScheme {
@@ -206,19 +216,20 @@ mod tests {
 
     #[test]
     fn finds_the_scheme_colours_are_in_any_case_or_none() {
-        let harbour = &DIAGRAM_COLOR_SCHEMES[1];
-        let upper = harbour
+        let sandy = &DIAGRAM_COLOR_SCHEMES[1];
+        assert_eq!(sandy.name, "Sandy Beach");
+        let upper = sandy
             .colors()
             .into_iter()
             .map(|(k, v)| (k, v.to_uppercase()))
             .collect();
-        assert_eq!(scheme_of(&upper), Some(harbour));
-        let mut changed = harbour.colors();
+        assert_eq!(scheme_of(&upper), Some(sandy));
+        let mut changed = sandy.colors();
         changed.insert("lines".into(), "#000001".into());
         assert_eq!(scheme_of(&changed), None);
         assert_eq!(
-            harbour.key_colors(),
-            ["#cdeceb", "#9ecdcc", "#fde8b0", "#0f6e6e"]
+            sandy.key_colors(),
+            ["#cdebe7", "#f7bf8f", "#f0d68f", "#264653"]
         );
     }
 }

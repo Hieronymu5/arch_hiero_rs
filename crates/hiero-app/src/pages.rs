@@ -1738,6 +1738,15 @@ impl App {
                 scheme_picker(ui, &mut self.form.colors);
                 ui.add_space(8.0);
             }
+            if ui.visuals().dark_mode {
+                ui.label(
+                    RichText::new(
+                        "Shown as the dark canvas draws them. The picker sets the light colors they come from.",
+                    )
+                    .weak(),
+                );
+                ui.add_space(4.0);
+            }
             let defaults = ops.default_colors();
             for (key, label) in ops.color_fields() {
                 let current = self
@@ -1747,14 +1756,9 @@ impl App {
                     .or_else(|| defaults.get(*key))
                     .cloned()
                     .unwrap_or_default();
-                let [r, g, b] = hiero_core::color::channels(&current);
-                let mut rgb = [r, g, b];
                 ui.horizontal(|ui| {
-                    if ui.color_edit_button_srgb(&mut rgb).changed() {
-                        self.form.colors.insert(
-                            (*key).to_owned(),
-                            format!("#{:02x}{:02x}{:02x}", rgb[0], rgb[1], rgb[2]),
-                        );
+                    if let Some(color) = color_swatch(ui, key, label, &current) {
+                        self.form.colors.insert((*key).to_owned(), color);
                     }
                     ui.label(*label);
                 });
@@ -2267,16 +2271,66 @@ fn scheme_dots(ui: &Ui, left: f32, y: f32, colors: &[String]) {
     let painter = ui.painter();
     let ring = ui.visuals().extreme_bg_color;
     for (i, color) in colors.iter().enumerate() {
-        let [r, g, b] = hiero_core::color::channels(color);
         #[expect(clippy::cast_precision_loss, reason = "four dots")]
         let center = egui::pos2(left + 8.0 + i as f32 * 12.0, y);
         painter.circle(
             center,
             8.0,
-            egui::Color32::from_rgb(r, g, b),
+            shown_color(ui, color),
             egui::Stroke::new(1.5, ring),
         );
     }
+}
+
+/// A diagram's light colour `hex` as the mode showing draws it: mapped, as the dark canvas maps
+/// it, in dark mode.
+fn shown_color(ui: &Ui, hex: &str) -> egui::Color32 {
+    let rgb = hiero_core::color::channels(hex);
+    let [r, g, b] = if ui.visuals().dark_mode {
+        hiero_core::dark::map(rgb, hiero_core::scene::Tone::Element)
+    } else {
+        rgb
+    };
+    egui::Color32::from_rgb(r, g, b)
+}
+
+/// A swatch of the diagram's colour `hex`, as the mode showing draws it, that opens a picker of
+/// the light colour it comes from. Returns the colour picked, as `#rrggbb`, when it changes.
+fn color_swatch(ui: &mut Ui, key: &str, label: &str, hex: &str) -> Option<String> {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(48.0, 28.0), egui::Sense::click());
+    response.widget_info(|| {
+        let mut info = egui::WidgetInfo::labeled(egui::Role::ColorWell, true, label);
+        info.current_text_value = Some(hex.to_owned());
+        info
+    });
+    let visuals = ui.visuals();
+    let border = if response.hovered() || response.has_focus() {
+        visuals.widgets.hovered.fg_stroke.color
+    } else {
+        visuals.widgets.inactive.bg_stroke.color
+    };
+    ui.painter().rect(
+        rect,
+        4,
+        shown_color(ui, hex),
+        egui::Stroke::new(1.0, border),
+        egui::StrokeKind::Inside,
+    );
+    let [r, g, b] = hiero_core::color::channels(hex);
+    let mut color = egui::Color32::from_rgb(r, g, b);
+    let mut changed = false;
+    egui::Popup::menu(&response)
+        .id(ui.make_persistent_id(("color-picker", key)))
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .show(|ui| {
+            ui.spacing_mut().slider_width = 275.0;
+            changed = egui::widgets::color_picker::color_picker_color32(
+                ui,
+                &mut color,
+                egui::widgets::color_picker::Alpha::Opaque,
+            );
+        });
+    changed.then(|| format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b()))
 }
 
 /// The Scheme dropdown above a conceptual diagram's colours: the scheme they are, or Custom
