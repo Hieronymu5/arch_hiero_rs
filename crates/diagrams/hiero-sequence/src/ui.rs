@@ -199,7 +199,7 @@ impl DiagramView for Sequence {
                 }
             });
         }
-        widgets::label(ui, "Colour (and its lifeline's)", false);
+        widgets::label(ui, "Color (and its lifeline's)", false);
         ui.horizontal_wrapped(|ui| {
             for value in ParticipantColor::CHOICES {
                 if ui

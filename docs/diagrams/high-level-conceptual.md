@@ -1,6 +1,6 @@
 # Conceptual - High Level diagram
 
-**Type id:** `high-level-conceptual` · **Has arrows:** yes (wide block arrows) · **Custom colours:** no (five fixed colours per element) · **Line weight:** medium by default
+**Type id:** `high-level-conceptual` · **Has arrows:** yes (wide block arrows) · **Custom colors:** no (five fixed colors per element) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-high-level`
 **Reference:** none (no prototype: new in the Rust app)
 
@@ -8,7 +8,7 @@ A landscape at a glance, as an enterprise architecture overview or a layered arc
 diagram draws one: blocks and the people who use them in groups, groups inside other
 groups, and wide arrows
 between them only where they're needed. A group can also be empty, as a boundary for something
-shown without its parts. Every element has its own colour and font size, and every
+shown without its parts. Every element has its own color and font size, and every
 block and group a solid or dashed border.
 
 ## Elements
@@ -21,7 +21,7 @@ can also have a description.
 |---|---|---|---|---|
 | `block` | Block | 160×80 | – | A box with round corners (radius 8), its name wrapped in its middle, in bold, with any description under it (2 px below) in regular weight at 85% of the name's size, rounded, at least 8 px. The description keeps its line breaks and is cut with “…” where the box has no more room. |
 | `group` | Group | 400×240 | block, group, actors | A box with round corners (radius 8), drawn behind what it holds. Its name, in bold, sits on one line centred across its top while it holds something, and wrapped in its middle while it's empty. Any description sits under the name as a block's does: in its header, wrapped across the group (blank lines left out) to at most three lines, its font a pixel smaller at a time until it fits in three, down to 8 px, below which it takes more lines, so it's never cut short; in the middle of an empty group, wrapped, its font a pixel smaller at a time until it fits the room under the name, down to 8 px, and never cut short either. |
-| `actors` | Actors | 160×120 | – | People, such as stakeholders or a team: three person figures (48×46 each) centred 4 px below its top, two side by side at the back, 32 px apart, and one in front, 10 px lower and centred between them, covering most of each, in its colour's fill and border. Its name, in bold, is wrapped under them, 6 px below, with any description under it as a block's is. It has no box or border. |
+| `actors` | Actors | 160×120 | – | People, such as stakeholders or a team: three person figures (48×46 each) centred 4 px below its top, two side by side at the back, 32 px apart, and one in front, 10 px lower and centred between them, covering most of each, in its color's fill and border. Its name, in bold, is wrapped under them, 6 px below, with any description under it as a block's is. It has no box or border. |
 
 A group grows to hold what's in it, with 20 px of padding round it and its header above. The
 header fits one line of the group's name, with 8 px above and below it, rounded up to the grid
@@ -39,7 +39,7 @@ Groups not in another group are drawn behind blocks not in one.
 |---|---|---|
 | Name | all | Required, at most 100 characters |
 | Description | all | Optional, multi-line, at most 500 characters. Stored as the element's `description`, left out when blank. |
-| Colour | all | Radio: *Blue*, *Green*, *Red*, *Yellow*, or *Grey*. Stored as `color`, left out for the kind's own: blue for a block or actors, grey for a group. |
+| Color | all | Radio: *Blue*, *Green*, *Red*, *Yellow*, or *Grey*. Stored as `color`, left out for the kind's own: blue for a block or actors, grey for a group. |
 | Font size | all | A select of 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, and 32 px. Stored as `fontSize`, left out for the kind's own: 14 for a block or actors, 16 for a group. Agents and files can set any whole size from 8 to 48. |
 | Border | block, group | Radio: *Solid* or *Dashed* (8 on, 4 off). Stored as `dashed: true`, left out for solid. |
 | Parent | all | The group it sits in, or none |
@@ -47,12 +47,12 @@ Groups not in another group are drawn behind blocks not in one.
 The diagram's **line thickness** (thin, medium, or thick, on Settings' Appearance tab, as for every type)
 sets the width of every border and of the arrows' outlines.
 
-## Colours
+## Colors
 
-The colours are fixed: the same blue, green, red, and yellow as the other types, and a grey.
+The colors are fixed: the same blue, green, red, and yellow as the other types, and a grey.
 Text is the usual dark text.
 
-| Colour | Fill | Border |
+| Color | Fill | Border |
 |---|---|---|
 | Blue | `#dae8fc` | `#2d5f9e` |
 | Green | `#d5e8d4` | `#356b24` |
@@ -84,7 +84,7 @@ outside it.
   actors a borderless container holding three person-stencil cells (each the 48×46 figure,
   its proportions kept), with their text under them;
   blocks rounded boxes, with the name in bold and any description under it in a regular
-  `<span>` at its own size. Each keeps its colours, border, font size, and where its name
+  `<span>` at its own size. Each keeps its colors, border, font size, and where its name
   sits. Arrows are draw.io `flexArrow` edges attached to their elements at the same points, with
   the same shaft and heads: their style numbers take off what draw.io adds for the line width,
   and shorten the heads of a short arrow as the scene does, so two heads never meet.
@@ -108,7 +108,7 @@ Rust shape: `Element<HighLevelKind, HighLevelProps>` and `Connection<BlockArrow>
 - [x] Palette: Block, Group
 - [x] Groups hold blocks and other groups, and can be empty
 - [x] A group's name at its top, or in its middle while it's empty
-- [x] A colour on every element: blue, green, red, yellow, or grey
+- [x] A color on every element: blue, green, red, yellow, or grey
 - [x] A font size on every element, a group's header growing to fit it
 - [x] Actors: three people, with their name and an optional description
 - [x] Bold names, and an optional description on every element, a group's header growing to fit it

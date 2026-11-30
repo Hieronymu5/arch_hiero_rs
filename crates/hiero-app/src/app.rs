@@ -24,6 +24,7 @@ use hiero_store::{Imported, Record, Status, Store, StoreError, Summary};
 
 use crate::editors::editor_for;
 use crate::list_sort::ListSort;
+use crate::notifications::Kind;
 use crate::worker::{Event, Request, Worker};
 
 /// The file extensions offered when opening or creating a database.
@@ -74,9 +75,11 @@ pub struct OpenDiagram {
     pub saving: bool,
     pub save_failed: Option<String>,
     /// Such as "This diagram was changed outside the editor".
-    pub notice: Option<String>,
+    pub notice: Option<(Kind, String)>,
     /// Set once the editor is drawn at the zoom the diagram was last drawn at.
     pub zoom_restored: bool,
+    /// While editing: the diagram as it was when editing started, which Cancel puts back.
+    pub edit_start: Option<DiagramSnapshot>,
 }
 
 /// A dialog over the page.
@@ -90,6 +93,8 @@ pub enum Dialog {
     SaveVersion {
         description: String,
         next: i64,
+        /// Whether saving it ends editing, as Save does; Cmd+S keeps editing.
+        then_view: bool,
     },
     Revert {
         id: DiagramId,
@@ -261,6 +266,10 @@ pub struct App {
     /// How the list is sorted, after a column's header is clicked; unset, it's by name.
     pub list_sort: Option<ListSort>,
     pub outcome: Option<Outcome>,
+    /// The toasts showing, which outcomes, notices, and failed saves are shown as.
+    pub toasts: crate::notifications::Notifications,
+    /// The toast saying the open diagram's last change couldn't be saved, while it shows.
+    save_failed_toast: Option<u64>,
     pub open: Option<OpenDiagram>,
     /// Each diagram's undo history, for as long as the app runs.
     pub undo: HashMap<DiagramId, UndoStack<DiagramSnapshot>>,
@@ -299,6 +308,8 @@ impl App {
             list: Vec::new(),
             list_sort: None,
             outcome: None,
+            toasts: crate::notifications::Notifications::default(),
+            save_failed_toast: None,
             open: None,
             undo: HashMap::new(),
             dialog: None,
@@ -559,6 +570,7 @@ impl App {
             save_failed: None,
             notice: None,
             zoom_restored: false,
+            edit_start: None,
         })
     }
 
@@ -572,7 +584,7 @@ impl App {
             return;
         };
         if let Some(notice) = open.editor.take_notice() {
-            open.notice = Some(notice);
+            open.notice = Some((Kind::Warning, notice));
         }
         let changes = open.editor.take_changes();
         if changes.is_empty() {
@@ -638,6 +650,122 @@ impl App {
         open.editor.set_line_weight(open.record.line_weight());
         open.editor.set_canvas(open.record.canvas());
         open.editor.set_tags(&open.record.tags, &open.record.scenes);
+    }
+
+    /// Shows what's happened as toasts: the outcome of what was done, a notice about the open
+    /// diagram, and while its changes can't be saved, an error, closed once one is.
+    pub fn post_messages(&mut self) {
+        if let Some(outcome) = self.outcome.take() {
+            if outcome.error {
+                self.toasts.error(outcome.message);
+            } else {
+                self.toasts.info(outcome.message);
+            }
+        }
+        let Some(open) = &mut self.open else {
+            if let Some(id) = self.save_failed_toast.take() {
+                self.toasts.dismiss(id);
+            }
+            return;
+        };
+        if let Some((kind, notice)) = open.notice.take() {
+            self.toasts.show(kind, notice);
+        }
+        match (&open.save_failed, self.save_failed_toast) {
+            (Some(message), None) => {
+                self.save_failed_toast = Some(self.toasts.error(format!(
+                    "Your last change couldn't be saved. Make another change to try again. ({message})"
+                )));
+            }
+            (None, Some(id)) => {
+                self.toasts.dismiss(id);
+                self.save_failed_toast = None;
+            }
+            // Closed by hand while it still fails: shown again with the next failure.
+            (Some(_), Some(id)) if !self.toasts.showing(id) => {}
+            _ => {}
+        }
+    }
+
+    /// Starts editing the open diagram, remembering it as it is for Cancel.
+    pub fn start_editing(&mut self) {
+        if let Some(open) = &mut self.open {
+            open.edit_start = Some(DiagramSnapshot::of(&open.record));
+            open.editor.set_viewing(false);
+        }
+    }
+
+    /// Notes the diagram as it is when editing starts, however it starts, such as on a new
+    /// diagram opened for editing; and forgets it while viewing.
+    pub fn track_editing(&mut self) {
+        if let Some(open) = &mut self.open {
+            if open.editor.viewing() {
+                open.edit_start = None;
+            } else if open.edit_start.is_none() {
+                open.edit_start = Some(DiagramSnapshot::of(&open.record));
+            }
+        }
+    }
+
+    /// Ends editing, keeping the changes. Every change is saved as it's made; this records
+    /// them as a version too, asking for its description, unless nothing has changed since
+    /// editing started. (The version status can lag the last change, until its autosave is
+    /// answered, so it isn't asked.)
+    pub fn save_editing(&mut self) {
+        self.flush_save();
+        let Some(open) = &mut self.open else {
+            return;
+        };
+        let unchanged = open.edit_start.as_ref() == Some(&DiagramSnapshot::of(&open.record));
+        if unchanged {
+            open.edit_start = None;
+            open.editor.set_viewing(true);
+            return;
+        }
+        let id = open.record.meta.id.clone();
+        let next = self.next_version(&id);
+        self.dialog = Some(Dialog::SaveVersion {
+            description: String::new(),
+            next,
+            then_view: true,
+        });
+    }
+
+    /// Ends editing, putting the diagram back as it was when editing started, as one step Undo
+    /// takes back.
+    pub fn cancel_editing(&mut self) {
+        let Some(open) = &mut self.open else {
+            return;
+        };
+        let start = open.edit_start.take();
+        let current = DiagramSnapshot::of(&open.record);
+        open.editor.set_viewing(true);
+        let Some(start) = start.filter(|s| *s != current) else {
+            return;
+        };
+        let id = open.record.meta.id.clone();
+        let stack = self.undo_stack(&id);
+        stack.break_group();
+        stack.push(current);
+        self.show_snapshot(&start);
+        self.save_due = Some(Instant::now());
+        if let Some(open) = &mut self.open {
+            open.editor
+                .set_announcement("The changes were undone.".into());
+        }
+    }
+
+    /// Records a version from the Save prompt, and when it came from Save, ends editing, unless
+    /// the version couldn't be saved.
+    pub fn save_version_then(&mut self, description: &str, then_view: bool) {
+        self.save_version(description);
+        if then_view
+            && let Some(open) = &mut self.open
+            && open.save_failed.is_none()
+        {
+            open.edit_start = None;
+            open.editor.set_viewing(true);
+        }
     }
 
     pub fn undo(&mut self) {
@@ -726,7 +854,7 @@ impl App {
             return;
         };
         self.undo_stack(id).push_redo(mine);
-        self.accept_external(record, "This diagram was changed outside the editor, so it was reloaded. Your last change is on Redo.");
+        self.accept_external(record, Kind::Warning, "This diagram was changed outside the editor, so it was reloaded. Your last change is on Redo.");
     }
 
     /// Shows a change made outside the app, as one undo step.
@@ -744,7 +872,7 @@ impl App {
                 let stack = self.undo_stack(&id);
                 stack.break_group();
                 stack.push(before);
-                self.accept_external(record, "This diagram was changed outside the editor, such as by an agent. Undo takes the change back out.");
+                self.accept_external(record, Kind::Info, "This diagram was changed outside the editor, such as by an agent. Undo takes the change back out.");
                 if let Some(open) = &mut self.open {
                     open.editor
                         .set_announcement("Changes from an agent.".into());
@@ -761,14 +889,14 @@ impl App {
         }
     }
 
-    fn accept_external(&mut self, record: Record, notice: &str) {
+    fn accept_external(&mut self, record: Record, kind: Kind, notice: &str) {
         let id = record.diagram.meta.id.clone();
         self.show_snapshot(&DiagramSnapshot::of(&record.diagram));
         if let Some(open) = &mut self.open {
             open.record.meta = record.diagram.meta.clone();
             open.revision = record.revision;
             open.saving = false;
-            open.notice = Some(notice.to_owned());
+            open.notice = Some((kind, notice.to_owned())).filter(|(_, n)| !n.is_empty());
             if let Ok(status) = self.store.status(&id) {
                 open.status = status;
             }
@@ -832,9 +960,10 @@ impl App {
                 if unlinked
                     && let Some(open) = self.open.as_mut().filter(|o| o.record.meta.id == id)
                 {
-                    open.notice = Some(
+                    open.notice = Some((
+                        Kind::Warning,
                         "The element this diagram was for is gone, so nothing opens it.".into(),
-                    );
+                    ));
                 }
             }
             Err(e) => self.form.error = Some(format!("The diagram couldn't be saved. {e}")),
@@ -1069,6 +1198,7 @@ impl App {
                     if self.open.as_ref().is_some_and(|o| o.record.meta.id == *id) {
                         self.accept_external(
                             imported.record.clone(),
+                            Kind::Info,
                             "This diagram was replaced by an import. Undo brings back what it was.",
                         );
                     }
@@ -1257,7 +1387,7 @@ impl App {
                     stack.push(before);
                 }
                 if self.open.as_ref().is_some_and(|o| o.record.meta.id == *id) {
-                    self.accept_external(record, "");
+                    self.accept_external(record, Kind::Info, "");
                     if let Some(open) = &mut self.open {
                         open.notice = None;
                         open.editor.set_announcement(format!(
@@ -1478,6 +1608,101 @@ mod tests {
             id: id.into(),
             name: name.into(),
         }
+    }
+
+    /// An app on a database of its own, with a physical diagram open for viewing, which starts
+    /// with zones to change.
+    fn app_viewing() -> (App, tempfile::TempDir) {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("test.sqlite3");
+        let mut store = Store::open(&path).unwrap();
+        let diagram = hiero_registry::new_diagram(DiagramTypeId::Physical, "Infra", None);
+        let id = store.create(&diagram).unwrap().diagram.meta.id;
+        let worker = crate::worker::Worker::start(path.clone(), egui::Context::default()).unwrap();
+        let databases = Databases::new(path, hiero_store::locations::Locations::default(), false);
+        let mut app = App::new(
+            store,
+            worker,
+            egui::ThemePreference::Light,
+            hiero_editor::theme::Accent::default(),
+            DiagramTypeId::Physical,
+            databases,
+        );
+        app.open_diagram(&id, true);
+        (app, dir)
+    }
+
+    /// Changes the open diagram as an edit would: its last element goes.
+    fn change(app: &mut App) {
+        let open = app.open.as_mut().unwrap();
+        let before = DiagramSnapshot::of(&open.record);
+        open.record.content.elements.pop();
+        open.editor.replace_content(&open.record.content).unwrap();
+        app.undo_stack(&open_id(app)).push(before);
+    }
+
+    fn open_id(app: &App) -> DiagramId {
+        app.open.as_ref().unwrap().record.meta.id.clone()
+    }
+
+    fn elements(app: &App) -> usize {
+        app.open.as_ref().unwrap().record.content.elements.len()
+    }
+
+    #[test]
+    fn cancel_puts_back_the_diagram_as_it_was_when_editing_started() {
+        let (mut app, _dir) = app_viewing();
+        let count = elements(&app);
+        app.start_editing();
+        assert!(!app.open.as_ref().unwrap().editor.viewing());
+        change(&mut app);
+        change(&mut app);
+        assert_eq!(elements(&app), count - 2);
+        app.cancel_editing();
+        let open = app.open.as_ref().unwrap();
+        assert!(open.editor.viewing() && open.edit_start.is_none());
+        assert_eq!(elements(&app), count);
+        // Undo takes the Cancel back.
+        app.undo();
+        assert_eq!(elements(&app), count - 2);
+    }
+
+    #[test]
+    fn save_asks_for_a_version_only_when_something_changed() {
+        let (mut app, _dir) = app_viewing();
+        app.start_editing();
+        app.save_editing();
+        assert!(app.dialog.is_none());
+        assert!(app.open.as_ref().unwrap().editor.viewing());
+        app.start_editing();
+        change(&mut app);
+        app.save_editing();
+        assert!(matches!(
+            app.dialog,
+            Some(Dialog::SaveVersion {
+                then_view: true,
+                ..
+            })
+        ));
+        // Saving it records the version and goes back to viewing.
+        app.dialog = None;
+        app.save_version_then("Removed a zone", true);
+        let open = app.open.as_ref().unwrap();
+        assert!(open.editor.viewing() && open.status.saved);
+    }
+
+    #[test]
+    fn notices_and_outcomes_become_toasts_and_a_failed_save_stays_until_one_works() {
+        let (mut app, _dir) = app_viewing();
+        app.outcome = Some(Outcome::ok("Imported."));
+        app.open.as_mut().unwrap().save_failed = Some("disk full".into());
+        app.post_messages();
+        assert_eq!(app.toasts.messages().len(), 2);
+        app.post_messages();
+        assert_eq!(app.toasts.messages().len(), 2);
+        app.open.as_mut().unwrap().save_failed = None;
+        app.post_messages();
+        assert_eq!(app.toasts.messages(), ["Imported."]);
     }
 
     #[test]

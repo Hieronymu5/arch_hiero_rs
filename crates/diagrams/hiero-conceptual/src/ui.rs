@@ -946,6 +946,27 @@ mod tests {
     }
 
     #[test]
+    fn a_diagram_too_big_for_the_view_is_fitted_when_first_viewed_no_smaller_than_half() {
+        use hiero_editor::DiagramEditor;
+        // ERP sits far off, so the drawing is wider and taller than the window.
+        let mut w = Window::wide();
+        w.editor.set_viewing(true);
+        w.editor.fit_when_first_viewed();
+        w.frame(vec![], Modifiers::NONE);
+        let zoom = w.editor.view().zoom;
+        assert!((0.5..1.0).contains(&zoom), "{zoom}");
+        // Only the first time: zoomed in again, it stays.
+        w.editor.set_zoom_percent(100);
+        w.frame(vec![], Modifiers::NONE);
+        assert_eq!(w.editor.view().zoom, 1.0);
+        // Opened for editing, it's left as it is.
+        let mut w = Window::wide();
+        w.editor.fit_when_first_viewed();
+        w.frame(vec![], Modifiers::NONE);
+        assert_eq!(w.editor.view().zoom, 1.0);
+    }
+
+    #[test]
     fn showing_a_scene_scrolls_its_stages_header_into_view() {
         use hiero_core::tags::{DiagramScene, DiagramTag};
         let mut w = Window::with(serde_json::json!([

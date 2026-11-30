@@ -77,7 +77,7 @@ impl DiagramView for HighLevel {
             with.description = Some(description).filter(|d| !d.trim().is_empty());
             field = Some("description");
         }
-        widgets::label(ui, "Colour", false);
+        widgets::label(ui, "Color", false);
         let mut color = props.color_of(kind);
         ui.horizontal_wrapped(|ui| {
             for value in Color::CHOICES {

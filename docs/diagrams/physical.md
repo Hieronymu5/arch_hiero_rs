@@ -1,6 +1,6 @@
 # Physical diagram
 
-**Type id:** `physical` · **Has arrows:** yes (protocol + port) · **Custom colours:** yes (12) · **Line weight:** medium by default
+**Type id:** `physical` · **Has arrows:** yes (protocol + port) · **Custom colors:** yes (12) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-physical`
 **Prototype source:** `arch_hiero/src/app/diagrams/physical/`, `model/physical-diagram.ts`,
 `utils/physical-figures.ts`, `utils/physical-diagram.ts`
@@ -12,7 +12,7 @@ and storage inside them, and the traffic between them with its protocol and port
 
 The figure kinds take a 120×100 area: a 40 px tall figure at the top, with room for a name of up
 to two lines underneath. Each figure's name, and a server's or database's instance count, is
-in the *labels* colour with no background, so whatever is behind it, such as its zone, shows
+in the *labels* color with no background, so whatever is behind it, such as its zone, shows
 through, in the editor and the SVG and draw.io exports. Figures are drawn on top of zones and
 networks (`onTop`).
 
@@ -26,7 +26,7 @@ networks (`onTop`).
 | `gateway` | Gateway | Box with three small ports on its left | appliances | – | – |
 | `storage` | Storage | Three stacked disks | data | – | – |
 | `network` | Network | Square region, name top-left, border as thick as the line weight | networks | zone | – |
-| `zone` | Zone | Square region, name bottom-left, border as thick as the line weight, 20 px header and footer | zones | user, server, database, load-balancer, gateway, storage | Colour (only when outside a network) |
+| `zone` | Zone | Square region, name bottom-left, border as thick as the line weight, 20 px header and footer | zones | user, server, database, load-balancer, gateway, storage | Color (only when outside a network) |
 
 Every figure kind (user through storage) can have arrows to every other figure kind.
 
@@ -48,9 +48,9 @@ the right of the figure).
 | `mssql` | Microsoft SQL Server | MSSQL | 1433 |
 | `cassandra` | Cassandra | Cass | 9042 |
 
-**Zone colours** (only for a zone outside a network). The zone is drawn with rounded corners, a
+**Zone colors** (only for a zone outside a network). The zone is drawn with rounded corners, a
 dashed border, and its name top-left. The fills are reused from the deployed component
-diagram's colours, so they live in `hiero-core::palette`.
+diagram's colors, so they live in `hiero-core::palette`.
 
 | Value | Fill | Border/name |
 |---|---|---|
@@ -135,7 +135,7 @@ These are the type-specific `rules` hooks. They're all UI-free and unit-testable
 - Removing an element removes its arrows. Removing a zone or network keeps what it holds on the
   diagram, outside it, with its arrows: a removed network's zones keep their figures.
 
-## Colours
+## Colors
 
 | Key | Default | Used for |
 |---|---|---|
@@ -177,7 +177,7 @@ canvas size doesn't change them.
 
 Uses the shared SVG and draw.io writers. Networks and zones are square regions with their names
 in a corner, and the figures map to `PhysicalFigure` looks. The exports use the same outline and
-arrow colours as the editor.
+arrow colors as the editor.
 
 ## Stored data
 
@@ -200,10 +200,10 @@ Rust shape: `Element<PhysicalKind, PhysicalProps>`, a fieldless kind enum with `
 - [x] Zone stacking, swapping, proportional resize, and network copying zones
 - [x] Figures confined to a zone's room. Arrow keys cross zone edges.
 - [x] Firewall stands alone. Removing the last zone removes the network.
-- [x] Zone colours outside networks
+- [x] Zone colors outside networks
 - [x] Zone firewalls on incoming arrows (beyond the prototype)
 - [x] Arrows with protocol and port tags and the default rules
-- [x] 12 custom colours
+- [x] 12 custom colors
 - [x] Per-diagram line thickness for elements, thin or thick (beyond the prototype)
 - [x] View mode, the default when opening from the list: no palette, properties, or grid; the paper fills the window to its edges but scrolls only as far as the drawing goes (with a one-grid margin), which starts in the top-left corner; drag with any button, scroll, zoom, and export (beyond the prototype)
 - [x] Path in the top bar: the diagrams the open one was reached through, from "Diagrams" on, each a link back to it; names longer than 24 characters are cut short, with the full name on hover (beyond the prototype)

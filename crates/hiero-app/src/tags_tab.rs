@@ -318,32 +318,37 @@ impl App {
     /// The form that adds a scene: its name and the tags it shows, or with none ticked, a tag of
     /// its own, the tag of its name or a new one named after it.
     fn scene_form(&mut self, ui: &mut Ui, tags: &[DiagramTag]) {
-        ui.label(RichText::new("New scene").font(fonts::bold(15.0)));
-        ui.add_space(4.0);
         let form = &mut self.form.tags;
-        field_label(ui, "Name", false);
-        ui.add(egui::TextEdit::singleline(&mut form.scene_name).desired_width(260.0));
+        // As the Tags tab's form: the name, with the button beside it.
+        field_label(ui, "New scene", false);
+        let mut add = false;
+        ui.horizontal(|ui| {
+            let edit =
+                ui.add(egui::TextEdit::singleline(&mut form.scene_name).desired_width(260.0));
+            add = edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            if page_button(ui, "Add Scene", true).clicked() {
+                add = true;
+            }
+        });
         if let Some(error) = &form.scene_name_error {
             ui.label(error_text(ui, error));
         }
-        ui.add_space(8.0);
-        field_label(ui, "Tags it shows", false);
-        ui.label(
-            RichText::new("Leave them all unticked to give it a tag of its own, named after it.")
-                .weak(),
-        );
-        for tag in tags {
-            let mut on = form.scene_tags.contains(&tag.id);
-            if ui.checkbox(&mut on, &tag.name).changed() {
-                if on {
-                    form.scene_tags.insert(tag.id.clone());
-                } else {
-                    form.scene_tags.remove(&tag.id);
+        // Only when there are tags to choose: without, the scene gets a tag of its own.
+        if !tags.is_empty() {
+            ui.add_space(8.0);
+            field_label(ui, "Tags it shows", false);
+            for tag in tags {
+                let mut on = form.scene_tags.contains(&tag.id);
+                if ui.checkbox(&mut on, &tag.name).changed() {
+                    if on {
+                        form.scene_tags.insert(tag.id.clone());
+                    } else {
+                        form.scene_tags.remove(&tag.id);
+                    }
                 }
             }
         }
-        ui.add_space(8.0);
-        if page_button(ui, "Add Scene", true).clicked() {
+        if add {
             let ticked: Vec<String> = form.scene_tags.iter().cloned().collect();
             // Its own tag, when none is ticked, made once its name is fine.
             let own = ticked

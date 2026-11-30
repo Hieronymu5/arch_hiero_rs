@@ -122,7 +122,7 @@ fn accent_picker(ui: &mut Ui, current: Accent, brightness: Brightness) -> Option
     const GAP: f32 = 6.0;
     const COLUMNS: usize = 4;
     let colors = palette(ui);
-    let label = format!("Accent colour: {}", current.label());
+    let label = format!("Accent color: {}", current.label());
     // 6px of padding, the colour, 4px, the arrow, and 6px, inside a 1px border; as tall as the
     // theme picker.
     let (rect, toggle) = ui.allocate_exact_size(egui::vec2(48.0, 34.0), egui::Sense::click());
@@ -181,7 +181,7 @@ fn accent_picker(ui: &mut Ui, current: Accent, brightness: Brightness) -> Option
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
         .align(egui::RectAlign::BOTTOM_END)
         .gap(6.0)
-        .accessible_name("Accent colour")
+        .accessible_name("Accent color")
         .frame(
             egui::Frame::new()
                 .fill(colors.surface)
@@ -668,30 +668,6 @@ fn view_controls(ui: &mut Ui, editor: &mut dyn DiagramEditor) -> Option<&'static
     action
 }
 
-/// The diagram's type, in the room left on a toolbar row, centred on the window rather than
-/// on that room, so it stays put whatever buttons are beside it: between editing and viewing,
-/// and on Settings. Where it would run into them, it moves aside to fit.
-fn diagram_type_label(ui: &mut Ui, text: String) {
-    let color = palette(ui).text_muted;
-    let font = fonts::bold(14.0);
-    let room = ui.available_rect_before_wrap();
-    let size = ui
-        .painter()
-        .layout_no_wrap(text.clone(), font.clone(), color)
-        .size()
-        .min(room.size());
-    let label = egui::Label::new(RichText::new(text).font(font).color(color))
-        .wrap_mode(egui::TextWrapMode::Truncate);
-    let half = size.x / 2.0;
-    let centre = ui.ctx().content_rect().center().x;
-    let x = centre.clamp(
-        room.left() + half,
-        (room.right() - half).max(room.left() + half),
-    );
-    let rect = egui::Rect::from_center_size(egui::pos2(x, room.center().y), size);
-    ui.put(rect, label);
-}
-
 /// Where the tag last chosen from the toolbar is kept, while the app runs. One that the
 /// diagram open doesn't have gives way to its top tag.
 fn tag_choice_id() -> egui::Id {
@@ -1114,6 +1090,18 @@ impl App {
         }
     }
 
+    /// The type of the diagram a page is about, such as "Conceptual diagram", shown in the
+    /// header beside the theme picker: on the diagram's page and its Settings.
+    fn page_type_label(&self) -> Option<String> {
+        let (Page::Editor(id) | Page::Details(id)) = &self.page else {
+            return None;
+        };
+        self.open
+            .as_ref()
+            .filter(|o| o.record.meta.id == *id)
+            .map(|o| format!("{} diagram", o.record.type_label()))
+    }
+
     /// A diagram's name, from the list or the open diagram.
     fn diagram_name(&self, id: &DiagramId) -> String {
         self.list
@@ -1265,35 +1253,18 @@ impl App {
                         self.theme = theme;
                         ui.ctx().set_theme(theme);
                     }
+                    // The diagram's type, beside the theme picker.
+                    if let Some(label) = self.page_type_label() {
+                        ui.add_space(8.0);
+                        ui.label(
+                            RichText::new(label)
+                                .font(fonts::bold(14.0))
+                                .color(palette(ui).text_muted),
+                        );
+                    }
                 });
             });
         });
-    }
-
-    fn outcome_ui(&mut self, ui: &mut Ui) {
-        if let Some(outcome) = &self.outcome {
-            let text = if outcome.error {
-                error_text(ui, &outcome.message)
-            } else {
-                RichText::new(&outcome.message)
-            };
-            let error = outcome.error;
-            ui.horizontal(|ui| {
-                // Announced politely when it worked, and at once when it didn't.
-                let message = ui.label(text);
-                ui.ctx().accesskit_node_builder(message.id, |node| {
-                    node.set_live(if error {
-                        egui::accesskit::Live::Assertive
-                    } else {
-                        egui::accesskit::Live::Polite
-                    });
-                });
-                if page_button(ui, "Dismiss", false).clicked() {
-                    self.outcome = None;
-                }
-            });
-            ui.add_space(6.0);
-        }
     }
 
     // The list of diagrams
@@ -1344,7 +1315,6 @@ impl App {
             });
         });
         ui.add_space(8.0);
-        self.outcome_ui(ui);
         if self.list.is_empty() {
             ui.label("No diagrams have been added yet.");
             return;
@@ -1621,9 +1591,7 @@ impl App {
         let meta = open.record.meta.clone();
         let min_canvas = open.editor.min_canvas();
         // Back, which leaves without saving anything changed here, and Save Changes, above
-        // every tab, where the diagram's page has its Back; and the diagram's type where it is
-        // on the diagram's page.
-        let type_label = format!("{} diagram", open.record.type_label());
+        // every tab, where the diagram's page has its Back.
         let changed = self.settings_changed();
         let (back, save) = ui
             .horizontal(|ui| {
@@ -1632,7 +1600,6 @@ impl App {
                     .add_enabled_ui(changed, |ui| page_button(ui, "Save Changes", true))
                     .inner
                     .clicked();
-                diagram_type_label(ui, type_label);
                 (back, save)
             })
             .inner;
@@ -1856,44 +1823,52 @@ impl App {
             });
             return;
         }
+        self.track_editing();
         let (can_undo, can_redo) = (self.can_undo(), self.can_redo());
         let mut action: Option<&'static str> = None;
         if let Some(open) = &mut self.open {
             // The diagram opens at the zoom it was last drawn at.
-            if !std::mem::replace(&mut open.zoom_restored, true)
-                && let Some(percent) = zoom_memory::remembered(ui.ctx(), id)
-            {
-                open.editor.set_zoom_percent(percent);
+            // A diagram with no zoom of its own yet is zoomed out to fit, if it's viewed.
+            if !std::mem::replace(&mut open.zoom_restored, true) {
+                match zoom_memory::remembered(ui.ctx(), id) {
+                    Some(percent) => open.editor.set_zoom_percent(percent),
+                    None => open.editor.fit_when_first_viewed(),
+                }
             }
             // The top bar shows the name, description, and status.
             under_logo(ui, |ui| {
                 ui.horizontal(|ui| {
-                    if page_button(ui, "Back", true).clicked() {
-                        action = Some("back");
-                    }
-                    // Viewing leaves only what doesn't change the diagram: help and exports.
+                    // While viewing: Back, the way out; Edit; Settings; and History. While
+                    // editing: Save and Cancel, the way back to viewing, then Undo and Redo.
                     let viewing = open.editor.viewing();
-                    let (label, hint) = if viewing {
-                        ("Edit", "Change the diagram")
-                    } else {
-                        ("View", "Look around without changing anything")
-                    };
-                    if page_button(ui, label, false).on_hover_text(hint).clicked() {
-                        open.editor.set_viewing(!viewing);
-                    }
-                    if !viewing {
+                    if viewing {
+                        if page_button(ui, "Back", true).clicked() {
+                            action = Some("back");
+                        }
+                        if page_button(ui, "Edit", false)
+                            .on_hover_text("Change the diagram")
+                            .clicked()
+                        {
+                            action = Some("edit");
+                        }
                         if page_button(ui, "Settings", false).clicked() {
                             action = Some("details");
                         }
-                        let save = ui.add_enabled_ui(!open.status.saved, |ui| {
-                            page_button(ui, "Save", false)
-                        });
-                        if save
-                            .inner
-                            .on_hover_text("Record a version (Cmd+S)")
+                        if page_button(ui, "History", false).clicked() {
+                            action = Some("history");
+                        }
+                    } else {
+                        if page_button(ui, "Save", true)
+                            .on_hover_text("Keep the changes as a version, and go back to viewing")
                             .clicked()
                         {
-                            action = Some("save");
+                            action = Some("save_edit");
+                        }
+                        if page_button(ui, "Cancel", false)
+                            .on_hover_text("Undo the changes, and go back to viewing")
+                            .clicked()
+                        {
+                            action = Some("cancel_edit");
                         }
                         let undo = ui.add_enabled_ui(can_undo, |ui| page_button(ui, "Undo", false));
                         if undo.inner.on_hover_text("Cmd+Z").clicked() {
@@ -1903,9 +1878,6 @@ impl App {
                         if redo.inner.on_hover_text("Shift+Cmd+Z").clicked() {
                             action = Some("redo");
                         }
-                        if page_button(ui, "History", false).clicked() {
-                            action = Some("history");
-                        }
                     }
                     // On the right the downloads, then how the canvas is shown: the grid, while
                     // editing, the help, and the zoom; and the diagram's type between.
@@ -1913,17 +1885,8 @@ impl App {
                         if let Some(export) = view_controls(ui, open.editor.as_mut()) {
                             action = Some(export);
                         }
-                        diagram_type_label(ui, format!("{} diagram", open.record.type_label()));
                     });
                 });
-                if let Some(message) = &open.save_failed {
-                    ui.label(error_text(ui, &format!("Your last change couldn't be saved. Make another change to try again. ({message})")));
-                }
-                if let Some(notice) = &open.notice {
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(notice).color(Color32::from_rgb(180, 110, 0)));
-                    });
-                }
             });
             ui.add_space(5.0);
             // The line under the toolbar runs from edge to edge of the window, past the page's
@@ -1963,7 +1926,9 @@ impl App {
             Some("history") => self.go(Page::History(id.clone())),
             Some("undo") => self.undo(),
             Some("redo") => self.redo(),
-            Some("save") => self.ask_save_version(),
+            Some("edit") => self.start_editing(),
+            Some("save_edit") => self.save_editing(),
+            Some("cancel_edit") => self.cancel_editing(),
             _ => {}
         }
     }
@@ -2009,6 +1974,7 @@ impl App {
         self.dialog = Some(Dialog::SaveVersion {
             description: String::new(),
             next,
+            then_view: false,
         });
     }
 
@@ -2020,7 +1986,6 @@ impl App {
             self.go_back();
         }
         ui.add_space(8.0);
-        self.outcome_ui(ui);
         let status = self.status_of(id);
         let versions = match self.store.list_versions(id) {
             Ok(v) => v,
@@ -2119,7 +2084,11 @@ impl App {
                         }
                     });
                 }
-                Dialog::SaveVersion { description, next: number } => {
+                Dialog::SaveVersion {
+                    description,
+                    next: number,
+                    then_view,
+                } => {
                     ui.heading(format!("Save version {number}"));
                     ui.label("Description (optional)");
                     let edit = ui.add(
@@ -2139,7 +2108,8 @@ impl App {
                     ui.horizontal(|ui| {
                         if (page_button(ui, "Save version", true).clicked() || enter) && valid.is_ok() {
                             let text = description.clone();
-                            next = Some(Box::new(move |app| app.save_version(&text)));
+                            let then_view = *then_view;
+                            next = Some(Box::new(move |app| app.save_version_then(&text, then_view)));
                             keep = false;
                         }
                         if page_button(ui, "Cancel", false).clicked() {

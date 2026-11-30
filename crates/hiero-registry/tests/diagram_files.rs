@@ -273,15 +273,15 @@ fn colours() {
     );
     assert_eq!(
         refused(c(), set(D, "colors", json!({"nope": "#000000"}))),
-        "The diagram: The colour “nope” isn’t one this type has."
+        "The diagram: The color “nope” isn’t one this type has."
     );
     assert_eq!(
         refused(c(), set(D, "colors", json!({"lines": "#FF0000"}))),
-        "The diagram: The colour “lines” must be written as #rrggbb."
+        "The diagram: The color “lines” must be written as #rrggbb."
     );
     assert_eq!(
         refused(c(), set(D, "colors", json!({"domains": "#f5f5f5"}))),
-        "The diagram: The colour “domains” must be left out when it’s the default."
+        "The diagram: The color “domains” must be left out when it’s the default."
     );
     assert_eq!(
         refused(physical(), set(D, "colors", json!({"servers": "#00ff00"}))),

@@ -128,7 +128,7 @@ pub struct DetailsParams {
     /// An empty string clears it.
     #[serde(default)]
     pub description: Option<String>,
-    /// Colours to set, by key from list_diagram_types, as "#rrggbb". Only colours that differ
+    /// Colors to set, by key from list_diagram_types, as "#rrggbb". Only colors that differ
     /// from the defaults are kept. An empty object resets them all.
     #[serde(default)]
     pub colors: Option<BTreeMap<String, String>>,
@@ -376,7 +376,7 @@ impl HieroServer {
 #[tool_router]
 impl HieroServer {
     #[tool(
-        description = "Every diagram type, with its kinds of element (what each can contain and connect to), what its elements' and arrows' props can be, the values of props with a fixed list (such as a deployed component's techStack ids), and its colours.",
+        description = "Every diagram type, with its kinds of element (what each can contain and connect to), what its elements' and arrows' props can be, the values of props with a fixed list (such as a deployed component's techStack ids), and its colors.",
         annotations(read_only_hint = true)
     )]
     pub async fn list_diagram_types(&self) -> ToolResult {
@@ -476,7 +476,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Changes a diagram's name, description, colours, line weight (how thick elements' lines are), canvas size (the area elements can be placed on), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), or scenes (views showing some of the tags, stepped through while viewing). Its type can't be changed."
+        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), canvas size (the area elements can be placed on), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), or scenes (views showing some of the tags, stepped through while viewing). Its type can't be changed."
     )]
     pub async fn update_diagram_details(
         &self,
@@ -708,7 +708,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Exports a diagram, or a saved version, as zip (the diagram file, to `path`), svg, or drawio (returned as text, and written to `path` if given). A zip of the current diagram holds its sub diagrams too (the diagrams added from its elements, and theirs), which import_diagram brings back under it; the result lists the diagrams the zip holds (id, name, type, and parentId), the diagram itself first. A drawio file of the current diagram adds the diagrams its elements open (subDiagramId), then any of its sub diagrams none opens, as more pages, each such element linking to its page. A version's zip or drawio comes alone. A conceptual diagram's svg, and its drawio pages, have a legend to the right of the drawing, lined up with its bottom: what the solid (automated) and dashed (manual) lines and the colours of domains, applications, components, entities, and processes mean, the date of the export, and the version shown (\"Version 3\", or \"Draft after version 3\" when it has changed since). A deployed component diagram's have one too: what the colours of core components and internal and external dependencies mean, and the name of each tech stack logo the diagram shows. Links to deleted diagrams are left out. Won't replace a file unless overwrite is true.",
+        description = "Exports a diagram, or a saved version, as zip (the diagram file, to `path`), svg, or drawio (returned as text, and written to `path` if given). A zip of the current diagram holds its sub diagrams too (the diagrams added from its elements, and theirs), which import_diagram brings back under it; the result lists the diagrams the zip holds (id, name, type, and parentId), the diagram itself first. A drawio file of the current diagram adds the diagrams its elements open (subDiagramId), then any of its sub diagrams none opens, as more pages, each such element linking to its page. A version's zip or drawio comes alone. A conceptual diagram's svg, and its drawio pages, have a legend to the right of the drawing, lined up with its bottom: what the solid (automated) and dashed (manual) lines and the colors of domains, applications, components, entities, and processes mean, the date of the export, and the version shown (\"Version 3\", or \"Draft after version 3\" when it has changed since). A deployed component diagram's have one too: what the colors of core components and internal and external dependencies mean, and the name of each tech stack logo the diagram shows. Links to deleted diagrams are left out. Won't replace a file unless overwrite is true.",
         annotations(read_only_hint = true)
     )]
     pub async fn export_diagram(&self, Parameters(p): Parameters<ExportParams>) -> ToolResult {

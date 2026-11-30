@@ -101,7 +101,20 @@ pub fn select<T: Clone + PartialEq>(
 }
 
 /// A section heading in a panel.
+/// The size of a section's name in a panel, such as Tags or Arrows in an element's properties:
+/// bigger than its fields' labels, which are the body text's size.
+pub const SECTION_HEADING_SIZE: f32 = 18.0;
+/// The size of a panel's title, such as Elements or Properties: bigger than its sections'.
+pub const PANEL_TITLE_SIZE: f32 = 20.0;
+
+/// A section's name in a panel.
 pub fn heading(ui: &mut Ui, text: &str) {
     ui.add_space(4.0);
-    ui.label(RichText::new(text).font(crate::fonts::bold(15.0)));
+    ui.label(RichText::new(text).font(crate::fonts::bold(SECTION_HEADING_SIZE)));
+}
+
+/// A panel's title, such as Elements, Properties, or Tags.
+pub fn panel_title(ui: &mut Ui, text: &str) {
+    ui.add_space(4.0);
+    ui.label(RichText::new(text).font(crate::fonts::bold(PANEL_TITLE_SIZE)));
 }

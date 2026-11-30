@@ -22,7 +22,7 @@ use hiero_core::stored::{ContentError, StoredContent};
 use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
 use crate::theme::{element_button, page_button, palette, selection_color};
 use crate::view::{View, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP};
-use crate::widgets::{self, heading, select, text_field};
+use crate::widgets::{self, heading, panel_title, select, text_field};
 
 mod inline;
 mod tags;
@@ -381,6 +381,9 @@ fn paper_colors(dark: bool) -> (Color32, Color32) {
 }
 /// The size of handles on screen, whatever the zoom.
 const HANDLE: f32 = 12.0;
+/// The least a diagram is zoomed to fit the view when it's first viewed, so what can be pressed
+/// on it stays large enough to press.
+const FIT_MIN: f32 = 0.5;
 const CONNECT_RADIUS: f32 = 7.0;
 
 /// How far the pointer may move, in points, for a press and release to count as a click.
@@ -404,6 +407,9 @@ pub fn set_show_grid(ctx: &egui::Context, show: bool) {
 pub struct Editor<T: DiagramView> {
     pub eng: Engine<T>,
     view: View,
+    /// Set until the canvas is first drawn, when the diagram has no zoom of its own yet: if it's
+    /// being viewed then, it's zoomed out to fit.
+    fit_pending: bool,
     drag: Drag,
     focus: Focus,
     selection_before_focus: Option<Vec<ElementId>>,
@@ -500,6 +506,7 @@ impl<T: DiagramView> Editor<T> {
         Self {
             eng,
             view,
+            fit_pending: false,
             drag: Drag::None,
             focus: Focus::Canvas,
             selection_before_focus: None,
@@ -597,6 +604,33 @@ impl<T: DiagramView> Editor<T> {
 
     pub fn viewing(&self) -> bool {
         self.viewing
+    }
+
+    /// Zooms out until `area`, what's drawn, fits `viewport`, when it doesn't at the zoom it's
+    /// at, as large imported diagrams often don't: no further than [`FIT_MIN`], so what can be
+    /// pressed stays large enough to press (WCAG 2.5.8). When it still doesn't fit, the view
+    /// starts on the middle of its top.
+    fn fit_view(&mut self, area: Rect, viewport: egui::Rect) {
+        let (width, height) = (viewport.width(), viewport.height());
+        if width <= 0.0 || height <= 0.0 || area.width <= 0.0 || area.height <= 0.0 {
+            return;
+        }
+        let margin = 2.0 * 40.0;
+        #[expect(clippy::cast_possible_truncation, reason = "canvas pixels")]
+        let fit =
+            ((width - margin) / area.width as f32).min((height - margin) / area.height as f32);
+        if fit >= self.view.zoom {
+            return;
+        }
+        let zoom = ((fit * 100.0).floor() / 100.0).max(FIT_MIN);
+        let (shown_w, shown_h) = (f64::from(width / zoom), f64::from(height / zoom));
+        let x = if zoom > fit {
+            area.x + area.width / 2.0 - shown_w / 2.0
+        } else {
+            area.x
+        };
+        self.view
+            .show(Rect::new(x, area.y, shown_w, shown_h), viewport);
     }
 
     /// Starts or stops viewing. Viewing drops the selection and anything being dragged, so
@@ -845,7 +879,7 @@ impl<T: DiagramView> Editor<T> {
                         .auto_shrink(false)
                         .show(ui, |ui| {
                             crate::theme::form_style(ui);
-                            heading(ui, "Properties");
+                            panel_title(ui, "Properties");
                             self.properties_body(ui);
                         });
                 });
@@ -970,7 +1004,7 @@ impl<T: DiagramView> Editor<T> {
     }
 
     fn palette_ui(&mut self, ui: &mut Ui) {
-        heading(ui, "Elements");
+        panel_title(ui, "Elements");
         ui.label(
             RichText::new("Drag onto the canvas, or click to add.")
                 .weak()
@@ -1320,6 +1354,9 @@ impl<T: DiagramView> Editor<T> {
         // While viewing, a drawing smaller than the window sits in its top-left corner.
         self.view.centred = !self.viewing;
         self.view.clamp(rect);
+        if std::mem::take(&mut self.fit_pending) && self.viewing {
+            self.fit_view(area, rect);
+        }
         // The camera framing a scene stands in for scrolling to its section.
         let now = ui.input(|i| i.time);
         let framing = self.move_camera(ui.ctx(), area, rect, now);
@@ -2441,6 +2478,9 @@ pub trait DiagramEditor {
     fn zoom_percent(&self) -> u32;
     /// The zoom to remember as the user's own: none while it's the one a scene's camera set.
     fn zoom_to_remember(&self) -> Option<u32>;
+    /// Zooms out to fit the diagram when the canvas is first drawn, if it's being viewed then
+    /// and doesn't fit: for a diagram with no zoom of its own yet.
+    fn fit_when_first_viewed(&mut self);
     /// Whether there's further to zoom in, and further to zoom out.
     fn can_zoom(&self) -> (bool, bool);
     fn announcement(&self) -> &str;
@@ -2549,6 +2589,10 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
 
     fn zoom_to_remember(&self) -> Option<u32> {
         Editor::zoom_to_remember(self)
+    }
+
+    fn fit_when_first_viewed(&mut self) {
+        self.fit_pending = true;
     }
 
     fn can_zoom(&self) -> (bool, bool) {

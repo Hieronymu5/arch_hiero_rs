@@ -6,6 +6,7 @@ mod devtools;
 mod editors;
 mod format;
 mod list_sort;
+mod notifications;
 mod pages;
 mod tags_tab;
 mod trail;
@@ -204,6 +205,8 @@ impl eframe::App for Shell {
         });
         app.dialogs(&ctx);
         app.collect_changes();
+        app.post_messages();
+        app.toasts.ui(&ctx);
         app.editor_request();
         app.shortcuts(&ctx);
         app.save_if_due();

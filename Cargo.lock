@@ -1817,6 +1817,7 @@ dependencies = [
  "image",
  "jiff 0.2.46",
  "rfd",
+ "tempfile",
 ]
 
 [[package]]

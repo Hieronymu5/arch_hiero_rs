@@ -99,8 +99,12 @@ Crate boundaries:
   diagram that no longer exists is *dead*: treat it as no link, leave it out of exports, and
   drop it when a version is saved (`Store::save_version` does this).
 - No usernames anywhere: records carry dates only.
-- **Two kinds of save:** every change autosaves to the current record. The Save button records
-  an immutable version in `diagram_versions`, with an optional description (≤ 200 characters) asked for in the Save prompt. The status is *Saved* when the current content
+- **Two kinds of save:** every change autosaves to the current record. A diagram is viewed
+  until Edit is pressed (Back, Edit, Settings, History); while editing, Save and Cancel end it
+  (Save, Cancel, Undo, Redo). Save records an immutable version in `diagram_versions`, with an
+  optional description (≤ 200 characters) asked for in the Save prompt, unless nothing changed
+  since Edit; Cmd+S records one without ending editing. Cancel puts back the diagram as it was
+  when Edit was pressed, as one undo step. The status is *Saved* when the current content
   hash equals the latest version's hash. Snapshot types must serialise deterministically, so
   use `Vec`/`BTreeMap` and never `HashMap`, or the hash breaks.
 - **History is append-only, except for an explicit Delete.** Reverting records the old content

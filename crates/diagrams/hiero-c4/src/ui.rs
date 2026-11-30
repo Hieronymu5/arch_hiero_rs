@@ -166,7 +166,7 @@ impl DiagramView for C4 {
             with.description = Some(description).filter(|d| !d.trim().is_empty());
             field = Some("description");
         }
-        widgets::label(ui, "Colour", false);
+        widgets::label(ui, "Color", false);
         ui.horizontal_wrapped(|ui| {
             for value in Color::CHOICES {
                 if ui

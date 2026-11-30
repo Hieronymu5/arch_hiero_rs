@@ -1,6 +1,6 @@
 # Deployed component diagram
 
-**Type id:** `deployed-component` · **Has arrows:** no · **Custom colours:** no (fixed scheme) · **Line weight:** medium by default
+**Type id:** `deployed-component` · **Has arrows:** no · **Custom colors:** no (fixed scheme) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-deployed`
 **Prototype source:** `arch_hiero/src/app/diagrams/deployed-component/`,
 `model/deployed-component-diagram.ts`, `model/tech-stack.ts`,
@@ -44,9 +44,9 @@ This type has no free placement. Everything is **arranged** automatically:
 **Layer anatomy:** a characteristics bar straddling the top edge (only when the layer has
 characteristics), then the layer name.
 
-## Colours (fixed in the editor and in exports, regardless of app theme)
+## Colors (fixed in the editor and in exports, regardless of app theme)
 
-| Use | Colour |
+| Use | Color |
 |---|---|
 | Layer fill / border | `#e6e6e6` / `#b3b3b3` |
 | Bars and the instance oval | `#f5f5f5` |
@@ -55,7 +55,7 @@ characteristics), then the layer name.
 | Logo boxes | `#ffffff`, white on the dark canvas too, so dark logos show |
 | Text | `#1b1f24` |
 
-Each component's own colours depend on its **Type**:
+Each component's own colors depend on its **Type**:
 
 | Type (`dependency`) | Label | Fill | Border |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Each component's own colours depend on its **Type**:
 | `internal` | Internal Dependency | `#fff2cc` | `#d6b656` |
 | `external` | External Dependency | `#f8cecc` | `#b85450` |
 
-These fills are also used by physical zone colours, so the table lives in
+These fills are also used by physical zone colors, so the table lives in
 `hiero-core::palette`.
 
 ## Line weight
@@ -136,7 +136,7 @@ Text is fitted with `fit_text`, which truncates with an ellipsis.
 Both exports, and viewing, put a legend 20 px to the right of the layers (the gap between
 layers), its bottom level with the drawing's, or level with its top when the legend is the
 taller: a 320 px wide card like the conceptual diagram's, its border as wide as the diagram's
-lines, with the Core Component, Internal Dependency, and External Dependency colours one under
+lines, with the Core Component, Internal Dependency, and External Dependency colors one under
 another, each in its own border, then, under a bold "Technology Stack" heading, each logo the
 diagram shows, once, two to a row, in the catalogue's order, with its name (on the canvas, each
 on a white chip, so dark logos show in the dark theme; exports have no chips). A logo that doesn't
@@ -166,7 +166,7 @@ Rust shape: `Element<DeployedKind, DeployedProps>`, with `DeployedProps { charac
 - [x] Characteristics bar on layers
 - [x] Keyboard and drag reordering, and moving components between layers
 - [x] 92-item tech stack picker with grouped, collapsible categories
-- [x] Dependency colours
+- [x] Dependency colors
 - [x] Per-diagram line thickness for elements, thin or thick (beyond the prototype)
 - [x] View mode, the default when opening from the list: no palette, properties, or grid; the paper fills the window to its edges but scrolls only as far as the drawing goes (with a one-grid margin), which starts in the top-left corner; drag with any button, scroll, zoom, and export (beyond the prototype)
 - [x] Path in the top bar: the diagrams the open one was reached through, from "Diagrams" on, each a link back to it; names longer than 24 characters are cut short, with the full name on hover (beyond the prototype)

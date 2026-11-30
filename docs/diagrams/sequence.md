@@ -1,6 +1,6 @@
 # Sequence
 
-**Type id:** `sequence` · **Sub types:** none · **Has arrows:** yes (messages) · **Custom colours:** no (each participant picks one of four) · **Line weight:** medium by default
+**Type id:** `sequence` · **Sub types:** none · **Has arrows:** yes (messages) · **Custom colors:** no (each participant picks one of four) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-sequence`
 **Reference:** UML sequence diagrams (no prototype: new in the Rust app)
 
@@ -17,10 +17,10 @@ the conceptual diagram's actors, applications, and components, drawn the same wa
 | `application` | Application | 160×80, resizable in width | A box with its name in bold, and any description under it | `color` |
 | `component` | Component | 160×80, resizable in width | A box as an application is, or a database or storage figure (120×80) with its name under it | `color`, `componentType: "database" \| "storage"` |
 
-Every participant has a **colour**: blue (the default, left out), `green`, `red`, or
+Every participant has a **color**: blue (the default, left out), `green`, `red`, or
 `yellow`, from the shared palette (`hiero_core::palette`). The participant is filled with its
 light shade and bordered with its dark one, and its lifeline and activations take the same
-colour.
+color.
 
 Every participant has a **name**: required, at most 100 characters, drawn in bold.
 Applications and components also have an optional **description** (the element's
@@ -82,7 +82,7 @@ none.
 
 ### Activations
 
-A call opens an **activation** on its receiver: a 12 px bar on its lifeline, in its colour,
+A call opens an **activation** on its receiver: a 12 px bar on its lifeline, in its color,
 from the call down to the receiver's next return, which closes it. A call that's never
 answered lasts until the last message to or from its receiver. Activations nest: a call
 received while one is open draws its bar 6 px to the right, over the first. Messages start and
@@ -98,7 +98,7 @@ heads for calls, `open` for the others, returns dashed), with loops for messages
 
 ## Checklist
 
-- [x] Actors, applications, and components in a row, coloured blue, green, red, or yellow with
+- [x] Actors, applications, and components in a row, colored blue, green, red, or yellow with
       their lifelines
 - [x] Bold names, and optional descriptions on applications and components, their boxes
       growing to fit

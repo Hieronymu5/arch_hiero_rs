@@ -735,17 +735,17 @@ fn check_colors<T: DiagramType>(key: &str, value: &Value) -> Result<(), String> 
     let colors: BTreeMap<&String, &Value> = colors.iter().collect();
     for (field, color) in colors {
         if !T::Colors::FIELDS.iter().any(|(k, _)| k == field) {
-            return Err(format!("The colour “{field}” isn’t one this type has."));
+            return Err(format!("The color “{field}” isn’t one this type has."));
         }
         let text = color
             .as_str()
             .filter(|c| is_hex_color(c) && c.to_lowercase() == *c);
         let Some(text) = text else {
-            return Err(format!("The colour “{field}” must be written as #rrggbb."));
+            return Err(format!("The color “{field}” must be written as #rrggbb."));
         };
         if defaults.get(field).as_deref() == Some(text) {
             return Err(format!(
-                "The colour “{field}” must be left out when it’s the default."
+                "The color “{field}” must be left out when it’s the default."
             ));
         }
     }

@@ -1,6 +1,6 @@
 # Conceptual diagram
 
-**Type id:** `conceptual` · **Has arrows:** yes · **Custom colours:** yes (9) · **Line weight:** medium by default
+**Type id:** `conceptual` · **Has arrows:** yes · **Custom colors:** yes (9) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-conceptual`
 **Prototype source:** `arch_hiero/src/app/diagrams/conceptual/`, `model/conceptual-diagram.ts`
 
@@ -13,7 +13,7 @@ All sizes are in canvas pixels and are multiples of the 20 px grid. *Layer* sets
 order for elements that aren't inside a container (lower layers are drawn first, behind higher
 ones). Elements inside a container are always drawn on top of it.
 
-| Kind | Label | Default size | Fill colour | Can contain | Arrows to | Layer | Notes |
+| Kind | Label | Default size | Fill color | Can contain | Arrows to | Layer | Notes |
 |---|---|---|---|---|---|---|---|
 | `actor` | Actor | 120×80 | applications (person) / connectors (bot) | – | actor, application, component, domain, job, process, entity, file | 3 | A person figure with the name underneath. The **Bot** option draws it as a bot. The **Group** option, beside it, draws it as a group, such as a team or a swarm of agents: three people, or bots, one in front of two (as a high level diagram's actors are), scaled by 46/56 to stand as tall as one, so its area, name, and arrows stay where they were. Its lines keep their width. |
 | `domain` | Domain | 480×180 | domains | application | – | 0 | A filled `region` with its name as a header, or along its bottom, and any description under the name. Resizable. |
@@ -23,7 +23,7 @@ ones). Elements inside a container are always drawn on top of it.
 | `job` | Job | 160×40 | connectors | – | actor, application, component, domain, process, entity, file | 3 | Something that runs on a schedule. Resizable, down to 120×40. |
 | `entity` | Entity | 140×40 | data | – | – | 3 | Resizable, down to 120×40. |
 | `file` | File | 120×80 | data | – | – | 3 | Data kept as a file, such as an export. Placed as an entity is, but drawn as a figure: an upright page with its upper-left corner folded down and five lines of text, with the name underneath. |
-| `section` | Section | 480×40 | – | – | – | 3 | A horizontal line with short end ticks and the name centred on it, in the *section names* colour. It names the part of the diagram below it. Resizes across only, from handles on its two ends. |
+| `section` | Section | 480×40 | – | – | – | 3 | A horizontal line with short end ticks and the name centred on it, in the *section names* color. It names the part of the diagram below it. Resizes across only, from handles on its two ends. |
 
 Containers grow to fit what they hold: a 40 px header (60 for an application with a
 description) and 20 px of padding around their children.
@@ -85,9 +85,9 @@ Removing an element removes its arrows. Removing a domain, application, or compo
 what it holds on the diagram, outside it, with its arrows; anything nested deeper stays in its
 own container.
 
-## Colours
+## Colors
 
-Each diagram can override any of these. Only colours that differ from the defaults are stored.
+Each diagram can override any of these. Only colors that differ from the defaults are stored.
 
 | Key | Default | Used for |
 |---|---|---|
@@ -104,17 +104,17 @@ Each diagram can override any of these. Only colours that differ from the defaul
 Text on a fill is black or white, whichever has more contrast (WCAG). This uses
 `hiero_core::color::readable_text`.
 
-**Schemes.** Settings' Appearance tab has a Scheme dropdown above the colours, offering ten
+**Schemes.** Settings' Appearance tab has a Scheme dropdown above the colors, offering ten
 schemes to start from (`hiero_core::color_schemes`): Classic (the defaults), Sandy Beach,
 Fiery, Citrus Forest, Sunset Coral Reef, Fiery Aurora Nights, and Bright Summer Mix (each from a
-popular Coolors palette), Sandstone, Clear Sight, and High Contrast. Each sets all nine colours,
-and shows its four key colours (applications, components, data, processes) as dots. Picking one sets every colour to it; the dropdown reads Custom once a colour differs from
+popular Coolors palette), Sandstone, Clear Sight, and High Contrast. Each sets all nine colors,
+and shows its four key colors (applications, components, data, processes) as dots. Picking one sets every color to it; the dropdown reads Custom once a color differs from
 every scheme. Every scheme's fills keep their text to WCAG AA (4.5:1) in light and on the dark
 canvas, and its section names against its domains.
 
-In dark mode, the scheme dots and the colour swatches (a physical diagram's too) show the
-colours as the dark canvas draws them, with a hint saying so; the pickers still set the light
-colours they come from.
+In dark mode, the scheme dots and the color swatches (a physical diagram's too) show the
+colors as the dark canvas draws them, with a hint saying so; the pickers still set the light
+colors they come from.
 
 ## Line weight
 
@@ -175,11 +175,11 @@ typing names and arrow text in place) is the shared editor engine (`hiero-editor
   as wide as the diagram's lines, with a grey band holding "Legend", the solid
   (Automated) and dashed (Manual) arrow lines on one row, square swatches two to a row
   (Domain and Application, Component and Interface, Entity and Process) in the diagram's own
-  colours (Interface in the connector colour), and a grey band at the bottom with "Generated
+  colors (Interface in the connector color), and a grey band at the bottom with "Generated
   <date>" on the left and, in bold on the right, the version shown: "Version 3", "Draft
   after version 3" when the diagram has changed since, or "Draft" before its first version.
   Each conceptual page of a multi-page export has its own. The SVG export draws the same
-  legend in the same place, and viewing shows it there too, in the canvas's colours, stamped
+  legend in the same place, and viewing shows it there too, in the canvas's colors, stamped
   as an export made now would be; editing shows none.
 
 ## Stored data (`elements.props` / `connections.props` JSON)
@@ -208,8 +208,8 @@ Rust shape: `Element<ConceptualKind, ConceptualProps>`, where `ConceptualKind` i
 - [x] Actors as a group of people or bots, in the editor, SVG, and draw.io (a stencil of the three)
 - [x] Arrow draw, route, select, straighten, and place automatically. Arrow keys nudge the selected arrow.
 - [x] Arrow text, mode, bidirectional, payload (an e-mail or a file), connector, and transformation
-- [x] Per-diagram colours with "Use the default colors"
-- [x] Colour schemes to start from, in a Scheme dropdown
+- [x] Per-diagram colors with "Use the default colors"
+- [x] Color schemes to start from, in a Scheme dropdown
 - [x] Per-diagram line thickness for elements, thin or thick (beyond the prototype)
 - [x] View mode, the default when opening from the list: no palette, properties, or grid; the paper fills the window to its edges but scrolls only as far as the drawing goes (with a one-grid margin), which starts in the top-left corner; drag with any button, scroll, zoom, and export (beyond the prototype)
 - [x] A description on domains, under the name in its band, which grows to fit it (beyond the prototype)

@@ -1,6 +1,6 @@
 # Flowchart
 
-**Type id:** `flowchart` · **Sub types:** none · **Has arrows:** yes (flows) · **Custom colours:** no (a fixed colour per kind) · **Line weight:** medium by default
+**Type id:** `flowchart` · **Sub types:** none · **Has arrows:** yes (flows) · **Custom colors:** no (a fixed color per kind) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-flowchart`; its shapes go in `hiero-core` next to C4's
 **Reference:** ISO 5807 flowchart symbols (no prototype: new in the Rust app)
 
@@ -124,7 +124,7 @@ style to pick:
 - **Not refused** (a flowchart can be half drawn): a decision with fewer than two arrows out,
   arrows out of a decision without labels, a step no arrow reaches.
 
-## Colours
+## Colors
 
 Fixed per kind, the same in the editor and the exports. Text is the usual dark text; the
 fills come from `hiero-core::palette` where a match exists.
