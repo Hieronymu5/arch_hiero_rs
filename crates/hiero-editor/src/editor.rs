@@ -428,6 +428,11 @@ pub struct Editor<T: DiagramView> {
     /// Set until the canvas is first drawn, when the diagram has no zoom of its own yet: if it's
     /// being viewed then, it's zoomed out to fit.
     fit_pending: bool,
+    /// Whether the fit waiting is to the drawing's size, from [`FIT_MIN`] to 100%, in or out,
+    /// and whether viewing or editing (see [`Editor::fit_on_next_draw`]).
+    fit_exact: bool,
+    /// Whether the canvas is to show its top-left corner when it's next drawn, at its zoom.
+    start_pending: bool,
     drag: Drag,
     focus: Focus,
     selection_before_focus: Option<Vec<ElementId>>,
@@ -536,6 +541,8 @@ impl<T: DiagramView> Editor<T> {
             view,
             perspective: None,
             fit_pending: false,
+            fit_exact: false,
+            start_pending: false,
             drag: Drag::None,
             focus: Focus::Canvas,
             selection_before_focus: None,
@@ -711,7 +718,8 @@ impl<T: DiagramView> Editor<T> {
     /// at, as large imported diagrams often don't: no further than [`FIT_MIN`], so what can be
     /// pressed stays large enough to press (WCAG 2.5.8). When it still doesn't fit, the view
     /// starts on the middle of its top.
-    fn fit_view(&mut self, area: Rect, viewport: egui::Rect) {
+    /// With `exact`, the zoom is the drawing's fit, from [`FIT_MIN`] to 100%, zooming in too.
+    fn fit_view(&mut self, area: Rect, viewport: egui::Rect, exact: bool) {
         let (width, height) = (viewport.width(), viewport.height());
         if width <= 0.0 || height <= 0.0 || area.width <= 0.0 || area.height <= 0.0 {
             return;
@@ -720,12 +728,14 @@ impl<T: DiagramView> Editor<T> {
         #[expect(clippy::cast_possible_truncation, reason = "canvas pixels")]
         let fit =
             ((width - margin) / area.width as f32).min((height - margin) / area.height as f32);
-        if fit >= self.view.zoom {
+        if !exact && fit >= self.view.zoom {
             return;
         }
         let zoom = ((fit * 100.0).floor() / 100.0).max(FIT_MIN);
+        let zoom = if exact { zoom.min(1.0) } else { zoom };
         let (shown_w, shown_h) = (f64::from(width / zoom), f64::from(height / zoom));
-        let x = if zoom > fit {
+        // A fit to the drawing's size shows its left edge, as a drawing read from there.
+        let x = if zoom > fit && !exact {
             area.x + area.width / 2.0 - shown_w / 2.0
         } else {
             area.x
@@ -761,6 +771,19 @@ impl<T: DiagramView> Editor<T> {
     /// yet (see `Engine::set_rehoming`).
     pub fn set_rehoming(&mut self, rehoming: bool) {
         self.eng.set_rehoming(rehoming);
+    }
+
+    /// Zooms to fit the drawing when the canvas is next drawn, viewing or editing: as large as
+    /// shows all of it, from [`FIT_MIN`] to 100%.
+    pub fn fit_on_next_draw(&mut self) {
+        self.fit_pending = true;
+        self.fit_exact = true;
+    }
+
+    /// Shows the canvas's top-left corner when it's next drawn, at the zoom it's at, such as
+    /// for another drawing put in its place.
+    pub fn show_from_start(&mut self) {
+        self.start_pending = true;
     }
 
     /// Whether the editor shows the selection's properties on its right.
@@ -1566,9 +1589,28 @@ impl<T: DiagramView> Editor<T> {
         // While viewing, a drawing smaller than the window sits in its top-left corner.
         self.view.centred = !self.viewing;
         self.view.clamp(rect);
-        // Kept until the diagram is first viewed, if it opens for editing.
-        if self.viewing && std::mem::take(&mut self.fit_pending) {
-            self.fit_view(area, rect);
+        // Kept until the diagram is first viewed, if it opens for editing, unless it's a fit
+        // to the drawing's size, which is made either way.
+        if self.fit_pending && (self.viewing || self.fit_exact) {
+            self.fit_pending = false;
+            self.start_pending = false;
+            let exact = std::mem::take(&mut self.fit_exact);
+            // A fit to the drawing's size is to the drawing, editing too, not the canvas.
+            let fitted = if exact && !self.viewing {
+                viewed_area(self.still_scene().bounds, self.eng.canvas())
+            } else {
+                area
+            };
+            self.fit_view(fitted, rect, exact);
+        } else if std::mem::take(&mut self.start_pending) {
+            let zoom = f64::from(self.view.zoom);
+            let shown = Rect::new(
+                area.x,
+                area.y,
+                f64::from(rect.width()) / zoom,
+                f64::from(rect.height()) / zoom,
+            );
+            self.view.show(shown, rect);
         }
         // The camera framing a scene stands in for scrolling to its section.
         let now = ui.input(|i| i.time);

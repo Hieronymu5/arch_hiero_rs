@@ -229,7 +229,8 @@ impl ModelEditor {
             .clone()
             .filter(|v| offered.contains(v) || model_view(&self.workspace, v, DRAWN_AT).is_some())
             .or_else(|| offered.last().cloned());
-        let changed_view = view != self.view;
+        // Against the view drawn, as a view chosen is set before it's drawn.
+        let changed_view = view.as_ref() != self.drawn.as_ref().map(|d| &d.choice);
         self.view = view;
         self.drawn = self
             .view
@@ -255,8 +256,9 @@ impl ModelEditor {
         // On a deployment view, what's dragged onto a node is deployed there.
         self.canvas
             .set_rehoming(drawn.choice.kind == ModelViewKind::Deployment);
-        if changed_view && self.viewing {
-            self.canvas.fit_when_first_viewed();
+        // Another view keeps the zoom the model's shown at, the last chosen, from its start.
+        if changed_view {
+            self.canvas.show_from_start();
         }
     }
 
@@ -980,8 +982,10 @@ impl DiagramEditor for ModelEditor {
         self.canvas.zoom_to_remember()
     }
 
+    /// With no zoom remembered for the model, its view is as large as shows all of it, from
+    /// 50% to 100%, viewing or editing.
     fn fit_when_first_viewed(&mut self) {
-        self.canvas.fit_when_first_viewed();
+        self.canvas.fit_on_next_draw();
     }
 
     fn can_zoom(&self) -> (bool, bool) {
