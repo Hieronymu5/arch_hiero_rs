@@ -25,5 +25,6 @@ pub mod palette;
 pub mod routing;
 pub mod scene;
 pub mod stored;
+pub mod structurizr;
 pub mod tags;
 pub mod text;

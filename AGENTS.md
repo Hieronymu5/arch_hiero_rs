@@ -18,7 +18,8 @@ crates/
   hiero-core/              UI-free: geometry, model, the editing engine (`engine.rs`, the
                            `DiagramType` trait), layout, arrow routing, scenes, SVG and
                            draw.io export, the .zip file format, history and hashing,
-                           text measurement with the bundled Inter font
+                           text measurement with the bundled Inter font, the layered
+                           auto-layout, and Structurizr workspaces and their JSON
   hiero-store/             SQLite: diagrams, elements, connections, versions; migrations
   hiero-editor/            egui: scene painter, canvas, palette, interaction, `DiagramView`
   diagrams/
