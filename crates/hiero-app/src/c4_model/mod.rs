@@ -665,6 +665,8 @@ fn tree_hidden(ctx: &egui::Context) -> bool {
 
 fn set_tree_hidden(ctx: &egui::Context, hidden: bool) {
     ctx.data_mut(|d| d.insert_persisted(tree_hidden_key(), hidden));
+    // The tree is drawn before the click is handled: shown, or hidden, on the next frame.
+    ctx.request_repaint();
 }
 
 /// What's selected in a view, as the model has it.
@@ -716,8 +718,33 @@ pub(crate) const fn is_instance(t: ModelType) -> bool {
     )
 }
 
-impl DiagramEditor for ModelEditor {
-    fn ui(&mut self, ui: &mut Ui) {
+impl ModelEditor {
+    /// What the page shows: which tab, what's chosen in the tree and how it's expanded, the
+    /// view, and what's beside it; for noticing a change made while drawing it.
+    fn shown_state(
+        &self,
+    ) -> (
+        Tab,
+        Option<String>,
+        Option<String>,
+        Option<ModelViewChoice>,
+        SideTab,
+        usize,
+        u64,
+    ) {
+        (
+            self.tab,
+            self.selected.clone(),
+            self.selected_relationship.clone(),
+            self.view.clone(),
+            self.side_tab,
+            self.expanded.len(),
+            self.generation,
+        )
+    }
+
+    /// The page: the help, if it's showing, the tabs, then the tree and what's beside it.
+    fn page_ui(&mut self, ui: &mut Ui) {
         let inset = hiero_editor::theme::CONTENT_INSET + 8;
         if self.help {
             egui::Frame::new()
@@ -849,6 +876,19 @@ impl DiagramEditor for ModelEditor {
             }
         });
         let _ = palette(ui);
+    }
+}
+
+impl DiagramEditor for ModelEditor {
+    fn ui(&mut self, ui: &mut Ui) {
+        // What's shown is drawn before a click on it is handled, such as choosing in the tree,
+        // so a change waits for the next frame, which comes only when the pointer moves:
+        // another is asked for.
+        let before = self.shown_state();
+        self.page_ui(ui);
+        if self.shown_state() != before {
+            ui.ctx().request_repaint();
+        }
     }
 
     fn take_changes(&mut self) -> Vec<Change> {
