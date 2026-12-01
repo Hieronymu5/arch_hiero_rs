@@ -1,6 +1,6 @@
 ---
 name: arch-hiero-app
-description: Build architecture diagrams in Arch Hiero through its local MCP server (arch-hiero-mcp) and export them as SVG and draw.io. Use when the user asks for a conceptual, physical, deployed component, or C4 (system context, container, or component) diagram made with Arch Hiero, or to lay out, tidy, or export one.
+description: Build architecture diagrams in Arch Hiero through its local MCP server (arch-hiero-mcp) and export them as SVG, draw.io, and Structurizr. Use when the user asks for a conceptual, physical, deployed component, or C4 (system context, container, component, landscape, deployment, or dynamic) diagram, or a C4 model (a whole Structurizr workspace, its views drawn from it), made with Arch Hiero; to import or export a Structurizr workspace (DSL or JSON); or to lay out, tidy, or export a diagram.
 argument-hint: "[the diagram to build, and where to save it]"
 ---
 
@@ -13,7 +13,8 @@ Arch Hiero is a desktop app that draws these types of architecture diagram, amon
 | `conceptual` | Actors, domains, applications, the components, processes, entities, and files in them, and jobs | Labelled, with a connector (interface), manual or automated, one- or two-way |
 | `physical` | Users, servers, databases, load balancers, firewalls, gateways, and storage in zones and networks | Protocol and port |
 | `deployed-component` | Components in layers, such as network zones, with protocols and tech stacks | None |
-| `c4` | The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its `subtype` (`context`, `container`, or `component`) names the level | Relationships: dashed, with a description and technology |
+| `c4` | The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its `subtype` (`context`, `container`, `component`, `landscape`, `deployment`, or `dynamic`) names the view | Relationships: dashed, with a description and technology |
+| `c4-model` | A whole Structurizr workspace: one model, every view drawn from it (context, each system's containers, each container's components, each environment's deployment). No elements of its own: see C4 models, below | In its model |
 | `high-level-conceptual` | A landscape at a glance: blocks in groups, groups in groups or empty, each with its own color, font size, and border | Wide arrows, one way or both |
 
 ## 1. Connect to the server
@@ -29,6 +30,8 @@ The tools come from an MCP server named `arch-hiero`, such as `mcp__arch-hiero__
 | `update_diagram_details` | The name, description, colors, line weight (`"thin"`, `"medium"`, or `"thick"`), or canvas size (`canvas_width` up to 12000, `canvas_height` up to 8000, in steps of 20; 2400 × 1600 by default). Make the canvas bigger before placing elements beyond it, since elements are kept on it. Also the `tags` and `scenes` (see Tags and scenes, below), each replacing the whole list. |
 | `save_version`, `list_versions` | Record the diagram as a numbered version, with a short description. |
 | `export_diagram` | `svg` or `drawio` (returned as text, and written to `path` if given), or `zip` (the diagram file, with its sub diagrams, to `path`: the file to give the user when they want to import it back into Arch Hiero, here or on another machine; the result lists the diagrams it holds). Add `overwrite: true` to replace a file. |
+| `import_structurizr`, `export_structurizr` | A Structurizr workspace (`path`, or its DSL or JSON as `text`) imported as C4 diagrams, or with `as_model: true` as one C4 model; a C4 diagram (with its sub diagrams) or a C4 model exported as `dsl`, `json`, or a `zip` of both. See Structurizr, below. |
+| `edit_c4_model`, `get_c4_model_source`, `replace_c4_model_source`, `get_c4_model_view`, `update_c4_model_view`, `export_c4_model_view`, `snapshot_c4_model` | A C4 model's own tools. See C4 models, below. |
 
 `delete_diagram`, `revert_to_version`, and `delete_version` are destructive: use them only when the user asks. The user's diagrams live in that database, so don't touch diagrams you weren't asked about. Before changing an existing diagram, call `save_version` with a description such as "Before agent edits".
 
@@ -46,6 +49,7 @@ The tools come from an MCP server named `arch-hiero`, such as `mcp__arch-hiero__
 | `add_connection` | `source_id`, `target_id`, optional `props`, `ref`, and on a sequence diagram `tags` |
 | `update_connection` | `id`, and any of `props` (merged) and on a sequence diagram `tags` (replacing them) |
 | `remove_connection` | `id` |
+| `lay_out` | none: C4 only, arranges every element again, as the app's Auto Arrange does |
 
 Give each new element a `ref`, such as `"orderEntry"`, and use it as an id in later edits of the same batch, for `parent_id`, `source_id`, and the like. The result lists the real id given to each `ref` under `created`, and includes the diagram and its `layout` afterwards. Element fields are snake case (`parent_id`); `props` are camel case (`componentType`), as `list_diagram_types` lists them.
 
@@ -90,7 +94,65 @@ Put the whole diagram, or each large part, in one `edit_diagram` batch.
 3. **Shorten long names:** a figure's name gets two lines under it, about 12 characters each, so use "HTTPD Proxy" rather than "Apache HTTP Reverse Proxy". Split a deployed component's description into short lines.
 4. **Save:** export SVG and draw.io with `export_diagram` and a `path` where the user asked, named after the diagram, such as `physical-3-tier-web-app.svg`. A conceptual or deployed component diagram's exports have a legend to the right of the drawing, lined up with its bottom. Then call `save_version` with a description of what you built, so the diagram shows as Saved. Say which arrows aren't straight and why.
 
-Start from the example closest to what you're building, in `examples/`.
+Start from the example closest to what you're building, in `examples/`. For a C4 model, `examples/c4-model-shop.json` writes the model as DSL.
+
+## C4 models
+
+A C4 model (`c4-model`) keeps one model and draws every view from it, so a system renamed or a
+relationship added shows on every view at once, and it exports to Structurizr whole. Prefer it
+to separate C4 diagrams when the user wants the whole architecture, several levels, deployment,
+or Structurizr; use `c4` diagrams for a one-off picture laid out by hand.
+
+1. **Start it:** `create_diagram` with `type: "c4-model"` (it starts with a small starter model),
+   or `import_structurizr` with `as_model: true` for a workspace the user has.
+2. **Write the model as DSL:** for a model built from scratch, the quickest way is a whole
+   Structurizr `workspace.dsl` given to `replace_c4_model_source` (`keep_layout` keeps where
+   elements are in views of the same keys). It's read as Structurizr 6.2 reads it, and a
+   mistake is named with its line. Give elements identifiers and relationships descriptions
+   that read as sentences, tag containers by their shape (`tags "Database"`) and call
+   `edit_c4_model` with `load_default_styles` to draw them so. A DSL can't include other files
+   here, and nothing is fetched from the web.
+3. **Change it:** `edit_c4_model` takes a batch of `ops`, all or nothing, as `edit_diagram` does,
+   with `ref`s and `"$name"`: `add_element` (`type` `person`, `softwareSystem`, `container`,
+   `component`, or `element`, with `parent_id` for a container's system or a component's
+   container), `update_element`, `add_relationship` (one between what's inside systems or
+   containers implies one between those too, and is copied onto their deployed instances),
+   `update_relationship`, `delete` (elements with what they hold, and relationships),
+   environments (`add_environment`, `rename_environment`, `duplicate_environment`,
+   `delete_environment`), deployment (`add_deployment_node`, `add_infrastructure_node`,
+   `add_instance`, `move_deployment`, `set_instance_of`, `hide_in_deployment`,
+   `show_all_in_deployment`), and looks (`set_style`, `load_default_styles`, `set_display` for
+   `compact` and `line_weight`). Ids are the model's, as `get_c4_model_source` (`json`) and
+   `get_c4_model_view` give them.
+4. **Check the views:** `get_c4_model_view` without `view` lists them by key (`context`,
+   `container-<system id>`, `component-<container id>`, `deployment-<environment>`); with a key
+   it gives the view as drawn: each element by model id, with where it's laid out, and each
+   relationship, implied ones marked. Views without places are laid out automatically.
+5. **Arrange:** `update_c4_model_view` with `lay_out: true` lays a view out again, and `places`
+   (by model id, in the view's pixels) moves elements; positions are kept in the workspace, as
+   Structurizr keeps them. Look at a view in the app with `ARCH_HIERO_OPEN` set to the model's
+   name and `ARCH_HIERO_SELECT` to an element's name, which shows its most detailed view.
+6. **Export and keep:** `export_c4_model_view` gives one view as SVG or every view as one draw.io
+   file, `export_structurizr` the workspace, and `snapshot_c4_model` saves each view, as drawn
+   now, as a C4 diagram under the model. Then `save_version`.
+
+## Structurizr
+
+- **Import:** `import_structurizr` takes a `workspace.dsl` (with the files it includes, from a
+  zip or beside it), a `workspace.json`, or a zip, by `path`, or the DSL or JSON as `text`.
+  Without `as_model`, each view becomes a C4 diagram in a tree: the landscape at the top,
+  context diagrams under it, container and component diagrams under those, which the elements
+  that open them link to; `views` picks which, `filtered` makes filtered views `"scenes"` (the
+  default) or `"diagrams"`, `dynamic` makes dynamic views `"sequence"` diagrams (the default) or
+  `"c4"` diagrams with numbered steps, and `layout` keeps the workspace's `"json"` positions
+  (the default) or lays out `"auto"`. Importing the same workspace again updates what it made,
+  unless `copies: true`. The result's `report` says what didn't come over as it was.
+- **Export:** `export_structurizr` exports a C4 diagram with every diagram under it as one
+  model, a view each (sequence diagrams as dynamic views), or a C4 model's workspace: `dsl`
+  (every view laid out automatically) or `json` as text, or `zip` (both, the DSL headed by what
+  wasn't exported as drawn, the JSON holding the layout) to `path`. Elements on several
+  diagrams with the same `modelId`, or the same kind and name in the same place, are one
+  element. Structurizr Lite reads the zip's DSL and takes the layout from its JSON.
 
 ## Tags and scenes
 
@@ -145,6 +207,8 @@ On a sequence diagram, tags hold messages, not participants, which always show: 
 - Draw each microservice as a `service` container beside the `database` container it owns, such as "Orders API" reading and writing "Orders database".
 - Model each message queue or topic as its own `queue` or `topic` container, not the message bus as one. Put publishers on its left with "Publishes messages to" and subscribers on its right pointing back at it with "Subscribes to messages from". For a simple point-to-point coupling you can instead leave the queue out and set the relationship's `technology` to `via Queue X`.
 - Put containers in a `boundary` round their system, and components in a `boundary` with `"boundaryType": "container"`, with `parent_id`; a container boundary can sit inside its system's. Boundaries keep 60 pixels at their bottom for their name and description, and take no arrows.
+- Structurizr's views have their own sub types: `landscape` (the whole enterprise), `deployment` (kinds `infrastructure-node`, and boundaries with `"boundaryType": "deployment-node"` holding instances of the systems and containers deployed on them, with `technology` and `instanceCount`), and `dynamic` (relationships numbered by `order`, such as `"2.1"`, with `"kind": "return"` for an answer). Any diagram can also have `element` (a custom element, with its own `typeName`), boundaries of `"boundaryType": "group"` or `"enterprise"`, `"kind": "async"` relationships (dotted), and its own look (`c4Shape`, `fillColor`, `strokeColor`, `fontColor`, `borderStyle`, `opacity`, `icon`); `list_diagram_types` lists them. `update_diagram_details` sets `compact` (names larger, descriptions left out) and `structurizr_view` (its key, scope, environment, and automatic layout when exported).
+- `{"op": "lay_out"}` arranges every element again, as Auto Arrange does, so relationships run one way and cross least, with boundaries sized to fit. Use it after adding many elements, then fix what's left by hand.
 - Give every relationship a `description` that reads as a sentence from source to target, such as "Makes API requests to", and on container and component diagrams a `technology`, such as `JSON/HTTPS`. The text sits on the middle of the arrow, so leave about 120 pixels between elements it joins.
 
 ### High level conceptual

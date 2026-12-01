@@ -25,3 +25,19 @@ A 3-tier web application (HTTP reverse proxy, Spring Boot, MySQL) with failover 
 ## `deployed-component-web-app.json`
 
 Where each component of a web application runs, by network zone. Layers stack top to bottom in the order they're added, and components sit side by side in their layer in the order they're added. Both size themselves, so there are no positions or sizes to give. Okta, a third-party service, is an `external` dependency, drawn red.
+
+## `c4-model-shop.json`
+
+A C4 model of an online shop, written as Structurizr DSL: customers order through a web shop,
+whose Orders API keeps orders in a database, takes payments with an outside provider, and
+announces new orders on a Kafka topic that Fulfilment subscribes to; and a Live environment on
+AWS where the containers are deployed. `{Shop}` is the id `create_diagram` gave the model.
+
+- `replace_c4_model_source` replaces the starter model with the DSL. The containers are tagged
+  `Web Browser`, `Service`, `Database`, and `Queue`, and `load_default_styles` draws them as a
+  browser window, a hexagon, a cylinder, and a pipe; `set_style` colours the `External` tag red.
+- The model draws three views from itself: the context (customers, the shop, and the systems
+  round it), the shop's containers, and Live's deployment. Relationships to the containers show
+  on the context view as relationships to the shop, implied.
+- `update_c4_model_view` with `lay_out` arranges the context view; views without places are laid
+  out automatically anyway.

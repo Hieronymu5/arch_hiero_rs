@@ -65,6 +65,7 @@ SQLite. Read this before working on diagrams:
   blocks in groups (which nest), and wide arrows between them.
 - `docs/diagrams/c4-model.md`: the C4 Model type, also new: a whole Structurizr workspace kept in
   its `workspace` field, its views drawn from its model.
+- `docs/structurizr.md`: importing Structurizr workspaces and exporting to them.
 - `docs/tags-and-scenes.md`: tags (named sets of elements shown or hidden together) and scenes
   (views of some tags, stepped through while viewing), for every type.
 

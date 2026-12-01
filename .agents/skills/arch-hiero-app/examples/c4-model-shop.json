@@ -1,0 +1,36 @@
+{
+  "create_diagram": {
+    "type": "c4-model",
+    "name": "Shop",
+    "description": "How customers buy, and how orders are fulfilled."
+  },
+  "replace_c4_model_source": {
+    "id": "{Shop}",
+    "text": "workspace \"Shop\" \"How customers buy, and how orders are fulfilled.\" {\n    model {\n        customer = person \"Customer\" \"Buys things online.\"\n        warehouse = person \"Warehouse Staff\" \"Packs and ships orders.\"\n        shop = softwareSystem \"Shop\" \"Sells products online.\" {\n            web = container \"Web Shop\" \"Lets customers browse and order.\" \"Angular\" {\n                tags \"Web Browser\"\n            }\n            api = container \"Orders API\" \"Takes and tracks orders.\" \"Spring Boot\" {\n                tags \"Service\"\n            }\n            db = container \"Orders Database\" \"Keeps orders.\" \"PostgreSQL\" {\n                tags \"Database\"\n            }\n            queue = container \"Order Events\" \"Announces new orders.\" \"Kafka\" {\n                tags \"Queue\"\n            }\n        }\n        payments = softwareSystem \"Payments Provider\" \"Takes card payments.\" {\n            tags \"External\"\n        }\n        fulfilment = softwareSystem \"Fulfilment\" \"Picks, packs, and ships orders.\"\n\n        customer -> web \"Browses and orders with\" \"HTTPS\"\n        web -> api \"Places orders with\" \"JSON/HTTPS\"\n        api -> db \"Reads from and writes to\" \"JDBC\"\n        api -> payments \"Takes payments with\" \"JSON/HTTPS\"\n        api -> queue \"Publishes new orders to\" \"Kafka\"\n        fulfilment -> queue \"Subscribes to new orders from\" \"Kafka\"\n        warehouse -> fulfilment \"Ships orders with\" \"HTTPS\"\n\n        live = deploymentEnvironment \"Live\" {\n            deploymentNode \"AWS\" \"\" \"Amazon Web Services\" {\n                deploymentNode \"EKS\" \"\" \"Kubernetes\" {\n                    containerInstance web\n                    containerInstance api\n                }\n                deploymentNode \"RDS\" \"\" \"PostgreSQL 16\" {\n                    containerInstance db\n                }\n                deploymentNode \"MSK\" \"\" \"Kafka\" {\n                    containerInstance queue\n                }\n            }\n        }\n    }\n}\n"
+  },
+  "edit_c4_model": {
+    "id": "{Shop}",
+    "ops": [
+      {
+        "op": "load_default_styles"
+      },
+      {
+        "op": "set_style",
+        "kind": "element",
+        "tag": "External",
+        "style": {
+          "background": "#f8cecc",
+          "stroke": "#9c3530",
+          "color": "#1e1e1e"
+        }
+      }
+    ]
+  },
+  "update_c4_model_view": [
+    {
+      "id": "{Shop}",
+      "view": "context",
+      "lay_out": true
+    }
+  ]
+}

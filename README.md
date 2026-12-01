@@ -4,19 +4,29 @@ A fast, native diagramming app for enterprise architecture, written in Rust with
 [egui](https://github.com/emilk/egui) and wgpu. It targets macOS today, with Windows and Linux
 planned.
 
-It draws three kinds of diagram:
+It draws these kinds of diagram:
 
 - **Conceptual**: actors, domains, the applications in them, components and data, and the
   arrows between them, with connectors and transformations.
+- **Conceptual - High Level**: a landscape at a glance: blocks in groups, and wide arrows.
 - **Physical**: networks divided into zones, users, servers, databases, appliances, and
   storage, and the traffic between them with its protocol and port.
 - **Deployed component**: layers of components, each with its protocols, bulleted
   description, tech stack, and instance count.
+- **C4**: context, container, component, landscape, deployment, and dynamic diagrams, following
+  <https://c4model.com>.
+- **C4 Model**: a whole [Structurizr](https://structurizr.com) workspace, whose views are drawn
+  from its model, edited on its views, in forms, or as DSL.
+- **Flowchart** and **Sequence**.
+
+Structurizr workspaces (DSL or JSON) import as C4 diagrams or as a C4 Model, and C4 diagrams and
+models export back to Structurizr: see [docs/structurizr.md](docs/structurizr.md).
 
 Diagrams are kept in a local SQLite database. Every change is saved as you make it; **Save**
 (⌘S) records a numbered version you can go back to, export, or delete from the diagram's
 history. Undo and redo (⌘Z, ⇧⌘Z) last until you quit. Diagrams can be exported as SVG,
-draw.io, or a `.zip` diagram file that imports again on any machine (prototype files too).
+draw.io, Structurizr (C4), or a `.zip` diagram file that imports again on any machine
+(prototype files too).
 
 ## Run
 
