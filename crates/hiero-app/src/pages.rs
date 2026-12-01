@@ -934,6 +934,15 @@ fn sort_header(ui: &mut Ui, header: &str, sort: Option<ListSort>) -> egui::Respo
     .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
+/// How much larger the diagram list's text is than the body's, in points.
+const LIST_TEXT_GROWTH: f32 = 2.0;
+
+/// A diagram's button in the list, such as Edit: a row button, as large as the list's text.
+fn list_button(ui: &mut Ui, text: &str) -> egui::Response {
+    let padding = ui.spacing().button_padding;
+    hiero_editor::theme::accent_button(ui, text, false, padding, 12.0 + LIST_TEXT_GROWTH)
+}
+
 /// The vertical gap between a table's rows, with a rule drawn across its middle.
 const ROW_GAP: f32 = 20.0;
 
@@ -1342,6 +1351,12 @@ impl App {
             sort.sort(&mut rows);
         }
         egui::ScrollArea::vertical().show(ui, |ui| {
+            // The list's text a little larger than the body's, so it reads at a glance.
+            for style in [egui::TextStyle::Body, egui::TextStyle::Small] {
+                if let Some(font) = ui.style_mut().text_styles.get_mut(&style) {
+                    font.size += LIST_TEXT_GROWTH;
+                }
+            }
             ruled_grid(ui, "diagrams", 5, |ui, end_row| {
                 for (column, header) in Column::ALL {
                     if sort_header(ui, header, self.list_sort.filter(|s| s.column == column))
@@ -1382,16 +1397,16 @@ impl App {
                     ui.label(date(&row.meta.updated_at));
                     status_badge(ui, row.status);
                     ui.horizontal(|ui| {
-                        if row_button(ui, "Edit").clicked() {
+                        if list_button(ui, "Edit").clicked() {
                             self.open_diagram(&id, false);
                         }
-                        if row_button(ui, "History").clicked() {
+                        if list_button(ui, "History").clicked() {
                             self.go(Page::History(id.clone()));
                         }
-                        if row_button(ui, "Export").clicked() {
+                        if list_button(ui, "Export").clicked() {
                             self.export(&id, None, ExportFormat::Zip);
                         }
-                        if row_button(ui, "Delete").clicked() {
+                        if list_button(ui, "Delete").clicked() {
                             self.ask_delete(&id);
                         }
                     });
