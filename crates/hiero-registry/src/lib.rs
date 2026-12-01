@@ -3,6 +3,8 @@
 //! and the MCP server both use it, so a new diagram type is added in one place.
 
 pub mod edit;
+pub mod import_files;
+pub mod structurizr_import;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::marker::PhantomData;

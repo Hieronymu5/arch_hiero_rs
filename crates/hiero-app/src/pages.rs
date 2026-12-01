@@ -2178,6 +2178,23 @@ impl App {
                         }
                     });
                 }
+                Dialog::StructurizrImport(form) => {
+                    ui.set_width(560.0);
+                    match form.ui(ui, &self.store) {
+                        crate::structurizr_import::ImportChoice::Open => {}
+                        crate::structurizr_import::ImportChoice::Cancel => keep = false,
+                        crate::structurizr_import::ImportChoice::Import {
+                            files,
+                            report,
+                            file_name,
+                        } => {
+                            next = Some(Box::new(move |app| {
+                                app.import_files(*files, &file_name, &report);
+                            }));
+                            keep = false;
+                        }
+                    }
+                }
                 Dialog::DeleteVersion { id, version } => {
                     ui.heading(format!("Delete v{version}?"));
                     ui.label("This can’t be undone.");

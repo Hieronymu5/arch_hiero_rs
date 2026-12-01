@@ -244,6 +244,40 @@ pub fn read_zip_files(bytes: &[u8]) -> Result<(Value, Vec<Value>), DiagramFileEr
     Ok((top, subs))
 }
 
+/// Every file in a zip, by its path in it, in the zip's order: folders, and hidden files
+/// such as those macOS adds (`__MACOSX/`, `.DS_Store`), left out.
+pub fn zip_entries(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, DiagramFileError> {
+    let mut archive = zip::ZipArchive::new(Cursor::new(bytes))
+        .map_err(|_| err("The zip file couldn’t be read."))?;
+    let mut entries = Vec::new();
+    for i in 0..archive.len() {
+        let mut entry = archive
+            .by_index(i)
+            .map_err(|_| err("The zip file is damaged."))?;
+        let name = entry
+            .name()
+            .map_err(|_| err("The zip file is damaged."))?
+            .into_owned();
+        if entry.is_dir()
+            || name.ends_with('/')
+            || name
+                .split('/')
+                .any(|part| part.starts_with('.') || part == "__MACOSX")
+        {
+            continue;
+        }
+        if entry.encrypted() {
+            return Err(err("The zip file is encrypted."));
+        }
+        let mut data = Vec::new();
+        entry
+            .read_to_end(&mut data)
+            .map_err(|_| err("The zip file is damaged."))?;
+        entries.push((name, data));
+    }
+    Ok(entries)
+}
+
 fn read_entry(
     archive: &mut zip::ZipArchive<Cursor<&[u8]>>,
     name: &str,

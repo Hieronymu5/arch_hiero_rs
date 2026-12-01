@@ -624,7 +624,9 @@ impl<T: DiagramView> Editor<T> {
 
     /// The Perspective panel: which perspective to show, or none.
     fn perspective_ui(&mut self, ui: &mut Ui, names: &[String]) {
-        panel_title(ui, "Perspective");
+        // Smaller than the panel's own titles, so the word fits the narrow panel.
+        ui.add_space(4.0);
+        ui.label(egui::RichText::new("Perspective").font(crate::fonts::bold(16.0)));
         let chosen = self.perspective.clone();
         egui::ComboBox::from_id_salt(self.salt.with("perspective"))
             .width(ui.available_width())
@@ -1455,7 +1457,8 @@ impl<T: DiagramView> Editor<T> {
         // While viewing, a drawing smaller than the window sits in its top-left corner.
         self.view.centred = !self.viewing;
         self.view.clamp(rect);
-        if std::mem::take(&mut self.fit_pending) && self.viewing {
+        // Kept until the diagram is first viewed, if it opens for editing.
+        if self.viewing && std::mem::take(&mut self.fit_pending) {
             self.fit_view(area, rect);
         }
         // The camera framing a scene stands in for scrolling to its section.

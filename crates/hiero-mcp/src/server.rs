@@ -289,6 +289,35 @@ pub struct ImportParams {
     pub path: String,
 }
 
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct StructurizrImportParams {
+    /// A Structurizr workspace.json, or a .zip holding one. Give this or `text`.
+    #[serde(default)]
+    pub path: Option<String>,
+    /// The text of a Structurizr workspace.json. Give this or `path`.
+    #[serde(default)]
+    pub text: Option<String>,
+    /// The keys of the views to import; every view when left out.
+    #[serde(default)]
+    pub views: Option<Vec<String>>,
+    /// "scenes" (the default): filtered views as scenes on the diagram they filter;
+    /// "diagrams": as diagrams of their own, under it.
+    #[serde(default)]
+    pub filtered: Option<String>,
+    /// "sequence" (the default): dynamic views as sequence diagrams; "c4": as dynamic C4
+    /// diagrams with numbered steps.
+    #[serde(default)]
+    pub dynamic: Option<String>,
+    /// "json" (the default): elements where the workspace placed them, when it placed them;
+    /// "auto": every view laid out automatically.
+    #[serde(default)]
+    pub layout: Option<String>,
+    /// Add new diagrams, rather than updating those an earlier import of the same workspace
+    /// made.
+    #[serde(default)]
+    pub copies: bool,
+}
+
 /// The MCP server.
 #[derive(Clone)]
 pub struct HieroServer {
@@ -842,6 +871,109 @@ impl HieroServer {
             blocks.push(ContentBlock::text(s));
         }
         Ok(CallToolResult::success(blocks))
+    }
+
+    #[tool(
+        description = "Imports a Structurizr workspace (its workspace.json, by path or text, or a .zip holding one) as a tree of diagrams, as the app's Import Diagram does: a C4 diagram for each view (the system landscape at the top, each system's context view under it, its container view under that, and each container's component view under that, each element linking to the diagram that details it), dynamic views as sequence diagrams or dynamic C4 diagrams, and filtered views as scenes or diagrams. Elements keep their Structurizr tags, links, properties, perspectives, and styles' shapes and colors. Importing the same workspace again updates the diagrams it made, unless copies is true. Icons and themes on the web aren't fetched. The DSL can't be imported yet. Returns the diagrams made, the top one first, and what wasn't imported as it was."
+    )]
+    pub async fn import_structurizr(
+        &self,
+        Parameters(p): Parameters<StructurizrImportParams>,
+    ) -> ToolResult {
+        use hiero_registry::import_files::{ImportSource, read_import_files};
+        use hiero_registry::structurizr_import::{
+            ImportOptions, stable_ids, workspace_to_diagrams,
+        };
+        let files = match (&p.path, &p.text) {
+            (Some(path), None) => {
+                let name = PathBuf::from(path)
+                    .file_name()
+                    .map_or_else(|| path.clone(), |n| n.to_string_lossy().into_owned());
+                match std::fs::read(path) {
+                    Ok(bytes) => vec![(name, bytes)],
+                    Err(e) => return Ok(failure(format!("{path} couldn’t be read: {e}."))),
+                }
+            }
+            (None, Some(text)) => vec![("workspace.json".to_owned(), text.clone().into_bytes())],
+            _ => return Ok(failure("Give either path or text.")),
+        };
+        let source = match read_import_files(&files) {
+            Ok(ImportSource::Workspace(source)) => source,
+            Ok(ImportSource::Diagram(_)) => {
+                return Ok(failure(
+                    "That's an Arch Hiero diagram file: import it with import_diagram.",
+                ));
+            }
+            Err(m) => return Ok(failure(m)),
+        };
+        let choice = |value: &Option<String>, default: &str, other: &str| -> Result<bool, String> {
+            match value.as_deref() {
+                None => Ok(false),
+                Some(v) if v == default => Ok(false),
+                Some(v) if v == other => Ok(true),
+                Some(v) => Err(format!("“{v}” must be \"{default}\" or \"{other}\".")),
+            }
+        };
+        let (filtered, dynamic, auto) = match (
+            choice(&p.filtered, "scenes", "diagrams"),
+            choice(&p.dynamic, "sequence", "c4"),
+            choice(&p.layout, "json", "auto"),
+        ) {
+            (Ok(f), Ok(d), Ok(a)) => (f, d, a),
+            (Err(m), _, _) | (_, Err(m), _) | (_, _, Err(m)) => return Ok(failure(m)),
+        };
+        let workspace = &source.workspace;
+        let options = ImportOptions {
+            new_id: (!p.copies).then(|| {
+                Box::new(stable_ids(workspace)) as hiero_registry::structurizr_import::NewId<'_>
+            }),
+            views: p.views.clone(),
+            filtered_as_diagrams: filtered,
+            dynamic_as_c4: dynamic,
+            layout_from_json: !auto,
+            ignored: source.ignored.clone(),
+            ..ImportOptions::new(hiero_core::model::now_rfc3339())
+        };
+        let made = match workspace_to_diagrams(workspace, options) {
+            Ok(made) => made,
+            Err(m) => return Ok(failure(m)),
+        };
+        let parent_of: BTreeMap<String, String> = made
+            .files
+            .sub_diagrams
+            .iter()
+            .map(|s| (s.diagram.meta.id.0.clone(), s.parent.0.clone()))
+            .collect();
+        Ok(
+            match self.with_store(|s| {
+                s.import_with_sub_diagrams(&made.files.diagram, &made.files.sub_diagrams)
+            }) {
+                Ok(imported) => {
+                    let diagrams: Vec<Value> = imported
+                        .iter()
+                        .map(|i| {
+                            let d = &i.record.diagram;
+                            json!({
+                                "id": d.meta.id.0,
+                                "name": d.meta.name,
+                                "type": d.meta.diagram_type.as_str(),
+                                "parentId": parent_of.get(&d.meta.id.0),
+                                "updated": i.replaced,
+                            })
+                        })
+                        .collect();
+                    text(
+                        serde_json::to_string_pretty(&json!({
+                            "file": source.file_name,
+                            "diagrams": diagrams,
+                            "report": made.report,
+                        }))
+                        .unwrap_or_default(),
+                    )
+                }
+                Err(e) => store_failure(&e),
+            },
+        )
     }
 
     #[tool(

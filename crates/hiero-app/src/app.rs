@@ -108,6 +108,8 @@ pub enum Dialog {
         id: DiagramId,
         version: i64,
     },
+    /// How to import a Structurizr workspace.
+    StructurizrImport(Box<crate::structurizr_import::StructurizrImportForm>),
 }
 
 /// Why a diagram couldn't be opened.
@@ -1177,27 +1179,51 @@ impl App {
         self.refresh_list();
     }
 
+    /// Imports a diagram's zip, or a Structurizr workspace, asking how to import it first.
     pub fn import(&mut self) {
         let Some(path) = rfd::FileDialog::new()
-            .add_filter("Diagram", &["zip"])
+            .add_filter("Diagram or Structurizr workspace", &["zip", "json"])
             .set_title("Import diagram")
             .pick_file()
         else {
             return;
         };
+        self.import_path(&path);
+    }
+
+    /// Imports the file at `path`, as Import Diagram does once it's picked.
+    pub fn import_path(&mut self, path: &Path) {
         let file = path
             .file_name()
             .map_or_else(String::new, |f| f.to_string_lossy().into_owned());
-        let result = std::fs::read(&path)
+        let result = std::fs::read(path)
             .map_err(|e| e.to_string())
-            .and_then(|bytes| hiero_registry::read_diagram_files(&bytes).map_err(|e| e.0));
-        let read = match result {
-            Ok(d) => d,
+            .and_then(|bytes| {
+                hiero_registry::import_files::read_import_files(&[(file.clone(), bytes)])
+            });
+        match result {
+            Ok(hiero_registry::import_files::ImportSource::Diagram(read)) => {
+                self.import_files(*read, &file, &[]);
+            }
+            Ok(hiero_registry::import_files::ImportSource::Workspace(source)) => {
+                self.dialog = Some(Dialog::StructurizrImport(Box::new(
+                    crate::structurizr_import::StructurizrImportForm::new(*source),
+                )));
+            }
             Err(reason) => {
                 self.outcome = Some(Outcome::error(format!("{file} wasn’t imported. {reason}")));
-                return;
             }
-        };
+        }
+    }
+
+    /// Imports `read`, from `file`: each diagram replaces the one with its id, which Undo
+    /// brings back, or is added. `report` says what wasn't imported as it was.
+    pub fn import_files(
+        &mut self,
+        read: hiero_registry::DiagramFile,
+        file: &str,
+        report: &[String],
+    ) {
         let ids: Vec<DiagramId> = std::iter::once(&read.diagram)
             .chain(read.sub_diagrams.iter().map(|s| &s.diagram))
             .map(|d| d.meta.id.clone())
@@ -1228,9 +1254,14 @@ impl App {
                         );
                     }
                 }
-                self.outcome = imported
-                    .first()
-                    .map(|first| Outcome::ok(import_message(first, imported.len() - 1, &file)));
+                self.outcome = imported.first().map(|first| {
+                    let mut message = import_message(first, imported.len() - 1, file);
+                    // The dialog listed what, before importing.
+                    if !report.is_empty() {
+                        message.push_str(" Some of it wasn’t imported as it was.");
+                    }
+                    Outcome::ok(message)
+                });
             }
             Err(e) => self.outcome = Some(Outcome::error(format!("{file} wasn’t imported. {e}"))),
         }

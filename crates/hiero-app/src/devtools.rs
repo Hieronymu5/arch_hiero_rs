@@ -7,6 +7,8 @@
 //! - `ARCH_HIERO_OPEN`: the name of a diagram to open on start, or several separated by " > "
 //!   to open in turn, as clicking from one to the next would.
 //! - `ARCH_HIERO_NEW`: a diagram type, such as `physical`, to create a diagram of and open.
+//! - `ARCH_HIERO_IMPORT`: a file to import on start, as Import Diagram does: a diagram's zip,
+//!   or a Structurizr workspace, which opens the dialog asking how to import it.
 //! - `ARCH_HIERO_SELECT`: the name of an element to select in the open diagram.
 //! - `ARCH_HIERO_VIEW`: set to view the open diagram rather than edit it.
 //! - `ARCH_HIERO_THEME`: `light` or `dark`, to show this run in that theme without saving it
@@ -27,6 +29,7 @@ pub struct DevTools {
     samples: bool,
     open: Option<String>,
     new: Option<String>,
+    import: Option<std::path::PathBuf>,
     select: Option<String>,
     view: bool,
     /// The Settings tab to show, by its label, such as "Tags"; empty for the first.
@@ -45,6 +48,7 @@ impl DevTools {
             samples: std::env::var_os("ARCH_HIERO_SAMPLES").is_some(),
             open: std::env::var("ARCH_HIERO_OPEN").ok(),
             new: std::env::var("ARCH_HIERO_NEW").ok(),
+            import: std::env::var_os("ARCH_HIERO_IMPORT").map(Into::into),
             select: std::env::var("ARCH_HIERO_SELECT").ok(),
             view: std::env::var_os("ARCH_HIERO_VIEW").is_some(),
             details: std::env::var("ARCH_HIERO_DETAILS").ok(),
@@ -67,7 +71,7 @@ impl DevTools {
         if let Some(names) = self.open.take() {
             for name in names.split(" > ") {
                 if let Some(summary) = app.list.iter().find(|s| s.meta.name == name).cloned() {
-                    app.open_diagram(&summary.meta.id, false);
+                    app.open_diagram(&summary.meta.id, self.view);
                 }
             }
         }
@@ -80,6 +84,9 @@ impl DevTools {
                 ..Default::default()
             };
             app.create();
+        }
+        if let Some(path) = self.import.take() {
+            app.import_path(&path);
         }
         if self.frame > 5
             && let Some(label) = self.select.take()
