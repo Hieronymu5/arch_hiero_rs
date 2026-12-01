@@ -757,6 +757,12 @@ impl<T: DiagramView> Editor<T> {
         self.palette_offered = offered;
     }
 
+    /// Whether a moved element goes into the container it's dropped on, though it doesn't fit
+    /// yet (see `Engine::set_rehoming`).
+    pub fn set_rehoming(&mut self, rehoming: bool) {
+        self.eng.set_rehoming(rehoming);
+    }
+
     /// Whether the editor shows the selection's properties on its right.
     pub fn set_properties_panel(&mut self, shown: bool) {
         self.properties_panel = shown;

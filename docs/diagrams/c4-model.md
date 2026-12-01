@@ -73,8 +73,10 @@ While editing:
   the instances deployed of it, and takes it out of every view. On a deployment view, deleting a
   relationship copied onto instances hides it from that view (`archhiero.hiddenRelationships`);
   **Show Hidden** shows everything hidden again.
-- [x] Dropping a deployment node, infrastructure node, or instance into another node moves it
-  there (an instance numbered after those of the same thing there).
+- [x] Dropping a deployment node, infrastructure node, or instance with its centre on another
+  node moves it there, though it doesn't fit yet: the node grows to hold it (an instance is
+  numbered after those of the same thing there). Dragged out of its own node, it stays in it
+  until it's clear of it.
 - [x] **Properties:** on the toolbar, Add Person, Add Software System, Add Element, and Add
   Environment (with its
   first deployment node, as Structurizr keeps an environment only as a name on its nodes); an

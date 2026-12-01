@@ -725,6 +725,43 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn rehoming_moves_an_element_into_the_node_its_dropped_on() {
+        use hiero_core::engine::Placement;
+        let mut e = engine();
+        e.add_at_free_position(C4Kind::Boundary);
+        e.add_at_free_position(C4Kind::Boundary);
+        e.add_at_free_position(C4Kind::Container);
+        let place = |x: f64, y: f64, parent: Option<&str>| Placement {
+            position: Point::new(x, y),
+            parent_id: parent.map(id),
+        };
+        e.commit_move(&id("id1"), place(0.0, 0.0, None));
+        e.commit_move(&id("id2"), place(800.0, 0.0, None));
+        e.commit_move(&id("id3"), place(40.0, 60.0, Some("id1")));
+        e.set_rehoming(true);
+        let moved = |e: &Engine<C4>, x: f64, y: f64| {
+            let laid = e.laid(&id("id3")).unwrap();
+            e.move_placement(laid, Point::new(x, y)).parent_id
+        };
+        let own = e.laid(&id("id1")).unwrap().rect;
+        let other = e.laid(&id("id2")).unwrap().rect;
+        let size = e.laid(&id("id3")).unwrap().rect.size();
+        // Its centre on the other node: it goes into it.
+        let over = other.center();
+        assert_eq!(
+            moved(&e, over.x - size.width / 2.0, over.y - size.height / 2.0),
+            Some(id("id2"))
+        );
+        // Partly out of its own, onto nothing: it stays in its own, which grows to hold it.
+        assert_eq!(
+            moved(&e, own.right() - size.width / 2.0, own.y + 60.0),
+            Some(id("id1"))
+        );
+        // Clear of its own, onto nothing: it's in none.
+        assert_eq!(moved(&e, own.right() + 20.0, own.y), None);
+    }
+
+    #[test]
     fn boundaries_take_no_arrows() {
         let mut e = engine();
         e.add_at_free_position(C4Kind::Person);

@@ -252,6 +252,9 @@ impl ModelEditor {
         self.canvas.set_diagram_names(names);
         self.canvas
             .set_palette_offered(Some(palette_for(drawn.choice.kind)));
+        // On a deployment view, what's dragged onto a node is deployed there.
+        self.canvas
+            .set_rehoming(drawn.choice.kind == ModelViewKind::Deployment);
         if changed_view && self.viewing {
             self.canvas.fit_when_first_viewed();
         }

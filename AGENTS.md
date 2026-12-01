@@ -152,7 +152,7 @@ The app reads these environment variables (see `crates/hiero-app/src/devtools.rs
 - `ARCH_HIERO_DETAILS=1`: show the open diagram's Settings page; `appearance`, `tags`, `scenes`, `about`, or
   `sub diagrams` in place of `1` opens it on that tab.
 - `ARCH_HIERO_MODEL_TAB=views|properties|dsl|json|styles|snapshots`: for an open C4 model, show that tab.
-- `ARCH_HIERO_CLICKS=x,y;x,y`: click at those points (from the window's top left) once the app has settled, one every few frames, before the screenshot.
+- `ARCH_HIERO_CLICKS=x,y;x,y`: click at those points (from the window's top left) once the app has settled, one after another, before the screenshot; `x,y>x2,y2` drags from one point to the other.
 - `ARCH_HIERO_SCREENSHOT=<file.png>` (with optional `ARCH_HIERO_SCREENSHOT_AFTER=<seconds>`): save a screenshot of the window and quit. Look at it.
 
 `cargo run -p hiero-mcp --example agent_edit -- <db> <diagram name>` edits a diagram from another process, to check the app's live reload.

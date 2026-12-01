@@ -21,7 +21,8 @@
 //! - `ARCH_HIERO_MODEL_TAB`: for an open C4 model, the tab to show: `views`, `properties`,
 //!   `dsl`, `json`, `styles`, or `snapshots`.
 //! - `ARCH_HIERO_CLICKS`: clicks to make once the app has settled, in points from the window's
-//!   top left, separated by `;`, such as `400,300;420,310`. One is made every few frames.
+//!   top left, separated by `;`, such as `400,300;420,310`, one after another. `x,y>x2,y2`
+//!   drags from the first point to the second.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -41,7 +42,10 @@ pub struct DevTools {
     /// The C4 model tab to show, by its label.
     model_tab: Option<String>,
     /// Clicks still to make, in points, the next first.
-    clicks: Vec<egui::Pos2>,
+    /// Where each click or drag still to make starts and ends, the next first.
+    clicks: Vec<(egui::Pos2, egui::Pos2)>,
+    /// How far into the click or drag being made.
+    step: u32,
     screenshot: Option<std::path::PathBuf>,
     frame: u32,
     started: Option<std::time::Instant>,
@@ -64,9 +68,15 @@ impl DevTools {
             clicks: std::env::var("ARCH_HIERO_CLICKS")
                 .unwrap_or_default()
                 .split(';')
-                .filter_map(|xy| {
-                    let (x, y) = xy.split_once(',')?;
-                    Some(egui::pos2(x.trim().parse().ok()?, y.trim().parse().ok()?))
+                .filter_map(|gesture| {
+                    let point = |xy: &str| {
+                        let (x, y) = xy.split_once(',')?;
+                        Some(egui::pos2(x.trim().parse().ok()?, y.trim().parse().ok()?))
+                    };
+                    match gesture.split_once('>') {
+                        Some((from, to)) => Some((point(from)?, point(to)?)),
+                        None => point(gesture).map(|p| (p, p)),
+                    }
                 })
                 .collect(),
             delay: std::env::var("ARCH_HIERO_SCREENSHOT_AFTER")
@@ -78,30 +88,41 @@ impl DevTools {
         }
     }
 
-    /// Makes the next click, once the app has settled: a press, then a release a frame later.
+    /// Makes the next click or drag, once the app has settled: the pointer moved to where it
+    /// starts, pressed, moved to where it ends a step at a time, and let go.
     pub fn raw_input(&mut self, raw: &mut egui::RawInput) {
-        const EVERY: u32 = 8;
-        if self.frame < 20 || self.clicks.is_empty() {
+        /// The frames a drag's move takes.
+        const MOVES: u32 = 12;
+        if self.frame < 20 {
             return;
         }
-        let Some(&pos) = self.clicks.first() else {
+        let Some(&(from, to)) = self.clicks.first() else {
             return;
         };
-        let button = |pressed| egui::Event::PointerButton {
+        let button = |pos, pressed| egui::Event::PointerButton {
             pos,
             button: egui::PointerButton::Primary,
             pressed,
             modifiers: egui::Modifiers::NONE,
         };
-        match self.frame % EVERY {
-            0 => raw.events.push(egui::Event::PointerMoved(pos)),
-            1 => raw.events.push(button(true)),
-            2 => {
-                raw.events.push(button(false));
+        let moves = if from == to { 0 } else { MOVES };
+        match self.step {
+            0 => raw.events.push(egui::Event::PointerMoved(from)),
+            1 => raw.events.push(button(from, true)),
+            n if n < 2 + moves => {
+                #[allow(clippy::cast_precision_loss, reason = "a dozen steps")]
+                let t = (n - 1) as f32 / moves as f32;
+                raw.events.push(egui::Event::PointerMoved(from.lerp(to, t)));
+            }
+            n if n == 2 + moves => raw.events.push(button(to, false)),
+            n if n > 6 + moves => {
                 self.clicks.remove(0);
+                self.step = 0;
+                return;
             }
             _ => {}
         }
+        self.step += 1;
     }
 
     pub fn frame(&mut self, app: &mut App, ctx: &egui::Context) {

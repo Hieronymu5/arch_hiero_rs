@@ -681,6 +681,9 @@ pub struct Engine<T: DiagramType> {
     changes: u64,
     /// The arrows routed as usual but not drawn (see [`Engine::drawing_arrows`]).
     undrawn: HashSet<ConnectionId>,
+    /// Whether a moved element goes into the container it's dropped on, though it doesn't fit
+    /// yet (see [`Engine::set_rehoming`]).
+    rehoming: bool,
 }
 
 impl<T: DiagramType> Engine<T> {
@@ -701,6 +704,7 @@ impl<T: DiagramType> Engine<T> {
             next_id: Box::new(|| uuid::Uuid::new_v4().to_string()),
             changes: 0,
             undrawn: HashSet::new(),
+            rehoming: false,
         };
         engine.relayout();
         engine
@@ -744,6 +748,7 @@ impl<T: DiagramType> Engine<T> {
             next_id: Box::new(String::new),
             changes: self.changes,
             undrawn: HashSet::new(),
+            rehoming: self.rehoming,
         }
     }
 
@@ -843,6 +848,70 @@ impl<T: DiagramType> Engine<T> {
     /// How thick elements' lines are drawn.
     pub fn line_weight(&self) -> LineWeight {
         self.line_weight
+    }
+
+    /// Whether a moved element goes into the innermost container under its centre, as on a
+    /// C4 model's deployment view, where what's moved onto a node is deployed there: the node
+    /// then grows to hold it. Dragged outwards, it stays in its own container until it's clear
+    /// of it. Otherwise an element goes into a container only once it fits in it.
+    pub fn set_rehoming(&mut self, rehoming: bool) {
+        self.rehoming = rehoming;
+    }
+
+    /// Rehoming, the container an element at `rect`, now in `own`, goes into, of `containers`:
+    /// the innermost under its centre, unless that's outwards, to what's round its own or to
+    /// none, while it still overlaps its own.
+    fn rehomed_parent(
+        &self,
+        own: Option<&ElementId>,
+        rect: &Rect,
+        containers: &[&Laid<T>],
+    ) -> Option<ElementId> {
+        let depth = |id: &ElementId| {
+            let mut count = 0;
+            let mut at = self.element(id).and_then(|e| e.parent_id.as_ref());
+            while let Some(parent) = at {
+                count += 1;
+                if count > self.elements.len() {
+                    break;
+                }
+                at = self.element(parent).and_then(|e| e.parent_id.as_ref());
+            }
+            count
+        };
+        let center = rect.center();
+        let dropped = containers
+            .iter()
+            .filter(|c| c.rect.contains_point(center))
+            .max_by_key(|c| depth(c.id()))
+            .map(|c| c.id().clone());
+        if dropped.as_ref() == own {
+            return dropped;
+        }
+        let Some(own) = own else {
+            return dropped;
+        };
+        // What's round its own container, which it would be moving out to.
+        let mut round = Vec::new();
+        let mut at = Some(own.clone());
+        while let Some(id) = at {
+            if round.contains(&id) {
+                break;
+            }
+            at = self.element(&id).and_then(|e| e.parent_id.clone());
+            round.push(id);
+        }
+        let outwards = dropped.as_ref().is_none_or(|d| round.contains(d));
+        let overlaps_own = self
+            .layout
+            .iter()
+            .find(|e| e.id() == own)
+            .is_some_and(|e| e.rect.overlaps(rect));
+        if outwards && overlaps_own {
+            Some(own.clone())
+        } else {
+            dropped
+        }
     }
 
     pub fn set_line_weight(&mut self, weight: LineWeight) {
@@ -1405,18 +1474,26 @@ impl<T: DiagramType> Engine<T> {
         let position = snap_to_canvas_by(desired, element.rect.size(), self.canvas, step);
         let rect = Rect::from_parts(position, element.rect.size());
         let inside = descendant_ids(&self.elements, element.id());
-        let parent = self
+        let containers: Vec<&Laid<T>> = self
             .containers_for(Child::Element(&element.el), &self.layout)
             .into_iter()
             .filter(|c| c.el.id != *element.id() && !inside.contains(&c.el.id))
-            .rev()
-            .find(|c| content_area(&c.container_rect()).contains_rect(&rect));
+            .collect();
+        let parent_id = if self.rehoming {
+            self.rehomed_parent(element.el.parent_id.as_ref(), &rect, &containers)
+        } else {
+            containers
+                .iter()
+                .rev()
+                .find(|c| content_area(&c.container_rect()).contains_rect(&rect))
+                .map(|p| p.el.id.clone())
+        };
         T::constrain_move(
             self,
             element,
             Placement {
                 position,
-                parent_id: parent.map(|p| p.el.id.clone()),
+                parent_id,
             },
         )
     }
@@ -1486,15 +1563,23 @@ impl<T: DiagramType> Engine<T> {
                     root.rect.width,
                     root.rect.height,
                 );
-                let parent = self
+                let containers: Vec<&Laid<T>> = self
                     .containers_for(Child::Element(&root.el), &self.layout)
                     .into_iter()
                     .filter(|c| !moving.contains(&c.el.id))
-                    .rev()
-                    .find(|c| content_area(&c.container_rect()).contains_rect(&rect));
+                    .collect();
+                let parent_id = if self.rehoming {
+                    self.rehomed_parent(root.el.parent_id.as_ref(), &rect, &containers)
+                } else {
+                    containers
+                        .iter()
+                        .rev()
+                        .find(|c| content_area(&c.container_rect()).contains_rect(&rect))
+                        .map(|p| p.el.id.clone())
+                };
                 let placement = Placement {
                     position: rect.position(),
-                    parent_id: parent.map(|p| p.el.id.clone()),
+                    parent_id,
                 };
                 (root.id().clone(), T::constrain_move(self, root, placement))
             })
