@@ -232,9 +232,15 @@ impl StructurizrImportForm {
                     ui.label(error_text(ui, message));
                 }
             });
-        if let Ok(made) = made
-            && !made.report.is_empty()
-        {
+        // What reading the files warned of, then what the conversion did.
+        let report: Vec<String> = self
+            .source
+            .warnings
+            .iter()
+            .cloned()
+            .chain(made.iter().flat_map(|m| m.report.iter().cloned()))
+            .collect();
+        if !report.is_empty() {
             ui.add_space(6.0);
             field_label(ui, "Not imported as it was", false);
             egui::ScrollArea::vertical()
@@ -242,7 +248,7 @@ impl StructurizrImportForm {
                 .max_height(80.0)
                 .auto_shrink([false, true])
                 .show(ui, |ui| {
-                    for line in &made.report {
+                    for line in &report {
                         ui.label(RichText::new(line).weak().small());
                     }
                 });
@@ -276,9 +282,11 @@ impl StructurizrImportForm {
                 // Copies get new ids; else those that update an earlier import's.
                 match self.make(!self.update) {
                     Ok(made) => {
+                        let mut report = self.source.warnings.clone();
+                        report.extend(made.report);
                         choice = ImportChoice::Import {
                             files: Box::new(made.files),
-                            report: made.report,
+                            report,
                             file_name: self.source.file_name.clone(),
                         };
                     }

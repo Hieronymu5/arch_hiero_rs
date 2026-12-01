@@ -291,10 +291,13 @@ pub struct ImportParams {
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct StructurizrImportParams {
-    /// A Structurizr workspace.json, or a .zip holding one. Give this or `text`.
+    /// A Structurizr workspace.dsl or workspace.json, or a .zip holding one (a DSL in a zip can
+    /// include the zip's other files, and takes its layout from a workspace.json beside it).
+    /// Give this or `text`.
     #[serde(default)]
     pub path: Option<String>,
-    /// The text of a Structurizr workspace.json. Give this or `path`.
+    /// The text of a Structurizr workspace.dsl, or of a workspace.json (text starting with
+    /// "{"). A DSL given as text can't include other files. Give this or `path`.
     #[serde(default)]
     pub text: Option<String>,
     /// The keys of the views to import; every view when left out.
@@ -874,7 +877,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Imports a Structurizr workspace (its workspace.json, by path or text, or a .zip holding one) as a tree of diagrams, as the app's Import Diagram does: a C4 diagram for each view (the system landscape at the top, each system's context view under it, its container view under that, and each container's component view under that, each element linking to the diagram that details it), dynamic views as sequence diagrams or dynamic C4 diagrams, and filtered views as scenes or diagrams. Elements keep their Structurizr tags, links, properties, perspectives, and styles' shapes and colors. Importing the same workspace again updates the diagrams it made, unless copies is true. Icons and themes on the web aren't fetched. The DSL can't be imported yet. Returns the diagrams made, the top one first, and what wasn't imported as it was."
+        description = "Imports a Structurizr workspace (its workspace.dsl or workspace.json, by path or text, or a .zip holding one) as a tree of diagrams, as the app's Import Diagram does: a C4 diagram for each view (the system landscape at the top, each system's context view under it, its container view under that, and each container's component view under that, each element linking to the diagram that details it), dynamic views as sequence diagrams or dynamic C4 diagrams, and filtered views as scenes or diagrams. Elements keep their Structurizr tags, links, properties, perspectives, and styles' shapes and colors. Importing the same workspace again updates the diagrams it made, unless copies is true. Icons and themes on the web aren't fetched; scripts and plugins in a DSL aren't run, and a DSL using them is refused. Returns the diagrams made, the top one first, and what wasn't imported as it was."
     )]
     pub async fn import_structurizr(
         &self,
@@ -894,7 +897,14 @@ impl HieroServer {
                     Err(e) => return Ok(failure(format!("{path} couldn’t be read: {e}."))),
                 }
             }
-            (None, Some(text)) => vec![("workspace.json".to_owned(), text.clone().into_bytes())],
+            (None, Some(text)) => {
+                let name = if text.trim_start().starts_with('{') {
+                    "workspace.json"
+                } else {
+                    "workspace.dsl"
+                };
+                vec![(name.to_owned(), text.clone().into_bytes())]
+            }
             _ => return Ok(failure("Give either path or text.")),
         };
         let source = match read_import_files(&files) {
@@ -962,11 +972,13 @@ impl HieroServer {
                             })
                         })
                         .collect();
+                    let mut report = source.warnings.clone();
+                    report.extend(made.report.iter().cloned());
                     text(
                         serde_json::to_string_pretty(&json!({
                             "file": source.file_name,
                             "diagrams": diagrams,
-                            "report": made.report,
+                            "report": report,
                         }))
                         .unwrap_or_default(),
                     )

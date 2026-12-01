@@ -267,6 +267,7 @@ fn instance() -> Vec<(&'static str, Spec)> {
         element,
         vec![
             ("environment", Spec::Text),
+            ("group", Spec::Text),
             ("instanceId", Spec::Number),
             ("deploymentGroups", list(Spec::Text)),
             (
@@ -296,6 +297,7 @@ fn deployment_node() -> Spec {
             element,
             vec![
                 ("environment", Spec::Text),
+                ("group", Spec::Text),
                 ("technology", Spec::Text),
                 ("instances", Spec::Text),
                 ("children", list(Spec::DeploymentNode)),
@@ -304,7 +306,11 @@ fn deployment_node() -> Spec {
                     list(object(
                         with(
                             element,
-                            vec![("environment", Spec::Text), ("technology", Spec::Text)],
+                            vec![
+                                ("environment", Spec::Text),
+                                ("group", Spec::Text),
+                                ("technology", Spec::Text),
+                            ],
                         ),
                         &["id", "name"],
                     )),
@@ -370,6 +376,7 @@ fn model() -> Spec {
 fn view() -> Vec<(&'static str, Spec)> {
     vec![
         ("key", Spec::Text),
+        ("generatedKey", Spec::Boolean),
         ("order", Spec::Number),
         ("name", Spec::Text),
         ("title", Spec::Text),

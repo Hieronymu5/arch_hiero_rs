@@ -19,7 +19,7 @@ crates/
                            `DiagramType` trait), layout, arrow routing, scenes, SVG and
                            draw.io export, the .zip file format, history and hashing,
                            text measurement with the bundled Inter font, the layered
-                           auto-layout, and Structurizr workspaces and their JSON
+                           auto-layout, and Structurizr workspaces: their JSON and DSL
   hiero-store/             SQLite: diagrams, elements, connections, versions; migrations
   hiero-editor/            egui: scene painter, canvas, palette, interaction, `DiagramView`
   diagrams/
@@ -137,7 +137,7 @@ The app reads these environment variables (see `crates/hiero-app/src/devtools.rs
 - `ARCH_HIERO_SAMPLES=1`: load the sample diagrams on start, when the database is empty.
 - `ARCH_HIERO_OPEN=<diagram name>` or `ARCH_HIERO_NEW=<type>`: open or create a diagram on start. Several names separated by ` > ` open in turn, as clicking from one to the next would.
 - `ARCH_HIERO_IMPORT=<file>`: import a file on start, as Import Diagram does: a diagram's `.zip`, or a
-  Structurizr `workspace.json` (or a zip holding one), which opens the dialog asking how.
+  Structurizr `workspace.dsl` or `workspace.json` (or a zip holding one), which opens the dialog asking how.
 - `ARCH_HIERO_SELECT=<element name>`: select an element.
 - `ARCH_HIERO_VIEW=1`: view the open diagram rather than edit it.
 - `ARCH_HIERO_THEME=light|dark`: show this run in that theme, without saving it.

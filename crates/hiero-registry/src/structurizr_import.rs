@@ -2384,6 +2384,7 @@ fn filtered_diagrams(
                 .clone()
                 .or_else(|| base_view.model.view.description.clone()),
             properties: base_view.model.view.properties.clone(),
+            generated_key: None,
         };
         view.model.animations = Some(Vec::new());
         view.model.elements = Some(

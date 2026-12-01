@@ -1179,28 +1179,48 @@ impl App {
         self.refresh_list();
     }
 
-    /// Imports a diagram's zip, or a Structurizr workspace, asking how to import it first.
+    /// Imports a diagram's zip, or a Structurizr workspace, asking how to import it first. A
+    /// workspace's DSL can be picked with the files it includes, and the `workspace.json`
+    /// that holds its layout.
     pub fn import(&mut self) {
-        let Some(path) = rfd::FileDialog::new()
-            .add_filter("Diagram or Structurizr workspace", &["zip", "json"])
+        let Some(paths) = rfd::FileDialog::new()
+            .add_filter("Diagram or Structurizr workspace", &["zip", "json", "dsl"])
+            .add_filter("All files", &["*"])
             .set_title("Import diagram")
-            .pick_file()
+            .pick_files()
         else {
             return;
         };
-        self.import_path(&path);
+        self.import_paths(&paths);
     }
 
     /// Imports the file at `path`, as Import Diagram does once it's picked.
     pub fn import_path(&mut self, path: &Path) {
-        let file = path
-            .file_name()
-            .map_or_else(String::new, |f| f.to_string_lossy().into_owned());
-        let result = std::fs::read(path)
-            .map_err(|e| e.to_string())
-            .and_then(|bytes| {
-                hiero_registry::import_files::read_import_files(&[(file.clone(), bytes)])
-            });
+        self.import_paths(&[path.to_owned()]);
+    }
+
+    /// Imports the files at `paths`, as Import Diagram does once they're picked.
+    pub fn import_paths(&mut self, paths: &[PathBuf]) {
+        let name_of = |path: &Path| {
+            path.file_name()
+                .map_or_else(String::new, |f| f.to_string_lossy().into_owned())
+        };
+        let file = paths
+            .iter()
+            .map(|p| name_of(p))
+            .find(|n| n.to_ascii_lowercase().ends_with(".dsl"))
+            .or_else(|| paths.first().map(|p| name_of(p)))
+            .unwrap_or_default();
+        let files: Result<Vec<(String, Vec<u8>)>, String> = paths
+            .iter()
+            .map(|p| {
+                std::fs::read(p)
+                    .map(|bytes| (name_of(p), bytes))
+                    .map_err(|e| format!("{} couldn’t be read: {e}", name_of(p)))
+            })
+            .collect();
+        let result =
+            files.and_then(|files| hiero_registry::import_files::read_import_files(&files));
         match result {
             Ok(hiero_registry::import_files::ImportSource::Diagram(read)) => {
                 self.import_files(*read, &file, &[]);

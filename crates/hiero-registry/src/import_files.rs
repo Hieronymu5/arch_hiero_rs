@@ -1,8 +1,13 @@
 //! What an import was given, read, following the prototype's `import-files.ts`: one of the
-//! app's diagram zips, or a Structurizr workspace, from a `workspace.json`, picked alone or in
-//! a zip. A workspace written in Structurizr's DSL is recognised, but can't be read yet.
+//! app's diagram zips, or a Structurizr workspace, from a `workspace.dsl` or `workspace.json`,
+//! picked alone or with the files it includes, or in a zip. A DSL with a `workspace.json`
+//! beside it takes its layout from that, as Structurizr does.
+
+use std::collections::BTreeMap;
 
 use hiero_core::file::{DIAGRAM_FILE_ENTRY, zip_entries};
+use hiero_core::structurizr::dsl::{DslFile, parse_dsl, text::to_base64};
+use hiero_core::structurizr::layout::merge_layout;
 use hiero_core::structurizr::{Workspace, read_workspace_json};
 
 use crate::{DiagramFile, read_diagram_files};
@@ -13,11 +18,12 @@ pub struct WorkspaceSource {
     pub workspace: Workspace,
     /// What reading its JSON left out, such as `model.people[].defaultTags`.
     pub ignored: Vec<String>,
-    /// What reading it warned of, a sentence each.
+    /// What reading it warned of, such as the DSL's documentation, a sentence each.
     pub warnings: Vec<String>,
-    /// The workspace file's name, such as "workspace.json", to say where it came from.
+    /// The workspace file's name, such as "workspace.dsl", to say where it came from.
     pub file_name: String,
-    /// Whether it says where its views' elements are, as a workspace's JSON does.
+    /// Whether it says where its views' elements are: a workspace's JSON does, and so does a
+    /// DSL with a `workspace.json` beside it, whose layout it takes.
     pub has_layout: bool,
 }
 
@@ -71,19 +77,59 @@ fn read_workspace(files: &[(String, Vec<u8>)], none: &str) -> Result<ImportSourc
         .ok_or_else(|| none.to_owned())?;
     let file_name = path.rsplit('/').next().unwrap_or(path).to_owned();
     let text = std::str::from_utf8(bytes).map_err(|_| format!("{file_name} isn’t UTF-8 text."))?;
-    if !path.to_ascii_lowercase().ends_with(".json") {
-        return Err(format!(
-            "{file_name} is a Structurizr DSL workspace, which can’t be imported yet. Export the workspace’s JSON from Structurizr, and import that."
-        ));
+    if path.to_ascii_lowercase().ends_with(".json") {
+        let read = read_workspace_json(text).map_err(|e| e.0)?;
+        return Ok(ImportSource::Workspace(Box::new(WorkspaceSource {
+            workspace: read.workspace,
+            ignored: read.ignored,
+            warnings: Vec::new(),
+            file_name,
+            has_layout: true,
+        })));
     }
-    let read = read_workspace_json(text).map_err(|e| e.0)?;
+    // The other files, which the DSL may include: images as bytes, the rest as text.
+    let others: BTreeMap<String, DslFile> = files
+        .iter()
+        .filter(|(p, _)| p != path)
+        .map(|(p, b)| {
+            let lower = p.to_ascii_lowercase();
+            let image = [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp"]
+                .iter()
+                .any(|e| lower.ends_with(e));
+            let file = match std::str::from_utf8(b) {
+                Ok(t) if !image => DslFile::Text(t.to_owned()),
+                _ => DslFile::Base64(to_base64(b)),
+            };
+            (p.clone(), file)
+        })
+        .collect();
+    let read = parse_dsl(text, Some(path), &others)
+        .map_err(|e| format!("{file_name} couldn’t be read: {e}."))?;
+    let layout = layout_beside(path, files);
+    let has_layout = layout.is_some();
+    let workspace = match layout {
+        Some(layout) => merge_layout(read.workspace, &layout),
+        None => read.workspace,
+    };
     Ok(ImportSource::Workspace(Box::new(WorkspaceSource {
-        workspace: read.workspace,
-        ignored: read.ignored,
-        warnings: Vec::new(),
+        workspace,
+        ignored: Vec::new(),
+        warnings: read.warnings,
         file_name,
-        has_layout: true,
+        has_layout,
     })))
+}
+
+/// The `workspace.json` beside the DSL at `path`, as Structurizr keeps a workspace's layout,
+/// if there's one that reads.
+fn layout_beside(path: &str, files: &[(String, Vec<u8>)]) -> Option<Workspace> {
+    let folder = path.rfind('/').map_or("", |i| &path[..=i]);
+    let wanted = format!("{folder}workspace.json").to_ascii_lowercase();
+    let (_, bytes) = files
+        .iter()
+        .find(|(p, _)| p.to_ascii_lowercase() == wanted)?;
+    let text = std::str::from_utf8(bytes).ok()?;
+    read_workspace_json(text).ok().map(|r| r.workspace)
 }
 
 /// The workspace file of `extension` among `files`, as `read_workspace` says, if any.
@@ -114,6 +160,49 @@ fn pick<'a>(files: &'a [(String, Vec<u8>)], extension: &str) -> Option<(&'a str,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_a_dsl_with_what_it_includes_and_the_layout_beside_it() {
+        let dsl = b"workspace \"Shop\" {\n  model {\n    !include people.dsl\n    shop = softwareSystem \"Shop\"\n    user -> shop \"Uses\"\n  }\n  views {\n    systemLandscape Landscape {\n      include *\n    }\n  }\n}\n".to_vec();
+        let people = b"user = person \"User\"\n".to_vec();
+        let alone = read_import_files(&[
+            ("shop/workspace.dsl".into(), dsl.clone()),
+            ("shop/people.dsl".into(), people.clone()),
+        ])
+        .unwrap();
+        let ImportSource::Workspace(source) = alone else {
+            panic!("not a workspace");
+        };
+        assert!(!source.has_layout);
+        assert_eq!(source.file_name, "workspace.dsl");
+        let model = source.workspace.model.as_ref().unwrap();
+        assert_eq!(model.people.as_ref().unwrap()[0].element.name, "User");
+
+        // Beside the workspace.json Structurizr keeps its layout in, the elements go there.
+        let layout = br#"{"model": {"people": [{"id": "9", "name": "User"}], "softwareSystems": [{"id": "8", "name": "Shop"}]},
+            "views": {"systemLandscapeViews": [{"key": "Landscape", "elements": [{"id": "9", "x": 100, "y": 200}, {"id": "8", "x": 700, "y": 200}]}]}}"#.to_vec();
+        let laid = read_import_files(&[
+            ("shop/workspace.dsl".into(), dsl),
+            ("shop/people.dsl".into(), people),
+            ("shop/workspace.json".into(), layout),
+        ])
+        .unwrap();
+        let ImportSource::Workspace(source) = laid else {
+            panic!("not a workspace");
+        };
+        assert!(source.has_layout);
+        let views = source.workspace.views.as_ref().unwrap();
+        let landscape = &views.system_landscape_views.as_ref().unwrap()[0];
+        let placed: Vec<(Option<f64>, Option<f64>)> = landscape
+            .view
+            .elements
+            .iter()
+            .flatten()
+            .map(|e| (e.x, e.y))
+            .collect();
+        assert!(placed.contains(&(Some(100.0), Some(200.0))));
+        assert!(placed.contains(&(Some(700.0), Some(200.0))));
+    }
 
     fn workspace_json() -> Vec<u8> {
         br#"{"name": "Shop", "model": {"softwareSystems": [{"id": "1", "name": "Shop"}]}}"#.to_vec()
@@ -149,10 +238,13 @@ mod tests {
             read_import_files(&[("a.zip".into(), vec![]), ("b.json".into(), vec![])]).unwrap_err(),
             "Choose a zip file on its own."
         );
-        assert!(
-            read_import_files(&[("workspace.dsl".into(), b"workspace {}".to_vec())])
-                .unwrap_err()
-                .contains("can’t be imported yet")
+        assert_eq!(
+            read_import_files(&[(
+                "workspace.dsl".into(),
+                b"workspace {\n  model {\n    a -> b\n  }\n}".to_vec()
+            )])
+            .unwrap_err(),
+            "workspace.dsl couldn’t be read: The source element \"a\" does not exist at line 3."
         );
         assert_eq!(
             read_import_files(&[("x.json".into(), b"[]".to_vec())]).unwrap_err(),

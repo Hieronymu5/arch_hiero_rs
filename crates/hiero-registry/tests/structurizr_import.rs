@@ -969,3 +969,33 @@ fn draws_a_dynamic_view_as_a_dynamic_c4_diagram_a_step_each_when_asked() {
         ]
     );
 }
+
+#[test]
+fn makes_the_same_diagrams_from_the_travel_dsl_as_from_its_json() {
+    use hiero_core::structurizr::dsl::parse_dsl;
+    let corpus: Vec<Value> = serde_json::from_str(&fixture("dsl-corpus.json")).unwrap();
+    let travel = corpus.iter().find(|c| c["name"] == "travel").unwrap();
+    let diagrams = |workspace: &Workspace| {
+        workspace_to_diagrams(
+            workspace,
+            ImportOptions {
+                layout_from_json: false,
+                ..numbered()
+            },
+        )
+        .unwrap()
+    };
+    let from_dsl = parse_dsl(
+        travel["dsl"].as_str().unwrap(),
+        travel["path"].as_str(),
+        &std::collections::BTreeMap::new(),
+    )
+    .unwrap()
+    .workspace;
+    let from_json = read_workspace_json(&travel["json"].to_string())
+        .unwrap()
+        .workspace;
+    let (a, b) = (diagrams(&from_dsl), diagrams(&from_json));
+    assert!(a.files.sub_diagrams.len() > 10);
+    assert_eq!(a, b);
+}

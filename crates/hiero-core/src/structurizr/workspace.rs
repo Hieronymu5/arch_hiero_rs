@@ -343,6 +343,9 @@ pub struct DeploymentNode {
     /// The deployment environment it's in, such as "Live".
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<String>,
+    /// The group it's in, by name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub technology: Option<String>,
     /// How many there are: a whole number, or a range such as "3..12". Written as text.
@@ -368,6 +371,9 @@ pub struct InfrastructureNode {
     pub element: Element,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<String>,
+    /// The group it's in, by name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub technology: Option<String>,
 }
@@ -405,6 +411,9 @@ pub struct Instance {
     pub relationships: Option<Vec<Relationship>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub environment: Option<String>,
+    /// The group of the deployment node it's in, by name.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub group: Option<String>,
     /// Numbers the instances of the same thing in the same deployment node, from 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub instance_id: Option<f64>,
@@ -537,6 +546,9 @@ pub struct Dimensions {
 pub struct View {
     /// Unique among the workspace's views.
     pub key: String,
+    /// Whether Structurizr made the key up, such as "Container-001", the view having none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub generated_key: Option<bool>,
     /// The order views were made in, from 1.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub order: Option<f64>,
