@@ -81,6 +81,8 @@ struct TessellatedPath {
 pub struct PaintCache {
     paths: HashMap<String, TessellatedPath>,
     textures: HashMap<usize, TextureHandle>,
+    /// Icons from data URIs, by their URI; `None` for one that couldn't be read.
+    icons: HashMap<String, Option<TextureHandle>>,
     /// Colours as the dark canvas shows them.
     dark: HashMap<(Color32, Tone), Color32>,
 }
@@ -115,6 +117,27 @@ impl PaintCache {
         self.paths.get_mut(d).expect("just inserted")
     }
 
+    /// The texture of an icon given as a Base64 data URI: PNG, JPEG, GIF, or WebP, or SVG,
+    /// drawn at `ICON_PIXELS` across. Read once, even when it can't be.
+    fn icon(&mut self, ctx: &egui::Context, uri: &str) -> Option<TextureHandle> {
+        if let Some(icon) = self.icons.get(uri) {
+            return icon.clone();
+        }
+        if self.icons.len() > 200 {
+            self.icons.clear();
+        }
+        let image = decode_icon(uri);
+        let handle = image.map(|image| {
+            ctx.load_texture(
+                format!("icon-{}", self.icons.len()),
+                image,
+                egui::TextureOptions::LINEAR,
+            )
+        });
+        self.icons.insert(uri.to_owned(), handle.clone());
+        handle
+    }
+
     fn texture(&mut self, ctx: &egui::Context, png: &'static [u8]) -> Option<TextureHandle> {
         let key = png.as_ptr() as usize;
         if let Some(t) = self.textures.get(&key) {
@@ -131,6 +154,48 @@ impl PaintCache {
         self.textures.insert(key, handle.clone());
         Some(handle)
     }
+}
+
+/// How many pixels across an SVG icon is drawn at, enough to stay sharp when zoomed in.
+const ICON_PIXELS: f32 = 160.0;
+
+/// The image a Base64 data URI holds, such as a C4 element's icon.
+fn decode_icon(uri: &str) -> Option<egui::ColorImage> {
+    use base64::Engine as _;
+    let (kind, data) = uri.strip_prefix("data:image/")?.split_once(";base64,")?;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data)
+        .ok()?;
+    if kind == "svg+xml" {
+        let tree = resvg::usvg::Tree::from_data(&bytes, &resvg::usvg::Options::default()).ok()?;
+        let size = tree.size();
+        let scale = ICON_PIXELS / size.width().max(size.height()).max(1.0);
+        let (w, h) = (
+            (size.width() * scale).ceil().max(1.0),
+            (size.height() * scale).ceil().max(1.0),
+        );
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "pixels"
+        )]
+        let mut pixmap = resvg::tiny_skia::Pixmap::new(w as u32, h as u32)?;
+        resvg::render(
+            &tree,
+            resvg::tiny_skia::Transform::from_scale(scale, scale),
+            &mut pixmap.as_mut(),
+        );
+        return Some(egui::ColorImage::from_rgba_premultiplied(
+            [pixmap.width() as usize, pixmap.height() as usize],
+            pixmap.data(),
+        ));
+    }
+    let image = image::load_from_memory(&bytes).ok()?.to_rgba8();
+    let size = [image.width() as usize, image.height() as usize];
+    Some(egui::ColorImage::from_rgba_unmultiplied(
+        size,
+        image.as_raw(),
+    ))
 }
 
 fn build_path(segs: &[Seg]) -> Path {
@@ -597,16 +662,38 @@ fn paint_node(ctx: &mut Ctx<'_>, node: &Node, parent: &Paint, offset: Point) {
                 );
             }
         }
+        Node::Icon { rect, uri } => {
+            if let Some(texture) = ctx.cache.icon(ctx.painter.ctx(), uri) {
+                let r = ctx.xf.rect(Rect {
+                    x: rect.x + offset.x,
+                    y: rect.y + offset.y,
+                    ..*rect
+                });
+                ctx.painter.image(
+                    texture.id(),
+                    r,
+                    egui::Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0)),
+                    ctx.tone(Color32::WHITE),
+                );
+            }
+        }
         Node::Group {
             translate,
             paint,
             children,
         } => {
-            let paint = paint.over(parent);
+            let inherited = paint.over(parent);
             let offset = translate.map_or(offset, |t| offset_point(t, offset));
-            for child in children {
-                paint_node(ctx, child, &paint, offset);
+            // A see-through group fades all it holds together.
+            let before = ctx.opacity;
+            #[expect(clippy::cast_possible_truncation, reason = "an opacity")]
+            if let Some(opacity) = paint.opacity {
+                ctx.opacity *= opacity.clamp(0.0, 1.0) as f32;
             }
+            for child in children {
+                paint_node(ctx, child, &inherited, offset);
+            }
+            ctx.opacity = before;
         }
     }
 }

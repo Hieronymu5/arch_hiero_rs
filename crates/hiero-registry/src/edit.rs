@@ -548,6 +548,9 @@ impl<T: DiagramType> Batch<'_, T> {
             with.props = merge_props(&current.props, props)?;
         }
         T::validate_element(&with)?;
+        // What a file of the type checks, such as a C4 element's Structurizr details and look.
+        let object = filled(serde_json::to_value(&with).map_err(|e| e.to_string())?);
+        T::check_file_element(with.kind, &object, &format!("“{}”", with.label))?;
         if let Some(Some(parent)) = &parent {
             if parent == id
                 || hiero_core::engine::descendant_ids(self.eng.elements(), id).contains(parent)
@@ -595,9 +598,29 @@ impl<T: DiagramType> Batch<'_, T> {
             .ok_or_else(|| format!("there's no such {}", T::ID.arrow_noun().one))?;
         let merged = merge_props(&current.props, props)?;
         T::validate_arrow(&merged)?;
+        // What a file of the type checks, such as a C4 relationship's order, which only a
+        // dynamic diagram's have.
+        let object = filled(serde_json::to_value(&merged).map_err(|e| e.to_string())?);
+        let subtype = self.eng.settings().subtype.clone();
+        T::check_file_arrow(
+            &object,
+            subtype.as_deref(),
+            &T::ID.arrow_noun().one_capitalized(),
+        )?;
         self.eng.set_connection_props(id, merged);
         Ok(())
     }
+}
+
+/// `value`'s object without the fields that are empty, which are left out when it's kept, so
+/// they're checked as the file they'd make would be.
+fn filled(value: Value) -> Map<String, Value> {
+    let mut object = match value {
+        Value::Object(object) => object,
+        _ => Map::new(),
+    };
+    object.retain(|_, v| !hiero_core::file_check::is_empty(v));
+    object
 }
 
 /// Applies `ops` to `diagram` in order. If any fails, nothing is applied.
@@ -690,6 +713,84 @@ mod tests {
             )
             .unwrap_err();
         assert_eq!(refused.index, 2);
+    }
+
+    #[test]
+    fn agents_give_c4_elements_looks_and_details_by_the_files_rules() {
+        let mut diagram = new_diagram(DiagramTypeId::C4, "Shop", None);
+        let c4 = ops(DiagramTypeId::C4);
+        let outcome = c4
+            .apply(
+                &diagram,
+                &parse(json!([
+                    {"op": "add_element", "ref": "bot", "kind": "container", "label": "Bot",
+                     "props": {"c4Shape": "robot", "fillColor": "#08427b", "opacity": 60,
+                               "labels": ["AI"], "url": "https://shop.example"}},
+                    {"op": "add_element", "ref": "db", "kind": "container", "label": "Orders"},
+                    {"op": "add_connection", "source_id": "bot", "target_id": "db",
+                     "props": {"kind": "async"}}
+                ])),
+            )
+            .unwrap();
+        let bot = &outcome.content.elements[0];
+        assert_eq!(bot.props["c4Shape"], json!("robot"));
+        assert_eq!(outcome.content.connections[0].props["kind"], json!("async"));
+        diagram.content = outcome.content.clone();
+        let bot = bot.id.0.clone();
+        for (props, message) in [
+            (
+                json!({"fillColor": "#08427B"}),
+                "must be a color such as #1168bd, in lower case",
+            ),
+            (
+                json!({"url": "javascript:alert(1)"}),
+                "A URL must start with http:// or https://.",
+            ),
+            (json!({"labels": ["Java, Spring"]}), "can’t have a comma"),
+        ] {
+            let refused = c4
+                .apply(
+                    &diagram,
+                    &parse(json!([{"op": "update_element", "id": bot, "props": props}])),
+                )
+                .unwrap_err();
+            assert!(refused.message.contains(message), "{refused}");
+        }
+        // Only a dynamic diagram's relationships have an order, and repeat.
+        let arrow = diagram.content.connections[0].id.0.clone();
+        let refused = c4
+            .apply(
+                &diagram,
+                &parse(json!([{"op": "update_connection", "id": arrow, "props": {"order": "1"}}])),
+            )
+            .unwrap_err();
+        assert!(
+            refused.message.contains("Only a dynamic diagram"),
+            "{refused}"
+        );
+        diagram.set_subtype("dynamic");
+        let ids: Vec<String> = diagram
+            .content
+            .elements
+            .iter()
+            .map(|e| e.id.0.clone())
+            .collect();
+        let outcome = c4
+            .apply(
+                &diagram,
+                &parse(json!([
+                    {"op": "add_connection", "source_id": ids[0], "target_id": ids[1]},
+                    {"op": "add_connection", "source_id": ids[0], "target_id": ids[1]}
+                ])),
+            )
+            .unwrap();
+        let orders: Vec<Option<&Value>> = outcome
+            .content
+            .connections
+            .iter()
+            .map(|c| c.props.get("order"))
+            .collect();
+        assert_eq!(orders, [None, Some(&json!("1")), Some(&json!("2"))]);
     }
 
     #[test]

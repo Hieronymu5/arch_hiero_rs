@@ -124,6 +124,15 @@ impl StoredDiagram {
         .then(|| id.to_owned());
     }
 
+    /// What the diagram is besides its content that changes how it's drawn and what it allows:
+    /// its sub type and its type's own fields.
+    pub fn settings(&self) -> crate::engine::DiagramSettings {
+        crate::engine::DiagramSettings {
+            subtype: self.subtype.clone(),
+            fields: self.fields.clone(),
+        }
+    }
+
     /// The type's name with the diagram's sub type, such as "C4 - Container".
     pub fn type_label(&self) -> String {
         self.meta.diagram_type.label_with(self.subtype.as_deref())

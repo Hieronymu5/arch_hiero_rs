@@ -128,18 +128,26 @@ pub enum DetailsTab {
     SubDiagrams,
     Scenes,
     Tags,
+    /// Only for C4 diagrams.
+    Structurizr,
     About,
 }
 
 impl DetailsTab {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::Details,
         Self::Appearance,
         Self::SubDiagrams,
         Self::Scenes,
         Self::Tags,
+        Self::Structurizr,
         Self::About,
     ];
+
+    /// Whether a diagram of `diagram_type` has the tab: only a C4 diagram has Structurizr.
+    pub fn applies_to(self, diagram_type: DiagramTypeId) -> bool {
+        self != Self::Structurizr || diagram_type == DiagramTypeId::C4
+    }
 
     pub fn label(self) -> &'static str {
         match self {
@@ -148,6 +156,7 @@ impl DetailsTab {
             Self::SubDiagrams => "Sub Diagrams",
             Self::Tags => "Tags",
             Self::Scenes => "Scenes",
+            Self::Structurizr => "Structurizr",
             Self::About => "About",
         }
     }
@@ -231,6 +240,8 @@ pub struct DetailsForm {
     /// The Settings section showing.
     pub tab: DetailsTab,
     pub tags: TagsForm,
+    /// A C4 diagram's own settings: Compact, and its Structurizr view.
+    pub c4: crate::structurizr_tab::C4Form,
     /// The sub diagrams removed, deleted when the changes are saved.
     pub removed: Vec<RemovedSubDiagram>,
 }
@@ -649,6 +660,7 @@ impl App {
         open.editor.set_colors(&open.record.colors);
         open.editor.set_line_weight(open.record.line_weight());
         open.editor.set_canvas(open.record.canvas());
+        open.editor.set_settings(open.record.settings());
         open.editor.set_tags(&open.record.tags, &open.record.scenes);
     }
 
@@ -990,6 +1002,17 @@ impl App {
         if let Some(subtype) = &form.subtype {
             record.set_subtype(subtype);
         }
+        // A C4 diagram's own settings, from Appearance and the Structurizr tab.
+        if record.meta.diagram_type == DiagramTypeId::C4 {
+            let ids: Vec<&str> = record
+                .content
+                .elements
+                .iter()
+                .map(|e| e.id.0.as_str())
+                .collect();
+            let fields = form.c4.fields(record.subtype(), &ids);
+            record.fields = fields;
+        }
         for gone in open
             .record
             .tags
@@ -1036,6 +1059,8 @@ impl App {
             Some(DetailsTab::Tags)
         } else if !form.tags.scene_problems().is_empty() {
             Some(DetailsTab::Scenes)
+        } else if !form.c4.is_valid() {
+            Some(DetailsTab::Structurizr)
         } else {
             None
         }

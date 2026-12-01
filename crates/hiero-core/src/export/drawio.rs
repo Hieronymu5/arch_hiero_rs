@@ -1090,6 +1090,9 @@ pub fn diagram_to_drawio(
         if a.dashed {
             style = style.set("dashed", 1).set("dashPattern", "4 2 4 2");
         }
+        if a.dotted {
+            style = style.set("dashed", 1).set("dashPattern", "1 2");
+        }
         if a.annotation {
             style = style
                 .set("dashed", 1)

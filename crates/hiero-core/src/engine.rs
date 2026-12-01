@@ -322,6 +322,21 @@ pub trait DiagramType: Sized + 'static {
         Ok(())
     }
 
+    /// Whether the palette entry `entry` is left out of the palette on a diagram with
+    /// `settings`, such as a C4 deployment node everywhere but on a deployment diagram.
+    fn palette_hidden(entry: &KindInfo<Self::Kind>, _settings: &DiagramSettings) -> bool {
+        entry.palette_hidden
+    }
+
+    /// The heading above the palette entry `entry` on a diagram with `settings`, such as
+    /// "Boundaries" over the first boundary it offers.
+    fn palette_heading(
+        entry: &KindInfo<Self::Kind>,
+        _settings: &DiagramSettings,
+    ) -> Option<&'static str> {
+        entry.palette_heading
+    }
+
     /// Whether one element can have several arrows to another on a diagram of `subtype`:
     /// `REPEATED_ARROWS`, or on a dynamic C4 diagram, steps told apart by their order.
     fn repeated_arrows(_subtype: Option<&str>) -> bool {
@@ -597,6 +612,28 @@ pub fn validate_length(field: &str, text: &str, max: usize) -> Result<(), String
     }
 }
 
+/// What a diagram is besides its elements and arrows that can change how they're drawn and
+/// what they allow: its sub type, such as a C4 diagram's "dynamic", left out at its type's
+/// first, and its type's own diagram-level fields, such as a C4 diagram's `compact` (see
+/// [`DiagramTypeId::diagram_fields`](crate::model::DiagramTypeId::diagram_fields)).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DiagramSettings {
+    pub subtype: Option<String>,
+    pub fields: std::collections::BTreeMap<String, Value>,
+}
+
+impl DiagramSettings {
+    /// Whether the diagram's sub type is `id`.
+    pub fn is_subtype(&self, id: &str) -> bool {
+        self.subtype.as_deref() == Some(id)
+    }
+
+    /// Whether its own field `key` is `true`, such as a C4 diagram's `compact`.
+    pub fn flag(&self, key: &str) -> bool {
+        self.fields.get(key).and_then(Value::as_bool) == Some(true)
+    }
+}
+
 /// A diagram being edited: its elements and arrows, their layout, the selection, and what
 /// the last change was.
 pub struct Engine<T: DiagramType> {
@@ -607,6 +644,10 @@ pub struct Engine<T: DiagramType> {
     line_weight: LineWeight,
     /// The size of the drawing area.
     canvas: Size,
+    /// The diagram's sub type, such as a C4 diagram's "dynamic", and its type's own
+    /// diagram-level fields, such as a C4 diagram's `compact`, which can change how it's
+    /// drawn and what it allows.
+    settings: DiagramSettings,
     /// The selected elements' ids, in the order they were selected.
     pub selection: Vec<ElementId>,
     pub selected_connection: Option<ConnectionId>,
@@ -629,6 +670,7 @@ impl<T: DiagramType> Engine<T> {
             colors,
             line_weight: T::ID.default_line_weight(),
             canvas: DEFAULT_CANVAS,
+            settings: DiagramSettings::default(),
             selection: Vec::new(),
             selected_connection: None,
             announcement: String::new(),
@@ -671,6 +713,7 @@ impl<T: DiagramType> Engine<T> {
             colors: self.colors.clone(),
             line_weight: self.line_weight,
             canvas: self.canvas,
+            settings: self.settings.clone(),
             selection: Vec::new(),
             selected_connection: None,
             announcement: String::new(),
@@ -782,6 +825,19 @@ impl<T: DiagramType> Engine<T> {
     pub fn set_line_weight(&mut self, weight: LineWeight) {
         if weight != self.line_weight {
             self.line_weight = weight;
+            self.changes += 1;
+        }
+    }
+
+    /// The diagram's sub type, when it isn't its type's first, and its type's own fields.
+    pub fn settings(&self) -> &DiagramSettings {
+        &self.settings
+    }
+
+    /// Sets the diagram's sub type and own fields, such as when they're changed in Settings.
+    pub fn set_settings(&mut self, settings: DiagramSettings) {
+        if settings != self.settings {
+            self.settings = settings;
             self.changes += 1;
         }
     }
@@ -1758,7 +1814,7 @@ impl<T: DiagramType> Engine<T> {
         source: &ElementId,
         target: &ElementId,
     ) -> Option<ConnectionId> {
-        let duplicate = !T::REPEATED_ARROWS
+        let duplicate = !T::repeated_arrows(self.settings.subtype.as_deref())
             && self
                 .connections
                 .iter()
@@ -1889,7 +1945,10 @@ impl<T: DiagramType> Engine<T> {
         let existing: HashSet<&ElementId> = self
             .connections
             .iter()
-            .filter(|c| !T::REPEATED_ARROWS && c.source_id == *selected.id())
+            .filter(|c| {
+                !T::repeated_arrows(self.settings.subtype.as_deref())
+                    && c.source_id == *selected.id()
+            })
             .map(|c| &c.target_id)
             .collect();
         let mixed = selected.info.connects_to.len() > 1;

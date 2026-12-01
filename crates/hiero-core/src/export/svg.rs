@@ -43,6 +43,9 @@ fn paint_attrs(out: &mut String, paint: &Paint) {
     if let Some((dash, gap)) = paint.dash {
         let _ = write!(out, r#" stroke-dasharray="{} {}""#, n(dash), n(gap));
     }
+    if let Some(opacity) = paint.opacity {
+        let _ = write!(out, r#" opacity="{}""#, n(opacity));
+    }
 }
 
 fn write_node(out: &mut String, node: &Node) {
@@ -162,6 +165,17 @@ fn write_node(out: &mut String, node: &Node) {
                 n(rect.y),
                 n(rect.width),
                 n(rect.height)
+            );
+        }
+        Node::Icon { rect, uri } => {
+            let _ = write!(
+                out,
+                r#"<image x="{}" y="{}" width="{}" height="{}" href="{}"/>"#,
+                n(rect.x),
+                n(rect.y),
+                n(rect.width),
+                n(rect.height),
+                escape_xml(uri)
             );
         }
         Node::Group {

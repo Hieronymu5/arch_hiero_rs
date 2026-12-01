@@ -172,6 +172,19 @@ pub struct DetailsParams {
     /// diagram's JSON has them in "scenes".
     #[serde(default)]
     pub scenes: Option<Vec<SceneParam>>,
+    /// A C4 diagram drawn compact: no descriptions, and names, technologies, and relationships'
+    /// text larger. A diagram's JSON has it in "compact", left out when false.
+    #[serde(default)]
+    pub compact: Option<bool>,
+    /// How a C4 diagram is exported as a Structurizr view, replacing what it has: {key?
+    /// (letters, digits, hyphens, underscores), environment? (a deployment diagram's, such as
+    /// "Live"), scopeId? (the id of the system, or for a component diagram the container, it's
+    /// of), automaticLayout? {rankDirection: "TopBottom" | "BottomTop" | "LeftRight" |
+    /// "RightLeft", rankSeparation?, nodeSeparation? (whole numbers 0-2000)}}. Each left out is
+    /// worked out on export; {} or null clears it. A diagram's JSON has it in
+    /// "structurizrView".
+    #[serde(default)]
+    pub structurizr_view: Option<Value>,
     /// The revision from get_diagram. If the diagram changed since, the update is refused.
     #[serde(default)]
     pub expected_revision: Option<i64>,
@@ -476,7 +489,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), canvas size (the area elements can be placed on), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), or scenes (views showing some of the tags, stepped through while viewing). Its type can't be changed."
+        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), canvas size (the area elements can be placed on), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), or a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr). Its type can't be changed."
     )]
     pub async fn update_diagram_details(
         &self,
@@ -527,6 +540,25 @@ impl HieroServer {
                     .map(|t| (t.id.clone(), t.name.clone()))
                     .collect();
                 hiero_core::tags::replace_tags(d, &given).map_err(StoreError::Corrupt)?;
+            }
+            if let Some(compact) = p.compact {
+                if compact {
+                    d.fields.insert("compact".into(), Value::Bool(true));
+                } else {
+                    d.fields.remove("compact");
+                }
+            }
+            if let Some(view) = &p.structurizr_view {
+                if hiero_core::file_check::is_empty(view) {
+                    d.fields.remove("structurizrView");
+                } else {
+                    d.fields.insert("structurizrView".into(), view.clone());
+                }
+            }
+            if p.compact.is_some() || p.structurizr_view.is_some() {
+                ops(d.meta.diagram_type)
+                    .check_fields(d)
+                    .map_err(StoreError::Corrupt)?;
             }
             if let Some(scenes) = &p.scenes {
                 let given: Vec<_> = scenes

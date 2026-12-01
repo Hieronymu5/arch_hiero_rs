@@ -28,6 +28,7 @@ egui.workspace = true
 egui_extras.workspace = true
 image.workspace = true
 rfd.workspace = true
+serde_json.workspace = true
 directories.workspace = true
 jiff.workspace = true
 env_logger.workspace = true

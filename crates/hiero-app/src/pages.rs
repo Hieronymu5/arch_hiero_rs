@@ -15,6 +15,7 @@ use hiero_editor::theme::{
     danger_button, download_icon, field_label, form_style, page_button, palette, row_button,
     set_accent, set_accent_brightness,
 };
+use hiero_editor::widgets::{color_swatch, shown_color};
 use hiero_editor::{DiagramEditor, fonts};
 use hiero_store::Status;
 
@@ -1623,6 +1624,9 @@ impl App {
             ui.vertical(|ui| {
                 ui.set_width(150.0);
                 for tab in DetailsTab::ALL {
+                    if !tab.applies_to(meta.diagram_type) {
+                        continue;
+                    }
                     let chosen = self.form.tab == tab;
                     let response = choice_button(ui, tab.label(), 32.0, chosen);
                     response.widget_info(|| {
@@ -1648,6 +1652,7 @@ impl App {
                     }
                     DetailsTab::Tags => self.tags_tab(ui),
                     DetailsTab::Scenes => self.scenes_tab(ui),
+                    DetailsTab::Structurizr => self.structurizr_tab(ui),
                     DetailsTab::About => {
                         ui.heading(RichText::new("About").font(fonts::bold(18.0)));
                         ui.add_space(4.0);
@@ -1696,6 +1701,9 @@ impl App {
             ui.add_space(14.0);
             field_label(ui, "Canvas size", false);
             canvas_fields(ui, canvas, min_canvas);
+        }
+        if meta.diagram_type == hiero_core::model::DiagramTypeId::C4 {
+            self.compact_field(ui);
         }
         if !ops.color_fields().is_empty() {
             ui.add_space(14.0);
@@ -1957,6 +1965,7 @@ impl App {
                 scenes: open.record.scenes.clone(),
                 ..TagsForm::default()
             },
+            c4: crate::structurizr_tab::C4Form::of(&open.record),
             removed: Vec::new(),
         };
         let id = meta.id.clone();
@@ -2250,57 +2259,6 @@ fn scheme_dots(ui: &Ui, left: f32, y: f32, colors: &[String]) {
             egui::Stroke::new(1.5, ring),
         );
     }
-}
-
-/// A diagram's light colour `hex` as the mode showing draws it: mapped, as the dark canvas maps
-/// it, in dark mode.
-fn shown_color(ui: &Ui, hex: &str) -> egui::Color32 {
-    let rgb = hiero_core::color::channels(hex);
-    let [r, g, b] = if ui.visuals().dark_mode {
-        hiero_core::dark::map(rgb, hiero_core::scene::Tone::Element)
-    } else {
-        rgb
-    };
-    egui::Color32::from_rgb(r, g, b)
-}
-
-/// A swatch of the diagram's colour `hex`, as the mode showing draws it, that opens a picker of
-/// the light colour it comes from. Returns the colour picked, as `#rrggbb`, when it changes.
-fn color_swatch(ui: &mut Ui, key: &str, label: &str, hex: &str) -> Option<String> {
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(48.0, 28.0), egui::Sense::click());
-    response.widget_info(|| {
-        let mut info = egui::WidgetInfo::labeled(egui::Role::ColorWell, true, label);
-        info.current_text_value = Some(hex.to_owned());
-        info
-    });
-    let visuals = ui.visuals();
-    let border = if response.hovered() || response.has_focus() {
-        visuals.widgets.hovered.fg_stroke.color
-    } else {
-        visuals.widgets.inactive.bg_stroke.color
-    };
-    ui.painter().rect(
-        rect,
-        4,
-        shown_color(ui, hex),
-        egui::Stroke::new(1.0, border),
-        egui::StrokeKind::Inside,
-    );
-    let [r, g, b] = hiero_core::color::channels(hex);
-    let mut color = egui::Color32::from_rgb(r, g, b);
-    let mut changed = false;
-    egui::Popup::menu(&response)
-        .id(ui.make_persistent_id(("color-picker", key)))
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(|ui| {
-            ui.spacing_mut().slider_width = 275.0;
-            changed = egui::widgets::color_picker::color_picker_color32(
-                ui,
-                &mut color,
-                egui::widgets::color_picker::Alpha::Opaque,
-            );
-        });
-    changed.then(|| format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b()))
 }
 
 /// The Scheme dropdown above a conceptual diagram's colours: the scheme they are, or Custom

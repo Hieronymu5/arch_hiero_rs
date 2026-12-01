@@ -119,6 +119,10 @@ pub trait TypeOps: Send + Sync {
         stamp: Option<&Stamp>,
     ) -> Result<String, ContentError>;
 
+    /// Checks the diagram's own fields for its type, such as a C4 diagram's
+    /// `structurizrView`, as a file of it would be.
+    fn check_fields(&self, diagram: &StoredDiagram) -> Result<(), String>;
+
     /// The diagram as an SVG document, and, for a type with a legend, given a `stamp`, a
     /// legend beside the drawing, as in its draw.io file.
     fn to_svg(
@@ -208,7 +212,7 @@ impl Drawn for C4 {
     ) -> Option<(&'static str, hiero_core::engine::El<Self>)> {
         hiero_c4::rules::sub_diagram(element)
     }
-    const PROPS_DOC: &'static str = "A C4 diagram's subtype (\"context\", \"container\", or \"component\"; omit for context) only names its level: every diagram has the same five kinds. Element props: every element {color: \"green\" | \"orange\" | \"red\"; omit for blue. By C4's custom, blue is the software system in scope and what's in it, orange another of the organisation's own systems, and red a system outside it. a boundary's line is drawn in it} and a description (≤ 500). person and system {typeName (≤ 40), shown in square brackets in place of [Person] or [Software System], e.g. \"Customer\"; omit for the usual type}. container {containerType: \"web-application\" (a browser window) | \"static-content\" (a folder) | \"backend\" (a box with a prompt) | \"service\" (a hexagon, 200 × 160: a microservice) | \"queue\" | \"topic\" (a cylinder on its side, 240 × 120: model each queue or topic as its own container, which publishers and subscribers point to) | \"store\" (a bucket) | \"database\" (a cylinder); omit for a plain box; technology (≤ 60), shown as [Container: technology]}. component {technology (≤ 60), shown as [Component: technology]}: a box with two tabs on its left. boundary {boundaryType: \"container\"; omit for a software system}: a line round what it holds, with its name, type, and description in its bottom-left corner; it holds any element, other boundaries too, and takes no relationships. People are drawn as a box holding their name, type, and description (two lines of it), with their head and shoulders in a white circle on its top edge. Arrows are relationships, drawn dashed with their text on the middle: {description (≤ 150), e.g. \"Makes API requests to\", technology (≤ 60), e.g. \"JSON/HTTPS\", shown in square brackets}.";
+    const PROPS_DOC: &'static str = "A C4 diagram's subtype (\"context\", \"container\", \"component\", \"landscape\", \"deployment\", or \"dynamic\"; omit for context) names its level. Kinds: person, system, container, component, element (a kind of its own, such as a policy), boundary, and infrastructure-node (on deployment diagrams: a load balancer, a firewall). Element props: every element {color: \"green\" | \"orange\" | \"red\"; omit for blue. By C4's custom, blue is the software system in scope and what's in it, orange another of the organisation's own systems, and red a system outside it. a boundary's line is drawn in it} and a description (≤ 500). person, system, and element {typeName (≤ 40), shown in square brackets in place of [Person], [Software System], or [Element], e.g. \"Customer\"; omit for the usual type}. container {containerType: \"web-application\" (a browser window) | \"static-content\" (a folder) | \"backend\" (a box with a prompt) | \"service\" (a hexagon, 200 × 160: a microservice) | \"queue\" | \"topic\" (a cylinder on its side, 240 × 120: model each queue or topic as its own container, which publishers and subscribers point to) | \"store\" (a bucket) | \"database\" (a cylinder); omit for a plain box; technology (≤ 60), shown as [Container: technology]}. component and infrastructure-node {technology (≤ 60)}: a component is a box with two tabs on its left. boundary {boundaryType: \"container\" | \"group\" (no type shown, a dashed line) | \"deployment-node\" (with technology and instanceCount: 1-9999, \"50+\", or \"2-6\"); omit for a software system}: a line round what it holds, with its name, type, and description in its bottom-left corner; it holds any element, other boundaries too, and takes no relationships. Any element but a boundary can take its own shape {c4Shape: \"box\" | \"square\" | \"person\" | \"browser\" | \"folder\" | \"terminal\" | \"bucket\" | \"cylinder\" | \"pipe\" | \"hexagon\" | \"component\" | \"ellipse\" | \"circle\" | \"diamond\" | \"robot\" | \"window\" | \"shell\" | \"mobile-portrait\" | \"mobile-landscape\"}, and any element its own look {fillColor, strokeColor, fontColor: lower-case #rrggbb, borderStyle: \"dashed\" | \"dotted\", opacity: 0-99, icon: a PNG, JPEG, GIF, WebP, or SVG image as a Base64 data URI (≤ 60000 characters)}. Elements and relationships can carry Structurizr details {modelId (≤ 200), labels: [Structurizr tags, no commas], url (http or https), properties: {name: value}, perspectives: [{name, description?, value?, url?}]}. People are drawn as a box holding their name, type, and description (two lines of it), with their head and shoulders in a white circle on its top edge. Arrows are relationships, drawn dashed with their text on the middle: {description (≤ 150), e.g. \"Makes API requests to\", technology (≤ 60), e.g. \"JSON/HTTPS\", shown in square brackets, kind: \"async\" (drawn dotted) or, on a dynamic diagram, \"return\" (an answer to an earlier step), and on a dynamic diagram only order, such as \"2\" or \"2.1\" (a new step is numbered after the last; the same two elements can be joined more than once)}. A deployment diagram's palette offers systems, containers, elements, groups, deployment nodes, and infrastructure nodes. update_diagram_details takes compact (no descriptions, larger text) and structurizr_view.";
 }
 
 impl Drawn for Flowchart {
@@ -267,6 +271,7 @@ pub fn engine_for<T: DiagramType>(
 pub fn diagram_engine<T: DiagramType>(diagram: &StoredDiagram) -> Result<Engine<T>, ContentError> {
     let mut eng = engine_for::<T>(&diagram.content, &diagram.colors)?;
     eng.set_canvas(diagram.canvas());
+    eng.set_settings(diagram.settings());
     Ok(eng)
 }
 
@@ -363,6 +368,31 @@ impl<T: Drawn> TypeOps for Entry<T> {
     fn scene(&self, diagram: &StoredDiagram) -> Result<Scene, ContentError> {
         let eng = drawing_engine::<T>(diagram)?;
         Ok(T::scene(&eng))
+    }
+
+    fn check_fields(&self, diagram: &StoredDiagram) -> Result<(), String> {
+        let unknown = diagram
+            .fields
+            .keys()
+            .find(|k| !T::ID.diagram_fields().contains(&k.as_str()));
+        if let Some(key) = unknown {
+            return Err(format!(
+                "“{key}” isn’t a field a {} diagram has.",
+                T::ID.label()
+            ));
+        }
+        let fields: Map<String, Value> = diagram
+            .fields
+            .iter()
+            .map(|(k, v)| (k.clone(), v.clone()))
+            .collect();
+        let elements: Vec<Value> = diagram
+            .content
+            .elements
+            .iter()
+            .map(hiero_core::stored::StoredElement::to_json)
+            .collect();
+        T::check_file_diagram(&fields, &elements)
     }
 
     fn to_svg(

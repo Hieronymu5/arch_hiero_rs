@@ -444,3 +444,131 @@ fn a_c4_diagram_edited_keeps_what_it_has_from_structurizr() {
     let outcome = ops.apply(&diagram, &[]).unwrap();
     assert_eq!(outcome.content, diagram.content);
 }
+
+/// Every shape an element can have of its own, with looks, an icon, compact mode's text, a
+/// group, a deployment node, and asynchronous and ordered relationships.
+fn gallery(subtype: &str, compact: bool) -> Value {
+    let shapes = [
+        "box",
+        "square",
+        "person",
+        "browser",
+        "folder",
+        "terminal",
+        "bucket",
+        "cylinder",
+        "pipe",
+        "hexagon",
+        "component",
+        "ellipse",
+        "circle",
+        "diamond",
+        "robot",
+        "window",
+        "shell",
+        "mobile-portrait",
+        "mobile-landscape",
+    ];
+    let mut elements: Vec<Value> = shapes
+        .iter()
+        .enumerate()
+        .map(|(i, shape)| {
+            let (col, row) = ((i % 5) as f64, (i / 5) as f64);
+            json!({
+                "id": shape, "kind": "container", "label": shape, "c4Shape": shape,
+                "description": "Drawn in its own shape.",
+                "x": 60.0 + col * 320.0, "y": 60.0 + row * 340.0
+            })
+        })
+        .collect();
+    elements[0]["fillColor"] = json!("#08427b");
+    elements[0]["fontColor"] = json!("#ffffff");
+    elements[1]["borderStyle"] = json!("dotted");
+    elements[1]["opacity"] = json!(60);
+    elements[2]["icon"] = json!(
+        "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+    );
+    elements[3]["icon"] = elements[2]["icon"].clone();
+    elements.push(json!({
+        "id": "g", "kind": "boundary", "boundaryType": "group", "label": "Partners",
+        "x": 1640, "y": 40, "width": 400, "height": 300
+    }));
+    elements.push(json!({
+        "id": "n", "kind": "boundary", "boundaryType": "deployment-node", "label": "Cluster",
+        "technology": "Amazon EKS", "instanceCount": 3, "x": 1640, "y": 400, "width": 400,
+        "height": 300
+    }));
+    let mut diagram = json!({
+        "id": "gallery", "name": "Gallery", "type": "c4", "subtype": subtype,
+        "canvasWidth": 2600, "canvasHeight": 1800,
+        "elements": elements,
+        "connections": [
+            {"id": "a", "sourceId": "box", "targetId": "ellipse", "description": "Calls", "kind": "async"},
+            {"id": "b", "sourceId": "diamond", "targetId": "circle", "description": "Reads", "order": "2"}
+        ],
+        "createdAt": "2026-11-30T10:00:00.000Z", "updatedAt": "2026-11-30T10:00:00.000Z"
+    });
+    if compact {
+        diagram["compact"] = json!(true);
+    }
+    diagram
+}
+
+#[test]
+fn c4_elements_are_drawn_in_their_own_shapes_and_looks() {
+    let diagram = diagram_from_file(&file(gallery("dynamic", false))).unwrap();
+    let svg = hiero_registry::ops(diagram.meta.diagram_type)
+        .to_svg(&diagram, None)
+        .unwrap();
+    if let Ok(path) = std::env::var("ARCH_HIERO_SVG_OUT") {
+        std::fs::write(path, &svg).unwrap();
+    }
+    // The icons, a see-through element, a dotted border, and the async relationship's dots.
+    assert_eq!(svg.matches("<image").count(), 2);
+    assert!(svg.contains(r#"opacity="0.6""#));
+    assert!(
+        svg.contains(r#"stroke-dasharray="1.5 3""#),
+        "a dotted border"
+    );
+    assert!(
+        svg.contains(r#"stroke-dasharray="2 5""#),
+        "an async relationship"
+    );
+    // A dynamic diagram's step shows its order; a group shows no type, and a deployment node
+    // its technology and count.
+    assert!(svg.contains(">2: Reads<"));
+    assert!(svg.contains("[Deployment Node: Amazon EKS] ×3"));
+    assert!(!svg.contains("[]"));
+    // Compact mode leaves descriptions out, and draws names larger.
+    let compact = diagram_from_file(&file(gallery("dynamic", true))).unwrap();
+    let small = hiero_registry::ops(compact.meta.diagram_type)
+        .to_svg(&compact, None)
+        .unwrap();
+    assert!(svg.contains("Drawn in its own"));
+    assert!(!small.contains("Drawn in its own"));
+    assert!(small.contains(r#"font-size="22""#));
+    // Not dynamic, the order isn't shown, and a relationship can't have one.
+    let mut static_view = gallery("container", false);
+    static_view["connections"][1]
+        .as_object_mut()
+        .unwrap()
+        .remove("order");
+    let plain = diagram_from_file(&file(static_view)).unwrap();
+    let svg = hiero_registry::ops(plain.meta.diagram_type)
+        .to_svg(&plain, None)
+        .unwrap();
+    assert!(svg.contains(">Reads<"));
+    // The draw.io file has them too.
+    let drawio = hiero_registry::ops(diagram.meta.diagram_type)
+        .to_drawio(&diagram, None)
+        .unwrap();
+    for style in [
+        "rhombus=1",
+        "ellipse=1",
+        "shape=image",
+        "dashPattern=1 2",
+        "opacity=60",
+    ] {
+        assert!(drawio.contains(style), "{style}");
+    }
+}

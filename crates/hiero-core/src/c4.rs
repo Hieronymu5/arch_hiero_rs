@@ -48,6 +48,24 @@ pub enum C4Shape {
     /// A line round what a software system or container holds, with its text in the
     /// bottom-left corner.
     Boundary,
+    /// A box with square corners: Structurizr's Box.
+    Square,
+    /// An ellipse filling its area.
+    Ellipse,
+    /// A circle, as large as fits.
+    Circle,
+    /// A diamond, its points on the middles of its sides.
+    Diamond,
+    /// As a person, but with a bot in the circle: a square head with an antenna above a body.
+    Robot,
+    /// A window: a bar across its top, with three dots.
+    Window,
+    /// A window with a prompt under its bar: a shell.
+    Shell,
+    /// A phone upright: a frame round a screen, with a button at the bottom.
+    MobilePortrait,
+    /// A phone on its side, its button on the right.
+    MobileLandscape,
 }
 
 /// The type line under a name, such as "[Container: Java and Spring Boot]".
@@ -75,6 +93,9 @@ const TEXT_GAP: f64 = 2.0;
 /// Space between a boundary's text and its bottom edge.
 const BOUNDARY_TEXT_BOTTOM: f64 = 8.0;
 
+/// A robot as a draw.io stencil: a person's circle with the conceptual diagram's bot in it.
+const ROBOT_STENCIL: &str = "7VXbcsIgEP2aPMZJIFH72LF2+huIG2XEkFlSjf36gmAMeOnUmU4f2ryE3RzO7jlASOhMr1kDCclqtoWEviSEPCNfvwlAZbKoFqo1by6QSwMjZrx3sHHmwnUYMt0Ab12uEh0sXVq3qDawF8vW40W9BhSt/UrnCZ1xVddmolC1Tsiryy0Y36xQvddLF4OUotG2286R+JqHILrbn2c2g5i8UgjDWLMd9PhKSMmVVGi9OL6PpAmh1fEZcltsHyDo1hCfY1sArUO9iEhFJIOEMvKxtxm5Fh9+xfLpaFLGLTjH+1TDrPN2tFW7gYX0anU/SYr6NjSfjMrI03ORqPrFypGpn9yzFaeEF04D3fRBeXkRVCnLEZ3eVhihCzKEGsvtieiC9vAQhF3KOqFTVC2zWznYl5LhClLDklaSrYJPeg/QDNK5ZzsZHXRFn24LKOgd6K8JKMZ3bI0EhNCL9Yo0ZJGI7CeX4YutxKXScP00BL+E/636N7bqt/6HD99kEbEZxBeZSblLns4/AQ==";
+
 /// A store drawn as a bucket in draw.io: a stencil, as the other figures' are.
 const BUCKET_STENCIL: &str = "fVLRbsMgDPwaHiOl0EXb49S12m841E1QKESGNunfl9SsWzI1b77z+TgMQu1CCz0KWTo4o1BfQspP0u23QfKJrS+6w5jIVA/cltuScct4U2UMoUcdmbwCGagtcidE8h0O5hjzjHEtknn4qr1QO+2dS7PGuyDkgbkadNeQv7gj4x6m6ak6++uUeGSvfPotp5EPmD2scX+UcjuXvs20QDr1KGs/KtZSFr8zHAsYTSjIR5jSzhJYoAaLZFOcLDSzVhgQ+//0T65NtRZseYm1C2vrAz5RKn63lsBypSdPOMPGWn6rpwVaa/rwct3l6tfICz+8dE/FMkOi+Euq/R0=";
 
@@ -86,6 +107,17 @@ pub const PERSON_CIRCLE_RADIUS: f64 = 30.0;
 pub const PERSON_FIGURE_TOP: f64 = 14.0;
 /// The gap between the circle and the text under it.
 pub const PERSON_TEXT_GAP: f64 = 6.0;
+/// A phone's frame: how wide its sides are, and its ends, where the button is.
+pub const MOBILE_FRAME_SIDE: f64 = 8.0;
+pub const MOBILE_FRAME_END: f64 = 22.0;
+/// A phone's corners.
+pub const MOBILE_CORNER: f64 = 14.0;
+/// How big an icon is: at the top of an element's text, in a boundary's corner, and in a
+/// person's or robot's circle, in place of their figure; and the gap under the first.
+pub const ICON_SIZE: f64 = 32.0;
+pub const BOUNDARY_ICON_SIZE: f64 = 28.0;
+pub const FIGURE_ICON_SIZE: f64 = 40.0;
+const ICON_GAP: f64 = 4.0;
 
 /// A person's circle in draw.io, 60 × 60: white, with the head and the shoulders cropped by
 /// the circle in the cell's fill.
@@ -149,9 +181,30 @@ impl C4Shape {
     /// A person's text starts at the top of it, under their circle.
     pub fn text_area(self, rect: Rect) -> Rect {
         let (top, bottom, inset) = match self {
-            Self::Person => (PERSON_CIRCLE_RADIUS * 2.0 + PERSON_TEXT_GAP - 4.0, 0.0, 0.0),
-            Self::Box | Self::Component | Self::Boundary => (0.0, 0.0, 0.0),
-            Self::Browser => (BROWSER_BAR, 0.0, 0.0),
+            Self::Person | Self::Robot => {
+                (PERSON_CIRCLE_RADIUS * 2.0 + PERSON_TEXT_GAP - 4.0, 0.0, 0.0)
+            }
+            Self::Box | Self::Square | Self::Component | Self::Boundary => (0.0, 0.0, 0.0),
+            Self::Browser | Self::Window => (BROWSER_BAR, 0.0, 0.0),
+            Self::Shell => (BROWSER_BAR + TERMINAL_TOP - 4.0, 0.0, 0.0),
+            Self::Ellipse => (rect.height * 0.12, rect.height * 0.12, rect.width * 0.12),
+            Self::Diamond => (
+                rect.height / 4.0,
+                rect.height / 4.0,
+                rect.width / 4.0 - PADDING_X,
+            ),
+            Self::MobilePortrait => (MOBILE_FRAME_END, MOBILE_FRAME_END, MOBILE_FRAME_SIDE),
+            Self::MobileLandscape => (MOBILE_FRAME_SIDE, MOBILE_FRAME_SIDE, MOBILE_FRAME_END),
+            Self::Circle => {
+                // The square inside the circle.
+                let side = rect.width.min(rect.height) / std::f64::consts::SQRT_2;
+                return Rect::new(
+                    rect.x + (rect.width - side) / 2.0,
+                    rect.y + (rect.height - side) / 2.0,
+                    side,
+                    side,
+                );
+            }
             Self::Folder => (FOLDER_TAB_HEIGHT, 0.0, 0.0),
             Self::Terminal => (TERMINAL_TOP, 0.0, 0.0),
             Self::Cylinder => (CYLINDER_RY * 2.0, CYLINDER_RY, 0.0),
@@ -176,6 +229,106 @@ impl C4Shape {
             (rect.width - (padding + inset) * 2.0).max(0.0),
             (rect.height - top - bottom - 8.0).max(0.0),
         )
+    }
+
+    /// Whether it has a circle on its top edge with a figure in it, a person's or a robot's,
+    /// which an icon takes the place of.
+    pub const fn has_figure_circle(self) -> bool {
+        matches!(self, Self::Person | Self::Robot)
+    }
+
+    /// Where its text goes, inside it: under its icon, when it has one, but for a boundary,
+    /// whose icon is in a corner of its own, and a person or a robot, whose icon is in their
+    /// circle.
+    pub fn text_area_with_icon(self, rect: Rect, icon: bool) -> Rect {
+        let area = self.text_area(rect);
+        if !icon || self == Self::Boundary || self.has_figure_circle() {
+            return area;
+        }
+        let room = ICON_SIZE + ICON_GAP;
+        Rect::new(
+            area.x,
+            area.y + room,
+            area.width,
+            (area.height - room).max(0.0),
+        )
+    }
+
+    /// Where it draws an icon: in a person's or a robot's circle, in place of their figure; in
+    /// a boundary's top-left corner; or else centred at the top of its text's area.
+    pub fn icon_rect(self, rect: Rect) -> Rect {
+        if self == Self::Boundary {
+            return Rect::new(
+                rect.x + 8.0,
+                rect.y + 8.0,
+                BOUNDARY_ICON_SIZE,
+                BOUNDARY_ICON_SIZE,
+            );
+        }
+        if self.has_figure_circle() {
+            let center = Point::new(rect.x + rect.width / 2.0, rect.y + PERSON_CIRCLE_RADIUS);
+            return Rect::new(
+                center.x - FIGURE_ICON_SIZE / 2.0,
+                center.y - FIGURE_ICON_SIZE / 2.0,
+                FIGURE_ICON_SIZE,
+                FIGURE_ICON_SIZE,
+            );
+        }
+        let area = self.text_area(rect);
+        Rect::new(
+            area.x + area.width / 2.0 - ICON_SIZE / 2.0,
+            area.y,
+            ICON_SIZE,
+            ICON_SIZE,
+        )
+    }
+}
+
+/// Where an arrow ending at `point`, on `side` of an element of `shape` filling `rect`, meets
+/// an ellipse's, a circle's, or a diamond's outline: moved straight in, keeping its place along
+/// the side, as far as the outline's middle at most. Other shapes leave it as it is.
+pub fn curved_edge_point(shape: C4Shape, rect: Rect, side: Side, point: Point) -> Point {
+    let (rx, ry, diamond) = match shape {
+        C4Shape::Ellipse => (rect.width / 2.0, rect.height / 2.0, false),
+        C4Shape::Circle => {
+            let r = rect.width.min(rect.height) / 2.0;
+            (r, r, false)
+        }
+        C4Shape::Diamond => (rect.width / 2.0, rect.height / 2.0, true),
+        _ => return point,
+    };
+    if rx <= 0.0 || ry <= 0.0 {
+        return point;
+    }
+    let (cx, cy) = (rect.x + rect.width / 2.0, rect.y + rect.height / 2.0);
+    // How far out from the centre the outline is, across, at a fraction `t` of the way along.
+    let reach = |t: f64| {
+        let along = t.abs().min(1.0);
+        if diamond {
+            1.0 - along
+        } else {
+            (1.0 - along * along).sqrt()
+        }
+    };
+    match side {
+        Side::Left | Side::Right => {
+            let out = rx * reach((point.y - cy) / ry);
+            let x = if side == Side::Left {
+                cx - out
+            } else {
+                cx + out
+            };
+            Point::new(round2(x), point.y)
+        }
+        Side::Top | Side::Bottom => {
+            let out = ry * reach((point.x - cx) / rx);
+            let y = if side == Side::Top {
+                cy - out
+            } else {
+                cy + out
+            };
+            Point::new(point.x, round2(y))
+        }
     }
 }
 
@@ -293,18 +446,39 @@ pub fn folder_tab_width(width: f64) -> f64 {
     (width * 0.4).min(FOLDER_TAB_MAX_WIDTH)
 }
 
-/// An element's text laid out in lines.
+/// An element's text laid out in lines, with the style of each: the name's and type line's
+/// are larger in compact mode.
 struct Text {
     name: Vec<String>,
     kind: Vec<String>,
     description: Vec<String>,
+    kind_style: TextStyle,
+}
+
+/// `style` `scale` times as large, its size and line height rounded, as compact mode draws
+/// names and type lines.
+fn scaled(style: TextStyle, scale: f64) -> TextStyle {
+    if (scale - 1.0).abs() < f64::EPSILON {
+        return style;
+    }
+    TextStyle::new(
+        (style.size * scale).round(),
+        style.weight,
+        (style.line_height * scale).round(),
+        style.max_lines,
+    )
+}
+
+/// How much larger than usual an element's text is drawn: its name size over the usual 16.
+fn text_scale(element: &LookElement) -> f64 {
+    element.look.name_size.map_or(1.0, |size| size / NAME.size)
 }
 
 impl Text {
     fn height(&self, name: TextStyle) -> f64 {
         let blocks = [
             self.name.len() as f64 * name.line_height,
-            self.kind.len() as f64 * TYPE_LINE.line_height,
+            self.kind.len() as f64 * self.kind_style.line_height,
             self.description.len() as f64 * DESCRIPTION.line_height,
         ];
         let gaps = blocks
@@ -321,7 +495,7 @@ impl Text {
         let mut y = top;
         for (lines, style) in [
             (&self.name, name),
-            (&self.kind, TYPE_LINE),
+            (&self.kind, self.kind_style),
             (&self.description, DESCRIPTION),
         ] {
             if lines.is_empty() {
@@ -337,24 +511,28 @@ impl Text {
 /// The text inside an element, wrapped to its text area: the name on up to two lines, the
 /// type, and as much of the description as fits under them.
 fn inside_text(element: &LookElement, area: Rect, measure: &dyn MeasureText) -> Text {
-    let name = wrap_text(&element.label, area.width, NAME, measure);
+    let scale = text_scale(element);
+    let (name_style, kind_style) = (scaled(NAME, scale), scaled(TYPE_LINE, scale));
+    let name = wrap_text(&element.label, area.width, name_style, measure);
     let kind = element
         .look
         .type_line
         .as_deref()
-        .map(|t| wrap_text(t, area.width, TYPE_LINE, measure))
+        .filter(|t| !t.is_empty())
+        .map(|t| wrap_text(t, area.width, kind_style, measure))
         .unwrap_or_default();
     let mut text = Text {
         name,
         kind,
         description: Vec::new(),
+        kind_style,
     };
     if let Some(d) = element
         .description
         .as_deref()
         .filter(|d| !d.trim().is_empty())
     {
-        let room = area.height - text.height(NAME) - TEXT_GAP;
+        let room = area.height - text.height(name_style) - TEXT_GAP;
         let lines = (room / DESCRIPTION.line_height).floor().max(0.0) as usize;
         if lines > 0 {
             text.description = wrap_text(d, area.width, DESCRIPTION.with_max_lines(lines), measure);
@@ -367,14 +545,18 @@ fn inside_text(element: &LookElement, area: Rect, measure: &dyn MeasureText) -> 
 /// one line.
 fn corner_text(element: &LookElement, measure: &dyn MeasureText) -> Text {
     let width = (element.rect.width - PADDING_X * 2.0).max(0.0);
+    let scale = text_scale(element);
+    let kind_style = scaled(TYPE_LINE, scale).with_max_lines(1);
     Text {
-        name: wrap_text(&element.label, width, CORNER_NAME, measure),
+        name: wrap_text(&element.label, width, scaled(CORNER_NAME, scale), measure),
         kind: element
             .look
             .type_line
             .as_deref()
-            .map(|t| wrap_text(t, width, TYPE_LINE.with_max_lines(1), measure))
+            .filter(|t| !t.is_empty())
+            .map(|t| wrap_text(t, width, kind_style, measure))
             .unwrap_or_default(),
+        kind_style,
         description: element
             .description
             .as_deref()
@@ -422,7 +604,141 @@ pub fn draw(
     });
     let line = weight.width();
     let paint = Paint::fill_stroke(fill.clone(), border.clone(), line);
+    let icon = look.icon.as_deref();
     let mut nodes = match shape {
+        // With an icon, a person's or a robot's circle is left empty for it.
+        C4Shape::Person | C4Shape::Robot if icon.is_some() => {
+            let r = PERSON_CIRCLE_RADIUS;
+            let center = Point::new(round2(x + width / 2.0), round2(y + r));
+            vec![
+                Node::rect(
+                    Rect::new(x, center.y, width, (height - r).max(0.0)),
+                    CORNER_RADIUS,
+                    paint.clone(),
+                ),
+                Node::Circle {
+                    center,
+                    r,
+                    paint: Paint::fill_stroke("#ffffff", border.clone(), line),
+                },
+            ]
+        }
+        // As a person, but with the bot in the circle: a square head with an antenna, above a
+        // box body, which the circle crops as it does a person's shoulders.
+        C4Shape::Robot => robot_nodes(rect, &fill, &border, line),
+        C4Shape::Square => vec![Node::rect(rect, 0.0, paint)],
+        C4Shape::Ellipse => vec![Node::Ellipse {
+            center: rect.center(),
+            rx: width / 2.0,
+            ry: height / 2.0,
+            paint,
+        }],
+        C4Shape::Circle => vec![Node::Circle {
+            center: rect.center(),
+            r: width.min(height) / 2.0,
+            paint,
+        }],
+        C4Shape::Diamond => {
+            let (cx, cy) = (x + width / 2.0, y + height / 2.0);
+            vec![Node::path(
+                format!(
+                    "M{} {}L{} {}L{} {}L{} {}Z",
+                    f(cx),
+                    f(y),
+                    f(right),
+                    f(cy),
+                    f(cx),
+                    f(bottom),
+                    f(x),
+                    f(cy)
+                ),
+                paint,
+            )]
+        }
+        // A window's bar, with three dots; a shell has a prompt under it.
+        C4Shape::Window | C4Shape::Shell => {
+            let r = CORNER_RADIUS;
+            let bar = format!(
+                "M{} {}A{r} {r} 0 0 1 {} {}H{}A{r} {r} 0 0 1 {} {}V{}H{}Z",
+                f(x),
+                f(y + r),
+                f(x + r),
+                f(y),
+                f(right - r),
+                f(right),
+                f(y + r),
+                f(y + BROWSER_BAR),
+                f(x)
+            );
+            let middle = y + BROWSER_BAR / 2.0;
+            let mut nodes = vec![
+                Node::rect(rect, r, paint),
+                Node::path(
+                    bar,
+                    Paint::fill_stroke(border.clone(), border.clone(), line),
+                ),
+            ];
+            nodes.extend([10.0, 20.0, 30.0].map(|dx| Node::Circle {
+                center: Point::new(x + dx, middle),
+                r: 3.5,
+                paint: Paint::fill("#ffffff"),
+            }));
+            if shape == C4Shape::Shell {
+                let top = y + BROWSER_BAR;
+                nodes.push(Node::path(
+                    format!(
+                        "M{} {}L{} {}L{} {}M{} {}H{}",
+                        f(x + 12.0),
+                        f(top + 10.0),
+                        f(x + 22.0),
+                        f(top + 16.0),
+                        f(x + 12.0),
+                        f(top + 22.0),
+                        f(x + 25.0),
+                        f(top + 23.0),
+                        f(x + 37.0)
+                    ),
+                    Paint {
+                        fill: Some("none".into()),
+                        ..Paint::stroke(border.clone(), 2.5)
+                    },
+                ));
+            }
+            nodes
+        }
+        // A frame in the border colour round a screen in the fill, and a button at one end.
+        C4Shape::MobilePortrait | C4Shape::MobileLandscape => {
+            let upright = shape == C4Shape::MobilePortrait;
+            let (side_x, side_y) = if upright {
+                (MOBILE_FRAME_SIDE, MOBILE_FRAME_END)
+            } else {
+                (MOBILE_FRAME_END, MOBILE_FRAME_SIDE)
+            };
+            let screen = Rect::new(
+                x + side_x,
+                y + side_y,
+                (width - side_x * 2.0).max(0.0),
+                (height - side_y * 2.0).max(0.0),
+            );
+            let button = if upright {
+                Point::new(x + width / 2.0, bottom - MOBILE_FRAME_END / 2.0)
+            } else {
+                Point::new(right - MOBILE_FRAME_END / 2.0, y + height / 2.0)
+            };
+            vec![
+                Node::rect(
+                    rect,
+                    MOBILE_CORNER,
+                    Paint::fill_stroke(border.clone(), border.clone(), line),
+                ),
+                Node::rect(screen, 3.0, Paint::fill(fill.clone())),
+                Node::Circle {
+                    center: button,
+                    r: 5.0,
+                    paint: Paint::fill(fill.clone()),
+                },
+            ]
+        }
         // A box, and a white circle on its top edge holding the head and the shoulders, in
         // the person's colour, which the circle crops: their bottom has no line of its own.
         C4Shape::Person => {
@@ -658,19 +974,27 @@ pub fn draw(
             ]
         }
     };
+    // Only the outline is dashed or dotted: details drawn in the border colour, such as a
+    // browser's bar, stay whole.
+    if let Some(dash) = border_dash(look, line) {
+        dash_outline(&mut nodes, &border, line, dash);
+    }
+    let scale = text_scale(element);
     let text = if shape == C4Shape::Boundary {
         let text = corner_text(element, measure);
-        let top = bottom - BOUNDARY_TEXT_BOTTOM - text.height(CORNER_NAME);
-        text.nodes(x + PADDING_X, top, CORNER_NAME, Anchor::Start)
+        let name = scaled(CORNER_NAME, scale);
+        let top = bottom - BOUNDARY_TEXT_BOTTOM - text.height(name);
+        text.nodes(x + PADDING_X, top, name, Anchor::Start)
     } else {
-        let area = shape.text_area(rect);
+        let name = scaled(NAME, scale);
+        let area = shape.text_area_with_icon(rect, icon.is_some());
         let text = inside_text(element, area, measure);
-        let top = if shape == C4Shape::Person {
+        let top = if shape.has_figure_circle() {
             area.y
         } else {
-            area.y + ((area.height - text.height(NAME)) / 2.0).max(0.0)
+            area.y + ((area.height - text.height(name)) / 2.0).max(0.0)
         };
-        text.nodes(area.x + area.width / 2.0, top, NAME, Anchor::Middle)
+        text.nodes(area.x + area.width / 2.0, top, name, Anchor::Middle)
     };
     if !text.is_empty() {
         nodes.push(match &look.text_color {
@@ -678,7 +1002,140 @@ pub fn draw(
             None => Node::group(None, Paint::default(), text),
         });
     }
-    nodes
+    if let Some(uri) = icon {
+        nodes.push(Node::Icon {
+            rect: shape.icon_rect(rect),
+            uri: uri.to_owned(),
+        });
+    }
+    // A see-through element fades whole.
+    match look.opacity.filter(|o| *o < 1.0) {
+        Some(opacity) => vec![Node::Group {
+            translate: None,
+            paint: Paint {
+                opacity: Some(opacity),
+                ..Paint::default()
+            },
+            children: nodes,
+        }],
+        None => nodes,
+    }
+}
+
+/// A border's dashes for `look`, `line` wide: long for dashed, short for dotted, or none.
+fn border_dash(look: &crate::look::Look, line: f64) -> Option<(f64, f64)> {
+    if look.dotted {
+        Some((line, line * 2.0))
+    } else if look.dashed {
+        Some((line * 5.0, line * 3.0))
+    } else {
+        None
+    }
+}
+
+/// Dashes the outline in `nodes`: what's stroked in `border`, `line` wide, and not filled with
+/// it.
+fn dash_outline(nodes: &mut [Node], border: &str, line: f64, dash: (f64, f64)) {
+    for node in nodes {
+        let (Node::Rect { paint, .. }
+        | Node::Circle { paint, .. }
+        | Node::Ellipse { paint, .. }
+        | Node::Path { paint, .. }) = node
+        else {
+            continue;
+        };
+        if paint.stroke.as_deref() == Some(border)
+            && paint.stroke_width == Some(line)
+            && paint.fill.as_deref() != Some(border)
+        {
+            paint.dash = Some(dash);
+        }
+    }
+}
+
+/// A robot: a person's box and circle, with the bot's head, antenna, and body in the circle
+/// in place of the head and shoulders, the body cropped by the circle.
+fn robot_nodes(rect: Rect, fill: &str, border: &str, line: f64) -> Vec<Node> {
+    let Rect {
+        x,
+        y,
+        width,
+        height,
+    } = rect;
+    let r = PERSON_CIRCLE_RADIUS;
+    let center = Point::new(round2(x + width / 2.0), round2(y + r));
+    let origin = Point::new(center.x - actor::WIDTH / 2.0, y + PERSON_FIGURE_TOP);
+    let paint = Paint::fill_stroke(fill.to_owned(), border.to_owned(), line);
+    let outline = Paint::fill_stroke("none", border.to_owned(), line);
+    let body = actor::BOT_BODY;
+    let (left, right) = (origin.x + body.x, origin.x + body.right());
+    let top = origin.y + body.y;
+    let c = actor::BOT_CORNER;
+    // Where the body's sides meet the circle.
+    let side = round2(center.y + (r * r - (body.width / 2.0).powi(2)).max(0.0).sqrt());
+    let edge = format!(
+        "M{} {}V{}A{c} {c} 0 0 1 {} {}H{}A{c} {c} 0 0 1 {} {}V{}",
+        f(left),
+        f(side),
+        f(top + c),
+        f(left + c),
+        f(top),
+        f(right - c),
+        f(right),
+        f(top + c),
+        f(side),
+        c = f(c),
+    );
+    let head = actor::BOT_HEAD;
+    vec![
+        Node::rect(
+            Rect::new(x, center.y, width, (height - r).max(0.0)),
+            CORNER_RADIUS,
+            paint.clone(),
+        ),
+        Node::Circle {
+            center,
+            r,
+            paint: Paint::fill("#ffffff"),
+        },
+        Node::rect(
+            Rect::new(
+                origin.x + head.x,
+                origin.y + head.y,
+                head.width,
+                head.height,
+            ),
+            actor::BOT_CORNER,
+            paint.clone(),
+        ),
+        Node::path(
+            format!(
+                "M{} {}V{}",
+                f(origin.x + actor::ANTENNA_X),
+                f(origin.y + actor::ANTENNA_Y1),
+                f(origin.y + actor::ANTENNA_Y2)
+            ),
+            outline.clone(),
+        ),
+        Node::Circle {
+            center: Point::new(
+                round2(origin.x + actor::ANTENNA_X),
+                round2(origin.y + actor::ANTENNA_TIP_Y),
+            ),
+            r: actor::ANTENNA_TIP_RADIUS,
+            paint,
+        },
+        Node::path(
+            format!("{edge}A{r} {r} 0 0 1 {} {}Z", f(left), f(side), r = f(r)),
+            Paint::fill(fill.to_owned()),
+        ),
+        Node::path(edge, outline.clone()),
+        Node::Circle {
+            center,
+            r,
+            paint: outline,
+        },
+    ]
 }
 
 /// An element's text as draw.io HTML: the name in bold, then the type and description in
@@ -728,7 +1185,27 @@ pub fn drawio_cells(
             "#ffffff"
         });
     let text = look.text_color.as_deref().unwrap_or(crate::look::TEXT);
-    let area = shape.text_area(Rect::new(0.0, 0.0, rect.width, rect.height));
+    let area = shape.text_area_with_icon(
+        Rect::new(0.0, 0.0, rect.width, rect.height),
+        look.icon.is_some(),
+    );
+    // A dashed or dotted border, and how see-through it is, on its outline and its details.
+    let with_look = |s: Style| {
+        let s = if look.dashed || look.dotted {
+            s.set("dashed", 1)
+        } else {
+            s
+        };
+        let s = if look.dotted {
+            s.set("dashPattern", "1 2")
+        } else {
+            s
+        };
+        match look.opacity.filter(|o| *o < 1.0) {
+            Some(o) => s.num("opacity", round2(o * 100.0)),
+            None => s,
+        }
+    };
     let mut style = Style::new()
         .set("html", 1)
         .set("whiteSpace", "wrap")
@@ -736,7 +1213,7 @@ pub fn drawio_cells(
         .num("strokeWidth", weight.width())
         .set("fillColor", fill)
         .set("fontColor", text)
-        .set("fontSize", 16)
+        .num("fontSize", look.name_size.unwrap_or(NAME.size))
         .num("spacingLeft", area.x)
         .num("spacingRight", rect.width - area.right())
         .num("spacingTop", area.y)
@@ -747,14 +1224,30 @@ pub fn drawio_cells(
             .num("arcSize", CORNER_RADIUS * 2.0)
     };
     // A person's text is in their box, a child drawn over their own cell.
-    let person_box = (shape == C4Shape::Person).then(|| {
+    let person_box = shape.has_figure_circle().then(|| {
         let r = PERSON_CIRCLE_RADIUS;
         rounded(style.clone())
             .set("verticalAlign", "top")
             .num("spacingTop", area.y - r)
     });
     style = match shape {
-        C4Shape::Box | C4Shape::Component | C4Shape::Browser | C4Shape::Terminal => rounded(style),
+        C4Shape::Box
+        | C4Shape::Component
+        | C4Shape::Browser
+        | C4Shape::Terminal
+        | C4Shape::Window
+        | C4Shape::Shell => rounded(style),
+        C4Shape::Square => style,
+        C4Shape::Ellipse => style.set("ellipse", 1).set("perimeter", "ellipsePerimeter"),
+        // Drawn by its circle, a detail on a cell of its own that holds its text and arrows.
+        C4Shape::Circle => style.set("fillColor", "none").set("strokeColor", "none"),
+        C4Shape::Diamond => style.set("rhombus", 1).set("perimeter", "rhombusPerimeter"),
+        // The frame is the cell, in the border colour; the screen is a detail over it.
+        C4Shape::MobilePortrait | C4Shape::MobileLandscape => style
+            .set("rounded", 1)
+            .set("absoluteArcSize", 1)
+            .num("arcSize", MOBILE_CORNER * 2.0)
+            .set("fillColor", border),
         C4Shape::Folder => style
             .set("shape", "folder")
             .set("tabPosition", "left")
@@ -781,7 +1274,9 @@ pub fn drawio_cells(
             .set("fixedSize", 1)
             .num("size", round2(hexagon_point(rect))),
         // Nothing of its own: its box and circle are details on top of it.
-        C4Shape::Person => style.set("fillColor", "none").set("strokeColor", "none"),
+        C4Shape::Person | C4Shape::Robot => {
+            style.set("fillColor", "none").set("strokeColor", "none")
+        }
         C4Shape::Boundary => rounded(style)
             .set("container", 1)
             .set("collapsible", 0)
@@ -790,6 +1285,7 @@ pub fn drawio_cells(
             .num("spacingLeft", PADDING_X)
             .num("spacingBottom", BOUNDARY_TEXT_BOTTOM),
     };
+    let style = with_look(style);
     let id = element.id.as_str();
     let label = escape_xml(&drawio_label(element));
     let mut cells = vec![cell(
@@ -804,7 +1300,7 @@ pub fn drawio_cells(
         cell(
             &format!("{id}-{name}"),
             "",
-            &style
+            &with_look(style)
                 .set("connectable", 0)
                 .set("pointerEvents", 0)
                 .set("resizable", 0)
@@ -835,18 +1331,90 @@ pub fn drawio_cells(
                     &rect_attributes(Rect::new(0.0, r, rect.width, (rect.height - r).max(0.0))),
                 ));
             }
-            cells.push(detail(
-                "figure",
+            // With an icon, which goes in the circle in place of the figure, only the circle.
+            let figure = if look.icon.is_some() {
                 Style::new()
-                    .set("shape", format!("stencil({PERSON_STENCIL})"))
+                    .set("html", 1)
+                    .set("ellipse", 1)
+                    .set("fillColor", "#ffffff")
+            } else {
+                let stencil = if shape == C4Shape::Robot {
+                    ROBOT_STENCIL
+                } else {
+                    PERSON_STENCIL
+                };
+                Style::new()
+                    .set("shape", format!("stencil({stencil})"))
                     .set("html", 1)
                     .set("fillColor", fill)
+            };
+            cells.push(detail(
+                "figure",
+                figure
                     .set("strokeColor", border)
                     .num("strokeWidth", weight.width()),
                 Rect::new(rect.width / 2.0 - r, 0.0, r * 2.0, r * 2.0),
             ));
         }
-        C4Shape::Browser => {
+        C4Shape::Circle => {
+            let r = rect.width.min(rect.height) / 2.0;
+            cells.push(detail(
+                "circle",
+                Style::new()
+                    .set("html", 1)
+                    .set("ellipse", 1)
+                    .set("fillColor", fill)
+                    .set("strokeColor", border)
+                    .num("strokeWidth", weight.width()),
+                Rect::new(
+                    rect.width / 2.0 - r,
+                    rect.height / 2.0 - r,
+                    r * 2.0,
+                    r * 2.0,
+                ),
+            ));
+        }
+        C4Shape::MobilePortrait | C4Shape::MobileLandscape => {
+            let upright = shape == C4Shape::MobilePortrait;
+            let (side_x, side_y) = if upright {
+                (MOBILE_FRAME_SIDE, MOBILE_FRAME_END)
+            } else {
+                (MOBILE_FRAME_END, MOBILE_FRAME_SIDE)
+            };
+            let (bx, by) = if upright {
+                (
+                    rect.width / 2.0 - 5.0,
+                    rect.height - MOBILE_FRAME_END / 2.0 - 5.0,
+                )
+            } else {
+                (
+                    rect.width - MOBILE_FRAME_END / 2.0 - 5.0,
+                    rect.height / 2.0 - 5.0,
+                )
+            };
+            cells.push(detail(
+                "screen",
+                Style::new()
+                    .set("html", 1)
+                    .set("rounded", 1)
+                    .set("absoluteArcSize", 1)
+                    .set("arcSize", 6)
+                    .set("fillColor", fill)
+                    .set("strokeColor", "none"),
+                Rect::new(
+                    side_x,
+                    side_y,
+                    (rect.width - side_x * 2.0).max(0.0),
+                    (rect.height - side_y * 2.0).max(0.0),
+                ),
+            ));
+            cells.push(detail(
+                "button",
+                solid(fill).set("ellipse", 1),
+                Rect::new(bx, by, 10.0, 10.0),
+            ));
+        }
+        C4Shape::Browser | C4Shape::Window | C4Shape::Shell => {
             cells.push(detail(
                 "bar",
                 rounded(solid(border))
@@ -861,34 +1429,13 @@ pub fn drawio_cells(
                     Rect::new(dx - 3.5, BROWSER_BAR / 2.0 - 3.5, 7.0, 7.0),
                 ));
             }
-            if rect.width > 60.0 {
+            if shape == C4Shape::Browser && rect.width > 60.0 {
                 cells.push(detail(
                     "address",
                     solid("#ffffff").set("rounded", 1).set("arcSize", 50),
                     Rect::new(40.0, BROWSER_BAR / 2.0 - 4.5, rect.width - 48.0, 9.0),
                 ));
             }
-        }
-        C4Shape::Terminal => {
-            cells.push(
-                detail(
-                    "prompt",
-                    Style::new()
-                        .set("text", 1)
-                        .set("html", 1)
-                        .set("fillColor", "none")
-                        .set("strokeColor", "none")
-                        .set("fontColor", border)
-                        .set("fontStyle", 1)
-                        .set("fontSize", 18)
-                        .set("align", "left")
-                        .set("verticalAlign", "top")
-                        .set("spacing", 0)
-                        .set("whiteSpace", "nowrap"),
-                    Rect::new(10.0, 4.0, 30.0, 24.0),
-                )
-                .replace(r#"value="""#, r#"value="&amp;gt;_""#),
-            );
         }
         C4Shape::Component => {
             for (i, tab_top) in COMPONENT_TAB_TOPS.into_iter().enumerate() {
@@ -912,6 +1459,46 @@ pub fn drawio_cells(
             }
         }
         _ => {}
+    }
+    // A terminal's prompt, and a shell's, under its bar.
+    if matches!(shape, C4Shape::Terminal | C4Shape::Shell) {
+        let top = if shape == C4Shape::Shell {
+            BROWSER_BAR
+        } else {
+            0.0
+        };
+        cells.push(
+            detail(
+                "prompt",
+                Style::new()
+                    .set("text", 1)
+                    .set("html", 1)
+                    .set("fillColor", "none")
+                    .set("strokeColor", "none")
+                    .set("fontColor", border)
+                    .set("fontStyle", 1)
+                    .set("fontSize", 18)
+                    .set("align", "left")
+                    .set("verticalAlign", "top")
+                    .set("spacing", 0)
+                    .set("whiteSpace", "nowrap"),
+                Rect::new(10.0, top + 4.0, 30.0, 24.0),
+            )
+            .replace(r#"value="""#, r#"value="&amp;gt;_""#),
+        );
+    }
+    // Over the shape's details, such as a person's box. draw.io takes a data URI without
+    // ";base64", as ";" ends a style's entry.
+    if let Some(icon) = &look.icon {
+        cells.push(detail(
+            "icon",
+            Style::new()
+                .set("shape", "image")
+                .set("image", icon.replace(";base64", ""))
+                .set("imageAspect", 1)
+                .set("html", 1),
+            shape.icon_rect(Rect::new(0.0, 0.0, rect.width, rect.height)),
+        ));
     }
     cells
 }

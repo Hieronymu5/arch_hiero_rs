@@ -58,6 +58,19 @@ pub trait DiagramView: DiagramType {
         Vec::new()
     }
 
+    /// The names of the perspectives the diagram's elements have, such as "Security", in the
+    /// order first met: while viewing, one can be chosen to show each element's value.
+    fn perspectives(_eng: &Engine<Self>) -> Vec<String> {
+        Vec::new()
+    }
+
+    /// What `element` shows from the perspective `name`: its value, or the perspective's
+    /// name when it has none; nothing when it hasn't the perspective; `None` too for an element
+    /// that never shows one, such as a boundary, which isn't faded either.
+    fn perspective_of(_element: &Laid<Self>, _name: &str) -> Option<Option<String>> {
+        None
+    }
+
     /// The area an element is drawn in, for its selection outline and for picking it with the
     /// pointer. A figure's reaches down to the end of its name, which may go below its area.
     fn drawn_rect(_eng: &Engine<Self>, element: &Laid<Self>) -> Rect {
@@ -407,6 +420,8 @@ pub fn set_show_grid(ctx: &egui::Context, show: bool) {
 pub struct Editor<T: DiagramView> {
     pub eng: Engine<T>,
     view: View,
+    /// While viewing, the perspective shown, such as "Security": each element's value from it.
+    perspective: Option<String>,
     /// Set until the canvas is first drawn, when the diagram has no zoom of its own yet: if it's
     /// being viewed then, it's zoomed out to fit.
     fit_pending: bool,
@@ -506,6 +521,7 @@ impl<T: DiagramView> Editor<T> {
         Self {
             eng,
             view,
+            perspective: None,
             fit_pending: false,
             drag: Drag::None,
             focus: Focus::Canvas,
@@ -604,6 +620,72 @@ impl<T: DiagramView> Editor<T> {
 
     pub fn viewing(&self) -> bool {
         self.viewing
+    }
+
+    /// The Perspective panel: which perspective to show, or none.
+    fn perspective_ui(&mut self, ui: &mut Ui, names: &[String]) {
+        panel_title(ui, "Perspective");
+        let chosen = self.perspective.clone();
+        egui::ComboBox::from_id_salt(self.salt.with("perspective"))
+            .width(ui.available_width())
+            .selected_text(chosen.as_deref().unwrap_or("None"))
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut self.perspective, None, "None");
+                for name in names {
+                    ui.selectable_value(&mut self.perspective, Some(name.clone()), name);
+                }
+            })
+            .response
+            .widget_info(|| {
+                egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Perspective to show")
+            });
+        if self.perspective != chosen {
+            self.eng.announcement = match &self.perspective {
+                Some(name) => format!("Showing the {name} perspective."),
+                None => "Showing no perspective.".into(),
+            };
+        }
+    }
+
+    /// With a perspective chosen, fades each element that hasn't it, and badges each that has
+    /// with its value, in its top-right corner.
+    fn paint_perspective(
+        &self,
+        painter: &egui::Painter,
+        xf: Transform,
+        displayed: &[Laid<T>],
+        ui: &Ui,
+    ) {
+        let Some(name) = &self.perspective else {
+            return;
+        };
+        let colors = palette(ui);
+        let paper = ui.visuals().extreme_bg_color;
+        for element in displayed {
+            let Some(shown) = T::perspective_of(element, name) else {
+                continue;
+            };
+            let rect = xf.rect(T::drawn_rect(&self.eng, element));
+            match shown {
+                None => {
+                    painter.rect_filled(rect.expand(2.0), 4, paper.gamma_multiply(0.7));
+                }
+                Some(value) => {
+                    let galley = painter.layout_no_wrap(
+                        value,
+                        egui::FontId::proportional(12.0),
+                        colors.on_accent,
+                    );
+                    let size = galley.size() + egui::vec2(12.0, 6.0);
+                    let badge = egui::Rect::from_min_size(
+                        egui::pos2(rect.right() - size.x / 2.0, rect.top() - size.y / 2.0),
+                        size,
+                    );
+                    painter.rect_filled(badge, size.y / 2.0, colors.accent);
+                    painter.galley(badge.min + egui::vec2(6.0, 3.0), galley, colors.on_accent);
+                }
+            }
+        }
     }
 
     /// Zooms out until `area`, what's drawn, fits `viewport`, when it doesn't at the zoom it's
@@ -844,7 +926,15 @@ impl<T: DiagramView> Editor<T> {
         const ELEMENTS_WIDTH: u16 = 149;
         // While viewing, the canvas has the whole width, but for the tags or scenes when the
         // diagram has some.
-        if !self.viewing || self.tag.has_any() {
+        let perspectives = if self.viewing {
+            T::perspectives(&self.eng)
+        } else {
+            Vec::new()
+        };
+        if !perspectives.contains(&self.perspective.clone().unwrap_or_default()) {
+            self.perspective = None;
+        }
+        if !self.viewing || self.tag.has_any() || !perspectives.is_empty() {
             egui::Panel::left(self.salt.with(("elements", ELEMENTS_WIDTH, 2)))
                 .frame(palette_frame)
                 .resizable(true)
@@ -856,6 +946,11 @@ impl<T: DiagramView> Editor<T> {
                         .show(ui, |ui| {
                             if !self.viewing {
                                 self.palette_ui(ui);
+                            }
+                            // While viewing, the perspective to show, as Structurizr's do.
+                            if !perspectives.is_empty() {
+                                self.perspective_ui(ui, &perspectives);
+                                ui.add_space(12.0);
                             }
                             if self.tag.has_any() {
                                 if !self.viewing {
@@ -987,7 +1082,7 @@ impl<T: DiagramView> Editor<T> {
         });
         let Some(kind) = pressed
             .and_then(|index| T::palette().get(index))
-            .filter(|k| !k.palette_hidden)
+            .filter(|k| !T::palette_hidden(k, self.eng.settings()))
         else {
             return;
         };
@@ -1014,10 +1109,10 @@ impl<T: DiagramView> Editor<T> {
                 .small(),
         );
         for (index, kind) in T::palette().iter().enumerate() {
-            if kind.palette_hidden {
+            if T::palette_hidden(kind, self.eng.settings()) {
                 continue;
             }
-            if let Some(text) = kind.palette_heading {
+            if let Some(text) = T::palette_heading(kind, self.eng.settings()) {
                 ui.add_space(6.0);
                 heading(ui, text);
             }
@@ -1465,6 +1560,9 @@ impl<T: DiagramView> Editor<T> {
             }
         };
         self.paint_link_marks(&painter, &scene, xf, &displayed, dragging, &hidden.elements);
+        if self.viewing {
+            self.paint_perspective(&painter, xf, &displayed, ui);
+        }
         if !self.viewing {
             self.paint_applying_rings(&painter, xf, &displayed, palette(ui).accent);
         }
@@ -2453,6 +2551,9 @@ pub trait DiagramEditor {
     fn set_colors(&mut self, overrides: &BTreeMap<String, String>);
     fn set_line_weight(&mut self, weight: LineWeight);
     fn set_canvas(&mut self, size: Size);
+    /// Sets the diagram's sub type and its type's own fields, such as a C4 diagram's
+    /// `compact`, which can change how it's drawn and what it allows.
+    fn set_settings(&mut self, settings: hiero_core::engine::DiagramSettings);
     fn min_canvas(&self) -> Size;
     fn scene(&self) -> Scene;
     fn has_content(&self) -> bool;
@@ -2527,6 +2628,14 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
 
     fn set_canvas(&mut self, size: Size) {
         Editor::set_canvas(self, size);
+    }
+
+    fn set_settings(&mut self, settings: hiero_core::engine::DiagramSettings) {
+        if *self.eng.settings() != settings {
+            self.eng.set_settings(settings);
+            self.scene_cache = None;
+            self.tag.cache.clear();
+        }
     }
 
     fn min_canvas(&self) -> Size {

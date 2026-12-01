@@ -141,7 +141,7 @@ impl<'a> Fields<'a> {
 }
 
 /// Whether `text` is a web address: `http://` or `https://`, in any case, then no spaces.
-fn is_web_address(text: &str) -> bool {
+pub fn is_web_address(text: &str) -> bool {
     let lower = text.to_ascii_lowercase();
     let rest = lower
         .strip_prefix("https://")

@@ -8,6 +8,7 @@ mod format;
 mod list_sort;
 mod notifications;
 mod pages;
+mod structurizr_tab;
 mod tags_tab;
 mod trail;
 mod worker;

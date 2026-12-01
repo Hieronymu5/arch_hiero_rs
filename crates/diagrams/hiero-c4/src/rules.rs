@@ -3,7 +3,8 @@
 
 use hiero_core::c4::C4Shape;
 use hiero_core::engine::{
-    Created, DiagramType, El, Engine, Laid, Placement, list_labels, validate_label, validate_length,
+    Created, DiagramSettings, DiagramType, El, Engine, Laid, Placement, list_labels,
+    validate_label, validate_length,
 };
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
 use hiero_core::geometry::Size;
@@ -151,14 +152,15 @@ pub fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
 }
 
 /// The shape an element is drawn as: its own, when it has one and isn't a boundary, else its
-/// kind's or its container type's. The shapes no kind has are drawn as boxes until they're
-/// drawn as themselves.
+/// kind's or its container type's.
 pub fn shape_of(element: &El<C4>) -> C4Shape {
     if element.kind != C4Kind::Boundary
         && let Some(shape) = element.props.c4_shape
     {
         return match shape {
-            ExtraShape::Person | ExtraShape::Robot => C4Shape::Person,
+            ExtraShape::Box => C4Shape::Box,
+            ExtraShape::Square => C4Shape::Square,
+            ExtraShape::Person => C4Shape::Person,
             ExtraShape::Browser => C4Shape::Browser,
             ExtraShape::Folder => C4Shape::Folder,
             ExtraShape::Terminal => C4Shape::Terminal,
@@ -167,7 +169,14 @@ pub fn shape_of(element: &El<C4>) -> C4Shape {
             ExtraShape::Pipe => C4Shape::Pipe,
             ExtraShape::Hexagon => C4Shape::Hexagon,
             ExtraShape::Component => C4Shape::Component,
-            _ => C4Shape::Box,
+            ExtraShape::Ellipse => C4Shape::Ellipse,
+            ExtraShape::Circle => C4Shape::Circle,
+            ExtraShape::Diamond => C4Shape::Diamond,
+            ExtraShape::Robot => C4Shape::Robot,
+            ExtraShape::Window => C4Shape::Window,
+            ExtraShape::Shell => C4Shape::Shell,
+            ExtraShape::MobilePortrait => C4Shape::MobilePortrait,
+            ExtraShape::MobileLandscape => C4Shape::MobileLandscape,
         };
     }
     match element.kind {
@@ -220,6 +229,21 @@ pub fn type_line(element: &El<C4>) -> String {
         Some(count) => format!("{line} ×{count}"),
         None => line,
     }
+}
+
+/// The number a dynamic diagram's next step takes: one after the highest whole number its
+/// steps start with, such as 3 after "1", "2" and "2.1".
+pub fn next_step(connections: &[hiero_core::engine::Conn<C4>]) -> u32 {
+    connections
+        .iter()
+        .filter_map(|c| {
+            let order = c.props.order.as_deref()?;
+            let digits: String = order.chars().take_while(char::is_ascii_digit).collect();
+            digits.parse::<u32>().ok()
+        })
+        .max()
+        .unwrap_or(0)
+        + 1
 }
 
 /// Whether `element` is a deployment node: a boundary round what's deployed on it.
@@ -477,6 +501,42 @@ impl DiagramType for C4 {
         file_rules::check_diagram(diagram, elements)
     }
 
+    /// A deployment diagram offers deployment nodes and infrastructure nodes, the systems and
+    /// containers deployed on them, elements of kinds of their own, and groups, but not people,
+    /// components, or system and container boundaries, which Structurizr's deployment views
+    /// can't show. The others offer everything but deployment nodes and infrastructure nodes.
+    fn palette_hidden(entry: &KindInfo<C4Kind>, settings: &DiagramSettings) -> bool {
+        if !settings.is_subtype("deployment") {
+            return entry.palette_hidden;
+        }
+        let boundary = BoundaryType::of_entry(entry);
+        let offered = match entry.kind {
+            C4Kind::System | C4Kind::Container | C4Kind::Element | C4Kind::InfrastructureNode => {
+                true
+            }
+            C4Kind::Boundary => matches!(
+                boundary,
+                Some(BoundaryType::DeploymentNode | BoundaryType::Group)
+            ),
+            C4Kind::Person | C4Kind::Component => false,
+        };
+        !offered
+    }
+
+    /// On a deployment diagram, the group is the first boundary offered, so it heads them.
+    fn palette_heading(
+        entry: &KindInfo<C4Kind>,
+        settings: &DiagramSettings,
+    ) -> Option<&'static str> {
+        if settings.is_subtype("deployment")
+            && entry.kind == C4Kind::Boundary
+            && BoundaryType::of_entry(entry) == Some(BoundaryType::Group)
+        {
+            return Some("Boundaries");
+        }
+        entry.palette_heading
+    }
+
     /// A dynamic diagram's steps can go the same way more than once, told apart by their
     /// order.
     fn repeated_arrows(subtype: Option<&str>) -> bool {
@@ -485,6 +545,17 @@ impl DiagramType for C4 {
 
     fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
         normalized_arrow(arrow)
+    }
+
+    /// On a dynamic diagram, a new relationship is the next step, numbered after the last.
+    fn new_arrow(eng: &Engine<Self>, _source: &ElementId, _target: &ElementId) -> C4Arrow {
+        C4Arrow {
+            order: eng
+                .settings()
+                .is_subtype("dynamic")
+                .then(|| next_step(eng.connections()).to_string()),
+            ..C4Arrow::default()
+        }
     }
 
     fn palette() -> &'static [KindInfo<C4Kind>] {

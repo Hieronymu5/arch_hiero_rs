@@ -102,6 +102,8 @@ pub const SECTION_NAME: TextStyle = CONTAINER_NAME;
 pub const SECTION_GAP: f64 = 8.0;
 /// An arrow's text size.
 pub const ARROW_LABEL_SIZE: f64 = 13.0;
+/// The dots and gaps of an asynchronous C4 relationship's line.
+pub const ASYNC_DASH: (f64, f64) = (2.0, 5.0);
 /// The dots and gaps of an annotation's line.
 pub const ANNOTATION_DASH: (f64, f64) = (2.0, 4.0);
 
@@ -159,6 +161,13 @@ pub struct Look {
     /// Its border colour, such as a shade of its fill. Unset means the borders colour.
     pub border_color: Option<String>,
     pub dashed: bool,
+    /// Draws its border dotted, such as a C4 element's that says so.
+    pub dotted: bool,
+    /// How opaque it's drawn, from 0 to 1, such as a C4 element that's see-through. Unset
+    /// means opaque.
+    pub opacity: Option<f64>,
+    /// An icon, as a Base64 image data URI, such as a C4 element's.
+    pub icon: Option<String>,
     /// Draws a container's border again over what it holds.
     pub outline_on_top: bool,
     /// Draws it after everything else, such as a firewall across two networks.
@@ -190,6 +199,9 @@ impl Look {
             square: false,
             border_color: None,
             dashed: false,
+            dotted: false,
+            opacity: None,
+            icon: None,
             outline_on_top: false,
             on_top: false,
             fill: None,
@@ -250,6 +262,8 @@ pub struct ArrowLook {
     pub caption: Option<Caption>,
     /// A dotted line with no head, such as a flowchart note's to what it's about.
     pub annotation: bool,
+    /// A dotted line with its head, such as an asynchronous C4 relationship's.
+    pub dotted: bool,
 }
 
 /// An arrow's text that can be typed in place on the canvas.
@@ -353,6 +367,8 @@ impl ArrowLook {
 pub struct Caption {
     pub lines: Vec<String>,
     pub technology: Option<String>,
+    /// How much larger than usual its text is, such as on a compact C4 diagram: 1 normally.
+    pub scale: f64,
 }
 
 /// A caption's description and its technology.
@@ -380,7 +396,28 @@ impl Caption {
             technology: technology
                 .filter(|t| !t.trim().is_empty())
                 .map(|t| format!("[{}]", t.trim())),
+            scale: 1.0,
         }
+    }
+
+    /// The caption drawn `scale` times as large, such as on a compact C4 diagram.
+    #[must_use]
+    pub fn scaled(mut self, scale: f64) -> Self {
+        self.scale = scale;
+        self
+    }
+
+    /// A style `self.scale` times as large, its size and line height rounded.
+    fn sized(&self, style: TextStyle) -> TextStyle {
+        if (self.scale - 1.0).abs() < f64::EPSILON {
+            return style;
+        }
+        TextStyle::new(
+            (style.size * self.scale).round(),
+            style.weight,
+            (style.line_height * self.scale).round(),
+            style.max_lines,
+        )
     }
 
     pub fn is_empty(&self) -> bool {
@@ -389,9 +426,9 @@ impl Caption {
 
     /// The caption's height.
     pub fn height(&self) -> f64 {
-        self.lines.len() as f64 * CAPTION.line_height
+        self.lines.len() as f64 * self.sized(CAPTION).line_height
             + if self.technology.is_some() {
-                CAPTION_TECHNOLOGY.line_height
+                self.sized(CAPTION_TECHNOLOGY).line_height
             } else {
                 0.0
             }
@@ -399,8 +436,9 @@ impl Caption {
 
     /// The caption's lines and technology, each with its style.
     fn styled_lines(&self) -> impl Iterator<Item = (&String, TextStyle)> {
-        let lines = self.lines.iter().map(|l| (l, CAPTION));
-        let technology = self.technology.iter().map(|t| (t, CAPTION_TECHNOLOGY));
+        let (caption, technology) = (self.sized(CAPTION), self.sized(CAPTION_TECHNOLOGY));
+        let lines = self.lines.iter().map(move |l| (l, caption));
+        let technology = self.technology.iter().map(move |t| (t, technology));
         lines.chain(technology)
     }
 
@@ -1331,6 +1369,8 @@ pub fn draw_arrows(
     for a in arrows {
         let dash = if a.annotation {
             Some(ANNOTATION_DASH)
+        } else if a.dotted {
+            Some(ASYNC_DASH)
         } else {
             a.dashed.then_some((8.0, 4.0))
         };

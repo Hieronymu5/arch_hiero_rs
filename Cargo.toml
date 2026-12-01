@@ -33,7 +33,9 @@ hiero-high-level = { path = "crates/diagrams/hiero-high-level", default-features
 eframe = { version = "0.37", features = ["persistence"] }
 egui = "0.37"
 egui_extras = { version = "0.37", features = ["image"] }
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+# Draws SVG icons, such as a C4 element's, on the canvas: the version egui_extras uses.
+resvg = { version = "0.45.1", default-features = false }
 lyon_tessellation = "1"
 lyon_path = "1"
 rfd = "0.17"

@@ -9,11 +9,31 @@ use hiero_core::scene::Scene;
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
+use hiero_core::count::InstanceCount;
+
 use crate::model::{
     ARROW_DESCRIPTION_MAX, ARROW_TECHNOLOGY_MAX, BoundaryType, C4, C4Kind, Color, ContainerType,
-    DESCRIPTION_MAX, TECHNOLOGY_MAX, TYPE_NAME_MAX,
+    DESCRIPTION_MAX, MAX_INSTANCE_COUNT, RelationshipKind, TECHNOLOGY_MAX, TYPE_NAME_MAX,
 };
-use crate::rules::{arrow_title, normalized_arrow, shape_of};
+use crate::rules::{
+    arrow_title, is_deployment_node, normalized_arrow, normalized_details, shape_of,
+};
+use crate::structurizr_ui::{details_section, look_section};
+
+/// The shape an element's kind gives it, named, such as "Database", for the Look's Default.
+fn kind_shape(element: &hiero_core::engine::El<C4>) -> &'static str {
+    match element.kind {
+        C4Kind::Person => "Person",
+        C4Kind::Component => "Component",
+        C4Kind::Container if element.props.container_type.is_some() => {
+            ContainerType::label(element.props.container_type)
+        }
+        _ => "Box",
+    }
+}
+
+/// The most an order can be, in characters.
+const ORDER_MAX: usize = 20;
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for C4 {
@@ -77,6 +97,35 @@ impl DiagramView for C4 {
             .collect()
     }
 
+    fn perspectives(eng: &Engine<Self>) -> Vec<String> {
+        let mut names: Vec<String> = Vec::new();
+        for element in eng.elements() {
+            for p in &element.props.details.perspectives {
+                if !names.contains(&p.name) {
+                    names.push(p.name.clone());
+                }
+            }
+        }
+        names
+    }
+
+    /// A boundary shows no perspective, and isn't faded.
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+        if element.el.kind == C4Kind::Boundary {
+            return None;
+        }
+        Some(
+            element
+                .el
+                .props
+                .details
+                .perspectives
+                .iter()
+                .find(|p| p.name == name)
+                .map(|p| p.value.clone().unwrap_or_else(|| p.name.clone())),
+        )
+    }
+
     fn link_mark_at(_eng: &Engine<Self>, element: &Laid<Self>) -> Point {
         shape_of(&element.el).link_mark_at(element.rect)
     }
@@ -109,8 +158,12 @@ impl DiagramView for C4 {
         }
         if kind == C4Kind::Boundary {
             widgets::label(ui, "Boundary type", false);
+            // An enterprise, which only comes from Structurizr, is offered only to one already.
+            let own = props
+                .boundary_type
+                .filter(|t| *t == BoundaryType::Enterprise);
             ui.horizontal_wrapped(|ui| {
-                for value in BoundaryType::CHOICES {
+                for value in BoundaryType::CHOICES.into_iter().chain(own.map(Some)) {
                     if ui
                         .radio_value(
                             &mut with.props.boundary_type,
@@ -142,7 +195,8 @@ impl DiagramView for C4 {
             with.props.type_name = Some(type_name).filter(|t| !t.trim().is_empty());
             field = Some("type");
         }
-        if kind.has_technology()
+        let deployment_node = is_deployment_node(&element.el);
+        if (kind.has_technology() || deployment_node)
             && let Some(technology) = text_field(
                 ui,
                 cx.field_id(element.id(), "technology"),
@@ -154,6 +208,31 @@ impl DiagramView for C4 {
         {
             with.props.technology = Some(technology).filter(|t| !t.trim().is_empty());
             field = Some("technology");
+        }
+        // How many of a deployment node there are, such as 3 or "2-6".
+        if deployment_node
+            && let Some(count) = text_field(
+                ui,
+                cx.field_id(element.id(), "instances"),
+                "Instances",
+                &props
+                    .instance_count
+                    .map(|c| c.to_string())
+                    .unwrap_or_default(),
+                false,
+                |t| {
+                    if t.trim().is_empty() {
+                        Ok(())
+                    } else {
+                        InstanceCount::parse(t, MAX_INSTANCE_COUNT).map(|_| ())
+                    }
+                },
+            )
+        {
+            with.props.instance_count = InstanceCount::parse(&count, MAX_INSTANCE_COUNT)
+                .ok()
+                .filter(|c| !c.is_one());
+            field = Some("instances");
         }
         if let Some(description) = text_field(
             ui,
@@ -180,6 +259,26 @@ impl DiagramView for C4 {
         let parent = cx.parent_field(ui, element, false);
         if parent.is_some() {
             field = Some("parent");
+        }
+        if look_section(
+            ui,
+            cx.field_id(element.id(), "look"),
+            &mut with.props,
+            kind != C4Kind::Boundary,
+            kind_shape(&element.el),
+        ) {
+            field = Some("look");
+        }
+        // Last, as it's only for Structurizr. A group is only a name there, with nothing more.
+        if props.boundary_type != Some(BoundaryType::Group)
+            && let Some(details) = details_section(
+                ui,
+                cx.field_id(element.id(), "details"),
+                &with.props.details,
+            )
+        {
+            with.props.details = normalized_details(details);
+            field = Some("details");
         }
         if let Some(field) = field {
             cx.commit(element, with, parent, field);
@@ -212,6 +311,56 @@ impl DiagramView for C4 {
         ) {
             arrow.technology = Some(v);
             field = Some("technology");
+        }
+        // A dynamic diagram's step has an order, and can be an answer to an earlier one.
+        let dynamic = cx.eng.settings().is_subtype("dynamic");
+        if dynamic
+            && let Some(v) = text_field(
+                ui,
+                cx.arrow_field_id(&id, "order"),
+                "Order",
+                current.order.as_deref().unwrap_or_default(),
+                false,
+                |t| {
+                    let t = t.trim();
+                    if t.chars().count() > ORDER_MAX {
+                        Err(format!("An order must be {ORDER_MAX} characters or fewer."))
+                    } else if !t
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+                    {
+                        Err("An order can only have letters, digits, dots, hyphens and underscores."
+                            .into())
+                    } else {
+                        Ok(())
+                    }
+                },
+            )
+        {
+            arrow.order = Some(v);
+            field = Some("order");
+        }
+        widgets::label(ui, "Interaction", false);
+        let mut kinds = vec![
+            (None, "Synchronous"),
+            (Some(RelationshipKind::Async), "Asynchronous, drawn dotted"),
+        ];
+        if dynamic {
+            kinds.push((
+                Some(RelationshipKind::Return),
+                "An answer to an earlier step",
+            ));
+        }
+        for (value, label) in kinds {
+            if ui.radio_value(&mut arrow.kind, value, label).changed() {
+                field = Some("kind");
+            }
+        }
+        if let Some(details) =
+            details_section(ui, cx.arrow_field_id(&id, "details"), &current.details)
+        {
+            arrow.details = details;
+            field = Some("details");
         }
         if let Some(field) = field {
             let arrow = normalized_arrow(arrow);

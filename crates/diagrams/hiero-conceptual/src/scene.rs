@@ -364,6 +364,7 @@ pub fn drawn_arrows(
                     tag: None,
                     caption: None,
                     annotation: false,
+                    dotted: false,
                 },
                 route,
                 across_y: route.from_side.is_vertical(),

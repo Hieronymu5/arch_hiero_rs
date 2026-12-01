@@ -29,6 +29,9 @@ pub struct Paint {
     pub dash: Option<(f64, f64)>,
     /// How the dark canvas recolours it. Unset inherits, and means an element at the top.
     pub tone: Option<Tone>,
+    /// How opaque a group is drawn, from 0 to 1, such as a C4 element that's see-through, its
+    /// children together. Unset means opaque. Not inherited: the group applies it once.
+    pub opacity: Option<f64>,
 }
 
 impl Paint {
@@ -75,6 +78,7 @@ impl Paint {
             stroke_width: self.stroke_width.or(parent.stroke_width),
             dash: self.dash.or(parent.dash),
             tone: self.tone.or(parent.tone),
+            opacity: self.opacity,
         }
     }
 }
@@ -152,6 +156,12 @@ pub enum Node {
     Image {
         rect: Rect,
         png: &'static [u8],
+    },
+    /// An image as a Base64 data URI, such as a C4 element's icon: PNG, JPEG, GIF, WebP, or
+    /// SVG.
+    Icon {
+        rect: Rect,
+        uri: String,
     },
     Group {
         /// Moves the group's contents by this much.
@@ -378,7 +388,7 @@ pub fn outlines(nodes: &[Node], extra: f64) -> Vec<Node> {
                     paint: outline(paint),
                     children: outlines(children, extra),
                 },
-                Node::Text { .. } | Node::Image { .. } => return None,
+                Node::Text { .. } | Node::Image { .. } | Node::Icon { .. } => return None,
             })
         })
         .collect()
