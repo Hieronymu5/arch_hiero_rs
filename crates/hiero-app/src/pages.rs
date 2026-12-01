@@ -1881,7 +1881,7 @@ impl App {
         if let Some(open) = &mut self.open {
             // The diagram opens at the zoom it was last drawn at.
             // A diagram with no zoom of its own yet is zoomed out to fit, if it's viewed.
-            if !std::mem::replace(&mut open.zoom_restored, true) {
+            if !std::mem::replace(&mut open.zoom_restored, true) && !open.editor.keeps_own_zoom() {
                 match zoom_memory::remembered(ui.ctx(), id) {
                     Some(percent) => open.editor.set_zoom_percent(percent),
                     None => open.editor.fit_when_first_viewed(),
@@ -1990,7 +1990,9 @@ impl App {
                 open.editor.ui(ui);
             });
             // Remembered for the next time it's opened, unless a scene's camera set it.
-            if let Some(percent) = open.editor.zoom_to_remember() {
+            if !open.editor.keeps_own_zoom()
+                && let Some(percent) = open.editor.zoom_to_remember()
+            {
                 zoom_memory::remember(ui.ctx(), id, percent);
             }
         }

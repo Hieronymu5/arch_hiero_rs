@@ -2766,6 +2766,11 @@ pub trait DiagramEditor {
     fn set_fields(&mut self, _fields: &BTreeMap<String, serde_json::Value>) {}
     /// Sets the diagram's name and description, which an editor may show.
     fn set_meta(&mut self, _name: &str, _description: Option<&str>) {}
+    /// Whether the editor keeps its own zoom, such as a C4 model's, one for each of its views,
+    /// rather than the app keeping one for the diagram.
+    fn keeps_own_zoom(&self) -> bool {
+        false
+    }
     /// The editor's own buttons, after the page's in the toolbar, such as a C4 model's Add
     /// Person while its model is edited.
     fn toolbar_ui(&mut self, _ui: &mut Ui) {}

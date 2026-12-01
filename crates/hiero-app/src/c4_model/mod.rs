@@ -31,7 +31,7 @@ use hiero_core::structurizr::model::edits::type_label;
 use hiero_core::structurizr::model::views::{
     ModelTreeNode, ModelViewChoice, ModelViewKind, TreeKind, choice_of_key, deployment_tree,
     deployment_views_for, environment_of_id, hidden_in_deployment, is_deployment_type, model_tree,
-    relationship_between, view_name, views_for, with_all_shown_in_deployment,
+    relationship_between, view_key, view_name, views_for, with_all_shown_in_deployment,
 };
 use hiero_core::structurizr::model::{from_stored, to_stored};
 use hiero_editor::editor::{Change, DiagramEditor, DiagramRequest, Editor};
@@ -133,6 +133,10 @@ pub struct ModelEditor {
     snapshots: Vec<SnapshotRow>,
     /// What the app is asked to do, such as open a snapshot.
     request: Option<DiagramRequest>,
+    /// The model's diagram, whose views' zooms are kept.
+    diagram_id: DiagramId,
+    /// What the zoom of the view showing is kept as, once it's been restored or fitted.
+    zoomed_view: Option<String>,
 }
 
 impl ModelEditor {
@@ -166,6 +170,8 @@ impl ModelEditor {
             side_tab: SideTab::Properties,
             snapshots: Vec::new(),
             request: None,
+            diagram_id: diagram.meta.id.clone(),
+            zoomed_view: None,
         };
         editor.canvas.set_viewing(true);
         // What's selected shows the model's properties, beside the canvas, not the C4 type's.
@@ -256,7 +262,7 @@ impl ModelEditor {
         // On a deployment view, what's dragged onto a node is deployed there.
         self.canvas
             .set_rehoming(drawn.choice.kind == ModelViewKind::Deployment);
-        // Another view keeps the zoom the model's shown at, the last chosen, from its start.
+        // Another view is drawn at its own zoom (see `keep_view_zoom`), from its start.
         if changed_view {
             self.canvas.show_from_start();
         }
@@ -472,6 +478,7 @@ impl ModelEditor {
             );
             return;
         }
+        self.keep_view_zoom(ui.ctx());
         // Editing, what's selected in the view shows its properties and look beside it.
         let side = !self.viewing && self.selected_in_view().is_some();
         let salt = self.salt;
@@ -527,6 +534,30 @@ impl ModelEditor {
             let shown = ElementId(shown.to_owned());
             self.canvas.select_element(&shown);
         }
+    }
+
+    /// Each view keeps a zoom of its own, between runs: a view shown is drawn at the zoom it was
+    /// last drawn at, from its top-left corner, or, the first time, as large as shows as much
+    /// of it as can be, from 50% to 100%; and the zoom it's drawn at is kept as it changes.
+    fn keep_view_zoom(&mut self, ctx: &egui::Context) {
+        let Some(choice) = self.drawn.as_ref().map(|d| d.choice.clone()) else {
+            return;
+        };
+        let kept = crate::zoom_memory::view_key(&self.diagram_id, &view_key(&choice));
+        if self.zoomed_view.as_ref() == Some(&kept) {
+            if let Some(percent) = self.canvas.zoom_to_remember() {
+                crate::zoom_memory::remember_as(ctx, &kept, percent);
+            }
+            return;
+        }
+        match crate::zoom_memory::remembered_as(ctx, &kept) {
+            Some(percent) => {
+                self.canvas.set_zoom_percent(percent);
+                self.canvas.show_from_start();
+            }
+            None => self.canvas.fit_on_next_draw(),
+        }
+        self.zoomed_view = Some(kept);
     }
 
     /// Beside a view being edited, what's selected in it: an element's properties and look, on
@@ -982,10 +1013,11 @@ impl DiagramEditor for ModelEditor {
         self.canvas.zoom_to_remember()
     }
 
-    /// With no zoom remembered for the model, its view is as large as shows all of it, from
-    /// 50% to 100%, viewing or editing.
-    fn fit_when_first_viewed(&mut self) {
-        self.canvas.fit_on_next_draw();
+    /// Each view is fitted, or drawn at its own zoom, as it's shown (see `keep_view_zoom`).
+    fn fit_when_first_viewed(&mut self) {}
+
+    fn keeps_own_zoom(&self) -> bool {
+        true
     }
 
     fn can_zoom(&self) -> (bool, bool) {
