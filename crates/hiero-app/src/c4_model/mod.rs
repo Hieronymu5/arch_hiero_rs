@@ -35,7 +35,7 @@ use hiero_core::structurizr::model::views::{
 };
 use hiero_core::structurizr::model::{from_stored, to_stored};
 use hiero_editor::editor::{Change, DiagramEditor, DiagramRequest, Editor};
-use hiero_editor::theme::{choice_tab, page_button, palette};
+use hiero_editor::theme::{choice_tab, page_button, palette, side_panel_icon};
 use hiero_registry::c4_model::{DrawnModelView, apply_view_edit, model_view};
 use serde_json::Value;
 
@@ -69,6 +69,11 @@ impl Tab {
             Self::Styles => "Styles",
             Self::Snapshots => "Snapshots",
         }
+    }
+
+    /// Whether the model's tree shows beside it.
+    const fn has_tree(self) -> bool {
+        matches!(self, Self::Views | Self::Properties)
     }
 
     const fn hint(self) -> &'static str {
@@ -298,11 +303,48 @@ impl ModelEditor {
                     self.tab = tab;
                 }
             }
+            // On Views, the views of what's chosen, after a bar.
+            if self.tab == Tab::Views {
+                self.view_tabs_ui(ui);
+            }
             if let Some(notice) = &self.notice {
                 ui.add_space(16.0);
                 ui.label(RichText::new(notice).weak());
             }
         });
+    }
+
+    /// The views offered for what's chosen, each a tab, after a bar, in the row of the page's
+    /// tabs.
+    fn view_tabs_ui(&mut self, ui: &mut Ui) {
+        let offered = self.offered();
+        if offered.is_empty() {
+            return;
+        }
+        ui.add_space(4.0);
+        ui.add(egui::Separator::default().vertical().spacing(8.0));
+        ui.add_space(4.0);
+        let mut chosen = None;
+        for choice in &offered {
+            let label = match choice.kind {
+                ModelViewKind::Deployment => format!(
+                    "Deployment: {}",
+                    choice.environment.as_deref().unwrap_or("")
+                ),
+                kind => kind.label().to_owned(),
+            };
+            let name = view_name(&self.workspace, choice);
+            if choice_tab(ui, &label, self.view.as_ref() == Some(choice))
+                .on_hover_text(name)
+                .clicked()
+            {
+                chosen = Some(choice.clone());
+            }
+        }
+        if let Some(choice) = chosen {
+            self.view = Some(choice);
+            self.redraw();
+        }
     }
 
     fn tree_ui(&mut self, ui: &mut Ui) {
@@ -430,31 +472,6 @@ impl ModelEditor {
             );
             return;
         }
-        let mut chosen = None;
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            for choice in &offered {
-                let label = match choice.kind {
-                    ModelViewKind::Deployment => format!(
-                        "Deployment: {}",
-                        choice.environment.as_deref().unwrap_or("")
-                    ),
-                    kind => kind.label().to_owned(),
-                };
-                let name = view_name(&self.workspace, choice);
-                if choice_tab(ui, &label, self.view.as_ref() == Some(choice))
-                    .on_hover_text(name)
-                    .clicked()
-                {
-                    chosen = Some(choice.clone());
-                }
-            }
-        });
-        if let Some(choice) = chosen {
-            self.view = Some(choice);
-            self.redraw();
-        }
-        ui.add_space(6.0);
         // Editing, what's selected in the view shows its properties and look beside it.
         let side = !self.viewing && self.selected_in_view().is_some();
         let salt = self.salt;
@@ -598,6 +615,60 @@ impl ModelEditor {
     }
 }
 
+/// How big the button that hides and shows the tree is, square.
+const TOGGLE: f32 = 26.0;
+
+/// The button at `at`, in the tree's top-right corner, that hides it, or, when it's `hidden`,
+/// shows it again: an icon, muted until it's pointed at.
+fn tree_toggle(ui: &mut Ui, at: egui::Rect, hidden: bool) {
+    let name = if hidden {
+        "Show the model tree"
+    } else {
+        "Hide the model tree"
+    };
+    let response = ui
+        .interact(
+            at,
+            Id::unique(("hiero-app.c4-model.tree-toggle", hidden)),
+            egui::Sense::click(),
+        )
+        .on_hover_text(name)
+        .on_hover_cursor(egui::CursorIcon::PointingHand);
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    let colors = palette(ui);
+    let color = if response.hovered() {
+        colors.accent
+    } else {
+        colors.text_muted
+    };
+    if response.hovered() {
+        ui.painter().rect_filled(
+            at,
+            egui::CornerRadius::same(4),
+            colors.accent.gamma_multiply(0.12),
+        );
+    }
+    side_panel_icon(ui.painter(), at.center(), color);
+    if response.clicked() {
+        set_tree_hidden(ui.ctx(), !hidden);
+    }
+}
+
+/// Where whether the model's tree is hidden while editing is kept, between runs.
+fn tree_hidden_key() -> Id {
+    Id::unique("hiero-app.c4-model.tree-hidden")
+}
+
+/// Whether the model's tree is hidden while editing, as it was last left.
+fn tree_hidden(ctx: &egui::Context) -> bool {
+    ctx.data_mut(|d| d.get_persisted(tree_hidden_key()))
+        .unwrap_or(false)
+}
+
+fn set_tree_hidden(ctx: &egui::Context, hidden: bool) {
+    ctx.data_mut(|d| d.insert_persisted(tree_hidden_key(), hidden));
+}
+
 /// What's selected in a view, as the model has it.
 enum Selected {
     Element(String),
@@ -669,26 +740,64 @@ impl DiagramEditor for ModelEditor {
         ui.add_space(6.0);
         self.tabs_ui(ui);
         ui.add_space(6.0);
+        // Under the tabs, a line from edge to edge, as under the toolbar, over the tree and
+        // what's beside it.
+        if self.tab.has_tree() {
+            let y = ui.cursor().top();
+            ui.painter().hline(
+                ui.max_rect().x_range(),
+                y,
+                ui.visuals().widgets.noninteractive.bg_stroke,
+            );
+            ui.add_space(1.0);
+        }
         let tree_frame = egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
             left: inset,
             right: 8,
             top: 4,
             bottom: 4,
         });
-        let wide = matches!(
-            self.tab,
-            Tab::Dsl | Tab::Json | Tab::Styles | Tab::Snapshots
-        );
-        if !wide {
+        // While editing, the tree can be hidden, to give the view or form the room, by the
+        // button in its top-right corner; hidden, a strip with the button is left.
+        let hidden = !self.viewing && tree_hidden(ui.ctx());
+        if self.tab.has_tree() && !hidden {
             egui::Panel::left(self.salt.with("tree"))
                 .frame(tree_frame)
                 .resizable(true)
                 .default_size(260.0)
                 .size_range(180.0..=480.0)
                 .show(ui, |ui| {
+                    let corner = ui.max_rect();
                     egui::ScrollArea::vertical()
                         .auto_shrink(false)
                         .show(ui, |ui| self.tree_ui(ui));
+                    if !self.viewing {
+                        let at = egui::Rect::from_min_size(
+                            egui::pos2(corner.right() - TOGGLE, corner.top()),
+                            egui::vec2(TOGGLE, TOGGLE),
+                        );
+                        tree_toggle(ui, at, false);
+                    }
+                });
+        } else if self.tab.has_tree() {
+            egui::Panel::left(self.salt.with("tree-hidden"))
+                .frame(
+                    egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
+                        left: inset,
+                        right: 4,
+                        top: 4,
+                        bottom: 4,
+                    }),
+                )
+                .resizable(false)
+                .exact_size(f32::from(inset) + 4.0 + TOGGLE)
+                .show(ui, |ui| {
+                    let corner = ui.max_rect();
+                    let at = egui::Rect::from_min_size(
+                        egui::pos2(corner.right() - TOGGLE, corner.top()),
+                        egui::vec2(TOGGLE, TOGGLE),
+                    );
+                    tree_toggle(ui, at, true);
                 });
         }
         egui::CentralPanel::no_frame().show(ui, |ui| match self.tab {
@@ -707,7 +816,7 @@ impl DiagramEditor for ModelEditor {
                     .inner_margin(egui::Margin {
                         left: inset,
                         right: 16,
-                        top: 8,
+                        top: 0,
                         bottom: 8,
                     })
                     .show(ui, |ui| self.source_ui(ui));

@@ -843,6 +843,23 @@ pub fn choice_tab(ui: &mut Ui, text: &str, chosen: bool) -> egui::Response {
     .inner
 }
 
+/// Paints a side panel icon, 16 points across: a window with a bar down its left side.
+pub fn side_panel_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
+    let stroke = egui::Stroke::new(1.5, color);
+    let frame = egui::Rect::from_center_size(center, egui::vec2(14.0, 12.0));
+    painter.rect_stroke(
+        frame,
+        egui::CornerRadius::same(2),
+        stroke,
+        egui::StrokeKind::Middle,
+    );
+    let x = frame.left() + 4.5;
+    painter.line_segment(
+        [egui::pos2(x, frame.top()), egui::pos2(x, frame.bottom())],
+        stroke,
+    );
+}
+
 /// Paints a copy icon, 16 points across: a sheet in front of another.
 pub fn copy_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
     let stroke = egui::Stroke::new(1.5, color);

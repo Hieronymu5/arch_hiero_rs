@@ -124,11 +124,11 @@ impl ModelEditor {
             self.source.written_for = Some(fingerprint);
         }
         let format = if json { "JSON" } else { "DSL" };
+        // A message, if there's one, then the source, right under the tabs.
+        let message = self.source.problem.is_some() || self.source.replaced.is_some();
         if let Some(problem) = &self.source.problem {
-            ui.add_space(4.0);
             ui.label(RichText::new(problem).color(palette(ui).error));
         } else if let Some(from) = &self.source.replaced {
-            ui.add_space(4.0);
             if self.source.left_out.is_empty() {
                 ui.label(RichText::new(format!("The model was replaced{from}.")).weak());
             } else {
@@ -143,7 +143,9 @@ impl ModelEditor {
                 }
             }
         }
-        ui.add_space(6.0);
+        if message {
+            ui.add_space(6.0);
+        }
         let mut layouter = |ui: &Ui, text: &dyn egui::TextBuffer, wrap: f32| -> Arc<egui::Galley> {
             let tokens = if json {
                 highlight_json(text.as_str())

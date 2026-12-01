@@ -19,7 +19,8 @@ application (two components) and a database, and the relationships between them.
 The model is a **tree** on the left: people, software systems with their containers and
 components, custom elements, then each deployment environment with its deployment nodes and
 what's deployed on them. Choosing what's chosen again chooses the whole model. Beside it are
-tabs, drawn as the Settings page's are:
+tabs, drawn as the Settings page's are. While editing, the icon in the tree's top-right corner
+hides it, leaving a strip with the icon to show it again; the app remembers which, between runs:
 
 - **Views:** the views of what's chosen, as tabs of their own. The whole model's **System
   Context** shows every person, software system, and custom element; a system's **Container**
