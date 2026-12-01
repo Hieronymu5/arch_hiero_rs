@@ -4,6 +4,7 @@
 
 pub mod edit;
 pub mod import_files;
+pub mod structurizr_export;
 pub mod structurizr_import;
 
 use std::collections::{BTreeMap, BTreeSet};

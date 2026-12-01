@@ -1569,7 +1569,26 @@ impl App {
             None => self.export_stamp(id),
         };
         let ops = hiero_registry::ops(diagram.meta.diagram_type);
+        // What a Structurizr export couldn't hold as drawn.
+        let mut report: Vec<String> = Vec::new();
+        let name = if format == ExportFormat::Structurizr {
+            format!("{name} (Structurizr)")
+        } else {
+            name
+        };
         let result: Result<Vec<u8>, String> = match format {
+            ExportFormat::Structurizr => self.sub_diagrams_to_export(&tree).map(|subs| {
+                let today = jiff::Zoned::now().strftime("%Y-%m-%d").to_string();
+                let export = hiero_registry::structurizr_export::structurizr_export(
+                    &hiero_registry::DiagramFile {
+                        diagram: diagram.clone(),
+                        sub_diagrams: subs,
+                    },
+                    &today,
+                );
+                report = export.report;
+                export.zip
+            }),
             ExportFormat::Zip => self
                 .sub_diagrams_to_export(&tree)
                 .map(|subs| diagram_with_sub_diagrams_to_zip(&diagram, &subs)),
@@ -1592,7 +1611,22 @@ impl App {
             .map_err(|e| e.0),
         };
         match result {
-            Ok(bytes) => self.save_file(&name, format.extension(), &bytes),
+            Ok(bytes) => {
+                self.save_file(&name, format.extension(), &bytes);
+                if !report.is_empty()
+                    && let Some(Outcome { message, .. }) = self.outcome.as_mut()
+                    && message.starts_with("Saved ")
+                {
+                    let things = if report.len() == 1 {
+                        "1 thing wasn’t".to_owned()
+                    } else {
+                        format!("{} things weren’t", report.len())
+                    };
+                    message.push_str(&format!(
+                        " {things} exported as drawn; they’re listed at the top of workspace.dsl."
+                    ));
+                }
+            }
             Err(e) => {
                 self.outcome = Some(Outcome::error(format!(
                     "The diagram couldn't be exported. {e}"
@@ -1655,12 +1689,14 @@ pub enum ExportFormat {
     Zip,
     Svg,
     Drawio,
+    /// A C4 diagram and its sub diagrams as a Structurizr workspace: a zip of its DSL and JSON.
+    Structurizr,
 }
 
 impl ExportFormat {
     pub const fn extension(self) -> &'static str {
         match self {
-            Self::Zip => "zip",
+            Self::Zip | Self::Structurizr => "zip",
             Self::Svg => "svg",
             Self::Drawio => "drawio",
         }
@@ -1671,6 +1707,7 @@ impl ExportFormat {
             Self::Zip => "Diagram file (.zip)",
             Self::Svg => "SVG image (.svg)",
             Self::Drawio => "draw.io file (.drawio)",
+            Self::Structurizr => "Structurizr workspace (.zip)",
         }
     }
 }

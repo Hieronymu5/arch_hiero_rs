@@ -1840,12 +1840,17 @@ fn unaccented(c: char) -> Option<&'static str> {
     })
 }
 
+/// `text` with its accented Latin letters plain, as Unicode's decomposition leaves them once
+/// their accents are dropped: "Zürich" is "Zurich".
+pub fn fold_accents(text: &str) -> String {
+    text.chars()
+        .map(|c| unaccented(c).map_or_else(|| c.to_string(), str::to_owned))
+        .collect()
+}
+
 /// Such as "voyagoBookingPlatform" for "Voyago Booking Platform", and "atm" for "ATM".
 fn camel(name: &str) -> String {
-    let folded: String = name
-        .chars()
-        .map(|c| unaccented(c).map_or_else(|| c.to_string(), str::to_owned))
-        .collect();
+    let folded = fold_accents(name);
     let words: Vec<&str> = folded
         .split(|c: char| !c.is_ascii_alphanumeric())
         .filter(|w| !w.is_empty())

@@ -284,6 +284,22 @@ pub struct ExportParams {
 }
 
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct StructurizrExportParams {
+    /// A C4 diagram's id: it's exported with its sub diagrams, and theirs.
+    pub id: String,
+    /// "dsl": workspace.dsl, every view laying itself out, as it holds no positions, returned as
+    /// text; "json": workspace.json, with where each element is, returned as text; "zip": both,
+    /// as the app's Structurizr export saves them, written to `path`.
+    pub format: String,
+    /// Where to write the file. Required for zip. Its extension must match the format.
+    #[serde(default)]
+    pub path: Option<String>,
+    /// Replace a file that's already there.
+    #[serde(default)]
+    pub overwrite: bool,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ImportParams {
     /// A .zip diagram file, as exported by Arch Hiero or its prototype.
     pub path: String,
@@ -872,6 +888,87 @@ impl HieroServer {
         }
         if let Some(s) = as_text {
             blocks.push(ContentBlock::text(s));
+        }
+        Ok(CallToolResult::success(blocks))
+    }
+
+    #[tool(
+        description = "Exports a C4 diagram and its sub diagrams, and theirs, as one Structurizr workspace: one model of all they draw, and a view for each, a dynamic view for each dynamic C4 diagram and sequence diagram. Elements on several diagrams with the same modelId, or the same kind and name in the same place, are one element. format \"dsl\" returns workspace.dsl, with automatic layout on every view, as it holds no positions; \"json\" returns workspace.json, with where each element is; \"zip\" writes both to `path`, as the app's Structurizr export does, the DSL without automatic layout so Structurizr takes the layout from the JSON. Also returns what wasn't exported as drawn."
+    )]
+    pub async fn export_structurizr(
+        &self,
+        Parameters(p): Parameters<StructurizrExportParams>,
+    ) -> ToolResult {
+        use hiero_registry::structurizr_export::{diagrams_to_workspace, structurizr_export};
+        let id = DiagramId(p.id);
+        let mut diagram = match self.with_store(|s| s.get(&id).map(|r| r.map(|r| r.diagram))) {
+            Ok(Some(d)) => d,
+            Ok(None) => return Ok(failure(format!("There's no diagram “{id}”."))),
+            Err(e) => return Ok(store_failure(&e)),
+        };
+        if diagram.meta.diagram_type != DiagramTypeId::C4 {
+            return Ok(failure(
+                "Only a C4 diagram can be exported as a Structurizr workspace.",
+            ));
+        }
+        // Exports leave out links to diagrams that are gone.
+        if let Err(e) = self.with_store(|s| s.drop_dead_links(&mut diagram.content)) {
+            return Ok(store_failure(&e));
+        }
+        let subs = match self.with_store(|s| sub_diagrams_to_export(s, &id)) {
+            Ok(subs) => subs,
+            Err(e) => return Ok(store_failure(&e)),
+        };
+        let files = hiero_registry::DiagramFile {
+            diagram,
+            sub_diagrams: subs,
+        };
+        let (bytes, extension, as_text, report) = match p.format.as_str() {
+            "zip" => {
+                if p.path.is_none() {
+                    return Ok(failure("A zip needs a path to be written to."));
+                }
+                let now = hiero_core::model::now_rfc3339();
+                let today = now.get(..10).unwrap_or(&now).to_owned();
+                let export = structurizr_export(&files, &today);
+                (export.zip, "zip", None, export.report)
+            }
+            "dsl" => {
+                let made = diagrams_to_workspace(&files, true);
+                let written = hiero_core::structurizr::dsl::write_dsl(&made.workspace);
+                let mut report = made.report;
+                report.extend(written.warnings);
+                (
+                    written.dsl.clone().into_bytes(),
+                    "dsl",
+                    Some(written.dsl),
+                    report,
+                )
+            }
+            "json" => {
+                let made = diagrams_to_workspace(&files, false);
+                let json = hiero_core::structurizr::write_workspace_json(&made.workspace);
+                (json.clone().into_bytes(), "json", Some(json), made.report)
+            }
+            _ => return Ok(failure("The format must be \"dsl\", \"json\", or \"zip\".")),
+        };
+        let written = match &p.path {
+            Some(path) => match Self::write_file(path, extension, p.overwrite, &bytes) {
+                Ok(path) => Some(path),
+                Err(m) => return Ok(failure(m)),
+            },
+            None => None,
+        };
+        let mut blocks = vec![ContentBlock::text(
+            serde_json::to_string_pretty(&json!({
+                "written": written.map(|w| w.display().to_string()),
+                "bytes": bytes.len(),
+                "report": report,
+            }))
+            .unwrap_or_default(),
+        )];
+        if let Some(text) = as_text {
+            blocks.push(ContentBlock::text(text));
         }
         Ok(CallToolResult::success(blocks))
     }

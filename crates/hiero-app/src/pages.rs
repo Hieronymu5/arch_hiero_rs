@@ -502,8 +502,13 @@ fn theme_icon(
 /// or hides the grid for every diagram; Help, which shows or hides the editor's instructions;
 /// then Zoom out, the zoom, which resets it to 100%, and Zoom in. Zooming says the new zoom to
 /// screen readers. They're laid out left to right in a box of their own width, so Tab visits
-/// them in the order they're seen. Returns `"svg"` or `"drawio"` when a download is clicked.
-fn view_controls(ui: &mut Ui, editor: &mut dyn DiagramEditor) -> Option<&'static str> {
+/// them in the order they're seen. Returns `"svg"`, `"drawio"`, or, for a C4 diagram, which
+/// `structurizr` says it is, `"structurizr"` when a download is clicked.
+fn view_controls(
+    ui: &mut Ui,
+    editor: &mut dyn DiagramEditor,
+    structurizr: bool,
+) -> Option<&'static str> {
     const BUTTON: egui::Vec2 = egui::vec2(28.0, 24.0);
     const LEVEL: egui::Vec2 = egui::vec2(48.0, 24.0);
     const GAP: f32 = 2.0;
@@ -514,19 +519,25 @@ fn view_controls(ui: &mut Ui, editor: &mut dyn DiagramEditor) -> Option<&'static
     let viewing = editor.viewing();
     let has_content = editor.has_content();
     let font = egui::FontId::proportional(EXPORT_FONT);
-    let exports = [
+    let mut formats = vec![
         ("SVG", "Export SVG", "svg"),
         ("draw.io", "Export draw.io", "drawio"),
-    ]
-    .map(|(format, name, action)| {
-        let text = ui
-            .painter()
-            .layout_no_wrap(format.to_owned(), font.clone(), Color32::PLACEHOLDER)
-            .size()
-            .x;
-        let width = 2.0 * EXPORT_PADDING + text + EXPORT_ICON_GAP + DOWNLOAD_ICON;
-        (format, name, action, width)
-    });
+    ];
+    if structurizr {
+        formats.push(("Structurizr", "Export to Structurizr", "structurizr"));
+    }
+    let exports: Vec<_> = formats
+        .into_iter()
+        .map(|(format, name, action)| {
+            let text = ui
+                .painter()
+                .layout_no_wrap(format.to_owned(), font.clone(), Color32::PLACEHOLDER)
+                .size()
+                .x;
+            let width = 2.0 * EXPORT_PADDING + text + EXPORT_ICON_GAP + DOWNLOAD_ICON;
+            (format, name, action, width)
+        })
+        .collect();
     let exports_width: f32 = exports.iter().map(|e| e.3).sum::<f32>() + GAP;
     let zoom_width = 2.0 * BUTTON.x + LEVEL.x + 2.0 * GAP;
     let grid_width = if viewing { 0.0 } else { BUTTON.x + GAP };
@@ -1899,7 +1910,8 @@ impl App {
                     // On the right the downloads, then how the canvas is shown: the grid, while
                     // editing, the help, and the zoom; and the diagram's type between.
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if let Some(export) = view_controls(ui, open.editor.as_mut()) {
+                        let c4 = open.record.meta.diagram_type == hiero_core::model::DiagramTypeId::C4;
+                        if let Some(export) = view_controls(ui, open.editor.as_mut(), c4) {
                             action = Some(export);
                         }
                     });
@@ -1939,6 +1951,7 @@ impl App {
             Some("back") => self.go_back(),
             Some("details") => self.start_details(),
             Some("drawio") => self.export(id, None, ExportFormat::Drawio),
+            Some("structurizr") => self.export(id, None, ExportFormat::Structurizr),
             Some("svg") => self.export(id, None, ExportFormat::Svg),
             Some("history") => self.go(Page::History(id.clone())),
             Some("undo") => self.undo(),

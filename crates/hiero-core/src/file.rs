@@ -197,6 +197,25 @@ pub fn diagram_with_sub_diagrams_to_zip(diagram: &StoredDiagram, subs: &[SubDiag
     out.into_inner()
 }
 
+/// `files`, each a name and its contents, as a zip, as an export writes one.
+pub fn files_to_zip(files: &[(&str, &[u8])]) -> Vec<u8> {
+    let mut out = Cursor::new(Vec::new());
+    {
+        let mut zip = zip::ZipWriter::new(&mut out);
+        let mut options = zip::write::SimpleFileOptions::default()
+            .compression_method(zip::CompressionMethod::Deflated);
+        if let Some(time) = local_zip_time() {
+            options = options.last_modified_time(time);
+        }
+        for (name, data) in files {
+            zip.start_file(*name, options).expect("zip entries start");
+            zip.write_all(data).expect("zip entries write");
+        }
+        zip.finish().expect("zips finish");
+    }
+    out.into_inner()
+}
+
 fn local_zip_time() -> Option<zip::DateTime> {
     let now = jiff::Zoned::now();
     zip::DateTime::from_date_and_time(
