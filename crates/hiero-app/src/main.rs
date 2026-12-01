@@ -49,7 +49,7 @@ fn theme_name(theme: egui::ThemePreference) -> &'static str {
 
 /// The app, or why it couldn't start.
 enum Shell {
-    Running(Box<App>, devtools::DevTools),
+    Running(Box<App>, Box<devtools::DevTools>),
     Failed(String),
 }
 
@@ -146,7 +146,7 @@ impl Shell {
                 if let Some(notice) = notice {
                     app.outcome = Some(Outcome::error(notice));
                 }
-                Self::Running(Box::new(app), devtools::DevTools::from_env())
+                Self::Running(Box::new(app), Box::new(devtools::DevTools::from_env()))
             }
             Err(e) => Self::Failed(format!(
                 "The diagrams at {} couldn't be opened. {e}",
@@ -177,6 +177,12 @@ impl eframe::App for Shell {
             app.flush_save();
             // Give the store thread a moment to write the last change.
             std::thread::sleep(std::time::Duration::from_millis(200));
+        }
+    }
+
+    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        if let Self::Running(_, dev) = self {
+            dev.raw_input(raw_input);
         }
     }
 

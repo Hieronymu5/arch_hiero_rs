@@ -1713,7 +1713,10 @@ impl App {
             field_label(ui, "Canvas size", false);
             canvas_fields(ui, canvas, min_canvas);
         }
-        if meta.diagram_type == hiero_core::model::DiagramTypeId::C4 {
+        if matches!(
+            meta.diagram_type,
+            hiero_core::model::DiagramTypeId::C4 | hiero_core::model::DiagramTypeId::C4Model
+        ) {
             self.compact_field(ui);
         }
         if !ops.color_fields().is_empty() {
@@ -1843,6 +1846,15 @@ impl App {
             return;
         }
         self.track_editing();
+        // A C4 model lists the diagrams under it, such as the snapshots taken of it.
+        let snapshots = crate::c4_model::snapshots::snapshot_rows(&self.list, id);
+        if let Some(model) = self.open.as_mut().and_then(|o| {
+            o.editor
+                .as_any_mut()
+                .and_then(|a| a.downcast_mut::<crate::c4_model::ModelEditor>())
+        }) {
+            model.set_snapshots(snapshots);
+        }
         let (can_undo, can_redo) = (self.can_undo(), self.can_redo());
         let mut action: Option<&'static str> = None;
         if let Some(open) = &mut self.open {
@@ -1916,6 +1928,7 @@ impl App {
                             action = Some("lay_out");
                         }
                     }
+                    open.editor.toolbar_ui(ui);
                     // On the right the downloads, then how the canvas is shown: the grid, while
                     // editing, the help, and the zoom; and the diagram's type between.
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -2009,6 +2022,15 @@ impl App {
             c4: crate::structurizr_tab::C4Form::of(&open.record),
             removed: Vec::new(),
         };
+        // A C4 model's Compact and line thickness are its workspace's, and it has no canvas
+        // of its own: each view's is as big as it needs.
+        if meta.diagram_type == hiero_core::model::DiagramTypeId::C4Model {
+            let workspace = hiero_registry::c4_model::workspace_of(&open.record);
+            let display = hiero_core::structurizr::model::display::display_of(&workspace);
+            self.form.line_weight = Some(display.line_weight);
+            self.form.c4.compact = display.compact;
+            self.form.canvas = None;
+        }
         let id = meta.id.clone();
         self.go(Page::Details(id));
     }

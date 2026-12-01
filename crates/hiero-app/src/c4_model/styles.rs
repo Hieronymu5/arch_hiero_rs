@@ -1,12 +1,11 @@
-//! The Styles tab: how a C4 model's views are drawn. Whether they're compact and how thick
-//! their lines are, kept as properties of the workspace's view configuration, then its element
-//! and relationship styles, by tag, which Structurizr applies a later tag's over an earlier's.
-//! Read-only until Edit. Follows the prototype's `model-styles.ts` and `model-look.ts`.
+//! The Styles tab: how a C4 model's views are drawn: its element and relationship styles, by
+//! tag, which Structurizr applies a later tag's over an earlier's. Read-only until Edit, when
+//! the toolbar loads the default styles, or removes them all. Whether the views are compact,
+//! and how thick their lines are, is in Settings, under Appearance. Follows the prototype's
+//! `model-styles.ts`.
 
 use egui::{RichText, Ui};
-use hiero_core::model::LineWeight;
 use hiero_core::structurizr::Workspace;
-use hiero_core::structurizr::model::display::{ModelDisplay, display_of, with_display};
 use hiero_core::structurizr::model::styles::{
     StyleKey, element_styles, relationship_styles, tagged_count, tags_in_use,
     with_default_element_styles, with_element_style, with_relationship_style,
@@ -14,8 +13,8 @@ use hiero_core::structurizr::model::styles::{
 use hiero_core::structurizr::workspace::{
     ElementStyle, LineStyle, RelationshipStyle, Routing, Shape,
 };
-use hiero_editor::theme::{danger_button, field_label, page_button, row_button};
-use hiero_editor::widgets::{color_swatch, heading, panel_title};
+use hiero_editor::theme::{danger_button, page_button, row_button};
+use hiero_editor::widgets::{color_swatch, panel_title};
 
 use super::ModelEditor;
 
@@ -68,51 +67,7 @@ impl ModelEditor {
         let mut next: Option<Workspace> = None;
         let enabled = !self.viewing;
 
-        panel_title(ui, "Display");
-        let display = display_of(&ws);
-        ui.add_enabled_ui(enabled, |ui| {
-            let mut compact = display.compact;
-            if ui
-                .checkbox(&mut compact, "Compact")
-                .on_hover_text(
-                    "Leave out descriptions, and draw names larger, so a view reads at a glance",
-                )
-                .changed()
-            {
-                next = Some(with_display(&ws, ModelDisplay { compact, ..display }));
-            }
-            ui.add_space(6.0);
-            field_label(ui, "Line weight", false);
-            ui.horizontal(|ui| {
-                for weight in LineWeight::ALL {
-                    if ui
-                        .radio(display.line_weight == weight, weight.label())
-                        .clicked()
-                        && display.line_weight != weight
-                    {
-                        next = Some(with_display(
-                            &ws,
-                            ModelDisplay {
-                                line_weight: weight,
-                                ..display
-                            },
-                        ));
-                    }
-                }
-            });
-        });
-
-        ui.add_space(16.0);
-        ui.horizontal(|ui| {
-            panel_title(ui, "Element Styles");
-            if enabled
-                && page_button(ui, "Load Default Styles", false)
-                    .on_hover_text("Add default styles for common C4 elements and containers")
-                    .clicked()
-            {
-                next = Some(with_default_element_styles(&ws));
-            }
-        });
+        panel_title(ui, "Element Styles");
         let styles = element_styles(&ws);
         if styles.is_empty() {
             ui.label(RichText::new("None: every element is drawn as its kind is.").weak());
@@ -297,27 +252,41 @@ impl ModelEditor {
                     }),
                 ));
             }
-            ui.add_space(16.0);
-            if !element_styles(&ws).is_empty()
-                && danger_button(ui, "Remove All Styles")
-                    .on_hover_text("Draw every element and relationship as its kind is")
-                    .clicked()
-            {
-                let mut cleared = ws.clone();
-                if let Some(styles) = cleared
-                    .views
-                    .as_mut()
-                    .and_then(|v| v.configuration.as_mut())
-                {
-                    styles.styles = None;
-                }
-                next = Some(cleared);
-            }
         }
         if let Some(next) = next {
             self.commit(next, None);
         }
-        let _ = heading;
+    }
+
+    /// While the styles are edited, on the toolbar: Load Default Styles, and Remove All
+    /// Styles when there are some.
+    pub(super) fn styles_toolbar(&mut self, ui: &mut Ui) {
+        let ws = &self.workspace;
+        let mut next = None;
+        if page_button(ui, "Load Default Styles", false)
+            .on_hover_text("Add default styles for common C4 elements and containers")
+            .clicked()
+        {
+            next = Some(with_default_element_styles(ws));
+        }
+        if !(element_styles(ws).is_empty() && relationship_styles(ws).is_empty())
+            && danger_button(ui, "Remove All Styles")
+                .on_hover_text("Draw every element and relationship as its kind is")
+                .clicked()
+        {
+            let mut cleared = ws.clone();
+            if let Some(configuration) = cleared
+                .views
+                .as_mut()
+                .and_then(|v| v.configuration.as_mut())
+            {
+                configuration.styles = None;
+            }
+            next = Some(cleared);
+        }
+        if let Some(next) = next {
+            self.commit(next, None);
+        }
     }
 
     /// A tag to add a style for, of those used and not yet styled, or typed.

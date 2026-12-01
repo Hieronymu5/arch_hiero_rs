@@ -150,8 +150,9 @@ impl DetailsTab {
     pub fn applies_to(self, diagram_type: DiagramTypeId) -> bool {
         match self {
             Self::Structurizr => diagram_type == DiagramTypeId::C4,
-            // A C4 model's look, and what it shows, are in its workspace: its Styles tab.
-            Self::Appearance | Self::Tags | Self::Scenes => diagram_type != DiagramTypeId::C4Model,
+            // What a C4 model shows is in its workspace's views, and its styles on its Styles
+            // tab; its Appearance has only Compact and the line thickness.
+            Self::Tags | Self::Scenes => diagram_type != DiagramTypeId::C4Model,
             _ => true,
         }
     }
@@ -1011,8 +1012,28 @@ impl App {
         record.meta.description =
             Some(form.description.trim().to_owned()).filter(|d| !d.is_empty());
         record.colors = ops.normalize_colors(&form.colors);
-        if let Some(weight) = form.line_weight {
+        if let Some(weight) = form.line_weight
+            && record.meta.diagram_type != DiagramTypeId::C4Model
+        {
             record.set_line_weight(weight);
+        }
+        // A C4 model's Compact and line thickness are kept in its workspace.
+        if record.meta.diagram_type == DiagramTypeId::C4Model {
+            use hiero_core::structurizr::model::display::{ModelDisplay, with_display};
+            use hiero_core::structurizr::model::{WORKSPACE_FIELD, to_stored};
+            let workspace = hiero_registry::c4_model::workspace_of(&record);
+            let display = ModelDisplay {
+                compact: form.c4.compact,
+                line_weight: form
+                    .line_weight
+                    .unwrap_or(hiero_core::model::LineWeight::Medium),
+            };
+            let next = with_display(&workspace, display);
+            if next != workspace {
+                record
+                    .fields
+                    .insert(WORKSPACE_FIELD.to_owned(), to_stored(&next));
+            }
         }
         if let Some(size) = form.canvas {
             record.set_canvas(size);
@@ -1109,6 +1130,7 @@ impl App {
             open.editor.set_colors(&open.record.colors);
             open.editor.set_line_weight(open.record.line_weight());
             open.editor.set_canvas(open.record.canvas());
+            open.editor.set_fields(&open.record.fields);
             if content_changed && let Err(e) = open.editor.replace_content(&open.record.content) {
                 open.save_failed = Some(e.to_string());
             }

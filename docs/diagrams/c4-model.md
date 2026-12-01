@@ -1,6 +1,6 @@
 # C4 Model
 
-**Type id:** `c4-model` · **Has arrows:** no (its relationships are in its model) · **Custom colors:** no (its workspace's styles) · **Line weight:** medium by default, set in its Styles
+**Type id:** `c4-model` · **Has arrows:** no (its relationships are in its model) · **Custom colors:** no (its workspace's styles) · **Line weight:** medium by default, set in Settings, under Appearance
 **Rust code:** `hiero-core/src/structurizr/model/` (UI-free), `hiero-registry/src/c4_model.rs` and `c4_model_edit.rs`, `hiero-app/src/c4_model/` (the page)
 **Reference:** the prototype's `diagrams/c4-model/` and `utils/structurizr/model-*.ts`, and <https://docs.structurizr.com>
 
@@ -18,8 +18,8 @@ application (two components) and a database, and the relationships between them.
 
 The model is a **tree** on the left: people, software systems with their containers and
 components, custom elements, then each deployment environment with its deployment nodes and
-what's deployed on them. Choosing **Model** at its top chooses the whole model. Beside it are
-tabs:
+what's deployed on them. Choosing what's chosen again chooses the whole model. Beside it are
+tabs, drawn as the Settings page's are:
 
 - **Views:** the views of what's chosen, as tabs of their own. The whole model's **System
   Context** shows every person, software system, and custom element; a system's **Container**
@@ -32,12 +32,17 @@ tabs:
 - **Properties:** what's chosen in the tree, as a form.
 - **DSL** and **JSON:** the model written as Structurizr DSL (with its implied relationships
   written out, as `!impliedRelationships false`), or as a `workspace.json`, coloured by syntax.
-- **Styles:** whether the views are **Compact** (names larger, descriptions left out) and their
-  **Line weight**, kept as the view configuration's `archhiero.compact` and
-  `archhiero.lineWeight` properties; then the workspace's element and relationship styles, by
-  tag.
+  **Copy**, the icon in its top-right corner, copies it.
+- **Styles:** the workspace's element and relationship styles, by tag.
+- **Snapshots,** once there are some: the diagrams under the model, as a tree, each opened by its
+  name.
 
-Everything is read-only until **Edit**; Save records a version, Cancel puts the model back as it
+Whether the views are **Compact** (names larger, descriptions left out) and their **Line
+thickness** are in Settings, under Appearance, kept as the view configuration's
+`archhiero.compact` and `archhiero.lineWeight` properties.
+
+Everything is read-only until **Edit**, when what's done to the model as a whole is on the
+toolbar; Save records a version, Cancel puts the model back as it
 was, and Undo and Redo step through the changes, as with any diagram.
 
 While editing:
@@ -47,10 +52,16 @@ While editing:
   system's first container view, and so on), in Structurizr's units (× 1/0.55), so it comes
   back from the workspace's JSON. A view without places is laid out automatically, and
   elements without one go below those placed. **Auto Arrange** lays it out again.
-- [x] Adding an element from the palette adds it to the model: a container in the system the
-  view's of (or the system boundary it's dropped in), a component in the container, and people,
-  systems, and elements at the model's top; on a deployment view, a deployment node (a
-  boundary) at the environment's top or in a node, and an infrastructure node in a node.
+- [x] The palette offers what the view can add to the model: on the context, people, software
+  systems, and elements, at the model's top; on a container view, containers, in the system the
+  view's of (or the system boundary it's dropped in); on a component view, components, in the
+  container; on a deployment view, a deployment node (a boundary) at the environment's top or
+  in a node, an infrastructure node in a node, and an instance in a node (of the model's first
+  container, changed in its properties). A container's kind, such as a database, is a tag, given
+  on its Look.
+- [x] What's selected in the view shows beside it: an element's **Properties** (the model's form,
+  as on the Properties tab) and its **Look**: the shape style and the colour style it takes, from
+  the workspace's styles, each by the tag it's given. A relationship shows its properties.
 - [x] Drawing a relationship adds it to the model, with those it implies, and its copies on
   instances deployed of its ends in the same environment and deployment group, as Structurizr
   makes them. Structurizr allows one relationship each way between two elements for each
@@ -63,19 +74,21 @@ While editing:
   **Show Hidden** shows everything hidden again.
 - [x] Dropping a deployment node, infrastructure node, or instance into another node moves it
   there (an instance numbered after those of the same thing there).
-- [x] **Properties:** Add Person, Add Software System, Add Element, and Add Environment (with its
+- [x] **Properties:** on the toolbar, Add Person, Add Software System, Add Element, and Add
+  Environment (with its
   first deployment node, as Structurizr keeps an environment only as a name on its nodes); an
   element's name, description, technology or type line, group, tags, link, and properties;
   what it holds (Add Container, Add Component, Add Deployment Node, Add Infrastructure Node,
   Add Instance); its relationships, each with its description, technology, and interaction
   style, and Add Relationship; an instance's **Instance of**; an environment's name,
   Duplicate, and Delete.
-- [x] **DSL** and **JSON:** **Apply** replaces the model with what's typed, **Open Files…** with a
+- [x] **DSL** and **JSON**, on the toolbar: **Apply** replaces the model with what's typed,
+  **Undo Changes** puts back what was typed, and **Upload File** replaces the model with a
   `workspace.dsl` (with the files it includes), a `workspace.json`, or a zip; where elements are
   is kept from the model it replaces, for views of the same keys. What reading it left out is
   listed.
-- [x] **Styles:** Load Default Styles (shapes for the usual containers, and colours by tag),
-  adding a style for a tag, its shape, colours, and border, and a relationship style's colour,
+- [x] **Styles:** on the toolbar, Load Default Styles (shapes for the usual containers, and
+  colours by tag) and Remove All Styles; adding a style for a tag, its shape, colours, and border, and a relationship style's colour,
   dashes, and routing.
 
 ## Exports and snapshots
@@ -87,7 +100,8 @@ While editing:
 - [x] **Snapshot** (while viewing): each view, as it's drawn now, saved as a C4 diagram of its
   own, in a tree of sub diagrams under the model, its context view at the top named
   "System Context View: <model> (snapshot <day>)", each system or container linking to its
-  view's diagram. Snapshots are copies, listed in Settings' Sub Diagrams.
+  view's diagram. Snapshots are copies, listed on the Snapshots tab and in Settings' Sub
+  Diagrams.
 - [x] **Import:** Import Diagram's Structurizr dialog offers **One C4 Model** besides C4 diagrams;
   importing the same workspace again updates the same model (its id comes from the workspace).
 

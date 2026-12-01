@@ -821,6 +821,43 @@ pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui
     response
 }
 
+/// A [`choice_button`] as wide as its text, for a row of tabs, drawn as the Settings page's
+/// tabs are.
+pub fn choice_tab(ui: &mut Ui, text: &str, chosen: bool) -> egui::Response {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    // As wide as the text is bold, so it doesn't wrap when chosen.
+    let bold = crate::fonts::font_id(font.size, Weight::SemiBold);
+    let width = ui
+        .painter()
+        .layout_no_wrap(text.to_owned(), bold, Color32::PLACEHOLDER)
+        .size()
+        .x
+        + 20.0
+        + 2.0;
+    ui.allocate_ui(egui::vec2(width, 32.0), |ui| {
+        ui.set_width(width);
+        let response = choice_button(ui, text, 32.0, chosen);
+        response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, chosen, text));
+        response
+    })
+    .inner
+}
+
+/// Paints a copy icon, 16 points across: a sheet in front of another.
+pub fn copy_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
+    let stroke = egui::Stroke::new(1.5, color);
+    // The sheet behind shows only above and left of the one in front.
+    let at = |x: f32, y: f32| center + egui::vec2(x, y);
+    painter.line(vec![at(-6.5, 3.0), at(-6.5, -6.5), at(3.0, -6.5)], stroke);
+    let front = egui::Rect::from_min_max(at(-3.0, -3.0), at(6.5, 6.5));
+    painter.rect_stroke(
+        front,
+        egui::CornerRadius::same(2),
+        stroke,
+        egui::StrokeKind::Middle,
+    );
+}
+
 /// The prototype's tag icon, `size` points across, filled while its tag is applied.
 pub fn tag_icon(
     painter: &egui::Painter,

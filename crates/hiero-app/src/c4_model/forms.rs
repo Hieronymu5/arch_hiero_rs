@@ -16,6 +16,7 @@ use hiero_core::structurizr::model::edits::{
     with_new_element, with_new_environment, with_new_infrastructure_node, with_new_instance,
     with_new_relationship, with_relationship_fields, without_environment, without_items,
 };
+use hiero_core::structurizr::model::styles::element_styles;
 use hiero_core::structurizr::model::views::{environment_id, environment_of_id};
 use hiero_core::structurizr::workspace::InteractionStyle;
 use hiero_editor::theme::{danger_button, page_button};
@@ -25,10 +26,10 @@ use super::{ModelEditor, is_instance};
 
 /// What a form did: a new model, typed into the field `group` when it's typing, and what to
 /// choose in the tree after.
-struct Edit {
+pub(super) struct Edit {
     workspace: Workspace,
     group: Option<String>,
-    choose: Option<Option<String>>,
+    pub(super) choose: Option<Option<String>>,
     notice: Option<String>,
 }
 
@@ -67,42 +68,51 @@ impl ModelEditor {
         self.salt.with(("field", self.generation, item, field))
     }
 
+    /// While the model is edited, adding to its top, on the toolbar: a person, a software
+    /// system, or an element, and a deployment environment, each chosen once it's added.
+    pub(super) fn adds_toolbar(&mut self, ui: &mut Ui) {
+        let mut edit: Option<Edit> = None;
+        for (t, label) in [
+            (AddableType::Person, "Add Person"),
+            (AddableType::SoftwareSystem, "Add Software System"),
+            (AddableType::CustomElement, "Add Element"),
+        ] {
+            if page_button(ui, label, false)
+                .on_hover_text(format!(
+                    "Add a {} to the model",
+                    label.trim_start_matches("Add ").to_lowercase()
+                ))
+                .clicked()
+                && let Some((w, id)) = with_new_element(&self.workspace, t, t.new_name(), None)
+            {
+                edit = Some(Edit::choosing(w, Some(id)));
+            }
+        }
+        if page_button(ui, "Add Environment", false)
+            .on_hover_text("Add a deployment environment, with its first deployment node")
+            .clicked()
+        {
+            let name = new_environment_name(&self.workspace);
+            let (w, _) = with_new_environment(&self.workspace, &name);
+            edit = Some(Edit::choosing(w, Some(environment_id(&name))));
+        }
+        if let Some(edit) = edit {
+            self.apply_edit(edit);
+        }
+    }
+
     pub(super) fn properties_ui(&mut self, ui: &mut Ui) {
         hiero_editor::theme::form_style(ui);
-        let mut edit: Option<Edit> = None;
-        if !self.viewing {
-            ui.horizontal_wrapped(|ui| {
-                for (t, label) in [
-                    (AddableType::Person, "Add Person"),
-                    (AddableType::SoftwareSystem, "Add Software System"),
-                    (AddableType::CustomElement, "Add Element"),
-                ] {
-                    if page_button(ui, label, false).clicked()
-                        && let Some((w, id)) =
-                            with_new_element(&self.workspace, t, t.new_name(), None)
-                    {
-                        edit = Some(Edit::choosing(w, Some(id)));
-                    }
-                }
-                if page_button(ui, "Add Environment", false)
-                    .on_hover_text("Add a deployment environment, with its first deployment node")
-                    .clicked()
-                {
-                    let name = new_environment_name(&self.workspace);
-                    let (w, _) = with_new_environment(&self.workspace, &name);
-                    edit = Some(Edit::choosing(w, Some(environment_id(&name))));
-                }
-            });
-            ui.add_space(8.0);
-        }
         let enabled = !self.viewing;
         let selected = self.selected.clone();
         let inner = ui.add_enabled_ui(enabled, |ui| match selected.as_deref() {
             None => {
                 ui.label(
-                    RichText::new(
-                        "Choose an element or an environment in the tree to see its properties.",
-                    )
+                    RichText::new(if self.viewing {
+                        "Choose an element or an environment in the tree to see its properties."
+                    } else {
+                        "Choose an element or an environment in the tree to change it, or add one from the toolbar."
+                    })
                     .weak(),
                 );
                 None
@@ -112,29 +122,31 @@ impl ModelEditor {
                 None => self.element_form(ui, id),
             },
         });
-        if edit.is_none() {
-            edit = inner.inner;
-        }
-        if let Some(edit) = edit {
-            if let Some(notice) = edit.notice {
-                self.notice = Some(notice);
-            }
-            let typing = edit.group.is_some();
-            self.commit(edit.workspace, edit.group);
-            if let Some(choose) = edit.choose {
-                if let Some(id) = &choose {
-                    self.expand_to(id);
-                }
-                self.selected = choose;
-                self.selected_relationship = None;
-                self.view = None;
-                self.redraw();
-            }
-            if !typing {
-                self.generation += 1;
-            }
+        if let Some(edit) = inner.inner {
+            self.apply_edit(edit);
         }
         self.take_chosen_relationship(ui.ctx());
+    }
+
+    /// Makes what a form did the model, and chooses in the tree what it says to.
+    pub(super) fn apply_edit(&mut self, edit: Edit) {
+        if let Some(notice) = edit.notice {
+            self.notice = Some(notice);
+        }
+        let typing = edit.group.is_some();
+        self.commit(edit.workspace, edit.group);
+        if let Some(choose) = edit.choose {
+            if let Some(id) = &choose {
+                self.expand_to(id);
+            }
+            self.selected = choose;
+            self.selected_relationship = None;
+            self.view = None;
+            self.redraw();
+        }
+        if !typing {
+            self.generation += 1;
+        }
     }
 
     fn environment_form(&self, ui: &mut Ui, environment: &str) -> Option<Edit> {
@@ -187,7 +199,7 @@ impl ModelEditor {
     }
 
     #[allow(clippy::too_many_lines)]
-    fn element_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
+    pub(super) fn element_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
         let ws = &self.workspace;
         let index = index_model(ws);
         let entry = index.element(id)?.clone();
@@ -571,91 +583,11 @@ impl ModelEditor {
             ui.ctx()
                 .data_mut(|d| d.insert_temp(self.salt.with("choose-relationship"), choice));
         }
-        if let Some(rid) = self.selected_relationship.as_deref()
-            && let Some(current) = relationship_in(ws, rid)
-        {
+        if let Some(rid) = self.selected_relationship.as_deref() {
             ui.add_space(8.0);
             egui::Frame::group(ui.style()).show(ui, |ui| {
-                ui.label(
-                    RichText::new(format!(
-                        "{} → {}",
-                        current.source_name, current.destination_name
-                    ))
-                    .strong(),
-                );
-                let fields = current.fields.clone();
-                let with = |f: RelationshipFields, field: &str| {
-                    Edit::typed(
-                        with_relationship_fields(ws, rid, &f),
-                        format!("{rid}:{field}"),
-                    )
-                };
-                let description = fields.description.clone().unwrap_or_default();
-                if let Some(d) = text_field(
-                    ui,
-                    self.field_id(rid, "description"),
-                    "Description",
-                    &description,
-                    false,
-                    |_| Ok(()),
-                ) {
-                    edit = Some(with(
-                        RelationshipFields {
-                            description: blank_none(&d),
-                            ..fields.clone()
-                        },
-                        "description",
-                    ));
-                }
-                let technology = fields.technology.clone().unwrap_or_default();
-                if let Some(t) = text_field(
-                    ui,
-                    self.field_id(rid, "technology"),
-                    "Technology",
-                    &technology,
-                    false,
-                    |_| Ok(()),
-                ) {
-                    edit = Some(with(
-                        RelationshipFields {
-                            technology: blank_none(&t),
-                            ..fields.clone()
-                        },
-                        "technology",
-                    ));
-                }
-                let styles = [
-                    (InteractionStyle::Synchronous, "Synchronous".to_owned()),
-                    (InteractionStyle::Asynchronous, "Asynchronous".to_owned()),
-                ];
-                if let Some(Some(style)) = select(
-                    ui,
-                    self.field_id(rid, "style"),
-                    "Interaction",
-                    &Some(fields.interaction_style),
-                    None,
-                    &styles,
-                ) {
-                    edit = Some(Edit::to(with_relationship_fields(
-                        ws,
-                        rid,
-                        &RelationshipFields {
-                            interaction_style: style,
-                            ..fields.clone()
-                        },
-                    )));
-                }
-                if let Some(e) = self.details_form(ui, rid, &current.details) {
+                if let Some(e) = self.relationship_form(ui, rid) {
                     edit = Some(e);
-                }
-                if !self.viewing {
-                    ui.add_space(8.0);
-                    if danger_button(ui, "Delete Relationship").clicked() {
-                        let deleted = without_items(ws, &[], &[rid.to_owned()]);
-                        let mut e = Edit::to(deleted.workspace.clone());
-                        e.notice = Some(deleted.summary());
-                        edit = Some(e);
-                    }
                 }
             });
         }
@@ -705,6 +637,172 @@ impl ModelEditor {
                         });
                     }
                 }
+            }
+        }
+        edit
+    }
+
+    /// An element's look, as the prototype's Look tab: of the workspace's styles, the one
+    /// setting its shape, and the one setting only its colours, each by the tag the element is
+    /// given for it. Choosing one takes off the tag of any other in its group.
+    pub(super) fn look_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
+        let ws = &self.workspace;
+        let current = element_in(ws, id)?;
+        panel_title(ui, "Look");
+        ui.label(RichText::new(&current.fields.name).weak());
+        let mut shapes: Vec<String> = Vec::new();
+        let mut colors: Vec<String> = Vec::new();
+        for style in element_styles(ws) {
+            let group = if style.shape.is_some() {
+                &mut shapes
+            } else if style.background.is_some() || style.color.is_some() || style.stroke.is_some()
+            {
+                &mut colors
+            } else {
+                continue;
+            };
+            if !group.contains(&style.tag) {
+                group.push(style.tag);
+            }
+        }
+        if shapes.is_empty() && colors.is_empty() {
+            ui.add_space(6.0);
+            ui.label(
+                RichText::new(
+                    "The workspace has no styles to choose from: add some on the Styles tab, or load the default ones there.",
+                )
+                .weak(),
+            );
+            return None;
+        }
+        let tags = index_model(ws)
+            .element(id)
+            .map(|e| e.tags.clone())
+            .unwrap_or_default();
+        let chosen = |group: &[String]| tags.iter().rfind(|t| group.contains(t)).cloned();
+        let pick = |group: &[String], next: Option<String>| {
+            let mut labels: Vec<String> = current
+                .details
+                .labels
+                .iter()
+                .filter(|l| !group.contains(l))
+                .cloned()
+                .collect();
+            labels.extend(next);
+            Edit::to(with_details(
+                ws,
+                id,
+                &Details {
+                    labels,
+                    ..current.details.clone()
+                },
+            ))
+        };
+        let mut edit = None;
+        for (label, group) in [("Shape", &shapes), ("Color", &colors)] {
+            if group.is_empty() {
+                continue;
+            }
+            let options: Vec<(String, String)> =
+                group.iter().map(|t| (t.clone(), t.clone())).collect();
+            if let Some(next) = select(
+                ui,
+                self.field_id(id, &format!("look-{label}")),
+                label,
+                &chosen(group),
+                Some("Default"),
+                &options,
+            ) {
+                edit = Some(pick(group, next));
+            }
+        }
+        edit
+    }
+
+    /// A relationship's properties, to change, and a way to delete it.
+    pub(super) fn relationship_form(&self, ui: &mut Ui, rid: &str) -> Option<Edit> {
+        let ws = &self.workspace;
+        let current = relationship_in(ws, rid)?;
+        let mut edit = None;
+        ui.label(
+            RichText::new(format!(
+                "{} → {}",
+                current.source_name, current.destination_name
+            ))
+            .strong(),
+        );
+        let fields = current.fields.clone();
+        let with = |f: RelationshipFields, field: &str| {
+            Edit::typed(
+                with_relationship_fields(ws, rid, &f),
+                format!("{rid}:{field}"),
+            )
+        };
+        let description = fields.description.clone().unwrap_or_default();
+        if let Some(d) = text_field(
+            ui,
+            self.field_id(rid, "description"),
+            "Description",
+            &description,
+            false,
+            |_| Ok(()),
+        ) {
+            edit = Some(with(
+                RelationshipFields {
+                    description: blank_none(&d),
+                    ..fields.clone()
+                },
+                "description",
+            ));
+        }
+        let technology = fields.technology.clone().unwrap_or_default();
+        if let Some(t) = text_field(
+            ui,
+            self.field_id(rid, "technology"),
+            "Technology",
+            &technology,
+            false,
+            |_| Ok(()),
+        ) {
+            edit = Some(with(
+                RelationshipFields {
+                    technology: blank_none(&t),
+                    ..fields.clone()
+                },
+                "technology",
+            ));
+        }
+        let styles = [
+            (InteractionStyle::Synchronous, "Synchronous".to_owned()),
+            (InteractionStyle::Asynchronous, "Asynchronous".to_owned()),
+        ];
+        if let Some(Some(style)) = select(
+            ui,
+            self.field_id(rid, "style"),
+            "Interaction",
+            &Some(fields.interaction_style),
+            None,
+            &styles,
+        ) {
+            edit = Some(Edit::to(with_relationship_fields(
+                ws,
+                rid,
+                &RelationshipFields {
+                    interaction_style: style,
+                    ..fields.clone()
+                },
+            )));
+        }
+        if let Some(e) = self.details_form(ui, rid, &current.details) {
+            edit = Some(e);
+        }
+        if !self.viewing {
+            ui.add_space(8.0);
+            if danger_button(ui, "Delete Relationship").clicked() {
+                let deleted = without_items(ws, &[], &[rid.to_owned()]);
+                let mut e = Edit::to(deleted.workspace.clone());
+                e.notice = Some(deleted.summary());
+                edit = Some(e);
             }
         }
         edit

@@ -466,6 +466,16 @@ pub struct Editor<T: DiagramView> {
     reveal_due: bool,
     /// Room the canvas got back while a button was held, to scroll back once it's let go.
     room_back: f32,
+    /// The palette entries offered, by their place in the type's palette, each with the label
+    /// it's shown with, if not its own, in place of those the type offers: for a page that
+    /// offers some of them, such as a C4 model's view. Shown without headings.
+    palette_offered: Option<Vec<(usize, Option<&'static str>)>>,
+    /// Whether the editor shows the selection's properties on its right. A page that shows
+    /// them itself, such as a C4 model's, turns them off.
+    properties_panel: bool,
+    /// The palette entry being dragged, by its place in the palette, and where it was pressed,
+    /// to add it if it's let go there: a click.
+    palette_press: Option<(usize, Pos2)>,
     salt: Id,
 }
 
@@ -547,6 +557,9 @@ impl<T: DiagramView> Editor<T> {
             panel_shift: 0.0,
             reveal_due: false,
             room_back: 0.0,
+            palette_offered: None,
+            properties_panel: true,
+            palette_press: None,
             salt,
         }
     }
@@ -736,6 +749,61 @@ impl<T: DiagramView> Editor<T> {
             self.tag.viewing_changed();
         }
         self.viewing = viewing;
+    }
+
+    /// Offers only the palette entries `offered`, by their place in the type's palette, each
+    /// with the label it's shown with, if not its own; or, with `None`, those the type offers.
+    pub fn set_palette_offered(&mut self, offered: Option<Vec<(usize, Option<&'static str>)>>) {
+        self.palette_offered = offered;
+    }
+
+    /// Whether the editor shows the selection's properties on its right.
+    pub fn set_properties_panel(&mut self, shown: bool) {
+        self.properties_panel = shown;
+    }
+
+    /// The element selected, when one is, alone.
+    pub fn selected_element(&self) -> Option<&ElementId> {
+        self.eng.selected().map(Laid::id)
+    }
+
+    /// The arrow selected, if one is.
+    pub fn selected_arrow(&self) -> Option<&ConnectionId> {
+        self.eng.selected_connection.as_ref()
+    }
+
+    /// Selects the element `id`, alone, if it's there.
+    pub fn select_element(&mut self, id: &ElementId) {
+        if self.eng.element(id).is_some() {
+            self.eng.select(id);
+        }
+    }
+
+    /// The palette entries offered, by their place in the type's palette, with the label each
+    /// is shown with.
+    fn offered_entries(
+        &self,
+    ) -> Vec<(
+        usize,
+        &'static hiero_core::model::KindInfo<T::Kind>,
+        &'static str,
+    )> {
+        let palette = T::palette();
+        match &self.palette_offered {
+            Some(offered) => offered
+                .iter()
+                .filter_map(|&(index, label)| {
+                    let kind = palette.get(index)?;
+                    Some((index, kind, label.unwrap_or_else(|| kind.entry_label())))
+                })
+                .collect(),
+            None => palette
+                .iter()
+                .enumerate()
+                .filter(|(_, k)| !T::palette_hidden(k, self.eng.settings()))
+                .map(|(index, kind)| (index, kind, kind.entry_label()))
+                .collect(),
+        }
     }
 
     /// Sets the version the legend shown while viewing names, such as "Version 3" or "Draft
@@ -969,6 +1037,7 @@ impl<T: DiagramView> Editor<T> {
         }
         // With nothing or several selected, the canvas gets the room.
         let editing = !self.viewing
+            && self.properties_panel
             && (self.eng.selected_connection.is_some() || self.eng.selected().is_some());
         if editing {
             egui::Panel::right(self.salt.with("properties"))
@@ -1086,10 +1155,12 @@ impl<T: DiagramView> Editor<T> {
                 _ => None,
             })
         });
-        let Some(kind) = pressed
-            .and_then(|index| T::palette().get(index))
-            .filter(|k| !T::palette_hidden(k, self.eng.settings()))
-        else {
+        let Some(kind) = pressed.and_then(|index| {
+            self.offered_entries()
+                .into_iter()
+                .find(|(i, ..)| *i == index)
+                .map(|(_, kind, _)| kind)
+        }) else {
             return;
         };
         let pointer = ui.input(|i| i.pointer.latest_pos());
@@ -1108,26 +1179,46 @@ impl<T: DiagramView> Editor<T> {
     }
 
     fn palette_ui(&mut self, ui: &mut Ui) {
+        // An entry pressed and let go where it was pressed: a click, which adds it.
+        let (released, at) = ui.input(|i| (i.pointer.any_released(), i.pointer.interact_pos()));
+        // Taken once it's let go, wherever that is.
+        let pressed = if released {
+            self.palette_press.take()
+        } else {
+            None
+        };
+        if let Some((index, from)) = pressed
+            && at.is_some_and(|to| to.distance(from) < CLICK_SLOP)
+            && let Some((_, kind, _)) = self
+                .offered_entries()
+                .into_iter()
+                .find(|(i, ..)| *i == index)
+        {
+            self.act(None, |eng| eng.add_entry_at_free_position(kind));
+            self.focus = Focus::Element(
+                self.eng
+                    .selected_id()
+                    .cloned()
+                    .unwrap_or_else(|| ElementId(String::new())),
+            );
+        }
         panel_title(ui, "Elements");
         ui.label(
             RichText::new("Drag onto the canvas, or click to add.")
                 .weak()
                 .small(),
         );
-        for (index, kind) in T::palette().iter().enumerate() {
-            if T::palette_hidden(kind, self.eng.settings()) {
-                continue;
-            }
-            if let Some(text) = T::palette_heading(kind, self.eng.settings()) {
+        let headings = self.palette_offered.is_none();
+        for (index, kind, label) in self.offered_entries() {
+            if headings && let Some(text) = T::palette_heading(kind, self.eng.settings()) {
                 ui.add_space(6.0);
                 heading(ui, text);
             }
             let id = self.salt.with(("palette", index));
+            // The button's and the drag's response together, so a drag let go is seen too.
             let response = ui
-                .dnd_drag_source(id, PaletteDrag(index), |ui| {
-                    element_button(ui, kind.entry_label(), 28.0)
-                })
-                .inner;
+                .dnd_drag_source(id, PaletteDrag(index), |ui| element_button(ui, label, 28.0))
+                .response;
             // The key that adds it where the pointer is, small, at the button's right end.
             if let Some(key) = palette_shortcut(index) {
                 let rect = response.rect;
@@ -1138,6 +1229,14 @@ impl<T: DiagramView> Editor<T> {
                     egui::FontId::proportional(9.0),
                     palette(ui).text_muted,
                 );
+            }
+            // A drag source starts dragging as soon as it's pressed, so a click is a drag let
+            // go where it started: where it started is kept till then.
+            if ui.ctx().is_being_dragged(id)
+                && self.palette_press.is_none()
+                && let Some(at) = ui.input(|i| i.pointer.interact_pos())
+            {
+                self.palette_press = Some((index, at));
             }
             if response.clicked() {
                 self.act(None, |eng| eng.add_entry_at_free_position(kind));
@@ -2619,6 +2718,9 @@ pub trait DiagramEditor {
     fn set_fields(&mut self, _fields: &BTreeMap<String, serde_json::Value>) {}
     /// Sets the diagram's name and description, which an editor may show.
     fn set_meta(&mut self, _name: &str, _description: Option<&str>) {}
+    /// The editor's own buttons, after the page's in the toolbar, such as a C4 model's Add
+    /// Person while its model is edited.
+    fn toolbar_ui(&mut self, _ui: &mut Ui) {}
     /// The editor itself, for the app to reach what only its own type does.
     fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
         None

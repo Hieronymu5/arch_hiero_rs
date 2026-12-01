@@ -367,10 +367,10 @@ pub fn apply_view_edit(
     after: &StoredDiagram,
 ) -> ViewEdit {
     use hiero_core::structurizr::model::edits::{
-        AddableType, ElementFields, NodePlace, RelationshipFields, element_in, relationship_in,
-        with_element_fields, with_moved_deployment, with_new_deployment_node, with_new_element,
-        with_new_infrastructure_node, with_new_relationship, with_relationship_fields,
-        without_items,
+        AddableType, ElementFields, NodePlace, RelationshipFields, element_in, first_deployable,
+        relationship_in, with_element_fields, with_moved_deployment, with_new_deployment_node,
+        with_new_element, with_new_infrastructure_node, with_new_instance, with_new_relationship,
+        with_relationship_fields, without_items,
     };
     use hiero_core::structurizr::model::views::{
         relationship_between, with_hidden_in_deployment, with_view_places,
@@ -545,11 +545,17 @@ pub fn apply_view_edit(
             ("infrastructure-node", true) => parent
                 .as_deref()
                 .and_then(|node| with_new_infrastructure_node(&ws, node)),
+            // An instance, drawn as a container is, of the model's first container or system;
+            // what it's of is changed in its properties.
+            ("container", true) => parent.as_deref().and_then(|node| {
+                let of = first_deployable(&ws)?;
+                with_new_instance(&ws, node, &of)
+            }),
             _ => None,
         };
         let Some((next, id)) = made else {
             notices.push(if deployment {
-                "Only deployment nodes, and infrastructure nodes inside them, can be added to a deployment view."
+                "Only deployment nodes, and infrastructure nodes and instances inside them, can be added to a deployment view."
                     .into()
             } else {
                 format!("{} can’t be added here.", e.label)
@@ -557,8 +563,10 @@ pub fn apply_view_edit(
             continue;
         };
         ws = next;
-        // Named and described as drawn.
-        if let Some(current) = element_in(&ws, &id)
+        // Named and described as drawn; an instance is named as what it's of.
+        let instance = deployment && e.kind == "container";
+        if !instance
+            && let Some(current) = element_in(&ws, &id)
             && (current.fields.name != e.label || e.description.is_some())
             && hiero_core::structurizr::model::edits::element_name_problem(&ws, &id, &e.label)
                 .is_none()
@@ -1195,6 +1203,41 @@ mod tests {
         assert_eq!(names, ["Clerk", "Shop"]);
         assert_eq!(edit.notices, ["Deleted User, with 1 relationship."]);
         assert!(edit.added.is_some());
+    }
+
+    #[test]
+    fn adds_an_instance_dropped_in_a_deployment_node() {
+        use hiero_core::structurizr::model::edits::with_new_environment;
+        let (w, _) = with_new_environment(&starter_workspace(), "Live");
+        let choice = ModelViewChoice::deployment("Live");
+        let drawn = model_view(&w, &choice, NOW).unwrap();
+        let node = drawn
+            .diagram
+            .content
+            .elements
+            .iter()
+            .find(|e| e.kind == "boundary")
+            .unwrap()
+            .clone();
+        let mut after = drawn.diagram.clone();
+        let mut instance = node.clone();
+        instance.id = ElementId("new".into());
+        instance.kind = "container".into();
+        instance.label = "Container".into();
+        instance.parent_id = Some(node.id.clone());
+        instance.props = Map::new();
+        after.content.elements.push(instance);
+        let edit = apply_view_edit(&w, &drawn, &after);
+        assert!(edit.notices.is_empty(), "{:?}", edit.notices);
+        let added = edit.added.unwrap();
+        let index = index_model(&edit.workspace);
+        let entry = index.element(&added).unwrap();
+        assert_eq!(entry.model_type, ModelType::ContainerInstance);
+        // Of the model's first container, named as it is.
+        let of = index
+            .element(entry.instance_of.as_deref().unwrap())
+            .unwrap();
+        assert_eq!(of.name, "Web Application");
     }
 
     #[test]

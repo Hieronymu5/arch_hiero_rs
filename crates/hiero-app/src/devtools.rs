@@ -19,7 +19,9 @@
 //!   the app quits.
 //! - `ARCH_HIERO_SCREENSHOT_AFTER`: how many seconds to wait before the screenshot.
 //! - `ARCH_HIERO_MODEL_TAB`: for an open C4 model, the tab to show: `views`, `properties`,
-//!   `dsl`, `json`, or `styles`.
+//!   `dsl`, `json`, `styles`, or `snapshots`.
+//! - `ARCH_HIERO_CLICKS`: clicks to make once the app has settled, in points from the window's
+//!   top left, separated by `;`, such as `400,300;420,310`. One is made every few frames.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -38,6 +40,8 @@ pub struct DevTools {
     details: Option<String>,
     /// The C4 model tab to show, by its label.
     model_tab: Option<String>,
+    /// Clicks still to make, in points, the next first.
+    clicks: Vec<egui::Pos2>,
     screenshot: Option<std::path::PathBuf>,
     frame: u32,
     started: Option<std::time::Instant>,
@@ -57,12 +61,46 @@ impl DevTools {
             view: std::env::var_os("ARCH_HIERO_VIEW").is_some(),
             details: std::env::var("ARCH_HIERO_DETAILS").ok(),
             model_tab: std::env::var("ARCH_HIERO_MODEL_TAB").ok(),
+            clicks: std::env::var("ARCH_HIERO_CLICKS")
+                .unwrap_or_default()
+                .split(';')
+                .filter_map(|xy| {
+                    let (x, y) = xy.split_once(',')?;
+                    Some(egui::pos2(x.trim().parse().ok()?, y.trim().parse().ok()?))
+                })
+                .collect(),
             delay: std::env::var("ARCH_HIERO_SCREENSHOT_AFTER")
                 .ok()
                 .and_then(|s| s.parse().ok())
                 .unwrap_or(0.0),
             screenshot: std::env::var_os("ARCH_HIERO_SCREENSHOT").map(Into::into),
             ..Self::default()
+        }
+    }
+
+    /// Makes the next click, once the app has settled: a press, then a release a frame later.
+    pub fn raw_input(&mut self, raw: &mut egui::RawInput) {
+        const EVERY: u32 = 8;
+        if self.frame < 20 || self.clicks.is_empty() {
+            return;
+        }
+        let Some(&pos) = self.clicks.first() else {
+            return;
+        };
+        let button = |pressed| egui::Event::PointerButton {
+            pos,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        match self.frame % EVERY {
+            0 => raw.events.push(egui::Event::PointerMoved(pos)),
+            1 => raw.events.push(button(true)),
+            2 => {
+                raw.events.push(button(false));
+                self.clicks.remove(0);
+            }
+            _ => {}
         }
     }
 
@@ -132,6 +170,11 @@ impl DevTools {
         };
         if self.done.load(Ordering::SeqCst) {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        }
+        // The wait starts once the clicks are made.
+        if !self.clicks.is_empty() {
+            ctx.request_repaint();
             return;
         }
         let started = *self.started.get_or_insert_with(std::time::Instant::now);

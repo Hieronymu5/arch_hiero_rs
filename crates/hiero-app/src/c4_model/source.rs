@@ -13,7 +13,7 @@ use hiero_core::structurizr::dsl::parse_dsl;
 use hiero_core::structurizr::layout::merge_layout;
 use hiero_core::structurizr::model::{MAX_WORKSPACE_LENGTH, to_stored};
 use hiero_core::structurizr::{Workspace, read_workspace_json, write_workspace_json};
-use hiero_editor::theme::{page_button, palette};
+use hiero_editor::theme::{copy_icon, icon_button, page_button, palette};
 
 use super::{ModelEditor, Tab};
 
@@ -124,43 +124,6 @@ impl ModelEditor {
             self.source.written_for = Some(fingerprint);
         }
         let format = if json { "JSON" } else { "DSL" };
-        let mut apply = false;
-        let mut open_files = false;
-        ui.horizontal(|ui| {
-            if !self.viewing {
-                let changed = self.source.text != self.source.written;
-                if ui
-                    .add_enabled_ui(changed, |ui| page_button(ui, "Apply", true))
-                    .inner
-                    .on_hover_text(format!("Replace the model with the {format} typed"))
-                    .clicked()
-                {
-                    apply = true;
-                }
-                if ui
-                    .add_enabled_ui(changed, |ui| page_button(ui, "Revert", false))
-                    .inner
-                    .on_hover_text("Put back the model's source")
-                    .clicked()
-                {
-                    self.source.text.clone_from(&self.source.written);
-                    self.source.problem = None;
-                }
-                if page_button(ui, "Open Files…", false)
-                    .on_hover_text("Replace the model with a workspace.dsl, with the files it includes, a workspace.json, or a zip of them")
-                    .clicked()
-                {
-                    open_files = true;
-                }
-            }
-            if page_button(ui, "Copy", false)
-                .on_hover_text(format!("Copy the {format} to the clipboard"))
-                .clicked()
-            {
-                ui.ctx().copy_text(self.source.text.clone());
-                self.notice = Some(format!("{format} copied to the clipboard."));
-            }
-        });
         if let Some(problem) = &self.source.problem {
             ui.add_space(4.0);
             ui.label(RichText::new(problem).color(palette(ui).error));
@@ -191,6 +154,7 @@ impl ModelEditor {
             let job = job_of(&tokens, ui, wrap);
             ui.fonts_mut(|f| f.layout_job(job))
         };
+        let area = ui.available_rect_before_wrap();
         egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
             let edit = egui::TextEdit::multiline(&mut self.source.text)
                 .code_editor()
@@ -200,7 +164,35 @@ impl ModelEditor {
                 .layouter(&mut layouter);
             ui.add(edit);
         });
-        if apply {
+        // Copy, in the source's top-right corner, over it.
+        let size = egui::vec2(36.0, 32.0);
+        let corner = egui::Rect::from_min_size(
+            egui::pos2(area.right() - size.x - 18.0, area.top() + 8.0),
+            size,
+        );
+        let copy = ui
+            .scope_builder(egui::UiBuilder::new().max_rect(corner), |ui| {
+                icon_button(ui, copy_icon, &format!("Copy the {format}"), size.x)
+            })
+            .inner;
+        if copy.clicked() {
+            ui.ctx().copy_text(self.source.text.clone());
+            self.notice = Some(format!("{format} copied to the clipboard."));
+        }
+    }
+
+    /// While the source is edited, on the toolbar: Apply what's typed in the model's place,
+    /// Undo Changes to what's typed, and Upload File to replace the model with a workspace's.
+    pub(super) fn source_toolbar(&mut self, ui: &mut Ui) {
+        let json = self.tab == Tab::Json;
+        let format = if json { "JSON" } else { "DSL" };
+        let changed = self.source.text != self.source.written;
+        if ui
+            .add_enabled_ui(changed, |ui| page_button(ui, "Apply", false))
+            .inner
+            .on_hover_text(format!("Replace the model with the {format} typed"))
+            .clicked()
+        {
             let read = if json {
                 read_json(&self.source.text)
             } else {
@@ -208,7 +200,23 @@ impl ModelEditor {
             };
             self.use_read(read, String::new());
         }
-        if open_files {
+        if ui
+            .add_enabled_ui(changed, |ui| page_button(ui, "Undo Changes", false))
+            .inner
+            .on_hover_text(format!(
+                "Put back the {format} as it was before it was changed"
+            ))
+            .clicked()
+        {
+            self.source.text.clone_from(&self.source.written);
+            self.source.problem = None;
+        }
+        if page_button(ui, "Upload File", false)
+            .on_hover_text(
+                "Replace the model with a workspace.dsl, with the files it includes, a workspace.json, or a zip of them",
+            )
+            .clicked()
+        {
             self.open_source_files();
         }
     }
