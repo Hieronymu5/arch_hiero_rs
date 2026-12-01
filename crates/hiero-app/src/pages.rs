@@ -2184,6 +2184,16 @@ impl App {
                             next = Some(Box::new(move |app| app.save_version_then(&text, then_view)));
                             keep = false;
                         }
+                        // From Save, ending editing without a version: the changes are kept,
+                        // as every change is, and the diagram stays a Draft.
+                        if *then_view
+                            && page_button(ui, "Save as Draft", false)
+                                .on_hover_text("Keep the changes without adding a version to the history yet, and go back to viewing")
+                                .clicked()
+                        {
+                            next = Some(Box::new(App::save_as_draft));
+                            keep = false;
+                        }
                         if page_button(ui, "Cancel", false).clicked() {
                             keep = false;
                         }

@@ -113,7 +113,8 @@ Crate boundaries:
   until Edit is pressed (Back, Edit, Settings, History); while editing, Save and Cancel end it
   (Save, Cancel, Undo, Redo). Save records an immutable version in `diagram_versions`, with an
   optional description (≤ 200 characters) asked for in the Save prompt, unless nothing changed
-  since Edit; Cmd+S records one without ending editing. Cancel puts back the diagram as it was
+  since Edit; the prompt's Save as Draft ends editing without one, leaving the diagram a Draft;
+  Cmd+S records one without ending editing. Cancel puts back the diagram as it was
   when Edit was pressed, as one undo step. The status is *Saved* when the current content
   hash equals the latest version's hash. Snapshot types must serialise deterministically, so
   use `Vec`/`BTreeMap` and never `HashMap`, or the hash breaks.

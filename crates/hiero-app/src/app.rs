@@ -762,6 +762,16 @@ impl App {
         });
     }
 
+    /// Ends editing, keeping the changes without recording a version: they're saved, as every
+    /// change is, and the diagram stays a Draft until a version is saved.
+    pub fn save_as_draft(&mut self) {
+        self.flush_save();
+        if let Some(open) = &mut self.open {
+            open.edit_start = None;
+            open.editor.set_viewing(true);
+        }
+    }
+
     /// Ends editing, putting the diagram back as it was when editing started, as one step Undo
     /// takes back.
     pub fn cancel_editing(&mut self) {

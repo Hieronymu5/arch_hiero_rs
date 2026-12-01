@@ -24,7 +24,7 @@ models export back to Structurizr: see [docs/structurizr.md](docs/structurizr.md
 
 Diagrams are kept in a local SQLite database. Every change is saved as you make it; **Save**
 (⌘S) records a numbered version you can go back to, export, or delete from the diagram's
-history. Undo and redo (⌘Z, ⇧⌘Z) last until you quit. Diagrams can be exported as SVG,
+history; **Save as Draft** stops editing without one, for changes not ready to be a version. Undo and redo (⌘Z, ⇧⌘Z) last until you quit. Diagrams can be exported as SVG,
 draw.io, Structurizr (C4), or a `.zip` diagram file that imports again on any machine
 (prototype files too).
 
