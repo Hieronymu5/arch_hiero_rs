@@ -1272,6 +1272,22 @@ mod tests {
     }
 
     #[test]
+    fn the_bakery_sample_is_a_model_with_views() {
+        let bakery = hiero_store::seed_diagrams()
+            .into_iter()
+            .find(|d| d.meta.name == "Bakery & Coffee Shop")
+            .unwrap();
+        assert_eq!(bakery.meta.diagram_type, DiagramTypeId::C4Model);
+        let w = workspace_of(&bakery);
+        let views = all_views(&w);
+        assert!(views.len() > 2, "{views:?}");
+        assert!(views.iter().any(|v| v.kind == ModelViewKind::Deployment));
+        for view in &views {
+            assert!(model_view(&w, view, NOW).is_some(), "{view:?}");
+        }
+    }
+
+    #[test]
     fn imports_a_workspace_as_a_model_and_exports_it() {
         let w = starter_workspace();
         let model = workspace_to_model(&w, "shop.dsl", NOW).unwrap();

@@ -2020,13 +2020,13 @@ mod tests {
                 sample.meta.name
             );
         }
-        assert_eq!(seed_diagrams().len(), 18);
+        assert_eq!(seed_diagrams().len(), 19);
     }
 
     #[test]
     fn samples_load_once() {
         let mut store = Store::open_in_memory().unwrap();
-        assert_eq!(store.load_samples().unwrap(), 18);
+        assert_eq!(store.load_samples().unwrap(), 19);
         assert_eq!(store.load_samples().unwrap(), 0);
         let names: Vec<String> = store
             .list()
@@ -2048,6 +2048,7 @@ mod tests {
                 "AWS - Security",
                 "AWS - Sustainability",
                 "AWS - Well-Architected Framework",
+                "Bakery & Coffee Shop",
                 "Enterprise Architecture Overview",
                 "OAuth 2.0 Login",
                 "Online Order",

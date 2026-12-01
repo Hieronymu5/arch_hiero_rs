@@ -1962,6 +1962,1389 @@
     "updatedAt": "2026-11-02T09:00:00.000Z"
   },
   {
+    "type": "c4-model",
+    "name": "Bakery & Coffee Shop",
+    "workspace": {
+      "name": "Bakery & Coffee Shop",
+      "description": "3-tier storefront and web ordering platform for a bakery and coffee shop, deployed across two data centers with network security zones.",
+      "model": {
+        "people": [
+          {
+            "id": "1",
+            "name": "Customer",
+            "description": "Browses the menu and places bakery and coffee orders for pickup or delivery.",
+            "tags": "Element,Person",
+            "properties": {
+              "structurizr.dsl.identifier": "customer"
+            },
+            "relationships": [
+              {
+                "id": "16",
+                "sourceId": "1",
+                "destinationId": "3",
+                "description": "Browses menu and orders food and drinks using",
+                "technology": "HTTPS",
+                "tags": "Relationship"
+              },
+              {
+                "id": "20",
+                "sourceId": "1",
+                "destinationId": "4",
+                "description": "Browses storefront and orders via web browser using",
+                "technology": "HTTPS",
+                "tags": "Relationship"
+              },
+              {
+                "id": "21",
+                "sourceId": "1",
+                "destinationId": "5",
+                "description": "Customizes and places orders via phone app using",
+                "technology": "HTTPS",
+                "tags": "Relationship"
+              }
+            ]
+          },
+          {
+            "id": "2",
+            "name": "Employee",
+            "description": "Baristas and store staff who manage incoming orders, menus, and storefront ops.",
+            "tags": "Element,Person",
+            "properties": {
+              "structurizr.dsl.identifier": "employee"
+            },
+            "relationships": [
+              {
+                "id": "17",
+                "sourceId": "2",
+                "destinationId": "3",
+                "description": "Manages orders, menu, and storefront operations using",
+                "technology": "HTTPS",
+                "tags": "Relationship"
+              },
+              {
+                "id": "22",
+                "sourceId": "2",
+                "destinationId": "4",
+                "description": "Manages orders and storefront via web browser using",
+                "technology": "HTTPS",
+                "tags": "Relationship"
+              }
+            ]
+          }
+        ],
+        "softwareSystems": [
+          {
+            "id": "3",
+            "name": "Bakery & Coffee Shop",
+            "description": "3-tier storefront and ordering platform for customers and shop employees.",
+            "tags": "Element,Software System",
+            "properties": {
+              "structurizr.dsl.identifier": "bakery"
+            },
+            "relationships": [
+              {
+                "id": "18",
+                "sourceId": "3",
+                "destinationId": "14",
+                "description": "Processes customer payments and refunds via",
+                "technology": "HTTPS/REST",
+                "tags": "Relationship"
+              },
+              {
+                "id": "19",
+                "sourceId": "3",
+                "destinationId": "15",
+                "description": "Syncs daily sales and tax entries to",
+                "technology": "HTTPS/REST",
+                "tags": "Relationship"
+              }
+            ],
+            "containers": [
+              {
+                "id": "4",
+                "name": "Static Web Front End",
+                "description": "Serves the storefront, online ordering UI, and employee portal.",
+                "tags": "Element,Container,Web Browser",
+                "properties": {
+                  "structurizr.dsl.identifier": "bakery.webApp"
+                },
+                "relationships": [
+                  {
+                    "id": "23",
+                    "sourceId": "4",
+                    "destinationId": "6",
+                    "description": "Makes API calls to",
+                    "technology": "JSON/HTTPS",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "28",
+                    "sourceId": "4",
+                    "destinationId": "7",
+                    "description": "Fetches menu and specials from",
+                    "technology": "JSON/HTTPS",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "29",
+                    "sourceId": "4",
+                    "destinationId": "8",
+                    "description": "Submits orders and updates status via",
+                    "technology": "JSON/HTTPS",
+                    "tags": "Relationship"
+                  }
+                ],
+                "technology": "Angular / HTML, CSS, JS"
+              },
+              {
+                "id": "5",
+                "name": "Mobile Ordering App",
+                "description": "Native phone app for customers to customize drinks, pastries, and order.",
+                "tags": "Element,Container,Mobile Device",
+                "properties": {
+                  "structurizr.dsl.identifier": "bakery.mobileApp"
+                },
+                "relationships": [
+                  {
+                    "id": "24",
+                    "sourceId": "5",
+                    "destinationId": "6",
+                    "description": "Makes API calls to",
+                    "technology": "JSON/HTTPS",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "30",
+                    "sourceId": "5",
+                    "destinationId": "7",
+                    "description": "Fetches menu and specials from",
+                    "technology": "JSON/HTTPS",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "31",
+                    "sourceId": "5",
+                    "destinationId": "8",
+                    "description": "Places and tracks orders via",
+                    "technology": "JSON/HTTPS",
+                    "tags": "Relationship"
+                  }
+                ],
+                "technology": "iOS & Android"
+              },
+              {
+                "id": "6",
+                "name": "Middle Tier API",
+                "description": "Processes orders, menu catalog, inventory, payments, and accounting sync.",
+                "tags": "Element,Container,Backend",
+                "properties": {
+                  "structurizr.dsl.identifier": "bakery.middleTier"
+                },
+                "relationships": [
+                  {
+                    "id": "25",
+                    "sourceId": "6",
+                    "destinationId": "13",
+                    "description": "Reads from and writes to",
+                    "technology": "JDBC/TLS",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "26",
+                    "sourceId": "6",
+                    "destinationId": "14",
+                    "description": "Processes payments and refunds via",
+                    "technology": "HTTPS/REST",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "27",
+                    "sourceId": "6",
+                    "destinationId": "15",
+                    "description": "Exports daily sales and ledger entries to",
+                    "technology": "HTTPS/REST",
+                    "tags": "Relationship"
+                  }
+                ],
+                "technology": "Java & Spring Boot",
+                "components": [
+                  {
+                    "id": "7",
+                    "name": "Storefront Controller",
+                    "description": "Exposes menu catalog, daily specials, and store hours endpoints.",
+                    "tags": "Element,Component",
+                    "properties": {
+                      "structurizr.dsl.identifier": "bakery.middleTier.storefrontController"
+                    },
+                    "relationships": [
+                      {
+                        "id": "32",
+                        "sourceId": "7",
+                        "destinationId": "9",
+                        "description": "Queries menu and stock via",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "technology": "Spring MVC"
+                  },
+                  {
+                    "id": "8",
+                    "name": "Order & POS Controller",
+                    "description": "Handles customer ordering and employee fulfillment endpoints.",
+                    "tags": "Element,Component",
+                    "properties": {
+                      "structurizr.dsl.identifier": "bakery.middleTier.orderController"
+                    },
+                    "relationships": [
+                      {
+                        "id": "33",
+                        "sourceId": "8",
+                        "destinationId": "9",
+                        "description": "Creates and updates orders via",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "technology": "Spring MVC"
+                  },
+                  {
+                    "id": "9",
+                    "name": "Ordering Service",
+                    "description": "Validates availability, computes totals, and orchestrates orders.",
+                    "tags": "Element,Component",
+                    "properties": {
+                      "structurizr.dsl.identifier": "bakery.middleTier.orderService"
+                    },
+                    "relationships": [
+                      {
+                        "id": "34",
+                        "sourceId": "9",
+                        "destinationId": "10",
+                        "description": "Requests payment capture via",
+                        "tags": "Relationship"
+                      },
+                      {
+                        "id": "35",
+                        "sourceId": "9",
+                        "destinationId": "11",
+                        "description": "Records settled sales via",
+                        "tags": "Relationship"
+                      },
+                      {
+                        "id": "36",
+                        "sourceId": "9",
+                        "destinationId": "12",
+                        "description": "Reads and writes store data via",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "technology": "Spring Service"
+                  },
+                  {
+                    "id": "10",
+                    "name": "Payment Client",
+                    "description": "Authorizes, captures, and refunds customer payments.",
+                    "tags": "Element,Component",
+                    "properties": {
+                      "structurizr.dsl.identifier": "bakery.middleTier.paymentClient"
+                    },
+                    "relationships": [
+                      {
+                        "id": "37",
+                        "sourceId": "10",
+                        "destinationId": "14",
+                        "description": "Calls payment API on",
+                        "technology": "HTTPS/REST",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "technology": "REST Client"
+                  },
+                  {
+                    "id": "11",
+                    "name": "Accounting Sync",
+                    "description": "Exports daily sales, taxes, and payout totals to accounting.",
+                    "tags": "Element,Component",
+                    "properties": {
+                      "structurizr.dsl.identifier": "bakery.middleTier.accountingClient"
+                    },
+                    "relationships": [
+                      {
+                        "id": "38",
+                        "sourceId": "11",
+                        "destinationId": "15",
+                        "description": "Posts journal entries to",
+                        "technology": "HTTPS/REST",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "technology": "Scheduled Client"
+                  },
+                  {
+                    "id": "12",
+                    "name": "Store Repository",
+                    "description": "Reads and persists menu, order, and employee shift records.",
+                    "tags": "Element,Component",
+                    "properties": {
+                      "structurizr.dsl.identifier": "bakery.middleTier.dataRepo"
+                    },
+                    "relationships": [
+                      {
+                        "id": "39",
+                        "sourceId": "12",
+                        "destinationId": "13",
+                        "description": "Reads from and writes to",
+                        "technology": "JDBC/TLS",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "technology": "Spring Data JPA"
+                  }
+                ]
+              },
+              {
+                "id": "13",
+                "name": "Database",
+                "description": "Stores menu catalog, orders, customer accounts, inventory, and staff data.",
+                "tags": "Element,Container,Database",
+                "properties": {
+                  "structurizr.dsl.identifier": "bakery.database"
+                },
+                "technology": "PostgreSQL"
+              }
+            ]
+          },
+          {
+            "id": "14",
+            "name": "Payment Processor",
+            "description": "Authorizes and settles card and digital wallet payments and refunds.",
+            "tags": "Element,Software System,Red",
+            "properties": {
+              "structurizr.dsl.identifier": "payment"
+            }
+          },
+          {
+            "id": "15",
+            "name": "Accounting Solution",
+            "description": "Records daily sales, tax summaries, invoices, and bank reconciliation.",
+            "tags": "Element,Software System,Red",
+            "properties": {
+              "structurizr.dsl.identifier": "accounting"
+            }
+          }
+        ],
+        "deploymentNodes": [
+          {
+            "id": "40",
+            "name": "User Devices",
+            "description": "Customer and employee client devices.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "production.userDevices"
+            },
+            "environment": "Production",
+            "instances": "1",
+            "children": [
+              {
+                "id": "42",
+                "name": "Customer Phone",
+                "tags": "Element,Deployment Node",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.userDevices.customerPhone"
+                },
+                "environment": "Production",
+                "technology": "iOS / Android",
+                "instances": "1",
+                "containerInstances": [
+                  {
+                    "id": "43",
+                    "tags": "Container Instance",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.userDevices.customerPhone.mobileInst"
+                    },
+                    "relationships": [
+                      {
+                        "id": "54",
+                        "sourceId": "43",
+                        "destinationId": "53",
+                        "description": "Makes API calls to",
+                        "technology": "JSON/HTTPS",
+                        "linkedRelationshipId": "24"
+                      },
+                      {
+                        "id": "68",
+                        "sourceId": "43",
+                        "destinationId": "67",
+                        "description": "Makes API calls to",
+                        "technology": "JSON/HTTPS",
+                        "linkedRelationshipId": "24"
+                      },
+                      {
+                        "id": "85",
+                        "sourceId": "43",
+                        "destinationId": "45",
+                        "description": "Calls ordering API via",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "environment": "Production",
+                    "instanceId": 1,
+                    "deploymentGroups": [
+                      "Data Center 1",
+                      "Data Center 2"
+                    ],
+                    "containerId": "5"
+                  }
+                ]
+              }
+            ],
+            "infrastructureNodes": [
+              {
+                "id": "41",
+                "name": "Web Browser",
+                "description": "Customer and employee browser client.",
+                "tags": "Element,Infrastructure Node,Web Browser,Grey",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.userDevices.webBrowser"
+                },
+                "relationships": [
+                  {
+                    "id": "84",
+                    "sourceId": "41",
+                    "destinationId": "45",
+                    "description": "Requests storefront & portal via",
+                    "technology": "HTTPS",
+                    "tags": "Relationship"
+                  }
+                ],
+                "environment": "Production",
+                "technology": "Chrome / Safari / Edge"
+              }
+            ]
+          },
+          {
+            "id": "44",
+            "name": "Global Edge",
+            "description": "Geo-DNS and global load balancing.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "production.edge"
+            },
+            "environment": "Production",
+            "technology": "Cloudflare / GSLB",
+            "instances": "1",
+            "infrastructureNodes": [
+              {
+                "id": "45",
+                "name": "Global Traffic Manager",
+                "description": "Distributes requests across active data centers.",
+                "tags": "Element,Infrastructure Node,Load Balancer",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.edge.gtm"
+                },
+                "relationships": [
+                  {
+                    "id": "86",
+                    "sourceId": "45",
+                    "destinationId": "48",
+                    "description": "Routes traffic to",
+                    "technology": "HTTPS",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "id": "87",
+                    "sourceId": "45",
+                    "destinationId": "62",
+                    "description": "Routes traffic to",
+                    "technology": "HTTPS",
+                    "tags": "Relationship"
+                  }
+                ],
+                "environment": "Production",
+                "technology": "Geo-DNS & WAF"
+              }
+            ]
+          },
+          {
+            "id": "46",
+            "name": "Data Center 1 (East)",
+            "description": "Primary active data center.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "production.dc1"
+            },
+            "environment": "Production",
+            "technology": "Colocation Facility",
+            "instances": "1",
+            "deploymentGroups": [
+              "Data Center 1"
+            ],
+            "children": [
+              {
+                "id": "47",
+                "name": "Perimeter Zone",
+                "description": "DMZ / public-facing subnet.",
+                "tags": "Element,Deployment Node,Perimeter Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.dc1.perimeter1"
+                },
+                "environment": "Production",
+                "technology": "Firewall & DMZ",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "49",
+                    "name": "Web Server",
+                    "description": "Serves static front-end assets.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc1.perimeter1.webHost1"
+                    },
+                    "environment": "Production",
+                    "technology": "NGINX",
+                    "instances": "2",
+                    "containerInstances": [
+                      {
+                        "id": "50",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "production.dc1.perimeter1.webHost1.web1"
+                        },
+                        "relationships": [
+                          {
+                            "id": "55",
+                            "sourceId": "50",
+                            "destinationId": "53",
+                            "description": "Makes API calls to",
+                            "technology": "JSON/HTTPS",
+                            "linkedRelationshipId": "23"
+                          }
+                        ],
+                        "environment": "Production",
+                        "instanceId": 1,
+                        "containerId": "4"
+                      }
+                    ]
+                  }
+                ],
+                "infrastructureNodes": [
+                  {
+                    "id": "48",
+                    "name": "Reverse Proxy / LB",
+                    "description": "Terminates TLS and routes /api traffic.",
+                    "tags": "Element,Infrastructure Node,Load Balancer",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc1.perimeter1.lb1"
+                    },
+                    "relationships": [
+                      {
+                        "id": "88",
+                        "sourceId": "48",
+                        "destinationId": "50",
+                        "description": "Serves static front end from",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      },
+                      {
+                        "id": "89",
+                        "sourceId": "48",
+                        "destinationId": "53",
+                        "description": "Forwards /api requests to",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "environment": "Production",
+                    "technology": "NGINX / HAProxy"
+                  }
+                ]
+              },
+              {
+                "id": "51",
+                "name": "Business Zone",
+                "description": "Private application tier subnet.",
+                "tags": "Element,Deployment Node,Business Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.dc1.business1"
+                },
+                "environment": "Production",
+                "technology": "Internal App Subnet",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "52",
+                    "name": "Application Server",
+                    "description": "Runs middle-tier API pods.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc1.business1.appHost1"
+                    },
+                    "environment": "Production",
+                    "technology": "Kubernetes / JVM",
+                    "instances": "3",
+                    "containerInstances": [
+                      {
+                        "id": "53",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "production.dc1.business1.appHost1.api1"
+                        },
+                        "relationships": [
+                          {
+                            "id": "59",
+                            "sourceId": "53",
+                            "destinationId": "58",
+                            "description": "Reads from and writes to",
+                            "technology": "JDBC/TLS",
+                            "linkedRelationshipId": "25"
+                          },
+                          {
+                            "id": "78",
+                            "sourceId": "53",
+                            "destinationId": "77",
+                            "description": "Processes payments and refunds via",
+                            "technology": "HTTPS/REST",
+                            "linkedRelationshipId": "26"
+                          },
+                          {
+                            "id": "82",
+                            "sourceId": "53",
+                            "destinationId": "81",
+                            "description": "Exports daily sales and ledger entries to",
+                            "technology": "HTTPS/REST",
+                            "linkedRelationshipId": "27"
+                          }
+                        ],
+                        "environment": "Production",
+                        "instanceId": 1,
+                        "containerId": "6"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "56",
+                "name": "Restricted Zone",
+                "description": "Isolated data tier subnet.",
+                "tags": "Element,Deployment Node,Restricted Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.dc1.restricted1"
+                },
+                "environment": "Production",
+                "technology": "Private Data Subnet",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "57",
+                    "name": "Database Cluster",
+                    "description": "Primary relational database.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc1.restricted1.dbHost1"
+                    },
+                    "environment": "Production",
+                    "technology": "PostgreSQL 16",
+                    "instances": "2",
+                    "containerInstances": [
+                      {
+                        "id": "58",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "production.dc1.restricted1.dbHost1.db1"
+                        },
+                        "relationships": [
+                          {
+                            "id": "92",
+                            "sourceId": "58",
+                            "destinationId": "75",
+                            "description": "Streams WAL logs to",
+                            "technology": "TLS / TCP",
+                            "tags": "Relationship"
+                          }
+                        ],
+                        "environment": "Production",
+                        "instanceId": 1,
+                        "containerId": "13"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "60",
+            "name": "Data Center 2 (West)",
+            "description": "Secondary active data center.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "production.dc2"
+            },
+            "environment": "Production",
+            "technology": "Colocation Facility",
+            "instances": "1",
+            "deploymentGroups": [
+              "Data Center 2"
+            ],
+            "children": [
+              {
+                "id": "61",
+                "name": "Perimeter Zone",
+                "description": "DMZ / public-facing subnet.",
+                "tags": "Element,Deployment Node,Perimeter Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.dc2.perimeter2"
+                },
+                "environment": "Production",
+                "technology": "Firewall & DMZ",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "63",
+                    "name": "Web Server",
+                    "description": "Serves static front-end assets.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc2.perimeter2.webHost2"
+                    },
+                    "environment": "Production",
+                    "technology": "NGINX",
+                    "instances": "2",
+                    "containerInstances": [
+                      {
+                        "id": "64",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "production.dc2.perimeter2.webHost2.web2"
+                        },
+                        "relationships": [
+                          {
+                            "id": "69",
+                            "sourceId": "64",
+                            "destinationId": "67",
+                            "description": "Makes API calls to",
+                            "technology": "JSON/HTTPS",
+                            "linkedRelationshipId": "23"
+                          }
+                        ],
+                        "environment": "Production",
+                        "instanceId": 1,
+                        "containerId": "4"
+                      }
+                    ]
+                  }
+                ],
+                "infrastructureNodes": [
+                  {
+                    "id": "62",
+                    "name": "Reverse Proxy / LB",
+                    "description": "Terminates TLS and routes /api traffic.",
+                    "tags": "Element,Infrastructure Node,Load Balancer",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc2.perimeter2.lb2"
+                    },
+                    "relationships": [
+                      {
+                        "id": "90",
+                        "sourceId": "62",
+                        "destinationId": "64",
+                        "description": "Serves static front end from",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      },
+                      {
+                        "id": "91",
+                        "sourceId": "62",
+                        "destinationId": "67",
+                        "description": "Forwards /api requests to",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "environment": "Production",
+                    "technology": "NGINX / HAProxy"
+                  }
+                ]
+              },
+              {
+                "id": "65",
+                "name": "Business Zone",
+                "description": "Private application tier subnet.",
+                "tags": "Element,Deployment Node,Business Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.dc2.business2"
+                },
+                "environment": "Production",
+                "technology": "Internal App Subnet",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "66",
+                    "name": "Application Server",
+                    "description": "Runs middle-tier API pods.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc2.business2.appHost2"
+                    },
+                    "environment": "Production",
+                    "technology": "Kubernetes / JVM",
+                    "instances": "3",
+                    "containerInstances": [
+                      {
+                        "id": "67",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "production.dc2.business2.appHost2.api2"
+                        },
+                        "relationships": [
+                          {
+                            "id": "73",
+                            "sourceId": "67",
+                            "destinationId": "72",
+                            "description": "Reads from and writes to",
+                            "technology": "JDBC/TLS",
+                            "linkedRelationshipId": "25"
+                          },
+                          {
+                            "id": "79",
+                            "sourceId": "67",
+                            "destinationId": "77",
+                            "description": "Processes payments and refunds via",
+                            "technology": "HTTPS/REST",
+                            "linkedRelationshipId": "26"
+                          },
+                          {
+                            "id": "83",
+                            "sourceId": "67",
+                            "destinationId": "81",
+                            "description": "Exports daily sales and ledger entries to",
+                            "technology": "HTTPS/REST",
+                            "linkedRelationshipId": "27"
+                          }
+                        ],
+                        "environment": "Production",
+                        "instanceId": 1,
+                        "containerId": "6"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "70",
+                "name": "Restricted Zone",
+                "description": "Isolated data tier subnet.",
+                "tags": "Element,Deployment Node,Restricted Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.dc2.restricted2"
+                },
+                "environment": "Production",
+                "technology": "Private Data Subnet",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "71",
+                    "name": "Database Cluster",
+                    "description": "Standby replica database.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "production.dc2.restricted2.dbHost2"
+                    },
+                    "environment": "Production",
+                    "technology": "PostgreSQL 16",
+                    "instances": "2",
+                    "containerInstances": [
+                      {
+                        "id": "72",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "production.dc2.restricted2.dbHost2.db2"
+                        },
+                        "environment": "Production",
+                        "instanceId": 1,
+                        "containerId": "13"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "74",
+            "name": "Inter-DC Network",
+            "description": "Encrypted WAN link between data centers.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "production.replicationLink"
+            },
+            "environment": "Production",
+            "technology": "VPN / Private Fiber",
+            "instances": "1",
+            "infrastructureNodes": [
+              {
+                "id": "75",
+                "name": "Replication Gateway",
+                "description": "Replicates primary database changes to standby.",
+                "tags": "Element,Infrastructure Node,Grey",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.replicationLink.replGw"
+                },
+                "relationships": [
+                  {
+                    "id": "93",
+                    "sourceId": "75",
+                    "destinationId": "72",
+                    "description": "Replicates data to",
+                    "technology": "TLS / TCP",
+                    "tags": "Relationship"
+                  }
+                ],
+                "environment": "Production",
+                "technology": "PostgreSQL Streaming"
+              }
+            ]
+          },
+          {
+            "id": "76",
+            "name": "Payment Cloud",
+            "description": "External payment gateway.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "production.paymentCloud"
+            },
+            "environment": "Production",
+            "technology": "Managed SaaS",
+            "instances": "1",
+            "softwareSystemInstances": [
+              {
+                "id": "77",
+                "tags": "Software System Instance",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.paymentCloud.paymentInst"
+                },
+                "environment": "Production",
+                "instanceId": 1,
+                "deploymentGroups": [
+                  "Data Center 1",
+                  "Data Center 2"
+                ],
+                "softwareSystemId": "14"
+              }
+            ]
+          },
+          {
+            "id": "80",
+            "name": "Accounting Cloud",
+            "description": "External accounting solution.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "production.accountingCloud"
+            },
+            "environment": "Production",
+            "technology": "Managed SaaS",
+            "instances": "1",
+            "softwareSystemInstances": [
+              {
+                "id": "81",
+                "tags": "Software System Instance",
+                "properties": {
+                  "structurizr.dsl.identifier": "production.accountingCloud.accountingInst"
+                },
+                "environment": "Production",
+                "instanceId": 1,
+                "deploymentGroups": [
+                  "Data Center 1",
+                  "Data Center 2"
+                ],
+                "softwareSystemId": "15"
+              }
+            ]
+          }
+        ]
+      },
+      "views": {
+        "systemLandscapeViews": [],
+        "systemContextViews": [],
+        "containerViews": [
+          {
+            "key": "Containers-Bakery-Coffee-Shop",
+            "softwareSystemId": "3",
+            "elements": [
+              {
+                "id": "4",
+                "x": 509,
+                "y": 727
+              },
+              {
+                "id": "5",
+                "x": 109,
+                "y": 618
+              },
+              {
+                "id": "6",
+                "x": 364,
+                "y": 1309
+              },
+              {
+                "id": "13",
+                "x": 364,
+                "y": 1818
+              },
+              {
+                "id": "1",
+                "x": 182,
+                "y": 73
+              },
+              {
+                "id": "2",
+                "x": 655,
+                "y": 73
+              },
+              {
+                "id": "14",
+                "x": 1200,
+                "y": 1491
+              },
+              {
+                "id": "15",
+                "x": 1200,
+                "y": 1164
+              }
+            ],
+            "relationships": [
+              {
+                "id": "20"
+              },
+              {
+                "id": "21"
+              },
+              {
+                "id": "22"
+              },
+              {
+                "id": "23"
+              },
+              {
+                "id": "24"
+              },
+              {
+                "id": "25"
+              },
+              {
+                "id": "26"
+              },
+              {
+                "id": "27"
+              }
+            ]
+          }
+        ],
+        "componentViews": [],
+        "dynamicViews": [],
+        "deploymentViews": [
+          {
+            "key": "Deployment-Production",
+            "environment": "Production",
+            "elements": [
+              {
+                "id": "41",
+                "x": 1673,
+                "y": 255
+              },
+              {
+                "id": "43",
+                "x": 1164,
+                "y": 145
+              },
+              {
+                "id": "45",
+                "x": 1418,
+                "y": 1055
+              },
+              {
+                "id": "48",
+                "x": 182,
+                "y": 1745
+              },
+              {
+                "id": "50",
+                "x": 764,
+                "y": 1709
+              },
+              {
+                "id": "53",
+                "x": 473,
+                "y": 2509
+              },
+              {
+                "id": "58",
+                "x": 182,
+                "y": 3309
+              },
+              {
+                "id": "62",
+                "x": 2655,
+                "y": 1745
+              },
+              {
+                "id": "64",
+                "x": 2073,
+                "y": 1709
+              },
+              {
+                "id": "67",
+                "x": 2364,
+                "y": 2509
+              },
+              {
+                "id": "72",
+                "x": 2655,
+                "y": 3309
+              },
+              {
+                "id": "75",
+                "x": 1418,
+                "y": 3309
+              },
+              {
+                "id": "77",
+                "x": 1418,
+                "y": 2291
+              },
+              {
+                "id": "81",
+                "x": 1418,
+                "y": 2800
+              }
+            ],
+            "properties": {
+              "archhiero.hiddenRelationships": "43->53,43->67"
+            },
+            "relationships": [
+              {
+                "id": "84"
+              },
+              {
+                "id": "85"
+              },
+              {
+                "id": "86"
+              },
+              {
+                "id": "87"
+              },
+              {
+                "id": "88"
+              },
+              {
+                "id": "89"
+              },
+              {
+                "id": "55"
+              },
+              {
+                "id": "59"
+              },
+              {
+                "id": "78"
+              },
+              {
+                "id": "82"
+              },
+              {
+                "id": "92"
+              },
+              {
+                "id": "90"
+              },
+              {
+                "id": "91"
+              },
+              {
+                "id": "69"
+              },
+              {
+                "id": "73"
+              },
+              {
+                "id": "79"
+              },
+              {
+                "id": "83"
+              },
+              {
+                "id": "93"
+              }
+            ]
+          }
+        ],
+        "customViews": [],
+        "filteredViews": [],
+        "imageViews": [],
+        "configuration": {
+          "styles": {
+            "elements": [
+              {
+                "tag": "Perimeter Zone",
+                "stroke": "#356b24",
+                "color": "#356b24",
+                "border": "Dashed"
+              },
+              {
+                "tag": "Business Zone",
+                "stroke": "#2d5f9e",
+                "color": "#2d5f9e",
+                "border": "Dashed"
+              },
+              {
+                "tag": "Restricted Zone",
+                "stroke": "#9c3530",
+                "color": "#9c3530",
+                "border": "Dashed"
+              },
+              {
+                "tag": "Load Balancer",
+                "shape": "RoundedBox",
+                "background": "#fff2cc",
+                "stroke": "#806614",
+                "color": "#1e1e1e"
+              },
+              {
+                "tag": "Person",
+                "shape": "Person"
+              },
+              {
+                "tag": "Software System",
+                "shape": "RoundedBox"
+              },
+              {
+                "tag": "Container",
+                "shape": "RoundedBox"
+              },
+              {
+                "tag": "Component",
+                "shape": "Component"
+              },
+              {
+                "tag": "Database",
+                "shape": "Cylinder"
+              },
+              {
+                "tag": "Store",
+                "shape": "Bucket"
+              },
+              {
+                "tag": "Storage",
+                "shape": "Bucket"
+              },
+              {
+                "tag": "Queue",
+                "shape": "Pipe"
+              },
+              {
+                "tag": "Topic",
+                "shape": "Pipe"
+              },
+              {
+                "tag": "Web Browser",
+                "shape": "WebBrowser"
+              },
+              {
+                "tag": "Static Content",
+                "shape": "Folder"
+              },
+              {
+                "tag": "Backend",
+                "shape": "Terminal"
+              },
+              {
+                "tag": "Mobile Device",
+                "shape": "MobileDevicePortrait"
+              },
+              {
+                "tag": "Mobile Device Landscape",
+                "shape": "MobileDeviceLandscape"
+              },
+              {
+                "tag": "Terminal",
+                "shape": "Terminal"
+              },
+              {
+                "tag": "Shell",
+                "shape": "Shell"
+              },
+              {
+                "tag": "Window",
+                "shape": "Window"
+              },
+              {
+                "tag": "Folder",
+                "shape": "Folder"
+              },
+              {
+                "tag": "Service",
+                "shape": "Hexagon"
+              },
+              {
+                "tag": "Bot",
+                "shape": "Robot"
+              },
+              {
+                "tag": "Decision",
+                "shape": "Diamond"
+              },
+              {
+                "tag": "Blue",
+                "background": "#dae8fc",
+                "stroke": "#2d5f9e",
+                "color": "#1e1e1e"
+              },
+              {
+                "tag": "Red",
+                "background": "#f8cecc",
+                "stroke": "#9c3530",
+                "color": "#1e1e1e"
+              },
+              {
+                "tag": "Green",
+                "background": "#d5e8d4",
+                "stroke": "#356b24",
+                "color": "#1e1e1e"
+              },
+              {
+                "tag": "Orange",
+                "background": "#ffe6cc",
+                "stroke": "#b46504",
+                "color": "#1e1e1e"
+              },
+              {
+                "tag": "Yellow",
+                "background": "#fff2cc",
+                "stroke": "#9a7210",
+                "color": "#1e1e1e"
+              },
+              {
+                "tag": "Grey",
+                "background": "#f5f5f5",
+                "stroke": "#666666",
+                "color": "#1e1e1e"
+              }
+            ],
+            "relationships": []
+          }
+        }
+      }
+    },
+    "description": "3-tier storefront and web ordering platform for a bakery and coffee shop, deployed across two data centers with network security zones.",
+    "lineWeight": "medium",
+    "id": "d1a6a000-0000-4000-8000-000000000004",
+    "createdAt": "2026-12-01T15:22:33.002Z",
+    "updatedAt": "2026-12-01T15:39:34.581Z",
+    "elements": []
+  },
+  {
     "id": "9b3806fa-ee9a-4f98-b119-e4700408da16",
     "name": "Online Order",
     "type": "flowchart",
@@ -3233,7 +4616,7 @@
         "id": "5e995809-2b07-4595-b400-e7f6967aebb8",
         "kind": "group",
         "label": "C4",
-        "width": 680,
+        "width": 900,
         "x": 40,
         "y": 280
       },
@@ -3320,6 +4703,19 @@
         "y": 100,
         "width": 200,
         "height": 100
+      },
+      {
+        "color": "green",
+        "description": "C4 Model",
+        "height": 100,
+        "id": "b1a6a000-0000-4000-8000-000000000004",
+        "kind": "block",
+        "label": "Bakery & Coffee Shop",
+        "parentId": "5e995809-2b07-4595-b400-e7f6967aebb8",
+        "width": 200,
+        "x": 720,
+        "y": 340,
+        "subDiagramId": "d1a6a000-0000-4000-8000-000000000004"
       }
     ],
     "connections": []
