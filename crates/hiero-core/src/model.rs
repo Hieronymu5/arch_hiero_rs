@@ -78,6 +78,9 @@ pub enum DiagramTypeId {
     /// A landscape at a glance: applications in groups, groups in groups, and wide arrows
     /// between them.
     HighLevelConceptual,
+    /// A whole Structurizr workspace, kept as its `workspace` field: its model, as a tree, and
+    /// the views drawn from it, rather than elements of its own.
+    C4Model,
 }
 
 /// A kind of diagram within a type, such as a C4 diagram's level: it names the diagram, and
@@ -120,7 +123,7 @@ const C4_SUBTYPES: &[Subtype] = &[
 
 impl DiagramTypeId {
     /// Every diagram type, in menu order.
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 8] = [
         Self::Conceptual,
         Self::DeployedComponent,
         Self::Physical,
@@ -128,10 +131,11 @@ impl DiagramTypeId {
         Self::Flowchart,
         Self::Sequence,
         Self::HighLevelConceptual,
+        Self::C4Model,
     ];
 
     /// Every diagram type in the order they're offered to choose from: alphabetically by name.
-    pub fn by_label() -> [Self; 7] {
+    pub fn by_label() -> [Self; 8] {
         let mut types = Self::ALL;
         types.sort_by_key(|t| t.label());
         types
@@ -171,6 +175,7 @@ impl DiagramTypeId {
             Self::Flowchart => "flowchart",
             Self::Sequence => "sequence",
             Self::HighLevelConceptual => "high-level-conceptual",
+            Self::C4Model => "c4-model",
         }
     }
 
@@ -183,12 +188,20 @@ impl DiagramTypeId {
             Self::Flowchart => "Flowchart",
             Self::Sequence => "Sequence",
             Self::HighLevelConceptual => "Conceptual - High Level",
+            Self::C4Model => "C4 Model",
         }
     }
 
-    /// Whether diagrams of this type have arrows. Deployed component diagrams don't.
+    /// Whether diagrams of this type have arrows. Deployed component diagrams don't, and a C4
+    /// model's are in its workspace.
     pub const fn has_arrows(self) -> bool {
-        !matches!(self, Self::DeployedComponent)
+        !matches!(self, Self::DeployedComponent | Self::C4Model)
+    }
+
+    /// Whether diagrams of this type keep a Structurizr workspace in place of elements of their
+    /// own: a C4 model.
+    pub const fn keeps_workspace(self) -> bool {
+        matches!(self, Self::C4Model)
     }
 
     /// The diagram-level fields the type has of its own, beyond those every diagram has, as a
@@ -197,6 +210,7 @@ impl DiagramTypeId {
     pub const fn diagram_fields(self) -> &'static [&'static str] {
         match self {
             Self::C4 => &["compact", "structurizrView"],
+            Self::C4Model => &["workspace"],
             _ => &[],
         }
     }
@@ -211,7 +225,7 @@ impl DiagramTypeId {
     /// messages.
     pub const fn arrow_noun(self) -> Noun {
         match self {
-            Self::C4 => Noun::new("relationship", "relationships"),
+            Self::C4 | Self::C4Model => Noun::new("relationship", "relationships"),
             Self::Sequence => Noun::new("message", "messages"),
             _ => Noun::new("arrow", "arrows"),
         }
@@ -224,9 +238,11 @@ impl DiagramTypeId {
         match self {
             Self::DeployedComponent => LineWeight::Thin,
             Self::Conceptual | Self::Physical => LineWeight::Thick,
-            Self::C4 | Self::Flowchart | Self::Sequence | Self::HighLevelConceptual => {
-                LineWeight::Medium
-            }
+            Self::C4
+            | Self::Flowchart
+            | Self::Sequence
+            | Self::HighLevelConceptual
+            | Self::C4Model => LineWeight::Medium,
         }
     }
 
@@ -692,6 +708,7 @@ mod tests {
             labels,
             [
                 "C4",
+                "C4 Model",
                 "Conceptual",
                 "Conceptual - High Level",
                 "Deployed Component",

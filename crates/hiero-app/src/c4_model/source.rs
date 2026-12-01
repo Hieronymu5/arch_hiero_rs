@@ -1,0 +1,284 @@
+//! The DSL and JSON tabs: the model written as Structurizr DSL, or as a workspace's JSON, with
+//! its syntax coloured. While editing, what's typed, or a workspace opened from files, can be
+//! applied in the model's place; where elements are in the views is kept from the model it
+//! replaces. Follows the prototype's `model-source.ts`.
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
+use egui::text::{LayoutJob, TextFormat};
+use egui::{Color32, RichText, Ui};
+use hiero_core::structurizr::dsl::highlight::{Token, TokenKind, highlight_dsl, highlight_json};
+use hiero_core::structurizr::dsl::parse_dsl;
+use hiero_core::structurizr::layout::merge_layout;
+use hiero_core::structurizr::model::{MAX_WORKSPACE_LENGTH, to_stored};
+use hiero_core::structurizr::{Workspace, read_workspace_json, write_workspace_json};
+use hiero_editor::theme::{page_button, palette};
+
+use super::{ModelEditor, Tab};
+
+/// What's typed in the source, and what came of applying it.
+#[derive(Debug, Default)]
+pub struct SourceState {
+    /// The tab and model what's typed was written from, to write it again when either changes.
+    written_for: Option<(Tab, u64, String)>,
+    written: String,
+    text: String,
+    problem: Option<String>,
+    left_out: Vec<String>,
+    replaced: Option<String>,
+}
+
+impl SourceState {
+    /// Forgets what's typed, so the model's source shows again.
+    pub fn clear(&mut self) {
+        *self = Self::default();
+    }
+}
+
+/// A workspace read from source, with what was left out.
+struct Read {
+    workspace: Workspace,
+    left_out: Vec<String>,
+}
+
+fn read_dsl(text: &str) -> Result<Read, String> {
+    parse_dsl(text, None, &BTreeMap::new())
+        .map(|r| Read {
+            workspace: r.workspace,
+            left_out: r.warnings,
+        })
+        .map_err(|e| format!("The DSL couldn’t be read: {e}."))
+}
+
+fn read_json(text: &str) -> Result<Read, String> {
+    read_workspace_json(text)
+        .map(|r| Read {
+            workspace: r.workspace,
+            left_out: r.ignored,
+        })
+        .map_err(|e| format!("The JSON couldn’t be read: {}", e.0))
+}
+
+/// The colour a piece of source is drawn in.
+fn color_of(kind: Option<TokenKind>, dark: bool, text: Color32) -> Color32 {
+    let pick = |light: (u8, u8, u8), night: (u8, u8, u8)| {
+        let (r, g, b) = if dark { night } else { light };
+        Color32::from_rgb(r, g, b)
+    };
+    match kind {
+        None => text,
+        Some(TokenKind::Keyword) => pick((0x1f, 0x4f, 0xb0), (0x7a, 0xb4, 0xff)),
+        Some(TokenKind::String) => pick((0x1d, 0x6b, 0x2a), (0x8f, 0xd1, 0x8a)),
+        Some(TokenKind::Comment) => pick((0x6a, 0x73, 0x7d), (0x8b, 0x94, 0x9e)),
+        Some(TokenKind::Operator) => pick((0x8a, 0x1f, 0x8a), (0xe0, 0x8c, 0xe0)),
+        Some(TokenKind::Key) => pick((0x0b, 0x5c, 0x86), (0x79, 0xc0, 0xff)),
+        Some(TokenKind::Color | TokenKind::Literal) => pick((0x9a, 0x47, 0x00), (0xff, 0xb8, 0x6c)),
+    }
+}
+
+/// `tokens` as a layout job in the monospace font.
+fn job_of(tokens: &[Token], ui: &Ui, wrap: f32) -> LayoutJob {
+    let font = egui::TextStyle::Monospace.resolve(ui.style());
+    let dark = ui.visuals().dark_mode;
+    let text = palette(ui).text;
+    let mut job = LayoutJob::default();
+    for token in tokens {
+        job.append(
+            &token.text,
+            0.0,
+            TextFormat::simple(font.clone(), color_of(token.kind, dark, text)),
+        );
+    }
+    job.wrap.max_width = wrap;
+    job
+}
+
+impl ModelEditor {
+    pub(super) fn source_ui(&mut self, ui: &mut Ui) {
+        let json = self.tab == Tab::Json;
+        let fingerprint = (
+            self.tab,
+            self.generation,
+            to_stored(&self.workspace).to_string(),
+        );
+        if self.source.written_for.as_ref() != Some(&fingerprint) {
+            let shown = self.source_workspace();
+            let written = if json {
+                write_workspace_json(&shown)
+            } else {
+                hiero_registry::c4_model::model_dsl(&shown).0
+            };
+            // What's typed and not applied is kept while the model's the same.
+            let typed = self.source.text != self.source.written;
+            self.source.written.clone_from(&written);
+            if !typed
+                || self
+                    .source
+                    .written_for
+                    .as_ref()
+                    .is_none_or(|(t, ..)| *t != self.tab)
+            {
+                self.source.text = written;
+            }
+            self.source.written_for = Some(fingerprint);
+        }
+        let format = if json { "JSON" } else { "DSL" };
+        let mut apply = false;
+        let mut open_files = false;
+        ui.horizontal(|ui| {
+            if !self.viewing {
+                let changed = self.source.text != self.source.written;
+                if ui
+                    .add_enabled_ui(changed, |ui| page_button(ui, "Apply", true))
+                    .inner
+                    .on_hover_text(format!("Replace the model with the {format} typed"))
+                    .clicked()
+                {
+                    apply = true;
+                }
+                if ui
+                    .add_enabled_ui(changed, |ui| page_button(ui, "Revert", false))
+                    .inner
+                    .on_hover_text("Put back the model's source")
+                    .clicked()
+                {
+                    self.source.text.clone_from(&self.source.written);
+                    self.source.problem = None;
+                }
+                if page_button(ui, "Open Files…", false)
+                    .on_hover_text("Replace the model with a workspace.dsl, with the files it includes, a workspace.json, or a zip of them")
+                    .clicked()
+                {
+                    open_files = true;
+                }
+            }
+            if page_button(ui, "Copy", false)
+                .on_hover_text(format!("Copy the {format} to the clipboard"))
+                .clicked()
+            {
+                ui.ctx().copy_text(self.source.text.clone());
+                self.notice = Some(format!("{format} copied to the clipboard."));
+            }
+        });
+        if let Some(problem) = &self.source.problem {
+            ui.add_space(4.0);
+            ui.label(RichText::new(problem).color(palette(ui).error));
+        } else if let Some(from) = &self.source.replaced {
+            ui.add_space(4.0);
+            if self.source.left_out.is_empty() {
+                ui.label(RichText::new(format!("The model was replaced{from}.")).weak());
+            } else {
+                ui.label(
+                    RichText::new(format!(
+                        "The model was replaced{from}, but some of it was left out:"
+                    ))
+                    .weak(),
+                );
+                for each in &self.source.left_out {
+                    ui.label(RichText::new(format!("• {each}")).weak().small());
+                }
+            }
+        }
+        ui.add_space(6.0);
+        let mut layouter = |ui: &Ui, text: &dyn egui::TextBuffer, wrap: f32| -> Arc<egui::Galley> {
+            let tokens = if json {
+                highlight_json(text.as_str())
+            } else {
+                highlight_dsl(text.as_str())
+            };
+            // Made before the fonts are locked, as it reads the theme from the context.
+            let job = job_of(&tokens, ui, wrap);
+            ui.fonts_mut(|f| f.layout_job(job))
+        };
+        egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
+            let edit = egui::TextEdit::multiline(&mut self.source.text)
+                .code_editor()
+                .interactive(!self.viewing)
+                .desired_width(f32::INFINITY)
+                .desired_rows(30)
+                .layouter(&mut layouter);
+            ui.add(edit);
+        });
+        if apply {
+            let read = if json {
+                read_json(&self.source.text)
+            } else {
+                read_dsl(&self.source.text)
+            };
+            self.use_read(read, String::new());
+        }
+        if open_files {
+            self.open_source_files();
+        }
+    }
+
+    /// Puts `read` in the model's place, keeping where elements are from the model it replaces,
+    /// unless it can't be read or is too big to keep.
+    fn use_read(&mut self, read: Result<Read, String>, from: String) {
+        match read {
+            Err(problem) => self.source.problem = Some(problem),
+            Ok(read) => {
+                let next = merge_layout(read.workspace, &self.workspace);
+                if to_stored(&next).to_string().len() > MAX_WORKSPACE_LENGTH {
+                    self.source.problem =
+                        Some("The workspace is too big: it can be at most 5 MB.".into());
+                    return;
+                }
+                self.source.problem = None;
+                self.source.left_out = read.left_out;
+                self.source.replaced = Some(from);
+                self.commit(next, None);
+                // The source is written again from the model now.
+                self.source.written_for = None;
+                self.source.text.clear();
+                self.source.written.clear();
+            }
+        }
+    }
+
+    /// Asks for a workspace's files, and puts the workspace in them in the model's place.
+    fn open_source_files(&mut self) {
+        let Some(paths) = rfd::FileDialog::new()
+            .add_filter("Structurizr workspace", &["dsl", "json", "zip"])
+            .add_filter("Any file", &["*"])
+            .pick_files()
+        else {
+            return;
+        };
+        let mut files = Vec::new();
+        for path in &paths {
+            match std::fs::read(path) {
+                Ok(bytes) => files.push((
+                    path.file_name()
+                        .map_or_else(String::new, |n| n.to_string_lossy().into_owned()),
+                    bytes,
+                )),
+                Err(e) => {
+                    self.source.problem = Some(format!("The files couldn’t be read. {e}"));
+                    return;
+                }
+            }
+        }
+        let read = hiero_registry::import_files::read_import_files(&files);
+        let result = match read {
+            Ok(hiero_registry::import_files::ImportSource::Workspace(source)) => {
+                let mut left_out = source.warnings.clone();
+                left_out.extend(source.ignored.iter().cloned());
+                Ok((
+                    Read {
+                        workspace: source.workspace.clone(),
+                        left_out,
+                    },
+                    format!(" from {}", source.file_name),
+                ))
+            }
+            Ok(_) => Err("Choose a workspace.dsl, a workspace.json, or a zip of them.".to_owned()),
+            Err(e) => Err(e),
+        };
+        match result {
+            Ok((read, from)) => self.use_read(Ok(read), from),
+            Err(problem) => self.source.problem = Some(problem),
+        }
+    }
+}

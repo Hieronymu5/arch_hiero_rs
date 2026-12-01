@@ -993,6 +993,52 @@ fn static_view_to_diagram(
     }
 }
 
+/// A static or deployment view of `workspace`, of `kind`, as a C4 diagram with the id `id`,
+/// arranged by the C4 type's rules, and which model element each of its elements stands for,
+/// by the element's id. With `from_json`, each element is where the view places it, as
+/// Structurizr's units. A component view is of `container_id`, and a deployment view of
+/// `environment`. For the C4 Model type, whose views are drawn from its model.
+#[allow(clippy::too_many_arguments)]
+pub fn model_view_diagram(
+    workspace: &Workspace,
+    kind: ViewKind,
+    view: ModelView,
+    container_id: Option<String>,
+    environment: Option<String>,
+    from_json: bool,
+    now: &str,
+    id: &str,
+) -> Result<(StoredDiagram, Vec<(String, String)>), String> {
+    let owned = id.to_owned();
+    let mut context = Context {
+        workspace,
+        index: index_model(workspace),
+        report: ImportReport::default(),
+        layout_from_json: from_json,
+        now: now.to_owned(),
+        new_id: Box::new(move |_: &str, _: &str| owned.clone()),
+    };
+    let view = ViewIn {
+        model: view,
+        container_id,
+        environment,
+        shows_other_boundaries: false,
+    };
+    let converted = static_view_to_diagram(&view, kind, &mut context, None);
+    let name = converted.name().to_owned();
+    let file = json!({
+        "format": DIAGRAM_FILE_FORMAT,
+        "version": DIAGRAM_FILE_VERSION,
+        "diagram": Value::Object(converted.diagram),
+    });
+    let mut stored = diagram_from_file(&file)
+        .map_err(|DiagramFileError(e)| format!("“{name}” couldn’t be made into a diagram: {e}"))?;
+    if let Ok(arranged) = ops(stored.meta.diagram_type).arranged(&stored.content, &stored.colors) {
+        stored.content = arranged;
+    }
+    Ok((stored, converted.model_ids))
+}
+
 /// How `view` is exported again, kept on its diagram: its key, a deployment view's
 /// environment, the element it's of, by its id on the diagram, and how it lays itself out.
 fn view_settings(

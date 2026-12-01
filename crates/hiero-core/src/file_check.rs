@@ -554,6 +554,79 @@ pub fn check_diagram<T: DiagramType>(diagram: &Object) -> Result<(), String> {
     Ok(())
 }
 
+/// Checks a file's C4 model, from its description on: a C4 model's elements are in its
+/// model, so it has none of its own, nor arrows, and its workspace, when it has one, is one
+/// Structurizr could read, not too big to keep.
+pub fn check_workspace_diagram(diagram: &Object) -> Result<(), String> {
+    use crate::structurizr::model::MAX_WORKSPACE_LENGTH;
+    let at = |message: String| format!("The diagram: {message}");
+    if let Some(value) = diagram.get("description") {
+        if is_empty(value) {
+            return Err(at(left_out("description")));
+        }
+        let text = value
+            .as_str()
+            .ok_or_else(|| at(must_be("description", "text")))?;
+        if chars(text) > DIAGRAM_DESCRIPTION_MAX {
+            return Err(at(too_long("Description", DIAGRAM_DESCRIPTION_MAX)));
+        }
+    }
+    if let Some(value) = diagram.get("lineWeight")
+        && value.as_str().and_then(LineWeight::parse).is_none()
+    {
+        return Err(at(must_be("lineWeight", "“thin”, “medium”, or “thick”")));
+    }
+    let tag_ids = check_tags(diagram).map_err(at)?;
+    check_scenes(diagram, &tag_ids).map_err(at)?;
+    for key in ["createdAt", "updatedAt"] {
+        let text = match diagram.get(key) {
+            None => return Err(at(missing(key))),
+            Some(value) => value.as_str().ok_or_else(|| at(must_be(key, "text")))?,
+        };
+        if text.parse::<jiff::Timestamp>().is_err() {
+            return Err(at(must_be(key, "a date and time")));
+        }
+    }
+    let elements = required_list(diagram, "elements").map_err(at)?;
+    let allowed = |k: &str| {
+        matches!(
+            k,
+            "id" | "name"
+                | "type"
+                | "description"
+                | "createdAt"
+                | "updatedAt"
+                | "elements"
+                | "lineWeight"
+                | "tags"
+                | "scenes"
+                | "workspace"
+        )
+    };
+    if let Some(key) = first_unknown(diagram, allowed) {
+        return Err(at(format!("“{key}” isn’t a field a diagram has.")));
+    }
+    if !elements.is_empty() {
+        return Err(at(
+            "A C4 model’s elements are in its model, so “elements” must be empty.".into(),
+        ));
+    }
+    let Some(workspace) = diagram.get("workspace") else {
+        return Ok(());
+    };
+    let text = workspace.to_string();
+    if text.len() > MAX_WORKSPACE_LENGTH {
+        return Err(at("“workspace” is too big: it can be at most 5 MB.".into()));
+    }
+    crate::structurizr::read_workspace_json(&text).map_err(|e| {
+        at(format!(
+            "“workspace” isn’t a Structurizr workspace: {}",
+            e.0
+        ))
+    })?;
+    Ok(())
+}
+
 /// Checks a diagram whose tags hold its arrows, as a sequence diagram's messages: its elements
 /// are in none, as they show throughout, and each arrow's tags are the diagram's, each once.
 fn check_arrow_tags<T: DiagramType>(

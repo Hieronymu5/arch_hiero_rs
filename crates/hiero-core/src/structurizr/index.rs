@@ -66,6 +66,8 @@ pub struct ModelEntry {
     pub instance_of: Option<String>,
     /// Whether it has health checks, which aren't imported.
     pub has_health_checks: bool,
+    /// A deployment node's or instance's own deployment groups, by name.
+    pub deployment_groups: Vec<String>,
     /// What it's in: a container's system, a component's container, or a node's node.
     pub parent_id: Option<String>,
     /// Its tags, in order, the built-in ones first.
@@ -152,6 +154,7 @@ fn entry_of(
         environment: None,
         instance_of: None,
         has_health_checks: false,
+        deployment_groups: Vec::new(),
         parent_id: parent_id.map(str::to_owned),
         tags: tags_of(item.tags.as_deref()),
         model_id: model_id_of(item.properties.as_ref(), &canonical_name),
@@ -286,6 +289,7 @@ fn add_node(index: &mut ModelIndex, node: &DeploymentNode, path: &str, parent_id
     entry.technology.clone_from(&node.technology);
     entry.instances.clone_from(&node.instances);
     entry.environment.clone_from(&node.environment);
+    entry.deployment_groups = node.deployment_groups.clone().unwrap_or_default();
     index.add(entry);
     let node_id = node.element.item.id.as_str();
     for infrastructure in node.infrastructure_nodes.iter().flatten() {
@@ -331,6 +335,7 @@ fn add_node(index: &mut ModelIndex, node: &DeploymentNode, path: &str, parent_id
         );
         entry.environment.clone_from(&instance.environment);
         entry.instance_of = Some(of.to_owned());
+        entry.deployment_groups = instance.deployment_groups.clone().unwrap_or_default();
         entry.has_health_checks = instance
             .health_checks
             .as_ref()

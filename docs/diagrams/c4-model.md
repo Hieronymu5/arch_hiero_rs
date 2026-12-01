@@ -1,0 +1,102 @@
+# C4 Model
+
+**Type id:** `c4-model` · **Has arrows:** no (its relationships are in its model) · **Custom colors:** no (its workspace's styles) · **Line weight:** medium by default, set in its Styles
+**Rust code:** `hiero-core/src/structurizr/model/` (UI-free), `hiero-registry/src/c4_model.rs` and `c4_model_edit.rs`, `hiero-app/src/c4_model/` (the page)
+**Reference:** the prototype's `diagrams/c4-model/` and `utils/structurizr/model-*.ts`, and <https://docs.structurizr.com>
+
+A C4 model keeps a whole [Structurizr](https://structurizr.com) workspace, as the diagram's
+`workspace` field: its model of people, software systems, containers, components, custom
+elements, and deployment environments, with the relationships between them, its styles, and
+where elements are in its views. It has no elements of its own (a file's `elements` must be
+empty, and it has no `connections`). Its views are drawn from its model, by the C4 type's rules,
+each time it's shown, so they never go stale.
+
+A new C4 model starts with a small starter model: a user, a software system with a web
+application (two components) and a database, and the relationships between them.
+
+## The page
+
+The model is a **tree** on the left: people, software systems with their containers and
+components, custom elements, then each deployment environment with its deployment nodes and
+what's deployed on them. Choosing **Model** at its top chooses the whole model. Beside it are
+tabs:
+
+- **Views:** the views of what's chosen, as tabs of their own. The whole model's **System
+  Context** shows every person, software system, and custom element; a system's **Container**
+  view shows its containers in a boundary, and everything outside it; a container's
+  **Component** view its components, its system's other containers, and everything outside;
+  an environment's **Deployment** view everything deployed in it, its nodes drawn as boundaries.
+  Relationships between what's inside systems and containers are shown between those too
+  (implied, as Structurizr implies them). A system or container that holds something opens its
+  view when clicked.
+- **Properties:** what's chosen in the tree, as a form.
+- **DSL** and **JSON:** the model written as Structurizr DSL (with its implied relationships
+  written out, as `!impliedRelationships false`), or as a `workspace.json`, coloured by syntax.
+- **Styles:** whether the views are **Compact** (names larger, descriptions left out) and their
+  **Line weight**, kept as the view configuration's `archhiero.compact` and
+  `archhiero.lineWeight` properties; then the workspace's element and relationship styles, by
+  tag.
+
+Everything is read-only until **Edit**; Save records a version, Cancel puts the model back as it
+was, and Undo and Redo step through the changes, as with any diagram.
+
+While editing:
+
+- [x] **Views:** dragging elements arranges the view; where each element is is kept in the
+  workspace's own view of the same kind and scope (its first system landscape view, its
+  system's first container view, and so on), in Structurizr's units (× 1/0.55), so it comes
+  back from the workspace's JSON. A view without places is laid out automatically, and
+  elements without one go below those placed. **Auto Arrange** lays it out again.
+- [x] Adding an element from the palette adds it to the model: a container in the system the
+  view's of (or the system boundary it's dropped in), a component in the container, and people,
+  systems, and elements at the model's top; on a deployment view, a deployment node (a
+  boundary) at the environment's top or in a node, and an infrastructure node in a node.
+- [x] Drawing a relationship adds it to the model, with those it implies, and its copies on
+  instances deployed of its ends in the same environment and deployment group, as Structurizr
+  makes them. Structurizr allows one relationship each way between two elements for each
+  description.
+- [x] Typing an element's name, description, or technology changes the model's; a name taken by
+  another element of the same type in the same place is refused.
+- [x] Deleting an element deletes it from the model, with what it holds, its relationships, and
+  the instances deployed of it, and takes it out of every view. On a deployment view, deleting a
+  relationship copied onto instances hides it from that view (`archhiero.hiddenRelationships`);
+  **Show Hidden** shows everything hidden again.
+- [x] Dropping a deployment node, infrastructure node, or instance into another node moves it
+  there (an instance numbered after those of the same thing there).
+- [x] **Properties:** Add Person, Add Software System, Add Element, and Add Environment (with its
+  first deployment node, as Structurizr keeps an environment only as a name on its nodes); an
+  element's name, description, technology or type line, group, tags, link, and properties;
+  what it holds (Add Container, Add Component, Add Deployment Node, Add Infrastructure Node,
+  Add Instance); its relationships, each with its description, technology, and interaction
+  style, and Add Relationship; an instance's **Instance of**; an environment's name,
+  Duplicate, and Delete.
+- [x] **DSL** and **JSON:** **Apply** replaces the model with what's typed, **Open Files…** with a
+  `workspace.dsl` (with the files it includes), a `workspace.json`, or a zip; where elements are
+  is kept from the model it replaces, for views of the same keys. What reading it left out is
+  listed.
+- [x] **Styles:** Load Default Styles (shapes for the usual containers, and colours by tag),
+  adding a style for a tag, its shape, colours, and border, and a relationship style's colour,
+  dashes, and routing.
+
+## Exports and snapshots
+
+- [x] **SVG:** the view showing. **draw.io:** every view, a page each, systems and containers
+  linking to their views' pages. **Structurizr:** a zip of `workspace.dsl`, headed by what
+  wasn't exported as drawn, and `workspace.json`, with the layout. **Diagram file (.zip):** the
+  C4 model, workspace and all.
+- [x] **Snapshot** (while viewing): each view, as it's drawn now, saved as a C4 diagram of its
+  own, in a tree of sub diagrams under the model, its context view at the top named
+  "System Context View: <model> (snapshot <day>)", each system or container linking to its
+  view's diagram. Snapshots are copies, listed in Settings' Sub Diagrams.
+- [x] **Import:** Import Diagram's Structurizr dialog offers **One C4 Model** besides C4 diagrams;
+  importing the same workspace again updates the same model (its id comes from the workspace).
+
+## Agents (MCP)
+
+`create_diagram` with type `c4-model` starts one with the starter model; `get_diagram`,
+`export_diagram` (zip), and `import_diagram` treat it as any diagram. Its own tools:
+`edit_c4_model` (batches of model edits, all or nothing, with refs), `get_c4_model_source` and
+`replace_c4_model_source` (DSL or JSON), `get_c4_model_view` (the views, or one as drawn, by
+model id), `update_c4_model_view` (places, or Auto Arrange), `export_c4_model_view` (SVG or
+draw.io), and `snapshot_c4_model`. `export_structurizr` exports a C4 model's workspace, and
+`import_structurizr` with `as_model` imports one.

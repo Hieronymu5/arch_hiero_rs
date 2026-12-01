@@ -1876,6 +1876,15 @@ impl App {
                         if page_button(ui, "History", false).clicked() {
                             action = Some("history");
                         }
+                        // A C4 model's views, as they're drawn now, saved as diagrams of their own.
+                        if open.record.meta.diagram_type == hiero_core::model::DiagramTypeId::C4Model
+                            && open.editor.has_content()
+                            && page_button(ui, "Snapshot", false)
+                                .on_hover_text("Save each of the model's views, as it's drawn now, as a C4 diagram under the model")
+                                .clicked()
+                        {
+                            action = Some("snapshot");
+                        }
                     } else {
                         if page_button(ui, "Save", true)
                             .on_hover_text("Keep the changes as a version, and go back to viewing")
@@ -1910,7 +1919,11 @@ impl App {
                     // On the right the downloads, then how the canvas is shown: the grid, while
                     // editing, the help, and the zoom; and the diagram's type between.
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let c4 = open.record.meta.diagram_type == hiero_core::model::DiagramTypeId::C4;
+                        let c4 = matches!(
+                            open.record.meta.diagram_type,
+                            hiero_core::model::DiagramTypeId::C4
+                                | hiero_core::model::DiagramTypeId::C4Model
+                        );
                         if let Some(export) = view_controls(ui, open.editor.as_mut(), c4) {
                             action = Some(export);
                         }
@@ -1954,6 +1967,7 @@ impl App {
             Some("structurizr") => self.export(id, None, ExportFormat::Structurizr),
             Some("svg") => self.export(id, None, ExportFormat::Svg),
             Some("history") => self.go(Page::History(id.clone())),
+            Some("snapshot") => self.take_snapshot(),
             Some("undo") => self.undo(),
             Some("redo") => self.redo(),
             Some("lay_out") => {

@@ -2,6 +2,7 @@
 //! versions saved on request and every change saved as it's made.
 
 mod app;
+mod c4_model;
 mod devtools;
 mod editors;
 mod format;

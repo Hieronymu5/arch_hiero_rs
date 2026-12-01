@@ -36,7 +36,11 @@ crates/
                            message places), scene.rs (UI-free, with draw.io) + ui.rs
     hiero-high-level/      the Conceptual - High Level type: model.rs, rules.rs, scene.rs
                            (UI-free, with draw.io) + ui.rs
-  hiero-registry/          UI-free table of types (`TypeOps`) and agent edits (`EditOp`)
+  hiero-registry/          UI-free table of types (`TypeOps`) and agent edits (`EditOp`); the
+                           C4 Model type (`c4_model.rs`, `c4_model_edit.rs`), which has no crate
+                           of its own: its views are drawn by the C4 type, so it lives here, its
+                           workspace logic in hiero-core's `structurizr/model/`, and its page in
+                           hiero-app's `c4_model/`
   hiero-app/               the GUI binary `arch-hiero`: pages, store thread, dev hooks
   hiero-mcp/               the MCP server binary `arch-hiero-mcp` (stdio)
 scripts/
@@ -59,6 +63,8 @@ SQLite. Read this before working on diagrams:
   messages in time order.
 - `docs/diagrams/high-level-conceptual.md`: the Conceptual - High Level type, also new:
   blocks in groups (which nest), and wide arrows between them.
+- `docs/diagrams/c4-model.md`: the C4 Model type, also new: a whole Structurizr workspace kept in
+  its `workspace` field, its views drawn from its model.
 - `docs/tags-and-scenes.md`: tags (named sets of elements shown or hidden together) and scenes
   (views of some tags, stepped through while viewing), for every type.
 
@@ -143,6 +149,7 @@ The app reads these environment variables (see `crates/hiero-app/src/devtools.rs
 - `ARCH_HIERO_THEME=light|dark`: show this run in that theme, without saving it.
 - `ARCH_HIERO_DETAILS=1`: show the open diagram's Settings page; `appearance`, `tags`, `scenes`, `about`, or
   `sub diagrams` in place of `1` opens it on that tab.
+- `ARCH_HIERO_MODEL_TAB=views|properties|dsl|json|styles`: for an open C4 model, show that tab.
 - `ARCH_HIERO_SCREENSHOT=<file.png>` (with optional `ARCH_HIERO_SCREENSHOT_AFTER=<seconds>`): save a screenshot of the window and quit. Look at it.
 
 `cargo run -p hiero-mcp --example agent_edit -- <db> <diagram name>` edits a diagram from another process, to check the app's live reload.

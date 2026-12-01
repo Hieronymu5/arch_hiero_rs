@@ -2,6 +2,7 @@
 //! Structurizr's own Java parser does, following the prototype's `dsl/` folder.
 
 pub mod colors;
+pub mod highlight;
 pub mod model;
 pub mod parser;
 pub mod text;

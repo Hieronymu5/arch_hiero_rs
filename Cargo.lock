@@ -1911,6 +1911,7 @@ dependencies = [
  "lyon_path",
  "lyon_tessellation",
  "resvg",
+ "serde_json",
 ]
 
 [[package]]

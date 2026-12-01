@@ -148,7 +148,12 @@ impl DetailsTab {
 
     /// Whether a diagram of `diagram_type` has the tab: only a C4 diagram has Structurizr.
     pub fn applies_to(self, diagram_type: DiagramTypeId) -> bool {
-        self != Self::Structurizr || diagram_type == DiagramTypeId::C4
+        match self {
+            Self::Structurizr => diagram_type == DiagramTypeId::C4,
+            // A C4 model's look, and what it shows, are in its workspace: its Styles tab.
+            Self::Appearance | Self::Tags | Self::Scenes => diagram_type != DiagramTypeId::C4Model,
+            _ => true,
+        }
     }
 
     pub fn label(self) -> &'static str {
@@ -609,11 +614,17 @@ impl App {
         for change in changes {
             let mut snapshot = DiagramSnapshot::of(&open.record);
             snapshot.content = change.before;
+            if let Some(fields) = change.fields {
+                snapshot.fields = fields;
+            }
             typing |= change.group.is_some();
             befores.push((snapshot, change.group));
             // The record's content moves on after each.
         }
         open.record.content = open.editor.content();
+        if let Some(fields) = open.editor.fields() {
+            open.record.fields = fields;
+        }
         open.notice = None;
         let stack = self.undo.entry(id).or_default();
         for (snapshot, group) in befores {
@@ -664,6 +675,11 @@ impl App {
         open.editor.set_canvas(open.record.canvas());
         open.editor.set_settings(open.record.settings());
         open.editor.set_tags(&open.record.tags, &open.record.scenes);
+        open.editor.set_fields(&open.record.fields);
+        open.editor.set_meta(
+            &open.record.meta.name,
+            open.record.meta.description.as_deref(),
+        );
     }
 
     /// Shows what's happened as toasts: the outcome of what was done, a notice about the open
@@ -1576,6 +1592,11 @@ impl App {
         } else {
             name
         };
+        // A C4 model's exports are of its workspace: its views, drawn from it.
+        if diagram.meta.diagram_type == DiagramTypeId::C4Model && format != ExportFormat::Zip {
+            self.export_model(&diagram, &name, version, format);
+            return;
+        }
         let result: Result<Vec<u8>, String> = match format {
             ExportFormat::Structurizr => self.sub_diagrams_to_export(&tree).map(|subs| {
                 let today = jiff::Zoned::now().strftime("%Y-%m-%d").to_string();
@@ -1637,6 +1658,152 @@ impl App {
 }
 
 impl App {
+    /// Exports a C4 model: as SVG, the view showing; as draw.io, every view, a page each; as
+    /// Structurizr, its workspace, as DSL and JSON in a zip.
+    fn export_model(
+        &mut self,
+        diagram: &StoredDiagram,
+        name: &str,
+        version: Option<i64>,
+        format: ExportFormat,
+    ) {
+        use hiero_registry::c4_model::{
+            model_drawio, model_structurizr_export, source_workspace, workspace_of,
+        };
+        let workspace = source_workspace(
+            &workspace_of(diagram),
+            &diagram.meta.name,
+            diagram.meta.description.as_deref(),
+        );
+        let today = jiff::Zoned::now().strftime("%Y-%m-%d").to_string();
+        let result: Result<(String, Vec<u8>, Vec<String>), String> = match format {
+            ExportFormat::Svg => {
+                // The view showing, when it's the current model's; else its context.
+                let showing = (version.is_none())
+                    .then(|| {
+                        self.open
+                            .as_mut()
+                            .filter(|o| o.record.meta.id == diagram.meta.id)
+                            .and_then(|o| o.editor.as_any_mut())
+                            .and_then(|a| a.downcast_mut::<crate::c4_model::ModelEditor>())
+                            .and_then(|m| m.drawn().map(|d| d.diagram.clone()))
+                    })
+                    .flatten();
+                let drawn = showing.or_else(|| {
+                    let choice = hiero_core::structurizr::model::views::all_views(&workspace)
+                        .into_iter()
+                        .next()?;
+                    hiero_registry::c4_model::model_view(
+                        &workspace,
+                        &choice,
+                        &diagram.meta.updated_at,
+                    )
+                    .map(|d| d.diagram)
+                });
+                match drawn {
+                    Some(view) => hiero_registry::ops(DiagramTypeId::C4)
+                        .to_svg(&view, None)
+                        .map(|svg| (view.meta.name.clone(), svg.into_bytes(), Vec::new()))
+                        .map_err(|e| e.0),
+                    None => Err("The model has no views to export yet.".to_owned()),
+                }
+            }
+            ExportFormat::Drawio => model_drawio(&workspace, &diagram.meta.updated_at)
+                .map(|file| (name.to_owned(), file.into_bytes(), Vec::new()))
+                .map_err(|e| e.0),
+            ExportFormat::Structurizr => {
+                let (zip, report) =
+                    model_structurizr_export(&workspace, &diagram.meta.name, &today);
+                Ok((format!("{name} (Structurizr)"), zip, report))
+            }
+            ExportFormat::Zip => return,
+        };
+        match result {
+            Ok((file, bytes, report)) => {
+                self.save_file(&file, format.extension(), &bytes);
+                if format == ExportFormat::Structurizr
+                    && let Some(Outcome { message, .. }) = self.outcome.as_mut()
+                    && message.starts_with("Saved ")
+                {
+                    if report.is_empty() {
+                        message.push_str(" Exported the model to Structurizr.");
+                    } else {
+                        let things = if report.len() == 1 {
+                            "1 thing wasn’t".to_owned()
+                        } else {
+                            format!("{} things weren’t", report.len())
+                        };
+                        message.push_str(&format!(
+                            " {things} exported as drawn; they’re listed at the top of workspace.dsl."
+                        ));
+                    }
+                }
+            }
+            Err(e) => {
+                self.outcome = Some(Outcome::error(format!(
+                    "The model couldn't be exported. {e}"
+                )));
+            }
+        }
+    }
+
+    /// Saves each of the open C4 model's views, as it's drawn now, as a C4 diagram of its own,
+    /// in a tree of sub diagrams under the model, its context view at the top.
+    pub fn take_snapshot(&mut self) {
+        let Some(open) = &self.open else {
+            return;
+        };
+        let model = open.record.meta.id.clone();
+        let workspace = hiero_registry::c4_model::workspace_of(&open.record);
+        let name = open.record.meta.name.clone();
+        let now = hiero_core::model::now_rfc3339();
+        let today = jiff::Zoned::now().strftime("%Y-%m-%d").to_string();
+        let Some(snapshot) =
+            hiero_registry::c4_model::model_snapshot(&workspace, &name, &now, &today, &mut || {
+                DiagramId::new_v4().0
+            })
+        else {
+            self.outcome = Some(Outcome::error(
+                "The model has no views to take a snapshot of yet.",
+            ));
+            return;
+        };
+        let mut made = 0;
+        let mut first = None;
+        let parents = std::iter::once((snapshot.diagram.clone(), model)).chain(
+            snapshot
+                .sub_diagrams
+                .iter()
+                .map(|s| (s.diagram.clone(), s.parent.clone())),
+        );
+        for (diagram, parent) in parents {
+            let (reply, answer) = std::sync::mpsc::channel();
+            self.worker.send(Request::Create {
+                diagram,
+                parent: Some(parent),
+                reply,
+            });
+            match answer.recv() {
+                Ok(Ok(record)) => {
+                    made += 1;
+                    first.get_or_insert(record.diagram.meta.name.clone());
+                }
+                Ok(Err(e)) => {
+                    self.outcome = Some(Outcome::error(format!(
+                        "The snapshot couldn't be saved. {e}"
+                    )));
+                    return;
+                }
+                Err(_) => return,
+            }
+        }
+        self.outcome = Some(Outcome::ok(format!(
+            "Saved “{}”, with {} sub diagrams, under the model.",
+            first.unwrap_or_default(),
+            made - 1
+        )));
+    }
+
     /// The stamp for the legend of an export of a diagram as it is now: today, and the
     /// version it matches or follows.
     fn export_stamp(&self, id: &DiagramId) -> Stamp {

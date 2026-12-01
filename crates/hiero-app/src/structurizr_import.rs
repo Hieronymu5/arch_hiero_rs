@@ -26,6 +26,8 @@ use crate::pages::error_text;
 /// The choices that decide which diagrams an import makes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Choices {
+    /// The whole workspace as one C4 model, rather than a C4 diagram for each view.
+    as_model: bool,
     chosen: BTreeSet<String>,
     filtered_as_diagrams: bool,
     dynamic_as_c4: bool,
@@ -69,6 +71,7 @@ impl StructurizrImportForm {
         let views = importable_views(&source.workspace);
         Self {
             choices: Choices {
+                as_model: false,
                 chosen: views.iter().map(|v| v.key.clone()).collect(),
                 filtered_as_diagrams: false,
                 dynamic_as_c4: false,
@@ -86,6 +89,28 @@ impl StructurizrImportForm {
     /// or with new ones for copies.
     fn make(&self, copies: bool) -> Result<WorkspaceImport, String> {
         let workspace = &self.source.workspace;
+        if self.choices.as_model {
+            let mut model = hiero_registry::c4_model::workspace_to_model(
+                workspace,
+                &self.source.file_name,
+                &self.now,
+            )?;
+            if copies {
+                model.meta.id = DiagramId::new_v4();
+            }
+            return Ok(WorkspaceImport {
+                files: DiagramFile {
+                    diagram: model,
+                    sub_diagrams: Vec::new(),
+                },
+                report: self
+                    .source
+                    .ignored
+                    .iter()
+                    .map(|field| format!("Fields ArchHiero doesn’t read were left out: {field}."))
+                    .collect(),
+            });
+        }
         let options = ImportOptions {
             new_id: (!copies).then(|| {
                 Box::new(stable_ids(workspace)) as hiero_registry::structurizr_import::NewId<'_>
@@ -132,6 +157,16 @@ impl StructurizrImportForm {
         ui.heading(RichText::new("Import Structurizr workspace").font(fonts::bold(18.0)));
         ui.label(RichText::new(&self.source.file_name).weak());
         ui.add_space(8.0);
+        field_label(ui, "Import as", false);
+        ui.horizontal(|ui| {
+            ui.radio_value(&mut self.choices.as_model, false, "C4 diagrams, one for each view");
+            ui.radio_value(&mut self.choices.as_model, true, "One C4 Model")
+                .on_hover_text("The whole workspace, its views drawn from its model, which stays editable as a whole");
+        });
+        ui.add_space(6.0);
+        if self.choices.as_model {
+            return self.finish(ui, store);
+        }
 
         field_label(ui, "Views", false);
         ui.horizontal(|ui| {
@@ -199,6 +234,12 @@ impl StructurizrImportForm {
                 );
             });
         }
+        self.finish(ui, store)
+    }
+
+    /// The preview, what won't come over as it was, and the buttons.
+    #[allow(clippy::too_many_lines)]
+    fn finish(&mut self, ui: &mut Ui, store: &Store) -> ImportChoice {
         self.refresh(store);
         let Some((_, made, existing)) = &self.preview else {
             return ImportChoice::Open;

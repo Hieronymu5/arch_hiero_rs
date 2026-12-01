@@ -6,6 +6,7 @@ pub mod ids;
 pub mod index;
 pub mod json;
 pub mod layout;
+pub mod model;
 pub mod report;
 pub mod style;
 pub mod workspace;

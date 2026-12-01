@@ -18,6 +18,8 @@
 //! - `ARCH_HIERO_SCREENSHOT`: a PNG path; the window is saved there after it has settled, and
 //!   the app quits.
 //! - `ARCH_HIERO_SCREENSHOT_AFTER`: how many seconds to wait before the screenshot.
+//! - `ARCH_HIERO_MODEL_TAB`: for an open C4 model, the tab to show: `views`, `properties`,
+//!   `dsl`, `json`, or `styles`.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -34,6 +36,8 @@ pub struct DevTools {
     view: bool,
     /// The Settings tab to show, by its label, such as "Tags"; empty for the first.
     details: Option<String>,
+    /// The C4 model tab to show, by its label.
+    model_tab: Option<String>,
     screenshot: Option<std::path::PathBuf>,
     frame: u32,
     started: Option<std::time::Instant>,
@@ -52,6 +56,7 @@ impl DevTools {
             select: std::env::var("ARCH_HIERO_SELECT").ok(),
             view: std::env::var_os("ARCH_HIERO_VIEW").is_some(),
             details: std::env::var("ARCH_HIERO_DETAILS").ok(),
+            model_tab: std::env::var("ARCH_HIERO_MODEL_TAB").ok(),
             delay: std::env::var("ARCH_HIERO_SCREENSHOT_AFTER")
                 .ok()
                 .and_then(|s| s.parse().ok())
@@ -93,6 +98,16 @@ impl DevTools {
             && let Some(open) = &mut app.open
         {
             open.editor.select_by_label(&label);
+        }
+        if self.frame > 5
+            && let Some(open) = &mut app.open
+            && let Some(tab) = self.model_tab.take()
+            && let Some(model) = open
+                .editor
+                .as_any_mut()
+                .and_then(|a| a.downcast_mut::<crate::c4_model::ModelEditor>())
+        {
+            model.show_tab_named(&tab);
         }
         if self.frame > 5
             && std::mem::take(&mut self.view)

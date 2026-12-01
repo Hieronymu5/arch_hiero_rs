@@ -89,7 +89,7 @@ pub fn write_workspace_json(workspace: &Workspace) -> String {
 
 /// `value` with each whole number written without a fraction, as JavaScript writes them.
 /// serde_json's maps are sorted by key, so the keys come out in alphabetical order.
-fn whole_numbers(value: Value) -> Value {
+pub fn whole_numbers(value: Value) -> Value {
     match value {
         Value::Number(n) => match n.as_f64() {
             Some(f) if n.is_f64() && f.fract() == 0.0 && f.abs() < 9.0e15 => {

@@ -262,6 +262,9 @@ pub struct Change {
     pub before: StoredContent,
     /// Changes with the same group in a row are undone together, such as typing in a field.
     pub group: Option<String>,
+    /// For an editor that keeps the diagram's own fields, such as a C4 model's workspace: the
+    /// fields before the change. None when they didn't change.
+    pub fields: Option<BTreeMap<String, serde_json::Value>>,
 }
 
 /// What the pointer is doing on the canvas.
@@ -575,6 +578,7 @@ impl<T: DiagramView> Editor<T> {
             self.outbox.push(Change {
                 before: StoredContent::from_typed(&elements, &connections),
                 group,
+                fields: None,
             });
         }
     }
@@ -2606,6 +2610,19 @@ pub trait DiagramEditor {
     fn can_lay_out(&self) -> bool;
     /// Arranges every element again, as one change Undo takes back, or says why it didn't.
     fn lay_out_again(&mut self);
+    /// The diagram's own fields, for an editor that keeps them, such as a C4 model's
+    /// workspace. None for one that leaves them to the diagram.
+    fn fields(&self) -> Option<BTreeMap<String, serde_json::Value>> {
+        None
+    }
+    /// Puts the diagram's own fields in place, such as for undo, for an editor that keeps them.
+    fn set_fields(&mut self, _fields: &BTreeMap<String, serde_json::Value>) {}
+    /// Sets the diagram's name and description, which an editor may show.
+    fn set_meta(&mut self, _name: &str, _description: Option<&str>) {}
+    /// The editor itself, for the app to reach what only its own type does.
+    fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
+        None
+    }
 }
 
 impl<T: DiagramView> DiagramEditor for Editor<T> {

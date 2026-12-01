@@ -2,6 +2,8 @@
 //! UI: new content, validation, layout, scenes and exports, and the edits agents make. The app
 //! and the MCP server both use it, so a new diagram type is added in one place.
 
+pub mod c4_model;
+pub mod c4_model_edit;
 pub mod edit;
 pub mod import_files;
 pub mod structurizr_export;
@@ -133,6 +135,12 @@ pub trait TypeOps: Send + Sync {
         diagram: &StoredDiagram,
         stamp: Option<&Stamp>,
     ) -> Result<String, ContentError>;
+
+    /// The type's own fields a new diagram starts with, such as a C4 model's starter
+    /// workspace.
+    fn new_fields(&self) -> BTreeMap<String, Value> {
+        BTreeMap::new()
+    }
 }
 
 /// The scene and agent docs a type adds to its rules.
@@ -484,7 +492,7 @@ static SEQUENCE: Entry<Sequence> = Entry(PhantomData);
 static HIGH_LEVEL: Entry<HighLevel> = Entry(PhantomData);
 
 /// Every diagram type, in menu order.
-pub fn types() -> [&'static dyn TypeOps; 7] {
+pub fn types() -> [&'static dyn TypeOps; 8] {
     DiagramTypeId::ALL.map(ops)
 }
 
@@ -498,6 +506,7 @@ pub fn ops(id: DiagramTypeId) -> &'static dyn TypeOps {
         DiagramTypeId::Flowchart => &FLOWCHART,
         DiagramTypeId::Sequence => &SEQUENCE,
         DiagramTypeId::HighLevelConceptual => &HIGH_LEVEL,
+        DiagramTypeId::C4Model => &c4_model::C4_MODEL,
     }
 }
 
@@ -683,7 +692,7 @@ pub fn new_diagram(
         subtype: None,
         tags: Vec::new(),
         scenes: Vec::new(),
-        fields: std::collections::BTreeMap::new(),
+        fields: ops(diagram_type).new_fields(),
         content: ops(diagram_type).new_content(),
     };
     diagram.set_line_weight(LineWeight::Medium);
@@ -698,7 +707,8 @@ mod tests {
     fn every_type_has_an_entry() {
         for t in types() {
             assert_eq!(ops(t.id()).id(), t.id());
-            assert!(!t.palette().is_empty());
+            // A C4 model's elements are in its workspace, not a palette.
+            assert_eq!(t.palette().is_empty(), t.id().keeps_workspace());
         }
         assert_eq!(ops(DiagramTypeId::Physical).new_content().elements.len(), 5);
         assert!(

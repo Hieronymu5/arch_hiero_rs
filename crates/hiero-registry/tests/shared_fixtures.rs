@@ -31,8 +31,9 @@ fn the_prototypes_valid_files_are_read() {
     }
 }
 
-/// The cases that name what the Rust version doesn't have yet: the C4 Model type.
-const NOT_YET: &[&str] = &["diagram type: unknown", "C4 type: one of the old ones"];
+/// The cases that name what the Rust version doesn't have yet: none, now it has the C4 Model
+/// type.
+const NOT_YET: &[&str] = &[];
 
 #[test]
 fn the_prototypes_invalid_files_are_refused_with_its_messages() {
