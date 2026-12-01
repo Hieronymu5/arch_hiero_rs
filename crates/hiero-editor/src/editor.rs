@@ -2599,6 +2599,10 @@ pub trait DiagramEditor {
     fn link_diagram(&mut self, element: &ElementId, diagram: Option<DiagramId>) -> bool;
     /// Selects the first element named `label`, such as for checking the editor.
     fn select_by_label(&mut self, label: &str);
+    /// Whether the diagram's type offers Auto Arrange.
+    fn can_lay_out(&self) -> bool;
+    /// Arranges every element again, as one change Undo takes back, or says why it didn't.
+    fn lay_out_again(&mut self);
 }
 
 impl<T: DiagramView> DiagramEditor for Editor<T> {
@@ -2624,6 +2628,18 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
 
     fn set_line_weight(&mut self, weight: LineWeight) {
         Editor::set_line_weight(self, weight);
+    }
+
+    fn can_lay_out(&self) -> bool {
+        T::AUTO_ARRANGE
+    }
+
+    fn lay_out_again(&mut self) {
+        let mut moved = false;
+        self.act(None, |eng| moved = eng.lay_out_again());
+        if !moved {
+            self.notice = Some(self.eng.announcement.clone());
+        }
     }
 
     fn set_canvas(&mut self, size: Size) {

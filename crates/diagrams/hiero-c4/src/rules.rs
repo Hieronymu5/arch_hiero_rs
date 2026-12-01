@@ -13,6 +13,9 @@ use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
 use serde_json::{Map, Value};
 
 use crate::file_rules;
+
+/// How much smaller the canvas's elements are than Structurizr's, which are 450 by 300.
+pub const STRUCTURIZR_SCALE: f64 = 0.55;
 use crate::model::{
     ARROW_DESCRIPTION_MAX, ARROW_TECHNOLOGY_MAX, BoundaryType, C4, C4Arrow, C4Kind, C4Props, Color,
     ContainerType, DESCRIPTION_MAX, ExtraShape, MAX_INSTANCE_COUNT, ModelDetails, PALETTE,
@@ -535,6 +538,41 @@ impl DiagramType for C4 {
             return Some("Boundaries");
         }
         entry.palette_heading
+    }
+
+    const AUTO_ARRANGE: bool = true;
+
+    /// People go first, so what uses a system sits above it.
+    fn laid_out_first(element: &El<Self>) -> bool {
+        element.kind == C4Kind::Person
+    }
+
+    /// The automatic layout of the diagram's Structurizr view, its gaps scaled from
+    /// Structurizr's pixels to the canvas's.
+    fn own_layout(
+        settings: &DiagramSettings,
+    ) -> Option<(
+        hiero_core::auto_layout::LayoutDirection,
+        Option<f64>,
+        Option<f64>,
+    )> {
+        let layout = settings
+            .fields
+            .get("structurizrView")?
+            .get("automaticLayout")?;
+        let direction = hiero_core::auto_layout::LayoutDirection::parse(
+            layout
+                .get("rankDirection")
+                .and_then(Value::as_str)
+                .unwrap_or("TopBottom"),
+        )?;
+        let gap = |key: &str| {
+            layout
+                .get(key)
+                .and_then(Value::as_f64)
+                .map(|g| g * STRUCTURIZR_SCALE)
+        };
+        Some((direction, gap("rankSeparation"), gap("nodeSeparation")))
     }
 
     /// A dynamic diagram's steps can go the same way more than once, told apart by their

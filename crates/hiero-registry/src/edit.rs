@@ -106,6 +106,10 @@ pub enum EditOp {
         id: String,
         index: usize,
     },
+    /// Arranges every element again, as Auto Arrange does, on a type that offers it (C4): in
+    /// ranks down or across, whichever is tidier, so arrows run one way and cross least. It
+    /// leaves the diagram as it is where that would be untidier, or it's already laid out.
+    LayOut,
 }
 
 /// Why a batch of edits was rejected: which edit, and why.
@@ -515,6 +519,16 @@ impl<T: DiagramType> Batch<'_, T> {
                     index + 1
                 ))
             }
+            EditOp::LayOut => {
+                if !T::AUTO_ARRANGE {
+                    return Err(format!(
+                        "a {} diagram can't be laid out again",
+                        T::ID.label()
+                    ));
+                }
+                self.eng.lay_out_again();
+                Ok(self.eng.announcement.clone())
+            }
         }
     }
 
@@ -658,8 +672,10 @@ pub fn apply<T: DiagramType>(
 mod tests {
     use super::*;
     use crate::{new_diagram, ops};
+    use hiero_core::geometry::Rect;
     use hiero_core::model::DiagramTypeId;
     use serde_json::json;
+    use std::collections::BTreeMap;
 
     fn parse(value: Value) -> Vec<EditOp> {
         serde_json::from_value(value).unwrap()
@@ -1144,5 +1160,67 @@ mod tests {
                 .any(|t| t.id == "springboot" && t.group == "Frameworks")
         );
         assert!(ops(DiagramTypeId::Conceptual).prop_values().is_empty());
+    }
+
+    #[test]
+    fn agents_lay_a_c4_diagram_out_again() {
+        let diagram = new_diagram(DiagramTypeId::C4, "C", None);
+        // Everything piled up in one corner, a boundary holding two containers.
+        let edits = parse(json!([
+            {"op": "add_element", "ref": "user", "kind": "person", "label": "User", "x": 40, "y": 40},
+            {"op": "add_element", "ref": "shop", "kind": "boundary", "label": "Shop", "x": 600, "y": 40},
+            {"op": "add_element", "ref": "web", "kind": "container", "label": "Web", "parent_id": "shop"},
+            {"op": "add_element", "ref": "db", "kind": "container", "label": "Db", "parent_id": "shop"},
+            {"op": "add_element", "ref": "mail", "kind": "system", "label": "Mail", "x": 40, "y": 40},
+            {"op": "add_connection", "source_id": "user", "target_id": "web"},
+            {"op": "add_connection", "source_id": "web", "target_id": "db"},
+            {"op": "add_connection", "source_id": "web", "target_id": "mail"},
+            {"op": "lay_out"}
+        ]));
+        let outcome = ops(DiagramTypeId::C4).apply(&diagram, &edits).unwrap();
+        assert_eq!(outcome.messages.last().unwrap(), "Diagram laid out again.");
+        let mut laid = diagram.clone();
+        laid.content = outcome.content;
+        let rects: BTreeMap<String, Rect> = ops(DiagramTypeId::C4)
+            .layout(&laid)
+            .unwrap()
+            .into_iter()
+            .map(|(id, rect)| {
+                let label = laid
+                    .content
+                    .elements
+                    .iter()
+                    .find(|e| e.id == id)
+                    .unwrap()
+                    .label
+                    .clone();
+                (label, rect)
+            })
+            .collect();
+        // The person comes before what it uses, above or to its left, whichever was tidier,
+        // and the boundary holds its containers.
+        let (user, shop) = (rects["User"], rects["Shop"]);
+        assert!(user.bottom() <= shop.y || user.right() <= shop.x);
+        for inside in ["Web", "Db"] {
+            let (r, b) = (rects[inside], rects["Shop"]);
+            assert!(r.x >= b.x && r.right() <= b.right() && r.bottom() <= b.bottom());
+        }
+        // Nothing that isn't in a boundary overlaps.
+        let loose = ["User", "Shop", "Mail"];
+        for (i, a) in loose.iter().enumerate() {
+            for b in &loose[i + 1..] {
+                assert!(!rects[*a].overlaps(&rects[*b]), "{a} overlaps {b}");
+            }
+        }
+        // Again, it's already laid out; and other types can't be.
+        let again = ops(DiagramTypeId::C4)
+            .apply(&laid, &parse(json!([{"op": "lay_out"}])))
+            .unwrap();
+        assert_eq!(again.messages, ["The diagram is already laid out."]);
+        let conceptual = new_diagram(DiagramTypeId::Conceptual, "D", None);
+        let error = ops(DiagramTypeId::Conceptual)
+            .apply(&conceptual, &parse(json!([{"op": "lay_out"}])))
+            .unwrap_err();
+        assert!(error.message.contains("can't be laid out again"));
     }
 }

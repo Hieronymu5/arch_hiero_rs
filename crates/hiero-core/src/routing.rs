@@ -113,6 +113,176 @@ fn point_on_side(rect: &Rect, side: Side, fraction: f64) -> Point {
     }
 }
 
+/// How many times the arrows meeting each side are put in order: once by where their other
+/// elements are, then again by which way they run, as their other ends settle.
+const SPREAD_ROUNDS: usize = 4;
+
+/// The least room each arrow spread between a straight arrow and a side's end has, in pixels.
+const SPREAD_MIN: f64 = 12.0;
+
+/// The side of `source` an arrow to `target` leaves from, among `rects`, every element: the
+/// facing side, unless the two are apart both across and down, the arrow running at a slant,
+/// and it would run through fewer other elements from the other way's facing side, such as
+/// out of a person's bottom into the top of an element below and to the side of it, past the
+/// elements beside that one. Elements that hold either end don't count.
+fn side_among(
+    (source_id, source): (&ElementId, &Rect),
+    (target_id, target): (&ElementId, &Rect),
+    rects: &HashMap<ElementId, Rect>,
+) -> Side {
+    let side = facing_side(source, target);
+    let apart_across = source.right() < target.x || target.right() < source.x;
+    let apart_down = source.bottom() < target.y || target.bottom() < source.y;
+    if !apart_across || !apart_down {
+        return side;
+    }
+    let (a, b) = (source.center(), target.center());
+    let other = if side.is_vertical() {
+        if b.y > a.y { Side::Bottom } else { Side::Top }
+    } else if b.x > a.x {
+        Side::Right
+    } else {
+        Side::Left
+    };
+    let holds = |outer: &Rect, inner: &Rect| {
+        outer.x <= inner.x
+            && outer.y <= inner.y
+            && outer.right() >= inner.right()
+            && outer.bottom() >= inner.bottom()
+    };
+    let through = |side: Side| {
+        let from = point_on_side(source, side, 0.5);
+        let to = point_on_side(target, side.opposite(), 0.5);
+        rects
+            .iter()
+            .filter(|(id, rect)| {
+                *id != source_id
+                    && *id != target_id
+                    && !holds(rect, source)
+                    && !holds(rect, target)
+                    && segment_crosses_rect(from, to, rect)
+            })
+            .count()
+    };
+    if through(other) < through(side) {
+        other
+    } else {
+        side
+    }
+}
+
+/// Whether the segments from `a` to `b` and from `c` to `d` cross, away from their ends.
+fn segments_cross(a: Point, b: Point, c: Point, d: Point) -> bool {
+    let denominator = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
+    if denominator == 0.0 {
+        return false;
+    }
+    let t = ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / denominator;
+    let u = ((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / denominator;
+    t > 0.001 && t < 0.999 && u > 0.001 && u < 0.999
+}
+
+/// Whether the segment from `a` to `b` runs through the inside of `rect`, by Liang–Barsky.
+fn segment_crosses_rect(a: Point, b: Point, rect: &Rect) -> bool {
+    let (mut low, mut high) = (0.0_f64, 1.0_f64);
+    let (dx, dy) = (b.x - a.x, b.y - a.y);
+    for (p, q) in [
+        (-dx, a.x - rect.x),
+        (dx, rect.right() - a.x),
+        (-dy, a.y - rect.y),
+        (dy, rect.bottom() - a.y),
+    ] {
+        if p == 0.0 {
+            if q <= 0.0 {
+                return false;
+            }
+        } else if p < 0.0 {
+            low = low.max(q / p);
+        } else {
+            high = high.min(q / p);
+        }
+    }
+    high - low > 0.001
+}
+
+/// Where one end of an automatic arrow meets its element: which element, and which side.
+#[derive(Clone)]
+struct Attachment {
+    connection: ConnectionId,
+    from: bool,
+    element: ElementId,
+    side: Side,
+    /// Where the arrow's other element is, along this side's direction.
+    sort_key: f64,
+}
+
+impl Attachment {
+    fn key(&self) -> (ConnectionId, bool) {
+        (self.connection.clone(), self.from)
+    }
+}
+
+/// Where along their side each of `group`'s attachments goes, as a fraction of the side, in
+/// `group`'s order. Evenly along the side, unless straight arrows run from it: then each
+/// straight one keeps where it runs, and the others go evenly into the stretches between them
+/// and the side's ends, each into the stretch on the way to its other end, keeping their order.
+/// Evenly along the side after all where that would crowd them closer than `SPREAD_MIN`.
+fn spread_around(
+    group: &[Attachment],
+    rect: &Rect,
+    routes: &HashMap<ConnectionId, Route>,
+    other_end: &dyn Fn(&Attachment) -> Option<Point>,
+) -> Vec<f64> {
+    let count = group.len() as f64;
+    let even: Vec<f64> = (0..group.len())
+        .map(|i| (i as f64 + 1.0) / (count + 1.0))
+        .collect();
+    let side = group[0].side;
+    let horizontal = !side.is_vertical();
+    let (start, length) = if horizontal {
+        (rect.x, rect.width)
+    } else {
+        (rect.y, rect.height)
+    };
+    let along = |p: Point| if horizontal { p.x } else { p.y };
+    let straight_at = |a: &Attachment| {
+        routes
+            .get(&a.connection)
+            .map(|r| along(if a.from { r.from } else { r.to }))
+    };
+    // Where the straight arrows run along the side, in order.
+    let mut anchors: Vec<f64> = group.iter().filter_map(straight_at).collect();
+    anchors.sort_by(f64::total_cmp);
+    if anchors.is_empty() || length <= 0.0 {
+        return even;
+    }
+    // Each other arrow's stretch: the number of straight arrows before where its other end is.
+    let mut stretches: Vec<Vec<usize>> = vec![Vec::new(); anchors.len() + 1];
+    for (index, attachment) in group.iter().enumerate() {
+        if straight_at(attachment).is_none() {
+            let to = other_end(attachment).map_or(attachment.sort_key, along);
+            stretches[anchors.iter().filter(|at| **at < to).count()].push(index);
+        }
+    }
+    let mut fractions = even.clone();
+    for (k, members) in stretches.iter().enumerate() {
+        let low = if k == 0 { start } else { anchors[k - 1] };
+        let high = if k == anchors.len() {
+            start + length
+        } else {
+            anchors[k]
+        };
+        let step = (high - low) / (members.len() as f64 + 1.0);
+        if !members.is_empty() && step < SPREAD_MIN {
+            return even;
+        }
+        for (i, index) in members.iter().enumerate() {
+            fractions[*index] = (low + step * (i as f64 + 1.0) - start) / length;
+        }
+    }
+    fractions
+}
+
 /// Routes every arrow between the facing sides of its two elements. An arrow moved by hand
 /// runs straight at its chosen position, kept within `straight_range`. Every other arrow runs
 /// straight too when the sides overlap: in the middle of the overlap, or as near it as keeps it
@@ -121,6 +291,10 @@ fn point_on_side(rect: &Rect, side: Side, fraction: f64) -> Point {
 /// arrows meeting them, at 1/(n+1), 2/(n+1), …, ordered by where their other end is, so they
 /// don't cross. Arrows whose elements are missing, or that connect an element to itself, aren't
 /// routed.
+///
+/// An arrow at a slant leaves from the other way's facing side where that runs it through
+/// fewer other elements: see `side_among`. Arrows on one side are ordered by which way they
+/// run, and arrows still crossing at an element swap places where that uncrosses them.
 pub fn route_connections(
     rects: &HashMap<ElementId, Rect>,
     connections: &[ConnectionEnds],
@@ -138,16 +312,13 @@ pub fn route_connections_centred(
     connections: &[ConnectionEnds],
     centred: &HashSet<ElementId>,
 ) -> HashMap<ConnectionId, Route> {
-    #[derive(Clone)]
-    struct Attachment {
-        connection: ConnectionId,
-        from: bool,
-        element: ElementId,
-        side: Side,
-        sort_key: f64,
-    }
-
     let mut routes: HashMap<ConnectionId, Route> = HashMap::new();
+    let mut sides: HashMap<ConnectionId, Side> = HashMap::new();
+    let mut side_of = |c: &ConnectionEnds, source: &Rect, target: &Rect| {
+        *sides
+            .entry(c.id.clone())
+            .or_insert_with(|| side_among((&c.source_id, source), (&c.target_id, target), rects))
+    };
     // Where straight arrows meet each side of each element.
     let mut taken: HashMap<(ElementId, Side), Vec<f64>> = HashMap::new();
     let keys_of = |c: &ConnectionEnds, side: Side| {
@@ -202,7 +373,7 @@ pub fn route_connections_centred(
             centred.contains(&c.target_id),
         );
         if pinned.0 || pinned.1 {
-            let side = facing_side(source, target);
+            let side = side_of(c, source, target);
             // Straight out of the middle of one centred end, when the other reaches across it.
             let across = |pinned: &Rect, other: &Rect| {
                 let (at, start, end) = if side.is_vertical() {
@@ -265,7 +436,7 @@ pub fn route_connections_centred(
         }
         // Straight arrows are counted in the even spacing too, so direct arrows keep their
         // order and stay clear of them.
-        let from_side = facing_side(source, target);
+        let from_side = side_of(c, source, target);
         let to_side = from_side.opposite();
         let horizontal = !from_side.is_vertical();
         let along = |rect: &Rect| {
@@ -296,33 +467,182 @@ pub fn route_connections_centred(
         }
     }
 
-    // Spread the attachments on each side of each element evenly along it, keeping the order
-    // the groups were first met in.
+    // Spread the attachments on each side of each element evenly along it, in the order the
+    // arrows leave it: first by where their other elements are, then, a few times over, by which
+    // way each arrow runs from the side's middle to where its other end now is, so two arrows on
+    // one side don't cross on their way out. A straight arrow on the side stays where it runs,
+    // and the others are spread between it and the side's ends: those whose other end is past it
+    // one way on that side of it, so none crosses it on the way out.
     let mut groups: Vec<((ElementId, Side), Vec<Attachment>)> = Vec::new();
-    for attachment in attachments {
+    for attachment in &attachments {
         let key = (attachment.element.clone(), attachment.side);
         if let Some((_, group)) = groups.iter_mut().find(|(k, _)| *k == key) {
-            group.push(attachment);
+            group.push(attachment.clone());
         } else {
-            groups.push((key, vec![attachment]));
+            groups.push((key, vec![attachment.clone()]));
         }
     }
     let mut points: HashMap<(ConnectionId, bool), Point> = HashMap::new();
-    for (_, mut group) in groups {
-        group.sort_by(|a, b| {
-            a.sort_key
-                .partial_cmp(&b.sort_key)
-                .unwrap_or(std::cmp::Ordering::Equal)
-                .then_with(|| a.connection.cmp(&b.connection))
-        });
-        let count = group.len() as f64;
-        for (index, attachment) in group.iter().enumerate() {
-            let rect = &rects[&attachment.element];
-            let fraction = (index as f64 + 1.0) / (count + 1.0);
-            points.insert(
-                (attachment.connection.clone(), attachment.from),
-                point_on_side(rect, attachment.side, fraction),
-            );
+    let other_end = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
+        let other = (a.connection.clone(), !a.from);
+        routes
+            .get(&a.connection)
+            .map(|r| if a.from { r.to } else { r.from })
+            .or_else(|| fixed.get(&other).copied())
+            .or_else(|| points.get(&other).copied())
+    };
+    let heading = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
+        let Some(at) = other_end(points, a) else {
+            return a.sort_key;
+        };
+        let middle = point_on_side(&rects[&a.element], a.side, 0.5);
+        let (along, out) = if a.side.is_vertical() {
+            (at.y - middle.y, at.x - middle.x)
+        } else {
+            (at.x - middle.x, at.y - middle.y)
+        };
+        along / out.abs().max(1.0)
+    };
+    for round in 0..SPREAD_ROUNDS {
+        let keys: HashMap<(ConnectionId, bool), f64> = attachments
+            .iter()
+            .map(|a| {
+                let key = if round == 0 {
+                    a.sort_key
+                } else {
+                    heading(&points, a)
+                };
+                (a.key(), key)
+            })
+            .collect();
+        for (_, group) in &mut groups {
+            group.sort_by(|a, b| {
+                keys[&a.key()]
+                    .total_cmp(&keys[&b.key()])
+                    .then(a.sort_key.total_cmp(&b.sort_key))
+                    .then_with(|| a.connection.cmp(&b.connection))
+            });
+            let rect = &rects[&group[0].element];
+            let fractions = spread_around(group, rect, &routes, &|a| other_end(&points, a));
+            for (attachment, fraction) in group.iter().zip(fractions) {
+                points.insert(
+                    attachment.key(),
+                    point_on_side(rect, attachment.side, fraction),
+                );
+            }
+        }
+    }
+
+    // Then any two arrows meeting an element that still cross swap places, sides and all,
+    // where that uncrosses them without crossing more of that element's arrows or running one
+    // through the element itself. A straight arrow keeps its own place, but an arrow on its side
+    // can take the place it was given in the spacing, or go past it.
+    let mut side_at: HashMap<(ConnectionId, bool), Side> =
+        attachments.iter().map(|a| (a.key(), a.side)).collect();
+    let mut by_element: Vec<(ElementId, Vec<Attachment>)> = Vec::new();
+    for attachment in &attachments {
+        if let Some((_, group)) = by_element
+            .iter_mut()
+            .find(|(id, _)| *id == attachment.element)
+        {
+            group.push(attachment.clone());
+        } else {
+            by_element.push((attachment.element.clone(), vec![attachment.clone()]));
+        }
+    }
+    let straight = |a: &Attachment| routes.contains_key(&a.connection);
+    let at_of = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
+        routes
+            .get(&a.connection)
+            .map_or_else(|| points[&a.key()], |r| if a.from { r.from } else { r.to })
+    };
+    let cross =
+        |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment, b: &Attachment| match (
+            other_end(points, a),
+            other_end(points, b),
+        ) {
+            (Some(ta), Some(tb)) => segments_cross(at_of(points, a), ta, at_of(points, b), tb),
+            _ => false,
+        };
+    let into_itself = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
+        other_end(points, a)
+            .is_some_and(|to| segment_crosses_rect(at_of(points, a), to, &rects[&a.element]))
+    };
+    for (element, group) in &by_element {
+        let total = |points: &HashMap<(ConnectionId, bool), Point>| {
+            group
+                .iter()
+                .enumerate()
+                .map(|(i, a)| {
+                    group[i + 1..]
+                        .iter()
+                        .filter(|b| cross(points, a, b))
+                        .count()
+                })
+                .sum::<usize>()
+        };
+        let mut improved = true;
+        let mut tries = 0;
+        while improved && tries < group.len() {
+            improved = false;
+            tries += 1;
+            for i in 0..group.len() {
+                for j in i + 1..group.len() {
+                    let (a, b) = (&group[i], &group[j]);
+                    if (straight(a) && straight(b)) || !cross(&points, a, b) {
+                        continue;
+                    }
+                    let before = total(&points);
+                    let (pa, pb) = (points.get(&a.key()).copied(), points.get(&b.key()).copied());
+                    let (sa, sb) = (side_at[&a.key()], side_at[&b.key()]);
+                    let keeps = |points: &HashMap<(ConnectionId, bool), Point>,
+                                 moved: &[&Attachment]| {
+                        total(points) < before && !moved.iter().any(|m| into_itself(points, m))
+                    };
+                    if let (Some(pa), Some(pb)) = (pa, pb)
+                        && (sa == sb || (!straight(a) && !straight(b)))
+                    {
+                        points.insert(a.key(), pb);
+                        points.insert(b.key(), pa);
+                        side_at.insert(a.key(), sb);
+                        side_at.insert(b.key(), sa);
+                        if keeps(&points, &[a, b]) {
+                            improved = true;
+                            continue;
+                        }
+                        points.insert(a.key(), pa);
+                        points.insert(b.key(), pb);
+                        side_at.insert(a.key(), sa);
+                        side_at.insert(b.key(), sb);
+                    }
+                    // Or, past a straight arrow on the same side, halfway between it and
+                    // either end.
+                    let (moving, fixed_one) = match (straight(a), straight(b)) {
+                        (true, false) => (b, a),
+                        (false, true) => (a, b),
+                        _ => continue,
+                    };
+                    if sa != sb {
+                        continue;
+                    }
+                    let Some(was) = points.get(&moving.key()).copied() else {
+                        continue;
+                    };
+                    let past = at_of(&points, fixed_one);
+                    let rect = &rects[element];
+                    for corner in [0.0, 1.0] {
+                        let end = point_on_side(rect, sa, corner);
+                        let halfway =
+                            Point::new(f64::midpoint(past.x, end.x), f64::midpoint(past.y, end.y));
+                        points.insert(moving.key(), halfway);
+                        if keeps(&points, &[moving]) {
+                            improved = true;
+                            break;
+                        }
+                        points.insert(moving.key(), was);
+                    }
+                }
+            }
         }
     }
 
@@ -334,18 +654,23 @@ pub fn route_connections_centred(
             let key = (c.id.clone(), from);
             fixed.get(&key).or_else(|| points.get(&key))
         };
-        let (from, to) = (end(true), end(false));
-        let (Some(from), Some(to)) = (from, to) else {
+        let (Some(from), Some(to)) = (end(true), end(false)) else {
             continue;
         };
-        let from_side = facing_side(source, target);
+        let from_side = side_of(c, source, target);
         routes.insert(
             c.id.clone(),
             Route {
                 from: *from,
                 to: *to,
-                from_side,
-                to_side: from_side.opposite(),
+                from_side: side_at
+                    .get(&(c.id.clone(), true))
+                    .copied()
+                    .unwrap_or(from_side),
+                to_side: side_at
+                    .get(&(c.id.clone(), false))
+                    .copied()
+                    .unwrap_or(from_side.opposite()),
                 placed_by_hand: false,
             },
         );
@@ -961,5 +1286,157 @@ mod tests {
                 "M8 0V4H12M2.5 7.5H9.5M2.5 10.5H9.5M2.5 12.75H9.5".to_owned()
             )
         );
+    }
+
+    /// An element's id, and its x, y, width, and height.
+    type Placed<'a> = (&'a str, (f64, f64, f64, f64));
+
+    fn rect_map(rects: &[Placed<'_>]) -> HashMap<ElementId, Rect> {
+        rects
+            .iter()
+            .map(|(id, (x, y, w, h))| ((*id).into(), Rect::new(*x, *y, *w, *h)))
+            .collect()
+    }
+
+    /// Whether two routes cross, away from their ends.
+    fn crosses(p: &Route, q: &Route) -> bool {
+        let d =
+            (p.to.x - p.from.x) * (q.to.y - q.from.y) - (p.to.y - p.from.y) * (q.to.x - q.from.x);
+        if d == 0.0 {
+            return false;
+        }
+        let t = ((q.from.x - p.from.x) * (q.to.y - q.from.y)
+            - (q.from.y - p.from.y) * (q.to.x - q.from.x))
+            / d;
+        let u = ((q.from.x - p.from.x) * (p.to.y - p.from.y)
+            - (q.from.y - p.from.y) * (p.to.x - p.from.x))
+            / d;
+        t > 0.0 && t < 1.0 && u > 0.0 && u < 1.0
+    }
+
+    fn route<'a>(routes: &'a HashMap<ConnectionId, Route>, id: &str) -> &'a Route {
+        &routes[&ConnectionId::from(id)]
+    }
+
+    #[test]
+    fn an_arrow_arriving_at_a_side_goes_between_a_straight_one_and_the_sides_end() {
+        let rects = rect_map(&[
+            ("hub", (0.0, 200.0, 200.0, 100.0)),
+            ("t1", (600.0, 0.0, 200.0, 100.0)),
+            ("t2", (600.0, 200.0, 200.0, 100.0)),
+        ]);
+        let routes =
+            route_connections(&rects, &[ends("out", "hub", "t2"), ends("in", "t1", "hub")]);
+        // Level with the hub, straight across its middle; from higher up, halfway to the top.
+        assert_eq!(route(&routes, "out").from.y, 250.0);
+        assert_eq!(route(&routes, "in").to.y, 225.0);
+    }
+
+    /// A person above a row of five, as Auto Arrange leaves a person using each of them.
+    fn person_over_a_row() -> HashMap<ElementId, Rect> {
+        let mut rects = rect_map(&[("p", (640.0, 0.0, 200.0, 160.0))]);
+        for i in 0..5 {
+            rects.insert(
+                format!("c{i}").as_str().into(),
+                Rect::new(f64::from(i) * 300.0, 300.0, 240.0, 140.0),
+            );
+        }
+        rects
+    }
+
+    #[test]
+    fn a_slanted_arrow_leaves_from_the_bottom_where_the_side_would_run_it_through_others() {
+        let rects = person_over_a_row();
+        let arrows: Vec<ConnectionEnds> = (0..5)
+            .map(|i| ends(&format!("c{i}"), "p", &format!("c{i}")))
+            .collect();
+        for r in route_connections(&rects, &arrows).values() {
+            assert_eq!((r.from_side, r.to_side), (Side::Bottom, Side::Top));
+        }
+        // Alone, or with only a boundary holding an end in the way, it keeps the facing side.
+        let mut alone = rect_map(&[
+            ("p", (640.0, 0.0, 200.0, 160.0)),
+            ("c0", (0.0, 300.0, 240.0, 140.0)),
+        ]);
+        let r = route_connections(&alone, &[ends("c0", "p", "c0")])[&ConnectionId::from("c0")];
+        assert_eq!((r.from_side, r.to_side), (Side::Left, Side::Right));
+        alone.insert("b".into(), Rect::new(-20.0, 260.0, 1500.0, 240.0));
+        let r = route_connections(&alone, &[ends("c0", "p", "c0")])[&ConnectionId::from("c0")];
+        assert_eq!((r.from_side, r.to_side), (Side::Left, Side::Right));
+    }
+
+    #[test]
+    fn arrows_beside_a_straight_arrow_go_on_their_side_of_it() {
+        let ids = ["a", "b", "c", "d", "e"];
+        let mut rects = rect_map(&[("person", (80.0, 140.0, 200.0, 120.0))]);
+        for (i, id) in ids.iter().enumerate() {
+            rects.insert(
+                (*id).into(),
+                Rect::new(60.0 + i as f64 * 280.0, 380.0, 240.0, 140.0),
+            );
+        }
+        let arrows: Vec<ConnectionEnds> = ids.iter().map(|id| ends(id, "person", id)).collect();
+        let routes = route_connections(&rects, &arrows);
+        let all: Vec<&Route> = ids.iter().map(|id| route(&routes, id)).collect();
+        let straight = all[0];
+        assert_eq!(straight.from.x, straight.to.x);
+        for other in &all[1..] {
+            assert_eq!(other.from_side, Side::Bottom);
+            assert!(other.from.x > straight.from.x);
+        }
+        for (i, p) in all.iter().enumerate() {
+            for q in &all[i + 1..] {
+                assert!(!crosses(p, q));
+            }
+        }
+    }
+
+    #[test]
+    fn arrows_on_a_side_are_ordered_by_which_way_they_run() {
+        let rects = rect_map(&[
+            ("x", (1000.0, 400.0, 240.0, 140.0)),
+            ("far", (0.0, 230.0, 240.0, 140.0)),
+            ("near", (600.0, 260.0, 240.0, 140.0)),
+        ]);
+        let routes = route_connections(
+            &rects,
+            &[ends("far", "far", "x"), ends("near", "near", "x")],
+        );
+        let (far, near) = (route(&routes, "far"), route(&routes, "near"));
+        assert_eq!((far.to_side, near.to_side), (Side::Left, Side::Left));
+        assert!(!crosses(far, near));
+    }
+
+    #[test]
+    fn arrows_meeting_different_sides_trade_them_where_they_would_cross() {
+        let rects = rect_map(&[
+            ("x", (1000.0, 0.0, 240.0, 140.0)),
+            ("near", (400.0, 420.0, 240.0, 140.0)),
+            ("far", (260.0, 740.0, 240.0, 140.0)),
+        ]);
+        let routes = route_connections(
+            &rects,
+            &[ends("near", "near", "x"), ends("far", "far", "x")],
+        );
+        let (near, far) = (route(&routes, "near"), route(&routes, "far"));
+        assert_eq!((near.to_side, far.to_side), (Side::Left, Side::Bottom));
+        assert!(!crosses(near, far));
+    }
+
+    #[test]
+    fn an_arrow_starts_past_a_straight_one_on_its_side_rather_than_across_it() {
+        let rects = rect_map(&[
+            ("x", (1000.0, 1200.0, 240.0, 140.0)),
+            ("below", (840.0, 1460.0, 240.0, 140.0)),
+            ("far", (660.0, 2160.0, 240.0, 140.0)),
+        ]);
+        let routes = route_connections(
+            &rects,
+            &[ends("below", "x", "below"), ends("far", "x", "far")],
+        );
+        let (below, far) = (route(&routes, "below"), route(&routes, "far"));
+        assert_eq!(below.from.x, below.to.x);
+        assert_eq!(far.from_side, Side::Bottom);
+        assert!(!crosses(below, far));
     }
 }

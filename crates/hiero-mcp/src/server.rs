@@ -228,7 +228,12 @@ pub struct EditParams {
     /// them; [] takes it out of them all; a message shows while any of its tags does),
     /// remove_connection {id}, move_connection {id, index} (moves an arrow to that place, from 0,
     /// in the diagram's order of arrows: a sequence diagram's messages are in time order, top to
-    /// bottom). Any id can be a ref given to an element added earlier in the same batch.
+    /// bottom), lay_out {} (C4 only: arranges every element again, as the app's Auto Arrange
+    /// does, in ranks down or across, whichever is tidier, so relationships run one way and cross
+    /// least, with boundaries sized to fit; it leaves the diagram as it is where that would be
+    /// untidier or it's already laid out, and says so; use it after adding elements and
+    /// relationships, then move any by hand). Any id can be a ref given to an element added
+    /// earlier in the same batch.
     pub ops: Vec<Value>,
     /// The revision from get_diagram. If the diagram changed since, the edit is refused.
     #[serde(default)]

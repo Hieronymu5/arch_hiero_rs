@@ -337,6 +337,29 @@ pub trait DiagramType: Sized + 'static {
         entry.palette_heading
     }
 
+    /// Whether Auto Arrange can lay the type's diagrams out again, in ranks: see
+    /// [`Engine::lay_out_again`].
+    const AUTO_ARRANGE: bool = false;
+
+    /// Whether `element` goes first when Auto Arrange breaks loops of arrows, such as a C4
+    /// person, so what uses the system sits above it.
+    fn laid_out_first(_element: &El<Self>) -> bool {
+        false
+    }
+
+    /// How a diagram with `settings` lays itself out, which Auto Arrange follows: the way its
+    /// arrows run, and its gaps between ranks and between elements in a rank, in canvas
+    /// pixels; `None` to try down and across and keep the tidier.
+    fn own_layout(
+        _settings: &DiagramSettings,
+    ) -> Option<(
+        crate::auto_layout::LayoutDirection,
+        Option<f64>,
+        Option<f64>,
+    )> {
+        None
+    }
+
     /// Whether one element can have several arrows to another on a diagram of `subtype`:
     /// `REPEATED_ARROWS`, or on a dynamic C4 diagram, steps told apart by their order.
     fn repeated_arrows(_subtype: Option<&str>) -> bool {
@@ -946,6 +969,105 @@ impl<T: DiagramType> Engine<T> {
 
     pub fn element(&self, id: &ElementId) -> Option<&El<T>> {
         self.elements.iter().find(|e| e.id == *id)
+    }
+
+    /// Arranges every element again, as Auto Arrange does: in ranks down or across the
+    /// canvas, whichever is tidier, or as the diagram's own layout says, each a rank after
+    /// what has arrows to it, so arrows run one way and cross as little as they can, with
+    /// containers sized to fit what they hold. Elements keep their sizes. It leaves a diagram
+    /// alone, saying why in the announcement, where that would make it untidier or it's
+    /// already laid out, and returns whether it moved anything.
+    pub fn lay_out_again(&mut self) -> bool {
+        use crate::auto_layout::{
+            DIRECTIONS, LayoutEdge, LayoutNode, LayoutOptions, NODE_SEPARATION, ORIGIN,
+            RANK_SEPARATION, tidiest_layout, untidiness_of,
+        };
+        if self.layout.is_empty() {
+            return false;
+        }
+        let (first, rest): (Vec<&Laid<T>>, Vec<&Laid<T>>) =
+            self.layout.iter().partition(|l| T::laid_out_first(&l.el));
+        let nodes: Vec<LayoutNode> = first
+            .into_iter()
+            .chain(rest)
+            .map(|l| {
+                // A container holding something is sized to fit it.
+                let fits = l.is_container && l.child_count > 0;
+                LayoutNode {
+                    id: l.id().0.clone(),
+                    width: if fits { 0.0 } else { l.rect.width },
+                    height: if fits { 0.0 } else { l.rect.height },
+                    parent_id: l.el.parent_id.as_ref().map(|p| p.0.clone()),
+                    header: l.header,
+                    padding: l.padding,
+                    footer: l.footer,
+                }
+            })
+            .collect();
+        let edges: Vec<LayoutEdge> = self
+            .connections
+            .iter()
+            .map(|c| LayoutEdge {
+                source_id: c.source_id.0.clone(),
+                target_id: c.target_id.0.clone(),
+            })
+            .collect();
+        let own = T::own_layout(&self.settings);
+        let spacing = LayoutOptions {
+            direction: DIRECTIONS[0],
+            rank_separation: own
+                .and_then(|o| o.1)
+                .map_or(RANK_SEPARATION, |g| g.max(RANK_SEPARATION)),
+            node_separation: own
+                .and_then(|o| o.2)
+                .map_or(NODE_SEPARATION, |g| g.max(NODE_SEPARATION)),
+            origin: ORIGIN,
+        };
+        let directions = own.map_or(DIRECTIONS.to_vec(), |o| vec![o.0]);
+        let (placed, untidiness) = tidiest_layout(&nodes, &edges, spacing, &directions);
+        let now: HashMap<String, Rect> = self
+            .layout
+            .iter()
+            .map(|l| (l.id().0.clone(), l.rect))
+            .collect();
+        if placed
+            .iter()
+            .all(|(id, rect)| now.get(id).is_none_or(|at| at == rect))
+        {
+            self.announcement = "The diagram is already laid out.".into();
+            return false;
+        }
+        if untidiness > untidiness_of(&nodes, &edges, &now) {
+            self.announcement =
+                "Laying the diagram out again would make it untidier, so it’s left as it is."
+                    .into();
+            return false;
+        }
+        let containers: HashSet<&str> = self
+            .layout
+            .iter()
+            .filter(|l| l.is_container && l.child_count > 0)
+            .map(|l| l.id().0.as_str())
+            .collect();
+        let elements: Vec<El<T>> = self
+            .elements
+            .iter()
+            .map(|e| {
+                let mut e = e.clone();
+                if let Some(rect) = placed.get(&e.id.0) {
+                    e.x = rect.x;
+                    e.y = rect.y;
+                    if containers.contains(e.id.0.as_str()) {
+                        e.width = Some(rect.width);
+                        e.height = Some(rect.height);
+                    }
+                }
+                e
+            })
+            .collect();
+        self.set_elements(elements);
+        self.announcement = "Diagram laid out again.".into();
+        true
     }
 
     pub fn laid(&self, id: &ElementId) -> Option<&Laid<T>> {

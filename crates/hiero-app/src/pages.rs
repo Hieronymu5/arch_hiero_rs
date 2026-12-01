@@ -1886,6 +1886,15 @@ impl App {
                         if redo.inner.on_hover_text("Shift+Cmd+Z").clicked() {
                             action = Some("redo");
                         }
+                        if open.editor.can_lay_out()
+                            && page_button(ui, "Auto Arrange", false)
+                                .on_hover_text(
+                                    "Arrange the elements again, so relationships run one way and cross less",
+                                )
+                                .clicked()
+                        {
+                            action = Some("lay_out");
+                        }
                     }
                     // On the right the downloads, then how the canvas is shown: the grid, while
                     // editing, the help, and the zoom; and the diagram's type between.
@@ -1934,6 +1943,11 @@ impl App {
             Some("history") => self.go(Page::History(id.clone())),
             Some("undo") => self.undo(),
             Some("redo") => self.redo(),
+            Some("lay_out") => {
+                if let Some(open) = &mut self.open {
+                    open.editor.lay_out_again();
+                }
+            }
             Some("edit") => self.start_editing(),
             Some("save_edit") => self.save_editing(),
             Some("cancel_edit") => self.cancel_editing(),
