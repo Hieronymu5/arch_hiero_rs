@@ -938,20 +938,26 @@ fn sort_header(ui: &mut Ui, header: &str, sort: Option<ListSort>) -> egui::Respo
 const ROW_GAP: f32 = 20.0;
 
 /// The width of the button that shows or hides a diagram's sub diagrams.
-const TREE_TOGGLE: f32 = 16.0;
+pub(crate) const TREE_TOGGLE: f32 = 16.0;
 /// How far each level of sub diagrams is indented.
-const TREE_INDENT: f32 = 20.0;
+pub(crate) const TREE_INDENT: f32 = 20.0;
 
 /// A boxed + that shows a diagram's sub diagrams, or a boxed − that hides them.
 fn expand_toggle(ui: &mut Ui, expanded: bool, name: &str) -> egui::Response {
-    let (_, response) =
-        ui.allocate_exact_size(egui::vec2(TREE_TOGGLE, TREE_TOGGLE), egui::Sense::click());
     let label = if expanded {
         format!("Hide the sub diagrams of {name}")
     } else {
         format!("Show the sub diagrams of {name}")
     };
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &label));
+    tree_toggle(ui, expanded, &label)
+}
+
+/// A boxed + that shows what a row of a tree holds, or a boxed − that hides it, named `label`
+/// for its tooltip and screen readers.
+pub(crate) fn tree_toggle(ui: &mut Ui, expanded: bool, label: &str) -> egui::Response {
+    let (_, response) =
+        ui.allocate_exact_size(egui::vec2(TREE_TOGGLE, TREE_TOGGLE), egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, label));
     ui.ctx()
         .accesskit_node_builder(response.id, |node| node.set_expanded(expanded));
     paint_toggle(ui, &response, !expanded);
@@ -960,8 +966,8 @@ fn expand_toggle(ui: &mut Ui, expanded: bool, name: &str) -> egui::Response {
         .on_hover_text(label)
 }
 
-/// A boxed − that does nothing, for a diagram with no sub diagrams.
-fn leaf_marker(ui: &mut Ui) {
+/// A boxed − that does nothing, for a row of a tree that holds nothing.
+pub(crate) fn leaf_marker(ui: &mut Ui) {
     let (_, response) =
         ui.allocate_exact_size(egui::vec2(TREE_TOGGLE, TREE_TOGGLE), egui::Sense::hover());
     paint_toggle(ui, &response, false);

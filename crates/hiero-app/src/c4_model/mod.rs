@@ -391,23 +391,18 @@ impl ModelEditor {
         let expanded = self.expanded.contains(&node.id);
         let colors = palette(ui);
         ui.horizontal(|ui| {
-            ui.add_space(depth as f32 * 16.0);
-            // The toggle, or the room for one, so names line up.
-            let toggle = egui::vec2(22.0, 20.0);
+            // As the diagram list's tree: each level indented, a boxed + or − that shows or
+            // hides what an element holds, and a boxed − beside one that holds nothing.
+            ui.add_space(depth as f32 * crate::pages::TREE_INDENT);
             if node.children.is_empty() {
-                ui.allocate_exact_size(toggle, egui::Sense::hover());
+                crate::pages::leaf_marker(ui);
             } else {
-                let sign = if expanded { "−" } else { "+" };
                 let hint = if expanded {
                     format!("Hide what {} holds", node.name)
                 } else {
                     format!("Show what {} holds", node.name)
                 };
-                if ui
-                    .add_sized(toggle, egui::Button::new(sign).small())
-                    .on_hover_text(hint)
-                    .clicked()
-                {
+                if crate::pages::tree_toggle(ui, expanded, &hint).clicked() {
                     *toggled = Some(node.id.clone());
                 }
             }
