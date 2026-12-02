@@ -17,7 +17,9 @@ use hiero_core::structurizr::model::edits::{
     with_new_relationship, with_relationship_fields, without_environment, without_items,
 };
 use hiero_core::structurizr::model::styles::element_styles;
-use hiero_core::structurizr::model::views::{environment_id, environment_of_id};
+use hiero_core::structurizr::model::views::{
+    ModelViewChoice, ModelViewKind, environment_id, environment_of_id, view_name,
+};
 use hiero_core::structurizr::workspace::InteractionStyle;
 use hiero_editor::theme::{danger_button, page_button};
 use hiero_editor::widgets::{heading, panel_title, select, text_field};
@@ -31,6 +33,8 @@ pub(super) struct Edit {
     group: Option<String>,
     pub(super) choose: Option<Option<String>>,
     notice: Option<String>,
+    /// A view to show, such as the one an instance's system or container opens.
+    show: Option<ModelViewChoice>,
 }
 
 impl Edit {
@@ -40,6 +44,7 @@ impl Edit {
             group: None,
             choose: None,
             notice: None,
+            show: None,
         }
     }
 
@@ -56,6 +61,21 @@ impl Edit {
             ..Self::to(workspace)
         }
     }
+}
+
+/// The view a software system or container opens, of what's in it, when it holds something.
+fn opened_view(ws: &Workspace, id: &str) -> Option<ModelViewChoice> {
+    let index = index_model(ws);
+    let kind = match index.element(id)?.model_type {
+        ModelType::SoftwareSystem => ModelViewKind::Container,
+        ModelType::Container => ModelViewKind::Component,
+        _ => return None,
+    };
+    let holds = index.elements().iter().any(|e| {
+        e.parent_id.as_deref() == Some(id)
+            && matches!(e.model_type, ModelType::Container | ModelType::Component)
+    });
+    holds.then(|| ModelViewChoice::of(kind, id))
 }
 
 fn blank_none(text: &str) -> Option<String> {
@@ -146,6 +166,10 @@ impl ModelEditor {
         }
         if !typing {
             self.generation += 1;
+        }
+        if let Some(choice) = edit.show {
+            self.tab = super::Tab::Views;
+            self.show_view(choice);
         }
     }
 
@@ -297,6 +321,10 @@ impl ModelEditor {
                 ));
             }
         }
+        // Its look, from the workspace's styles, when there are some to choose from.
+        if let Some(e) = self.look_form(ui, id) {
+            edit = Some(e);
+        }
         if let Some(e) = self.details_form(ui, id, &current.details) {
             edit = Some(e);
         }
@@ -409,6 +437,28 @@ impl ModelEditor {
         if let Some(description) = &entry.description {
             ui.add_space(8.0);
             ui.label(description);
+        }
+        // What it's an instance of opens a view of what's in it: that view, to edit.
+        if let Some(choice) = entry
+            .instance_of
+            .as_deref()
+            .and_then(|of| opened_view(ws, of))
+        {
+            ui.add_space(8.0);
+            let label = format!(
+                "{} {} View",
+                if self.viewing { "Open" } else { "Edit" },
+                choice.kind.label()
+            );
+            if page_button(ui, &label, false)
+                .on_hover_text(view_name(ws, &choice))
+                .clicked()
+            {
+                edit = Some(Edit {
+                    show: Some(choice),
+                    ..Edit::to(ws.clone())
+                });
+            }
         }
         if let Some(e) = self.relationships_form(ui, id) {
             edit = Some(e);
@@ -642,14 +692,13 @@ impl ModelEditor {
         edit
     }
 
-    /// An element's look, as the prototype's Look tab: of the workspace's styles, the one
+    /// An element's look, in its properties under a line: of the workspace's styles, the one
     /// setting its shape, and the one setting only its colours, each by the tag the element is
-    /// given for it. Choosing one takes off the tag of any other in its group.
-    pub(super) fn look_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
+    /// given for it. Choosing one takes off the tag of any other in its group. Nothing shows
+    /// when the workspace has no such styles.
+    fn look_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
         let ws = &self.workspace;
         let current = element_in(ws, id)?;
-        panel_title(ui, "Look");
-        ui.label(RichText::new(&current.fields.name).weak());
         let mut shapes: Vec<String> = Vec::new();
         let mut colors: Vec<String> = Vec::new();
         for style in element_styles(ws) {
@@ -666,15 +715,13 @@ impl ModelEditor {
             }
         }
         if shapes.is_empty() && colors.is_empty() {
-            ui.add_space(6.0);
-            ui.label(
-                RichText::new(
-                    "The workspace has no styles to choose from: add some on the Styles tab, or load the default ones there.",
-                )
-                .weak(),
-            );
             return None;
         }
+        // Under a line, after what's above it.
+        ui.add_space(6.0);
+        ui.separator();
+        ui.add_space(2.0);
+        heading(ui, "Look");
         let tags = index_model(ws)
             .element(id)
             .map(|e| e.tags.clone())

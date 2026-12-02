@@ -1209,6 +1209,14 @@ impl App {
                             .collect(),
                         _ => Vec::new(),
                     };
+                    // After the name, what of the diagram is being edited, such as a C4
+                    // model's view.
+                    let section = match &self.page {
+                        Page::Editor(_) => {
+                            self.open.as_ref().and_then(|o| o.editor.section_title())
+                        }
+                        _ => None,
+                    };
                     let mut jump: Option<Option<usize>> = None;
                     ui.allocate_ui(egui::vec2(room, 35.0), |ui| {
                         ui.vertical(|ui| {
@@ -1243,6 +1251,17 @@ impl App {
                                         ui.label(RichText::new("/").size(16.0).weak());
                                     }
                                     ui.add(egui::Label::new(title).truncate());
+                                    if let Some(section) = &section {
+                                        ui.label(RichText::new("/").size(16.0).weak());
+                                        ui.add(
+                                            egui::Label::new(
+                                                RichText::new(section)
+                                                    .font(fonts::bold(16.0))
+                                                    .color(ui.visuals().strong_text_color()),
+                                            )
+                                            .truncate(),
+                                        );
+                                    }
                                 });
                                 if let Some(status) = status {
                                     status_badge(ui, status);

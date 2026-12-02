@@ -209,7 +209,8 @@ pub fn model_view(
             (diagram, model_ids) = converted;
         }
     }
-    // What each system or container drawn as an element, not a boundary, opens.
+    // What each system or container drawn as an element, not a boundary, opens: directly, or
+    // as an instance of one in a deployment view.
     let model_index = index_model(workspace);
     let mut opens: Vec<(String, ModelViewChoice, String)> = Vec::new();
     for element in &mut diagram.content.elements {
@@ -223,9 +224,16 @@ pub fn model_view(
         else {
             continue;
         };
-        let Some(entry) = model_index.element(&model_id) else {
+        let Some(mut entry) = model_index.element(&model_id) else {
             continue;
         };
+        // An instance, in a deployment view, opens the view of what it's an instance of.
+        if let Some(of) = entry.instance_of.as_deref()
+            && let Some(target) = model_index.element(of)
+        {
+            entry = target;
+        }
+        let model_id = entry.id.clone();
         let opened_kind = match entry.model_type {
             ModelType::SoftwareSystem => ModelViewKind::Container,
             ModelType::Container => ModelViewKind::Component,
@@ -1285,6 +1293,39 @@ mod tests {
         for view in &views {
             assert!(model_view(&w, view, NOW).is_some(), "{view:?}");
         }
+    }
+
+    #[test]
+    fn an_instance_opens_the_view_of_what_its_an_instance_of() {
+        let bakery = hiero_store::seed_diagrams()
+            .into_iter()
+            .find(|d| d.meta.name == "Bakery & Coffee Shop")
+            .unwrap();
+        let w = workspace_of(&bakery);
+        let deployment = all_views(&w)
+            .into_iter()
+            .find(|v| v.kind == ModelViewKind::Deployment)
+            .unwrap();
+        let drawn = model_view(&w, &deployment, NOW).unwrap();
+        // The Middle Tier API's instances open its component view, as the container does.
+        let index = index_model(&w);
+        let api = drawn
+            .diagram
+            .content
+            .elements
+            .iter()
+            .find(|e| {
+                drawn
+                    .model_id(&e.id.0)
+                    .and_then(|id| index.element(id))
+                    .and_then(|e| e.instance_of.as_deref())
+                    .and_then(|of| index.element(of))
+                    .is_some_and(|of| of.name == "Middle Tier API")
+            })
+            .unwrap();
+        let opened = api.props["subDiagramId"].as_str().unwrap();
+        let (_, choice, _) = drawn.opens.iter().find(|(k, ..)| k == opened).unwrap();
+        assert_eq!(choice.kind, ModelViewKind::Component);
     }
 
     #[test]

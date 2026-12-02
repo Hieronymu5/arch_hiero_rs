@@ -267,6 +267,15 @@ pub struct Change {
     pub fields: Option<BTreeMap<String, serde_json::Value>>,
 }
 
+/// Which of the sidebar's tabs shows while editing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SideTab {
+    /// The palette, and the tags.
+    Elements,
+    /// What's selected's properties.
+    Properties,
+}
+
 /// What the pointer is doing on the canvas.
 enum Drag {
     None,
@@ -475,9 +484,15 @@ pub struct Editor<T: DiagramView> {
     /// it's shown with, if not its own, in place of those the type offers: for a page that
     /// offers some of them, such as a C4 model's view. Shown without headings.
     palette_offered: Option<Vec<(usize, Option<&'static str>)>>,
-    /// Whether the editor shows the selection's properties on its right. A page that shows
-    /// them itself, such as a C4 model's, turns them off.
+    /// Whether the sidebar's Properties tab shows the selection's properties. A page that shows
+    /// them itself, such as a C4 model's, turns them off, and draws its own where
+    /// [`Editor::ui_beside`] says.
     properties_panel: bool,
+    /// Which of the sidebar's tabs shows while editing.
+    side_tab: SideTab,
+    /// What the sidebar last showed the properties of (see `properties_target`), to notice
+    /// something else selected.
+    side_target: Option<String>,
     /// The palette entry being dragged, by its place in the palette, and where it was pressed,
     /// to add it if it's let go there: a click.
     palette_press: Option<(usize, Pos2)>,
@@ -566,6 +581,8 @@ impl<T: DiagramView> Editor<T> {
             room_back: 0.0,
             palette_offered: None,
             properties_panel: true,
+            side_tab: SideTab::Elements,
+            side_target: None,
             palette_press: None,
             salt,
         }
@@ -786,7 +803,8 @@ impl<T: DiagramView> Editor<T> {
         self.start_pending = true;
     }
 
-    /// Whether the editor shows the selection's properties on its right.
+    /// Whether the sidebar's Properties tab shows the selection's properties, or leaves its
+    /// room to the page (see [`Editor::ui_beside`]).
     pub fn set_properties_panel(&mut self, shown: bool) {
         self.properties_panel = shown;
     }
@@ -994,12 +1012,22 @@ impl<T: DiagramView> Editor<T> {
 
     // Layout of the editor
 
-    /// The palette on the left, the canvas filling the rest, and the selected element's or
-    /// arrow's properties on the right while there's one to edit.
+    /// The sidebar on the left, the canvas filling the rest. While editing, the sidebar shows
+    /// either the palette (and the tags) or the selected element's or arrow's properties, on
+    /// two tabs, at a steady width, so the canvas doesn't shift.
     pub fn ui(&mut self, ui: &mut Ui) {
+        let _ = self.ui_beside(ui);
+    }
+
+    /// As [`Editor::ui`]; when the page shows the properties itself (see
+    /// [`Editor::set_properties_panel`]) and the Properties tab is showing, where on the sidebar
+    /// to draw them.
+    pub fn ui_beside(&mut self, ui: &mut Ui) -> Option<egui::Rect> {
         if !self.viewing {
             self.palette_keys(ui);
+            self.follow_side_tab();
         }
+        let mut slot = None;
         // The editor reaches the window's edges, past the page's 8pt margin. Content lines up
         // with the logo, that margin and CONTENT_INSET in from the edge.
         let inset = crate::theme::CONTENT_INSET + 8;
@@ -1037,7 +1065,62 @@ impl<T: DiagramView> Editor<T> {
         if !perspectives.contains(&self.perspective.clone().unwrap_or_default()) {
             self.perspective = None;
         }
-        if !self.viewing || self.tag.has_any() || !perspectives.is_empty() {
+        // While editing, wide enough for the properties, as the prototype's 18rem.
+        const SIDEBAR_WIDTH: f32 = 290.0;
+        if !self.viewing {
+            egui::Panel::left(self.salt.with("sidebar"))
+                .frame(palette_frame)
+                .resizable(true)
+                .default_size(SIDEBAR_WIDTH)
+                .size_range(220.0..=480.0)
+                .show(ui, |ui| {
+                    ui.add_space(4.0);
+                    let tabs = ["Elements", "Properties"];
+                    let chosen = usize::from(self.side_tab == SideTab::Properties);
+                    let id = self.salt.with("side-tabs");
+                    if let Some(i) = crate::theme::segmented_tabs(ui, id, &tabs, chosen) {
+                        self.side_tab = if i == 0 {
+                            SideTab::Elements
+                        } else {
+                            SideTab::Properties
+                        };
+                    }
+                    ui.add_space(10.0);
+                    match self.side_tab {
+                        SideTab::Elements => {
+                            egui::ScrollArea::vertical()
+                                .id_salt("elements")
+                                .auto_shrink(false)
+                                .show(ui, |ui| {
+                                    self.palette_ui(ui);
+                                    if self.tag.has_any() {
+                                        ui.add_space(12.0);
+                                        self.tags_ui(ui);
+                                    }
+                                });
+                        }
+                        SideTab::Properties if self.properties_panel => {
+                            egui::ScrollArea::vertical()
+                                .id_salt("properties")
+                                .auto_shrink(false)
+                                .show(ui, |ui| {
+                                    crate::theme::form_style(ui);
+                                    if self.properties_target().is_some() {
+                                        self.properties_body(ui);
+                                    } else {
+                                        ui.label(
+                                            RichText::new(
+                                                "Select an element or arrow to edit its properties.",
+                                            )
+                                            .weak(),
+                                        );
+                                    }
+                                });
+                        }
+                        SideTab::Properties => slot = Some(ui.available_rect_before_wrap()),
+                    }
+                });
+        } else if self.tag.has_any() || !perspectives.is_empty() {
             egui::Panel::left(self.salt.with(("elements", ELEMENTS_WIDTH, 2)))
                 .frame(palette_frame)
                 .resizable(true)
@@ -1047,39 +1130,14 @@ impl<T: DiagramView> Editor<T> {
                     egui::ScrollArea::vertical()
                         .auto_shrink(false)
                         .show(ui, |ui| {
-                            if !self.viewing {
-                                self.palette_ui(ui);
-                            }
-                            // While viewing, the perspective to show, as Structurizr's do.
+                            // The perspective to show, as Structurizr's do.
                             if !perspectives.is_empty() {
                                 self.perspective_ui(ui, &perspectives);
                                 ui.add_space(12.0);
                             }
                             if self.tag.has_any() {
-                                if !self.viewing {
-                                    ui.add_space(12.0);
-                                }
                                 self.tags_ui(ui);
                             }
-                        });
-                });
-        }
-        // With nothing or several selected, the canvas gets the room.
-        let editing = !self.viewing
-            && self.properties_panel
-            && (self.eng.selected_connection.is_some() || self.eng.selected().is_some());
-        if editing {
-            egui::Panel::right(self.salt.with("properties"))
-                .resizable(true)
-                .default_size(290.0)
-                .size_range(220.0..=480.0)
-                .show(ui, |ui| {
-                    egui::ScrollArea::vertical()
-                        .auto_shrink(false)
-                        .show(ui, |ui| {
-                            crate::theme::form_style(ui);
-                            panel_title(ui, "Properties");
-                            self.properties_body(ui);
                         });
                 });
         }
@@ -1100,6 +1158,34 @@ impl<T: DiagramView> Editor<T> {
                 node.set_label(text);
             });
         });
+        // Something selected on the canvas shows its properties on the next frame.
+        if !self.viewing && self.properties_target() != self.side_target {
+            ui.ctx().request_repaint();
+        }
+        slot
+    }
+
+    /// What the sidebar shows the properties of: the arrow or the element selected alone, by a
+    /// key of its own.
+    fn properties_target(&self) -> Option<String> {
+        if let Some(id) = &self.eng.selected_connection {
+            return Some(format!("arrow:{}", id.0));
+        }
+        self.eng.selected().map(|e| format!("element:{}", e.id().0))
+    }
+
+    /// The sidebar turns to the Properties when something else is selected, and back to the
+    /// Elements when nothing is; in between, it stays on the tab chosen.
+    fn follow_side_tab(&mut self) {
+        let target = self.properties_target();
+        if target != self.side_target {
+            self.side_tab = if target.is_some() {
+                SideTab::Properties
+            } else {
+                SideTab::Elements
+            };
+            self.side_target = target;
+        }
     }
 
     /// Keeps the selection in view when the canvas loses room on the right, as when the
@@ -2502,6 +2588,8 @@ impl<T: DiagramView> Editor<T> {
                         // Selecting it alone shows its properties; its name is focused then.
                         self.eng.select(&id);
                         self.focus_name = true;
+                        self.side_tab = SideTab::Properties;
+                        self.side_target = self.properties_target();
                     }
                 }
                 Key::Escape => {
@@ -2770,6 +2858,11 @@ pub trait DiagramEditor {
     /// rather than the app keeping one for the diagram.
     fn keeps_own_zoom(&self) -> bool {
         false
+    }
+    /// Shown after the diagram's name in the header, such as the view of a C4 model being
+    /// edited.
+    fn section_title(&self) -> Option<String> {
+        None
     }
     /// The editor's own buttons, after the page's in the toolbar, such as a C4 model's Add
     /// Person while its model is edited.

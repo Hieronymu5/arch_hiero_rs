@@ -843,20 +843,110 @@ pub fn choice_tab(ui: &mut Ui, text: &str, chosen: bool) -> egui::Response {
     .inner
 }
 
-/// Paints a side panel icon, 16 points across: a window with a bar down its left side.
-pub fn side_panel_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
-    let stroke = egui::Stroke::new(1.5, color);
-    let frame = egui::Rect::from_center_size(center, egui::vec2(14.0, 12.0));
-    painter.rect_stroke(
-        frame,
-        egui::CornerRadius::same(2),
-        stroke,
-        egui::StrokeKind::Middle,
+/// A tab in a bar of them, as the C4 model's: only its text until it's pointed at, in the
+/// accent then, and, chosen, bold in the accent, raised on the surface in an accent border.
+pub fn bar_tab(ui: &mut Ui, text: &str, chosen: bool) -> egui::Response {
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    // As wide as the text is bold, so it doesn't move when chosen.
+    let bold = crate::fonts::font_id(font.size, Weight::SemiBold);
+    let width = ui
+        .painter()
+        .layout_no_wrap(text.to_owned(), bold, Color32::PLACEHOLDER)
+        .size()
+        .x
+        + 20.0
+        + 2.0;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 30.0), egui::Sense::click());
+    paint_bar_tab(ui, rect, &response, text, chosen);
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, chosen, text));
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// Tabs of the same width side by side in a box as wide as there's room for, such as the
+/// editor's Elements and Properties; `id` keeps them apart from others. Returns the one
+/// clicked, by its place in `labels`.
+pub fn segmented_tabs(ui: &mut Ui, id: egui::Id, labels: &[&str], chosen: usize) -> Option<usize> {
+    let colors = palette(ui);
+    let (outer, _) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 36.0), egui::Sense::hover());
+    ui.painter().rect(
+        outer,
+        egui::CornerRadius::same(8),
+        ui.visuals().panel_fill,
+        egui::Stroke::new(1.0, colors.input_border),
+        egui::StrokeKind::Inside,
     );
-    let x = frame.left() + 4.5;
-    painter.line_segment(
-        [egui::pos2(x, frame.top()), egui::pos2(x, frame.bottom())],
-        stroke,
+    let inner = outer.shrink(3.0);
+    #[allow(clippy::cast_precision_loss, reason = "a few tabs")]
+    let each = inner.width() / labels.len().max(1) as f32;
+    let mut clicked = None;
+    for (i, label) in labels.iter().enumerate() {
+        #[allow(clippy::cast_precision_loss, reason = "a few tabs")]
+        let rect = egui::Rect::from_min_size(
+            egui::pos2(inner.left() + each * i as f32, inner.top()),
+            egui::vec2(each, inner.height()),
+        );
+        let response = ui
+            .interact(rect, id.with(i), egui::Sense::click())
+            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        response
+            .widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, i == chosen, *label));
+        paint_bar_tab(ui, rect, &response, label, i == chosen);
+        if response.clicked() {
+            clicked = Some(i);
+        }
+    }
+    clicked
+}
+
+/// Paints a [`bar_tab`] at `rect`, its text in the middle.
+fn paint_bar_tab(ui: &Ui, rect: egui::Rect, response: &egui::Response, text: &str, chosen: bool) {
+    if !ui.is_rect_visible(rect) {
+        return;
+    }
+    let colors = palette(ui);
+    let painter = ui.painter();
+    let radius = egui::CornerRadius::same(5);
+    if chosen {
+        // A faint shadow under it, as the prototype's.
+        painter.rect_filled(
+            rect.translate(egui::vec2(0.0, 1.0)),
+            radius,
+            Color32::from_black_alpha(38),
+        );
+        painter.rect(
+            rect,
+            radius,
+            colors.surface,
+            egui::Stroke::new(1.0, colors.accent),
+            egui::StrokeKind::Inside,
+        );
+    }
+    if response.has_focus() {
+        painter.rect_stroke(
+            rect.expand(2.0),
+            radius,
+            egui::Stroke::new(2.0, colors.accent),
+            egui::StrokeKind::Outside,
+        );
+    }
+    let font = egui::TextStyle::Button.resolve(ui.style());
+    let font = if chosen {
+        crate::fonts::font_id(font.size, Weight::SemiBold)
+    } else {
+        font
+    };
+    let color = if chosen || response.hovered() {
+        colors.accent
+    } else {
+        colors.text
+    };
+    painter.text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        text,
+        font,
+        color,
     );
 }
 

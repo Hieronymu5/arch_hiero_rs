@@ -19,8 +19,8 @@ application (two components) and a database, and the relationships between them.
 The model is a **tree** on the left: people, software systems with their containers and
 components, custom elements, then each deployment environment with its deployment nodes and
 what's deployed on them. Choosing what's chosen again chooses the whole model. Beside it are
-tabs, drawn as the Settings page's are. While editing, the icon in the tree's top-right corner
-hides it, leaving a strip with the icon to show it again; the app remembers which, between runs:
+tabs, in a bar. While editing, the tree shows beside the Properties only: a view being edited
+has the room.
 
 - **Views:** the views of what's chosen, as tabs of their own. The whole model's **System
   Context** shows every person, software system, and custom element; a system's **Container**
@@ -29,7 +29,8 @@ hides it, leaving a strip with the icon to show it again; the app remembers whic
   an environment's **Deployment** view everything deployed in it, its nodes drawn as boundaries.
   Relationships between what's inside systems and containers are shown between those too
   (implied, as Structurizr implies them). A system or container that holds something opens its
-  view when clicked.
+  view when clicked, and so, on a deployment view, does an instance of one; an instance's
+  properties offer that view too (**Edit Component View**, say), to edit it.
 - **Properties:** what's chosen in the tree, as a form.
 - **DSL** and **JSON:** the model written as Structurizr DSL (with its implied relationships
   written out, as `!impliedRelationships false`), or as a `workspace.json`, coloured by syntax.
@@ -59,10 +60,13 @@ While editing:
   container; on a deployment view, a deployment node (a boundary) at the environment's top or
   in a node, an infrastructure node in a node, and an instance in a node (of the model's first
   container, changed in its properties). A container's kind, such as a database, is a tag, given
-  on its Look.
-- [x] What's selected in the view shows beside it: an element's **Properties** (the model's form,
-  as on the Properties tab) and its **Look**: the shape style and the colour style it takes, from
-  the workspace's styles, each by the tag it's given. A relationship shows its properties.
+  in its Look.
+- [x] While editing, the canvas's sidebar has two tabs, **Elements** (the palette) and
+  **Properties**, as every editor's has; selecting something in the view turns it to the
+  Properties: an element's (the model's form, as on the Properties tab) with its **Look** under
+  them, the shape style and the colour style it takes, from the workspace's styles, each by the
+  tag it's given (shown only when the workspace has such styles); or a relationship's. The view's
+  name follows the diagram's in the header, rather than above the view.
 - [x] Drawing a relationship adds it to the model, with those it implies, and its copies on
   instances deployed of its ends in the same environment and deployment group, as Structurizr
   makes them. Structurizr allows one relationship each way between two elements for each

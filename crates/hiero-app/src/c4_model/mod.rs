@@ -35,7 +35,7 @@ use hiero_core::structurizr::model::views::{
 };
 use hiero_core::structurizr::model::{from_stored, to_stored};
 use hiero_editor::editor::{Change, DiagramEditor, DiagramRequest, Editor};
-use hiero_editor::theme::{choice_tab, page_button, palette, side_panel_icon};
+use hiero_editor::theme::{bar_tab, page_button, palette};
 use hiero_registry::c4_model::{DrawnModelView, apply_view_edit, model_view};
 use serde_json::Value;
 
@@ -71,7 +71,7 @@ impl Tab {
         }
     }
 
-    /// Whether the model's tree shows beside it.
+    /// Whether the model's tree shows beside it, while viewing.
     const fn has_tree(self) -> bool {
         matches!(self, Self::Views | Self::Properties)
     }
@@ -88,17 +88,10 @@ impl Tab {
     }
 }
 
-/// What shows beside a view being edited, for what's selected in it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum SideTab {
-    Properties,
-    Look,
-}
-
 /// When the views are drawn, for the diagrams they're drawn as: any fixed date will do.
 const DRAWN_AT: &str = "2026-01-01T00:00:00.000Z";
 
-const HELP: &str = "• A C4 model keeps a whole Structurizr workspace. Its model is the tree on the left: choose an element to see the views of it, or its properties; choose it again to see the whole model.\n• Views: each is drawn from the model, with everything at its level. Click a system or container that opens a view to see it. While editing, drag elements to arrange a view, add elements from the palette, draw relationships, and type names: each changes the model. What's selected shows its properties and its look beside the view. Deleting an element deletes it from the model; on a deployment view, deleting a relationship copied onto instances hides it there.\n• Properties: while editing, change what's chosen in the tree, add to it, or delete it; add people, systems, and environments from the toolbar.\n• DSL and JSON: the model as Structurizr writes it. While editing, type a workspace and Apply it, or upload one, to replace the model; where elements are in the views is kept.\n• Styles: how the views are drawn, by tag. Compact and the line thickness are in Settings, under Appearance.\n• Snapshots: the C4 diagrams Snapshot made of the model's views.";
+const HELP: &str = "• A C4 model keeps a whole Structurizr workspace. Its model is the tree on the left: choose an element to see the views of it, or its properties; choose it again to see the whole model.\n• Views: each is drawn from the model, with everything at its level. Click a system or container that opens a view to see it, or, on a deployment view, an instance of one. While editing, the tree is left out, so the view has the room; drag elements to arrange a view, add elements from the palette, draw relationships, and type names: each changes the model. What's selected shows its properties, with its look, on the sidebar's Properties tab. Deleting an element deletes it from the model; on a deployment view, deleting a relationship copied onto instances hides it there.\n• Properties: while editing, change what's chosen in the tree, add to it, or delete it; add people, systems, and environments from the toolbar.\n• DSL and JSON: the model as Structurizr writes it. While editing, type a workspace and Apply it, or upload one, to replace the model; where elements are in the views is kept.\n• Styles: how the views are drawn, by tag. Compact and the line thickness are in Settings, under Appearance.\n• Snapshots: the C4 diagrams Snapshot made of the model's views.";
 
 /// A C4 model's page, as the app's editor of it.
 pub struct ModelEditor {
@@ -127,8 +120,6 @@ pub struct ModelEditor {
     /// Counts the times the workspace was put back from outside, so the forms read it again.
     generation: u64,
     source: source::SourceState,
-    /// What shows beside a view being edited.
-    side_tab: SideTab,
     /// The diagrams under the model, such as the snapshots taken of it.
     snapshots: Vec<SnapshotRow>,
     /// What the app is asked to do, such as open a snapshot.
@@ -167,14 +158,14 @@ impl ModelEditor {
             expanded: BTreeSet::new(),
             generation: 0,
             source: source::SourceState::default(),
-            side_tab: SideTab::Properties,
             snapshots: Vec::new(),
             request: None,
             diagram_id: diagram.meta.id.clone(),
             zoomed_view: None,
         };
         editor.canvas.set_viewing(true);
-        // What's selected shows the model's properties, beside the canvas, not the C4 type's.
+        // What's selected shows the model's properties, in the canvas's sidebar, not the C4
+        // type's.
         editor.canvas.set_properties_panel(false);
         editor.redraw();
         editor
@@ -302,12 +293,13 @@ impl ModelEditor {
     fn tabs_ui(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
             ui.add_space(f32::from(hiero_editor::theme::CONTENT_INSET) + 8.0);
-            ui.spacing_mut().item_spacing.x = 8.0;
+            // Close together, as the prototype's view bar.
+            ui.spacing_mut().item_spacing.x = 2.0;
             for tab in Tab::ALL {
                 if tab == Tab::Snapshots && self.snapshots.is_empty() {
                     continue;
                 }
-                if choice_tab(ui, tab.label(), self.tab == tab)
+                if bar_tab(ui, tab.label(), self.tab == tab)
                     .on_hover_text(tab.hint())
                     .clicked()
                 {
@@ -332,9 +324,13 @@ impl ModelEditor {
         if offered.is_empty() {
             return;
         }
-        ui.add_space(4.0);
-        ui.add(egui::Separator::default().vertical().spacing(8.0));
-        ui.add_space(4.0);
+        // A short line between, in the inputs' border colour.
+        let (bar, _) = ui.allocate_exact_size(egui::vec2(7.0, 30.0), egui::Sense::hover());
+        ui.painter().vline(
+            bar.center().x,
+            (bar.center().y - 11.0)..=(bar.center().y + 11.0),
+            egui::Stroke::new(1.0, palette(ui).input_border),
+        );
         let mut chosen = None;
         for choice in &offered {
             let label = match choice.kind {
@@ -345,7 +341,7 @@ impl ModelEditor {
                 kind => kind.label().to_owned(),
             };
             let name = view_name(&self.workspace, choice);
-            if choice_tab(ui, &label, self.view.as_ref() == Some(choice))
+            if bar_tab(ui, &label, self.view.as_ref() == Some(choice))
                 .on_hover_text(name)
                 .clicked()
             {
@@ -373,8 +369,13 @@ impl ModelEditor {
                 .weak(),
             );
         }
+        // Leaves are marked, to line up with the toggles, only when there are toggles.
+        let nested = model
+            .iter()
+            .chain(&deployment)
+            .any(|n| !n.children.is_empty());
         for node in model.iter().chain(&deployment) {
-            self.tree_node(ui, node, 0, &mut chose, &mut toggled);
+            self.tree_node(ui, node, 0, nested, &mut chose, &mut toggled);
         }
         if let Some(id) = toggled
             && !self.expanded.remove(&id)
@@ -393,6 +394,7 @@ impl ModelEditor {
         ui: &mut Ui,
         node: &ModelTreeNode,
         depth: usize,
+        nested: bool,
         chose: &mut Option<String>,
         toggled: &mut Option<String>,
     ) {
@@ -400,10 +402,13 @@ impl ModelEditor {
         let colors = palette(ui);
         ui.horizontal(|ui| {
             // As the diagram list's tree: each level indented, a boxed + or − that shows or
-            // hides what an element holds, and a boxed − beside one that holds nothing.
+            // hides what an element holds, and a boxed − beside one that holds nothing, unless
+            // nothing in the tree holds anything.
             ui.add_space(depth as f32 * crate::pages::TREE_INDENT);
             if node.children.is_empty() {
-                crate::pages::leaf_marker(ui);
+                if nested {
+                    crate::pages::leaf_marker(ui);
+                }
             } else {
                 let hint = if expanded {
                     format!("Hide what {} holds", node.name)
@@ -448,7 +453,7 @@ impl ModelEditor {
         });
         if expanded {
             for child in &node.children {
-                self.tree_node(ui, child, depth + 1, chose, toggled);
+                self.tree_node(ui, child, depth + 1, nested, chose, toggled);
             }
         }
     }
@@ -479,24 +484,21 @@ impl ModelEditor {
             return;
         }
         self.keep_view_zoom(ui.ctx());
-        // Editing, what's selected in the view shows its properties and look beside it.
-        let side = !self.viewing && self.selected_in_view().is_some();
         let salt = self.salt;
         let rect = ui.available_rect_before_wrap();
         ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
             ui.set_clip_rect(rect);
-            if side {
-                egui::Panel::right(salt.with("selected"))
-                    .resizable(true)
-                    .default_size(300.0)
-                    .size_range(240.0..=480.0)
-                    .show(ui, |ui| {
-                        egui::ScrollArea::vertical()
-                            .auto_shrink(false)
-                            .show(ui, |ui| self.side_ui(ui));
-                    });
+            // Editing, the canvas's sidebar leaves its Properties tab to what's selected in the
+            // view, as the model has it.
+            if let Some(slot) = self.canvas.ui_beside(ui) {
+                ui.scope_builder(egui::UiBuilder::new().max_rect(slot), |ui| {
+                    ui.set_clip_rect(slot);
+                    egui::ScrollArea::vertical()
+                        .id_salt(salt.with("selected"))
+                        .auto_shrink(false)
+                        .show(ui, |ui| self.side_ui(ui));
+                });
             }
-            egui::CentralPanel::no_frame().show(ui, |ui| self.canvas.ui(ui));
         });
         // A system or container clicked opens its view.
         if let Some(DiagramRequest::Open { diagram, .. }) = self.canvas.take_request()
@@ -518,9 +520,6 @@ impl ModelEditor {
         after.content = self.canvas.content();
         let edit = apply_view_edit(&self.workspace, &drawn, &after);
         self.notice = edit.notices.last().cloned();
-        if edit.added.is_some() {
-            self.side_tab = SideTab::Properties;
-        }
         if edit.workspace == self.workspace {
             // Nothing the model holds changed: the view goes back to how the model draws it.
             self.redraw();
@@ -560,10 +559,13 @@ impl ModelEditor {
         self.zoomed_view = Some(kept);
     }
 
-    /// Beside a view being edited, what's selected in it: an element's properties and look, on
-    /// two tabs, or a relationship's properties.
+    /// On the Properties tab of the sidebar of a view being edited, what's selected in it: an
+    /// element's properties, with its look, or a relationship's.
     fn side_ui(&mut self, ui: &mut Ui) {
         let Some(selected) = self.selected_in_view() else {
+            ui.label(
+                RichText::new("Select an element or relationship to edit its properties.").weak(),
+            );
             return;
         };
         hiero_editor::theme::form_style(ui);
@@ -572,30 +574,7 @@ impl ModelEditor {
                 hiero_editor::widgets::panel_title(ui, "Relationship");
                 self.relationship_form(ui, &id)
             }
-            Selected::Element(id) => {
-                // An instance has no look of its own: what it's an instance of has.
-                let instance = index_model(&self.workspace)
-                    .element(&id)
-                    .is_some_and(|e| is_instance(e.model_type));
-                if !instance {
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 8.0;
-                        for (tab, label) in
-                            [(SideTab::Properties, "Properties"), (SideTab::Look, "Look")]
-                        {
-                            if choice_tab(ui, label, self.side_tab == tab).clicked() {
-                                self.side_tab = tab;
-                            }
-                        }
-                    });
-                    ui.add_space(6.0);
-                }
-                if !instance && self.side_tab == SideTab::Look {
-                    self.look_form(ui, &id)
-                } else {
-                    self.element_form(ui, &id)
-                }
-            }
+            Selected::Element(id) => self.element_form(ui, &id),
         };
         // Beside the view, what's chosen in the tree, and the view, stay as they are.
         if let Some(mut edit) = edit {
@@ -644,62 +623,6 @@ impl ModelEditor {
             self.commit(next, None);
         }
     }
-}
-
-/// How big the button that hides and shows the tree is, square.
-const TOGGLE: f32 = 26.0;
-
-/// The button at `at`, in the tree's top-right corner, that hides it, or, when it's `hidden`,
-/// shows it again: an icon, muted until it's pointed at.
-fn tree_toggle(ui: &mut Ui, at: egui::Rect, hidden: bool) {
-    let name = if hidden {
-        "Show the model tree"
-    } else {
-        "Hide the model tree"
-    };
-    let response = ui
-        .interact(
-            at,
-            Id::unique(("hiero-app.c4-model.tree-toggle", hidden)),
-            egui::Sense::click(),
-        )
-        .on_hover_text(name)
-        .on_hover_cursor(egui::CursorIcon::PointingHand);
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
-    let colors = palette(ui);
-    let color = if response.hovered() {
-        colors.accent
-    } else {
-        colors.text_muted
-    };
-    if response.hovered() {
-        ui.painter().rect_filled(
-            at,
-            egui::CornerRadius::same(4),
-            colors.accent.gamma_multiply(0.12),
-        );
-    }
-    side_panel_icon(ui.painter(), at.center(), color);
-    if response.clicked() {
-        set_tree_hidden(ui.ctx(), !hidden);
-    }
-}
-
-/// Where whether the model's tree is hidden while editing is kept, between runs.
-fn tree_hidden_key() -> Id {
-    Id::unique("hiero-app.c4-model.tree-hidden")
-}
-
-/// Whether the model's tree is hidden while editing, as it was last left.
-fn tree_hidden(ctx: &egui::Context) -> bool {
-    ctx.data_mut(|d| d.get_persisted(tree_hidden_key()))
-        .unwrap_or(false)
-}
-
-fn set_tree_hidden(ctx: &egui::Context, hidden: bool) {
-    ctx.data_mut(|d| d.insert_persisted(tree_hidden_key(), hidden));
-    // The tree is drawn before the click is handled: shown, or hidden, on the next frame.
-    ctx.request_repaint();
 }
 
 /// What's selected in a view, as the model has it.
@@ -761,7 +684,6 @@ impl ModelEditor {
         Option<String>,
         Option<String>,
         Option<ModelViewChoice>,
-        SideTab,
         usize,
         u64,
     ) {
@@ -770,7 +692,6 @@ impl ModelEditor {
             self.selected.clone(),
             self.selected_relationship.clone(),
             self.view.clone(),
-            self.side_tab,
             self.expanded.len(),
             self.generation,
         )
@@ -815,47 +736,19 @@ impl ModelEditor {
             top: 4,
             bottom: 4,
         });
-        // While editing, the tree can be hidden, to give the view or form the room, by the
-        // button in its top-right corner; hidden, a strip with the button is left.
-        let hidden = !self.viewing && tree_hidden(ui.ctx());
-        if self.tab.has_tree() && !hidden {
+        // Viewing, the tree shows beside the views and the properties; editing, only beside the
+        // properties, so a view being edited has the room.
+        let tree = self.tab.has_tree() && (self.viewing || self.tab == Tab::Properties);
+        if tree {
             egui::Panel::left(self.salt.with("tree"))
                 .frame(tree_frame)
                 .resizable(true)
                 .default_size(260.0)
                 .size_range(180.0..=480.0)
                 .show(ui, |ui| {
-                    let corner = ui.max_rect();
                     egui::ScrollArea::vertical()
                         .auto_shrink(false)
                         .show(ui, |ui| self.tree_ui(ui));
-                    if !self.viewing {
-                        let at = egui::Rect::from_min_size(
-                            egui::pos2(corner.right() - TOGGLE, corner.top()),
-                            egui::vec2(TOGGLE, TOGGLE),
-                        );
-                        tree_toggle(ui, at, false);
-                    }
-                });
-        } else if self.tab.has_tree() {
-            egui::Panel::left(self.salt.with("tree-hidden"))
-                .frame(
-                    egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
-                        left: inset,
-                        right: 4,
-                        top: 4,
-                        bottom: 4,
-                    }),
-                )
-                .resizable(false)
-                .exact_size(f32::from(inset) + 4.0 + TOGGLE)
-                .show(ui, |ui| {
-                    let corner = ui.max_rect();
-                    let at = egui::Rect::from_min_size(
-                        egui::pos2(corner.right() - TOGGLE, corner.top()),
-                        egui::vec2(TOGGLE, TOGGLE),
-                    );
-                    tree_toggle(ui, at, true);
                 });
         }
         egui::CentralPanel::no_frame().show(ui, |ui| match self.tab {
@@ -967,7 +860,6 @@ impl DiagramEditor for ModelEditor {
     fn set_viewing(&mut self, viewing: bool) {
         self.viewing = viewing;
         self.canvas.set_viewing(viewing);
-        self.side_tab = SideTab::Properties;
         self.notice = None;
         self.source.clear();
     }
@@ -1044,6 +936,12 @@ impl DiagramEditor for ModelEditor {
 
     fn take_request(&mut self) -> Option<DiagramRequest> {
         self.request.take()
+    }
+
+    fn section_title(&self) -> Option<String> {
+        // While editing a view, its name, which isn't shown above it.
+        let choice = &self.drawn.as_ref()?.choice;
+        (!self.viewing && self.tab == Tab::Views).then(|| view_name(&self.workspace, choice))
     }
 
     fn toolbar_ui(&mut self, ui: &mut Ui) {
