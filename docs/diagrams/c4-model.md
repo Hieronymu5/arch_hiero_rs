@@ -30,7 +30,8 @@ has the room.
   Relationships between what's inside systems and containers are shown between those too
   (implied, as Structurizr implies them). A system or container that holds something opens its
   view when clicked, and so, on a deployment view, does an instance of one; an instance's
-  properties offer that view too (**Edit Component View**, say), to edit it.
+  properties offer that view too (**Edit Component View**, say), to edit it. **Back** returns to
+  the view each link was followed from, in turn, before it leaves the model.
 - **Properties:** what's chosen in the tree, as a form.
 - **DSL** and **JSON:** the model written as Structurizr DSL (with its implied relationships
   written out, as `!impliedRelationships false`), or as a `workspace.json`, coloured by syntax.

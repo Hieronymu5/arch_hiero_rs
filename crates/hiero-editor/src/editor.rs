@@ -2859,6 +2859,11 @@ pub trait DiagramEditor {
     fn keeps_own_zoom(&self) -> bool {
         false
     }
+    /// Goes back a step within the diagram, such as to the view of a C4 model a link was
+    /// followed from; false when there's no such step, and Back leaves the diagram.
+    fn go_back(&mut self) -> bool {
+        false
+    }
     /// Shown after the diagram's name in the header, such as the view of a C4 model being
     /// edited.
     fn section_title(&self) -> Option<String> {

@@ -128,6 +128,9 @@ pub struct ModelEditor {
     diagram_id: DiagramId,
     /// What the zoom of the view showing is kept as, once it's been restored or fitted.
     zoomed_view: Option<String>,
+    /// Where each link followed was followed from: what was chosen in the tree, and the view,
+    /// the latest last. Back goes to them in turn.
+    trail: Vec<(Option<String>, Option<ModelViewChoice>)>,
 }
 
 impl ModelEditor {
@@ -162,6 +165,7 @@ impl ModelEditor {
             request: None,
             diagram_id: diagram.meta.id.clone(),
             zoomed_view: None,
+            trail: Vec::new(),
         };
         editor.canvas.set_viewing(true);
         // What's selected shows the model's properties, in the canvas's sidebar, not the C4
@@ -257,6 +261,16 @@ impl ModelEditor {
         if changed_view {
             self.canvas.show_from_start();
         }
+    }
+
+    /// Follows a link to `choice`, as clicking a system that opens a view does: Back comes
+    /// back to the view showing now.
+    fn follow_to(&mut self, choice: ModelViewChoice) {
+        if self.view.as_ref() != Some(&choice) {
+            self.trail.push((self.selected.clone(), self.view.clone()));
+        }
+        self.tab = Tab::Views;
+        self.show_view(choice);
     }
 
     /// Shows `choice`, with what it's of chosen in the tree.
@@ -504,7 +518,7 @@ impl ModelEditor {
         if let Some(DiagramRequest::Open { diagram, .. }) = self.canvas.take_request()
             && let Some(choice) = choice_of_key(&diagram.0)
         {
-            self.show_view(choice);
+            self.follow_to(choice);
         }
         if let Some(notice) = self.canvas.take_notice() {
             self.notice = Some(notice);
@@ -938,6 +952,21 @@ impl DiagramEditor for ModelEditor {
         self.request.take()
     }
 
+    fn go_back(&mut self) -> bool {
+        let Some((selected, view)) = self.trail.pop() else {
+            return false;
+        };
+        if let Some(id) = &selected {
+            self.expand_to(id);
+        }
+        self.selected = selected;
+        self.selected_relationship = None;
+        self.tab = Tab::Views;
+        self.view = view;
+        self.redraw();
+        true
+    }
+
     fn section_title(&self) -> Option<String> {
         // While editing a view, its name, which isn't shown above it.
         let choice = &self.drawn.as_ref()?.choice;
@@ -1017,5 +1046,36 @@ impl ModelEditor {
         {
             self.tab = tab;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn back_returns_to_the_view_a_link_was_followed_from() {
+        let bakery = hiero_store::seed_diagrams()
+            .into_iter()
+            .find(|d| d.meta.name == "Bakery & Coffee Shop")
+            .unwrap();
+        let mut model = ModelEditor::new(&bakery);
+        let start = model.view.clone().unwrap();
+        assert_eq!(start.kind, ModelViewKind::Deployment);
+        // Nothing followed yet: Back leaves the model.
+        assert!(!model.go_back());
+        let index = index_model(&model.workspace);
+        let api = index
+            .elements()
+            .iter()
+            .find(|e| e.name == "Middle Tier API" && e.model_type == ModelType::Container)
+            .unwrap()
+            .id
+            .clone();
+        model.follow_to(ModelViewChoice::of(ModelViewKind::Component, &api));
+        assert_eq!(model.view.as_ref().unwrap().kind, ModelViewKind::Component);
+        assert!(model.go_back());
+        assert_eq!(model.view, Some(start));
+        assert!(!model.go_back());
     }
 }

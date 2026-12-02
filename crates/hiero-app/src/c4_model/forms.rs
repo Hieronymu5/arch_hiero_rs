@@ -168,8 +168,7 @@ impl ModelEditor {
             self.generation += 1;
         }
         if let Some(choice) = edit.show {
-            self.tab = super::Tab::Views;
-            self.show_view(choice);
+            self.follow_to(choice);
         }
     }
 

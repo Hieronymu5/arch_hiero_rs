@@ -2016,7 +2016,13 @@ impl App {
             }
         }
         match action {
-            Some("back") => self.go_back(),
+            // Back a step within the diagram first, such as to the view a link was followed
+            // from in a C4 model.
+            Some("back") => {
+                if !self.open.as_mut().is_some_and(|o| o.editor.go_back()) {
+                    self.go_back();
+                }
+            }
             Some("details") => self.start_details(),
             Some("drawio") => self.export(id, None, ExportFormat::Drawio),
             Some("structurizr") => self.export(id, None, ExportFormat::Structurizr),
