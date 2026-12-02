@@ -1019,43 +1019,6 @@ pub fn bar_tab(ui: &mut Ui, text: &str, chosen: bool) -> egui::Response {
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// Tabs of the same width side by side in a box as wide as there's room for, such as the
-/// editor's Elements and Properties; `id` keeps them apart from others. Returns the one
-/// clicked, by its place in `labels`.
-pub fn segmented_tabs(ui: &mut Ui, id: egui::Id, labels: &[&str], chosen: usize) -> Option<usize> {
-    let colors = palette(ui);
-    let (outer, _) =
-        ui.allocate_exact_size(egui::vec2(ui.available_width(), 36.0), egui::Sense::hover());
-    ui.painter().rect(
-        outer,
-        egui::CornerRadius::same(8),
-        ui.visuals().panel_fill,
-        egui::Stroke::new(1.0, colors.input_border),
-        egui::StrokeKind::Inside,
-    );
-    let inner = outer.shrink(3.0);
-    #[allow(clippy::cast_precision_loss, reason = "a few tabs")]
-    let each = inner.width() / labels.len().max(1) as f32;
-    let mut clicked = None;
-    for (i, label) in labels.iter().enumerate() {
-        #[allow(clippy::cast_precision_loss, reason = "a few tabs")]
-        let rect = egui::Rect::from_min_size(
-            egui::pos2(inner.left() + each * i as f32, inner.top()),
-            egui::vec2(each, inner.height()),
-        );
-        let response = ui
-            .interact(rect, id.with(i), egui::Sense::click())
-            .on_hover_cursor(egui::CursorIcon::PointingHand);
-        response
-            .widget_info(|| egui::WidgetInfo::selected(egui::Role::Tab, true, i == chosen, *label));
-        paint_bar_tab(ui, rect, &response, label, i == chosen);
-        if response.clicked() {
-            clicked = Some(i);
-        }
-    }
-    clicked
-}
-
 /// Paints a [`bar_tab`] at `rect`, its text in the middle.
 fn paint_bar_tab(ui: &Ui, rect: egui::Rect, response: &egui::Response, text: &str, chosen: bool) {
     if !ui.is_rect_visible(rect) {

@@ -89,6 +89,14 @@ impl Tab {
 }
 
 /// When the views are drawn, for the diagrams they're drawn as: any fixed date will do.
+/// The extra room between the elements in the model tree, each a name over its type.
+const TREE_GAP: f32 = 8.0;
+/// The size of an element's name in the model tree, and of its type under it.
+const TREE_NAME_SIZE: f32 = 15.5;
+const TREE_TYPE_SIZE: f32 = 12.0;
+/// How far the tree's + or − box is lowered, to sit level with the name.
+const TREE_MARKER_DROP: f32 = 2.0;
+
 const DRAWN_AT: &str = "2026-01-01T00:00:00.000Z";
 
 const HELP: &str = "• A C4 model keeps a whole Structurizr workspace. Its model is the tree on the left: choose an element to see the views of it, or its properties; choose it again to see the whole model.\n• Views: each is drawn from the model, with everything at its level. Click a system or container that opens a view to see it, or, on a deployment view, an instance of one. While editing, the tree is left out, so the view has the room; drag elements to arrange a view, add elements from the palette, draw relationships, and type names: each changes the model. What's selected shows its properties, with its look, on the sidebar's Properties tab. Deleting an element deletes it from the model; on a deployment view, deleting a relationship copied onto instances hides it there.\n• Properties: while editing, change what's chosen in the tree, add to it, or delete it; add people, systems, and environments from the toolbar.\n• DSL and JSON: the model as Structurizr writes it. While editing, type a workspace and Apply it, or upload one, to replace the model; where elements are in the views is kept.\n• Styles: how the views are drawn, by tag. Compact and the line thickness are in Settings, under Appearance.\n• Snapshots: the C4 diagrams Snapshot made of the model's views.";
@@ -414,25 +422,30 @@ impl ModelEditor {
     ) {
         let expanded = self.expanded.contains(&node.id);
         let colors = palette(ui);
-        ui.horizontal(|ui| {
+        // Lined up at the top, so the toggle stays beside the name, its type under it.
+        ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
             // As the diagram list's tree: each level indented, a boxed + or − that shows or
             // hides what an element holds, and a boxed − beside one that holds nothing, unless
             // nothing in the tree holds anything.
             ui.add_space(depth as f32 * crate::pages::TREE_INDENT);
-            if node.children.is_empty() {
-                if nested {
-                    crate::pages::leaf_marker(ui);
-                }
-            } else {
-                let hint = if expanded {
-                    format!("Hide what {} holds", node.name)
+            // Lowered to sit level with the name, which is larger than the box.
+            ui.vertical(|ui| {
+                ui.add_space(TREE_MARKER_DROP);
+                if node.children.is_empty() {
+                    if nested {
+                        crate::pages::leaf_marker(ui);
+                    }
                 } else {
-                    format!("Show what {} holds", node.name)
-                };
-                if crate::pages::tree_toggle(ui, expanded, &hint).clicked() {
-                    *toggled = Some(node.id.clone());
+                    let hint = if expanded {
+                        format!("Hide what {} holds", node.name)
+                    } else {
+                        format!("Show what {} holds", node.name)
+                    };
+                    if crate::pages::tree_toggle(ui, expanded, &hint).clicked() {
+                        *toggled = Some(node.id.clone());
+                    }
                 }
-            }
+            });
             let kind = match node.kind {
                 TreeKind::Element(t) => type_label(t),
                 TreeKind::Environment => "Deployment Environment",
@@ -442,16 +455,12 @@ impl ModelEditor {
             let name = if selected {
                 RichText::new(&node.name)
                     .color(colors.accent)
-                    .font(hiero_editor::fonts::bold(15.0))
+                    .font(hiero_editor::fonts::bold(TREE_NAME_SIZE))
             } else {
-                RichText::new(&node.name).color(colors.text)
+                RichText::new(&node.name)
+                    .size(TREE_NAME_SIZE)
+                    .color(colors.text)
             };
-            let response = ui
-                .add(egui::Label::new(name).sense(egui::Sense::click()))
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            response.widget_info(|| {
-                egui::WidgetInfo::selected(egui::Role::TreeItem, true, selected, &node.name)
-            });
             let mut hint = kind.to_owned();
             if let Some(t) = &node.technology {
                 hint.push_str(&format!(" · {t}"));
@@ -460,11 +469,22 @@ impl ModelEditor {
                 hint.push('\n');
                 hint.push_str(d);
             }
-            if response.on_hover_text(hint).clicked() {
-                *chose = Some(node.id.clone());
-            }
-            ui.label(RichText::new(kind).weak().small());
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                let response = ui
+                    .add(egui::Label::new(name).sense(egui::Sense::click()))
+                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+                response.widget_info(|| {
+                    egui::WidgetInfo::selected(egui::Role::TreeItem, true, selected, &node.name)
+                });
+                if response.on_hover_text(hint).clicked() {
+                    *chose = Some(node.id.clone());
+                }
+                ui.label(RichText::new(kind).weak().size(TREE_TYPE_SIZE));
+            });
         });
+        // Room between elements, now each takes two lines.
+        ui.add_space(TREE_GAP);
         if expanded {
             for child in &node.children {
                 self.tree_node(ui, child, depth + 1, nested, chose, toggled);
@@ -510,7 +530,9 @@ impl ModelEditor {
                     egui::ScrollArea::vertical()
                         .id_salt(salt.with("selected"))
                         .auto_shrink(false)
-                        .show(ui, |ui| self.side_ui(ui));
+                        .show(ui, |ui| {
+                            hiero_editor::editor::sidebar_content(ui, |ui| self.side_ui(ui));
+                        });
                 });
             }
         });
@@ -730,12 +752,16 @@ impl ModelEditor {
         if self.tab == Tab::Snapshots && self.snapshots.is_empty() {
             self.tab = Tab::Views;
         }
-        ui.add_space(6.0);
-        self.tabs_ui(ui);
-        ui.add_space(6.0);
+        // Editing, the tabs are left out: what's edited is what was showing when Edit was
+        // pressed, and the toolbar's line is over it.
+        if self.viewing {
+            ui.add_space(6.0);
+            self.tabs_ui(ui);
+            ui.add_space(6.0);
+        }
         // Under the tabs, a line from edge to edge, as under the toolbar, over the tree and
         // what's beside it.
-        if self.tab.has_tree() {
+        if self.viewing && self.tab.has_tree() {
             let y = ui.cursor().top();
             ui.painter().hline(
                 ui.max_rect().x_range(),

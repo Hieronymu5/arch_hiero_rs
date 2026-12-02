@@ -19,8 +19,9 @@ application (two components) and a database, and the relationships between them.
 The model is a **tree** on the left: people, software systems with their containers and
 components, custom elements, then each deployment environment with its deployment nodes and
 what's deployed on them. Choosing what's chosen again chooses the whole model. Beside it are
-tabs, in a bar. While editing, the tree shows beside the Properties only: a view being edited
-has the room.
+tabs, in a bar. While editing, the bar is left out, so what's edited is the tab that was
+showing when Edit was pressed, and the tree shows beside the Properties only: a view being
+edited has the room.
 
 - **Views:** the views of what's chosen, as tabs of their own. The whole model's **System
   Context** shows every person, software system, and custom element; a system's **Container**
@@ -74,7 +75,8 @@ While editing:
   description.
 - [x] Typing an element's name, description, or technology changes the model's; a name taken by
   another element of the same type in the same place is refused.
-- [x] Deleting an element deletes it from the model, with what it holds, its relationships, and
+- [x] Deleting an element (**Delete from Model**, at the top of its properties, or **Delete from
+  Environment** for an instance) deletes it from the model, with what it holds, its relationships, and
   the instances deployed of it, and takes it out of every view. On a deployment view, deleting a
   relationship copied onto instances hides it from that view (`archhiero.hiddenRelationships`);
   **Show Hidden** shows everything hidden again.

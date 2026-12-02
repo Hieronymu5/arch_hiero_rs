@@ -22,7 +22,7 @@ use hiero_core::stored::{ContentError, StoredContent};
 use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
 use crate::theme::{element_button, page_button, palette, selection_color};
 use crate::view::{View, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP};
-use crate::widgets::{self, heading, panel_title, select, text_field};
+use crate::widgets::{self, heading, select, text_field};
 
 mod inline;
 mod tags;
@@ -265,6 +265,19 @@ pub struct Change {
     /// For an editor that keeps the diagram's own fields, such as a C4 model's workspace: the
     /// fields before the change. None when they didn't change.
     pub fields: Option<BTreeMap<String, serde_json::Value>>,
+}
+
+/// What's on the editing sidebar, kept in from its right edge as from its left, where the
+/// sidebar itself has no margin, so a scroll bar runs in that gap rather than over the fields.
+/// A page drawing the properties in the slot [`Editor::ui_beside`] gives it uses this too.
+pub fn sidebar_content<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
+    egui::Frame::new()
+        .inner_margin(egui::Margin {
+            right: crate::theme::CONTENT_INSET + 8,
+            ..Default::default()
+        })
+        .show(ui, add)
+        .inner
 }
 
 /// Which of the sidebar's tabs shows while editing.
@@ -1068,23 +1081,35 @@ impl<T: DiagramView> Editor<T> {
         // While editing, wide enough for the properties, as the prototype's 18rem.
         const SIDEBAR_WIDTH: f32 = 290.0;
         if !self.viewing {
+            // No margin on the right: what scrolls keeps it inside, so its scroll bar runs at
+            // the panel's edge rather than over the fields.
+            let sidebar_frame = palette_frame.inner_margin(egui::Margin {
+                left: inset,
+                right: 0,
+                top: 2,
+                bottom: 2,
+            });
             egui::Panel::left(self.salt.with("sidebar"))
-                .frame(palette_frame)
+                .frame(sidebar_frame)
                 .resizable(true)
                 .default_size(SIDEBAR_WIDTH)
                 .size_range(220.0..=480.0)
                 .show(ui, |ui| {
+                    // The panel keeps the width of what's in it, and the tabs are only as wide
+                    // as their names: filled, so it keeps its own.
+                    ui.set_min_width(ui.available_width());
                     ui.add_space(4.0);
-                    let tabs = ["Elements", "Properties"];
-                    let chosen = usize::from(self.side_tab == SideTab::Properties);
-                    let id = self.salt.with("side-tabs");
-                    if let Some(i) = crate::theme::segmented_tabs(ui, id, &tabs, chosen) {
-                        self.side_tab = if i == 0 {
-                            SideTab::Elements
-                        } else {
-                            SideTab::Properties
-                        };
-                    }
+                    // As the tabs of a page's bar, such as a C4 model's Views and Properties.
+                    sidebar_content(ui, |ui| ui.horizontal(|ui| {
+                        for (tab, label) in [
+                            (SideTab::Elements, "Elements"),
+                            (SideTab::Properties, "Properties"),
+                        ] {
+                            if crate::theme::bar_tab(ui, label, self.side_tab == tab).clicked() {
+                                self.side_tab = tab;
+                            }
+                        }
+                    }));
                     ui.add_space(10.0);
                     match self.side_tab {
                         SideTab::Elements => {
@@ -1092,11 +1117,13 @@ impl<T: DiagramView> Editor<T> {
                                 .id_salt("elements")
                                 .auto_shrink(false)
                                 .show(ui, |ui| {
-                                    self.palette_ui(ui);
-                                    if self.tag.has_any() {
-                                        ui.add_space(12.0);
-                                        self.tags_ui(ui);
-                                    }
+                                    sidebar_content(ui, |ui| {
+                                        self.palette_ui(ui);
+                                        if self.tag.has_any() {
+                                            ui.add_space(12.0);
+                                            self.tags_ui(ui);
+                                        }
+                                    });
                                 });
                         }
                         SideTab::Properties if self.properties_panel => {
@@ -1104,17 +1131,19 @@ impl<T: DiagramView> Editor<T> {
                                 .id_salt("properties")
                                 .auto_shrink(false)
                                 .show(ui, |ui| {
-                                    crate::theme::form_style(ui);
-                                    if self.properties_target().is_some() {
-                                        self.properties_body(ui);
-                                    } else {
-                                        ui.label(
-                                            RichText::new(
-                                                "Select an element or arrow to edit its properties.",
-                                            )
-                                            .weak(),
-                                        );
-                                    }
+                                    sidebar_content(ui, |ui| {
+                                        crate::theme::form_style(ui);
+                                        if self.properties_target().is_some() {
+                                            self.properties_body(ui);
+                                        } else {
+                                            ui.label(
+                                                RichText::new(
+                                                    "Select an element or arrow to edit its properties.",
+                                                )
+                                                .weak(),
+                                            );
+                                        }
+                                    });
                                 });
                         }
                         SideTab::Properties => slot = Some(ui.available_rect_before_wrap()),
@@ -1317,12 +1346,7 @@ impl<T: DiagramView> Editor<T> {
                     .unwrap_or_else(|| ElementId(String::new())),
             );
         }
-        panel_title(ui, "Elements");
-        ui.label(
-            RichText::new("Drag onto the canvas, or click to add.")
-                .weak()
-                .small(),
-        );
+        // Titled by the sidebar's Elements tab, the buttons straight under it.
         let headings = self.palette_offered.is_none();
         for (index, kind, label) in self.offered_entries() {
             if headings && let Some(text) = T::palette_heading(kind, self.eng.settings()) {

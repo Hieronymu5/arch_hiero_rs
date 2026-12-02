@@ -22,7 +22,7 @@ use hiero_core::structurizr::model::views::{
 };
 use hiero_core::structurizr::workspace::InteractionStyle;
 use hiero_editor::theme::{danger_button, page_button};
-use hiero_editor::widgets::{heading, panel_title, select, text_field};
+use hiero_editor::widgets::{heading, select, text_field};
 
 use super::{ModelEditor, is_instance};
 
@@ -173,7 +173,7 @@ impl ModelEditor {
     }
 
     fn environment_form(&self, ui: &mut Ui, environment: &str) -> Option<Edit> {
-        panel_title(ui, environment);
+        // Its name is in the Name field: only what it is heads the form.
         ui.label(RichText::new("Deployment Environment").weak());
         let ws = &self.workspace;
         let mut edit = None;
@@ -227,8 +227,33 @@ impl ModelEditor {
         let index = index_model(ws);
         let entry = index.element(id)?.clone();
         let mut edit: Option<Edit> = None;
-        panel_title(ui, &entry.name);
+        // Its name is in the Name field (an instance's in Instance of): only its type heads
+        // the form.
         ui.label(RichText::new(type_label(entry.model_type)).weak());
+        // Deleting it comes first, over its fields: an instance only leaves its environment,
+        // anything else leaves the model, with what it holds.
+        if !self.viewing {
+            ui.add_space(6.0);
+            let instance = is_instance(entry.model_type);
+            let (label, hint) = if instance {
+                (
+                    "Delete from Environment",
+                    "Delete this instance from its deployment environment, with its relationships",
+                )
+            } else {
+                (
+                    "Delete from Model",
+                    "Delete it from the model, with what it holds and its relationships",
+                )
+            };
+            if danger_button(ui, label).on_hover_text(hint).clicked() {
+                let deleted = without_items(ws, &[id.to_owned()], &[]);
+                let mut e = Edit::choosing(deleted.workspace.clone(), None);
+                e.notice = Some(deleted.summary());
+                return Some(e);
+            }
+            ui.add_space(4.0);
+        }
         if is_instance(entry.model_type) {
             return self.instance_form(ui, id, &entry);
         }
@@ -382,18 +407,6 @@ impl ModelEditor {
         if let Some(e) = self.relationships_form(ui, id) {
             edit = Some(e);
         }
-        if !self.viewing {
-            ui.add_space(16.0);
-            if danger_button(ui, "Delete")
-                .on_hover_text("Delete it from the model, with what it holds and its relationships")
-                .clicked()
-            {
-                let deleted = without_items(ws, &[id.to_owned()], &[]);
-                let mut e = Edit::choosing(deleted.workspace.clone(), None);
-                e.notice = Some(deleted.summary());
-                edit = Some(e);
-            }
-        }
         edit
     }
 
@@ -461,15 +474,6 @@ impl ModelEditor {
         }
         if let Some(e) = self.relationships_form(ui, id) {
             edit = Some(e);
-        }
-        if !self.viewing {
-            ui.add_space(16.0);
-            if danger_button(ui, "Delete").clicked() {
-                let deleted = without_items(ws, &[id.to_owned()], &[]);
-                let mut e = Edit::choosing(deleted.workspace.clone(), None);
-                e.notice = Some(deleted.summary());
-                edit = Some(e);
-            }
         }
         edit
     }
@@ -662,7 +666,9 @@ impl ModelEditor {
                     )
                 })
                 .collect();
-            let mut target: Option<String> = ui.data(|d| d.get_temp(to_id));
+            // Kept as it's stored, an Option: read as a String, it would never be found.
+            let mut target: Option<String> =
+                ui.data(|d| d.get_temp::<Option<String>>(to_id)).flatten();
             if let Some(changed) = select(
                 ui,
                 to_id.with("select"),
@@ -674,9 +680,17 @@ impl ModelEditor {
                 target = changed;
                 ui.data_mut(|d| d.insert_temp(to_id, target.clone()));
             }
+            // Always there, and enabled once there's something chosen to relate to.
+            let add = ui
+                .add_enabled_ui(target.is_some(), |ui| {
+                    page_button(ui, "Add Relationship", false)
+                })
+                .inner;
             if let Some(target) = target
-                && page_button(ui, "Add Relationship", false).clicked()
+                && add.clicked()
             {
+                // Added, the choice goes back to Choose….
+                ui.data_mut(|d| d.remove::<Option<String>>(to_id));
                 match with_new_relationship(ws, id, &target, None) {
                     Ok((w, _)) => edit = Some(Edit::to(w)),
                     Err(problem) => {
