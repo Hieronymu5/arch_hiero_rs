@@ -28,6 +28,8 @@ const THEME_KEY: &str = "theme";
 const ACCENT_KEY: &str = "accent";
 /// Where the accent's brightness in each theme is kept: steps lighter, or darker below 0.
 const BRIGHTNESS_KEYS: [&str; 2] = ["accent-brightness-light", "accent-brightness-dark"];
+/// Where the backgrounds' brightness in each theme is kept, as the accent's is.
+const BACKGROUND_KEYS: [&str; 2] = ["background-brightness-light", "background-brightness-dark"];
 /// Where the type of the last diagram added is kept.
 const NEW_TYPE_KEY: &str = "new-diagram-type";
 
@@ -82,7 +84,12 @@ impl Shell {
             light: steps(BRIGHTNESS_KEYS[0]),
             dark: steps(BRIGHTNESS_KEYS[1]),
         };
+        let background = hiero_editor::theme::Brightness {
+            light: steps(BACKGROUND_KEYS[0]),
+            dark: steps(BACKGROUND_KEYS[1]),
+        };
         hiero_editor::theme::set_accent_brightness(&cc.egui_ctx, brightness);
+        hiero_editor::theme::set_background_brightness(&cc.egui_ctx, background);
         hiero_editor::theme::set_accent(&cc.egui_ctx, accent);
         // A type that's no longer offered, or anything else, falls back to the first.
         let new_type = cc
@@ -142,6 +149,7 @@ impl Shell {
                 let databases = Databases::new(path, locations, remember);
                 let mut app = App::new(store, worker, theme, accent, new_type, databases);
                 app.accent_brightness = brightness;
+                app.background_brightness = background;
                 app.remember_locations();
                 if let Some(notice) = notice {
                     app.outcome = Some(Outcome::error(notice));
@@ -161,12 +169,13 @@ impl eframe::App for Shell {
         if let Self::Running(app, _) = self {
             storage.set_string(THEME_KEY, theme_name(app.theme).to_owned());
             storage.set_string(ACCENT_KEY, app.accent.key());
-            let brightness = app.accent_brightness;
-            for (key, steps) in BRIGHTNESS_KEYS
-                .into_iter()
-                .zip([brightness.light, brightness.dark])
-            {
-                storage.set_string(key, steps.to_string());
+            for (keys, brightness) in [
+                (BRIGHTNESS_KEYS, app.accent_brightness),
+                (BACKGROUND_KEYS, app.background_brightness),
+            ] {
+                for (key, steps) in keys.into_iter().zip([brightness.light, brightness.dark]) {
+                    storage.set_string(key, steps.to_string());
+                }
             }
             storage.set_string(NEW_TYPE_KEY, app.new_type.as_str().to_owned());
         }

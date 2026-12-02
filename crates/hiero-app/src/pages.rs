@@ -13,7 +13,7 @@ use hiero_editor::editor::{set_show_grid, show_grid};
 use hiero_editor::theme::{
     Accent, BRIGHTNESS_STEPS, Brightness, CONTENT_INSET, DOWNLOAD_ICON, choice_button,
     danger_button, download_icon, field_label, form_style, page_button, palette, row_button,
-    set_accent, set_accent_brightness,
+    set_accent, set_accent_brightness, set_background_brightness,
 };
 use hiero_editor::widgets::{color_swatch, shown_color};
 use hiero_editor::{DiagramEditor, fonts};
@@ -115,10 +115,16 @@ fn theme_picker(ui: &mut Ui, current: egui::ThemePreference) -> Option<egui::The
 /// The accent colour picker beside the theme picker: a button showing the colour in use that
 /// drops down a 4 × 4 grid of colour squares, as radio buttons. Clicking a square picks it and
 /// closes the grid; the arrow keys pick as they move, and Escape, Enter, a click elsewhere, or
-/// moving focus away closes it. A slider to the grid's right makes the colour lighter or darker
-/// in the theme showing: as designed in its middle, and at its ends as light, or as dark, as it
-/// can go and stay readable. Returns what was changed, if anything.
-fn accent_picker(ui: &mut Ui, current: Accent, brightness: Brightness) -> Option<AccentChange> {
+/// moving focus away closes it. Two sliders to the grid's right make the colour, F, and the
+/// backgrounds, B, lighter or darker in the theme showing: as designed in their middle, and at
+/// their ends as light, or as dark, as they can go and keep what's on them readable. Returns
+/// what was changed, if anything.
+fn accent_picker(
+    ui: &mut Ui,
+    current: Accent,
+    brightness: Brightness,
+    background: Brightness,
+) -> Option<AccentChange> {
     const CELL: f32 = 32.0;
     const GAP: f32 = 6.0;
     const COLUMNS: usize = 4;
@@ -174,9 +180,11 @@ fn accent_picker(ui: &mut Ui, current: Accent, brightness: Brightness) -> Option
 
     let swatch_id = |i: usize| popup_id.with(("accent", i));
     let slider_id = popup_id.with("brightness");
-    let mut slider = None;
+    let background_id = popup_id.with("background-brightness");
+    let mut sliders = Vec::new();
     let mut chosen = None;
     let mut brighter = None;
+    let mut backdrop = None;
     let mut close = false;
     let shown = egui::Popup::from_toggle_button_response(&toggle)
         .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
@@ -195,9 +203,30 @@ fn accent_picker(ui: &mut Ui, current: Accent, brightness: Brightness) -> Option
             #[expect(clippy::cast_precision_loss, reason = "four cells")]
             let side = COLUMNS as f32 * CELL + (COLUMNS - 1) as f32 * GAP;
             let (grid, _) = ui.allocate_exact_size(egui::vec2(side, side), egui::Sense::hover());
-            let (moved, id) = brightness_slider(ui, slider_id, current, brightness, grid);
-            brighter = moved;
-            slider = Some(id);
+            let dark = ui.visuals().dark_mode;
+            let limits = hiero_editor::theme::mix_limits(current, dark);
+            let accent = BrightnessSlider {
+                id: slider_id,
+                label: "Accent brightness",
+                short: "F",
+                usable: limits.lighter > 0.0 || limits.darker > 0.0,
+            };
+            let at = grid.right() + 10.0;
+            let (moved, id) = brightness_slider(ui, &accent, brightness.of(dark), at, grid);
+            brighter = moved.map(|steps| brightness.with(dark, steps));
+            sliders.push(id);
+            let shade = palette(ui).accent;
+            let limits = hiero_editor::theme::background_limits(dark, shade);
+            let backgrounds = BrightnessSlider {
+                id: background_id,
+                label: "Background brightness",
+                short: "B",
+                usable: limits.lighter > 0.0 || limits.darker > 0.0,
+            };
+            let at = at + SLIDER_WIDTH + 8.0;
+            let (moved, id) = brightness_slider(ui, &backgrounds, background.of(dark), at, grid);
+            backdrop = moved.map(|steps| background.with(dark, steps));
+            sliders.push(id);
             let mut moved = None;
             for (i, accent) in Accent::ALL.into_iter().enumerate() {
                 #[expect(clippy::cast_precision_loss, reason = "four rows and columns")]
@@ -266,7 +295,7 @@ fn accent_picker(ui: &mut Ui, current: Accent, brightness: Brightness) -> Option
         let escaped = ui.input(|i| i.key_pressed(Key::Escape));
         let focus = ui.memory(egui::Memory::focused);
         let left = focus.is_some_and(|f| {
-            f != toggle.id && Some(f) != slider && !(0..16).any(|i| swatch_id(i) == f)
+            f != toggle.id && !sliders.contains(&f) && !(0..16).any(|i| swatch_id(i) == f)
         });
         if close || escaped {
             toggle.request_focus();
@@ -278,13 +307,27 @@ fn accent_picker(ui: &mut Ui, current: Accent, brightness: Brightness) -> Option
     chosen
         .map(AccentChange::Color)
         .or(brighter.map(AccentChange::Brightness))
+        .or(backdrop.map(AccentChange::Background))
 }
 
-/// What the accent picker changed: the colour, or its brightness.
+/// What the accent picker changed: the colour, its brightness, or the backgrounds'.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum AccentChange {
     Color(Accent),
     Brightness(Brightness),
+    Background(Brightness),
+}
+
+/// How wide each of the accent picker's brightness sliders is.
+const SLIDER_WIDTH: f32 = 20.0;
+
+/// One of the accent picker's brightness sliders: what it's named, in full and on it, and
+/// whether it can be used.
+struct BrightnessSlider {
+    id: egui::Id,
+    label: &'static str,
+    short: &'static str,
+    usable: bool,
 }
 
 /// A brightness in words: "As designed", or such as "2 steps lighter".
@@ -300,32 +343,42 @@ fn steps_text(steps: i8) -> String {
     }
 }
 
-/// The accent picker's brightness slider, to the right of the colours and as tall as they are:
-/// lighter at the top, with a sun, and darker at the bottom, with a filled dot. It changes the
-/// theme showing, and can't be used where the colour can't go lighter or darker. Returns the
-/// brightness it was moved to, and the slider's id.
+/// One of the accent picker's brightness sliders, from `left`, as tall as the `colours`: lighter
+/// at the top, with a sun, and darker at the bottom, with a filled dot, over its short name. It
+/// changes the theme showing, from its `steps` there, and can't be used where what it changes
+/// can't go lighter or darker. Returns the steps it was moved to, and the slider's id.
 fn brightness_slider(
     ui: &mut Ui,
-    id: egui::Id,
-    accent: Accent,
-    brightness: Brightness,
+    slider: &BrightnessSlider,
+    steps: i8,
+    left: f32,
     colours: egui::Rect,
-) -> (Option<Brightness>, egui::Id) {
-    const WIDTH: f32 = 20.0;
+) -> (Option<i8>, egui::Id) {
     const ICON: f32 = 14.0;
-    let dark = ui.visuals().dark_mode;
+    /// The room under it for its short name.
+    const NAME: f32 = 14.0;
     let colors = palette(ui);
     let column = egui::Rect::from_min_size(
-        egui::pos2(colours.right() + 10.0, colours.top()),
-        egui::vec2(WIDTH, colours.height()),
+        egui::pos2(left, colours.top()),
+        egui::vec2(SLIDER_WIDTH, colours.height() - NAME),
     );
     // Room for it to the right of the colours.
     ui.allocate_rect(
-        egui::Rect::from_min_max(colours.right_top(), column.right_bottom()),
+        egui::Rect::from_min_max(
+            colours.right_top(),
+            egui::pos2(column.right(), colours.bottom()),
+        ),
         egui::Sense::hover(),
     );
     let muted = colors.text_muted;
     let painter = ui.painter();
+    painter.text(
+        egui::pos2(column.center().x, colours.bottom()),
+        egui::Align2::CENTER_BOTTOM,
+        slider.short,
+        egui::FontId::proportional(11.0),
+        muted,
+    );
     let sun = egui::pos2(column.center().x, column.top() + ICON / 2.0);
     painter.circle_stroke(sun, 3.0, egui::Stroke::new(1.3, muted));
     for i in 0..8 {
@@ -341,9 +394,8 @@ fn brightness_slider(
         3.5,
         muted,
     );
-    let limits = hiero_editor::theme::mix_limits(accent, dark);
-    let usable = limits.lighter > 0.0 || limits.darker > 0.0;
-    let mut steps = brightness.of(dark);
+    let (id, label, usable) = (slider.id, slider.label, slider.usable);
+    let mut now = steps;
     let track = egui::Rect::from_min_max(
         egui::pos2(column.left(), column.top() + ICON + 4.0),
         egui::pos2(column.right(), column.bottom() - ICON - 4.0),
@@ -354,25 +406,18 @@ fn brightness_slider(
             ui.spacing_mut().slider_width = track.height();
             ui.add_enabled(
                 usable,
-                egui::Slider::new(&mut steps, -BRIGHTNESS_STEPS..=BRIGHTNESS_STEPS)
+                egui::Slider::new(&mut now, -BRIGHTNESS_STEPS..=BRIGHTNESS_STEPS)
                     .vertical()
                     .show_value(false)
                     .step_by(1.0),
             )
         })
         .inner;
-    let response = response.on_hover_text(format!("Accent brightness: {text}"));
+    let response = response.on_hover_text(format!("{label}: {text}"));
     response.widget_info(|| {
-        egui::WidgetInfo::slider(
-            usable,
-            f64::from(steps),
-            format!("Accent brightness: {text}"),
-        )
+        egui::WidgetInfo::slider(usable, f64::from(now), format!("{label}: {text}"))
     });
-    let moved = response
-        .changed()
-        .then(|| brightness.with(dark, steps))
-        .filter(|b| *b != brightness);
+    let moved = (response.changed() && now != steps).then_some(now);
     (moved, response.id)
 }
 
@@ -1284,7 +1329,12 @@ impl App {
                 }
                 // The theme picker, then the accent colour picker, at the end of the bar.
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    match accent_picker(ui, self.accent, self.accent_brightness) {
+                    match accent_picker(
+                        ui,
+                        self.accent,
+                        self.accent_brightness,
+                        self.background_brightness,
+                    ) {
                         Some(AccentChange::Color(accent)) => {
                             self.accent = accent;
                             set_accent(ui.ctx(), accent);
@@ -1292,6 +1342,10 @@ impl App {
                         Some(AccentChange::Brightness(brightness)) => {
                             self.accent_brightness = brightness;
                             set_accent_brightness(ui.ctx(), brightness);
+                        }
+                        Some(AccentChange::Background(brightness)) => {
+                            self.background_brightness = brightness;
+                            set_background_brightness(ui.ctx(), brightness);
                         }
                         None => {}
                     }
@@ -2518,7 +2572,8 @@ mod tests {
             let (current, mut picked) = (self.accent, None);
             self.ctx
                 .run_ui(input, |ui| {
-                    picked = accent_picker(ui, current, Brightness::default());
+                    picked =
+                        accent_picker(ui, current, Brightness::default(), Brightness::default());
                 })
                 .textures_delta
                 .clear();

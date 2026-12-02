@@ -311,25 +311,141 @@ pub fn mix_limits_of(shade: Color32, grounds: &[Color32]) -> MixLimits {
             .zip(&needed)
             .all(|(g, need)| contrast(mixed, *g) >= need - 1e-6)
     };
-    // Readability only falls the further it goes, so the furthest is found by halving.
-    let furthest = |direction: f32| {
-        if readable(direction * MAX_MIX) {
-            return MAX_MIX;
+    MixLimits {
+        lighter: furthest(&readable, 1.0, MAX_MIX),
+        darker: furthest(&readable, -1.0, MAX_MIX),
+    }
+}
+
+/// The most of white, `direction` 1, or black, -1, up to `max`, that's still `readable`.
+/// Readability only falls the further it goes, so it's found by halving.
+fn furthest(readable: &dyn Fn(f32) -> bool, direction: f32, max: f32) -> f32 {
+    if readable(direction * max) {
+        return max;
+    }
+    let (mut low, mut high) = (0.0, max);
+    for _ in 0..20 {
+        let middle = f32::midpoint(low, high);
+        if readable(direction * middle) {
+            low = middle;
+        } else {
+            high = middle;
         }
-        let (mut low, mut high) = (0.0, MAX_MIX);
-        for _ in 0..20 {
-            let middle = f32::midpoint(low, high);
-            if readable(direction * middle) {
-                low = middle;
-            } else {
-                high = middle;
+    }
+    low
+}
+
+/// A theme's background shades: the page, the panels and fields on it, raised buttons, the
+/// dividers, and the canvas round a diagram's paper.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Grounds {
+    pub page: Color32,
+    pub surface: Color32,
+    pub raised: Color32,
+    pub border: Color32,
+    pub canvas: Color32,
+}
+
+impl Grounds {
+    /// The theme `dark`'s, or light's, as designed.
+    pub const fn designed(dark: bool) -> Self {
+        if dark {
+            Self {
+                page: Color32::from_gray(27),
+                surface: DARK.surface,
+                raised: DARK.raised,
+                border: DARK.border,
+                canvas: Color32::from_gray(10),
+            }
+        } else {
+            Self {
+                page: Color32::from_gray(248),
+                surface: LIGHT.surface,
+                raised: LIGHT.raised,
+                border: LIGHT.border,
+                canvas: Color32::WHITE,
             }
         }
-        low
+    }
+}
+
+/// The most black the light theme's background takes, keeping its warnings readable.
+const MAX_LIGHT_BG_DARKEN: f32 = 0.118;
+/// The most black the dark theme's background takes: down to black.
+const MAX_DARK_BG_DARKEN: f32 = 1.0;
+/// How far the dividers move with the background, so they still show.
+const BORDER_SHIFT: f32 = 0.5;
+/// How far the dark theme's raised buttons move with the background, so they keep their
+/// contrast.
+const RAISED_SHIFT: f32 = 0.51;
+
+/// How much white and black the theme `dark`'s, or light's, backgrounds can take while what's
+/// drawn on them, its text, muted text, errors, and the accent's `accent` shade, stays as
+/// readable as WCAG AA asks, or as it is as designed, if that's less.
+pub fn background_limits(dark: bool, accent: Color32) -> MixLimits {
+    let designed = Grounds::designed(dark);
+    let colors = if dark { DARK } else { LIGHT };
+    let grounds = [
+        (designed.page, 1.0),
+        (designed.surface, 1.0),
+        (designed.raised, if dark { RAISED_SHIFT } else { 1.0 }),
+    ];
+    let foregrounds = [colors.text, colors.text_muted, colors.error, accent];
+    let needed: Vec<Vec<f32>> = grounds
+        .iter()
+        .map(|(g, _)| {
+            foregrounds
+                .iter()
+                .map(|f| contrast(*g, *f).min(AA))
+                .collect()
+        })
+        .collect();
+    let readable = |amount: f32| {
+        grounds.iter().zip(&needed).all(|((g, scale), needed)| {
+            let shifted = mixed_shade(*g, amount * scale);
+            foregrounds
+                .iter()
+                .zip(needed)
+                .all(|(f, need)| contrast(shifted, *f) >= need - 1e-6)
+        })
+    };
+    let (lighter, darker) = if dark {
+        (MAX_MIX, MAX_DARK_BG_DARKEN)
+    } else {
+        (1.0, MAX_LIGHT_BG_DARKEN)
     };
     MixLimits {
-        lighter: furthest(1.0),
-        darker: furthest(-1.0),
+        lighter: furthest(&readable, 1.0, lighter),
+        darker: furthest(&readable, -1.0, darker),
+    }
+}
+
+/// The theme `dark`'s, or light's, backgrounds `steps` lighter, or darker below 0: that share of
+/// the way to as light, or as dark, as they can go with the accent's `accent` shade on them.
+pub fn grounds_at(dark: bool, steps: i8, accent: Color32) -> Grounds {
+    let designed = Grounds::designed(dark);
+    if steps == 0 {
+        return designed;
+    }
+    let amount = amount_at(steps, background_limits(dark, accent));
+    let border = amount.abs().min(MAX_MIX) * BORDER_SHIFT * amount.signum();
+    let raised = if dark { amount * RAISED_SHIFT } else { amount };
+    Grounds {
+        page: mixed_shade(designed.page, amount),
+        surface: mixed_shade(designed.surface, amount),
+        raised: mixed_shade(designed.raised, raised),
+        border: mixed_shade(designed.border, border),
+        canvas: mixed_shade(designed.canvas, amount),
+    }
+}
+
+/// The white, or black below 0, that `steps` mixes in, within `limits`.
+fn amount_at(steps: i8, limits: MixLimits) -> f32 {
+    let share = (f32::from(steps) / f32::from(BRIGHTNESS_STEPS)).clamp(-1.0, 1.0);
+    if share > 0.0 {
+        share * limits.lighter
+    } else {
+        share * limits.darker
     }
 }
 
@@ -348,14 +464,7 @@ pub fn shades_at(accent: Accent, brightness: Brightness) -> (Color32, Color32) {
         if steps == 0 {
             return shade;
         }
-        let limits = mix_limits(accent, dark);
-        let share = (f32::from(steps) / f32::from(BRIGHTNESS_STEPS)).clamp(-1.0, 1.0);
-        let amount = if share > 0.0 {
-            share * limits.lighter
-        } else {
-            share * limits.darker
-        };
-        mixed_shade(shade, amount)
+        mixed_shade(shade, amount_at(steps, mix_limits(accent, dark)))
     };
     (
         at(light, brightness.light, false),
@@ -363,12 +472,16 @@ pub fn shades_at(accent: Accent, brightness: Brightness) -> (Color32, Color32) {
     )
 }
 
-/// The accent in use, its brightness, and its shades at that brightness, worked out once.
+/// The accent in use, its brightness, and its shades at that brightness, with the backgrounds'
+/// brightness and their shades at it, worked out once.
 #[derive(Clone, Copy, Debug, Default)]
 struct AccentInUse {
     accent: Accent,
     brightness: Brightness,
     shades: Option<(Color32, Color32)>,
+    background: Brightness,
+    /// The light theme's backgrounds and the dark theme's.
+    grounds: Option<(Grounds, Grounds)>,
 }
 
 fn accent_id() -> egui::Id {
@@ -395,18 +508,48 @@ pub fn accent_shades(ctx: &egui::Context) -> (Color32, Color32) {
     in_use.shades.unwrap_or_else(|| in_use.accent.shades())
 }
 
+/// How much lighter or darker than designed the backgrounds are, in each theme.
+pub fn background_brightness(ctx: &egui::Context) -> Brightness {
+    accent_in_use(ctx).background
+}
+
+/// The light theme's backgrounds and the dark theme's, at their brightness.
+pub fn grounds(ctx: &egui::Context) -> (Grounds, Grounds) {
+    accent_in_use(ctx)
+        .grounds
+        .unwrap_or((Grounds::designed(false), Grounds::designed(true)))
+}
+
 /// Uses `accent` from now on, for the palette and for egui's links in each theme.
 pub fn set_accent(ctx: &egui::Context, accent: Accent) {
-    set_accent_with(ctx, accent, accent_brightness(ctx));
+    let in_use = accent_in_use(ctx);
+    set_accent_with(ctx, accent, in_use.brightness, in_use.background);
 }
 
 /// Makes the accent `brightness` lighter or darker than designed from now on.
 pub fn set_accent_brightness(ctx: &egui::Context, brightness: Brightness) {
-    set_accent_with(ctx, accent(ctx), brightness);
+    let in_use = accent_in_use(ctx);
+    set_accent_with(ctx, in_use.accent, brightness, in_use.background);
 }
 
-fn set_accent_with(ctx: &egui::Context, accent: Accent, brightness: Brightness) {
+/// Makes the backgrounds `brightness` lighter or darker than designed from now on.
+pub fn set_background_brightness(ctx: &egui::Context, brightness: Brightness) {
+    let in_use = accent_in_use(ctx);
+    set_accent_with(ctx, in_use.accent, in_use.brightness, brightness);
+}
+
+fn set_accent_with(
+    ctx: &egui::Context,
+    accent: Accent,
+    brightness: Brightness,
+    background: Brightness,
+) {
     let shades = shades_at(accent, brightness);
+    let (light, dark) = shades;
+    let grounds = (
+        grounds_at(false, background.light, light),
+        grounds_at(true, background.dark, dark),
+    );
     ctx.data_mut(|d| {
         d.insert_temp(
             accent_id(),
@@ -414,12 +557,24 @@ fn set_accent_with(ctx: &egui::Context, accent: Accent, brightness: Brightness) 
                 accent,
                 brightness,
                 shades: Some(shades),
+                background,
+                grounds: Some(grounds),
             },
         );
     });
-    let (light, dark) = shades;
-    for (theme, color) in [(egui::Theme::Light, light), (egui::Theme::Dark, dark)] {
-        ctx.style_mut_of(theme, |style| style.visuals.hyperlink_color = color);
+    for (theme, color, ground) in [
+        (egui::Theme::Light, light, grounds.0),
+        (egui::Theme::Dark, dark, grounds.1),
+    ] {
+        ctx.style_mut_of(theme, |style| {
+            let visuals = &mut style.visuals;
+            visuals.hyperlink_color = color;
+            visuals.panel_fill = ground.page;
+            visuals.window_fill = ground.page;
+            visuals.extreme_bg_color = ground.canvas;
+            visuals.widgets.noninteractive.bg_fill = ground.page;
+            visuals.widgets.noninteractive.weak_bg_fill = ground.page;
+        });
     }
 }
 
@@ -432,16 +587,18 @@ pub fn selection_color(ctx: &egui::Context) -> Color32 {
 /// The palette of the theme `ui` is drawn in, with the accent in use.
 pub fn palette(ui: &Ui) -> Palette {
     let (light, dark) = accent_shades(ui.ctx());
-    if ui.visuals().dark_mode {
-        Palette {
-            accent: dark,
-            ..DARK
-        }
+    let (light_grounds, dark_grounds) = grounds(ui.ctx());
+    let (accent, ground, colors) = if ui.visuals().dark_mode {
+        (dark, dark_grounds, DARK)
     } else {
-        Palette {
-            accent: light,
-            ..LIGHT
-        }
+        (light, light_grounds, LIGHT)
+    };
+    Palette {
+        accent,
+        surface: ground.surface,
+        raised: ground.raised,
+        border: ground.border,
+        ..colors
     }
 }
 
@@ -1057,6 +1214,55 @@ mod tests {
         .textures_delta
         .clear();
         assert!((width - 60.0).abs() < 0.01, "{width}");
+    }
+
+    #[test]
+    fn backgrounds_are_as_designed_in_the_middle() {
+        for dark in [false, true] {
+            let (light, dark_shade) = Accent::Blue.shades();
+            let accent = if dark { dark_shade } else { light };
+            assert_eq!(grounds_at(dark, 0, accent), Grounds::designed(dark));
+        }
+    }
+
+    #[test]
+    fn each_end_of_the_background_brightness_keeps_text_readable() {
+        for accent in Accent::ALL {
+            for dark in [false, true] {
+                let (light, dark_shade) = accent.shades();
+                let shade = if dark { dark_shade } else { light };
+                let colors = if dark { DARK } else { LIGHT };
+                let designed = Grounds::designed(dark);
+                for steps in [-BRIGHTNESS_STEPS, BRIGHTNESS_STEPS] {
+                    let grounds = grounds_at(dark, steps, shade);
+                    for (before, after) in [
+                        (designed.page, grounds.page),
+                        (designed.surface, grounds.surface),
+                    ] {
+                        for text in [colors.text, colors.text_muted, colors.error, shade] {
+                            let needed = contrast(before, text).min(AA);
+                            assert!(
+                                contrast(after, text) >= needed - 0.01,
+                                "{accent:?} dark {dark} at {steps}: {after:?} under {text:?}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_dark_background_goes_down_to_black_and_the_light_one_lighter() {
+        let (light, dark) = Accent::Blue.shades();
+        assert_eq!(
+            grounds_at(true, -BRIGHTNESS_STEPS, dark).page,
+            Color32::BLACK
+        );
+        let lighter = grounds_at(false, BRIGHTNESS_STEPS, light).page;
+        assert!(luminance(lighter) > luminance(Grounds::designed(false).page));
+        let darker = grounds_at(false, -BRIGHTNESS_STEPS, light).page;
+        assert!(luminance(darker) < luminance(Grounds::designed(false).page));
     }
 
     #[test]

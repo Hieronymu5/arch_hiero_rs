@@ -299,6 +299,8 @@ pub struct App {
     pub accent: Accent,
     /// How much lighter or darker than designed the accent is, in each theme. Kept with it.
     pub accent_brightness: Brightness,
+    /// How much lighter or darker than designed the backgrounds are, in each theme.
+    pub background_brightness: Brightness,
     /// The type a new diagram starts as: the type of the last diagram added, or else the first
     /// offered. Kept with the theme.
     pub new_type: DiagramTypeId,
@@ -337,6 +339,7 @@ impl App {
             theme,
             accent,
             accent_brightness: Brightness::default(),
+            background_brightness: Brightness::default(),
             new_type,
             databases,
             viewed: HashMap::new(),
