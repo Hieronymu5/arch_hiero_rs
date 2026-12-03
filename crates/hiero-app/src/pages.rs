@@ -982,10 +982,14 @@ fn sort_header(ui: &mut Ui, header: &str, sort: Option<ListSort>) -> egui::Respo
 /// How much larger the diagram list's text is than the body's, in points.
 const LIST_TEXT_GROWTH: f32 = 2.0;
 
-/// A diagram's button in the list, such as Edit: a row button, as large as the list's text.
+/// How far the list's buttons are raised from the middle of their row, to look level with its
+/// text.
+const LIST_BUTTON_RAISE: f32 = 1.0;
+
+/// A diagram's button in the list, such as Edit: the same as the page's buttons, such as Add
+/// Diagram.
 fn list_button(ui: &mut Ui, text: &str) -> egui::Response {
-    let padding = ui.spacing().button_padding;
-    hiero_editor::theme::accent_button(ui, text, false, padding, 12.0 + LIST_TEXT_GROWTH)
+    page_button(ui, text, false)
 }
 
 /// The vertical gap between a table's rows, with a rule drawn across its middle.
@@ -1069,24 +1073,57 @@ pub(crate) fn ruled_grid(
 
 /// A version tag: Release or Draft, with the latest version.
 fn status_badge(ui: &mut Ui, status: Status) {
-    let (fill, text) = if status.saved {
-        (
-            Color32::from_rgb(213, 232, 212),
-            Color32::from_rgb(30, 80, 30),
-        )
-    } else {
-        (
-            Color32::from_rgb(255, 242, 204),
-            Color32::from_rgb(110, 80, 0),
-        )
-    };
+    let (fill, border, text) = status_colors(status);
     egui::Frame::new()
         .fill(fill)
+        .stroke(egui::Stroke::new(1.0, border))
         .corner_radius(10.0)
         .inner_margin(egui::Margin::symmetric(8, 2))
         .show(ui, |ui| {
             ui.label(RichText::new(status.label()).color(text).small().strong());
         });
+}
+
+/// A diagram's status in the list: as [`status_badge`], but as tall as the buttons beside it,
+/// in their font, so it lines up with them.
+fn list_status_badge(ui: &mut Ui, status: Status) {
+    let (fill, border, text) = status_colors(status);
+    let font = fonts::font_id(
+        hiero_editor::theme::PAGE_BUTTON_FONT_SIZE,
+        hiero_core::text::Weight::Regular,
+    );
+    let galley = ui.painter().layout_no_wrap(status.label(), font, text);
+    let height = hiero_editor::theme::page_button_height(ui);
+    let size = egui::vec2(galley.size().x + 20.0, height);
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, status.label()));
+    let painter = ui.painter();
+    painter.rect(
+        rect,
+        height / 2.0,
+        fill,
+        egui::Stroke::new(1.0, border),
+        egui::StrokeKind::Inside,
+    );
+    painter.galley(rect.center() - galley.size() / 2.0, galley, text);
+}
+
+/// A status's fill, border, and text colours: green for a release, yellow for a draft. The
+/// border is a darker shade of the fill.
+fn status_colors(status: Status) -> (Color32, Color32, Color32) {
+    if status.saved {
+        (
+            Color32::from_rgb(213, 232, 212),
+            Color32::from_rgb(120, 170, 118),
+            Color32::from_rgb(30, 80, 30),
+        )
+    } else {
+        (
+            Color32::from_rgb(255, 242, 204),
+            Color32::from_rgb(214, 176, 76),
+            Color32::from_rgb(110, 80, 0),
+        )
+    }
 }
 
 /// The canvas's width and height, in grid steps, from `min` (what's on it needs) to the most
@@ -1468,20 +1505,29 @@ impl App {
                     });
                     ui.label(row.type_label());
                     ui.label(date(&row.meta.updated_at));
-                    status_badge(ui, row.status);
-                    ui.horizontal(|ui| {
-                        if list_button(ui, "Edit").clicked() {
-                            self.open_diagram(&id, false);
-                        }
-                        if list_button(ui, "History").clicked() {
-                            self.go(Page::History(id.clone()));
-                        }
-                        if list_button(ui, "Export").clicked() {
-                            self.export(&id, None, ExportFormat::Zip);
-                        }
-                        if list_button(ui, "Delete").clicked() {
-                            self.ask_delete(&id);
-                        }
+                    // Raised as the buttons are, so it's level with them.
+                    ui.vertical(|ui| {
+                        ui.add_space(-LIST_BUTTON_RAISE);
+                        list_status_badge(ui, row.status);
+                    });
+                    // Raised a little: centred on the row, they look low beside its text, whose
+                    // letters sit high in their line.
+                    ui.vertical(|ui| {
+                        ui.add_space(-LIST_BUTTON_RAISE);
+                        ui.horizontal(|ui| {
+                            if list_button(ui, "Edit").clicked() {
+                                self.open_diagram(&id, false);
+                            }
+                            if list_button(ui, "History").clicked() {
+                                self.go(Page::History(id.clone()));
+                            }
+                            if list_button(ui, "Export").clicked() {
+                                self.export(&id, None, ExportFormat::Zip);
+                            }
+                            if list_button(ui, "Delete").clicked() {
+                                self.ask_delete(&id);
+                            }
+                        });
                     });
                     end_row(ui);
                 }

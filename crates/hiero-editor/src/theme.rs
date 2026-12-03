@@ -656,12 +656,23 @@ pub fn field_label(ui: &mut Ui, text: &str, required: bool) {
 }
 
 /// The font size of page buttons' labels.
-const PAGE_BUTTON_FONT_SIZE: f32 = 12.5;
+pub const PAGE_BUTTON_FONT_SIZE: f32 = 12.5;
 
 /// A page action: a key-like [`outlined_button`], filled with the accent when it's the main
 /// action.
 pub fn page_button(ui: &mut Ui, text: &str, main: bool) -> egui::Response {
-    accent_button(ui, text, main, egui::vec2(12.0, 5.0), PAGE_BUTTON_FONT_SIZE)
+    accent_button(ui, text, main, PAGE_BUTTON_PADDING, PAGE_BUTTON_FONT_SIZE)
+}
+
+/// The padding around a page button's label.
+const PAGE_BUTTON_PADDING: egui::Vec2 = egui::vec2(12.0, 5.0);
+
+/// How tall a [`page_button`] is, for something beside it to match, such as the diagram list's
+/// status.
+pub fn page_button_height(ui: &Ui) -> f32 {
+    let font = crate::fonts::font_id(PAGE_BUTTON_FONT_SIZE, Weight::Regular);
+    let text = ui.fonts_mut(|f| f.row_height(&font));
+    (text + 2.0 * PAGE_BUTTON_PADDING.y + BUTTON_FRAME).max(ui.spacing().interact_size.y)
 }
 
 /// A destructive page action, such as Delete: like a secondary [`page_button`] but with text in
