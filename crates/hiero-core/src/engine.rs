@@ -1099,10 +1099,22 @@ impl<T: DiagramType> Engine<T> {
             .iter()
             .map(|l| (l.id().0.clone(), l.rect))
             .collect();
-        if placed
+        let containers: HashSet<&str> = self
+            .layout
             .iter()
-            .all(|(id, rect)| now.get(id).is_none_or(|at| at == rect))
-        {
+            .filter(|l| l.is_container && l.child_count > 0)
+            .map(|l| l.id().0.as_str())
+            .collect();
+        // Only containers take the sizes placed; the rest keep theirs, which the layout may
+        // round to the grid, so only their places count.
+        if placed.iter().all(|(id, rect)| {
+            now.get(id).is_none_or(|at| {
+                at.x == rect.x
+                    && at.y == rect.y
+                    && (!containers.contains(id.as_str())
+                        || (at.width == rect.width && at.height == rect.height))
+            })
+        }) {
             self.announcement = "The diagram is already laid out.".into();
             return false;
         }
@@ -1112,12 +1124,6 @@ impl<T: DiagramType> Engine<T> {
                     .into();
             return false;
         }
-        let containers: HashSet<&str> = self
-            .layout
-            .iter()
-            .filter(|l| l.is_container && l.child_count > 0)
-            .map(|l| l.id().0.as_str())
-            .collect();
         let elements: Vec<El<T>> = self
             .elements
             .iter()

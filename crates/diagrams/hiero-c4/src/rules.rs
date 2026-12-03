@@ -615,21 +615,15 @@ impl DiagramType for C4 {
         created
     }
 
-    /// A container's size comes from its type, such as a queue's lower cylinder.
+    /// A container's size comes from its type, such as a queue's lower cylinder, and a person's
+    /// or robot's shape keeps its box as tall as its kind's.
     fn natural_size(element: &El<Self>, info: &'static KindInfo<C4Kind>) -> Size {
-        if let Some(size) = element
-            .props
-            .c4_shape
-            .filter(|_| element.kind != C4Kind::Boundary)
-            .and_then(ExtraShape::size)
-        {
-            return size;
-        }
-        if element.kind == C4Kind::Container {
-            ContainerType::size(element.props.container_type)
-        } else {
-            info.size()
-        }
+        crate::model::natural_size(
+            element.kind,
+            element.props.container_type,
+            element.props.c4_shape,
+            info.size(),
+        )
     }
 
     fn kind_description(_eng: &Engine<Self>, element: &Laid<Self>) -> String {
@@ -892,6 +886,46 @@ pub(crate) mod tests {
             el(&e, "id1").props.container_type,
             Some(ContainerType::Store)
         );
+    }
+
+    #[test]
+    fn a_person_or_robot_shape_keeps_its_box_as_tall_as_its_kinds() {
+        use crate::model::{CONTAINER_SIZE, PERSON_SIZE, SYSTEM_SIZE};
+        use hiero_core::c4::PERSON_CIRCLE_RADIUS;
+        let mut e = engine();
+        e.add_at_free_position(C4Kind::Person);
+        e.add_at_free_position(C4Kind::System);
+        e.add_at_free_position(C4Kind::Container);
+        let size = |e: &Engine<C4>, of: &str| e.laid(&id(of)).unwrap().rect.size();
+        // A person's box, under its circle, is as tall as a container's.
+        assert_eq!(size(&e, "id1"), PERSON_SIZE);
+        assert_eq!(
+            PERSON_SIZE.height - PERSON_CIRCLE_RADIUS,
+            CONTAINER_SIZE.height
+        );
+        change(&mut e, "id2", |w| {
+            w.props.c4_shape = Some(ExtraShape::Person);
+        });
+        assert_eq!(
+            size(&e, "id2"),
+            Size::new(SYSTEM_SIZE.width, SYSTEM_SIZE.height + PERSON_CIRCLE_RADIUS)
+        );
+        change(&mut e, "id3", |w| {
+            w.props.container_type = Some(ContainerType::Service);
+            w.props.c4_shape = Some(ExtraShape::Robot);
+        });
+        assert_eq!(
+            size(&e, "id3"),
+            Size::new(
+                ContainerType::size(Some(ContainerType::Service)).width,
+                CONTAINER_SIZE.height + PERSON_CIRCLE_RADIUS
+            )
+        );
+        // A person drawn as a robot is a person's size already.
+        change(&mut e, "id1", |w| {
+            w.props.c4_shape = Some(ExtraShape::Robot);
+        });
+        assert_eq!(size(&e, "id1"), PERSON_SIZE);
     }
 
     #[test]

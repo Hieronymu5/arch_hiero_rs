@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet};
 
 use hiero_c4::model::{
-    COMPONENT_SIZE, ContainerType, ExtraShape, MAX_INSTANCE_COUNT, PERSON_SIZE, SYSTEM_SIZE,
+    C4Kind, COMPONENT_SIZE, ExtraShape, MAX_INSTANCE_COUNT, PERSON_SIZE, SYSTEM_SIZE, natural_size,
 };
 use hiero_core::auto_layout::{
     LayoutDirection, LayoutEdge, LayoutNode, LayoutOptions, NODE_SEPARATION, ORIGIN,
@@ -591,23 +591,24 @@ fn object(value: &Value) -> &Map<String, Value> {
     value.as_object().unwrap_or(&EMPTY)
 }
 
-/// The size an element starts at: its own shape's, else its kind's or container type's.
+/// The size an element starts at: its own shape's, else its kind's or container type's, as
+/// [`natural_size`] gives it.
 fn size_of(element: &Map<String, Value>) -> Size {
     let parse = |key: &str| element.get(key).cloned();
-    if let Some(size) = parse("c4Shape")
-        .and_then(|s| serde_json::from_value::<ExtraShape>(s).ok())
-        .and_then(ExtraShape::size)
-    {
-        return size;
-    }
-    match text(element, "kind") {
-        Some("person") => PERSON_SIZE,
-        Some("container") => {
-            ContainerType::size(parse("containerType").and_then(|t| serde_json::from_value(t).ok()))
-        }
-        Some("component") => COMPONENT_SIZE,
+    let kind = parse("kind")
+        .and_then(|k| serde_json::from_value::<C4Kind>(k).ok())
+        .unwrap_or(C4Kind::System);
+    let kind_size = match kind {
+        C4Kind::Person => PERSON_SIZE,
+        C4Kind::Component => COMPONENT_SIZE,
         _ => SYSTEM_SIZE,
-    }
+    };
+    natural_size(
+        kind,
+        parse("containerType").and_then(|t| serde_json::from_value(t).ok()),
+        parse("c4Shape").and_then(|s| serde_json::from_value(s).ok()),
+        kind_size,
+    )
 }
 
 /// Whether an element's own shape has a size of its own, which it's then given.
