@@ -160,7 +160,7 @@ impl PaintCache {
 const ICON_PIXELS: f32 = 160.0;
 
 /// The image a Base64 data URI holds, such as a C4 element's icon.
-fn decode_icon(uri: &str) -> Option<egui::ColorImage> {
+pub(crate) fn decode_icon(uri: &str) -> Option<egui::ColorImage> {
     use base64::Engine as _;
     let (kind, data) = uri.strip_prefix("data:image/")?.split_once(";base64,")?;
     let bytes = base64::engine::general_purpose::STANDARD

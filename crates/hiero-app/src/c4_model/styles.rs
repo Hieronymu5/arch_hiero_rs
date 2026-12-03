@@ -1,6 +1,7 @@
 //! The Styles tab: how a C4 model's views are drawn: its element and relationship styles, by
-//! tag, which Structurizr applies a later tag's over an earlier's. Read-only until Edit, when
-//! the toolbar loads the default styles, or removes them all. Whether the views are compact,
+//! tag, which Structurizr applies a later tag's over an earlier's, and an element style's
+//! opacity and icon, uploaded as an image. Read-only until Edit, when the toolbar loads the default styles, or
+//! removes them all. Whether the views are compact,
 //! and how thick their lines are, is in Settings, under Appearance. Follows the prototype's
 //! `model-styles.ts`.
 
@@ -14,14 +15,24 @@ use hiero_core::structurizr::workspace::{
     ElementStyle, LineStyle, RelationshipStyle, Routing, Shape,
 };
 use hiero_editor::theme::{danger_button, page_button, row_button};
-use hiero_editor::widgets::{color_swatch, panel_title};
+use hiero_editor::widgets::{color_swatch, icon_field, panel_title, shown_color};
 
 use super::ModelEditor;
 
 /// The colour a style's swatch shows when it sets none.
 const UNSET: &str = "#ffffff";
 
-fn shape_select(ui: &mut Ui, id: egui::Id, current: Option<Shape>) -> Option<Option<Shape>> {
+/// A style's shape: a select while editing, else its name, or a dash when it's unset.
+fn shape_select(
+    ui: &mut Ui,
+    id: egui::Id,
+    current: Option<Shape>,
+    editable: bool,
+) -> Option<Option<Shape>> {
+    if !editable {
+        ui.label(current.map_or("—", Shape::as_str));
+        return None;
+    }
     let mut changed = None;
     egui::ComboBox::from_id_salt(id)
         .selected_text(current.map_or("—", Shape::as_str))
@@ -40,7 +51,17 @@ fn shape_select(ui: &mut Ui, id: egui::Id, current: Option<Shape>) -> Option<Opt
     changed
 }
 
-fn line_select(ui: &mut Ui, id: egui::Id, current: Option<LineStyle>) -> Option<Option<LineStyle>> {
+/// A style's border line: a select while editing, else its name, or a dash when it's unset.
+fn line_select(
+    ui: &mut Ui,
+    id: egui::Id,
+    current: Option<LineStyle>,
+    editable: bool,
+) -> Option<Option<LineStyle>> {
+    if !editable {
+        ui.label(current.map_or("—", LineStyle::as_str));
+        return None;
+    }
     let mut changed = None;
     egui::ComboBox::from_id_salt(id)
         .selected_text(current.map_or("—", LineStyle::as_str))
@@ -59,6 +80,126 @@ fn line_select(ui: &mut Ui, id: egui::Id, current: Option<LineStyle>) -> Option<
     changed
 }
 
+/// How wide a hex code's field is.
+const HEX_WIDTH: f32 = 76.0;
+
+/// `#rgb`, `rgb`, `#rrggbb`, or `rrggbb` as lower-case `#rrggbb`; nothing for anything else.
+fn normalize_hex(raw: &str) -> Option<String> {
+    let digits = raw.trim().trim_start_matches('#');
+    if !digits.chars().all(|c| c.is_ascii_hexdigit()) {
+        return None;
+    }
+    match digits.len() {
+        6 => Some(format!("#{}", digits.to_ascii_lowercase())),
+        3 => Some(format!(
+            "#{}",
+            digits
+                .chars()
+                .flat_map(|c| [c, c])
+                .collect::<String>()
+                .to_ascii_lowercase()
+        )),
+        _ => None,
+    }
+}
+
+/// A style's colour: its swatch, which opens a picker, beside its hex code, which can be typed
+/// while editing (left empty, the colour is unset); a dash for the code when it's unset.
+/// `unset` is what the swatch shows then. Returns the colour changed to, or `Some(None)` when
+/// it's unset.
+fn color_cell(
+    ui: &mut Ui,
+    id: egui::Id,
+    key: &str,
+    field: &str,
+    current: Option<&str>,
+    unset: &str,
+    editable: bool,
+) -> Option<Option<String>> {
+    let mut changed = None;
+    ui.scope(|ui| {
+        if !editable {
+            static_swatch(ui, current.unwrap_or(unset));
+            match current {
+                Some(hex) => ui.label(RichText::new(hex).monospace()),
+                None => ui.label("—"),
+            };
+            return;
+        }
+        if let Some(picked) = color_swatch(ui, key, field, current.unwrap_or(unset)) {
+            changed = Some(Some(picked));
+        }
+        let text_id = id.with("hex");
+        let mut text = ui
+            .data(|d| d.get_temp::<String>(text_id))
+            .unwrap_or_else(|| current.unwrap_or_default().to_owned());
+        // As wide as "#rrggbb", which a grid's cell would otherwise squeeze.
+        let edit = ui.add_sized(
+            egui::vec2(HEX_WIDTH, ui.spacing().interact_size.y),
+            egui::TextEdit::singleline(&mut text)
+                .id(text_id.with("edit"))
+                .font(egui::TextStyle::Monospace)
+                .hint_text("#rrggbb"),
+        );
+        edit.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::TextInput, true, format!("{field} hex code"))
+        });
+        if edit.lost_focus() {
+            let next = if text.trim().is_empty() {
+                Some(None)
+            } else {
+                normalize_hex(&text).map(Some)
+            };
+            if let Some(next) = next.filter(|n| n.as_deref() != current) {
+                changed = Some(next);
+            }
+        }
+        if edit.has_focus() {
+            ui.data_mut(|d| d.insert_temp(text_id, text));
+        } else {
+            ui.data_mut(|d| d.remove::<String>(text_id));
+        }
+    });
+    changed
+}
+
+/// A swatch of the colour `hex`, as [`color_swatch`] draws it, that opens nothing.
+fn static_swatch(ui: &mut Ui, hex: &str) {
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(48.0, 28.0), egui::Sense::hover());
+    let border = ui.visuals().widgets.inactive.bg_stroke.color;
+    ui.painter().rect(
+        rect,
+        4,
+        shown_color(ui, hex),
+        egui::Stroke::new(1.0, border),
+        egui::StrokeKind::Inside,
+    );
+}
+
+/// How see-through a style makes its elements, as a percentage: while editing, a number from 0
+/// to 100, where 100, solid, leaves it unset; else the percentage, or a dash when it's unset.
+/// Returns the opacity changed to.
+fn opacity_field(ui: &mut Ui, editable: bool, current: Option<f64>) -> Option<Option<f64>> {
+    if !editable {
+        ui.label(current.map_or_else(|| "—".to_owned(), |o| format!("{o:.0}%")));
+        return None;
+    }
+    let mut opacity = current.unwrap_or(100.0).clamp(0.0, 100.0);
+    let drag = ui
+        .add(
+            egui::DragValue::new(&mut opacity)
+                .range(0.0..=100.0)
+                .speed(1.0)
+                .fixed_decimals(0)
+                .suffix("%"),
+        )
+        .on_hover_text("100% is solid, 0% can’t be seen");
+    drag.widget_info(|| egui::WidgetInfo::labeled(egui::Role::SpinButton, true, "Opacity (%)"));
+    drag.changed()
+        .then(|| (opacity < 100.0).then_some(opacity.round()))
+        .filter(|next| *next != current)
+}
+
 impl ModelEditor {
     #[allow(clippy::too_many_lines)]
     pub(super) fn styles_ui(&mut self, ui: &mut Ui) {
@@ -72,12 +213,12 @@ impl ModelEditor {
         if styles.is_empty() {
             ui.label(RichText::new("None: every element is drawn as its kind is.").weak());
         }
-        ui.add_enabled_ui(enabled, |ui| {
+        ui.scope(|ui| {
             if styles.is_empty() {
                 return;
             }
             egui::Grid::new(self.salt.with("element-styles"))
-                .num_columns(7)
+                .num_columns(if enabled { 9 } else { 8 })
                 .spacing([10.0, 6.0])
                 .show(ui, |ui| {
                     for header in [
@@ -87,9 +228,13 @@ impl ModelEditor {
                         "Border",
                         "Text",
                         "Border style",
-                        "",
+                        "Opacity",
+                        "Icon",
                     ] {
                         ui.label(RichText::new(header).strong());
+                    }
+                    if enabled {
+                        ui.label("");
                     }
                     ui.end_row();
                     for style in &styles {
@@ -106,7 +251,9 @@ impl ModelEditor {
                         ui.label(format!("{}{scheme}", style.tag))
                             .on_hover_text(format!("{count} elements have this tag"));
                         let mut changed: Option<ElementStyle> = None;
-                        if let Some(shape) = shape_select(ui, id.with("shape"), style.shape) {
+                        if let Some(shape) =
+                            shape_select(ui, id.with("shape"), style.shape, enabled)
+                        {
                             changed = Some(ElementStyle {
                                 shape,
                                 ..style.clone()
@@ -117,26 +264,51 @@ impl ModelEditor {
                             ("stroke", &style.stroke),
                             ("color", &style.color),
                         ] {
-                            let shown = value.clone().unwrap_or_else(|| UNSET.to_owned());
-                            if let Some(picked) =
-                                color_swatch(ui, &format!("{}-{field}", style.tag), field, &shown)
-                            {
+                            if let Some(picked) = color_cell(
+                                ui,
+                                id.with(field),
+                                &format!("{}-{field}", style.tag),
+                                field,
+                                value.as_deref(),
+                                UNSET,
+                                enabled,
+                            ) {
                                 let mut s = style.clone();
                                 match field {
-                                    "background" => s.background = Some(picked),
-                                    "stroke" => s.stroke = Some(picked),
-                                    _ => s.color = Some(picked),
+                                    "background" => s.background = picked,
+                                    "stroke" => s.stroke = picked,
+                                    _ => s.color = picked,
                                 }
                                 changed = Some(s);
                             }
                         }
-                        if let Some(border) = line_select(ui, id.with("border"), style.border) {
+                        if let Some(border) =
+                            line_select(ui, id.with("border"), style.border, enabled)
+                        {
                             changed = Some(ElementStyle {
                                 border,
                                 ..style.clone()
                             });
                         }
-                        if row_button(ui, "Remove").clicked() {
+                        if let Some(opacity) = opacity_field(ui, enabled, style.opacity) {
+                            changed = Some(ElementStyle {
+                                opacity,
+                                ..style.clone()
+                            });
+                        }
+                        if let Some(icon) = icon_field(
+                            ui,
+                            id.with("icon"),
+                            style.icon.as_deref(),
+                            enabled,
+                            &style.tag,
+                        ) {
+                            changed = Some(ElementStyle {
+                                icon,
+                                ..style.clone()
+                            });
+                        }
+                        if enabled && row_button(ui, "Remove").clicked() {
                             next = Some(with_element_style(&ws, &key, None));
                         }
                         if let Some(s) = changed {
@@ -170,16 +342,19 @@ impl ModelEditor {
         if styles.is_empty() {
             ui.label(RichText::new("None: every relationship is drawn the same.").weak());
         }
-        ui.add_enabled_ui(enabled, |ui| {
+        ui.scope(|ui| {
             if styles.is_empty() {
                 return;
             }
             egui::Grid::new(self.salt.with("relationship-styles"))
-                .num_columns(5)
+                .num_columns(if enabled { 5 } else { 4 })
                 .spacing([10.0, 6.0])
                 .show(ui, |ui| {
-                    for header in ["Tag", "Color", "Dashed", "Routing", ""] {
+                    for header in ["Tag", "Color", "Dashed", "Routing"] {
                         ui.label(RichText::new(header).strong());
+                    }
+                    if enabled {
+                        ui.label("");
                     }
                     ui.end_row();
                     for style in &styles {
@@ -190,18 +365,25 @@ impl ModelEditor {
                         let id = self.salt.with(("relationship-style", &style.tag));
                         ui.label(&style.tag);
                         let mut changed: Option<RelationshipStyle> = None;
-                        let shown = style.color.clone().unwrap_or_else(|| "#707070".to_owned());
-                        if let Some(picked) =
-                            color_swatch(ui, &format!("{}-line", style.tag), "color", &shown)
-                        {
+                        if let Some(picked) = color_cell(
+                            ui,
+                            id.with("color"),
+                            &format!("{}-line", style.tag),
+                            "color",
+                            style.color.as_deref(),
+                            "#707070",
+                            enabled,
+                        ) {
                             changed = Some(RelationshipStyle {
-                                color: Some(picked),
+                                color: picked,
                                 ..style.clone()
                             });
                         }
                         let mut dashed =
                             style.dashed.unwrap_or(false) || style.style == Some(LineStyle::Dashed);
-                        if ui.checkbox(&mut dashed, "").changed() {
+                        if !enabled {
+                            ui.label(if dashed { "Yes" } else { "No" });
+                        } else if ui.checkbox(&mut dashed, "").changed() {
                             changed = Some(RelationshipStyle {
                                 dashed: Some(dashed),
                                 style: None,
@@ -209,24 +391,29 @@ impl ModelEditor {
                             });
                         }
                         let mut routing = None;
-                        egui::ComboBox::from_id_salt(id.with("routing"))
-                            .selected_text(style.routing.map_or("—", Routing::as_str))
-                            .width(110.0)
-                            .show_ui(ui, |ui| {
-                                for text in Routing::VALUES {
-                                    let r = Routing::parse(text);
-                                    if ui.selectable_label(style.routing == r, *text).clicked() {
-                                        routing = Some(r);
+                        if enabled {
+                            egui::ComboBox::from_id_salt(id.with("routing"))
+                                .selected_text(style.routing.map_or("—", Routing::as_str))
+                                .width(110.0)
+                                .show_ui(ui, |ui| {
+                                    for text in Routing::VALUES {
+                                        let r = Routing::parse(text);
+                                        if ui.selectable_label(style.routing == r, *text).clicked()
+                                        {
+                                            routing = Some(r);
+                                        }
                                     }
-                                }
-                            });
+                                });
+                        } else {
+                            ui.label(style.routing.map_or("—", Routing::as_str));
+                        }
                         if let Some(r) = routing {
                             changed = Some(RelationshipStyle {
                                 routing: r,
                                 ..style.clone()
                             });
                         }
-                        if row_button(ui, "Remove").clicked() {
+                        if enabled && row_button(ui, "Remove").clicked() {
                             next = Some(with_relationship_style(&ws, &key, None));
                         }
                         if let Some(s) = changed {
@@ -328,5 +515,18 @@ impl ModelEditor {
         });
         ui.data_mut(|d| d.insert_temp(id, tag));
         added
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::normalize_hex;
+
+    #[test]
+    fn hex_codes_are_written_in_full_lower_case() {
+        assert_eq!(normalize_hex("#ABCDEF").as_deref(), Some("#abcdef"));
+        assert_eq!(normalize_hex(" abc ").as_deref(), Some("#aabbcc"));
+        assert_eq!(normalize_hex("#12345"), None);
+        assert_eq!(normalize_hex("#ggg"), None);
     }
 }

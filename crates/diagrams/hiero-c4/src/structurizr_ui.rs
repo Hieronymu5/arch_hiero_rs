@@ -12,8 +12,6 @@ use crate::model::{BorderStyle, C4Props, Color, ExtraShape, ModelDetails, Perspe
 
 /// The least contrast between text and what's behind it that WCAG AA allows for small text.
 const READABLE_CONTRAST: f64 = 4.5;
-/// The longest an icon's data URI can be.
-const ICON_MAX: usize = 60_000;
 /// The text an element's text is drawn in when it sets none.
 const DARK_TEXT: &str = "#1b1f24";
 
@@ -116,7 +114,7 @@ pub fn look_section(
             .on_hover_text("A PNG, JPEG, GIF, WebP, or SVG image")
             .clicked()
         {
-            match choose_icon() {
+            match widgets::choose_icon() {
                 Some(Ok(uri)) => {
                     props.icon = Some(uri);
                     changed = true;
@@ -144,40 +142,6 @@ pub fn look_section(
         ui.label(RichText::new(problem).color(widgets::error_color(ui)));
     }
     changed
-}
-
-/// Asks for an image file, and gives it as a data URI, or why it can't be an icon; nothing when
-/// none is chosen.
-fn choose_icon() -> Option<Result<String, String>> {
-    use base64::Engine as _;
-    let path = rfd::FileDialog::new()
-        .add_filter("Images", &["png", "jpg", "jpeg", "gif", "webp", "svg"])
-        .pick_file()?;
-    let extension = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    let mime = match extension.as_str() {
-        "png" => "png",
-        "jpg" | "jpeg" => "jpeg",
-        "gif" => "gif",
-        "webp" => "webp",
-        "svg" => "svg+xml",
-        _ => return Some(Err("Choose a PNG, JPEG, GIF, WebP, or SVG image.".into())),
-    };
-    let Ok(bytes) = std::fs::read(&path) else {
-        return Some(Err("That image couldn't be read.".into()));
-    };
-    let uri = format!(
-        "data:image/{mime};base64,{}",
-        base64::engine::general_purpose::STANDARD.encode(bytes)
-    );
-    Some(if uri.len() > ICON_MAX {
-        Err("That image is too big for an icon: choose a smaller one.".into())
-    } else {
-        Ok(uri)
-    })
 }
 
 /// The Structurizr section of an element's or a relationship's properties: its Structurizr

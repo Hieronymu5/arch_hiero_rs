@@ -104,8 +104,13 @@ While editing:
   is kept from the model it replaces, for views of the same keys. What reading it left out is
   listed.
 - [x] **Styles:** on the toolbar, Load Default Styles (shapes for the usual containers, and
-  colours by tag) and Remove All Styles; adding a style for a tag, its shape, colours, and border, and a relationship style's colour,
-  dashes, and routing.
+  colours by tag) and Remove All Styles; adding a style for a tag, its shape, colours (each a
+  swatch that opens a picker beside its hex code, which can be typed: `#rgb` or `#rrggbb`, with or
+  without the `#`; empty unsets it), border, opacity (0 to 100%, where 100% leaves it unset), and
+  icon (Upload… a PNG, JPEG, GIF, WebP, or SVG image, kept as a data URI of at most 60000
+  characters, or Clear it), and a relationship style's colour, dashes, and routing. Viewing, the
+  tables show each value as text at full strength (swatches beside hex codes, the icon, a dash
+  for what's unset), with no Remove buttons.
 
 ## Exports and snapshots
 

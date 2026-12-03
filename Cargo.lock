@@ -1853,11 +1853,9 @@ dependencies = [
 name = "hiero-c4"
 version = "1.0.0"
 dependencies = [
- "base64 0.22.1",
  "egui",
  "hiero-core",
  "hiero-editor",
- "rfd",
  "serde",
  "serde_json",
 ]
@@ -1911,6 +1909,7 @@ dependencies = [
  "lyon_path",
  "lyon_tessellation",
  "resvg",
+ "rfd",
  "serde_json",
 ]
 
