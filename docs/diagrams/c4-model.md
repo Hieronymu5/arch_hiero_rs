@@ -18,7 +18,9 @@ application (two components) and a database, and the relationships between them.
 
 The model is a **tree** on the left: people, software systems with their containers and
 components, custom elements, then each deployment environment with its deployment nodes and
-what's deployed on them. Choosing what's chosen again chooses the whole model. Beside it are
+what's deployed on them, each a button of its name over its type (and technology), outlined
+when hovered and, more thickly, when chosen. Choosing what's chosen again chooses the whole
+model. Beside it are
 tabs, in a bar. While editing, the bar is left out, so what's edited is the tab that was
 showing when Edit was pressed, and the tree shows beside the Properties only: a view being
 edited has the room.

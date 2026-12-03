@@ -90,12 +90,10 @@ impl Tab {
 
 /// When the views are drawn, for the diagrams they're drawn as: any fixed date will do.
 /// The extra room between the elements in the model tree, each a name over its type.
-const TREE_GAP: f32 = 8.0;
+const TREE_GAP: f32 = 2.0;
 /// The size of an element's name in the model tree, and of its type under it.
 const TREE_NAME_SIZE: f32 = 14.0;
 const TREE_TYPE_SIZE: f32 = 12.0;
-/// How far the tree's + or − box is lowered, to sit level with the name.
-const TREE_MARKER_DROP: f32 = 2.0;
 
 const DRAWN_AT: &str = "2026-01-01T00:00:00.000Z";
 
@@ -423,69 +421,59 @@ impl ModelEditor {
         toggled: &mut Option<String>,
     ) {
         let expanded = self.expanded.contains(&node.id);
-        let colors = palette(ui);
-        // Lined up at the top, so the toggle stays beside the name, its type under it.
-        ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+        let kind = match node.kind {
+            TreeKind::Element(t) => type_label(t),
+            TreeKind::Environment => "Deployment Environment",
+        };
+        let mut kind_line = kind.to_owned();
+        if let Some(t) = &node.technology {
+            kind_line.push_str(&format!(" · {t}"));
+        }
+        let selected = self.selected.as_deref() == Some(node.id.as_str());
+        let marked = nested || !node.children.is_empty();
+        ui.horizontal_top(|ui| {
             // As the diagram list's tree: each level indented, a boxed + or − that shows or
             // hides what an element holds, and a boxed − beside one that holds nothing, unless
             // nothing in the tree holds anything.
             ui.add_space(depth as f32 * crate::pages::TREE_INDENT);
-            // Lowered to sit level with the name, which is larger than the box.
-            ui.vertical(|ui| {
-                ui.add_space(TREE_MARKER_DROP);
-                if node.children.is_empty() {
-                    if nested {
-                        crate::pages::leaf_marker(ui);
-                    }
-                } else {
-                    let hint = if expanded {
-                        format!("Hide what {} holds", node.name)
-                    } else {
-                        format!("Show what {} holds", node.name)
-                    };
-                    if crate::pages::tree_toggle(ui, expanded, &hint).clicked() {
-                        *toggled = Some(node.id.clone());
-                    }
-                }
-            });
-            let kind = match node.kind {
-                TreeKind::Element(t) => type_label(t),
-                TreeKind::Environment => "Deployment Environment",
-            };
-            // Chosen, its name is bold in the accent, as the Settings page's tabs are.
-            let selected = self.selected.as_deref() == Some(node.id.as_str());
-            let name = if selected {
-                RichText::new(&node.name)
-                    .color(colors.accent)
-                    .font(hiero_editor::fonts::bold(TREE_NAME_SIZE))
+            let marker = if marked {
+                crate::pages::TREE_TOGGLE + ui.spacing().item_spacing.x
             } else {
-                RichText::new(&node.name)
-                    .size(TREE_NAME_SIZE)
-                    .color(colors.text)
+                0.0
             };
-            let mut hint = kind.to_owned();
-            if let Some(t) = &node.technology {
-                hint.push_str(&format!(" · {t}"));
-            }
-            if let Some(d) = &node.description {
-                hint.push('\n');
-                hint.push_str(d);
-            }
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing.y = 0.0;
-                let response = ui
-                    .add(egui::Label::new(name).sense(egui::Sense::click()))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
-                response.widget_info(|| {
-                    egui::WidgetInfo::selected(egui::Role::TreeItem, true, selected, &node.name)
+            let button = TreeButton::new(
+                ui,
+                &node.name,
+                &kind_line,
+                selected,
+                ui.available_width() - marker,
+            );
+            if marked {
+                // In the middle of the row, beside the button.
+                ui.vertical(|ui| {
+                    ui.add_space((button.height() - crate::pages::TREE_TOGGLE) / 2.0);
+                    if node.children.is_empty() {
+                        crate::pages::leaf_marker(ui);
+                    } else {
+                        let hint = if expanded {
+                            format!("Hide what {} holds", node.name)
+                        } else {
+                            format!("Show what {} holds", node.name)
+                        };
+                        if crate::pages::tree_toggle(ui, expanded, &hint).clicked() {
+                            *toggled = Some(node.id.clone());
+                        }
+                    }
                 });
-                if response.on_hover_text(hint).clicked() {
-                    *chose = Some(node.id.clone());
-                }
-                ui.label(RichText::new(kind).weak().size(TREE_TYPE_SIZE));
-            });
+            }
+            if button
+                .show(ui, &node.name, node.description.as_deref())
+                .clicked()
+            {
+                *chose = Some(node.id.clone());
+            }
         });
-        // Room between elements, now each takes two lines.
+        // A little room between the buttons.
         ui.add_space(TREE_GAP);
         if expanded {
             for child in &node.children {
@@ -1160,6 +1148,105 @@ impl ModelEditor {
             .find(|t| t.label().eq_ignore_ascii_case(label))
         {
             self.tab = tab;
+        }
+    }
+}
+
+/// An element's (or environment's) button in the model tree: its name over its type, the
+/// whole of it clickable, as the prototype's. Hovered, it's outlined in the accent; chosen, as
+/// a chosen tab is, a thicker outline and the text in the accent, its name bold. Measured
+/// first, so the row can put its toggle in the middle beside it.
+struct TreeButton {
+    name: std::sync::Arc<egui::Galley>,
+    kind: std::sync::Arc<egui::Galley>,
+    size: egui::Vec2,
+    selected: bool,
+}
+
+impl TreeButton {
+    const PADDING: egui::Vec2 = egui::vec2(8.0, 6.0);
+
+    fn new(ui: &Ui, name: &str, kind: &str, selected: bool, width: f32) -> Self {
+        let width = width.max(Self::PADDING.x * 2.0 + 1.0);
+        let wrap = width - Self::PADDING.x * 2.0;
+        let name_font = if selected {
+            hiero_editor::fonts::bold(TREE_NAME_SIZE)
+        } else {
+            egui::FontId::proportional(TREE_NAME_SIZE)
+        };
+        // Without a colour, which is given when it's painted, once hovering is known.
+        let layout = |text: &str, font: egui::FontId| {
+            ui.painter()
+                .layout(text.to_owned(), font, egui::Color32::PLACEHOLDER, wrap)
+        };
+        let name = layout(name, name_font);
+        let kind = layout(kind, egui::FontId::proportional(TREE_TYPE_SIZE));
+        let height = name.size().y + kind.size().y + Self::PADDING.y * 2.0;
+        Self {
+            name,
+            kind,
+            size: egui::vec2(width, height),
+            selected,
+        }
+    }
+
+    fn height(&self) -> f32 {
+        self.size.y
+    }
+
+    fn show(self, ui: &mut Ui, label: &str, description: Option<&str>) -> egui::Response {
+        let colors = palette(ui);
+        let selected = self.selected;
+        let (rect, response) = ui.allocate_exact_size(self.size, egui::Sense::click());
+        let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+        response.widget_info(|| {
+            egui::WidgetInfo::selected(egui::Role::TreeItem, true, selected, label)
+        });
+        if ui.is_rect_visible(rect) {
+            let hovered = response.hovered();
+            let painter = ui.painter();
+            let radius = egui::CornerRadius::same(6);
+            let outline = if selected {
+                2.0
+            } else if hovered {
+                1.0
+            } else {
+                0.0
+            };
+            if outline > 0.0 {
+                painter.rect_stroke(
+                    rect,
+                    radius,
+                    egui::Stroke::new(outline, colors.accent),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            if response.has_focus() {
+                painter.rect_stroke(
+                    rect.expand(2.0),
+                    radius,
+                    egui::Stroke::new(2.0, colors.accent),
+                    egui::StrokeKind::Outside,
+                );
+            }
+            let name_color = if selected || hovered {
+                colors.accent
+            } else {
+                colors.text
+            };
+            let at = rect.min + Self::PADDING;
+            let below = at + egui::vec2(0.0, self.name.size().y);
+            painter.galley(at, self.name, name_color);
+            painter.galley(below, self.kind, colors.text_muted);
+        }
+        let mut hint = String::new();
+        if let Some(d) = description {
+            hint.push_str(d);
+        }
+        if hint.is_empty() {
+            response
+        } else {
+            response.on_hover_text(hint)
         }
     }
 }
