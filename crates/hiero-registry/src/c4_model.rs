@@ -1296,6 +1296,35 @@ mod tests {
     }
 
     #[test]
+    fn the_bakery_samples_deployments_put_the_browser_left_and_the_traffic_manager_between() {
+        let bakery = hiero_store::seed_diagrams()
+            .into_iter()
+            .find(|d| d.meta.name == "Bakery & Coffee Shop")
+            .unwrap();
+        let w = workspace_of(&bakery);
+        for view in all_views(&w)
+            .iter()
+            .filter(|v| v.kind == ModelViewKind::Deployment)
+        {
+            let drawn = model_view(&w, view, NOW).unwrap();
+            let elements = &drawn.diagram.content.elements;
+            let all =
+                |label: &str| -> Vec<_> { elements.iter().filter(|e| e.label == label).collect() };
+            assert!(
+                all("Web Browser")[0].x < all("Customer Phone")[0].x,
+                "{view:?}"
+            );
+            if view.environment.as_deref() == Some("Production") {
+                let gtm = all("Global Traffic Manager")[0];
+                let proxies = all("Reverse Proxy / LB");
+                assert_eq!(proxies.len(), 2);
+                assert!(proxies[0].x < gtm.x && gtm.x < proxies[1].x);
+                assert!(proxies.iter().all(|p| p.y == gtm.y));
+            }
+        }
+    }
+
+    #[test]
     fn the_bakery_sample_stages_in_one_data_center() {
         let bakery = hiero_store::seed_diagrams()
             .into_iter()
