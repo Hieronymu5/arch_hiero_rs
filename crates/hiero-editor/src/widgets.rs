@@ -107,6 +107,27 @@ pub const SECTION_HEADING_SIZE: f32 = 18.0;
 /// The size of a panel's title, such as Elements or Properties: bigger than its sections'.
 pub const PANEL_TITLE_SIZE: f32 = 20.0;
 
+/// The top of a properties panel, as every editor's: what's selected, such as its kind, on the
+/// left, and what removes it on the right, level with its top. Returns whether that was
+/// clicked.
+pub fn properties_header(
+    ui: &mut Ui,
+    what: impl FnOnce(&mut Ui),
+    action: &str,
+    hint: &str,
+) -> bool {
+    let mut clicked = false;
+    ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
+        clicked = crate::theme::page_button(ui, action, false)
+            .on_hover_text(hint)
+            .clicked();
+        ui.add_space(8.0);
+        ui.with_layout(egui::Layout::top_down(egui::Align::Min), what);
+    });
+    ui.add_space(4.0);
+    clicked
+}
+
 /// A section's name in a panel.
 pub fn heading(ui: &mut Ui, text: &str) {
     ui.add_space(4.0);

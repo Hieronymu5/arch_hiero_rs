@@ -1350,7 +1350,10 @@ impl<T: DiagramView> Editor<T> {
         let headings = self.palette_offered.is_none();
         for (index, kind, label) in self.offered_entries() {
             if headings && let Some(text) = T::palette_heading(kind, self.eng.settings()) {
-                ui.add_space(6.0);
+                // Straight under the tabs for the first, as the prototype's.
+                if index > 0 {
+                    ui.add_space(6.0);
+                }
                 heading(ui, text);
             }
             let id = self.salt.with(("palette", index));
@@ -1411,7 +1414,17 @@ impl<T: DiagramView> Editor<T> {
             let title = cx
                 .eng
                 .arrow_name(&connection.source_id, &connection.target_id);
-            ui.label(RichText::new(title).strong());
+            let noun = T::ID.arrow_noun().one;
+            if widgets::properties_header(
+                ui,
+                |ui| {
+                    ui.label(RichText::new(&title).strong());
+                },
+                "Remove",
+                &format!("Remove this {}", noun.to_lowercase()),
+            ) {
+                remove_arrow = Some(id.clone());
+            }
             T::arrow_properties(ui, &mut cx, &connection);
             // Where tags hold arrows, as a sequence diagram's messages, a checkbox for each of
             // the diagram's tags, ticked for those it's in.
@@ -1425,12 +1438,17 @@ impl<T: DiagramView> Editor<T> {
                     }
                 }
             }
-            ui.add_space(6.0);
-            if page_button(ui, &format!("Remove {}", T::ID.arrow_noun().one), false).clicked() {
-                remove_arrow = Some(id);
-            }
         } else if let Some(element) = cx.eng.selected().cloned() {
-            ui.label(RichText::new(element.info.label).weak());
+            if widgets::properties_header(
+                ui,
+                |ui| {
+                    ui.label(RichText::new(element.info.label).weak());
+                },
+                "Remove",
+                &format!("Remove {}", element.el.label),
+            ) {
+                remove_selection = true;
+            }
             T::element_properties(ui, &mut cx, &element);
             focus_name_id = Some(cx.field_id(element.id(), "label").with("edit"));
             ui.add_space(5.0);
@@ -1541,10 +1559,6 @@ impl<T: DiagramView> Editor<T> {
                         }
                     }
                 }
-            }
-            ui.add_space(6.0);
-            if page_button(ui, &format!("Remove {}", element.el.label), false).clicked() {
-                remove_selection = true;
             }
         }
         let ops = std::mem::take(&mut cx.ops);

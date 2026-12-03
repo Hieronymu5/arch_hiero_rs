@@ -21,8 +21,8 @@ use hiero_core::structurizr::model::views::{
     ModelViewChoice, ModelViewKind, environment_id, environment_of_id, view_name,
 };
 use hiero_core::structurizr::workspace::InteractionStyle;
-use hiero_editor::theme::{danger_button, page_button};
-use hiero_editor::widgets::{heading, select, text_field};
+use hiero_editor::theme::page_button;
+use hiero_editor::widgets::{heading, properties_header, select, text_field};
 
 use super::{ModelEditor, is_instance};
 
@@ -139,7 +139,7 @@ impl ModelEditor {
             }
             Some(id) => match environment_of_id(id) {
                 Some(environment) => self.environment_form(ui, environment),
-                None => self.element_form(ui, id),
+                None => self.element_form(ui, id, true),
             },
         });
         if let Some(edit) = inner.inner {
@@ -173,10 +173,22 @@ impl ModelEditor {
     }
 
     fn environment_form(&self, ui: &mut Ui, environment: &str) -> Option<Edit> {
-        // Its name is in the Name field: only what it is heads the form.
-        ui.label(RichText::new("Deployment Environment").weak());
         let ws = &self.workspace;
         let mut edit = None;
+        // Its name is in the Name field: what it is heads the form, with what deletes it.
+        if properties_header(
+            ui,
+            |ui| {
+                ui.label(RichText::new("Deployment Environment").weak());
+            },
+            "Delete Environment",
+            "Delete the environment, with all that's deployed in it",
+        ) {
+            let deleted = without_environment(ws, environment);
+            let mut e = Edit::choosing(deleted.workspace.clone(), None);
+            e.notice = Some(deleted.summary());
+            return Some(e);
+        }
         let validate = |name: &str| match environment_name_problem(ws, environment, name) {
             Some(p) => Err(p),
             None => Ok(()),
@@ -208,51 +220,49 @@ impl ModelEditor {
                 let w = with_duplicated_environment(ws, environment, &name);
                 edit = Some(Edit::choosing(w, Some(environment_id(&name))));
             }
-            if danger_button(ui, "Delete")
-                .on_hover_text("Delete the environment, with all that's deployed in it")
-                .clicked()
-            {
-                let deleted = without_environment(ws, environment);
-                let mut e = Edit::choosing(deleted.workspace.clone(), None);
-                e.notice = Some(deleted.summary());
-                edit = Some(e);
-            }
         });
         edit
     }
 
     #[allow(clippy::too_many_lines)]
-    pub(super) fn element_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
+    /// An element's properties; `header` with its type and what deletes it at the top, as on
+    /// the Properties tab, or without, under the header the view's sidebar draws.
+    pub(super) fn element_form(&self, ui: &mut Ui, id: &str, header: bool) -> Option<Edit> {
         let ws = &self.workspace;
         let index = index_model(ws);
         let entry = index.element(id)?.clone();
         let mut edit: Option<Edit> = None;
-        // Its name is in the Name field (an instance's in Instance of): only its type heads
-        // the form.
-        ui.label(RichText::new(type_label(entry.model_type)).weak());
-        // Deleting it comes first, over its fields: an instance only leaves its environment,
-        // anything else leaves the model, with what it holds.
-        if !self.viewing {
-            ui.add_space(6.0);
-            let instance = is_instance(entry.model_type);
-            let (label, hint) = if instance {
+        // Its name is in the Name field (an instance's in Instance of): its type heads the
+        // form, with what deletes it: an instance only leaves its environment, anything else
+        // leaves the model, with what it holds.
+        if header {
+            let (label, hint) = if is_instance(entry.model_type) {
                 (
-                    "Delete from Environment",
-                    "Delete this instance from its deployment environment, with its relationships",
+                    "Remove from Environment",
+                    "Remove it from this environment, keeping what it's an instance of in the model",
                 )
             } else {
                 (
                     "Delete from Model",
-                    "Delete it from the model, with what it holds and its relationships",
+                    "Delete it from the model, with what it holds, and so from every view",
                 )
             };
-            if danger_button(ui, label).on_hover_text(hint).clicked() {
+            let kind = type_label(entry.model_type);
+            if self.viewing {
+                ui.label(RichText::new(kind).weak());
+            } else if properties_header(
+                ui,
+                |ui| {
+                    ui.label(RichText::new(kind).weak());
+                },
+                label,
+                hint,
+            ) {
                 let deleted = without_items(ws, &[id.to_owned()], &[]);
                 let mut e = Edit::choosing(deleted.workspace.clone(), None);
                 e.notice = Some(deleted.summary());
                 return Some(e);
             }
-            ui.add_space(4.0);
         }
         if is_instance(entry.model_type) {
             return self.instance_form(ui, id, &entry);
@@ -639,7 +649,7 @@ impl ModelEditor {
         if let Some(rid) = self.selected_relationship.as_deref() {
             ui.add_space(8.0);
             egui::Frame::group(ui.style()).show(ui, |ui| {
-                if let Some(e) = self.relationship_form(ui, rid) {
+                if let Some(e) = self.relationship_form(ui, rid, true) {
                     edit = Some(e);
                 }
             });
@@ -780,17 +790,30 @@ impl ModelEditor {
     }
 
     /// A relationship's properties, to change, and a way to delete it.
-    pub(super) fn relationship_form(&self, ui: &mut Ui, rid: &str) -> Option<Edit> {
+    /// A relationship's properties; `header` with its ends and what deletes it at the top, or
+    /// without, under the header the view's sidebar draws.
+    pub(super) fn relationship_form(&self, ui: &mut Ui, rid: &str, header: bool) -> Option<Edit> {
         let ws = &self.workspace;
         let current = relationship_in(ws, rid)?;
         let mut edit = None;
-        ui.label(
-            RichText::new(format!(
-                "{} → {}",
-                current.source_name, current.destination_name
-            ))
-            .strong(),
-        );
+        if header {
+            let title = relationship_title(&current.source_name, &current.destination_name);
+            if self.viewing {
+                ui.label(RichText::new(title).strong());
+            } else if properties_header(
+                ui,
+                |ui| {
+                    ui.label(RichText::new(&title).strong());
+                },
+                "Delete from Model",
+                "Delete it from the model, and so from every view",
+            ) {
+                let deleted = without_items(ws, &[], &[rid.to_owned()]);
+                let mut e = Edit::to(deleted.workspace.clone());
+                e.notice = Some(deleted.summary());
+                return Some(e);
+            }
+        }
         let fields = current.fields.clone();
         let with = |f: RelationshipFields, field: &str| {
             Edit::typed(
@@ -856,15 +879,6 @@ impl ModelEditor {
         if let Some(e) = self.details_form(ui, rid, &current.details) {
             edit = Some(e);
         }
-        if !self.viewing {
-            ui.add_space(8.0);
-            if danger_button(ui, "Delete Relationship").clicked() {
-                let deleted = without_items(ws, &[], &[rid.to_owned()]);
-                let mut e = Edit::to(deleted.workspace.clone());
-                e.notice = Some(deleted.summary());
-                edit = Some(e);
-            }
-        }
         edit
     }
 
@@ -875,4 +889,9 @@ impl ModelEditor {
             self.selected_relationship = choice;
         }
     }
+}
+
+/// How a relationship heads its properties, by its ends.
+pub(super) fn relationship_title(source: &str, destination: &str) -> String {
+    format!("Relationship from {source} to {destination}")
 }

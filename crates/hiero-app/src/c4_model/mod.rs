@@ -92,7 +92,7 @@ impl Tab {
 /// The extra room between the elements in the model tree, each a name over its type.
 const TREE_GAP: f32 = 8.0;
 /// The size of an element's name in the model tree, and of its type under it.
-const TREE_NAME_SIZE: f32 = 15.5;
+const TREE_NAME_SIZE: f32 = 14.0;
 const TREE_TYPE_SIZE: f32 = 12.0;
 /// How far the tree's + or − box is lowered, to sit level with the name.
 const TREE_MARKER_DROP: f32 = 2.0;
@@ -605,12 +605,27 @@ impl ModelEditor {
             return;
         };
         hiero_editor::theme::form_style(ui);
+        // What's selected, and what takes it out of the view: as the Delete key does, deleting
+        // it from the model, or, on a deployment view, removing it from the deployment, or
+        // hiding a relationship copied onto instances.
+        let (what, strong, action, hint) = self.side_header(&selected);
+        if hiero_editor::widgets::properties_header(
+            ui,
+            |ui| {
+                let text = RichText::new(&what);
+                ui.label(if strong { text.strong() } else { text.weak() });
+            },
+            action,
+            hint,
+        ) {
+            self.canvas.act(None, |eng| {
+                eng.delete_selection();
+            });
+            return;
+        }
         let edit = match selected {
-            Selected::Relationship(id) => {
-                hiero_editor::widgets::panel_title(ui, "Relationship");
-                self.relationship_form(ui, &id)
-            }
-            Selected::Element(id) => self.element_form(ui, &id),
+            Selected::Relationship(id) => self.relationship_form(ui, &id, false),
+            Selected::Element(id) => self.element_form(ui, &id, false),
         };
         // Beside the view, what's chosen in the tree, and the view, stay as they are.
         if let Some(mut edit) = edit {
@@ -618,6 +633,78 @@ impl ModelEditor {
             self.apply_edit(edit);
         }
         self.take_chosen_relationship(ui.ctx());
+    }
+
+    /// The header of what's selected in the view: what it is, whether that's in bold, and what
+    /// takes it out of the view, with its hint.
+    fn side_header(&self, selected: &Selected) -> (String, bool, &'static str, &'static str) {
+        let deployment = self
+            .view
+            .as_ref()
+            .is_some_and(|v| v.kind == ModelViewKind::Deployment);
+        let index = hiero_core::structurizr::index::index_model(&self.workspace);
+        match selected {
+            Selected::Element(id) => {
+                let Some(entry) = index.element(id) else {
+                    return (String::new(), false, "Remove", "");
+                };
+                let kind = type_label(entry.model_type).to_owned();
+                let (action, hint) = match entry.model_type {
+                    ModelType::ContainerInstance | ModelType::SoftwareSystemInstance => (
+                        "Remove from Environment",
+                        "Remove it from this environment, keeping what it's an instance of in the model",
+                    ),
+                    _ if deployment => ("Remove", "Remove it from this deployment"),
+                    _ => (
+                        "Delete from Model",
+                        "Delete it from the model, with what it holds, and so from every view",
+                    ),
+                };
+                (kind, false, action, hint)
+            }
+            Selected::Relationship(id) => {
+                let title = index
+                    .relationship(id)
+                    .map(|r| {
+                        let name = |e: &str| {
+                            index
+                                .element(e)
+                                .map_or_else(|| e.to_owned(), |x| x.name.clone())
+                        };
+                        forms::relationship_title(
+                            &name(&r.relationship.source_id),
+                            &name(&r.relationship.destination_id),
+                        )
+                    })
+                    .unwrap_or_default();
+                // On a deployment view, one copied onto instances from the model's is only
+                // hidden; one of the deployment's own is removed.
+                let copied = deployment
+                    && self
+                        .canvas
+                        .selected_arrow()
+                        .and_then(|a| a.0.strip_prefix("r-").map(str::to_owned))
+                        .is_none_or(|shown| {
+                            index
+                                .relationship(&shown)
+                                .is_none_or(|r| r.relationship.linked_relationship_id.is_some())
+                        });
+                let (action, hint) = if copied {
+                    (
+                        "Hide from Diagram",
+                        "Hide it from this deployment view without deleting it from the model",
+                    )
+                } else if deployment {
+                    ("Remove", "Remove it from this deployment")
+                } else {
+                    (
+                        "Delete from Model",
+                        "Delete it from the model, and so from every view",
+                    )
+                };
+                (title, true, action, hint)
+            }
+        }
     }
 
     /// While editing, what the toolbar offers for the tab showing: on the Properties, adding

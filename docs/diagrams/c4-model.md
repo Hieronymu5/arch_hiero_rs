@@ -75,11 +75,14 @@ While editing:
   description.
 - [x] Typing an element's name, description, or technology changes the model's; a name taken by
   another element of the same type in the same place is refused.
-- [x] Deleting an element (**Delete from Model**, at the top of its properties, or **Delete from
-  Environment** for an instance) deletes it from the model, with what it holds, its relationships, and
+- [x] Deleting an element deletes it from the model, with what it holds, its relationships, and
   the instances deployed of it, and takes it out of every view. On a deployment view, deleting a
   relationship copied onto instances hides it from that view (`archhiero.hiddenRelationships`);
-  **Show Hidden** shows everything hidden again.
+  **Show Hidden** shows everything hidden again. The properties are headed by what's selected
+  (its type, or the relationship's ends) with what takes it out beside it: **Delete from
+  Model**; **Remove from Environment** for an instance; on a deployment view, **Remove** for
+  its nodes and own relationships, and **Hide from Diagram** for a relationship copied onto
+  instances; and **Delete Environment** for an environment.
 - [x] Dropping a deployment node, infrastructure node, or instance with its centre on another
   node moves it there, though it doesn't fit yet: the node grows to hold it (an instance is
   numbered after those of the same thing there). Dragged out of its own node, it stays in it
@@ -91,7 +94,7 @@ While editing:
   what it holds (Add Container, Add Component, Add Deployment Node, Add Infrastructure Node,
   Add Instance); its relationships, each with its description, technology, and interaction
   style, and Add Relationship; an instance's **Instance of**; an environment's name,
-  Duplicate, and Delete.
+  and Duplicate.
 - [x] **DSL** and **JSON**, on the toolbar: **Apply** replaces the model with what's typed,
   **Undo Changes** puts back what was typed, and **Upload File** replaces the model with a
   `workspace.dsl` (with the files it includes), a `workspace.json`, or a zip; where elements are
