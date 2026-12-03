@@ -54,7 +54,8 @@ While editing:
 - [x] **Views:** dragging elements arranges the view; where each element is is kept in the
   workspace's own view of the same kind and scope (its first system landscape view, its
   system's first container view, and so on), in Structurizr's units (× 1/0.55), so it comes
-  back from the workspace's JSON. A view without places is laid out automatically, and
+  back from the workspace's JSON. Elements aren't resized (their styles size them), so no
+  resize handles show. A view without places is laid out automatically, and
   elements without one go below those placed. **Auto Arrange** lays it out again.
 - [x] The palette offers what the view can add to the model: on the context, people, software
   systems, and elements, at the model's top; on a container view, containers, in the system the

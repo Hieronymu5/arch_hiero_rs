@@ -179,6 +179,8 @@ impl ModelEditor {
         // What's selected shows the model's properties, in the canvas's sidebar, not the C4
         // type's.
         editor.canvas.set_properties_panel(false);
+        // A view keeps where its elements are, not their sizes, which its styles give.
+        editor.canvas.set_resizing(false);
         editor.redraw();
         editor
     }

@@ -501,6 +501,9 @@ pub struct Editor<T: DiagramView> {
     /// them itself, such as a C4 model's, turns them off, and draws its own where
     /// [`Editor::ui_beside`] says.
     properties_panel: bool,
+    /// Whether elements can be resized. A page that keeps only where they are, such as a C4
+    /// model's views, whose sizes come from its styles, turns it off, so no handles show.
+    resizing: bool,
     /// Which of the sidebar's tabs shows while editing.
     side_tab: SideTab,
     /// What the sidebar last showed the properties of (see `properties_target`), to notice
@@ -594,6 +597,7 @@ impl<T: DiagramView> Editor<T> {
             room_back: 0.0,
             palette_offered: None,
             properties_panel: true,
+            resizing: true,
             side_tab: SideTab::Elements,
             side_target: None,
             palette_press: None,
@@ -820,6 +824,11 @@ impl<T: DiagramView> Editor<T> {
     /// room to the page (see [`Editor::ui_beside`]).
     pub fn set_properties_panel(&mut self, shown: bool) {
         self.properties_panel = shown;
+    }
+
+    /// Whether elements can be resized, by their handles or the keyboard.
+    pub fn set_resizing(&mut self, on: bool) {
+        self.resizing = on;
     }
 
     /// The element selected, when one is, alone.
@@ -1658,7 +1667,7 @@ impl<T: DiagramView> Editor<T> {
     }
 
     fn handles(&self, element: &Laid<T>) -> Vec<Corner> {
-        if element.is_resizable {
+        if self.resizing && element.is_resizable {
             vec![Corner::TopLeft, Corner::BottomRight]
         } else {
             Vec::new()
