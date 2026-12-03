@@ -2961,6 +2961,326 @@
                 "softwareSystemId": "15"
               }
             ]
+          },
+          {
+            "id": "94",
+            "name": "User Devices",
+            "description": "Customer and employee client devices.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "staging.userDevices"
+            },
+            "environment": "Staging",
+            "instances": "1",
+            "children": [
+              {
+                "id": "95",
+                "name": "Customer Phone",
+                "tags": "Element,Deployment Node",
+                "properties": {
+                  "structurizr.dsl.identifier": "staging.userDevices.customerPhone"
+                },
+                "environment": "Staging",
+                "technology": "iOS / Android",
+                "instances": "1",
+                "containerInstances": [
+                  {
+                    "id": "96",
+                    "tags": "Container Instance",
+                    "properties": {
+                      "structurizr.dsl.identifier": "staging.userDevices.customerPhone.mobileInst"
+                    },
+                    "relationships": [
+                      {
+                        "id": "97",
+                        "sourceId": "96",
+                        "destinationId": "105",
+                        "description": "Makes API calls to",
+                        "technology": "JSON/HTTPS",
+                        "linkedRelationshipId": "24"
+                      },
+                      {
+                        "id": "98",
+                        "sourceId": "96",
+                        "destinationId": "101",
+                        "description": "Calls ordering API via",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "environment": "Staging",
+                    "instanceId": 1,
+                    "containerId": "5"
+                  }
+                ]
+              }
+            ],
+            "infrastructureNodes": [
+              {
+                "id": "99",
+                "name": "Web Browser",
+                "description": "Customer and employee browser client.",
+                "tags": "Element,Infrastructure Node,Web Browser,Grey",
+                "properties": {
+                  "structurizr.dsl.identifier": "staging.userDevices.webBrowser"
+                },
+                "relationships": [
+                  {
+                    "id": "100",
+                    "sourceId": "99",
+                    "destinationId": "101",
+                    "description": "Requests storefront & portal via",
+                    "technology": "HTTPS",
+                    "tags": "Relationship"
+                  }
+                ],
+                "environment": "Staging",
+                "technology": "Chrome / Safari / Edge"
+              }
+            ]
+          },
+          {
+            "id": "102",
+            "name": "Data Center",
+            "description": "Single staging data center.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "staging.dc"
+            },
+            "environment": "Staging",
+            "technology": "Colocation Facility",
+            "instances": "1",
+            "children": [
+              {
+                "id": "103",
+                "name": "Perimeter Zone",
+                "description": "DMZ / public-facing subnet.",
+                "tags": "Element,Deployment Node,Perimeter Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "staging.dc.perimeter"
+                },
+                "environment": "Staging",
+                "technology": "Firewall & DMZ",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "104",
+                    "name": "Web Server",
+                    "description": "Serves static front-end assets.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "staging.dc.perimeter.webHost"
+                    },
+                    "environment": "Staging",
+                    "technology": "NGINX",
+                    "instances": "1",
+                    "containerInstances": [
+                      {
+                        "id": "106",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "staging.dc.perimeter.webHost.web"
+                        },
+                        "relationships": [
+                          {
+                            "id": "107",
+                            "sourceId": "106",
+                            "destinationId": "105",
+                            "description": "Makes API calls to",
+                            "technology": "JSON/HTTPS",
+                            "linkedRelationshipId": "23"
+                          }
+                        ],
+                        "environment": "Staging",
+                        "instanceId": 1,
+                        "containerId": "4"
+                      }
+                    ]
+                  }
+                ],
+                "infrastructureNodes": [
+                  {
+                    "id": "101",
+                    "name": "Reverse Proxy / LB",
+                    "description": "Terminates TLS and routes /api traffic.",
+                    "tags": "Element,Infrastructure Node,Load Balancer",
+                    "properties": {
+                      "structurizr.dsl.identifier": "staging.dc.perimeter.lb"
+                    },
+                    "relationships": [
+                      {
+                        "id": "108",
+                        "sourceId": "101",
+                        "destinationId": "106",
+                        "description": "Serves static front end from",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      },
+                      {
+                        "id": "109",
+                        "sourceId": "101",
+                        "destinationId": "105",
+                        "description": "Forwards /api requests to",
+                        "technology": "HTTPS",
+                        "tags": "Relationship"
+                      }
+                    ],
+                    "environment": "Staging",
+                    "technology": "NGINX / HAProxy"
+                  }
+                ]
+              },
+              {
+                "id": "110",
+                "name": "Business Zone",
+                "description": "Private application tier subnet.",
+                "tags": "Element,Deployment Node,Business Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "staging.dc.business"
+                },
+                "environment": "Staging",
+                "technology": "Internal App Subnet",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "111",
+                    "name": "Application Server",
+                    "description": "Runs middle-tier API pods.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "staging.dc.business.appHost"
+                    },
+                    "environment": "Staging",
+                    "technology": "Kubernetes / JVM",
+                    "instances": "1",
+                    "containerInstances": [
+                      {
+                        "id": "105",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "staging.dc.business.appHost.api"
+                        },
+                        "relationships": [
+                          {
+                            "id": "112",
+                            "sourceId": "105",
+                            "destinationId": "114",
+                            "description": "Reads from and writes to",
+                            "technology": "JDBC/TLS",
+                            "linkedRelationshipId": "25"
+                          },
+                          {
+                            "id": "113",
+                            "sourceId": "105",
+                            "destinationId": "116",
+                            "description": "Processes payments and refunds via",
+                            "technology": "HTTPS/REST",
+                            "linkedRelationshipId": "26"
+                          },
+                          {
+                            "id": "115",
+                            "sourceId": "105",
+                            "destinationId": "118",
+                            "description": "Exports daily sales and ledger entries to",
+                            "technology": "HTTPS/REST",
+                            "linkedRelationshipId": "27"
+                          }
+                        ],
+                        "environment": "Staging",
+                        "instanceId": 1,
+                        "containerId": "6"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "119",
+                "name": "Restricted Zone",
+                "description": "Isolated data tier subnet.",
+                "tags": "Element,Deployment Node,Restricted Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "staging.dc.restricted"
+                },
+                "environment": "Staging",
+                "technology": "Private Data Subnet",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "120",
+                    "name": "Database Cluster",
+                    "description": "Primary relational database.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "staging.dc.restricted.dbHost"
+                    },
+                    "environment": "Staging",
+                    "technology": "PostgreSQL 16",
+                    "instances": "1",
+                    "containerInstances": [
+                      {
+                        "id": "114",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "staging.dc.restricted.dbHost.db"
+                        },
+                        "environment": "Staging",
+                        "instanceId": 1,
+                        "containerId": "13"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "121",
+            "name": "Payment Cloud",
+            "description": "External payment gateway.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "staging.paymentCloud"
+            },
+            "environment": "Staging",
+            "technology": "Managed SaaS",
+            "instances": "1",
+            "softwareSystemInstances": [
+              {
+                "id": "116",
+                "tags": "Software System Instance",
+                "properties": {
+                  "structurizr.dsl.identifier": "staging.paymentCloud.paymentInst"
+                },
+                "environment": "Staging",
+                "instanceId": 1,
+                "softwareSystemId": "14"
+              }
+            ]
+          },
+          {
+            "id": "122",
+            "name": "Accounting Cloud",
+            "description": "External accounting solution.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "staging.accountingCloud"
+            },
+            "environment": "Staging",
+            "technology": "Managed SaaS",
+            "instances": "1",
+            "softwareSystemInstances": [
+              {
+                "id": "118",
+                "tags": "Software System Instance",
+                "properties": {
+                  "structurizr.dsl.identifier": "staging.accountingCloud.accountingInst"
+                },
+                "environment": "Staging",
+                "instanceId": 1,
+                "softwareSystemId": "15"
+              }
+            ]
           }
         ]
       },
@@ -3050,73 +3370,73 @@
             "elements": [
               {
                 "id": "41",
-                "x": 1673,
+                "x": 2436,
                 "y": 255
               },
               {
                 "id": "43",
-                "x": 1164,
+                "x": 1782,
                 "y": 145
               },
               {
                 "id": "45",
-                "x": 1418,
-                "y": 1055
+                "x": 2182,
+                "y": 1127
               },
               {
                 "id": "48",
-                "x": 182,
-                "y": 1745
+                "x": 1127,
+                "y": 1818
               },
               {
                 "id": "50",
-                "x": 764,
-                "y": 1709
+                "x": 182,
+                "y": 1782
               },
               {
                 "id": "53",
-                "x": 473,
-                "y": 2509
+                "x": 655,
+                "y": 2618
               },
               {
                 "id": "58",
                 "x": 182,
-                "y": 3309
+                "y": 3491
               },
               {
                 "id": "62",
-                "x": 2655,
-                "y": 1745
+                "x": 3236,
+                "y": 1818
               },
               {
                 "id": "64",
-                "x": 2073,
-                "y": 1709
+                "x": 4182,
+                "y": 1782
               },
               {
                 "id": "67",
-                "x": 2364,
-                "y": 2509
+                "x": 3709,
+                "y": 2618
               },
               {
                 "id": "72",
-                "x": 2655,
-                "y": 3309
+                "x": 4182,
+                "y": 3491
               },
               {
                 "id": "75",
-                "x": 1418,
-                "y": 3309
+                "x": 2182,
+                "y": 3491
               },
               {
                 "id": "77",
-                "x": 1418,
+                "x": 2182,
                 "y": 2291
               },
               {
                 "id": "81",
-                "x": 1418,
-                "y": 2800
+                "x": 2182,
+                "y": 2909
               }
             ],
             "properties": {
@@ -3176,6 +3496,81 @@
               },
               {
                 "id": "93"
+              }
+            ]
+          },
+          {
+            "key": "Deployment-Staging",
+            "environment": "Staging",
+            "elements": [
+              {
+                "id": "99",
+                "x": 982,
+                "y": 255
+              },
+              {
+                "id": "96",
+                "x": 327,
+                "y": 145
+              },
+              {
+                "id": "101",
+                "x": 182,
+                "y": 1273
+              },
+              {
+                "id": "106",
+                "x": 1127,
+                "y": 1236
+              },
+              {
+                "id": "105",
+                "x": 655,
+                "y": 2073
+              },
+              {
+                "id": "114",
+                "x": 655,
+                "y": 2909
+              },
+              {
+                "id": "116",
+                "x": 2182,
+                "y": 1782
+              },
+              {
+                "id": "118",
+                "x": 2182,
+                "y": 2400
+              }
+            ],
+            "properties": {
+              "archhiero.hiddenRelationships": "96->105"
+            },
+            "relationships": [
+              {
+                "id": "100"
+              },
+              {
+                "id": "98"
+              },
+              {
+                "id": "108"
+              },
+              {
+                "id": "109"
+              },
+              {
+                "id": "107"
+              },
+              {
+                "id": "112"
+              },
+              {
+                "id": "113"
+              },
+              {
+                "id": "115"
               }
             ]
           }

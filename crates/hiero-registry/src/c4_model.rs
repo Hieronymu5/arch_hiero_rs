@@ -1296,6 +1296,64 @@ mod tests {
     }
 
     #[test]
+    fn the_bakery_sample_stages_in_one_data_center() {
+        let bakery = hiero_store::seed_diagrams()
+            .into_iter()
+            .find(|d| d.meta.name == "Bakery & Coffee Shop")
+            .unwrap();
+        let w = workspace_of(&bakery);
+        let views = all_views(&w);
+        let deployments: Vec<_> = views
+            .iter()
+            .filter(|v| v.kind == ModelViewKind::Deployment)
+            .collect();
+        assert_eq!(deployments.len(), 2, "{views:?}");
+        let staging = deployments
+            .iter()
+            .find(|v| v.environment.as_deref() == Some("Staging"))
+            .unwrap();
+        let drawn = model_view(&w, staging, NOW).unwrap();
+        let elements = &drawn.diagram.content.elements;
+        let count = |label: &str| elements.iter().filter(|e| e.label == label).count();
+        for zone in [
+            "Data Center",
+            "Perimeter Zone",
+            "Business Zone",
+            "Restricted Zone",
+        ] {
+            assert_eq!(count(zone), 1, "{zone}");
+        }
+        for label in [
+            "User Devices",
+            "Customer Phone",
+            "Web Browser",
+            "Reverse Proxy / LB",
+            "Web Server",
+            "Application Server",
+            "Database Cluster",
+            "Payment Cloud",
+            "Accounting Cloud",
+        ] {
+            assert!(count(label) > 0, "{label}");
+        }
+        assert_eq!(drawn.diagram.content.connections.len(), 8);
+        let top: Vec<&str> = elements
+            .iter()
+            .filter(|e| e.parent_id.is_none())
+            .map(|e| e.label.as_str())
+            .collect();
+        assert_eq!(
+            top,
+            [
+                "User Devices",
+                "Data Center",
+                "Payment Cloud",
+                "Accounting Cloud"
+            ]
+        );
+    }
+
+    #[test]
     fn an_instance_opens_the_view_of_what_its_an_instance_of() {
         let bakery = hiero_store::seed_diagrams()
             .into_iter()
