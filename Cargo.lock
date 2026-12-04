@@ -1843,10 +1843,12 @@ dependencies = [
  "hiero-sequence",
  "hiero-store",
  "image",
+ "indexmap",
  "jiff 0.2.46",
  "rfd",
  "serde_json",
  "tempfile",
+ "tracing",
 ]
 
 [[package]]

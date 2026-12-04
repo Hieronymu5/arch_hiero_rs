@@ -58,6 +58,9 @@ schemars = "1.2"
 env_logger = "0.11"
 insta = "1.49"
 tempfile = "3"
+# Not used in code: hiero-app asks for the features rmcp turns on (see its Cargo.toml).
+indexmap = { version = "2", features = ["serde"] }
+tracing = "0.1"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -102,6 +105,13 @@ lto = "thin"
 codegen-units = 1
 strip = true
 
-# Keep dependencies optimized in debug builds so the UI stays responsive.
+# Debug builds keep file and line numbers for our crates, for backtraces, but no full debug
+# info: on macOS that's kept in object files, and doubles the size of target/.
+[profile.dev]
+debug = "line-tables-only"
+
+# Keep dependencies optimized in debug builds so the UI stays responsive, and without debug
+# info, which isn't stepped through.
 [profile.dev.package."*"]
 opt-level = 2
+debug = false

@@ -16,22 +16,29 @@ hiero-core.workspace = true
 hiero-store.workspace = true
 hiero-editor.workspace = true
 hiero-registry.workspace = true
-hiero-conceptual = { workspace = true, features = ["ui"] }
-hiero-physical = { workspace = true, features = ["ui"] }
-hiero-deployed = { workspace = true, features = ["ui"] }
-hiero-c4 = { workspace = true, features = ["ui"] }
-hiero-flowchart = { workspace = true, features = ["ui"] }
-hiero-sequence = { workspace = true, features = ["ui"] }
-hiero-high-level = { workspace = true, features = ["ui"] }
+# The app asks for the same features of its dependencies as a whole-workspace build does (the
+# diagram crates' default, and the features rmcp turns on in serde_json, indexmap, and
+# tracing), so `cargo test --workspace` and clippy reuse what `cargo build -p hiero-app`
+# built, rather than building every crate again. After upgrading rmcp, compare
+# `cargo tree -p hiero-app -e features` with `cargo tree --workspace -e features`.
+hiero-conceptual = { workspace = true, features = ["default", "ui"] }
+hiero-physical = { workspace = true, features = ["default", "ui"] }
+hiero-deployed = { workspace = true, features = ["default", "ui"] }
+hiero-c4 = { workspace = true, features = ["default", "ui"] }
+hiero-flowchart = { workspace = true, features = ["default", "ui"] }
+hiero-sequence = { workspace = true, features = ["default", "ui"] }
+hiero-high-level = { workspace = true, features = ["default", "ui"] }
 eframe.workspace = true
 egui.workspace = true
 egui_extras.workspace = true
 image.workspace = true
 rfd.workspace = true
-serde_json.workspace = true
+serde_json = { workspace = true, features = ["alloc"] }
 directories.workspace = true
 jiff.workspace = true
 env_logger.workspace = true
+indexmap.workspace = true
+tracing.workspace = true
 
 [build-dependencies]
 jiff.workspace = true
