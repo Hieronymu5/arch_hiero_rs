@@ -725,19 +725,25 @@ impl<T: DiagramView> Editor<T> {
         ui.add_space(4.0);
         ui.label(egui::RichText::new("Perspective").font(crate::fonts::bold(16.0)));
         let chosen = self.perspective.clone();
-        egui::ComboBox::from_id_salt(self.salt.with("perspective"))
-            .width(ui.available_width())
-            .selected_text(chosen.as_deref().unwrap_or("None"))
-            .show_ui(ui, |ui| {
-                ui.selectable_value(&mut self.perspective, None, "None");
-                for name in names {
-                    ui.selectable_value(&mut self.perspective, Some(name.clone()), name);
-                }
-            })
-            .response
-            .widget_info(|| {
-                egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Perspective to show")
-            });
+        // Styled as the forms' selects are, with their border and padding.
+        ui.scope(|ui| {
+            crate::theme::form_style(ui);
+            egui::ComboBox::from_id_salt(self.salt.with("perspective"))
+                .width(ui.available_width())
+                // A long name is cut short, on one line, in the narrow panel.
+                .truncate()
+                .selected_text(chosen.as_deref().unwrap_or("None"))
+                .show_ui(ui, |ui| {
+                    ui.selectable_value(&mut self.perspective, None, "None");
+                    for name in names {
+                        ui.selectable_value(&mut self.perspective, Some(name.clone()), name);
+                    }
+                })
+                .response
+                .widget_info(|| {
+                    egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Perspective to show")
+                });
+        });
         if self.perspective != chosen {
             self.eng.announcement = match &self.perspective {
                 Some(name) => format!("Showing the {name} perspective."),
@@ -1198,10 +1204,32 @@ impl<T: DiagramView> Editor<T> {
                     }
                 });
         } else if self.tag.has_any() || !perspectives.is_empty() {
-            egui::Panel::left(self.salt.with(("elements", ELEMENTS_WIDTH, 2)))
+            // Wide enough for the longest perspective's name in its select, with the select's
+            // padding and arrow, up to 260pt. The width is part of the id, so it applies once
+            // the names change.
+            let longest = perspectives
+                .iter()
+                .map(|name| {
+                    ui.fonts_mut(|f| {
+                        f.layout_no_wrap(
+                            name.clone(),
+                            egui::TextStyle::Button.resolve(ui.style()),
+                            egui::Color32::WHITE,
+                        )
+                        .size()
+                        .x
+                    })
+                })
+                .fold(0.0, f32::max);
+            let width = (longest + 2.0 * f32::from(inset) + 50.0)
+                .clamp(f32::from(ELEMENTS_WIDTH), 260.0)
+                .round();
+            #[allow(clippy::cast_possible_truncation, reason = "at most 260")]
+            let key = width as u16;
+            egui::Panel::left(self.salt.with(("elements", key, 2)))
                 .frame(palette_frame)
                 .resizable(true)
-                .default_size(f32::from(ELEMENTS_WIDTH))
+                .default_size(width)
                 .size_range(134.0..=360.0)
                 .show(ui, |ui| {
                     egui::ScrollArea::vertical()
