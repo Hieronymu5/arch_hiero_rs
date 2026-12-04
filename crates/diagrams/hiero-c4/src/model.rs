@@ -304,18 +304,9 @@ pub enum BorderStyle {
 
 /// A view of an element or relationship from one angle, such as "Security", as Structurizr
 /// has: a description, a value such as "High", and a URL. Its name is unique among its
-/// element's or relationship's.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Perspective {
-    pub name: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub value: Option<String>,
-    /// Where to read more: http or https.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub url: Option<String>,
-}
+/// element's or relationship's. The same as a workspace's, so a C4 Model's forms share the C4
+/// type's.
+pub use hiero_core::structurizr::workspace::Perspective;
 
 /// What an element or relationship can carry from a Structurizr model besides what's drawn:
 /// which model item it is, and that item's tags, link, properties, and perspectives. Each is

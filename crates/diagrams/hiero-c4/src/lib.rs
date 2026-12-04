@@ -10,7 +10,7 @@ pub mod model;
 pub mod rules;
 pub mod scene;
 #[cfg(feature = "ui")]
-mod structurizr_ui;
+pub mod structurizr_ui;
 #[cfg(feature = "ui")]
 pub mod ui;
 

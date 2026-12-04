@@ -106,21 +106,21 @@ impl DiagramView for C4 {
         names
     }
 
-    /// A boundary shows no perspective, and isn't faded.
+    /// A boundary, such as a software system drawn around its containers, shows its value from
+    /// the perspective when it has one, but isn't faded when it hasn't.
     fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
-        if element.el.kind == C4Kind::Boundary {
+        let shown = element
+            .el
+            .props
+            .details
+            .perspectives
+            .iter()
+            .find(|p| p.name == name)
+            .map(|p| p.value.clone().unwrap_or_else(|| p.name.clone()));
+        if element.el.kind == C4Kind::Boundary && shown.is_none() {
             return None;
         }
-        Some(
-            element
-                .el
-                .props
-                .details
-                .perspectives
-                .iter()
-                .find(|p| p.name == name)
-                .map(|p| p.value.clone().unwrap_or_else(|| p.name.clone())),
-        )
+        Some(shown)
     }
 
     fn link_mark_at(_eng: &Engine<Self>, element: &Laid<Self>) -> Point {

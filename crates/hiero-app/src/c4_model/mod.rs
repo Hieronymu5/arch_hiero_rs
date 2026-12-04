@@ -876,7 +876,12 @@ impl ModelEditor {
                     .show(ui, |ui| {
                         egui::ScrollArea::vertical()
                             .auto_shrink(false)
-                            .show(ui, |ui| self.properties_ui(ui));
+                            .show(ui, |ui| {
+                                // A gap between the form and the scroll bar.
+                                hiero_editor::editor::sidebar_content(ui, |ui| {
+                                    self.properties_ui(ui);
+                                });
+                            });
                     });
             }
             Tab::Dsl | Tab::Json => {

@@ -3,8 +3,6 @@
 //! form shows, read-only. Follows the prototype's `model-properties.ts`,
 //! `instance-properties.ts`, and `environment-properties.ts`.
 
-use std::collections::BTreeMap;
-
 use egui::{Id, RichText, Ui};
 use hiero_core::structurizr::Workspace;
 use hiero_core::structurizr::index::{ModelType, index_model};
@@ -488,106 +486,32 @@ impl ModelEditor {
         edit
     }
 
-    /// An item's Structurizr details: its tags, link, and properties.
+    /// An item's Structurizr details: its tags, link, properties, and perspectives, each
+    /// property and perspective a row that can be added and removed, as the C4 type's.
     fn details_form(&self, ui: &mut Ui, id: &str, details: &Details) -> Option<Edit> {
-        let ws = &self.workspace;
-        let mut edit = None;
-        let with = |d: Details, field: &str| {
-            Edit::typed(with_details(ws, id, &d), format!("{id}:{field}"))
+        let shown = hiero_c4::model::ModelDetails {
+            labels: details.labels.clone(),
+            url: details.url.clone(),
+            properties: details.properties.clone(),
+            perspectives: details.perspectives.clone(),
+            ..Default::default()
         };
-        let tags = details.labels.join(", ");
-        if let Some(t) = text_field(ui, self.field_id(id, "tags"), "Tags", &tags, false, |_| {
-            Ok(())
-        }) {
-            let labels = t
-                .split(',')
-                .map(str::trim)
-                .filter(|l| !l.is_empty())
-                .map(str::to_owned)
-                .collect();
-            edit = Some(with(
-                Details {
-                    labels,
-                    ..details.clone()
-                },
-                "tags",
-            ));
-        }
-        let url = details.url.clone().unwrap_or_default();
-        let url_check = |u: &str| {
-            let u = u.trim();
-            if u.is_empty() || u.starts_with("https://") || u.starts_with("http://") {
-                Ok(())
-            } else {
-                Err("Enter a web address, starting with https://.".to_owned())
-            }
-        };
-        if let Some(u) = text_field(ui, self.field_id(id, "url"), "Link", &url, false, url_check) {
-            edit = Some(with(
-                Details {
-                    url: blank_none(&u),
-                    ..details.clone()
-                },
-                "url",
-            ));
-        }
-        // Properties, one a line, as "name = value".
-        let properties: String = details
-            .properties
-            .iter()
-            .map(|(k, v)| format!("{k} = {v}"))
-            .collect::<Vec<_>>()
-            .join("\n");
-        let property_check = |text: &str| {
-            for line in text.lines().filter(|l| !l.trim().is_empty()) {
-                if !line.contains('=')
-                    || line.split('=').next().is_some_and(|k| k.trim().is_empty())
-                {
-                    return Err(format!(
-                        "Write each property as name = value: “{}”.",
-                        line.trim()
-                    ));
-                }
-            }
-            Ok(())
-        };
-        if let Some(p) = text_field(
+        let changed = hiero_c4::structurizr_ui::details_fields(
             ui,
-            self.field_id(id, "properties"),
-            "Properties",
-            &properties,
-            true,
-            property_check,
-        ) {
-            let parsed: BTreeMap<String, String> = p
-                .lines()
-                .filter_map(|line| {
-                    let (k, v) = line.split_once('=')?;
-                    let (k, v) = (k.trim(), v.trim());
-                    (!k.is_empty() && !v.is_empty()).then(|| (k.to_owned(), v.to_owned()))
-                })
-                .collect();
-            edit = Some(with(
-                Details {
-                    properties: parsed,
-                    ..details.clone()
-                },
-                "properties",
-            ));
-        }
-        if !details.perspectives.is_empty() {
-            ui.add_space(8.0);
-            hiero_editor::theme::field_label(ui, "Perspectives", false);
-            for p in &details.perspectives {
-                let value = p
-                    .value
-                    .as_deref()
-                    .map(|v| format!(": {v}"))
-                    .unwrap_or_default();
-                ui.label(format!("{}{value}", p.name));
-            }
-        }
-        edit
+            self.field_id(id, "details"),
+            &shown,
+            "Tags",
+        )?;
+        let next = Details {
+            labels: changed.labels,
+            url: changed.url,
+            properties: changed.properties,
+            perspectives: changed.perspectives,
+        };
+        Some(Edit::typed(
+            with_details(&self.workspace, id, &next),
+            format!("{id}:details"),
+        ))
     }
 
     /// The relationships from `id`, the one chosen as a form, and a way to add one.

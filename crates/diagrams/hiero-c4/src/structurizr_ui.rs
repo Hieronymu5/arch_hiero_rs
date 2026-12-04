@@ -148,13 +148,24 @@ pub fn look_section(
 /// tags, separated by commas; a link; properties, each a name and a value; and perspectives,
 /// each a name, description, value, and link. Returns the details changed, if they are.
 pub fn details_section(ui: &mut Ui, id: Id, details: &ModelDetails) -> Option<ModelDetails> {
-    let mut changed = None;
     ui.add_space(5.0);
     heading(ui, "Structurizr");
+    details_fields(ui, id, details, "Structurizr tags")
+}
+
+/// The fields of [`details_section`], without its heading, the tags labelled `tags_label`: as
+/// a C4 Model's properties show them, under "Tags".
+pub fn details_fields(
+    ui: &mut Ui,
+    id: Id,
+    details: &ModelDetails,
+    tags_label: &str,
+) -> Option<ModelDetails> {
+    let mut changed = None;
     if let Some(text) = text_field(
         ui,
         id.with("labels"),
-        "Structurizr tags",
+        tags_label,
         &details.labels.join(", "),
         false,
         |_| Ok(()),
@@ -336,17 +347,26 @@ fn perspectives_field(ui: &mut Ui, id: Id, details: &ModelDetails) -> Option<Vec
                 &perspective.name,
                 false,
                 |n| {
-                    if n.trim().is_empty() {
-                        Err("Enter the perspective’s name.".into())
-                    } else if others(n) {
+                    if others(n) {
                         Err(format!("The perspective “{}” is there twice.", n.trim()))
                     } else {
                         Ok(())
                     }
                 },
-            ) {
+            ) && !name.trim().is_empty()
+            {
                 perspectives[i].name = name;
                 result = Some(perspectives.clone());
+            }
+            if ui
+                .data(|d| d.get_temp::<String>(row.with("name")))
+                .is_some_and(|n| n.trim().is_empty())
+            {
+                ui.label(
+                    RichText::new("Without a name, it keeps its last one.")
+                        .weak()
+                        .small(),
+                );
             }
             for (key, label, value) in [
                 ("description", "Description", &perspective.description),
@@ -389,26 +409,72 @@ fn perspectives_field(ui: &mut Ui, id: Id, details: &ModelDetails) -> Option<Vec
         perspectives.remove(i);
         result = Some(perspectives.clone());
     }
+    // A new perspective, with all four fields, kept once it has a name no other has and its
+    // fields are left.
     let adding = id.with("adding");
-    let mut pending: Option<String> = ui.data(|d| d.get_temp(adding));
-    if let Some(name) = &mut pending {
+    let mut pending: Option<Perspective> = ui.data(|d| d.get_temp(adding));
+    if let Some(draft) = &mut pending {
         let mut done = false;
-        ui.horizontal(|ui| {
-            let n = ui.add(
-                egui::TextEdit::singleline(name)
-                    .desired_width(160.0)
-                    .hint_text("Name"),
-            );
-            n.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::Role::TextInput, true, "New perspective’s name")
-            });
+        ui.group(|ui| {
+            let mut focused = false;
+            let mut left = false;
+            for (label, text) in [
+                ("Name", &mut draft.name),
+                ("Description", draft.description.get_or_insert_default()),
+                ("Value", draft.value.get_or_insert_default()),
+                ("Link", draft.url.get_or_insert_default()),
+            ] {
+                widgets::label(ui, label, false);
+                let field = ui.add(
+                    egui::TextEdit::singleline(text)
+                        .id(id.with(("new", label)))
+                        .desired_width(f32::INFINITY),
+                );
+                field.widget_info(|| {
+                    egui::WidgetInfo::labeled(
+                        egui::Role::TextInput,
+                        true,
+                        format!("New perspective’s {}", label.to_lowercase()),
+                    )
+                });
+                focused |= field.has_focus();
+                left |= field.lost_focus();
+            }
+            let name = draft.name.trim().to_owned();
             let taken = perspectives
                 .iter()
-                .any(|p| p.name.trim().eq_ignore_ascii_case(name.trim()));
-            if n.lost_focus() && !name.trim().is_empty() && !taken {
+                .any(|p| p.name.trim().eq_ignore_ascii_case(&name));
+            let link = draft.url.clone().unwrap_or_default();
+            let problem = if taken {
+                Some(format!("The perspective “{name}” is there already."))
+            } else {
+                validate_url(&link).err()
+            };
+            match &problem {
+                Some(problem) => {
+                    ui.label(
+                        RichText::new(problem)
+                            .color(widgets::error_color(ui))
+                            .small(),
+                    );
+                }
+                None if name.is_empty() => {
+                    ui.label(RichText::new("Kept once it has a name.").weak().small());
+                }
+                None => {}
+            }
+            if left && !focused && !name.is_empty() && problem.is_none() {
+                let kept = |t: &Option<String>| {
+                    t.as_deref()
+                        .map(str::trim)
+                        .filter(|t| !t.is_empty())
+                        .map(str::to_owned)
+                };
                 perspectives.push(Perspective {
-                    name: name.trim().to_owned(),
-                    ..Perspective::default()
+                    name,
+                    description: kept(&draft.description),
+                    value: kept(&draft.value),
+                    url: kept(&draft.url),
                 });
                 result = Some(perspectives.clone());
                 done = true;
@@ -422,13 +488,13 @@ fn perspectives_field(ui: &mut Ui, id: Id, details: &ModelDetails) -> Option<Vec
         }
     }
     if page_button(ui, "Add Perspective", false).clicked() && pending.is_none() {
-        pending = Some(String::new());
+        pending = Some(Perspective::default());
     }
     ui.data_mut(|d| match pending {
         Some(p) => {
             d.insert_temp(adding, p);
         }
-        None => d.remove::<String>(adding),
+        None => d.remove::<Perspective>(adding),
     });
     result
 }
