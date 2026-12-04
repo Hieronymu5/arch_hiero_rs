@@ -1,4 +1,4 @@
-//! Where a sequence diagram's lifelines, activations, and messages go. The participants stand
+//! Where a sequence diagram's lifelines, activations, messages, and notes go. The participants stand
 //! in a row along the top (see `rules::arrange`); everything below them follows from their
 //! places and the order of the messages, so it's worked out here, for the scene, the editor,
 //! and the draw.io export alike.
@@ -10,11 +10,12 @@ use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::{ARROW_LABEL_SIZE, Shape, box_text_height, component_name_bottom};
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::palette::FillColors;
-use hiero_core::text::MeasureText;
-use hiero_core::text::Weight;
+use hiero_core::palette::YELLOW;
+use hiero_core::text::{MeasureText, TextStyle, Weight, wrap_text};
 
 use crate::model::{
-    BOX_SIZE, ComponentType, MessageKind, ParticipantColor, Sequence, SequenceKind, SequenceMessage,
+    BOX_SIZE, ComponentType, MessageKind, NotePlacement, ParticipantColor, Sequence, SequenceKind,
+    SequenceMessage,
 };
 
 /// Where the row of participants starts: their tops, and the first one's left side.
@@ -44,6 +45,27 @@ pub const LABEL_MARGIN: f64 = 16.0;
 /// The size and weight of a message's text.
 pub const LABEL_SIZE: f64 = ARROW_LABEL_SIZE;
 pub const LABEL_WEIGHT: Weight = Weight::Regular;
+/// A note's width: at least, and at most before its text wraps, unless it spans participants
+/// further apart.
+pub const NOTE_MIN_WIDTH: f64 = 100.0;
+pub const NOTE_MAX_WIDTH: f64 = 180.0;
+/// The room round a note's text, and the height of each of its lines.
+pub const NOTE_PADDING_X: f64 = 10.0;
+pub const NOTE_PADDING_Y: f64 = 8.0;
+pub const NOTE_LINE_HEIGHT: f64 = 16.0;
+/// The size of a note's folded corner.
+pub const NOTE_FOLD: f64 = 10.0;
+/// From a lifeline to a note beside it.
+pub const NOTE_SIDE_GAP: f64 = 14.0;
+/// How far a note's top is above where a message would be, and from its bottom to the next.
+const NOTE_RISE: f64 = 16.0;
+const NOTE_GAP: f64 = 34.0;
+/// How far past the participants' centres a note spanning them reaches, together.
+const NOTE_SPAN_EXTRA: f64 = 60.0;
+/// How far from a lifeline a note dragged there is still over it, rather than beside it.
+const NOTE_OVER_HALF_WIDTH: f64 = 35.0;
+/// The colours notes are drawn in.
+pub const NOTE_COLORS: FillColors = YELLOW;
 
 /// What a participant is drawn as.
 pub fn head_shape(kind: SequenceKind, component_type: Option<ComponentType>) -> Shape {
@@ -174,12 +196,40 @@ impl Placed {
     }
 }
 
+/// A note as drawn: beside or over its participants.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PlacedNote {
+    pub id: ConnectionId,
+    pub source_id: ElementId,
+    pub target_id: ElementId,
+    pub placement: Option<NotePlacement>,
+    pub label: Option<String>,
+    /// Its text as wrapped to fit, each line.
+    pub lines: Vec<String>,
+    pub rect: Rect,
+}
+
+impl PlacedNote {
+    /// Where each line's baseline is, its centre.
+    pub fn line_at(&self, index: usize) -> Point {
+        Point::new(
+            self.rect.center().x,
+            self.rect.y
+                + NOTE_PADDING_Y
+                + index as f64 * NOTE_LINE_HEIGHT
+                + (NOTE_LINE_HEIGHT - LABEL_SIZE) / 2.0
+                + LABEL_SIZE * 0.8,
+        )
+    }
+}
+
 /// Everything below the participants.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Timeline {
     pub lifelines: Vec<Lifeline>,
     pub bars: Vec<Bar>,
     pub messages: Vec<Placed>,
+    pub notes: Vec<PlacedNote>,
 }
 
 impl Timeline {
@@ -191,6 +241,43 @@ impl Timeline {
     pub fn message(&self, id: &ConnectionId) -> Option<&Placed> {
         self.messages.iter().find(|m| m.id == *id)
     }
+
+    pub fn note(&self, id: &ConnectionId) -> Option<&PlacedNote> {
+        self.notes.iter().find(|n| n.id == *id)
+    }
+}
+
+/// A note's text as wrapped, and its box's width and height: at most `NOTE_MAX_WIDTH` wide
+/// before its text wraps, or as wide as the participants it spans, `span` apart.
+pub fn note_box(
+    label: Option<&str>,
+    span: Option<f64>,
+    measure: &dyn MeasureText,
+) -> (Vec<String>, f64, f64) {
+    let widest_box = span.map_or(NOTE_MAX_WIDTH, |s| s.max(NOTE_MAX_WIDTH));
+    let style = TextStyle::new(LABEL_SIZE, LABEL_WEIGHT, NOTE_LINE_HEIGHT, usize::MAX);
+    let mut lines = wrap_text(
+        label.unwrap_or_default(),
+        widest_box - NOTE_PADDING_X * 2.0,
+        style,
+        measure,
+    );
+    if lines.is_empty() {
+        lines.push(String::new());
+    }
+    let widest = lines
+        .iter()
+        .map(|l| measure.width(l, LABEL_SIZE, LABEL_WEIGHT))
+        .fold(0.0, f64::max);
+    let least = span.map_or(NOTE_MIN_WIDTH, |s| s.max(NOTE_MIN_WIDTH));
+    let width = least.max((widest + NOTE_PADDING_X * 2.0 + NOTE_FOLD).ceil());
+    let height = NOTE_PADDING_Y * 2.0 + lines.len() as f64 * NOTE_LINE_HEIGHT;
+    (lines, width, height)
+}
+
+/// A note's box on its own, not spanning participants.
+fn single_note_width(c: &Conn<Sequence>, measure: &dyn MeasureText) -> f64 {
+    note_box(c.props.label.as_deref(), None, measure).1
 }
 
 /// The participant's colours.
@@ -237,16 +324,16 @@ impl Column {
     }
 }
 
-/// The diagram's lifelines, activations, and messages, with the participants at `layout`'s
-/// places and the messages in the order of `messages`.
+/// The diagram's lifelines, activations, messages, and notes, with the participants at
+/// `layout`'s places and the messages and notes in the order of `messages`.
 ///
 /// A call opens an activation on the participant it's sent to, which a return from that
-/// participant closes; one never answered lasts until the last message to or from it.
-/// Asynchronous messages and messages to the sender itself open none.
+/// participant closes; one never answered lasts until the last message or note on it.
+/// Asynchronous messages, messages to the sender itself, and notes open none.
 pub fn timeline(
     eng: &Engine<Sequence>,
     layout: &[Laid<Sequence>],
-    messages: &[&Conn<Sequence>],
+    messages: &[Conn<Sequence>],
 ) -> Timeline {
     let participants: Vec<&Laid<Sequence>> = layout.iter().collect();
     let heads_bottom = participants
@@ -269,6 +356,7 @@ pub fn timeline(
         .collect();
     let mut bars: Vec<(ElementId, Rect)> = Vec::new();
     let mut placed = Vec::new();
+    let mut notes = Vec::new();
     let mut y = first;
     let mut last = None;
     for c in messages {
@@ -276,6 +364,18 @@ pub fn timeline(
             continue;
         }
         let kind = c.props.kind;
+        if kind == Some(MessageKind::Note) {
+            let note = place_note(c, &columns, y, eng.measure());
+            let bottom = note.rect.bottom();
+            for end in [&c.source_id, &c.target_id] {
+                let column = columns.get_mut(end).expect("checked");
+                column.last = column.last.max(bottom);
+            }
+            notes.push(note);
+            last = Some(bottom);
+            y = bottom + NOTE_GAP;
+            continue;
+        }
         if c.source_id == c.target_id {
             let column = columns.get_mut(&c.source_id).expect("checked");
             let x = column.edge(true);
@@ -350,11 +450,43 @@ pub fn timeline(
             })
             .collect(),
         messages: placed,
+        notes,
+    }
+}
+
+/// A note `y` down: beside its source, over it, or over every participant from its source to
+/// its target.
+fn place_note(
+    c: &Conn<Sequence>,
+    columns: &HashMap<&ElementId, Column>,
+    y: f64,
+    measure: &dyn MeasureText,
+) -> PlacedNote {
+    let placement = c.props.note_placement;
+    let (source, target) = (&columns[&c.source_id], &columns[&c.target_id]);
+    let spanning = placement.is_none() && c.source_id != c.target_id;
+    let (left, right) = (source.x.min(target.x), source.x.max(target.x));
+    let span = spanning.then_some(right - left + NOTE_SPAN_EXTRA);
+    let (lines, width, height) = note_box(c.props.label.as_deref(), span, measure);
+    let x = match placement {
+        Some(NotePlacement::Left) => source.edge(false) - NOTE_SIDE_GAP - width,
+        Some(NotePlacement::Right) => source.edge(true) + NOTE_SIDE_GAP,
+        None if spanning => f64::midpoint(left, right) - width / 2.0,
+        None => source.x - width / 2.0,
+    };
+    PlacedNote {
+        id: c.id.clone(),
+        source_id: c.source_id.clone(),
+        target_id: c.target_id.clone(),
+        placement,
+        label: c.props.label.clone(),
+        lines,
+        rect: Rect::new(x, y - NOTE_RISE, width, height),
     }
 }
 
 fn place(c: &Conn<Sequence>, from: Point, to: Point, to_self: bool) -> Placed {
-    let SequenceMessage { kind, label } = c.props.clone();
+    let SequenceMessage { kind, label, .. } = c.props.clone();
     Placed {
         id: c.id.clone(),
         source_id: c.source_id.clone(),
@@ -367,42 +499,194 @@ fn place(c: &Conn<Sequence>, from: Point, to: Point, to_self: bool) -> Placed {
     }
 }
 
-/// The messages in time order, with `moving`'s message moved to where it's being dragged:
-/// before the first other message below that height.
-pub fn ordered<'a>(
-    eng: &'a Engine<Sequence>,
+/// A message or note being dragged: where the pointer pressed it, and where it is now.
+#[derive(Debug, Clone, Copy)]
+pub struct Moving<'a> {
+    pub id: &'a ConnectionId,
+    pub start: Point,
+    pub at: Point,
+}
+
+/// The messages and notes in time order, with `moving`'s moved to where it's being dragged:
+/// before the first other one below that height, and a note beside or over the participants
+/// it's dragged to.
+pub fn ordered(
+    eng: &Engine<Sequence>,
     layout: &[Laid<Sequence>],
-    moving: Option<(&ConnectionId, f64)>,
-) -> Vec<&'a Conn<Sequence>> {
-    let mut order: Vec<&Conn<Sequence>> = eng.connections().iter().collect();
-    if let Some((id, y)) = moving {
-        let index = index_at(eng, layout, id, y);
-        if let Some(from) = order.iter().position(|c| c.id == *id) {
-            let moved = order.remove(from);
-            order.insert(index.min(order.len()), moved);
+    moving: Option<Moving<'_>>,
+) -> Vec<Conn<Sequence>> {
+    let mut order: Vec<Conn<Sequence>> = eng.connections().to_vec();
+    if let Some(moving) = moving
+        && let Some(from) = order.iter().position(|c| c.id == *moving.id)
+    {
+        if let Some(moved) = note_dragged(eng, layout, moving) {
+            order[from] = moved;
         }
+        let index = index_at(eng, layout, &order, moving.id, moving.at.y);
+        let moved = order.remove(from);
+        order.insert(index.min(order.len()), moved);
     }
     order
 }
 
-/// Where in the order of messages the message `id` goes when dragged to height `y`: after
-/// every other message above it.
+/// The note `moving` with the participants and placement it's dragged to, or `None` for a
+/// message.
+pub fn note_dragged(
+    eng: &Engine<Sequence>,
+    layout: &[Laid<Sequence>],
+    moving: Moving<'_>,
+) -> Option<Conn<Sequence>> {
+    let note = eng.connection(moving.id).filter(|c| c.props.is_note())?;
+    let drawn = timeline(eng, layout, eng.connections());
+    let centre = drawn.note(moving.id)?.rect.center().x;
+    let (source, target, placement) = note_place_at(
+        centre + moving.at.x - moving.start.x,
+        layout,
+        span_count(layout, note),
+    )?;
+    let mut moved = note.clone();
+    moved.source_id = source;
+    moved.target_id = target;
+    moved.props.note_placement = placement;
+    Some(moved)
+}
+
+/// Where in the order of `messages` the message or note `id` goes when dragged to height `y`:
+/// after every other one above it, a message by its line and a note by its middle.
 pub fn index_at(
     eng: &Engine<Sequence>,
     layout: &[Laid<Sequence>],
+    messages: &[Conn<Sequence>],
     id: &ConnectionId,
     y: f64,
 ) -> usize {
-    let all: Vec<&Conn<Sequence>> = eng.connections().iter().collect();
-    timeline(eng, layout, &all)
-        .messages
-        .iter()
-        .filter(|m| m.id != *id && m.y() < y)
+    let drawn = timeline(eng, layout, messages);
+    let messages = drawn.messages.iter().map(|m| (&m.id, m.y()));
+    let notes = drawn.notes.iter().map(|n| (&n.id, n.rect.center().y));
+    messages
+        .chain(notes)
+        .filter(|(other, at)| *other != id && *at < y)
         .count()
 }
 
+/// The participants from left to right, by their centres.
+fn row(layout: &[Laid<Sequence>]) -> Vec<&Laid<Sequence>> {
+    let mut row: Vec<&Laid<Sequence>> = layout.iter().collect();
+    row.sort_by(|a, b| a.rect.center().x.total_cmp(&b.rect.center().x));
+    row
+}
+
+/// How many places along the row a note over several participants reaches past its first: 0
+/// for a note on one.
+pub fn span_count(layout: &[Laid<Sequence>], note: &Conn<Sequence>) -> usize {
+    if note.props.note_placement.is_some() {
+        return 0;
+    }
+    let row = row(layout);
+    let place = |id: &ElementId| row.iter().position(|p| p.id() == id);
+    match (place(&note.source_id), place(&note.target_id)) {
+        (Some(a), Some(b)) => a.abs_diff(b),
+        _ => 0,
+    }
+}
+
+/// The participants and placement a note goes to when its middle is at `x`: beside or over the
+/// nearest participant, or, for a note spanning `span` places, over the run of them whose
+/// middle is nearest.
+pub fn note_place_at(
+    x: f64,
+    layout: &[Laid<Sequence>],
+    span: usize,
+) -> Option<(ElementId, ElementId, Option<NotePlacement>)> {
+    let row = row(layout);
+    let centre = |p: &Laid<Sequence>| p.rect.center().x;
+    if span > 0 && span < row.len() {
+        let start = (0..row.len() - span).min_by(|&a, &b| {
+            let off = |i: usize| (f64::midpoint(centre(row[i]), centre(row[i + span])) - x).abs();
+            off(a).total_cmp(&off(b))
+        })?;
+        return Some((
+            row[start].id().clone(),
+            row[start + span].id().clone(),
+            None,
+        ));
+    }
+    let nearest = row
+        .iter()
+        .min_by(|a, b| (centre(a) - x).abs().total_cmp(&(centre(b) - x).abs()))?;
+    let dx = x - centre(nearest);
+    let placement = if dx < -NOTE_OVER_HALF_WIDTH {
+        Some(NotePlacement::Left)
+    } else if dx > NOTE_OVER_HALF_WIDTH {
+        Some(NotePlacement::Right)
+    } else {
+        None
+    };
+    Some((nearest.id().clone(), nearest.id().clone(), placement))
+}
+
+/// The note one place to the left or right: left of, over, then right of each participant in
+/// turn; a note over several moves along the row keeping its span. `None` at the row's end.
+pub fn note_step(
+    layout: &[Laid<Sequence>],
+    note: &Conn<Sequence>,
+    rightward: bool,
+) -> Option<(ElementId, ElementId, Option<NotePlacement>)> {
+    let row = row(layout);
+    let place = |id: &ElementId| row.iter().position(|p| p.id() == id);
+    let (source, target) = (place(&note.source_id)?, place(&note.target_id)?);
+    let placement = note.props.note_placement;
+    if placement.is_none() && source != target {
+        let (low, high) = (source.min(target), source.max(target));
+        let (low, high) = if rightward {
+            (low + 1, high + 1)
+        } else {
+            (low.checked_sub(1)?, high - 1)
+        };
+        let high = row.get(high)?;
+        return Some((row[low].id().clone(), high.id().clone(), None));
+    }
+    const SLOTS: [Option<NotePlacement>; 3] =
+        [Some(NotePlacement::Left), None, Some(NotePlacement::Right)];
+    let slot = source * 3 + SLOTS.iter().position(|p| *p == placement)?;
+    let next = if rightward {
+        slot + 1
+    } else {
+        slot.checked_sub(1)?
+    };
+    let participant = row.get(next / 3)?;
+    Some((
+        participant.id().clone(),
+        participant.id().clone(),
+        SLOTS[next % 3],
+    ))
+}
+
+/// The note over its first participant and every one to the `end`th place along the row from
+/// it, or `None` past the row's end or before its first.
+pub fn note_spanning(
+    layout: &[Laid<Sequence>],
+    note: &Conn<Sequence>,
+    wider: bool,
+) -> Option<(ElementId, ElementId)> {
+    let row = row(layout);
+    let place = |id: &ElementId| row.iter().position(|p| p.id() == id);
+    let (source, target) = (place(&note.source_id)?, place(&note.target_id)?);
+    let (low, high) = (source.min(target), source.max(target));
+    let high = if note.props.note_placement.is_some() {
+        // A note beside one participant first goes over it, then spans.
+        high + usize::from(wider)
+    } else if wider {
+        high + 1
+    } else {
+        high.checked_sub(1).filter(|h| *h >= low)?
+    };
+    Some((row[low].id().clone(), row.get(high)?.id().clone()))
+}
+
 /// How far apart the centres of two participants side by side must be for the text of the
-/// messages between them, and of the messages the left one sends itself, to fit.
+/// messages between them, of the messages the left one sends itself, and of the notes beside
+/// and over them, to fit.
 pub fn room_for_text(eng: &Engine<Sequence>, left: &ElementId, right: &ElementId) -> f64 {
     let width = |c: &Conn<Sequence>| {
         c.props
@@ -413,6 +697,9 @@ pub fn room_for_text(eng: &Engine<Sequence>, left: &ElementId, right: &ElementId
     eng.connections()
         .iter()
         .map(|c| {
+            if c.props.is_note() {
+                return note_room(eng, c, left, right);
+            }
             let between = (c.source_id == *left && c.target_id == *right)
                 || (c.source_id == *right && c.target_id == *left);
             if between {
@@ -422,6 +709,40 @@ pub fn room_for_text(eng: &Engine<Sequence>, left: &ElementId, right: &ElementId
             } else {
                 0.0
             }
+        })
+        .fold(0.0, f64::max)
+}
+
+/// The room a note needs between the participants `left` and `right`, side by side.
+fn note_room(
+    eng: &Engine<Sequence>,
+    c: &Conn<Sequence>,
+    left: &ElementId,
+    right: &ElementId,
+) -> f64 {
+    let beside = || NOTE_SIDE_GAP + single_note_width(c, eng.measure()) + LABEL_MARGIN + BAR_WIDTH;
+    match c.props.note_placement {
+        Some(NotePlacement::Right) if c.source_id == *left => beside(),
+        Some(NotePlacement::Left) if c.source_id == *right => beside(),
+        None if c.source_id == c.target_id && (c.source_id == *left || c.source_id == *right) => {
+            single_note_width(c, eng.measure()) / 2.0 + LABEL_MARGIN + BAR_WIDTH
+        }
+        _ => 0.0,
+    }
+}
+
+/// How far right of the row's start the first participant's centre must be for the notes left
+/// of it, or over it alone, to fit.
+pub fn left_overhang(eng: &Engine<Sequence>, id: &ElementId) -> f64 {
+    eng.connections()
+        .iter()
+        .filter(|c| c.props.is_note() && c.source_id == *id)
+        .map(|c| match c.props.note_placement {
+            Some(NotePlacement::Left) => {
+                NOTE_SIDE_GAP + single_note_width(c, eng.measure()) + BAR_WIDTH / 2.0
+            }
+            None if c.target_id == *id => single_note_width(c, eng.measure()) / 2.0,
+            _ => 0.0,
         })
         .fold(0.0, f64::max)
 }

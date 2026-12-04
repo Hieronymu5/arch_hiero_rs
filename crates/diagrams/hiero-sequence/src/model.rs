@@ -111,10 +111,14 @@ pub enum MessageKind {
     Async,
     /// The answer to a call, back to its caller: dashed, with an open head.
     Return,
+    /// Not a message but a note, a folded box of text by or over its participants, in its
+    /// place in time. Left of, right of, or over its source (its target is its source), or
+    /// over every participant from its source to its target.
+    Note,
 }
 
 impl MessageKind {
-    /// Every choice, a call first.
+    /// Every kind of message, a call first. A note isn't one.
     pub const CHOICES: [Option<Self>; 3] = [None, Some(Self::Async), Some(Self::Return)];
 
     pub const fn label(kind: Option<Self>) -> &'static str {
@@ -122,6 +126,7 @@ impl MessageKind {
             None => "Call",
             Some(Self::Async) => "Asynchronous",
             Some(Self::Return) => "Return",
+            Some(Self::Note) => "Note",
         }
     }
 
@@ -131,20 +136,46 @@ impl MessageKind {
             None => "call",
             Some(Self::Async) => "async",
             Some(Self::Return) => "return",
+            Some(Self::Note) => "note",
         }
     }
 }
 
-/// A message from one participant to another, or to itself. Its place in the diagram's list
-/// of messages is its place in time.
+/// Where a note is beside its participant. Unset means over it, or over every participant from
+/// its source to its target.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum NotePlacement {
+    Left,
+    Right,
+}
+
+impl NotePlacement {
+    /// Every choice, over first.
+    pub const CHOICES: [Option<Self>; 3] = [None, Some(Self::Left), Some(Self::Right)];
+
+    pub const fn label(placement: Option<Self>) -> &'static str {
+        match placement {
+            None => "Over",
+            Some(Self::Left) => "Left of",
+            Some(Self::Right) => "Right of",
+        }
+    }
+}
+
+/// A message from one participant to another, or to itself, or a note. Its place in the
+/// diagram's list of messages is its place in time.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SequenceMessage {
     /// Unset is a call.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kind: Option<MessageKind>,
+    /// Where a note is beside its participant: unset is over it. Only notes have it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note_placement: Option<NotePlacement>,
     /// Such as "getOrder(id)", or what a return gives back, such as "Order": shown above the
-    /// line.
+    /// line. A note's text, which can have line breaks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
 }
@@ -153,10 +184,39 @@ impl SequenceMessage {
     pub fn is_return(&self) -> bool {
         self.kind == Some(MessageKind::Return)
     }
+
+    pub fn is_note(&self) -> bool {
+        self.kind == Some(MessageKind::Note)
+    }
+
+    /// A call: a message its sender waits on, which opens an activation.
+    pub fn is_call(&self) -> bool {
+        self.kind.is_none()
+    }
+
+    /// A note with `placement` and `label`.
+    pub fn note(placement: Option<NotePlacement>, label: Option<String>) -> Self {
+        Self {
+            kind: Some(MessageKind::Note),
+            note_placement: placement,
+            label,
+        }
+    }
+
+    /// The longest text it can have: a note's is longer than a message's.
+    pub fn label_max(&self) -> usize {
+        if self.is_note() {
+            NOTE_LABEL_MAX
+        } else {
+            LABEL_MAX
+        }
+    }
 }
 
 /// The longest message text.
 pub const LABEL_MAX: usize = 100;
+/// The longest note text.
+pub const NOTE_LABEL_MAX: usize = 500;
 /// The longest description of an application or component.
 pub const DESCRIPTION_MAX: usize = 500;
 

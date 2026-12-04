@@ -608,13 +608,18 @@ impl App {
         if let Some(notice) = open.editor.take_notice() {
             open.notice = Some((Kind::Warning, notice));
         }
+        let renamed = open.editor.take_name();
         let changes = open.editor.take_changes();
-        if changes.is_empty() {
+        if changes.is_empty() && renamed.is_none() {
             return;
         }
         let id = open.record.meta.id.clone();
         let mut typing = false;
         let mut befores = Vec::new();
+        // A new name alone is a step of its own.
+        if changes.is_empty() {
+            befores.push((DiagramSnapshot::of(&open.record), None));
+        }
         for change in changes {
             let mut snapshot = DiagramSnapshot::of(&open.record);
             snapshot.content = change.before;
@@ -628,6 +633,9 @@ impl App {
         open.record.content = open.editor.content();
         if let Some(fields) = open.editor.fields() {
             open.record.fields = fields;
+        }
+        if let Some(name) = renamed {
+            open.record.meta.name = name;
         }
         open.notice = None;
         let stack = self.undo.entry(id).or_default();
@@ -746,6 +754,9 @@ impl App {
     /// editing started. (The version status can lag the last change, until its autosave is
     /// answered, so it isn't asked.)
     pub fn save_editing(&mut self) {
+        if !self.apply_typed() {
+            return;
+        }
         self.flush_save();
         let Some(open) = &mut self.open else {
             return;
@@ -763,6 +774,16 @@ impl App {
             next,
             then_view: true,
         });
+    }
+
+    /// Applies what's typed in the open diagram's editor and not yet applied, such as a
+    /// sequence diagram's DSL, taking it as a change; false when it can't be.
+    pub fn apply_typed(&mut self) -> bool {
+        let applied = self.open.as_mut().is_none_or(|o| o.editor.apply_typed());
+        if applied {
+            self.collect_changes();
+        }
+        applied
     }
 
     /// Ends editing, keeping the changes without recording a version: they're saved, as every
@@ -1648,6 +1669,11 @@ impl App {
             ExportFormat::Zip => self
                 .sub_diagrams_to_export(&tree)
                 .map(|subs| diagram_with_sub_diagrams_to_zip(&diagram, &subs)),
+            ExportFormat::SequenceDsl => {
+                hiero_registry::sequence_dsl::write_stored(&diagram.meta.name, &diagram.content)
+                    .map(String::into_bytes)
+                    .map_err(|e| e.0)
+            }
             ExportFormat::Svg => ops
                 .to_svg(&diagram, Some(&stamp))
                 .map(String::into_bytes)
@@ -1751,7 +1777,7 @@ impl App {
                     model_structurizr_export(&workspace, &diagram.meta.name, &today);
                 Ok((format!("{name} (Structurizr)"), zip, report))
             }
-            ExportFormat::Zip => return,
+            ExportFormat::Zip | ExportFormat::SequenceDsl => return,
         };
         match result {
             Ok((file, bytes, report)) => {
@@ -1893,6 +1919,8 @@ pub enum ExportFormat {
     Drawio,
     /// A C4 diagram and its sub diagrams as a Structurizr workspace: a zip of its DSL and JSON.
     Structurizr,
+    /// A sequence diagram in js-sequence-diagrams DSL.
+    SequenceDsl,
 }
 
 impl ExportFormat {
@@ -1901,6 +1929,7 @@ impl ExportFormat {
             Self::Zip | Self::Structurizr => "zip",
             Self::Svg => "svg",
             Self::Drawio => "drawio",
+            Self::SequenceDsl => "txt",
         }
     }
 
@@ -1910,6 +1939,7 @@ impl ExportFormat {
             Self::Svg => "SVG image (.svg)",
             Self::Drawio => "draw.io file (.drawio)",
             Self::Structurizr => "Structurizr workspace (.zip)",
+            Self::SequenceDsl => "js-sequence-diagrams DSL (.txt)",
         }
     }
 }
@@ -2004,6 +2034,49 @@ mod tests {
         app.save_version_then("Removed a zone", true);
         let open = app.open.as_ref().unwrap();
         assert!(open.editor.viewing() && open.status.saved);
+    }
+
+    #[test]
+    fn saving_a_sequence_diagrams_dsl_puts_it_in_the_diagrams_place() {
+        let (mut app, _dir) = app_viewing();
+        let diagram = hiero_registry::new_diagram(DiagramTypeId::Sequence, "Flow", None);
+        let id = app.store.create(&diagram).unwrap().diagram.meta.id;
+        app.open_diagram(&id, true);
+        fn page(app: &mut App) -> &mut crate::sequence_page::SequencePage {
+            app.open
+                .as_mut()
+                .unwrap()
+                .editor
+                .as_any_mut()
+                .and_then(|a| a.downcast_mut::<crate::sequence_page::SequencePage>())
+                .unwrap()
+        }
+        page(&mut app).show_tab_named("dsl");
+        app.start_editing();
+        // What can't be read keeps it editing, and changes nothing.
+        page(&mut app).type_dsl("User-->Application: Hi");
+        app.save_editing();
+        assert!(app.dialog.is_none() && !app.open.as_ref().unwrap().editor.viewing());
+        assert_eq!(
+            app.open.as_ref().unwrap().record.content.connections.len(),
+            0
+        );
+        page(&mut app).type_dsl(
+            "Title: Checkout\nUser->Application: Pay\nApplication->>Bank: Charge\nApplication-->>User: Paid",
+        );
+        app.save_editing();
+        assert!(matches!(app.dialog, Some(Dialog::SaveVersion { .. })));
+        let open = app.open.as_ref().unwrap();
+        assert_eq!(open.record.meta.name, "Checkout");
+        assert_eq!(open.record.content.elements.len(), 3);
+        assert_eq!(open.record.content.connections.len(), 3);
+        // One step back puts back the name and what was drawn.
+        app.dialog = None;
+        app.undo();
+        let open = app.open.as_ref().unwrap();
+        assert_eq!(open.record.meta.name, "Flow");
+        assert_eq!(open.record.content.elements.len(), 2);
+        assert_eq!(open.record.content.connections.len(), 0);
     }
 
     #[test]

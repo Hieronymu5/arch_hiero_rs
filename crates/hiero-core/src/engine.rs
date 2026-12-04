@@ -566,6 +566,13 @@ pub trait DiagramType: Sized + 'static {
         Self::Arrow::default()
     }
 
+    /// Such as "Message from User to Application", what an arrow is called when it's read out,
+    /// moved, or removed. A type can name some differently, as a sequence diagram does its
+    /// notes.
+    fn connection_name(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
+        eng.arrow_name(&connection.source_id, &connection.target_id)
+    }
+
     /// Said when an arrow is added.
     fn arrow_added(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
         format!(
@@ -2069,10 +2076,7 @@ impl<T: DiagramType> Engine<T> {
         if self.selected_connection.as_ref() == Some(id) {
             self.selected_connection = None;
         }
-        self.announcement = format!(
-            "{} removed.",
-            self.arrow_name(&connection.source_id, &connection.target_id)
-        );
+        self.announcement = format!("{} removed.", T::connection_name(self, &connection));
     }
 
     /// Moves an arrow to `index` in the order of arrows, such as a sequence diagram's message
@@ -2087,7 +2091,7 @@ impl<T: DiagramType> Engine<T> {
         }
         let mut connections = self.connections.clone();
         let moved = connections.remove(from);
-        let name = self.arrow_name(&moved.source_id, &moved.target_id);
+        let name = T::connection_name(self, &moved);
         connections.insert(to, moved);
         let count = connections.len();
         self.set_connections(connections);
@@ -2136,6 +2140,11 @@ impl<T: DiagramType> Engine<T> {
     pub fn select_connection(&mut self, id: &ConnectionId) {
         self.selection.clear();
         self.selected_connection = Some(id.clone());
+    }
+
+    /// What the arrow is called, as the type names it.
+    pub fn connection_name(&self, connection: &Conn<T>) -> String {
+        T::connection_name(self, connection)
     }
 
     pub fn arrow_name(&self, source: &ElementId, target: &ElementId) -> String {

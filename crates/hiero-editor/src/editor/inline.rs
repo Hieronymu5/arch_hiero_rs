@@ -298,6 +298,7 @@ impl<T: DiagramView> Editor<T> {
             return;
         };
         let before = T::arrow_text(&connection.props, field);
+        let wraps = T::arrow_text_wraps(&connection.props);
         // The text itself, where it's drawn.
         let parts: Vec<_> = if before.is_empty() {
             Vec::new()
@@ -311,7 +312,7 @@ impl<T: DiagramView> Editor<T> {
         };
         // Or, for an arrow with none yet, on the middle of the line. Text that wraps takes
         // several lines.
-        let multiline = field == ArrowText::Label && T::ARROW_TEXT_WRAPS;
+        let multiline = field == ArrowText::Label && wraps;
         let height = if multiline { 56.0 } else { 32.0 };
         let centre = over.center();
         let place = Place {

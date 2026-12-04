@@ -4,8 +4,8 @@ use egui::Ui;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Engine, Laid, validate_length};
 use hiero_core::legend::{LegendBeside, Stamp};
-use hiero_core::model::ConnectionId;
 use hiero_core::scene::Scene;
+use hiero_editor::Slide;
 use hiero_editor::widgets::{self, select, text_field};
 use hiero_editor::{DiagramView, PropsCx};
 
@@ -33,11 +33,7 @@ impl DiagramView for DeployedComponent {
         Some(crate::scene::legend_beside(eng, stamp))
     }
 
-    fn scene(
-        eng: &Engine<Self>,
-        layout: &[Laid<Self>],
-        _slide: Option<(&ConnectionId, f64)>,
-    ) -> Scene {
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {
         scene_of(eng, layout)
     }
 

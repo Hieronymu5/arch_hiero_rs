@@ -600,7 +600,7 @@ impl<T: DiagramView> Editor<T> {
             tags.retain(|t| *t != tag.id);
         }
         let tags = hiero_core::tags::in_tag_order(&tags, &self.tag.tags);
-        let name = self.eng.arrow_name(&arrow.source_id, &arrow.target_id);
+        let name = self.eng.connection_name(arrow);
         let id = id.clone();
         self.act(None, move |eng| eng.set_connection_tags(&id, tags));
         self.eng.announcement = format!(

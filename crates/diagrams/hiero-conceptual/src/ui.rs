@@ -9,6 +9,7 @@ use hiero_core::model::{ArrowPayload, ConnectionId};
 use hiero_core::name_size::font_size_choices;
 use hiero_core::routing::payload_icon_placement;
 use hiero_core::scene::Scene;
+use hiero_editor::Slide;
 use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
@@ -28,12 +29,8 @@ impl DiagramView for Conceptual {
         Some(crate::scene::legend_beside(eng, stamp))
     }
 
-    fn scene(
-        eng: &Engine<Self>,
-        layout: &[Laid<Self>],
-        slide: Option<(&ConnectionId, f64)>,
-    ) -> Scene {
-        scene_of(eng, layout, slide)
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], slide: Option<Slide<'_>>) -> Scene {
+        scene_of(eng, layout, slide.map(|s| (s.id, s.offset)))
     }
 
     fn arrow_texts(
@@ -81,9 +78,9 @@ impl DiagramView for Conceptual {
     fn arrow_lines(
         eng: &Engine<Self>,
         layout: &[Laid<Self>],
-        slide: Option<(&ConnectionId, f64)>,
+        slide: Option<Slide<'_>>,
     ) -> Vec<ArrowLine> {
-        drawn_arrows(eng, layout, slide)
+        drawn_arrows(eng, layout, slide.map(|s| (s.id, s.offset)))
             .into_iter()
             .map(|a| ArrowLine {
                 id: a.id,
@@ -328,8 +325,8 @@ impl DiagramView for Conceptual {
         offset_at(eng, id, pointer)
     }
 
-    fn commit_slide(eng: &mut Engine<Self>, id: &ConnectionId, offset: f64) {
-        set_manual_offset(eng, id, Some(offset), "moved");
+    fn commit_slide(eng: &mut Engine<Self>, slide: Slide<'_>) {
+        set_manual_offset(eng, slide.id, Some(slide.offset), "moved");
     }
 
     fn connection_key(eng: &mut Engine<Self>, dir: Dir, shift: bool) -> bool {

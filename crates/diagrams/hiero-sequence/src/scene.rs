@@ -1,6 +1,7 @@
 //! How a sequence diagram is drawn: each participant in its colour, its lifeline running down
-//! from it in the same colour with its activations on it, and the messages across between
-//! the lifelines with their text. Also its draw.io file.
+//! from it in the same colour with its activations on it, the messages across between the
+//! lifelines with their text, and the notes, folded boxes of text, beside and over them. Also
+//! its draw.io file.
 
 use hiero_core::color::readable_text;
 use hiero_core::engine::{Engine, Laid};
@@ -13,14 +14,15 @@ use hiero_core::geometry::{Point, Rect, Size, fmt_num, round2};
 use hiero_core::look::{
     ARROWS, BACKGROUND, DESCRIPTION, DiagramColors, Look, LookElement, Shape, TEXT, draw_element,
 };
-use hiero_core::model::{ConnectionId, LineWeight};
+use hiero_core::model::LineWeight;
 use hiero_core::scene::{Anchor, Node, Paint, Scene, Tone};
 use hiero_core::text::MeasureText;
 
 use crate::model::{MessageKind, Sequence};
 use crate::timeline::{
-    LABEL_SIZE, LABEL_WEIGHT, Placed, SELF_HEIGHT, SELF_WIDTH, TOP, Timeline, colors_of,
-    head_bottom, head_shape, is_figure, ordered, shown_description, timeline,
+    LABEL_SIZE, LABEL_WEIGHT, Moving, NOTE_COLORS, NOTE_FOLD, Placed, PlacedNote, SELF_HEIGHT,
+    SELF_WIDTH, TOP, Timeline, colors_of, head_bottom, head_shape, is_figure, ordered,
+    shown_description, timeline,
 };
 
 /// A lifeline's dashes and gaps.
@@ -79,12 +81,12 @@ pub fn drawn_rect(eng: &Engine<Sequence>, element: &Laid<Sequence>) -> Rect {
     }
 }
 
-/// The diagram's lifelines, activations, and messages, with the message `moving` drawn where
-/// it's being dragged to.
+/// The diagram's lifelines, activations, messages, and notes, with the message or note
+/// `moving` drawn where it's being dragged to.
 pub fn timeline_of(
     eng: &Engine<Sequence>,
     layout: &[Laid<Sequence>],
-    moving: Option<(&ConnectionId, f64)>,
+    moving: Option<Moving<'_>>,
 ) -> Timeline {
     timeline(eng, layout, &ordered(eng, layout, moving))
 }
@@ -184,6 +186,66 @@ fn message_nodes(m: &Placed, measure: &dyn MeasureText) -> Vec<Node> {
     nodes
 }
 
+/// A note's box, its corner folded down at the top right, and the fold.
+pub fn note_paths(rect: Rect) -> (String, String) {
+    let n = |v: f64| fmt_num(round2(v));
+    let (x, y, right, bottom) = (rect.x, rect.y, rect.right(), rect.bottom());
+    (
+        format!(
+            "M{} {}H{}L{} {}V{}H{}Z",
+            n(x),
+            n(y),
+            n(right - NOTE_FOLD),
+            n(right),
+            n(y + NOTE_FOLD),
+            n(bottom),
+            n(x)
+        ),
+        format!(
+            "M{} {}V{}H{}",
+            n(right - NOTE_FOLD),
+            n(y),
+            n(y + NOTE_FOLD),
+            n(right)
+        ),
+    )
+}
+
+/// The nodes that draw a note: its folded box, and its text centred in it.
+fn note_nodes(note: &PlacedNote, weight: LineWeight) -> Vec<Node> {
+    let (outline, fold) = note_paths(note.rect);
+    let mut nodes = vec![
+        Node::path(
+            outline,
+            Paint::fill_stroke(NOTE_COLORS.fill, NOTE_COLORS.border, weight.width()),
+        ),
+        Node::path(
+            fold,
+            Paint {
+                fill: Some("none".into()),
+                ..Paint::stroke(NOTE_COLORS.border, weight.width())
+            },
+        ),
+    ];
+    let ink = readable_text(NOTE_COLORS.fill);
+    for (i, line) in note.lines.iter().enumerate() {
+        if line.is_empty() {
+            continue;
+        }
+        let at = note.line_at(i);
+        nodes.push(Node::Text {
+            at: Point::new(round2(at.x), round2(at.y)),
+            anchor: Anchor::Middle,
+            size: LABEL_SIZE,
+            weight: LABEL_WEIGHT,
+            text: line.clone(),
+            fill: Some(ink.into()),
+            halo: None,
+        });
+    }
+    nodes
+}
+
 /// The area a message covers, its text too.
 fn message_rect(eng: &Engine<Sequence>, m: &Placed) -> Rect {
     let width = m
@@ -218,6 +280,7 @@ fn bounds(eng: &Engine<Sequence>, layout: &[Laid<Sequence>], timeline: &Timeline
         .map(|e| drawn_rect(eng, e))
         .chain(timeline.messages.iter().map(|m| message_rect(eng, m)))
         .chain(timeline.bars.iter().map(|b| b.rect))
+        .chain(timeline.notes.iter().map(|n| n.rect))
         .collect();
     if rects.is_empty() {
         return Rect::default();
@@ -235,11 +298,12 @@ fn bounds(eng: &Engine<Sequence>, layout: &[Laid<Sequence>], timeline: &Timeline
     Rect::new(left, top, right - left, bottom - top)
 }
 
-/// The diagram drawn from `layout`, with the message `moving` where it's being dragged to.
+/// The diagram drawn from `layout`, with the message or note `moving` where it's being
+/// dragged to.
 pub fn scene_of(
     eng: &Engine<Sequence>,
     layout: &[Laid<Sequence>],
-    moving: Option<(&ConnectionId, f64)>,
+    moving: Option<Moving<'_>>,
 ) -> Scene {
     let timeline = timeline_of(eng, layout, moving);
     let weight = eng.line_weight();
@@ -264,6 +328,9 @@ pub fn scene_of(
     }
     for m in timeline.messages.iter().filter(|m| eng.draws_arrow(&m.id)) {
         nodes.extend(message_nodes(m, eng.measure()));
+    }
+    for n in timeline.notes.iter().filter(|n| eng.draws_arrow(&n.id)) {
+        nodes.extend(note_nodes(n, weight));
     }
     Scene {
         nodes,
@@ -427,7 +494,9 @@ pub fn to_drawio(eng: &Engine<Sequence>, title: &str, heading: Option<&Heading>)
             .set("labelBackgroundColor", BACKGROUND);
         style = match m.kind {
             None => style.set("endArrow", "block").set("endFill", 1),
-            Some(MessageKind::Async) => style.set("endArrow", "open").set("endFill", 0),
+            Some(MessageKind::Async | MessageKind::Note) => {
+                style.set("endArrow", "open").set("endFill", 0)
+            }
             Some(MessageKind::Return) => style
                 .set("endArrow", "open")
                 .set("endFill", 0)
@@ -468,6 +537,33 @@ pub fn to_drawio(eng: &Engine<Sequence>, title: &str, heading: Option<&Heading>)
             offset,
         ));
     }
+    for n in &timeline.notes {
+        let value = n
+            .label
+            .as_deref()
+            .map(|l| escape_xml(&escape_xml(l).replace('\n', "<br>")))
+            .unwrap_or_default();
+        let style = Style::new()
+            .set("shape", "note")
+            .set("whiteSpace", "wrap")
+            .set("html", 1)
+            .set("backgroundOutline", 1)
+            .num("size", NOTE_FOLD)
+            .set("fillColor", NOTE_COLORS.fill)
+            .set("strokeColor", NOTE_COLORS.border)
+            .num("strokeWidth", weight.width())
+            .num("fontSize", LABEL_SIZE)
+            .set("fontColor", TEXT)
+            .set("align", "center")
+            .set("verticalAlign", "middle");
+        cells.push(cell(
+            n.id.as_str(),
+            &value,
+            &style.build(),
+            "1",
+            &rect_attributes(moved(n.rect)),
+        ));
+    }
     let height = area.height + heading.as_ref().map_or(0.0, |(_, h)| h + HEADING_GAP);
     wrap(title, Size::new(area.width, height), &cells)
 }
@@ -495,6 +591,7 @@ mod tests {
             SequenceMessage {
                 kind,
                 label: Some(label.into()),
+                ..SequenceMessage::default()
             },
         );
     }
@@ -616,12 +713,65 @@ mod tests {
         let last = eng.connections()[4].id.clone();
         let t = timeline_of(&eng, eng.layout(), None);
         let between_first_two = f64::midpoint(t.messages[0].y(), t.messages[1].y());
-        let order = ordered(&eng, eng.layout(), Some((&last, between_first_two)));
+        let start = Point::new(0.0, t.messages[4].y());
+        let at = Point::new(0.0, between_first_two);
+        let moving = Moving {
+            id: &last,
+            start,
+            at,
+        };
+        let order = ordered(&eng, eng.layout(), Some(moving));
         assert_eq!(order[1].id, last);
         assert_eq!(
-            crate::timeline::index_at(&eng, eng.layout(), &last, between_first_two),
+            crate::timeline::index_at(
+                &eng,
+                eng.layout(),
+                eng.connections(),
+                &last,
+                between_first_two
+            ),
             1
         );
+    }
+
+    #[test]
+    fn notes_take_their_place_in_time_beside_and_over_lifelines() {
+        use crate::model::NotePlacement;
+        use crate::timeline::{LEFT, NOTE_SIDE_GAP};
+        let mut eng = ordering();
+        let over = eng.add_connection(&"id2".into(), &"id3".into()).unwrap();
+        eng.set_connection_props(
+            &over,
+            SequenceMessage::note(None, Some("Checks the stock first".into())),
+        );
+        eng.move_connection(&over, 1);
+        let left = eng.add_connection(&"id1".into(), &"id1".into()).unwrap();
+        eng.set_connection_props(
+            &left,
+            SequenceMessage::note(Some(NotePlacement::Left), Some("Waits".into())),
+        );
+        let t = timeline_of(&eng, eng.layout(), None);
+        let x = |id: &str| eng.laid(&ElementId::from(id)).unwrap().rect.center().x;
+        let note = t.note(&over).unwrap();
+        // A little above where the next message would be, which goes below it.
+        assert_eq!(note.rect.y, t.messages[0].y() + STEP - 16.0);
+        assert_eq!(t.messages[1].y(), note.rect.bottom() + 34.0);
+        // Over both lifelines, centred between them, and past each.
+        assert!((note.rect.center().x - f64::midpoint(x("id2"), x("id3"))).abs() < 0.01);
+        assert!(note.rect.x < x("id2") && note.rect.right() > x("id3"));
+        assert_eq!(note.lines, ["Checks the stock first"]);
+        // Left of the user, whom the row moves right to make room.
+        let beside = t.note(&left).unwrap();
+        assert_eq!(beside.rect.right(), x("id1") - NOTE_SIDE_GAP);
+        assert!(beside.rect.x >= LEFT);
+        // Notes open no activation and aren't messages.
+        assert_eq!(t.messages.len(), 5);
+        let svg = scene_to_svg("Test", &scene(&eng));
+        assert!(svg.contains(">Checks the stock first</text>"));
+        assert!(svg.contains(crate::timeline::NOTE_COLORS.fill));
+        let drawio = to_drawio(&eng, "Test", None);
+        assert!(drawio.contains("shape=note"));
+        assert!(drawio.contains("Waits"));
     }
 
     #[test]

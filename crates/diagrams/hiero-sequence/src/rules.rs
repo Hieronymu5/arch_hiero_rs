@@ -8,12 +8,13 @@ use hiero_core::engine::{
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
 use hiero_core::geometry::{Point, Rect, Size};
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo, NoColors};
+use serde_json::{Map, Value};
 
 use crate::model::{
-    ComponentType, DESCRIPTION_MAX, FIGURE, LABEL_MAX, MessageKind, PALETTE, ParticipantColor,
-    Sequence, SequenceKind, SequenceMessage, SequenceProps,
+    ComponentType, DESCRIPTION_MAX, FIGURE, LABEL_MAX, MessageKind, NOTE_LABEL_MAX, NotePlacement,
+    PALETTE, ParticipantColor, Sequence, SequenceKind, SequenceMessage, SequenceProps,
 };
-use crate::timeline::{GAP, LEFT, TOP, box_height, ordered, room_for_text, timeline};
+use crate::timeline::{GAP, LEFT, TOP, box_height, left_overhang, room_for_text, timeline};
 
 type SEngine = Engine<Sequence>;
 
@@ -47,18 +48,54 @@ const ARROW_FIELDS: &[Field] = &[
     Field {
         key: "kind",
         rule: FieldRule::OneOf {
-            values: &["async", "return"],
+            values: &["async", "return", "note"],
             default: Some("call"),
+        },
+    },
+    Field {
+        key: "notePlacement",
+        rule: FieldRule::OneOf {
+            values: &["left", "right"],
+            default: Some("over"),
         },
     },
     Field {
         key: "label",
         rule: FieldRule::Text {
             name: "Text",
-            max: LABEL_MAX,
+            max: NOTE_LABEL_MAX,
         },
     },
 ];
+
+/// Checks what `ARROW_FIELDS` can't: a message's text is shorter than a note's, only notes have
+/// a placement, and a note beside a participant is on one alone.
+fn check_file_arrow(arrow: &Map<String, Value>, at: &str) -> Result<(), String> {
+    let note = arrow.get("kind").and_then(Value::as_str) == Some("note");
+    let label = arrow
+        .get("label")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let (name, max) = if note {
+        ("Note", NOTE_LABEL_MAX)
+    } else {
+        ("Text", LABEL_MAX)
+    };
+    if label.chars().count() > max {
+        return Err(format!("{at}: {name} must be {max} characters or fewer."));
+    }
+    let beside = arrow.get("notePlacement").and_then(Value::as_str);
+    if beside.is_some() && !note {
+        return Err(format!("{at}: “notePlacement” is only for notes."));
+    }
+    let end = |key: &str| arrow.get(key).and_then(Value::as_str);
+    if beside.is_some_and(|p| p != "over") && end("sourceId") != end("targetId") {
+        return Err(format!(
+            "{at}: A note to the left or right must be on a single participant."
+        ));
+    }
+    Ok(())
+}
 
 /// The participants a new diagram starts with: someone, and the application they use.
 const STARTING: [(SequenceKind, &str); 2] = [
@@ -66,9 +103,11 @@ const STARTING: [(SequenceKind, &str); 2] = [
     (SequenceKind::Application, "Application"),
 ];
 
-/// A message as stored: its text trimmed, and left out when blank.
+/// A message as stored: its text trimmed, and left out when blank, and a placement only on a
+/// note.
 pub fn normalized_arrow(arrow: SequenceMessage) -> SequenceMessage {
     SequenceMessage {
+        note_placement: arrow.note_placement.filter(|_| arrow.is_note()),
         label: arrow
             .label
             .map(|t| t.trim().to_owned())
@@ -77,7 +116,34 @@ pub fn normalized_arrow(arrow: SequenceMessage) -> SequenceMessage {
     }
 }
 
-/// Such as "2. Return to User: Order", for the list of a participant's messages.
+/// Such as "Note left of User" or "Note over User and Application", for a note.
+pub fn note_name(eng: &SEngine, note: &Conn<Sequence>) -> String {
+    let name = |id: &ElementId| eng.label_of(id).unwrap_or("participant").to_owned();
+    match note.props.note_placement {
+        Some(NotePlacement::Left) => format!("Note left of {}", name(&note.source_id)),
+        Some(NotePlacement::Right) => format!("Note right of {}", name(&note.source_id)),
+        None if note.source_id == note.target_id => {
+            format!("Note over {}", name(&note.source_id))
+        }
+        None => format!(
+            "Note over {} and {}",
+            name(&note.source_id),
+            name(&note.target_id)
+        ),
+    }
+}
+
+/// Such as "Message from User to Application", or a note's name.
+pub fn entry_name(eng: &SEngine, entry: &Conn<Sequence>) -> String {
+    if entry.props.is_note() {
+        note_name(eng, entry)
+    } else {
+        eng.arrow_name(&entry.source_id, &entry.target_id)
+    }
+}
+
+/// Such as "2. Return to User: Order", for the list of a participant's messages, or "3. Note
+/// over User: Signs in" for a note.
 pub fn arrow_title(eng: &SEngine, message: &Conn<Sequence>, outgoing: bool, other: &str) -> String {
     let number = eng
         .connections()
@@ -85,7 +151,9 @@ pub fn arrow_title(eng: &SEngine, message: &Conn<Sequence>, outgoing: bool, othe
         .position(|c| c.id == message.id)
         .map_or(0, |i| i + 1);
     let kind = MessageKind::label(message.props.kind);
-    let mut out = if message.source_id == message.target_id {
+    let mut out = if message.props.is_note() {
+        format!("{number}. {}", note_name(eng, message))
+    } else if message.source_id == message.target_id {
         format!("{number}. {kind} to itself")
     } else {
         format!(
@@ -111,7 +179,7 @@ fn center_of(element: &El<Sequence>) -> f64 {
 }
 
 /// The participants from left to right, as indexes into `elements`.
-fn left_to_right(elements: &[El<Sequence>]) -> Vec<usize> {
+pub(crate) fn left_to_right(elements: &[El<Sequence>]) -> Vec<usize> {
     let mut order: Vec<usize> = (0..elements.len()).collect();
     order.sort_by(|&a, &b| {
         center_of(&elements[a])
@@ -143,7 +211,8 @@ pub fn arrange(eng: &SEngine, elements: Vec<El<Sequence>>) -> Vec<El<Sequence>> 
         let element = &elements[i];
         let width = width_of(element);
         let center = match previous {
-            None => LEFT + width / 2.0,
+            // Far enough in for the notes left of it to fit.
+            None => LEFT + (width / 2.0).max(left_overhang(eng, &element.id)),
             Some((left, left_center, left_width)) => {
                 left_center
                     + (left_width / 2.0 + GAP + width / 2.0)
@@ -176,7 +245,10 @@ fn message_details(eng: &SEngine, element: &Laid<Sequence>) -> Vec<String> {
                 .map(|l| format!(": {l}"))
                 .unwrap_or_default();
             let at = format!(", {} of {count}", i + 1);
-            if c.source_id == *element.id() && c.target_id == *element.id() {
+            let on = c.source_id == *element.id() || c.target_id == *element.id();
+            if c.props.is_note() {
+                on.then(|| format!("{}{text}{at}", note_name(eng, c).to_lowercase()))
+            } else if c.source_id == *element.id() && c.target_id == *element.id() {
                 Some(format!("{kind} to itself{text}{at}"))
             } else if c.source_id == *element.id() {
                 Some(format!("{kind} to {}{text}{at}", label(&c.target_id)))
@@ -244,6 +316,13 @@ impl DiagramType for Sequence {
     type Colors = NoColors;
 
     const ARROW_FIELDS: &'static [Field] = ARROW_FIELDS;
+    fn check_file_arrow(
+        arrow: &Map<String, Value>,
+        _subtype: Option<&str>,
+        at: &str,
+    ) -> Result<(), String> {
+        check_file_arrow(arrow, at)
+    }
     const REPEATED_ARROWS: bool = true;
     const SELF_ARROWS: bool = true;
     const ARROWS_ARRANGE: bool = true;
@@ -377,14 +456,22 @@ impl DiagramType for Sequence {
         });
         SequenceMessage {
             kind: answers.then_some(MessageKind::Return),
-            label: None,
+            ..SequenceMessage::default()
         }
+    }
+
+    /// Such as "Message from User to Application", or "Note over User" for a note.
+    fn connection_name(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
+        entry_name(eng, connection)
     }
 
     /// Such as "Call from User to Application added, 3 of 3."
     fn arrow_added(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
         let name = |id: &ElementId| eng.label_of(id).unwrap_or("?").to_owned();
         let count = eng.connections().len() + 1;
+        if connection.props.is_note() {
+            return format!("{} added, {count} of {count}.", note_name(eng, connection));
+        }
         format!(
             "{} from {} to {} added, {count} of {count}.",
             MessageKind::label(connection.props.kind),
@@ -395,8 +482,7 @@ impl DiagramType for Sequence {
 
     /// The participant and its lifeline, so a message can be dropped anywhere along it.
     fn connect_area(eng: &Engine<Self>, element: &Laid<Self>) -> Rect {
-        let order = ordered(eng, eng.layout(), None);
-        let bottom = timeline(eng, eng.layout(), &order).bottom();
+        let bottom = timeline(eng, eng.layout(), eng.connections()).bottom();
         Rect {
             height: (bottom - element.rect.y).max(element.rect.height),
             ..element.rect
@@ -413,10 +499,13 @@ impl DiagramType for Sequence {
     }
 
     fn validate_arrow(arrow: &SequenceMessage) -> Result<(), String> {
+        if arrow.note_placement.is_some() && !arrow.is_note() {
+            return Err("Only a note has a placement.".into());
+        }
         validate_length(
-            "Text",
+            if arrow.is_note() { "Note" } else { "Text" },
             arrow.label.as_deref().unwrap_or_default(),
-            LABEL_MAX,
+            arrow.label_max(),
         )
     }
 }
@@ -498,6 +587,37 @@ mod tests {
     }
 
     #[test]
+    fn files_keep_placements_to_notes_and_long_text_to_notes() {
+        let check = |arrow: Value| check_file_arrow(arrow.as_object().unwrap(), "The note");
+        let long = "x".repeat(LABEL_MAX + 1);
+        assert!(check(serde_json::json!({"kind": "note", "label": long})).is_ok());
+        assert_eq!(
+            check(serde_json::json!({"label": long})).unwrap_err(),
+            "The note: Text must be 100 characters or fewer."
+        );
+        assert_eq!(
+            check(serde_json::json!({"kind": "async", "notePlacement": "left"})).unwrap_err(),
+            "The note: “notePlacement” is only for notes."
+        );
+        assert_eq!(
+            check(serde_json::json!({
+                "kind": "note", "notePlacement": "left", "sourceId": "a", "targetId": "b"
+            }))
+            .unwrap_err(),
+            "The note: A note to the left or right must be on a single participant."
+        );
+        assert!(
+            check(serde_json::json!({"kind": "note", "sourceId": "a", "targetId": "b"})).is_ok()
+        );
+        // A placement on a message is dropped.
+        let message = normalized_arrow(SequenceMessage {
+            note_placement: Some(NotePlacement::Right),
+            ..SequenceMessage::default()
+        });
+        assert_eq!(message.note_placement, None);
+    }
+
+    #[test]
     fn participants_move_apart_to_fit_the_text_between_them() {
         let mut eng = engine();
         let (user, app) = (ElementId::from("id1"), ElementId::from("id2"));
@@ -506,8 +626,8 @@ mod tests {
         eng.set_connection_props(
             &id,
             SequenceMessage {
-                kind: None,
                 label: Some("x".repeat(60)),
+                ..SequenceMessage::default()
             },
         );
         let after = eng.laid(&app).unwrap().rect.x;

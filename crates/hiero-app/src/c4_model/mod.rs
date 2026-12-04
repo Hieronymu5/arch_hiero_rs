@@ -11,7 +11,7 @@
 
 mod forms;
 pub mod snapshots;
-mod source;
+pub(crate) mod source;
 mod styles;
 
 pub use snapshots::SnapshotRow;

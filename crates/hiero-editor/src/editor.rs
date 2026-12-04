@@ -37,23 +37,39 @@ pub struct ArrowLine {
     pub boxes: Vec<Rect>,
 }
 
+/// An arrow being slid: where the pointer pressed it, where it is now, and the offset
+/// `slide_offset` gave for there.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Slide<'a> {
+    pub id: &'a ConnectionId,
+    pub start: Point,
+    pub pointer: Point,
+    pub offset: f64,
+}
+
+/// An entry the palette offers past the type's kinds of element, such as a sequence diagram's
+/// note.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PaletteExtra {
+    pub label: &'static str,
+    /// Said when the pointer is over it.
+    pub hover: &'static str,
+    pub enabled: bool,
+}
+
 /// What a diagram type adds to the shared editor: how it's drawn, and its properties.
 pub trait DiagramView: DiagramType {
     /// The editor's instructions.
     const HELP: &'static str;
 
     /// The diagram drawn from `layout`, with an arrow being slid at `slide`'s offset.
-    fn scene(
-        eng: &Engine<Self>,
-        layout: &[Laid<Self>],
-        slide: Option<(&ConnectionId, f64)>,
-    ) -> Scene;
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], slide: Option<Slide<'_>>) -> Scene;
 
     /// The arrows as drawn.
     fn arrow_lines(
         _eng: &Engine<Self>,
         _layout: &[Laid<Self>],
-        _slide: Option<(&ConnectionId, f64)>,
+        _slide: Option<Slide<'_>>,
     ) -> Vec<ArrowLine> {
         Vec::new()
     }
@@ -107,6 +123,12 @@ pub trait DiagramView: DiagramType {
     /// place with line breaks, Shift+Enter starting a new line.
     const ARROW_TEXT_WRAPS: bool = false;
 
+    /// Whether `arrow`'s text is drawn over several lines: as `ARROW_TEXT_WRAPS` says, unless
+    /// the type's arrows differ, as a sequence diagram's notes do from its messages.
+    fn arrow_text_wraps(_arrow: &Self::Arrow) -> bool {
+        Self::ARROW_TEXT_WRAPS
+    }
+
     /// An arrow's text `field`, empty when it has none.
     fn arrow_text(_arrow: &Self::Arrow, _field: ArrowText) -> String {
         String::new()
@@ -144,8 +166,24 @@ pub trait DiagramView: DiagramType {
         None
     }
 
-    /// Runs a slid arrow straight at `offset`.
-    fn commit_slide(_eng: &mut Engine<Self>, _id: &ConnectionId, _offset: f64) {}
+    /// Whether the arrow `id` slides every way, as a sequence diagram's note does, rather than
+    /// only across its line, for the pointer's look.
+    fn slides_freely(_eng: &Engine<Self>, _id: &ConnectionId) -> bool {
+        false
+    }
+
+    /// Puts a slid arrow where it was let go.
+    fn commit_slide(_eng: &mut Engine<Self>, _slide: Slide<'_>) {}
+
+    /// The entries the palette offers past the type's kinds, such as a sequence diagram's note.
+    /// Their keys follow the kinds'.
+    fn palette_extras(_eng: &Engine<Self>) -> Vec<PaletteExtra> {
+        Vec::new()
+    }
+
+    /// Adds the palette's extra entry `index`: at `at`, where it was dropped or the pointer was
+    /// when its key was pressed, or else where it goes by itself.
+    fn add_palette_extra(_eng: &mut Engine<Self>, _index: usize, _at: Option<Point>) {}
 
     /// An arrow key while an arrow is selected. Returns whether it was used.
     fn connection_key(_eng: &mut Engine<Self>, _dir: Dir, _shift: bool) -> bool {
@@ -324,6 +362,7 @@ enum Drag {
     Slide {
         id: ConnectionId,
         start: Point,
+        pointer: Point,
         moved: bool,
         offset: Option<f64>,
     },
@@ -1308,6 +1347,26 @@ impl<T: DiagramView> Editor<T> {
                 _ => None,
             })
         });
+        let pointer = ui.input(|i| i.pointer.latest_pos());
+        let at = self
+            .viewport
+            .zip(pointer)
+            .filter(|(viewport, p)| viewport.contains(*p))
+            .map(|(viewport, p)| self.view.transform(viewport).world(p));
+        // One of the type's other entries, such as a note.
+        let kinds = T::palette().len();
+        if let Some(extra) = pressed
+            .and_then(|index| index.checked_sub(kinds))
+            .filter(|i| {
+                T::palette_extras(&self.eng)
+                    .get(*i)
+                    .is_some_and(|e| e.enabled)
+            })
+        {
+            self.act(None, |eng| T::add_palette_extra(eng, extra, at));
+            self.focus = Focus::Canvas;
+            return;
+        }
         let Some(kind) = pressed.and_then(|index| {
             self.offered_entries()
                 .into_iter()
@@ -1316,12 +1375,6 @@ impl<T: DiagramView> Editor<T> {
         }) else {
             return;
         };
-        let pointer = ui.input(|i| i.pointer.latest_pos());
-        let at = self
-            .viewport
-            .zip(pointer)
-            .filter(|(viewport, p)| viewport.contains(*p))
-            .map(|(viewport, p)| self.view.transform(viewport).world(p));
         match at {
             Some(point) => self.act(None, |eng| eng.palette_drop_entry(kind, point)),
             None => self.act(None, |eng| eng.add_entry_at_free_position(kind)),
@@ -1340,7 +1393,14 @@ impl<T: DiagramView> Editor<T> {
         } else {
             None
         };
+        let kinds = T::palette().len();
         if let Some((index, from)) = pressed
+            && at.is_some_and(|to| to.distance(from) < CLICK_SLOP)
+            && index >= kinds
+        {
+            self.act(None, |eng| T::add_palette_extra(eng, index - kinds, None));
+            self.focus = Focus::Canvas;
+        } else if let Some((index, from)) = pressed
             && at.is_some_and(|to| to.distance(from) < CLICK_SLOP)
             && let Some((_, kind, _)) = self
                 .offered_entries()
@@ -1399,6 +1459,45 @@ impl<T: DiagramView> Editor<T> {
                 );
             }
         }
+        // The type's other entries, such as a note, after its kinds, with the keys after theirs.
+        for (i, extra) in T::palette_extras(&self.eng).into_iter().enumerate() {
+            let index = kinds + i;
+            let id = self.salt.with(("palette", index));
+            let response = ui
+                .add_enabled_ui(extra.enabled, |ui| {
+                    if extra.enabled {
+                        ui.dnd_drag_source(id, PaletteDrag(index), |ui| {
+                            element_button(ui, extra.label, 28.0)
+                        })
+                        .response
+                    } else {
+                        element_button(ui, extra.label, 28.0)
+                    }
+                })
+                .inner
+                .on_hover_text(extra.hover);
+            if let Some(key) = palette_shortcut(index) {
+                let rect = response.rect;
+                ui.painter().text(
+                    egui::pos2(rect.right() - 6.0, rect.center().y + 2.0),
+                    Align2::RIGHT_CENTER,
+                    key,
+                    egui::FontId::proportional(9.0),
+                    palette(ui).text_muted,
+                );
+            }
+            if extra.enabled
+                && ui.ctx().is_being_dragged(id)
+                && self.palette_press.is_none()
+                && let Some(at) = ui.input(|i| i.pointer.interact_pos())
+            {
+                self.palette_press = Some((index, at));
+            }
+            if extra.enabled && response.clicked() {
+                self.act(None, |eng| T::add_palette_extra(eng, i, None));
+                self.focus = Focus::Canvas;
+            }
+        }
     }
 
     /// The selected element's or arrow's properties. Shown only while there's one.
@@ -1420,10 +1519,12 @@ impl<T: DiagramView> Editor<T> {
         if let Some(id) = cx.eng.selected_connection.clone()
             && let Some(connection) = cx.eng.connection(&id).cloned()
         {
-            let title = cx
-                .eng
-                .arrow_name(&connection.source_id, &connection.target_id);
-            let noun = T::ID.arrow_noun().one;
+            let title = cx.eng.connection_name(&connection);
+            // Such as "message", or "note" for a sequence diagram's note: the title's first word.
+            let noun = title
+                .split_whitespace()
+                .next()
+                .unwrap_or(T::ID.arrow_noun().one);
             if widgets::properties_header(
                 ui,
                 |ui| {
@@ -1634,14 +1735,20 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
-    fn slide(&self) -> Option<(&ConnectionId, f64)> {
+    fn slide(&self) -> Option<Slide<'_>> {
         match &self.drag {
             Drag::Slide {
                 id,
+                start,
+                pointer,
                 moved: true,
                 offset: Some(offset),
-                ..
-            } => Some((id, *offset)),
+            } => Some(Slide {
+                id,
+                start: *start,
+                pointer: *pointer,
+                offset: *offset,
+            }),
             _ => None,
         }
     }
@@ -1687,7 +1794,7 @@ impl<T: DiagramView> Editor<T> {
                     .selected_connection
                     .as_ref()
                     .and_then(|c| self.eng.connection(c))
-                    .map(|c| self.eng.arrow_name(&c.source_id, &c.target_id))
+                    .map(|c| self.eng.connection_name(c))
             });
         let label = match focused_label {
             _ if self.viewing => format!(
@@ -2056,9 +2163,16 @@ impl<T: DiagramView> Editor<T> {
         // A palette item being dragged over the canvas.
         if let Some(payload) = response.dnd_hover_payload::<PaletteDrag>()
             && let Some(p) = ui.input(|i| i.pointer.hover_pos())
-            && let Some(kind) = T::palette().get(payload.0)
+            && let Some((size, label)) = T::palette()
+                .get(payload.0)
+                .map(|kind| (T::new_size_of(&self.eng, kind), kind.entry_label()))
+                .or_else(|| {
+                    // One of the type's other entries, such as a note: a small box.
+                    let extras = T::palette_extras(&self.eng);
+                    let extra = extras.get(payload.0.checked_sub(T::palette().len())?)?;
+                    Some((Size::new(100.0, 32.0), extra.label))
+                })
         {
-            let size = T::new_size_of(&self.eng, kind);
             let world = xf.world(p);
             let ghost = Rect::new(
                 world.x - size.width / 2.0,
@@ -2075,7 +2189,7 @@ impl<T: DiagramView> Editor<T> {
             painter.text(
                 xf.pos(ghost.center()),
                 Align2::CENTER_CENTER,
-                kind.entry_label(),
+                label,
                 egui::FontId::proportional(13.0 * xf.zoom.max(0.6)),
                 selection,
             );
@@ -2092,6 +2206,19 @@ impl<T: DiagramView> Editor<T> {
         xf: Transform,
         rect: egui::Rect,
     ) {
+        let kinds = T::palette().len();
+        if let Some(payload) = response.dnd_release_payload::<PaletteDrag>()
+            && payload.0 >= kinds
+            && let Some(p) = ui.input(|i| i.pointer.interact_pos())
+        {
+            let world = xf.world(p);
+            self.act(None, |eng| {
+                T::add_palette_extra(eng, payload.0 - kinds, Some(world));
+            });
+            response.request_focus();
+            self.focus = Focus::Canvas;
+            return;
+        }
         if let Some(payload) = response.dnd_release_payload::<PaletteDrag>()
             && let Some(p) = ui.input(|i| i.pointer.interact_pos())
             && let Some(kind) = T::palette().get(payload.0)
@@ -2156,6 +2283,7 @@ impl<T: DiagramView> Editor<T> {
                 Drag::Move { .. } => CursorIcon::Move,
                 Drag::Resize { .. } => CursorIcon::ResizeNwSe,
                 Drag::Select { .. } | Drag::Connect { .. } => CursorIcon::Crosshair,
+                Drag::Slide { id, .. } if T::slides_freely(&self.eng, id) => CursorIcon::Move,
                 Drag::Slide { .. } => CursorIcon::ResizeVertical,
                 Drag::None => {
                     if Self::element_at(&self.eng, world).is_some() {
@@ -2310,6 +2438,7 @@ impl<T: DiagramView> Editor<T> {
             self.drag = Drag::Slide {
                 id,
                 start: world,
+                pointer: world,
                 moved: false,
                 offset: None,
             };
@@ -2442,9 +2571,11 @@ impl<T: DiagramView> Editor<T> {
             Drag::Slide {
                 id,
                 start,
+                pointer,
                 moved,
                 offset,
             } => {
+                *pointer = world;
                 if !*moved && (world.x - start.x).abs() + (world.y - start.y).abs() > 3.0 {
                     *moved = true;
                 }
@@ -2502,11 +2633,18 @@ impl<T: DiagramView> Editor<T> {
             }
             Drag::Slide {
                 id,
+                start,
+                pointer,
                 moved: true,
                 offset: Some(offset),
-                ..
             } => {
-                self.act(None, |eng| T::commit_slide(eng, &id, offset));
+                let slide = Slide {
+                    id: &id,
+                    start,
+                    pointer,
+                    offset,
+                };
+                self.act(None, |eng| T::commit_slide(eng, slide));
             }
             _ => {}
         }
@@ -2901,6 +3039,16 @@ pub trait DiagramEditor {
     fn set_fields(&mut self, _fields: &BTreeMap<String, serde_json::Value>) {}
     /// Sets the diagram's name and description, which an editor may show.
     fn set_meta(&mut self, _name: &str, _description: Option<&str>) {}
+    /// A new name for the diagram, from a change made in the editor, such as a sequence
+    /// diagram's DSL's title. Taken once, with the changes.
+    fn take_name(&mut self) -> Option<String> {
+        None
+    }
+    /// Applies what's typed and not yet applied, such as a sequence diagram's DSL, before the
+    /// diagram is saved as a version; false when it can't be, and the editor says why.
+    fn apply_typed(&mut self) -> bool {
+        true
+    }
     /// Whether the editor keeps its own zoom, such as a C4 model's, one for each of its views,
     /// rather than the app keeping one for the diagram.
     fn keeps_own_zoom(&self) -> bool {

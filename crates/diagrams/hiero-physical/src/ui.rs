@@ -3,8 +3,8 @@
 use egui::Ui;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
-use hiero_core::model::ConnectionId;
 use hiero_core::scene::Scene;
+use hiero_editor::Slide;
 use hiero_editor::widgets::{checkbox, select, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
@@ -27,18 +27,14 @@ fn parse_count(text: &str) -> Result<Option<InstanceCount>, String> {
 impl DiagramView for Physical {
     const HELP: &'static str = crate::HELP;
 
-    fn scene(
-        eng: &Engine<Self>,
-        layout: &[Laid<Self>],
-        _slide: Option<(&ConnectionId, f64)>,
-    ) -> Scene {
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {
         scene_of(eng, layout)
     }
 
     fn arrow_lines(
         eng: &Engine<Self>,
         layout: &[Laid<Self>],
-        _slide: Option<(&ConnectionId, f64)>,
+        _slide: Option<Slide<'_>>,
     ) -> Vec<ArrowLine> {
         // An arrow drawn on the line of the one back the other way selects with that line.
         drawn_arrows(eng, layout)

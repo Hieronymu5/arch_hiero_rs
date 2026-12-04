@@ -1081,6 +1081,45 @@ fn paint_bar_tab(ui: &Ui, rect: egui::Rect, response: &egui::Response, text: &st
     );
 }
 
+/// A button showing a copy icon, `size` across, named `name` when hovered and to screen
+/// readers. It's framed as the bar tabs are: square-ish corners and a muted border, which takes
+/// the accent while the pointer is over it.
+pub fn copy_button(ui: &mut Ui, name: &str, size: egui::Vec2) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    if ui.is_rect_visible(rect) {
+        let colors = palette(ui);
+        let painter = ui.painter();
+        let radius = egui::CornerRadius::same(5);
+        let hovered = response.hovered() || response.has_focus();
+        let border = if hovered {
+            colors.accent
+        } else {
+            colors.border
+        };
+        painter.rect(
+            rect,
+            radius,
+            colors.surface,
+            egui::Stroke::new(1.0, border),
+            egui::StrokeKind::Inside,
+        );
+        if response.has_focus() {
+            painter.rect_stroke(
+                rect.expand(2.0),
+                radius,
+                egui::Stroke::new(2.0, colors.accent),
+                egui::StrokeKind::Outside,
+            );
+        }
+        let ink = if hovered { colors.accent } else { colors.text };
+        copy_icon(painter, rect.center(), ink);
+    }
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .on_hover_text(name)
+}
+
 /// Paints a copy icon, 16 points across: a sheet in front of another.
 pub fn copy_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
     let stroke = egui::Stroke::new(1.5, color);

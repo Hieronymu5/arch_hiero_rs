@@ -9,6 +9,7 @@ mod format;
 mod list_sort;
 mod notifications;
 mod pages;
+mod sequence_page;
 mod structurizr_import;
 mod structurizr_tab;
 mod tags_tab;

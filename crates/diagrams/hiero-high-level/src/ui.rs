@@ -2,9 +2,9 @@
 
 use egui::Ui;
 use hiero_core::engine::{Conn, Engine, Laid, validate_length};
-use hiero_core::model::ConnectionId;
 use hiero_core::name_size::font_size_choices;
 use hiero_core::scene::Scene;
+use hiero_editor::Slide;
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
@@ -14,18 +14,14 @@ use crate::scene::{drawn_arrows, scene_of};
 impl DiagramView for HighLevel {
     const HELP: &'static str = crate::HELP;
 
-    fn scene(
-        eng: &Engine<Self>,
-        layout: &[Laid<Self>],
-        _slide: Option<(&ConnectionId, f64)>,
-    ) -> Scene {
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {
         scene_of(eng, layout)
     }
 
     fn arrow_lines(
         eng: &Engine<Self>,
         layout: &[Laid<Self>],
-        _slide: Option<(&ConnectionId, f64)>,
+        _slide: Option<Slide<'_>>,
     ) -> Vec<ArrowLine> {
         drawn_arrows(eng, layout)
             .into_iter()

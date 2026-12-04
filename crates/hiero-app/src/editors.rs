@@ -29,9 +29,11 @@ pub fn editor_for(diagram: &StoredDiagram) -> Result<Box<dyn DiagramEditor>, Con
         DiagramTypeId::Flowchart => {
             Box::new(Editor::<Flowchart>::from_stored(content, colors, salt)?)
         }
-        DiagramTypeId::Sequence => {
-            Box::new(Editor::<Sequence>::from_stored(content, colors, salt)?)
-        }
+        // A sequence diagram's page has its DSL too.
+        DiagramTypeId::Sequence => Box::new(crate::sequence_page::SequencePage::new(
+            Editor::<Sequence>::from_stored(content, colors, salt)?,
+            &diagram.meta.name,
+        )),
         DiagramTypeId::HighLevelConceptual => {
             Box::new(Editor::<HighLevel>::from_stored(content, colors, salt)?)
         }

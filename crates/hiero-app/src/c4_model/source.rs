@@ -13,7 +13,7 @@ use hiero_core::structurizr::dsl::parse_dsl;
 use hiero_core::structurizr::layout::merge_layout;
 use hiero_core::structurizr::model::{MAX_WORKSPACE_LENGTH, to_stored};
 use hiero_core::structurizr::{Workspace, read_workspace_json, write_workspace_json};
-use hiero_editor::theme::{copy_icon, icon_button, page_button, palette};
+use hiero_editor::theme::{copy_button, page_button, palette};
 
 use super::{ModelEditor, Tab};
 
@@ -61,7 +61,7 @@ fn read_json(text: &str) -> Result<Read, String> {
 }
 
 /// The colour a piece of source is drawn in.
-fn color_of(kind: Option<TokenKind>, dark: bool, text: Color32) -> Color32 {
+pub(crate) fn color_of(kind: Option<TokenKind>, dark: bool, text: Color32) -> Color32 {
     let pick = |light: (u8, u8, u8), night: (u8, u8, u8)| {
         let (r, g, b) = if dark { night } else { light };
         Color32::from_rgb(r, g, b)
@@ -78,7 +78,7 @@ fn color_of(kind: Option<TokenKind>, dark: bool, text: Color32) -> Color32 {
 }
 
 /// `tokens` as a layout job in the monospace font.
-fn job_of(tokens: &[Token], ui: &Ui, wrap: f32) -> LayoutJob {
+pub(crate) fn job_of(tokens: &[Token], ui: &Ui, wrap: f32) -> LayoutJob {
     let font = egui::TextStyle::Monospace.resolve(ui.style());
     let dark = ui.visuals().dark_mode;
     let text = palette(ui).text;
@@ -92,6 +92,89 @@ fn job_of(tokens: &[Token], ui: &Ui, wrap: f32) -> LayoutJob {
     }
     job.wrap.max_width = wrap;
     job
+}
+
+/// The space for the line numbers, left of the source.
+const GUTTER: f32 = 40.0;
+/// The room between a source editor's frame and what's in it.
+const PADDING: i8 = 8;
+
+/// A source editor: `text` in a frame with a `border`, a little room inside it, and each line's
+/// number left of it, the line `error_line` (from 1) marked. `layouter` mustn't wrap lines, so
+/// each row is a line. Scrolls both ways.
+pub(crate) fn source_editor(
+    ui: &mut Ui,
+    text: &mut String,
+    interactive: bool,
+    layouter: &mut dyn FnMut(&Ui, &dyn egui::TextBuffer, f32) -> Arc<egui::Galley>,
+    border: Color32,
+    error_line: Option<usize>,
+) -> egui::text_edit::TextEditOutput {
+    egui::Frame::new()
+        .stroke(egui::Stroke::new(1.0, border))
+        .corner_radius(6)
+        .inner_margin(egui::Margin::same(PADDING))
+        .show(ui, |ui| {
+            egui::ScrollArea::both()
+                .auto_shrink(false)
+                .show(ui, |ui| {
+                    ui.horizontal_top(|ui| {
+                        ui.add_space(GUTTER);
+                        let output = egui::TextEdit::multiline(text)
+                            .code_editor()
+                            .frame(egui::Frame::NONE)
+                            .interactive(interactive)
+                            .desired_width(f32::INFINITY)
+                            .desired_rows(30)
+                            .layouter(layouter)
+                            .show(ui);
+                        numbers_and_error(ui, &output, error_line);
+                        output
+                    })
+                    .inner
+                })
+                .inner
+        })
+        .inner
+}
+
+/// Each line's number, left of the source, and a band over the line `error_line`. Only the
+/// rows in view are numbered.
+fn numbers_and_error(ui: &Ui, output: &egui::text_edit::TextEditOutput, error_line: Option<usize>) {
+    let colors = palette(ui);
+    let font = egui::TextStyle::Monospace.resolve(ui.style());
+    let painter = ui.painter();
+    let clip = ui.clip_rect();
+    let mut line = 1;
+    let mut starts_line = true;
+    for row in &output.galley.rows {
+        let rect = row.rect().translate(output.galley_pos.to_vec2());
+        if starts_line && rect.bottom() >= clip.top() && rect.top() <= clip.bottom() {
+            painter.text(
+                egui::pos2(output.galley_pos.x - 10.0, rect.center().y),
+                egui::Align2::RIGHT_CENTER,
+                line.to_string(),
+                font.clone(),
+                colors.text_muted,
+            );
+            if error_line == Some(line) {
+                let band = egui::Rect::from_x_y_ranges(
+                    (output.galley_pos.x - GUTTER)..=clip.right(),
+                    rect.y_range(),
+                );
+                painter.rect_filled(band, 0.0, colors.error.gamma_multiply(0.18));
+                painter.rect_filled(
+                    egui::Rect::from_min_size(band.min, egui::vec2(4.0, band.height())),
+                    0.0,
+                    colors.error,
+                );
+            }
+        }
+        starts_line = row.ends_with_newline;
+        if row.ends_with_newline {
+            line += 1;
+        }
+    }
 }
 
 impl ModelEditor {
@@ -146,26 +229,32 @@ impl ModelEditor {
         if message {
             ui.add_space(6.0);
         }
-        let mut layouter = |ui: &Ui, text: &dyn egui::TextBuffer, wrap: f32| -> Arc<egui::Galley> {
-            let tokens = if json {
-                highlight_json(text.as_str())
-            } else {
-                highlight_dsl(text.as_str())
+        let mut layouter =
+            |ui: &Ui, text: &dyn egui::TextBuffer, _wrap: f32| -> Arc<egui::Galley> {
+                let tokens = if json {
+                    highlight_json(text.as_str())
+                } else {
+                    highlight_dsl(text.as_str())
+                };
+                // Made before the fonts are locked, as it reads the theme from the context. Lines
+                // aren't wrapped, so each is a row, beside its number.
+                let job = job_of(&tokens, ui, f32::INFINITY);
+                ui.fonts_mut(|f| f.layout_job(job))
             };
-            // Made before the fonts are locked, as it reads the theme from the context.
-            let job = job_of(&tokens, ui, wrap);
-            ui.fonts_mut(|f| f.layout_job(job))
-        };
         let area = ui.available_rect_before_wrap();
-        egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
-            let edit = egui::TextEdit::multiline(&mut self.source.text)
-                .code_editor()
-                .interactive(!self.viewing)
-                .desired_width(f32::INFINITY)
-                .desired_rows(30)
-                .layouter(&mut layouter);
-            ui.add(edit);
-        });
+        let border = if self.source.problem.is_some() {
+            palette(ui).error
+        } else {
+            palette(ui).input_border
+        };
+        source_editor(
+            ui,
+            &mut self.source.text,
+            !self.viewing,
+            &mut layouter,
+            border,
+            None,
+        );
         // Copy, in the source's top-right corner, over it.
         let size = egui::vec2(36.0, 32.0);
         let corner = egui::Rect::from_min_size(
@@ -174,7 +263,7 @@ impl ModelEditor {
         );
         let copy = ui
             .scope_builder(egui::UiBuilder::new().max_rect(corner), |ui| {
-                icon_button(ui, copy_icon, &format!("Copy the {format}"), size.x)
+                copy_button(ui, &format!("Copy the {format}"), size)
             })
             .inner;
         if copy.clicked() {

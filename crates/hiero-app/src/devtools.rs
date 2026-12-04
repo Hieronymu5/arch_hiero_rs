@@ -19,7 +19,7 @@
 //!   the app quits.
 //! - `ARCH_HIERO_SCREENSHOT_AFTER`: how many seconds to wait before the screenshot.
 //! - `ARCH_HIERO_MODEL_TAB`: for an open C4 model, the tab to show: `views`, `properties`,
-//!   `dsl`, `json`, `styles`, or `snapshots`.
+//!   `dsl`, `json`, `styles`, or `snapshots`; for an open sequence diagram, `diagram` or `dsl`.
 //! - `ARCH_HIERO_CLICKS`: clicks to make once the app has settled, in points from the window's
 //!   top left, separated by `;`, such as `400,300;420,310`, one after another. `x,y>x2,y2`
 //!   drags from the first point to the second.
@@ -161,12 +161,13 @@ impl DevTools {
         if self.frame > 5
             && let Some(open) = &mut app.open
             && let Some(tab) = self.model_tab.take()
-            && let Some(model) = open
-                .editor
-                .as_any_mut()
-                .and_then(|a| a.downcast_mut::<crate::c4_model::ModelEditor>())
+            && let Some(any) = open.editor.as_any_mut()
         {
-            model.show_tab_named(&tab);
+            if let Some(model) = any.downcast_mut::<crate::c4_model::ModelEditor>() {
+                model.show_tab_named(&tab);
+            } else if let Some(page) = any.downcast_mut::<crate::sequence_page::SequencePage>() {
+                page.show_tab_named(&tab);
+            }
         }
         if self.frame > 5
             && std::mem::take(&mut self.view)

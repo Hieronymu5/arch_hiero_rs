@@ -89,12 +89,67 @@ received while one is open draws its bar 6 px to the right, over the first. Mess
 end on the side of the innermost open activation facing the other participant. Asynchronous
 messages, and messages to the sender itself, open none. Every bar is at least 20 px long.
 
+## Notes
+
+A **note** is a folded box of text, in yellow, with its place in time among the messages: it's
+stored as a connection with `kind: "note"`, so it's in the same order, and can be in tags as
+messages are. It's **over** its participant (its source and target are the same), **left of** or
+**right of** it (`notePlacement: "left" | "right"`), or over every participant from its source
+to its target, reaching past both.
+
+- Its text (`label`, ≤ 500 characters) wraps to fit a box from 100 px to 180 px wide, or as
+  wide as the participants it spans, plus 60 px; each line is 16 px, with 8 px above and below
+  and 10 px either side. Its top is 16 px above where the next message would be, and the next
+  message is 34 px below its bottom. Beside a participant it's 14 px from its lifeline, or its
+  activation; the row moves apart to fit it, and the first participant moves right to fit a
+  note left of it.
+- Notes open no activation, but one never answered lasts until the last note on it too.
+- **Adding**: the palette's Note entry (key 4), dropped on the canvas, goes beside or over the
+  nearest lifeline (over it within 35 px of it) at the place in time where it's dropped; clicked,
+  or a participant's **Add note**, goes over the selected (or first) participant, last.
+- **Moving**: dragged any way, it goes beside or over the lifeline it's dragged to, a note
+  over several keeping how many it spans, and in time as a message does. Up and down move it
+  earlier or later; left and right step it through left of, over, and right of each
+  participant in turn; Shift+Right makes it span one more participant, and Shift+Left one fewer.
+- **Properties**: its text (several lines), its participant, its placement (over, left of, right
+  of), and, over, the participant it spans to (**Span across**).
+- Double-clicking it types its text in place, Shift+Enter starting a new line.
+- The SVG draws its box and fold as paths, and its lines centred; draw.io has it as a `note`
+  shape with its lines joined by `<br>`.
+
 ## Exports
 
 The SVG export draws the scene. The draw.io file has the participants as cells (figures with
 the same stencils as the conceptual diagram's), the lifelines as dashed edges between points,
 the activations as boxes, and the messages as edges between points on the lifelines (`block`
 heads for calls, `open` for the others, returns dashed), with loops for messages to the sender.
+
+## DSL
+
+The diagram can also be written in the DSL of
+[js-sequence-diagrams](https://bramp.github.io/js-sequence-diagrams/) (`hiero-sequence`'s
+`dsl.rs`, following the prototype's `sequence-dsl.ts`): `Title:` the diagram's name, then a
+`participant` line for each participant from left to right, then a line for each message in
+time order, `->` for a call, `->>` for an asynchronous message, and `-->>` for a return. A
+participant whose name can't stand unquoted (an arrow's characters, `:`, `,`, `#`, quotes, a
+leading keyword, a trailing ` as x`, or a name another has), or that shows a description, is
+declared as `participant "Name\nDescription as Alias"`.
+
+- **Viewing**: a Diagram / DSL tab bar under the toolbar. The DSL tab shows the DSL with line
+  numbers and colours, and a copy button. Its DSL download, beside SVG and draw.io, saves it as
+  a `.txt` file; History's Export offers it for a version too, and MCP's `export_diagram` as
+  format `dsl`.
+- **Editing on the DSL tab**: the DSL can be typed; Save (or Cmd+S) puts it in the diagram's
+  place, as one undo step, before the version is asked for. Its title becomes the diagram's
+  name. Participants keep their kind, colour, link, and tags when one with the same name and
+  description, or else the same name, is already there; others are added as applications, and
+  the row is arranged again. A line that can't be read stops the save and is marked, with why.
+  `-->` and `--` (dashed with a filled head, which isn't drawn here) are marked as errors while
+  typing. Undo Changes puts back the DSL; Upload File replaces the diagram from a `.txt` or
+  `.dsl` file (at most 5 MB) at once, reading `-->` and `--` as returns.
+- Notes are `Note left of A: text`, `Note right of A: text`, `Note over A: text`, or `Note over
+  A,B: text` for a note over every participant from A to B, with `\n` for their line breaks. A
+  message's lines (`\n`) are joined into one, which is said.
 
 ## Checklist
 
@@ -107,5 +162,8 @@ heads for calls, `open` for the others, returns dashed), with loops for messages
 - [x] Reorder messages by dragging, arrow keys, and buttons; agents with `move_connection`
 - [x] Activations
 - [x] SVG and draw.io export; MCP server
-- [ ] Notes, and fragments (`alt`, `loop`, `opt`)
+- [x] js-sequence-diagrams DSL: a DSL tab, edited while editing, a file upload, and a download
+- [x] Notes: left of, right of, or over participants, added from the palette or a participant,
+      dragged and stepped with the arrow keys, in SVG, draw.io, the DSL, and MCP
+- [ ] Fragments (`alt`, `loop`, `opt`)
 - [ ] Creating and destroying participants partway down

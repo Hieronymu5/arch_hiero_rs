@@ -273,13 +273,14 @@ pub struct VersionParams {
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct ExportParams {
     pub id: String,
-    /// "zip" (the diagram file), "svg", or "drawio".
+    /// "zip" (the diagram file), "svg", "drawio", or, for a sequence diagram, "dsl" (its
+    /// js-sequence-diagrams DSL, a .txt file).
     pub format: String,
     /// A saved version to export instead of the current diagram.
     #[serde(default)]
     pub version: Option<i64>,
-    /// Where to write the file. Required for zip; optional for svg and drawio, which are also
-    /// returned as text. Its extension must match the format.
+    /// Where to write the file. Required for zip; optional for svg, drawio, and dsl, which are
+    /// also returned as text. Its extension must match the format.
     #[serde(default)]
     pub path: Option<String>,
     /// Replace a file that's already there.
@@ -1021,7 +1022,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Exports a diagram, or a saved version, as zip (the diagram file, to `path`), svg, or drawio (returned as text, and written to `path` if given). A zip of the current diagram holds its sub diagrams too (the diagrams added from its elements, and theirs), which import_diagram brings back under it; the result lists the diagrams the zip holds (id, name, type, and parentId), the diagram itself first. A drawio file of the current diagram adds the diagrams its elements open (subDiagramId), then any of its sub diagrams none opens, as more pages, each such element linking to its page. A version's zip or drawio comes alone. A conceptual diagram's svg, and its drawio pages, have a legend to the right of the drawing, lined up with its bottom: what the solid (automated) and dashed (manual) lines and the colors of domains, applications, components, entities, and processes mean, the date of the export, and the version shown (\"Version 3\", or \"Draft after version 3\" when it has changed since). A deployed component diagram's have one too: what the colors of core components and internal and external dependencies mean, and the name of each tech stack logo the diagram shows. Links to deleted diagrams are left out. Won't replace a file unless overwrite is true.",
+        description = "Exports a diagram, or a saved version, as zip (the diagram file, to `path`), svg, drawio, or, for a sequence diagram, dsl (its participants and messages in js-sequence-diagrams DSL, as .txt: `Title:`, `participant`, then `A->B: text` for a call, `->>` for an asynchronous message, and `-->>` for a return) (returned as text, and written to `path` if given). A zip of the current diagram holds its sub diagrams too (the diagrams added from its elements, and theirs), which import_diagram brings back under it; the result lists the diagrams the zip holds (id, name, type, and parentId), the diagram itself first. A drawio file of the current diagram adds the diagrams its elements open (subDiagramId), then any of its sub diagrams none opens, as more pages, each such element linking to its page. A version's zip or drawio comes alone. A conceptual diagram's svg, and its drawio pages, have a legend to the right of the drawing, lined up with its bottom: what the solid (automated) and dashed (manual) lines and the colors of domains, applications, components, entities, and processes mean, the date of the export, and the version shown (\"Version 3\", or \"Draft after version 3\" when it has changed since). A deployed component diagram's have one too: what the colors of core components and internal and external dependencies mean, and the name of each tech stack logo the diagram shows. Links to deleted diagrams are left out. Won't replace a file unless overwrite is true.",
         annotations(read_only_hint = true)
     )]
     pub async fn export_diagram(&self, Parameters(p): Parameters<ExportParams>) -> ToolResult {
@@ -1089,9 +1090,19 @@ impl HieroServer {
                 Ok(s) => (s.clone().into_bytes(), "drawio", Some(s)),
                 Err(e) => return Ok(failure(e.0)),
             },
+            "dsl" if diagram.meta.diagram_type == DiagramTypeId::Sequence => {
+                match hiero_registry::sequence_dsl::write_stored(
+                    &diagram.meta.name,
+                    &diagram.content,
+                ) {
+                    Ok(s) => (s.clone().into_bytes(), "txt", Some(s)),
+                    Err(e) => return Ok(failure(e.0)),
+                }
+            }
+            "dsl" => return Ok(failure("Only a sequence diagram can be exported as DSL.")),
             _ => {
                 return Ok(failure(
-                    "The format must be \"zip\", \"svg\", or \"drawio\".",
+                    "The format must be \"zip\", \"svg\", \"drawio\", or, for a sequence diagram, \"dsl\".",
                 ));
             }
         };

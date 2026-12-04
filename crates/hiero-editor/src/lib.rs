@@ -9,4 +9,7 @@ pub mod theme;
 pub mod view;
 pub mod widgets;
 
-pub use editor::{ArrowLine, Change, DiagramEditor, DiagramRequest, DiagramView, Editor, PropsCx};
+pub use editor::{
+    ArrowLine, Change, DiagramEditor, DiagramRequest, DiagramView, Editor, PaletteExtra, PropsCx,
+    Slide,
+};

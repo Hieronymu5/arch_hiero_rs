@@ -552,8 +552,9 @@ fn theme_icon(
 fn view_controls(
     ui: &mut Ui,
     editor: &mut dyn DiagramEditor,
-    structurizr: bool,
+    diagram_type: hiero_core::model::DiagramTypeId,
 ) -> Option<&'static str> {
+    use hiero_core::model::DiagramTypeId;
     const BUTTON: egui::Vec2 = egui::vec2(28.0, 24.0);
     const LEVEL: egui::Vec2 = egui::vec2(48.0, 24.0);
     const GAP: f32 = 2.0;
@@ -568,8 +569,14 @@ fn view_controls(
         ("SVG", "Export SVG", "svg"),
         ("draw.io", "Export draw.io", "drawio"),
     ];
-    if structurizr {
-        formats.push(("Structurizr", "Export to Structurizr", "structurizr"));
+    match diagram_type {
+        DiagramTypeId::C4 | DiagramTypeId::C4Model => {
+            formats.push(("Structurizr", "Export to Structurizr", "structurizr"));
+        }
+        DiagramTypeId::Sequence => {
+            formats.push(("DSL", "Download js-sequence-diagrams DSL", "sequence_dsl"));
+        }
+        _ => {}
     }
     let exports: Vec<_> = formats
         .into_iter()
@@ -2072,12 +2079,9 @@ impl App {
                     // On the right the downloads, then how the canvas is shown: the grid, while
                     // editing, the help, and the zoom; and the diagram's type between.
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let c4 = matches!(
-                            open.record.meta.diagram_type,
-                            hiero_core::model::DiagramTypeId::C4
-                                | hiero_core::model::DiagramTypeId::C4Model
-                        );
-                        if let Some(export) = view_controls(ui, open.editor.as_mut(), c4) {
+                        let diagram_type = open.record.meta.diagram_type;
+                        if let Some(export) = view_controls(ui, open.editor.as_mut(), diagram_type)
+                        {
                             action = Some(export);
                         }
                     });
@@ -2127,6 +2131,7 @@ impl App {
             Some("drawio") => self.export(id, None, ExportFormat::Drawio),
             Some("structurizr") => self.export(id, None, ExportFormat::Structurizr),
             Some("svg") => self.export(id, None, ExportFormat::Svg),
+            Some("sequence_dsl") => self.export(id, None, ExportFormat::SequenceDsl),
             Some("history") => self.go(Page::History(id.clone())),
             Some("snapshot") => self.take_snapshot(),
             Some("undo") => self.undo(),
@@ -2184,10 +2189,20 @@ impl App {
     }
 
     pub fn ask_save_version(&mut self) {
+        let before = self
+            .open
+            .as_ref()
+            .map(|o| hiero_core::history::DiagramSnapshot::of(&o.record));
+        if !self.apply_typed() {
+            return;
+        }
         let Some(open) = &self.open else {
             return;
         };
-        if open.status.saved {
+        // What's just been applied isn't in the status yet.
+        let applied =
+            before.is_some_and(|b| b != hiero_core::history::DiagramSnapshot::of(&open.record));
+        if open.status.saved && !applied {
             return;
         }
         let next = self.next_version(&open.record.meta.id);
@@ -2219,6 +2234,11 @@ impl App {
             return;
         }
         let unsaved = status.is_some_and(|s| !s.saved);
+        // A sequence diagram's versions can be downloaded as DSL too.
+        let sequence = self.open.as_ref().is_some_and(|o| {
+            o.record.meta.id == *id
+                && o.record.meta.diagram_type == hiero_core::model::DiagramTypeId::Sequence
+        });
         ui.add_space(6.0);
         egui::ScrollArea::vertical().show(ui, |ui| {
             ruled_grid(ui, "versions", 4, |ui, end_row| {
@@ -2247,8 +2267,14 @@ impl App {
                         }
                         let export = row_button(ui, "Export");
                         egui::Popup::menu(&export).show(|ui| {
-                            for format in
-                                [ExportFormat::Zip, ExportFormat::Svg, ExportFormat::Drawio]
+                            for format in [
+                                ExportFormat::Zip,
+                                ExportFormat::Svg,
+                                ExportFormat::Drawio,
+                                ExportFormat::SequenceDsl,
+                            ]
+                            .into_iter()
+                            .filter(|f| *f != ExportFormat::SequenceDsl || sequence)
                             {
                                 if ui.button(format.label()).clicked() {
                                     self.export(id, Some(v.version), format);

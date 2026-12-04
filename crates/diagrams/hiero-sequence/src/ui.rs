@@ -1,25 +1,39 @@
-//! The sequence diagram's properties panels and its place in the shared editor: messages are
-//! dragged up and down, or moved with the arrow keys, to change their order.
+//! The sequence diagram's properties panels and its place in the shared editor: messages and
+//! notes are dragged up and down, or moved with the arrow keys, to change their order, and
+//! notes left and right too, beside or over other participants.
 
 use egui::Ui;
 use hiero_core::engine::{Conn, DiagramType, Dir, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::ArrowText;
-use hiero_core::model::ConnectionId;
+use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::scene::Scene;
 use hiero_editor::theme::page_button;
-use hiero_editor::widgets::{self, text_field};
-use hiero_editor::{ArrowLine, DiagramView, PropsCx};
+use hiero_editor::widgets::{self, select, text_field};
+use hiero_editor::{ArrowLine, DiagramView, PaletteExtra, PropsCx, Slide};
 
 use crate::model::{
-    ComponentType, DESCRIPTION_MAX, LABEL_MAX, MessageKind, ParticipantColor, Sequence,
-    SequenceKind, SequenceMessage,
+    ComponentType, DESCRIPTION_MAX, LABEL_MAX, MessageKind, NOTE_LABEL_MAX, NotePlacement,
+    ParticipantColor, Sequence, SequenceKind, SequenceMessage,
 };
-use crate::rules::{arrow_title, normalized_arrow};
+use crate::rules::{arrow_title, left_to_right, normalized_arrow};
 use crate::scene::{drawn_rect, scene_of, timeline_of};
 use crate::timeline::{
-    LABEL_SIZE, LABEL_WEIGHT, SELF_HEIGHT, SELF_WIDTH, head_bottom, head_shape, index_at, is_figure,
+    LABEL_SIZE, LABEL_WEIGHT, Moving, SELF_HEIGHT, SELF_WIDTH, head_bottom, head_shape, index_at,
+    is_figure, note_dragged, note_place_at, note_spanning, note_step,
 };
+
+/// Where a note goes: its participants, the first and the last it's over, and where it is
+/// beside them.
+type NotePlace = (ElementId, ElementId, Option<NotePlacement>);
+
+fn moving(slide: Slide<'_>) -> Moving<'_> {
+    Moving {
+        id: slide.id,
+        start: slide.start,
+        at: slide.pointer,
+    }
+}
 
 /// Moves the message `id` one place earlier or later. Returns whether it could.
 fn step_message(eng: &mut Engine<Sequence>, id: &ConnectionId, later: bool) -> bool {
@@ -29,7 +43,7 @@ fn step_message(eng: &mut Engine<Sequence>, id: &ConnectionId, later: bool) -> b
     let count = eng.connections().len();
     let name = eng
         .connection(id)
-        .map(|c| eng.arrow_name(&c.source_id, &c.target_id))
+        .map(|c| eng.connection_name(c))
         .unwrap_or_default();
     match (later, at) {
         (false, 0) => eng.announcement = format!("{name} is already first."),
@@ -59,7 +73,7 @@ fn add_return(eng: &mut Engine<Sequence>, id: &ConnectionId) {
         &back,
         SequenceMessage {
             kind: Some(MessageKind::Return),
-            label: None,
+            ..SequenceMessage::default()
         },
     );
     eng.move_connection(&back, at + 1);
@@ -67,22 +81,249 @@ fn add_return(eng: &mut Engine<Sequence>, id: &ConnectionId) {
     eng.announcement = announcement.replace("Call", "Return");
 }
 
+/// Adds a note at `place`, `index` in the order of messages and notes, and selects it.
+fn add_note(eng: &mut Engine<Sequence>, place: NotePlace, index: usize) {
+    let (source, target, placement) = place;
+    let Some(id) = eng.add_connection(&source, &target) else {
+        return;
+    };
+    eng.set_connection_props(&id, SequenceMessage::note(placement, None));
+    eng.move_connection(&id, index);
+    eng.select_connection(&id);
+    let count = eng.connections().len();
+    let at = eng
+        .connections()
+        .iter()
+        .position(|c| c.id == id)
+        .map_or(count, |i| i + 1);
+    let name = eng.connection(&id).map(|c| eng.connection_name(c));
+    eng.announcement = format!("{} added, {at} of {count}.", name.unwrap_or_default());
+}
+
+/// Adds a note at the end, over `on`, or the selected participant, or else the first.
+fn add_note_over(eng: &mut Engine<Sequence>, on: Option<ElementId>) {
+    let first = || {
+        let elements = eng.elements();
+        left_to_right(elements)
+            .first()
+            .map(|&i| elements[i].id.clone())
+    };
+    let Some(on) = on.or_else(|| eng.selected_id().cloned()).or_else(first) else {
+        return;
+    };
+    let index = eng.connections().len();
+    add_note(eng, (on.clone(), on, None), index);
+}
+
+/// Puts the note `id` at `place`. Returns whether it moved.
+fn place_note(eng: &mut Engine<Sequence>, id: &ConnectionId, place: NotePlace) -> bool {
+    let (source, target, placement) = place;
+    let Some(note) = eng.connection(id) else {
+        return false;
+    };
+    if note.source_id == source
+        && note.target_id == target
+        && note.props.note_placement == placement
+    {
+        return false;
+    }
+    let connections = eng
+        .connections()
+        .iter()
+        .cloned()
+        .map(|mut c| {
+            if c.id == *id {
+                c.source_id = source.clone();
+                c.target_id = target.clone();
+                c.props.note_placement = placement;
+            }
+            c
+        })
+        .collect();
+    eng.set_connections(connections);
+    if let Some(note) = eng.connection(id) {
+        eng.announcement = format!("{}.", eng.connection_name(note));
+    }
+    true
+}
+
+/// Moves the selected note one place left or right, or with `span`, makes it reach one
+/// participant further or less far along the row.
+fn step_note(eng: &mut Engine<Sequence>, id: &ConnectionId, rightward: bool, span: bool) {
+    let Some(note) = eng.connection(id).cloned() else {
+        return;
+    };
+    let next = if span {
+        note_spanning(eng.layout(), &note, rightward).map(|(s, t)| (s, t, None))
+    } else {
+        note_step(eng.layout(), &note, rightward)
+    };
+    match next {
+        Some(place) => {
+            place_note(eng, id, place);
+        }
+        None => {
+            let name = eng.connection_name(&note);
+            eng.announcement = match (span, rightward) {
+                (true, true) => format!("{name} already reaches the last participant."),
+                (true, false) => format!("{name} is already over one participant."),
+                (false, true) => format!("{name} is already rightmost."),
+                (false, false) => format!("{name} is already leftmost."),
+            };
+        }
+    }
+}
+
+/// A note's properties: its text, its participant, where it is beside it, and the participant
+/// it reaches to.
+fn note_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Sequence>, note: &Conn<Sequence>) {
+    let id = note.id.clone();
+    let mut field: Option<&'static str> = None;
+    let mut props = note.props.clone();
+    let (mut source, mut target) = (note.source_id.clone(), note.target_id.clone());
+    if let Some(v) = text_field(
+        ui,
+        cx.arrow_field_id(&id, "label"),
+        "Text",
+        note.props.label.as_deref().unwrap_or_default(),
+        true,
+        |t| validate_length("Note", t, NOTE_LABEL_MAX),
+    ) {
+        props.label = Some(v);
+        field = Some("label");
+    }
+    let row: Vec<(ElementId, String)> = {
+        let elements = cx.eng.elements();
+        left_to_right(elements)
+            .into_iter()
+            .map(|i| (elements[i].id.clone(), elements[i].label.clone()))
+            .collect()
+    };
+    if let Some(Some(chosen)) = select(
+        ui,
+        cx.arrow_field_id(&id, "participant"),
+        "Participant",
+        &Some(source.clone()),
+        None,
+        &row,
+    ) {
+        // A note on one participant moves with it; one over several keeps reaching to the
+        // same, unless that's the one chosen.
+        if source == target || chosen == target {
+            target = chosen.clone();
+        }
+        source = chosen;
+        field = Some("participant");
+    }
+    widgets::label(ui, "Placement", false);
+    ui.horizontal_wrapped(|ui| {
+        for value in NotePlacement::CHOICES {
+            if ui
+                .radio_value(
+                    &mut props.note_placement,
+                    value,
+                    NotePlacement::label(value),
+                )
+                .changed()
+            {
+                field = Some("placement");
+            }
+        }
+    });
+    if props.note_placement.is_some() {
+        target = source.clone();
+    } else if row.len() > 1 {
+        let name = cx.eng.label_of(&source).unwrap_or_default().to_owned();
+        let options: Vec<(ElementId, String)> =
+            std::iter::once((source.clone(), format!("Only {name}")))
+                .chain(row.iter().filter(|(e, _)| *e != source).cloned())
+                .collect();
+        if let Some(Some(chosen)) = select(
+            ui,
+            cx.arrow_field_id(&id, "span"),
+            "Span across",
+            &Some(target.clone()),
+            None,
+            &options,
+        ) {
+            target = chosen;
+            field = Some("span");
+        }
+    }
+    if let Some(field) = field {
+        let props = normalized_arrow(props);
+        let changed = props != note.props || source != note.source_id || target != note.target_id;
+        if Sequence::validate_arrow(&props).is_ok() && changed {
+            let placement = props.note_placement;
+            cx.apply(Some(format!("{id}:{field}")), move |eng| {
+                eng.set_connection_props(&id, props);
+                place_note(eng, &id, (source, target, placement));
+            });
+        }
+    }
+}
+
+/// A message's properties: its text and its kind.
+fn message_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Sequence>, connection: &Conn<Sequence>) {
+    let id = connection.id.clone();
+    let current = connection.props.clone();
+    let mut message = current.clone();
+    let mut field: Option<&'static str> = None;
+    if let Some(v) = text_field(
+        ui,
+        cx.arrow_field_id(&id, "label"),
+        if current.is_return() {
+            "Text (what it returns)"
+        } else {
+            "Text"
+        },
+        current.label.as_deref().unwrap_or_default(),
+        false,
+        |t| validate_length("Text", t, LABEL_MAX),
+    ) {
+        message.label = Some(v);
+        field = Some("label");
+    }
+    widgets::label(ui, "Type", false);
+    ui.horizontal_wrapped(|ui| {
+        for value in MessageKind::CHOICES {
+            if ui
+                .radio_value(&mut message.kind, value, MessageKind::label(value))
+                .changed()
+            {
+                field = Some("kind");
+            }
+        }
+    });
+    if let Some(field) = field {
+        let message = normalized_arrow(message);
+        if Sequence::validate_arrow(&message).is_ok() && message != current {
+            let target = id.clone();
+            cx.apply(Some(format!("{id}:{field}")), move |eng| {
+                eng.set_connection_props(&target, message);
+            });
+        }
+    }
+}
+
 impl DiagramView for Sequence {
     const HELP: &'static str = crate::HELP;
 
-    fn scene(
-        eng: &Engine<Self>,
-        layout: &[Laid<Self>],
-        slide: Option<(&ConnectionId, f64)>,
-    ) -> Scene {
-        scene_of(eng, layout, slide)
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], slide: Option<Slide<'_>>) -> Scene {
+        scene_of(eng, layout, slide.map(moving))
     }
 
     fn arrow_texts(
         eng: &Engine<Self>,
         layout: &[Laid<Self>],
     ) -> Vec<(ConnectionId, ArrowText, Rect)> {
-        timeline_of(eng, layout, None)
+        let timeline = timeline_of(eng, layout, None);
+        let notes: Vec<_> = timeline
+            .notes
+            .iter()
+            .map(|n| (n.id.clone(), ArrowText::Label, n.rect))
+            .collect();
+        timeline
             .messages
             .into_iter()
             .filter_map(|m| {
@@ -93,10 +334,16 @@ impl DiagramView for Sequence {
                 let rect = Rect::new(left - 2.0, at.y - LABEL_SIZE, width + 4.0, LABEL_SIZE + 4.0);
                 Some((m.id, ArrowText::Label, rect))
             })
+            .chain(notes)
             .collect()
     }
 
     const LINE_TEXT: Option<ArrowText> = Some(ArrowText::Label);
+
+    /// A note's text takes several lines; a message's one.
+    fn arrow_text_wraps(arrow: &SequenceMessage) -> bool {
+        arrow.is_note()
+    }
 
     fn arrow_text(arrow: &Self::Arrow, field: ArrowText) -> String {
         if field == ArrowText::Label {
@@ -118,9 +365,21 @@ impl DiagramView for Sequence {
     fn arrow_lines(
         eng: &Engine<Self>,
         layout: &[Laid<Self>],
-        slide: Option<(&ConnectionId, f64)>,
+        slide: Option<Slide<'_>>,
     ) -> Vec<ArrowLine> {
-        timeline_of(eng, layout, slide)
+        let timeline = timeline_of(eng, layout, slide.map(moving));
+        // A note is picked anywhere on its box; after the messages, so it's picked over them.
+        let notes: Vec<ArrowLine> = timeline
+            .notes
+            .iter()
+            .map(|n| ArrowLine {
+                id: n.id.clone(),
+                from: n.rect.center(),
+                to: n.rect.center(),
+                boxes: vec![n.rect],
+            })
+            .collect();
+        timeline
             .messages
             .into_iter()
             .map(|m| {
@@ -140,6 +399,7 @@ impl DiagramView for Sequence {
                     }
                 }
             })
+            .chain(notes)
             .collect()
     }
 
@@ -222,47 +482,21 @@ impl DiagramView for Sequence {
                 }
             }
         });
+        if page_button(ui, "Add note", false)
+            .on_hover_text("Add a note over this participant, after the last message")
+            .clicked()
+        {
+            let id = element.id().clone();
+            cx.apply(None, move |eng| add_note_over(eng, Some(id)));
+        }
     }
 
     fn arrow_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, connection: &Conn<Self>) {
         let id = connection.id.clone();
-        let current = connection.props.clone();
-        let mut message = current.clone();
-        let mut field: Option<&'static str> = None;
-        if let Some(v) = text_field(
-            ui,
-            cx.arrow_field_id(&id, "label"),
-            if current.is_return() {
-                "Text (what it returns)"
-            } else {
-                "Text"
-            },
-            current.label.as_deref().unwrap_or_default(),
-            false,
-            |t| validate_length("Text", t, LABEL_MAX),
-        ) {
-            message.label = Some(v);
-            field = Some("label");
-        }
-        widgets::label(ui, "Type", false);
-        ui.horizontal_wrapped(|ui| {
-            for value in MessageKind::CHOICES {
-                if ui
-                    .radio_value(&mut message.kind, value, MessageKind::label(value))
-                    .changed()
-                {
-                    field = Some("kind");
-                }
-            }
-        });
-        if let Some(field) = field {
-            let message = normalized_arrow(message);
-            if Sequence::validate_arrow(&message).is_ok() && message != current {
-                let target = id.clone();
-                cx.apply(Some(format!("{id}:{field}")), move |eng| {
-                    eng.set_connection_props(&target, message);
-                });
-            }
+        if connection.props.is_note() {
+            note_properties(ui, cx, connection);
+        } else {
+            message_properties(ui, cx, connection);
         }
         ui.add_space(6.0);
         let at = cx
@@ -273,7 +507,16 @@ impl DiagramView for Sequence {
             .unwrap_or(0);
         widgets::label(
             ui,
-            &format!("Message {} of {}", at + 1, cx.eng.connections().len()),
+            &format!(
+                "{} {} of {}",
+                if connection.props.is_note() {
+                    "Note"
+                } else {
+                    "Message"
+                },
+                at + 1,
+                cx.eng.connections().len()
+            ),
             false,
         );
         ui.horizontal(|ui| {
@@ -286,7 +529,7 @@ impl DiagramView for Sequence {
                 }
             }
         });
-        if current.kind.is_none()
+        if connection.props.is_call()
             && connection.source_id != connection.target_id
             && page_button(ui, "Add return", false).clicked()
         {
@@ -304,27 +547,85 @@ impl DiagramView for Sequence {
         arrow_title(eng, connection, outgoing, other)
     }
 
-    /// Dragging a message up or down: it goes where it's let go.
+    /// Dragging a message up or down, or a note any way: it goes where it's let go.
     fn slide_offset(_eng: &Engine<Self>, _id: &ConnectionId, pointer: Point) -> Option<f64> {
         Some(pointer.y)
     }
 
-    fn commit_slide(eng: &mut Engine<Self>, id: &ConnectionId, offset: f64) {
-        let index = index_at(eng, eng.layout(), id, offset);
-        eng.move_connection(id, index);
+    fn slides_freely(eng: &Engine<Self>, id: &ConnectionId) -> bool {
+        eng.connection(id).is_some_and(|c| c.props.is_note())
     }
 
-    /// Up and down move the selected message earlier or later.
-    fn connection_key(eng: &mut Engine<Self>, dir: Dir, _shift: bool) -> bool {
+    fn commit_slide(eng: &mut Engine<Self>, slide: Slide<'_>) {
+        let Some(from) = eng.connections().iter().position(|c| c.id == *slide.id) else {
+            return;
+        };
+        let Some(moved) = note_dragged(eng, eng.layout(), moving(slide)) else {
+            let index = index_at(eng, eng.layout(), eng.connections(), slide.id, slide.offset);
+            eng.move_connection(slide.id, index);
+            return;
+        };
+        // A note goes beside or over where it's dragged across, then in its place in time.
+        let mut order = eng.connections().to_vec();
+        order[from] = moved;
+        let index = index_at(eng, eng.layout(), &order, slide.id, slide.pointer.y);
+        let moved = order.remove(from);
+        order.insert(index.min(order.len()), moved);
+        if order.as_slice() != eng.connections() {
+            let count = order.len();
+            eng.set_connections(order);
+            if let Some(note) = eng.connection(slide.id) {
+                eng.announcement = format!(
+                    "{} moved to {} of {count}.",
+                    eng.connection_name(note),
+                    index.min(count - 1) + 1
+                );
+            }
+        }
+    }
+
+    /// Up and down move the selected message or note earlier or later; left and right move a
+    /// note beside or over the participants either side, and with Shift make it reach further
+    /// along the row or less far.
+    fn connection_key(eng: &mut Engine<Self>, dir: Dir, shift: bool) -> bool {
         let Some(id) = eng.selected_connection.clone() else {
             return false;
         };
+        let note = eng.connection(&id).is_some_and(|c| c.props.is_note());
         match dir {
             Dir::Up | Dir::Down => {
                 step_message(eng, &id, dir == Dir::Down);
                 true
             }
+            Dir::Left | Dir::Right if note => {
+                step_note(eng, &id, dir == Dir::Right, shift);
+                true
+            }
             _ => false,
+        }
+    }
+
+    fn palette_extras(eng: &Engine<Self>) -> Vec<PaletteExtra> {
+        vec![PaletteExtra {
+            label: "Note",
+            hover: "Drag onto a participant or its lifeline, or click to add a note",
+            enabled: !eng.elements().is_empty(),
+        }]
+    }
+
+    /// A note dropped beside or over the participant nearest, at its place in time, or else
+    /// over the selected or first participant, last.
+    fn add_palette_extra(eng: &mut Engine<Self>, _index: usize, at: Option<Point>) {
+        match at {
+            Some(at) => {
+                let Some(place) = note_place_at(at.x, eng.layout(), 0) else {
+                    return;
+                };
+                let none = ConnectionId(String::new());
+                let index = index_at(eng, eng.layout(), eng.connections(), &none, at.y);
+                add_note(eng, place, index);
+            }
+            None => add_note_over(eng, None),
         }
     }
 }
@@ -362,8 +663,128 @@ mod tests {
             "Message from User to Application is already first."
         );
         // Dragging it to the bottom puts it last.
-        Sequence::commit_slide(&mut eng, &second, 10_000.0);
+        let far = Point::new(0.0, 10_000.0);
+        Sequence::commit_slide(
+            &mut eng,
+            Slide {
+                id: &second,
+                start: far,
+                pointer: far,
+                offset: far.y,
+            },
+        );
         assert_eq!(eng.connections()[2].id, second);
+    }
+
+    #[test]
+    fn notes_are_added_and_step_beside_and_over_participants() {
+        let mut eng = crate::test_engine();
+        let (user, app) = (ElementId::from("id1"), ElementId::from("id2"));
+        eng.add_connection(&user, &app).unwrap();
+        // Clicked in the palette: over the first participant, last.
+        Sequence::add_palette_extra(&mut eng, 0, None);
+        let id = eng.selected_connection.clone().unwrap();
+        let note = eng.connection(&id).unwrap().clone();
+        assert!(note.props.is_note());
+        assert_eq!((&note.source_id, &note.target_id), (&user, &user));
+        assert_eq!(eng.connections()[1].id, id);
+        assert_eq!(eng.announcement, "Note over User added, 2 of 2.");
+        // Right steps through right of the user, left of the application, and over it.
+        let names = |eng: &mut Engine<Sequence>, dir, shift, times| {
+            (0..times)
+                .map(|_| {
+                    Sequence::connection_key(eng, dir, shift);
+                    eng.announcement.clone()
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            names(&mut eng, Dir::Right, false, 5),
+            [
+                "Note right of User.",
+                "Note left of Application.",
+                "Note over Application.",
+                "Note right of Application.",
+                "Note right of Application is already rightmost.",
+            ]
+        );
+        assert_eq!(
+            names(&mut eng, Dir::Left, false, 3),
+            [
+                "Note over Application.",
+                "Note left of Application.",
+                "Note right of User.",
+            ]
+        );
+        // Shift makes it reach further along the row: over both.
+        assert_eq!(
+            names(&mut eng, Dir::Right, true, 2),
+            [
+                "Note over User and Application.",
+                "Note over User and Application already reaches the last participant.",
+            ]
+        );
+        let note = eng.connection(&id).unwrap();
+        assert_eq!((&note.source_id, &note.target_id), (&user, &app));
+        assert_eq!(note.props.note_placement, None);
+        // A spanning note steps along the row keeping its span: here it can't.
+        assert_eq!(
+            names(&mut eng, Dir::Left, false, 1),
+            ["Note over User and Application is already leftmost."]
+        );
+        assert_eq!(
+            names(&mut eng, Dir::Left, true, 2),
+            [
+                "Note over User.",
+                "Note over User is already over one participant.",
+            ]
+        );
+        // Up moves it earlier, as a message.
+        assert!(Sequence::connection_key(&mut eng, Dir::Up, false));
+        assert_eq!(eng.connections()[0].id, id);
+        assert_eq!(eng.announcement, "Note over User moved to 1 of 2.");
+        eng.remove_connection(&id);
+        assert_eq!(eng.announcement, "Note over User removed.");
+    }
+
+    #[test]
+    fn notes_dropped_or_dragged_go_beside_or_over_the_nearest_participant() {
+        let mut eng = crate::test_engine();
+        let (user, app) = (ElementId::from("id1"), ElementId::from("id2"));
+        let call = eng.add_connection(&user, &app).unwrap();
+        let center = |eng: &Engine<Sequence>, id: &ElementId| eng.laid(id).unwrap().rect.center();
+        let first = timeline_of(&eng, eng.layout(), None).messages[0].y();
+        // Dropped well right of the application's lifeline, above the call: right of it, first.
+        let at = Point::new(center(&eng, &app).x + 80.0, first - 30.0);
+        Sequence::add_palette_extra(&mut eng, 0, Some(at));
+        let id = eng.connections()[0].id.clone();
+        let note = eng.connection(&id).unwrap();
+        assert_eq!(note.source_id, app);
+        assert_eq!(note.props.note_placement, Some(NotePlacement::Right));
+        assert_eq!(eng.connections()[1].id, call);
+        // Dragged onto the user's lifeline, below the call: over the user, last.
+        let drawn = timeline_of(&eng, eng.layout(), None);
+        let start = drawn.note(&id).unwrap().rect.center();
+        let pointer = Point::new(
+            start.x + center(&eng, &user).x - center(&eng, &app).x - 80.0 - 14.0,
+            10_000.0,
+        );
+        let slide = Slide {
+            id: &id,
+            start,
+            pointer,
+            offset: pointer.y,
+        };
+        assert!(Sequence::slides_freely(&eng, &id));
+        Sequence::commit_slide(&mut eng, slide);
+        let note = eng.connection(&id).unwrap();
+        assert_eq!((&note.source_id, &note.target_id), (&user, &user));
+        assert_eq!(note.props.note_placement, None);
+        assert_eq!(eng.connections()[1].id, id);
+        assert_eq!(eng.announcement, "Note over User moved to 2 of 2.");
+        // Its text wraps, so it's typed in place over several lines.
+        assert!(Sequence::arrow_text_wraps(&note.props));
+        assert!(!Sequence::arrow_text_wraps(&eng.connections()[0].props));
     }
 
     #[test]
