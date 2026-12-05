@@ -547,8 +547,9 @@ fn theme_icon(
 /// or hides the grid for every diagram; Help, which shows or hides the editor's instructions;
 /// then Zoom out, the zoom, which resets it to 100%, and Zoom in. Zooming says the new zoom to
 /// screen readers. They're laid out left to right in a box of their own width, so Tab visits
-/// them in the order they're seen. Returns `"svg"`, `"drawio"`, or, for a C4 diagram, which
-/// `structurizr` says it is, `"structurizr"` when a download is clicked.
+/// them in the order they're seen. Returns `"svg"`, `"drawio"`, for a C4 diagram or model
+/// `"structurizr_dsl"` or `"structurizr_json"`, or for a sequence diagram `"sequence_dsl"`, when
+/// a download is clicked.
 fn view_controls(
     ui: &mut Ui,
     editor: &mut dyn DiagramEditor,
@@ -571,7 +572,9 @@ fn view_controls(
     ];
     match diagram_type {
         DiagramTypeId::C4 | DiagramTypeId::C4Model => {
-            formats.push(("Structurizr", "Export to Structurizr", "structurizr"));
+            // A Structurizr workspace, as DSL or as JSON.
+            formats.push(("DSL", "Download Structurizr DSL", "structurizr_dsl"));
+            formats.push(("JSON", "Download Structurizr JSON", "structurizr_json"));
         }
         DiagramTypeId::Sequence => {
             formats.push(("DSL", "Download js-sequence-diagrams DSL", "sequence_dsl"));
@@ -2129,7 +2132,8 @@ impl App {
             }
             Some("details") => self.start_details(),
             Some("drawio") => self.export(id, None, ExportFormat::Drawio),
-            Some("structurizr") => self.export(id, None, ExportFormat::Structurizr),
+            Some("structurizr_dsl") => self.export(id, None, ExportFormat::StructurizrDsl),
+            Some("structurizr_json") => self.export(id, None, ExportFormat::StructurizrJson),
             Some("svg") => self.export(id, None, ExportFormat::Svg),
             Some("sequence_dsl") => self.export(id, None, ExportFormat::SequenceDsl),
             Some("history") => self.go(Page::History(id.clone())),

@@ -490,7 +490,7 @@ impl ModelEditor {
         panel_title(ui, "Element Styles");
         let styles = element_styles(&ws);
         if styles.is_empty() {
-            ui.label(RichText::new("None: every element is drawn as its kind is.").weak());
+            ui.label(RichText::new("None").weak());
         }
         ui.scope(|ui| {
             if styles.is_empty() {
@@ -651,7 +651,7 @@ impl ModelEditor {
         panel_title(ui, "Relationship Styles");
         let styles = relationship_styles(&ws);
         if styles.is_empty() {
-            ui.label(RichText::new("None: every relationship is drawn the same.").weak());
+            ui.label(RichText::new("None").weak());
         }
         ui.scope(|ui| {
             if styles.is_empty() {

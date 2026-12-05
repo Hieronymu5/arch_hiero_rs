@@ -121,8 +121,8 @@ While editing:
 ## Exports and snapshots
 
 - [x] **SVG:** the view showing. **draw.io:** every view, a page each, systems and containers
-  linking to their views' pages. **Structurizr:** a zip of `workspace.dsl`, headed by what
-  wasn't exported as drawn, and `workspace.json`, with the layout. **Diagram file (.zip):** the
+  linking to their views' pages. **DSL** and **JSON:** the workspace as Structurizr DSL or as
+  a `workspace.json`, with the layout, as the DSL and JSON tabs show it. **Diagram file (.zip):** the
   C4 model, workspace and all.
 - [x] **Snapshot** (while viewing): each view, as it's drawn now, saved as a C4 diagram of its
   own, in a tree of sub diagrams under the model, its context view at the top named
