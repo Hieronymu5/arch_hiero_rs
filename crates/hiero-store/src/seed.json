@@ -1977,6 +1977,13 @@
             "properties": {
               "structurizr.dsl.identifier": "customer"
             },
+            "perspectives": [
+              {
+                "name": "Security",
+                "description": "Unauthenticated browsing; OAuth login for ordering and saved cards.",
+                "value": "Public"
+              }
+            ],
             "relationships": [
               {
                 "id": "16",
@@ -2012,6 +2019,13 @@
             "properties": {
               "structurizr.dsl.identifier": "employee"
             },
+            "perspectives": [
+              {
+                "name": "Security",
+                "description": "Staff accounts require SSO with multi-factor authentication.",
+                "value": "MFA"
+              }
+            ],
             "relationships": [
               {
                 "id": "17",
@@ -2041,6 +2055,23 @@
             "properties": {
               "structurizr.dsl.identifier": "bakery"
             },
+            "perspectives": [
+              {
+                "name": "Security",
+                "description": "Internet-facing storefront and POS API protected by WAF and TLS 1.3.",
+                "value": "High"
+              },
+              {
+                "name": "Availability",
+                "description": "Active-active across East and West data centers during store hours.",
+                "value": "99.9%"
+              },
+              {
+                "name": "Compliance",
+                "description": "Tokenized card capture avoids storing raw cardholder numbers.",
+                "value": "PCI SAQ-A"
+              }
+            ],
             "relationships": [
               {
                 "id": "18",
@@ -2068,6 +2099,18 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.webApp"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Static SPA delivered over HTTPS with strict Content Security Policy.",
+                    "value": "CSP / TLS"
+                  },
+                  {
+                    "name": "Availability",
+                    "description": "Cached and replicated across web servers in both data centers.",
+                    "value": "99.95%"
+                  }
+                ],
                 "relationships": [
                   {
                     "id": "23",
@@ -2104,6 +2147,13 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.mobileApp"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Uses OAuth 2.0 PKCE and device keychain for refresh tokens.",
+                    "value": "PKCE"
+                  }
+                ],
                 "relationships": [
                   {
                     "id": "24",
@@ -2140,6 +2190,23 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.middleTier"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Enforces JWT authorization, rate limits, and role-based POS access.",
+                    "value": "High"
+                  },
+                  {
+                    "name": "Availability",
+                    "description": "Stateless Spring Boot cluster behind redundant load balancers.",
+                    "value": "99.9%"
+                  },
+                  {
+                    "name": "Compliance",
+                    "description": "Records immutable order, refund, and price-change audit events.",
+                    "value": "Audit Log"
+                  }
+                ],
                 "relationships": [
                   {
                     "id": "25",
@@ -2176,6 +2243,13 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.storefrontController"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Availability",
+                        "description": "Read-heavy menu responses cached with a 60-second TTL.",
+                        "value": "Cached"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "32",
@@ -2195,6 +2269,13 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.orderController"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Security",
+                        "description": "Separates customer self-service endpoints from staff POS routes.",
+                        "value": "RBAC"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "33",
@@ -2214,6 +2295,18 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.orderService"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Availability",
+                        "description": "Uses idempotency keys to prevent duplicate orders on retries.",
+                        "value": "Idempotent"
+                      },
+                      {
+                        "name": "Compliance",
+                        "description": "Emits signed order and refund audit events.",
+                        "value": "Audit Log"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "34",
@@ -2247,6 +2340,18 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.paymentClient"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Security",
+                        "description": "Authenticates to the payment processor with rotated API credentials.",
+                        "value": "mTLS / Keys"
+                      },
+                      {
+                        "name": "Compliance",
+                        "description": "Processes payment tokens only; never handles raw card numbers.",
+                        "value": "PCI Scope"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "37",
@@ -2267,6 +2372,13 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.accountingClient"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Compliance",
+                        "description": "Reconciles daily gross sales, discounts, and local tax totals.",
+                        "value": "Tax Ledger"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "38",
@@ -2287,6 +2399,18 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.dataRepo"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Security",
+                        "description": "Parameterized JPA queries with a least-privilege DB role.",
+                        "value": "Least Priv"
+                      },
+                      {
+                        "name": "Availability",
+                        "description": "Connection pool with automatic read/write failover.",
+                        "value": "Pooled"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "39",
@@ -2309,6 +2433,23 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.database"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Restricted zone only; TLS in transit and AES-256 encryption at rest.",
+                    "value": "Encrypted"
+                  },
+                  {
+                    "name": "Availability",
+                    "description": "Synchronous local failover with cross-DC async read replica.",
+                    "value": "Multi-DC"
+                  },
+                  {
+                    "name": "Compliance",
+                    "description": "Retains order receipts for 7 years; supports customer data erasure.",
+                    "value": "PII / 7yr"
+                  }
+                ],
                 "technology": "PostgreSQL"
               }
             ]
@@ -2320,7 +2461,24 @@
             "tags": "Element,Software System,Red",
             "properties": {
               "structurizr.dsl.identifier": "payment"
-            }
+            },
+            "perspectives": [
+              {
+                "name": "Security",
+                "description": "Handles cardholder authorization, settlement, and signed webhooks.",
+                "value": "Critical"
+              },
+              {
+                "name": "Availability",
+                "description": "Required for live card payments; cash fallback available at POS.",
+                "value": "99.99%"
+              },
+              {
+                "name": "Compliance",
+                "description": "Certified Level 1 payment service provider.",
+                "value": "PCI-DSS L1"
+              }
+            ]
           },
           {
             "id": "15",
@@ -2329,7 +2487,14 @@
             "tags": "Element,Software System,Red",
             "properties": {
               "structurizr.dsl.identifier": "accounting"
-            }
+            },
+            "perspectives": [
+              {
+                "name": "Compliance",
+                "description": "Stores daily sales journals, sales tax filings, and reconciliations.",
+                "value": "SOX / Tax"
+              }
+            ]
           }
         ],
         "deploymentNodes": [
@@ -4803,6 +4968,17 @@
         ]
       },
       {
+        "id": "9f27c2e0-6d18-4b75-9a44-5c02b92a11a1",
+        "kind": "note",
+        "notePlacement": "right",
+        "label": "code_challenge = SHA-256(verifier)\nStored in session with state",
+        "sourceId": "c4465170-ceaf-49ee-8a71-ee77ca964286",
+        "targetId": "c4465170-ceaf-49ee-8a71-ee77ca964286",
+        "tags": [
+          "oauth-step-2"
+        ]
+      },
+      {
         "id": "54e27982-3d2b-4c78-aebb-a10e45593eb0",
         "kind": "return",
         "label": "302 redirect to IDP /authorize",
@@ -4850,6 +5026,17 @@
         ]
       },
       {
+        "id": "4b8e63a1-3c90-45f8-b2d1-7e940a31c2b2",
+        "kind": "note",
+        "notePlacement": "right",
+        "label": "Issues short-lived,\nsingle-use auth code",
+        "sourceId": "1d968e2b-5ff5-469b-b9e4-73e2029ab083",
+        "targetId": "1d968e2b-5ff5-469b-b9e4-73e2029ab083",
+        "tags": [
+          "oauth-step-7"
+        ]
+      },
+      {
         "id": "32745fba-5ac0-4a81-8e6f-78baf1e203ca",
         "kind": "return",
         "label": "302 redirect to SP /callback (code, state)",
@@ -4880,6 +5067,16 @@
       {
         "id": "6d466984-acf4-4e2f-9f33-853a59d97851",
         "label": "POST /token (code, code_verifier, client credentials)",
+        "sourceId": "c4465170-ceaf-49ee-8a71-ee77ca964286",
+        "targetId": "1d968e2b-5ff5-469b-b9e4-73e2029ab083",
+        "tags": [
+          "oauth-step-11"
+        ]
+      },
+      {
+        "id": "c71e84d2-8a53-4e19-9f0b-21d64e78c3c3",
+        "kind": "note",
+        "label": "Back-channel TLS exchange:\ntokens never touch the browser",
         "sourceId": "c4465170-ceaf-49ee-8a71-ee77ca964286",
         "targetId": "1d968e2b-5ff5-469b-b9e4-73e2029ab083",
         "tags": [

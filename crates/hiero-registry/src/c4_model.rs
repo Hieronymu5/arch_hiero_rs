@@ -1296,6 +1296,39 @@ mod tests {
     }
 
     #[test]
+    fn the_bakery_samples_context_containers_and_components_have_its_perspectives() {
+        let bakery = hiero_store::seed_diagrams()
+            .into_iter()
+            .find(|d| d.meta.name == "Bakery & Coffee Shop")
+            .unwrap();
+        let w = workspace_of(&bakery);
+        let views = all_views(&w);
+        for view in views
+            .iter()
+            .filter(|v| v.kind != ModelViewKind::Deployment)
+            .take(3)
+        {
+            let drawn = model_view(&w, view, NOW).unwrap();
+            let mut names: Vec<String> = drawn
+                .diagram
+                .content
+                .elements
+                .iter()
+                .filter_map(|e| e.props.get("perspectives")?.as_array().cloned())
+                .flatten()
+                .filter_map(|p| p.get("name")?.as_str().map(str::to_owned))
+                .collect();
+            names.sort();
+            names.dedup();
+            assert_eq!(
+                names,
+                ["Availability", "Compliance", "Security"],
+                "{view:?}"
+            );
+        }
+    }
+
+    #[test]
     fn the_bakery_samples_deployments_put_the_browser_left_and_the_traffic_manager_between() {
         let bakery = hiero_store::seed_diagrams()
             .into_iter()

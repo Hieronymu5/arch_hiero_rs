@@ -2188,17 +2188,24 @@ mod tests {
             let lane = matches!(e.kind.as_str(), "pool" | "lane");
             assert_eq!(element_tags(e).len(), usize::from(!lane), "{}", e.label);
         }
-        // The sequence diagram's messages are each in a tag, in time order; its participants in
-        // none.
+        // The sequence diagram's messages are each in a tag, in time order, and its notes each
+        // in one of them; its participants in none.
         let oauth = sample("OAuth 2.0 Login");
         let ids: Vec<Vec<String>> = oauth.tags.iter().map(|t| vec![t.id.clone()]).collect();
+        let is_note = |c: &&hiero_core::stored::StoredConnection| {
+            c.props.get("kind").and_then(|k| k.as_str()) == Some("note")
+        };
         let tags: Vec<Vec<String>> = oauth
             .content
             .connections
             .iter()
+            .filter(|c| !is_note(c))
             .map(connection_tags)
             .collect();
         assert_eq!(tags, ids);
+        let notes: Vec<_> = oauth.content.connections.iter().filter(is_note).collect();
+        assert!(notes.len() >= 3);
+        assert!(notes.iter().all(|n| ids.contains(&connection_tags(n))));
         assert!(
             oauth
                 .content
