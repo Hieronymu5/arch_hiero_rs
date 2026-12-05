@@ -39,7 +39,12 @@ edited has the room.
 - **DSL** and **JSON:** the model written as Structurizr DSL (with its implied relationships
   written out, as `!impliedRelationships false`), or as a `workspace.json`, coloured by syntax.
   **Copy**, the icon in its top-right corner, copies it.
-- **Styles:** the workspace's element and relationship styles, by tag.
+- **Styles:** the workspace's element and relationship styles, by tag, in two tables: each
+  tag with how many elements or relationships have it under it; for elements its shape, its
+  background, border, and text colours stacked in one Color column, border line, opacity, and
+  icon; for relationships their line and text colour, line, thickness, and routing; and an
+  Other column, when a style sets more (stroke width, size, font size, and so on, and its
+  properties), listing them.
 - **Snapshots,** once there are some: the diagrams under the model, as a tree, each opened by its
   name.
 
@@ -108,7 +113,8 @@ While editing:
   swatch that opens a picker beside its hex code, which can be typed: `#rgb` or `#rrggbb`, with or
   without the `#`; empty unsets it), border, opacity (0 to 100%, where 100% leaves it unset), and
   icon (Upload… a PNG, JPEG, GIF, WebP, or SVG image, kept as a data URI of at most 60000
-  characters, or Clear it), and a relationship style's colour, dashes, and routing. Viewing, the
+  characters, or Clear it), and a relationship style's colour, line (solid, dashed, or dotted),
+  thickness, and routing. Viewing, the
   tables show each value as text at full strength (swatches beside hex codes, the icon, a dash
   for what's unset), with no Remove buttons.
 
