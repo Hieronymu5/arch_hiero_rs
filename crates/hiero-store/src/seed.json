@@ -2607,6 +2607,18 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.edge.gtm"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Edge WAF and DDoS mitigation in front of both data centers.",
+                    "value": "WAF / Edge"
+                  },
+                  {
+                    "name": "Availability",
+                    "description": "Health-checked Geo-DNS failover between East and West.",
+                    "value": "Active-Active"
+                  }
+                ],
                 "relationships": [
                   {
                     "id": "86",
@@ -2653,6 +2665,13 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc1.perimeter1"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Public DMZ isolated from application and data tiers by firewall.",
+                    "value": "DMZ"
+                  }
+                ],
                 "environment": "Production",
                 "technology": "Firewall & DMZ",
                 "instances": "1",
@@ -2701,6 +2720,13 @@
                     "properties": {
                       "structurizr.dsl.identifier": "production.dc1.perimeter1.lb1"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Security",
+                        "description": "Terminates TLS 1.3 and enforces request rate limiting.",
+                        "value": "TLS 1.3"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "88",
@@ -2796,6 +2822,18 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc1.restricted1"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "No direct internet egress; reachable only from Business Zone.",
+                    "value": "Isolated"
+                  },
+                  {
+                    "name": "Compliance",
+                    "description": "Hosts order, customer, and tax ledger records under access controls.",
+                    "value": "PII / Audit"
+                  }
+                ],
                 "environment": "Production",
                 "technology": "Private Data Subnet",
                 "instances": "1",
@@ -2861,6 +2899,13 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc2.perimeter2"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Public DMZ isolated from application and data tiers by firewall.",
+                    "value": "DMZ"
+                  }
+                ],
                 "environment": "Production",
                 "technology": "Firewall & DMZ",
                 "instances": "1",
@@ -2909,6 +2954,13 @@
                     "properties": {
                       "structurizr.dsl.identifier": "production.dc2.perimeter2.lb2"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Security",
+                        "description": "Terminates TLS 1.3 and enforces request rate limiting.",
+                        "value": "TLS 1.3"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "90",
@@ -3004,6 +3056,18 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc2.restricted2"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "No direct internet egress; reachable only from Business Zone.",
+                    "value": "Isolated"
+                  },
+                  {
+                    "name": "Compliance",
+                    "description": "Hosts standby order, customer, and tax ledger replicas.",
+                    "value": "PII / Audit"
+                  }
+                ],
                 "environment": "Production",
                 "technology": "Private Data Subnet",
                 "instances": "1",
@@ -3056,6 +3120,18 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.replicationLink.replGw"
                 },
+                "perspectives": [
+                  {
+                    "name": "Availability",
+                    "description": "Continuous PostgreSQL WAL streaming for cross-region failover.",
+                    "value": "WAL Sync"
+                  },
+                  {
+                    "name": "Security",
+                    "description": "Encrypted replication over private inter-DC VPN.",
+                    "value": "Private TLS"
+                  }
+                ],
                 "relationships": [
                   {
                     "id": "93",
@@ -3224,6 +3300,13 @@
                 "properties": {
                   "structurizr.dsl.identifier": "staging.dc.perimeter"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Staging DMZ isolated from application and data tiers by firewall.",
+                    "value": "DMZ"
+                  }
+                ],
                 "environment": "Staging",
                 "technology": "Firewall & DMZ",
                 "instances": "1",
@@ -3272,6 +3355,13 @@
                     "properties": {
                       "structurizr.dsl.identifier": "staging.dc.perimeter.lb"
                     },
+                    "perspectives": [
+                      {
+                        "name": "Security",
+                        "description": "Terminates TLS 1.3 and routes staging traffic.",
+                        "value": "TLS 1.3"
+                      }
+                    ],
                     "relationships": [
                       {
                         "id": "108",
@@ -3367,6 +3457,13 @@
                 "properties": {
                   "structurizr.dsl.identifier": "staging.dc.restricted"
                 },
+                "perspectives": [
+                  {
+                    "name": "Security",
+                    "description": "Isolated staging data subnet reachable only from Business Zone.",
+                    "value": "Isolated"
+                  }
+                ],
                 "environment": "Staging",
                 "technology": "Private Data Subnet",
                 "instances": "1",

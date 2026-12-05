@@ -53,7 +53,9 @@ copies. The dialog previews the diagrams, and lists what won't come over as it w
 Styles come over as colors, borders, opacity, and shapes. Animation steps become scenes. Tags,
 links, properties, and perspectives are kept on each element and relationship, and can be
 changed in its properties. While viewing, choose a perspective to see each element's value from
-it. Icons a workspace holds, as data, come over too.
+it. On a deployment view, an instance has the perspectives of the container or system it's an
+instance of too, as Structurizr shows them, its own winning over those of the same name;
+exported, it keeps only its own. Icons a workspace holds, as data, come over too.
 
 ### Not imported
 

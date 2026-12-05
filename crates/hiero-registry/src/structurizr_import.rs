@@ -696,7 +696,8 @@ fn boundary_of(entry: &ModelEntry, context: &mut Context<'_, '_>) -> Map<String,
 
 /// A model element as a C4 element, not yet placed, in its style's shape and colors. An
 /// instance in a deployment is drawn as what it's an instance of: its name, description,
-/// technology, and look, with its own tags as well.
+/// technology, and look, with its own tags as well, and its own perspectives, then those of
+/// what it's an instance of that it hasn't, as Structurizr's deployment views show them.
 fn c4_element(entry: &ModelEntry, context: &mut Context<'_, '_>) -> Map<String, Value> {
     let instance_of = entry
         .instance_of
@@ -707,6 +708,16 @@ fn c4_element(entry: &ModelEntry, context: &mut Context<'_, '_>) -> Map<String, 
     let tags: Vec<String> = match &instance_of {
         Some(of) => of.tags.iter().chain(&entry.tags).cloned().collect(),
         None => entry.tags.clone(),
+    };
+    // Its own first, so they win over the same names from what it's an instance of.
+    let perspectives: Vec<_> = match &instance_of {
+        Some(of) => entry
+            .perspectives
+            .iter()
+            .chain(&of.perspectives)
+            .cloned()
+            .collect(),
+        None => entry.perspectives.clone(),
     };
     let style = context.style_of(&tags);
     let kind = c4_kind(base.model_type);
@@ -727,7 +738,7 @@ fn c4_element(entry: &ModelEntry, context: &mut Context<'_, '_>) -> Map<String, 
         entry.model_id.as_deref(),
         entry.url.as_deref(),
         &entry.properties,
-        &entry.perspectives,
+        &perspectives,
     );
     map.insert("id".into(), json!(format!("e-{}", entry.id)));
     map.insert("kind".into(), json!(kind));

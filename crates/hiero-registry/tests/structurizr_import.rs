@@ -999,3 +999,67 @@ fn makes_the_same_diagrams_from_the_travel_dsl_as_from_its_json() {
     assert!(a.files.sub_diagrams.len() > 10);
     assert_eq!(a, b);
 }
+
+#[test]
+fn keeps_node_perspectives_and_gives_instances_those_of_what_theyre_instances_of() {
+    let workspace = json!({
+        "name": "Shop",
+        "model": {
+            "softwareSystems": [
+                {"id": "sys", "name": "Shop", "containers": [{
+                    "id": "api", "name": "API",
+                    "perspectives": [
+                        {"name": "Security", "description": "JWT auth", "value": "High"},
+                        {"name": "Availability", "description": "Clustered", "value": "99.9%"},
+                    ],
+                }]},
+                {"id": "pay", "name": "Payments",
+                 "perspectives": [{"name": "Compliance", "description": "PCI DSS", "value": "Scope"}]},
+            ],
+            "deploymentNodes": [{
+                "id": "cloud", "name": "Cloud", "environment": "Live",
+                "perspectives": [{"name": "Security", "description": "Isolated VPC", "value": "VPC"}],
+                "infrastructureNodes": [{
+                    "id": "lb", "name": "Load Balancer", "environment": "Live",
+                    "perspectives": [{"name": "Security", "description": "TLS 1.3", "value": "Edge"}],
+                }],
+                "containerInstances": [{
+                    "id": "api-live", "containerId": "api", "environment": "Live", "instanceId": 1,
+                    "perspectives": [{"name": "Security", "description": "Prod WAF", "value": "Critical"}],
+                }],
+                "softwareSystemInstances": [{
+                    "id": "pay-live", "softwareSystemId": "pay", "environment": "Live", "instanceId": 1,
+                }],
+            }],
+        },
+        "views": {"deploymentViews": [{
+            "key": "Live", "environment": "Live",
+            "elements": [{"id": "cloud"}, {"id": "lb"}, {"id": "api-live"}, {"id": "pay-live"}],
+            "relationships": [],
+        }]},
+    });
+    let result = imported(&workspace.to_string(), false);
+    let live = &result.files.diagram;
+    let perspectives = |label: &str| element(live, label)["perspectives"].clone();
+    assert_eq!(
+        perspectives("Cloud"),
+        json!([{"name": "Security", "description": "Isolated VPC", "value": "VPC"}])
+    );
+    assert_eq!(
+        perspectives("Load Balancer"),
+        json!([{"name": "Security", "description": "TLS 1.3", "value": "Edge"}])
+    );
+    // The instance's own Security wins over the container's; Availability is the container's.
+    assert_eq!(
+        perspectives("API"),
+        json!([
+            {"name": "Security", "description": "Prod WAF", "value": "Critical"},
+            {"name": "Availability", "description": "Clustered", "value": "99.9%"},
+        ])
+    );
+    // A system's instance has the system's.
+    assert_eq!(
+        perspectives("Payments"),
+        json!([{"name": "Compliance", "description": "PCI DSS", "value": "Scope"}])
+    );
+}

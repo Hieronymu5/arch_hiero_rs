@@ -1022,6 +1022,12 @@ impl Exporter {
                 Some(_) => {}
             }
         }
+        // An instance is drawn with what it's an instance of's perspectives too, which it
+        // needn't repeat.
+        let inherited: Vec<Value> = self.entries[entry]
+            .instance_of
+            .map(|o| self.entries[o].perspectives.clone())
+            .unwrap_or_default();
         let e = &mut self.entries[entry];
         if e.technology.is_none() {
             e.technology = trimmed(element, "technology");
@@ -1047,6 +1053,9 @@ impl Exporter {
             }
         }
         for p in list(element, "perspectives") {
+            if inherited.contains(p) {
+                continue;
+            }
             if !e
                 .perspectives
                 .iter()

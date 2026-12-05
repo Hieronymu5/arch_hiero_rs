@@ -1296,18 +1296,23 @@ mod tests {
     }
 
     #[test]
-    fn the_bakery_samples_context_containers_and_components_have_its_perspectives() {
+    fn the_bakery_samples_views_have_its_perspectives() {
         let bakery = hiero_store::seed_diagrams()
             .into_iter()
             .find(|d| d.meta.name == "Bakery & Coffee Shop")
             .unwrap();
         let w = workspace_of(&bakery);
         let views = all_views(&w);
-        for view in views
+        // The context, containers, and components, and each deployment, whose instances have
+        // what they're instances of.
+        let shown: Vec<_> = views
             .iter()
             .filter(|v| v.kind != ModelViewKind::Deployment)
             .take(3)
-        {
+            .chain(views.iter().filter(|v| v.kind == ModelViewKind::Deployment))
+            .collect();
+        assert!(shown.len() >= 5);
+        for view in shown {
             let drawn = model_view(&w, view, NOW).unwrap();
             let mut names: Vec<String> = drawn
                 .diagram

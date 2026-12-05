@@ -804,3 +804,43 @@ fn leaves_out_diagrams_that_arent_c4_or_sequence_diagrams_and_zips_dsl_and_json(
         matches!(read, hiero_registry::import_files::ImportSource::Workspace(s) if s.has_layout)
     );
 }
+
+#[test]
+fn doesnt_repeat_an_instances_inherited_perspectives_but_keeps_its_own() {
+    let containers = diagram(
+        "cnt",
+        "Shop containers",
+        json!({"elements": [element("web", "container", "Web", json!({"perspectives": [
+            {"name": "Security", "description": "HTTPS", "value": "High"},
+            {"name": "Availability", "description": "Multi-AZ", "value": "99.9%"},
+        ]}))]}),
+    );
+    let deployment = diagram(
+        "dep",
+        "Deployment View: Shop - Live",
+        json!({
+            "subtype": "deployment",
+            "elements": [
+                element("n", "boundary", "Cloud", json!({
+                    "boundaryType": "deployment-node", "width": 600, "height": 400,
+                    "perspectives": [{"name": "Security", "description": "VPC", "value": "Isolated"}],
+                })),
+                element("w", "container", "Web", json!({"parentId": "n", "x": 20, "y": 40, "perspectives": [
+                    {"name": "Security", "description": "Prod WAF", "value": "Critical"},
+                    {"name": "Availability", "description": "Multi-AZ", "value": "99.9%"},
+                ]})),
+            ],
+        }),
+    );
+    let result = diagrams_to_workspace(&files(containers, vec![("cnt", deployment)]), false);
+    let w = as_written(&result.workspace);
+    let node = &w["model"]["deploymentNodes"][0];
+    assert_eq!(
+        node["perspectives"],
+        json!([{"name": "Security", "description": "VPC", "value": "Isolated"}])
+    );
+    assert_eq!(
+        node["containerInstances"][0]["perspectives"],
+        json!([{"name": "Security", "description": "Prod WAF", "value": "Critical"}])
+    );
+}
