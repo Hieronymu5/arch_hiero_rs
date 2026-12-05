@@ -44,7 +44,7 @@ crates/
   hiero-app/               the GUI binary `arch-hiero`: pages, store thread, dev hooks
   hiero-mcp/               the MCP server binary `arch-hiero-mcp` (stdio)
 scripts/
-  build.sh                 runs the app, first cleaning target/ when it's over 10 GB
+  run.sh                   runs the app, first cleaning target/ when it's over 10 GB
   bundle-macos.sh          builds target/bundle/ArchHiero.app with both binaries
   extract-tech-stack.py    regenerates the tech stack from the prototype
 docs/                      each diagram type's spec
@@ -133,7 +133,7 @@ cargo run -p hiero-mcp -- --db /tmp/x.sqlite3 # run the MCP server on a scratch 
 cargo test --workspace                        # tests
 cargo fmt --all                               # format
 cargo clippy --workspace --all-targets --examples -- -D warnings   # lint (must be clean)
-./scripts/build.sh                            # run the app, cleaning target/ when it's over 10 GB
+./scripts/run.sh                              # run the app, cleaning target/ when it's over 10 GB
 ./scripts/bundle-macos.sh                     # build ArchHiero.app
 ```
 
