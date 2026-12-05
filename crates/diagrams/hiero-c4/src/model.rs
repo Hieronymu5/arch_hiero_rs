@@ -266,8 +266,8 @@ impl ExtraShape {
 
 /// The size an element starts at, until it's resized: its own shape's, when that has a size of
 /// its own, else its container type's for a container, else `kind_size`, its kind's. Something
-/// other than a person drawn as a person or a robot is taller by the circle on its top edge, so
-/// the box under the circle is as tall as its kind's.
+/// other than a person drawn as a person or a robot is taller by the circle on its top edge, less
+/// half a grid square, so its height stays on the 20px grid.
 pub fn natural_size(
     kind: C4Kind,
     container_type: Option<ContainerType>,
@@ -289,7 +289,10 @@ pub fn natural_size(
         } else {
             base.height
         };
-        return Size::new(base.width, height + PERSON_CIRCLE_RADIUS);
+        return Size::new(
+            base.width,
+            height - PERSON_BODY_GRID_TRIM + PERSON_CIRCLE_RADIUS,
+        );
     }
     base
 }
@@ -455,8 +458,12 @@ pub const ARROW_DESCRIPTION_MAX: usize = 150;
 pub const ARROW_TECHNOLOGY_MAX: usize = 60;
 
 /// A person's figure, name, type, and three lines of description: the circle holding the figure
-/// on top of a box as tall as a container's.
-pub const PERSON_SIZE: Size = Size::new(200.0, 190.0);
+/// on top of a box half a grid square shorter than a container's, so the whole is on the 20px
+/// grid.
+pub const PERSON_SIZE: Size = Size::new(200.0, 180.0);
+/// Half a 20px grid square, taken off the box under a person's or robot's circle, so the circle
+/// on top leaves the whole on the grid.
+const PERSON_BODY_GRID_TRIM: f64 = 10.0;
 pub const SYSTEM_SIZE: Size = Size::new(240.0, 140.0);
 pub const CONTAINER_SIZE: Size = Size::new(240.0, 160.0);
 pub const COMPONENT_SIZE: Size = Size::new(240.0, 140.0);

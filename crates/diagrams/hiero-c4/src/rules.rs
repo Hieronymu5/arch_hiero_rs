@@ -889,7 +889,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_person_or_robot_shape_keeps_its_box_as_tall_as_its_kinds() {
+    fn a_person_or_robot_shape_keeps_its_height_on_the_grid() {
         use crate::model::{CONTAINER_SIZE, PERSON_SIZE, SYSTEM_SIZE};
         use hiero_core::c4::PERSON_CIRCLE_RADIUS;
         let mut e = engine();
@@ -897,18 +897,22 @@ pub(crate) mod tests {
         e.add_at_free_position(C4Kind::System);
         e.add_at_free_position(C4Kind::Container);
         let size = |e: &Engine<C4>, of: &str| e.laid(&id(of)).unwrap().rect.size();
-        // A person's box, under its circle, is as tall as a container's.
+        // A person's box, under its circle, is half a grid square shorter than a container's,
+        // so the whole is 180px.
         assert_eq!(size(&e, "id1"), PERSON_SIZE);
         assert_eq!(
             PERSON_SIZE.height - PERSON_CIRCLE_RADIUS,
-            CONTAINER_SIZE.height
+            CONTAINER_SIZE.height - 10.0
         );
         change(&mut e, "id2", |w| {
             w.props.c4_shape = Some(ExtraShape::Person);
         });
         assert_eq!(
             size(&e, "id2"),
-            Size::new(SYSTEM_SIZE.width, SYSTEM_SIZE.height + PERSON_CIRCLE_RADIUS)
+            Size::new(
+                SYSTEM_SIZE.width,
+                SYSTEM_SIZE.height - 10.0 + PERSON_CIRCLE_RADIUS
+            )
         );
         change(&mut e, "id3", |w| {
             w.props.container_type = Some(ContainerType::Service);
@@ -918,7 +922,7 @@ pub(crate) mod tests {
             size(&e, "id3"),
             Size::new(
                 ContainerType::size(Some(ContainerType::Service)).width,
-                CONTAINER_SIZE.height + PERSON_CIRCLE_RADIUS
+                CONTAINER_SIZE.height - 10.0 + PERSON_CIRCLE_RADIUS
             )
         );
         // A person drawn as a robot is a person's size already.
