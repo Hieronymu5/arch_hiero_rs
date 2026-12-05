@@ -821,18 +821,24 @@ impl<T: DiagramView> Editor<T> {
                     painter.rect_filled(rect.expand(2.0), 4, paper.gamma_multiply(0.7));
                 }
                 Some(value) => {
+                    // In the arrows' text's font and size, scaled with the zoom as it is.
+                    let font_size = xf.len(hiero_core::look::ARROW_LABEL_SIZE);
+                    if font_size < 1.0 {
+                        continue;
+                    }
                     let galley = painter.layout_no_wrap(
                         value,
-                        egui::FontId::proportional(12.0),
+                        crate::fonts::font_id(font_size, hiero_core::text::Weight::Regular),
                         colors.on_accent,
                     );
-                    let size = galley.size() + egui::vec2(12.0, 6.0);
+                    let padding = egui::vec2(font_size * 0.5, font_size * 0.25);
+                    let size = galley.size() + 2.0 * padding;
                     let badge = egui::Rect::from_min_size(
                         egui::pos2(rect.right() - size.x / 2.0, rect.top() - size.y / 2.0),
                         size,
                     );
                     painter.rect_filled(badge, size.y / 2.0, colors.accent);
-                    painter.galley(badge.min + egui::vec2(6.0, 3.0), galley, colors.on_accent);
+                    painter.galley(badge.min + padding, galley, colors.on_accent);
                 }
             }
         }
