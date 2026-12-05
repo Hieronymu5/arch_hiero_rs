@@ -19,8 +19,8 @@ use crate::model::{
 use crate::rules::{arrow_title, left_to_right, normalized_arrow};
 use crate::scene::{drawn_rect, scene_of, timeline_of};
 use crate::timeline::{
-    LABEL_SIZE, LABEL_WEIGHT, Moving, SELF_HEIGHT, SELF_WIDTH, head_bottom, head_shape, index_at,
-    is_figure, note_dragged, note_place_at, note_spanning, note_step,
+    Moving, SELF_HEIGHT, SELF_WIDTH, head_bottom, head_shape, index_at, is_figure, note_dragged,
+    note_place_at, note_spanning, note_step,
 };
 
 /// Where a note goes: its participants, the first and the last it's over, and where it is
@@ -278,7 +278,7 @@ fn message_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Sequence>, connection: &
             "Text"
         },
         current.label.as_deref().unwrap_or_default(),
-        false,
+        true,
         |t| validate_length("Text", t, LABEL_MAX),
     ) {
         message.label = Some(v);
@@ -327,12 +327,8 @@ impl DiagramView for Sequence {
             .messages
             .into_iter()
             .filter_map(|m| {
-                let label = m.label.as_ref()?;
-                let (at, centred) = m.label_at();
-                let width = eng.measure().width(label, LABEL_SIZE, LABEL_WEIGHT);
-                let left = if centred { at.x - width / 2.0 } else { at.x };
-                let rect = Rect::new(left - 2.0, at.y - LABEL_SIZE, width + 4.0, LABEL_SIZE + 4.0);
-                Some((m.id, ArrowText::Label, rect))
+                let rect = m.label_box(eng.measure())?;
+                Some((m.id.clone(), ArrowText::Label, rect))
             })
             .chain(notes)
             .collect()
@@ -340,10 +336,8 @@ impl DiagramView for Sequence {
 
     const LINE_TEXT: Option<ArrowText> = Some(ArrowText::Label);
 
-    /// A note's text takes several lines; a message's one.
-    fn arrow_text_wraps(arrow: &SequenceMessage) -> bool {
-        arrow.is_note()
-    }
+    /// A note's text and a message's take several lines.
+    const ARROW_TEXT_WRAPS: bool = true;
 
     fn arrow_text(arrow: &Self::Arrow, field: ArrowText) -> String {
         if field == ArrowText::Label {
@@ -782,9 +776,9 @@ mod tests {
         assert_eq!(note.props.note_placement, None);
         assert_eq!(eng.connections()[1].id, id);
         assert_eq!(eng.announcement, "Note over User moved to 2 of 2.");
-        // Its text wraps, so it's typed in place over several lines.
+        // Its text, and a message's, take several lines, so they're typed in place over them.
         assert!(Sequence::arrow_text_wraps(&note.props));
-        assert!(!Sequence::arrow_text_wraps(&eng.connections()[0].props));
+        assert!(Sequence::arrow_text_wraps(&eng.connections()[0].props));
     }
 
     #[test]

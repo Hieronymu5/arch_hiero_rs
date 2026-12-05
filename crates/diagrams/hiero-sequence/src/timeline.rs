@@ -45,6 +45,28 @@ pub const LABEL_MARGIN: f64 = 16.0;
 /// The size and weight of a message's text.
 pub const LABEL_SIZE: f64 = ARROW_LABEL_SIZE;
 pub const LABEL_WEIGHT: Weight = Weight::Regular;
+/// How far apart the baselines of a message's lines are.
+pub const LABEL_LINE_HEIGHT: f64 = 16.0;
+
+/// A message's text's lines, as typed: none when it has no text.
+pub fn message_lines(label: Option<&str>) -> Vec<&str> {
+    label
+        .filter(|l| !l.is_empty())
+        .map(|l| {
+            l.split('\n')
+                .map(|line| line.trim_end_matches('\r'))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The width of a message's widest line.
+pub fn widest_line(measure: &dyn MeasureText, label: Option<&str>) -> f64 {
+    message_lines(label)
+        .iter()
+        .map(|line| measure.width(line, LABEL_SIZE, LABEL_WEIGHT))
+        .fold(0.0, f64::max)
+}
 /// A note's width: at least, and at most before its text wraps, unless it spans participants
 /// further apart.
 pub const NOTE_MIN_WIDTH: f64 = 100.0;
@@ -193,6 +215,49 @@ impl Placed {
                 true,
             )
         }
+    }
+
+    /// Each line of its text and its baseline's start, or middle when centred, and whether
+    /// they're centred: above a line, the last line where one line would be and the others
+    /// above it; beside a loop, the lines centred on it.
+    pub fn label_lines(&self) -> (Vec<(&str, Point)>, bool) {
+        let (at, centred) = self.label_at();
+        let lines = message_lines(self.label.as_deref());
+        #[allow(clippy::cast_precision_loss, reason = "a few lines")]
+        let rise = lines.len().saturating_sub(1) as f64 * LABEL_LINE_HEIGHT;
+        let first = if self.to_self {
+            at.y - rise / 2.0
+        } else {
+            at.y - rise
+        };
+        let placed = lines
+            .into_iter()
+            .enumerate()
+            .map(|(i, line)| {
+                #[allow(clippy::cast_precision_loss, reason = "a few lines")]
+                let y = first + i as f64 * LABEL_LINE_HEIGHT;
+                (line, Point::new(at.x, y))
+            })
+            .collect();
+        (placed, centred)
+    }
+
+    /// The paper behind its text, as wide as its widest line, when it has text.
+    pub fn label_box(&self, measure: &dyn MeasureText) -> Option<Rect> {
+        let (lines, centred) = self.label_lines();
+        let (first, last) = (lines.first()?.1, lines.last()?.1);
+        let width = widest_line(measure, self.label.as_deref());
+        let left = if centred {
+            first.x - width / 2.0
+        } else {
+            first.x
+        };
+        Some(Rect::new(
+            left - 2.0,
+            first.y - LABEL_SIZE,
+            width + 4.0,
+            last.y - first.y + LABEL_SIZE + 4.0,
+        ))
     }
 }
 
@@ -376,7 +441,28 @@ pub fn timeline(
             y = bottom + NOTE_GAP;
             continue;
         }
+        // A message of several lines is lower by its lines above the first, or, the first
+        // message, by what of them doesn't fit in the room above it already.
+        #[allow(clippy::cast_precision_loss, reason = "a few lines")]
+        let more = message_lines(c.props.label.as_deref())
+            .len()
+            .saturating_sub(1) as f64
+            * LABEL_LINE_HEIGHT;
+        let lower = |extra: f64, y: &mut f64| {
+            if last.is_some() {
+                *y += extra;
+            } else if extra > FIRST_MESSAGE - 24.0 {
+                *y += extra - (FIRST_MESSAGE - 24.0);
+            }
+        };
         if c.source_id == c.target_id {
+            // Beside a loop, the lines are centred on it: half of them are above.
+            let extra = if more > 0.0 {
+                ((more - LABEL_SIZE) / 2.0).max(0.0)
+            } else {
+                0.0
+            };
+            lower(extra, &mut y);
             let column = columns.get_mut(&c.source_id).expect("checked");
             let x = column.edge(true);
             column.last = y + SELF_HEIGHT;
@@ -387,9 +473,10 @@ pub fn timeline(
                 true,
             ));
             last = Some(y + SELF_HEIGHT);
-            y += STEP + SELF_HEIGHT;
+            y += STEP + SELF_HEIGHT + extra;
             continue;
         }
+        lower(more, &mut y);
         let (source_x, target_x) = (columns[&c.source_id].x, columns[&c.target_id].x);
         let rightward = target_x > source_x;
         let from = columns[&c.source_id].edge(rightward);
@@ -688,12 +775,7 @@ pub fn note_spanning(
 /// messages between them, of the messages the left one sends itself, and of the notes beside
 /// and over them, to fit.
 pub fn room_for_text(eng: &Engine<Sequence>, left: &ElementId, right: &ElementId) -> f64 {
-    let width = |c: &Conn<Sequence>| {
-        c.props
-            .label
-            .as_deref()
-            .map_or(0.0, |l| eng.measure().width(l, LABEL_SIZE, LABEL_WEIGHT))
-    };
+    let width = |c: &Conn<Sequence>| widest_line(eng.measure(), c.props.label.as_deref());
     eng.connections()
         .iter()
         .map(|c| {

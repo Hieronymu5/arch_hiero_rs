@@ -65,6 +65,12 @@ lifeline it crosses: the call, such as `getOrder(id)`, or for a return what come
 as `Order`. A message a participant sends itself goes out 40 px to the right of its lifeline,
 down 30 px, and back, with its text to the right of the loop.
 
+Its text can take several lines (Shift+Enter when typed in place, or new lines in the
+properties' Text field), 16 px apart: over a line, the last line where a single line would be
+and the others above it, the message lower by them; beside a loop, the lines centred on it. The
+participants are spaced for the widest line. The SVG draws each line as its own text, and
+draw.io breaks them with `<br>`.
+
 - A new message goes last. A message drawn straight back after a call (from the call's target
   to its sender) starts as a return; any other starts as a call.
 - **Add return** on a call adds its return right after it.
@@ -148,8 +154,8 @@ declared as `participant "Name\nDescription as Alias"`.
   typing. Undo Changes puts back the DSL; Upload File replaces the diagram from a `.txt` or
   `.dsl` file (at most 5 MB) at once, reading `-->` and `--` as returns.
 - Notes are `Note left of A: text`, `Note right of A: text`, `Note over A: text`, or `Note over
-  A,B: text` for a note over every participant from A to B, with `\n` for their line breaks. A
-  message's lines (`\n`) are joined into one, which is said.
+  A,B: text` for a note over every participant from A to B, with `\n` for their line breaks,
+  as in a message's text.
 
 ## Checklist
 

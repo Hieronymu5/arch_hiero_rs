@@ -20,9 +20,9 @@ use hiero_core::text::MeasureText;
 
 use crate::model::{MessageKind, Sequence};
 use crate::timeline::{
-    LABEL_SIZE, LABEL_WEIGHT, Moving, NOTE_COLORS, NOTE_FOLD, Placed, PlacedNote, SELF_HEIGHT,
-    SELF_WIDTH, TOP, Timeline, colors_of, head_bottom, head_shape, is_figure, ordered,
-    shown_description, timeline,
+    LABEL_LINE_HEIGHT, LABEL_SIZE, LABEL_WEIGHT, Moving, NOTE_COLORS, NOTE_FOLD, Placed,
+    PlacedNote, SELF_HEIGHT, SELF_WIDTH, TOP, Timeline, colors_of, head_bottom, head_shape,
+    is_figure, message_lines, ordered, shown_description, timeline, widest_line,
 };
 
 /// A lifeline's dashes and gaps.
@@ -155,33 +155,34 @@ fn message_nodes(m: &Placed, measure: &dyn MeasureText) -> Vec<Node> {
         nodes.push(Node::line(m.from, end, line_paint));
         nodes.push(head);
     }
-    if let Some(label) = &m.label {
-        let (at, centred) = m.label_at();
-        let width = measure.width(label, LABEL_SIZE, LABEL_WEIGHT);
-        let left = if centred { at.x - width / 2.0 } else { at.x };
+    // Its text, each line on the paper behind them all.
+    if let Some(paper) = m.label_box(measure) {
         nodes.push(Node::rect(
             Rect::new(
-                round2(left - 2.0),
-                round2(at.y - LABEL_SIZE),
-                round2(width + 4.0),
-                round2(LABEL_SIZE + 4.0),
+                round2(paper.x),
+                round2(paper.y),
+                round2(paper.width),
+                round2(paper.height),
             ),
             0.0,
             Paint::fill(BACKGROUND).toned(Tone::Paper),
         ));
-        nodes.push(Node::Text {
-            at: Point::new(round2(at.x), round2(at.y)),
-            anchor: if centred {
-                Anchor::Middle
-            } else {
-                Anchor::Start
-            },
-            size: LABEL_SIZE,
-            weight: LABEL_WEIGHT,
-            text: label.clone(),
-            fill: None,
-            halo: Some((BACKGROUND.into(), HALO)),
-        });
+        let (lines, centred) = m.label_lines();
+        for (line, at) in lines.into_iter().filter(|(l, _)| !l.is_empty()) {
+            nodes.push(Node::Text {
+                at: Point::new(round2(at.x), round2(at.y)),
+                anchor: if centred {
+                    Anchor::Middle
+                } else {
+                    Anchor::Start
+                },
+                size: LABEL_SIZE,
+                weight: LABEL_WEIGHT,
+                text: line.to_owned(),
+                fill: None,
+                halo: Some((BACKGROUND.into(), HALO)),
+            });
+        }
     }
     nodes
 }
@@ -248,11 +249,9 @@ fn note_nodes(note: &PlacedNote, weight: LineWeight) -> Vec<Node> {
 
 /// The area a message covers, its text too.
 fn message_rect(eng: &Engine<Sequence>, m: &Placed) -> Rect {
-    let width = m
-        .label
-        .as_deref()
-        .map_or(0.0, |l| eng.measure().width(l, LABEL_SIZE, LABEL_WEIGHT));
-    let (at, centred) = m.label_at();
+    let width = widest_line(eng.measure(), m.label.as_deref());
+    let (lines, centred) = m.label_lines();
+    let at = lines.first().map_or_else(|| m.label_at().0, |(_, at)| *at);
     let (left, right) = if centred {
         (at.x - width / 2.0, at.x + width / 2.0)
     } else {
@@ -265,11 +264,13 @@ fn message_rect(eng: &Engine<Sequence>, m: &Placed) -> Rect {
         0.0
     });
     let top = at.y - LABEL_SIZE;
-    let bottom = if m.to_self {
+    let text_bottom = lines.last().map_or(f64::NEG_INFINITY, |(_, at)| at.y + 4.0);
+    let bottom = (if m.to_self {
         m.from.y + SELF_HEIGHT
     } else {
         m.from.y
-    } + HEAD_HALF_WIDTH;
+    } + HEAD_HALF_WIDTH)
+        .max(text_bottom);
     Rect::new(left, top, right - left, bottom - top)
 }
 
@@ -506,11 +507,16 @@ pub fn to_drawio(eng: &Engine<Sequence>, title: &str, heading: Option<&Heading>)
                     format!("{} {}", fmt_num(RETURN_DASH.0), fmt_num(RETURN_DASH.1)),
                 ),
         };
+        // HTML in an XML attribute, so escaped twice, its lines broken by `<br>`.
         let value = m
             .label
             .as_deref()
-            .map(|l| escape_xml(&escape_xml(l)))
+            .map(|l| escape_xml(&escape_xml(l).replace("\r\n", "\n").replace('\n', "<br>")))
             .unwrap_or_default();
+        // Raised by half of each line above the first, as draw.io centres the text.
+        #[allow(clippy::cast_precision_loss, reason = "a few lines")]
+        let raise = message_lines(m.label.as_deref()).len().saturating_sub(1) as f64
+            * (LABEL_LINE_HEIGHT / 2.0);
         let (points, offset) = if m.to_self {
             let right = m.from.x + SELF_WIDTH;
             (
@@ -521,7 +527,10 @@ pub fn to_drawio(eng: &Engine<Sequence>, title: &str, heading: Option<&Heading>)
                 None,
             )
         } else {
-            (Vec::new(), Some(Point::new(0.0, -(LABEL_SIZE / 2.0 + 6.0))))
+            (
+                Vec::new(),
+                Some(Point::new(0.0, -(LABEL_SIZE / 2.0 + 6.0 + raise))),
+            )
         };
         if m.to_self {
             style = style
@@ -658,6 +667,48 @@ mod tests {
         describe(&mut eng, "id3", "Orders");
         assert!(!scene_to_svg("Test", &scene(&eng)).contains(">Orders</text>"));
         assert_eq!(eng.element(&"id3".into()).unwrap().height, None);
+    }
+
+    #[test]
+    fn a_message_of_several_lines_is_lower_by_its_lines_above() {
+        use crate::timeline::LABEL_LINE_HEIGHT;
+        let mut eng = engine();
+        message(&mut eng, "id1", "id2", None, "One");
+        message(&mut eng, "id2", "id1", None, "Two\nlines\nhere");
+        let t = timeline_of(&eng, eng.layout(), None);
+        let (first, second) = (&t.messages[0], &t.messages[1]);
+        // Two more lines above the second message's line put it two lines lower.
+        assert_eq!(second.y(), first.y() + STEP + 2.0 * LABEL_LINE_HEIGHT);
+        let (lines, centred) = second.label_lines();
+        assert!(centred);
+        let ys: Vec<f64> = lines.iter().map(|(_, at)| at.y).collect();
+        let base = second.y() - crate::timeline::LABEL_LIFT;
+        assert_eq!(
+            ys,
+            [
+                base - 2.0 * LABEL_LINE_HEIGHT,
+                base - LABEL_LINE_HEIGHT,
+                base
+            ]
+        );
+        // The paper behind them covers all three.
+        let paper = second.label_box(eng.measure()).unwrap();
+        assert_eq!(paper.height, 2.0 * LABEL_LINE_HEIGHT + LABEL_SIZE + 4.0);
+        // Each line is its own text in the SVG, and draw.io breaks them with <br>.
+        let svg = scene_to_svg("Test", &scene(&eng));
+        for line in ["Two", "lines", "here"] {
+            assert!(svg.contains(&format!(">{line}</text>")), "{line}");
+        }
+        let xml = to_drawio(&eng, "Test", None);
+        assert!(xml.contains("Two&lt;br&gt;lines&lt;br&gt;here"));
+        // A message to itself centres its lines on its loop.
+        let mut eng = engine();
+        message(&mut eng, "id1", "id1", None, "Loop\nback");
+        let t = timeline_of(&eng, eng.layout(), None);
+        let (lines, centred) = t.messages[0].label_lines();
+        assert!(!centred);
+        let middle = f64::midpoint(lines[0].1.y, lines[1].1.y);
+        assert_eq!(middle, t.messages[0].label_at().0.y);
     }
 
     #[test]

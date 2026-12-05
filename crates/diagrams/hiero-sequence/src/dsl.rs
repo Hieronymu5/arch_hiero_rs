@@ -453,7 +453,6 @@ fn note_keyword(text: &str) -> Option<(usize, Option<NotePlacement>)> {
 /// `dashed` says how `-->` and `--` are read.
 pub fn parse_dsl(text: &str, dashed: DashedFilled) -> Result<ParsedDsl, DslError> {
     let mut parsed = ParsedDsl::default();
-    let mut joined = Vec::new();
     for (index, raw) in text.lines().enumerate() {
         let line = index + 1;
         let trimmed = raw.trim();
@@ -604,12 +603,8 @@ pub fn parse_dsl(text: &str, dashed: DashedFilled) -> Result<ParsedDsl, DslError
                 format!("Expected \":\" after target participant at line {line}."),
             ));
         }
-        let mut label = unescape(trimmed[at + 1..].trim());
-        // A message has one line here: its lines are joined.
-        if label.contains('\n') {
-            label = label.lines().map(str::trim).collect::<Vec<_>>().join(" ");
-            joined.push(line);
-        }
+        // `\n` starts another line of its text.
+        let label = unescape(trimmed[at + 1..].trim());
         if label.chars().count() > LABEL_MAX {
             return Err(DslError::at(
                 line,
@@ -632,28 +627,7 @@ pub fn parse_dsl(text: &str, dashed: DashedFilled) -> Result<ParsedDsl, DslError
             line,
         });
     }
-    if !joined.is_empty() {
-        parsed.left_out.push(format!(
-            "The lines of {} were joined, as a message has one line ({}).",
-            if joined.len() == 1 {
-                "a message".to_owned()
-            } else {
-                format!("{} messages", joined.len())
-            },
-            lines_text(&joined)
-        ));
-    }
     Ok(parsed)
-}
-
-/// Such as "line 3" or "lines 3, 5".
-fn lines_text(lines: &[usize]) -> String {
-    let list: Vec<String> = lines.iter().map(ToString::to_string).collect();
-    if lines.len() == 1 {
-        format!("line {}", list[0])
-    } else {
-        format!("lines {}", list.join(", "))
-    }
 }
 
 /// The participant referred to as `key`, added if it's new, and named `display` when given.
@@ -1135,13 +1109,10 @@ mod tests {
                 m("API", "Web", Some(MessageKind::Return), "Ack", 7),
                 m("Worker", "API", Some(MessageKind::Return), "Internal", 8),
                 m("Web", "API", Some(MessageKind::Note), "Shared\nNote", 9),
-                m("Web", "API", None, "Two lines", 10),
+                m("Web", "API", None, "Two\nlines", 10),
             ]
         );
-        assert_eq!(
-            parsed.left_out,
-            ["The lines of a message were joined, as a message has one line (line 10)."]
-        );
+        assert!(parsed.left_out.is_empty());
         let beside = parse_dsl("Note right of A: Hi\nNote left of B:", DashedFilled::Error)
             .unwrap()
             .messages;
