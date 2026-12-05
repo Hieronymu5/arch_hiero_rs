@@ -2126,6 +2126,25 @@ mod tests {
             let diagram = all.iter().find(|s| s.meta.id.0 == id).unwrap();
             assert_eq!(diagram.meta.name, format!("AWS - {pillar}"));
             assert_eq!(diagram.parent.as_ref(), Some(&framework.meta.id));
+            // Its design principles are grey blocks, set apart from the pillar's group.
+            let content = store
+                .get(&diagram.meta.id)
+                .unwrap()
+                .unwrap()
+                .diagram
+                .content;
+            let blocks: Vec<_> = content
+                .elements
+                .iter()
+                .filter(|e| e.kind == "block")
+                .collect();
+            assert!(!blocks.is_empty(), "{pillar}");
+            assert!(
+                blocks
+                    .iter()
+                    .all(|e| e.props.get("color").and_then(|c| c.as_str()) == Some("grey")),
+                "{pillar}"
+            );
         }
     }
 

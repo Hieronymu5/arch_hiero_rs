@@ -5526,6 +5526,7 @@
         "y": 40
       },
       {
+        "color": "grey",
         "description": "Align teams, leadership, and operating models to the outcomes the business needs",
         "height": 140,
         "id": "19889332-8c5b-4f14-a1da-73331d58407b",
@@ -5537,6 +5538,7 @@
         "y": 140
       },
       {
+        "color": "grey",
         "description": "Understand how the workload behaves, performs, and is used, so you can act on it",
         "height": 140,
         "id": "01d47141-b519-4ebc-83e3-8833d8caf0a9",
@@ -5548,6 +5550,7 @@
         "y": 140
       },
       {
+        "color": "grey",
         "description": "Define the workload and its operations as code, with guardrails, to limit human error",
         "height": 140,
         "id": "2d0c60a2-04e0-4fa4-a4b3-859c8e2d827b",
@@ -5559,6 +5562,7 @@
         "y": 140
       },
       {
+        "color": "grey",
         "description": "Small changes are easier to test and to undo, and reduce the scope of a failure",
         "height": 140,
         "id": "c708d99d-58a4-48f3-a9a0-0251f0e1a687",
@@ -5570,6 +5574,7 @@
         "y": 300
       },
       {
+        "color": "grey",
         "description": "Keep runbooks current as the workload evolves, and rehearse them in game days",
         "height": 140,
         "id": "0d62a04d-4fd5-4144-9617-50937eb445d9",
@@ -5581,6 +5586,7 @@
         "y": 300
       },
       {
+        "color": "grey",
         "description": "Run pre-mortems, test failure scenarios, and know how you'll respond",
         "height": 140,
         "id": "cc0d0e92-f9f0-4902-b005-f711a99c0a26",
@@ -5592,6 +5598,7 @@
         "y": 300
       },
       {
+        "color": "grey",
         "description": "Share what you learn from events and failures across teams",
         "height": 140,
         "id": "12c0dd84-5938-452b-b894-9f051493d874",
@@ -5603,6 +5610,7 @@
         "y": 460
       },
       {
+        "color": "grey",
         "description": "Let AWS run what it can, to reduce your operational burden",
         "height": 140,
         "id": "2a2d725c-9bd2-4a12-8a59-c056ed23cd83",
@@ -5637,7 +5645,7 @@
         "y": 40
       },
       {
-        "color": "red",
+        "color": "grey",
         "description": "Least privilege, separation of duties, centralised identity, and no long-term static credentials",
         "height": 140,
         "id": "919450e3-2cf5-4885-839a-220f1cdba125",
@@ -5649,7 +5657,7 @@
         "y": 140
       },
       {
-        "color": "red",
+        "color": "grey",
         "description": "Monitor, alert on, and audit actions and changes in real time",
         "height": 140,
         "id": "f2fa1e72-2b03-4501-9bff-c1c00ccd8e6a",
@@ -5661,7 +5669,7 @@
         "y": 140
       },
       {
-        "color": "red",
+        "color": "grey",
         "description": "Defence in depth: the network edge, VPC, load balancing, every instance, OS, application, and code",
         "height": 140,
         "id": "c29e4488-df09-4c96-a1be-0aea28df9f38",
@@ -5673,7 +5681,7 @@
         "y": 140
       },
       {
-        "color": "red",
+        "color": "grey",
         "description": "Security controls defined and managed as code, in version control",
         "height": 140,
         "id": "99a03d32-2f8a-4eef-a0a5-9a06efaed1ae",
@@ -5685,7 +5693,7 @@
         "y": 300
       },
       {
-        "color": "red",
+        "color": "grey",
         "description": "Classify data by sensitivity, and use encryption, tokenisation, and access control",
         "height": 140,
         "id": "c152eaf7-83fb-4812-a547-e439876606a1",
@@ -5697,7 +5705,7 @@
         "y": 300
       },
       {
-        "color": "red",
+        "color": "grey",
         "description": "Reduce direct access and manual processing of data with tools and automation",
         "height": 140,
         "id": "d7ec916b-9c42-4143-8276-d6c9448f4b81",
@@ -5709,7 +5717,7 @@
         "y": 300
       },
       {
-        "color": "red",
+        "color": "grey",
         "description": "Have incident management processes, and run simulations to rehearse them",
         "height": 140,
         "id": "0726f21c-0596-4190-873b-06f55c2af406",
@@ -5744,7 +5752,7 @@
         "y": 40
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Monitor key performance indicators and trigger automation when a threshold is breached",
         "height": 140,
         "id": "6086df6a-5a82-47bf-ada8-f45c1d252681",
@@ -5756,7 +5764,7 @@
         "y": 140
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Use automation to simulate failures, and validate how you recover",
         "height": 140,
         "id": "f02e0c0e-12cf-4a9e-9967-c5e74cb7d57d",
@@ -5768,7 +5776,7 @@
         "y": 140
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Replace one large resource with many small ones, so no failure is shared by all",
         "height": 140,
         "id": "6fbb04f6-a231-443d-9b1f-039ab6f3c235",
@@ -5780,7 +5788,7 @@
         "y": 140
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Monitor demand and utilisation, and add or remove resources automatically",
         "height": 140,
         "id": "0a86e805-058d-446d-ad52-c95cec9f0a6e",
@@ -5792,7 +5800,7 @@
         "y": 300
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Make changes to infrastructure with automation, so they can be tracked and reviewed",
         "height": 140,
         "id": "5012c0db-ca51-4384-a64d-db990cf0c8a2",
@@ -5827,6 +5835,7 @@
         "y": 40
       },
       {
+        "color": "grey",
         "description": "Consume complex technologies as services, so teams focus on the product rather than running them",
         "height": 140,
         "id": "27572e10-2903-44eb-ab95-0b24af9d7563",
@@ -5838,6 +5847,7 @@
         "y": 140
       },
       {
+        "color": "grey",
         "description": "Deploy in several Regions to give customers lower latency at minimal cost",
         "height": 140,
         "id": "40df52eb-9e0d-4ae7-9ccb-91ae06d7c654",
@@ -5849,6 +5859,7 @@
         "y": 140
       },
       {
+        "color": "grey",
         "description": "Remove the need to run and maintain physical servers for traditional compute",
         "height": 140,
         "id": "fdd2bf63-82c1-45d8-b739-d7c594a0996f",
@@ -5860,6 +5871,7 @@
         "y": 140
       },
       {
+        "color": "grey",
         "description": "Virtual, automatable resources make it quick to compare instance, storage, or configuration types",
         "height": 140,
         "id": "d0548010-f67d-4dc6-8d41-16ca7c7a2bea",
@@ -5871,6 +5883,7 @@
         "y": 300
       },
       {
+        "color": "grey",
         "description": "Use the technology approach that best fits how the data is accessed",
         "height": 140,
         "id": "c86f9873-b679-40b7-bf9e-12bf9bcff4b9",
@@ -5905,7 +5918,7 @@
         "color": "yellow"
       },
       {
-        "color": "yellow",
+        "color": "grey",
         "description": "Invest in the capabilities, knowledge, and processes to become a cost-efficient organisation",
         "height": 140,
         "id": "8f3afd68-a115-4601-bf0c-0b415353918f",
@@ -5917,7 +5930,7 @@
         "y": 140
       },
       {
-        "color": "yellow",
+        "color": "grey",
         "description": "Pay only for the computing resources you use, and scale them with business needs",
         "height": 140,
         "id": "61b01bed-f343-4460-88f4-424d5b0660f7",
@@ -5929,7 +5942,7 @@
         "y": 140
       },
       {
-        "color": "yellow",
+        "color": "grey",
         "description": "Measure the business output of the workload and the costs of delivering it",
         "height": 140,
         "id": "cc881222-7bec-482f-bcf6-24cadb67d0e2",
@@ -5941,7 +5954,7 @@
         "y": 140
       },
       {
-        "color": "yellow",
+        "color": "grey",
         "description": "Let AWS rack, stack, and power servers, so you focus on customers and projects",
         "height": 140,
         "id": "9c1a8f05-64f4-45d4-845a-faa6d9efa1ea",
@@ -5953,7 +5966,7 @@
         "y": 300
       },
       {
-        "color": "yellow",
+        "color": "grey",
         "description": "Identify the cost and usage of workloads and attribute them to their owners",
         "height": 140,
         "id": "5978fcd2-2199-48d7-aa0b-f70ba0ac9b49",
@@ -5988,7 +6001,7 @@
         "y": 40
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Measure the impact of the workload and model its future impact",
         "height": 140,
         "id": "c3f0b66b-d16d-473e-bf8e-f04ef8dee437",
@@ -6000,7 +6013,7 @@
         "y": 140
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Set long-term goals for each workload, and model the return on investment",
         "height": 140,
         "id": "42baa267-4835-48da-8dc4-3c4d7928a479",
@@ -6012,7 +6025,7 @@
         "y": 140
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Right-size workloads and remove idle resources for efficient use of energy",
         "height": 140,
         "id": "86038b17-c27b-4d50-be99-a57fdcb7c7f9",
@@ -6024,7 +6037,7 @@
         "y": 140
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Design for flexibility, so efficient new technologies can be adopted quickly",
         "height": 140,
         "id": "e99ac087-ca80-4366-974c-9b222aa1d5f7",
@@ -6036,7 +6049,7 @@
         "y": 300
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Shared services across a broad customer base maximise resource utilisation",
         "height": 140,
         "id": "672db93a-f4ba-4591-8057-5de5fcefa81f",
@@ -6048,7 +6061,7 @@
         "y": 300
       },
       {
-        "color": "green",
+        "color": "grey",
         "description": "Reduce the energy or resources customers need to use your services",
         "height": 140,
         "id": "2d7b795a-d070-47eb-b882-25e7cf2bbc3f",
