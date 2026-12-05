@@ -174,6 +174,8 @@ impl ModelEditor {
             trail: Vec::new(),
         };
         editor.canvas.set_viewing(true);
+        // The view bar shows the perspective to show, rather than the canvas.
+        editor.canvas.set_perspective_elsewhere(true);
         // What's selected shows the model's properties, in the canvas's sidebar, not the C4
         // type's.
         editor.canvas.set_properties_panel(false);
@@ -335,6 +337,15 @@ impl ModelEditor {
             if let Some(notice) = &self.notice {
                 ui.add_space(16.0);
                 ui.label(RichText::new(notice).weak());
+            }
+            // On Views, at the bar's right end, the perspective to show, when the view's
+            // elements have some.
+            let names = self.canvas.perspective_names();
+            if self.tab == Tab::Views && !names.is_empty() {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.add_space(f32::from(hiero_editor::theme::CONTENT_INSET) + 8.0);
+                    self.canvas.perspective_select(ui, &names);
+                });
             }
         });
     }

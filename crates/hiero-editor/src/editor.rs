@@ -486,6 +486,9 @@ pub struct Editor<T: DiagramView> {
     view: View,
     /// While viewing, the perspective shown, such as "Security": each element's value from it.
     perspective: Option<String>,
+    /// Whether the page draws the perspective's select itself, as a C4 model's does in its
+    /// view bar, rather than the editor drawing it above the canvas.
+    perspective_elsewhere: bool,
     /// Set until the canvas is first drawn, when the diagram has no zoom of its own yet: if it's
     /// being viewed then, it's zoomed out to fit.
     fit_pending: bool,
@@ -610,6 +613,7 @@ impl<T: DiagramView> Editor<T> {
             eng,
             view,
             perspective: None,
+            perspective_elsewhere: false,
             fit_pending: false,
             fit_exact: false,
             start_pending: false,
@@ -719,18 +723,51 @@ impl<T: DiagramView> Editor<T> {
         self.viewing
     }
 
-    /// The Perspective panel: which perspective to show, or none.
-    fn perspective_ui(&mut self, ui: &mut Ui, names: &[String]) {
-        // Smaller than the panel's own titles, so the word fits the narrow panel.
-        ui.add_space(4.0);
-        ui.label(egui::RichText::new("Perspective").font(crate::fonts::bold(16.0)));
+    /// While viewing, the names of the perspectives the diagram's elements have, in
+    /// alphabetical order; none while editing.
+    pub fn perspective_names(&self) -> Vec<String> {
+        if !self.viewing {
+            return Vec::new();
+        }
+        let mut names = T::perspectives(&self.eng);
+        names.sort_by_key(|n| n.to_lowercase());
+        names
+    }
+
+    /// Leaves the perspective's select to the page, which draws it with
+    /// [`Editor::perspective_select`], rather than above the canvas.
+    pub fn set_perspective_elsewhere(&mut self, elsewhere: bool) {
+        self.perspective_elsewhere = elsewhere;
+    }
+
+    /// On one line, right to left: the select of the perspective to show, or none, styled as
+    /// the forms' selects are, then its label. For a right-to-left layout.
+    pub fn perspective_select(&mut self, ui: &mut Ui, names: &[String]) {
         let chosen = self.perspective.clone();
-        // Styled as the forms' selects are, with their border and padding.
+        let font = egui::FontId::proportional(14.0);
+        // Wide enough for the longest name, and at least 160pt, as the prototype's 10rem.
+        let longest = names
+            .iter()
+            .map(|name| {
+                ui.fonts_mut(|f| {
+                    f.layout_no_wrap(name.clone(), font.clone(), egui::Color32::WHITE)
+                        .size()
+                        .x
+                })
+            })
+            .fold(0.0, f32::max);
+        let width = (longest + 40.0).clamp(160.0, 320.0);
         ui.scope(|ui| {
             crate::theme::form_style(ui);
+            ui.style_mut().spacing.button_padding = egui::vec2(10.0, 4.0);
+            ui.style_mut()
+                .text_styles
+                .insert(egui::TextStyle::Button, font.clone());
+            ui.style_mut()
+                .text_styles
+                .insert(egui::TextStyle::Body, font.clone());
             egui::ComboBox::from_id_salt(self.salt.with("perspective"))
-                .width(ui.available_width())
-                // A long name is cut short, on one line, in the narrow panel.
+                .width(width)
                 .truncate()
                 .selected_text(chosen.as_deref().unwrap_or("None"))
                 .show_ui(ui, |ui| {
@@ -744,6 +781,14 @@ impl<T: DiagramView> Editor<T> {
                     egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Perspective to show")
                 });
         });
+        ui.add_space(8.0);
+        // Smaller than a form's labels, as the select's text is.
+        ui.label(
+            egui::RichText::new("Perspective").font(crate::fonts::font_id(
+                14.0,
+                hiero_core::text::Weight::SemiBold,
+            )),
+        );
         if self.perspective != chosen {
             self.eng.announcement = match &self.perspective {
                 Some(name) => format!("Showing the {name} perspective."),
@@ -1124,13 +1169,29 @@ impl<T: DiagramView> Editor<T> {
         const ELEMENTS_WIDTH: u16 = 149;
         // While viewing, the canvas has the whole width, but for the tags or scenes when the
         // diagram has some.
-        let perspectives = if self.viewing {
-            T::perspectives(&self.eng)
-        } else {
-            Vec::new()
-        };
+        let perspectives = self.perspective_names();
         if !perspectives.contains(&self.perspective.clone().unwrap_or_default()) {
             self.perspective = None;
+        }
+        // While viewing, the perspective to show, as Structurizr's do: on one line above the
+        // diagram, on the right, unless the page shows it.
+        if !perspectives.is_empty() && !self.perspective_elsewhere {
+            egui::Frame::new()
+                .inner_margin(egui::Margin {
+                    left: inset,
+                    right: inset,
+                    top: 0,
+                    bottom: 6,
+                })
+                .show(ui, |ui| {
+                    // One line, as tall as the select.
+                    let size = egui::vec2(ui.available_width(), 32.0);
+                    ui.allocate_ui_with_layout(
+                        size,
+                        egui::Layout::right_to_left(egui::Align::Center),
+                        |ui| self.perspective_select(ui, &perspectives),
+                    );
+                });
         }
         // While editing, wide enough for the properties, as the prototype's 18rem.
         const SIDEBAR_WIDTH: f32 = 290.0;
@@ -1203,47 +1264,16 @@ impl<T: DiagramView> Editor<T> {
                         SideTab::Properties => slot = Some(ui.available_rect_before_wrap()),
                     }
                 });
-        } else if self.tag.has_any() || !perspectives.is_empty() {
-            // Wide enough for the longest perspective's name in its select, with the select's
-            // padding and arrow, up to 260pt. The width is part of the id, so it applies once
-            // the names change.
-            let longest = perspectives
-                .iter()
-                .map(|name| {
-                    ui.fonts_mut(|f| {
-                        f.layout_no_wrap(
-                            name.clone(),
-                            egui::TextStyle::Button.resolve(ui.style()),
-                            egui::Color32::WHITE,
-                        )
-                        .size()
-                        .x
-                    })
-                })
-                .fold(0.0, f32::max);
-            let width = (longest + 2.0 * f32::from(inset) + 50.0)
-                .clamp(f32::from(ELEMENTS_WIDTH), 260.0)
-                .round();
-            #[allow(clippy::cast_possible_truncation, reason = "at most 260")]
-            let key = width as u16;
-            egui::Panel::left(self.salt.with(("elements", key, 2)))
+        } else if self.tag.has_any() {
+            egui::Panel::left(self.salt.with(("elements", ELEMENTS_WIDTH, 2)))
                 .frame(palette_frame)
                 .resizable(true)
-                .default_size(width)
+                .default_size(f32::from(ELEMENTS_WIDTH))
                 .size_range(134.0..=360.0)
                 .show(ui, |ui| {
                     egui::ScrollArea::vertical()
                         .auto_shrink(false)
-                        .show(ui, |ui| {
-                            // The perspective to show, as Structurizr's do.
-                            if !perspectives.is_empty() {
-                                self.perspective_ui(ui, &perspectives);
-                                ui.add_space(12.0);
-                            }
-                            if self.tag.has_any() {
-                                self.tags_ui(ui);
-                            }
-                        });
+                        .show(ui, |ui| self.tags_ui(ui));
                 });
         }
         egui::CentralPanel::no_frame().show(ui, |ui| {
