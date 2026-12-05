@@ -138,15 +138,15 @@ fn shoulder_corners(center: Point) -> (Point, Point) {
     )
 }
 
-/// Where an arrow at `point` on the top of a person in `rect` ends: on their circle, or on
-/// the top of their box either side of it.
+/// Where an arrow at `point` on the top of a person in `rect` ends: on their circle, centred
+/// on the box's top edge and standing above it, or on the top of their box either side of it.
 pub fn person_top_point(rect: Rect, point: Point) -> Point {
     let r = PERSON_CIRCLE_RADIUS;
     let dx = point.x - (rect.x + rect.width / 2.0);
     let y = if dx.abs() < r {
-        rect.y + r - (r * r - dx * dx).sqrt()
+        rect.y - (r * r - dx * dx).sqrt()
     } else {
-        rect.y + r
+        rect.y
     };
     Point::new(point.x, round2(y))
 }
@@ -178,12 +178,10 @@ impl C4Shape {
     }
 
     /// The part of `rect` its text is centred in, clear of what's drawn at its top and bottom.
-    /// A person's text starts at the top of it, under their circle.
+    /// A person's text starts under the half of their circle in their box.
     pub fn text_area(self, rect: Rect) -> Rect {
         let (top, bottom, inset) = match self {
-            Self::Person | Self::Robot => {
-                (PERSON_CIRCLE_RADIUS * 2.0 + PERSON_TEXT_GAP - 4.0, 0.0, 0.0)
-            }
+            Self::Person | Self::Robot => (PERSON_CIRCLE_RADIUS + PERSON_TEXT_GAP - 4.0, 0.0, 0.0),
             Self::Box | Self::Square | Self::Component | Self::Boundary => (0.0, 0.0, 0.0),
             Self::Browser | Self::Window => (BROWSER_BAR, 0.0, 0.0),
             Self::Shell => (BROWSER_BAR + TERMINAL_TOP - 4.0, 0.0, 0.0),
@@ -266,7 +264,7 @@ impl C4Shape {
             );
         }
         if self.has_figure_circle() {
-            let center = Point::new(rect.x + rect.width / 2.0, rect.y + PERSON_CIRCLE_RADIUS);
+            let center = Point::new(rect.x + rect.width / 2.0, rect.y);
             return Rect::new(
                 center.x - FIGURE_ICON_SIZE / 2.0,
                 center.y - FIGURE_ICON_SIZE / 2.0,
@@ -609,13 +607,9 @@ pub fn draw(
         // With an icon, a person's or a robot's circle is left empty for it.
         C4Shape::Person | C4Shape::Robot if icon.is_some() => {
             let r = PERSON_CIRCLE_RADIUS;
-            let center = Point::new(round2(x + width / 2.0), round2(y + r));
+            let center = Point::new(round2(x + width / 2.0), round2(y));
             vec![
-                Node::rect(
-                    Rect::new(x, center.y, width, (height - r).max(0.0)),
-                    CORNER_RADIUS,
-                    paint.clone(),
-                ),
+                Node::rect(rect, CORNER_RADIUS, paint.clone()),
                 Node::Circle {
                     center,
                     r,
@@ -739,12 +733,13 @@ pub fn draw(
                 },
             ]
         }
-        // A box, and a white circle on its top edge holding the head and the shoulders, in
-        // the person's colour, which the circle crops: their bottom has no line of its own.
+        // A box, and a white circle centred on its top edge holding the head and the
+        // shoulders, in the person's colour, which the circle crops: their bottom has no line of
+        // its own.
         C4Shape::Person => {
             let r = PERSON_CIRCLE_RADIUS;
-            let center = Point::new(round2(x + width / 2.0), round2(y + r));
-            let figure_top = y + PERSON_FIGURE_TOP;
+            let center = Point::new(round2(x + width / 2.0), round2(y));
+            let figure_top = y - r + PERSON_FIGURE_TOP;
             let (left, right) = shoulder_corners(center);
             let shoulders = actor::WIDTH / 2.0 - 4.0;
             let arc = format!(
@@ -756,11 +751,7 @@ pub fn draw(
                 s = f(shoulders),
             );
             vec![
-                Node::rect(
-                    Rect::new(x, center.y, width, (height - r).max(0.0)),
-                    CORNER_RADIUS,
-                    paint.clone(),
-                ),
+                Node::rect(rect, CORNER_RADIUS, paint.clone()),
                 Node::Circle {
                     center,
                     r,
@@ -1056,15 +1047,10 @@ fn dash_outline(nodes: &mut [Node], border: &str, line: f64, dash: (f64, f64)) {
 /// A robot: a person's box and circle, with the bot's head, antenna, and body in the circle
 /// in place of the head and shoulders, the body cropped by the circle.
 fn robot_nodes(rect: Rect, fill: &str, border: &str, line: f64) -> Vec<Node> {
-    let Rect {
-        x,
-        y,
-        width,
-        height,
-    } = rect;
+    let Rect { x, y, width, .. } = rect;
     let r = PERSON_CIRCLE_RADIUS;
-    let center = Point::new(round2(x + width / 2.0), round2(y + r));
-    let origin = Point::new(center.x - actor::WIDTH / 2.0, y + PERSON_FIGURE_TOP);
+    let center = Point::new(round2(x + width / 2.0), round2(y));
+    let origin = Point::new(center.x - actor::WIDTH / 2.0, y - r + PERSON_FIGURE_TOP);
     let paint = Paint::fill_stroke(fill.to_owned(), border.to_owned(), line);
     let outline = Paint::fill_stroke("none", border.to_owned(), line);
     let body = actor::BOT_BODY;
@@ -1088,11 +1074,7 @@ fn robot_nodes(rect: Rect, fill: &str, border: &str, line: f64) -> Vec<Node> {
     );
     let head = actor::BOT_HEAD;
     vec![
-        Node::rect(
-            Rect::new(x, center.y, width, (height - r).max(0.0)),
-            CORNER_RADIUS,
-            paint.clone(),
-        ),
+        Node::rect(rect, CORNER_RADIUS, paint.clone()),
         Node::Circle {
             center,
             r,
@@ -1225,10 +1207,9 @@ pub fn drawio_cells(
     };
     // A person's text is in their box, a child drawn over their own cell.
     let person_box = shape.has_figure_circle().then(|| {
-        let r = PERSON_CIRCLE_RADIUS;
         rounded(style.clone())
             .set("verticalAlign", "top")
-            .num("spacingTop", area.y - r)
+            .num("spacingTop", area.y)
     });
     style = match shape {
         C4Shape::Box
@@ -1328,7 +1309,7 @@ pub fn drawio_cells(
                         .set("resizable", 0)
                         .build(),
                     &escape_xml(id),
-                    &rect_attributes(Rect::new(0.0, r, rect.width, (rect.height - r).max(0.0))),
+                    &rect_attributes(Rect::new(0.0, 0.0, rect.width, rect.height)),
                 ));
             }
             // With an icon, which goes in the circle in place of the figure, only the circle.
@@ -1353,7 +1334,8 @@ pub fn drawio_cells(
                 figure
                     .set("strokeColor", border)
                     .num("strokeWidth", weight.width()),
-                Rect::new(rect.width / 2.0 - r, 0.0, r * 2.0, r * 2.0),
+                // Centred on the box's top edge, half of it above.
+                Rect::new(rect.width / 2.0 - r, -r, r * 2.0, r * 2.0),
             ));
         }
         C4Shape::Circle => {
@@ -1671,7 +1653,7 @@ mod tests {
 
     #[test]
     fn people_are_a_box_with_their_head_and_shoulders_in_a_circle_on_top() {
-        let rect = Rect::new(0.0, 0.0, 200.0, 160.0);
+        let rect = Rect::new(0.0, 0.0, 240.0, 160.0);
         let mut e = element(C4Shape::Person, rect);
         e.label = "Customer".into();
         e.look.type_line = Some("[Person]".into());
@@ -1683,42 +1665,43 @@ mod tests {
             "#1e1e1e",
             LineWeight::Medium,
         ));
-        // The box starts at the circle's centre, and the circle sits on its top edge.
+        // The box is the whole rect, on the grid, and the circle is centred on its top edge,
+        // half of it above.
         assert!(
-            out.contains(r#"<rect x="0" y="30" width="200" height="130" rx="8""#),
+            out.contains(r#"<rect x="0" y="0" width="240" height="160" rx="8""#),
             "{out}"
         );
         assert!(
-            out.contains(r##"<circle cx="100" cy="30" r="30" fill="#ffffff""##),
+            out.contains(r##"<circle cx="120" cy="0" r="30" fill="#ffffff""##),
             "{out}"
         );
         // The head, and the shoulders cropped where they meet the circle, with no line of
         // their own along the bottom.
-        assert!(out.contains(r#"<circle cx="100" cy="26" r="10""#), "{out}");
+        assert!(out.contains(r#"<circle cx="120" cy="-4" r="10""#), "{out}");
         assert!(
             out.contains(
-                r#"d="M80.88 53.12 A20 20 0 0 1 119.12 53.12 A30 30 0 0 1 80.88 53.12 Z""#
+                r#"d="M100.88 23.12 A20 20 0 0 1 139.12 23.12 A30 30 0 0 1 100.88 23.12 Z""#
             ),
             "{out}"
         );
-        assert!(out.contains(r#"d="M80.88 53.12 A20 20 0 0 1 119.12 53.12""#));
+        assert!(out.contains(r#"d="M100.88 23.12 A20 20 0 0 1 139.12 23.12""#));
         // The name, type, and description in the same sizes as other elements', under it.
         assert!(out.contains(r#"font-size="16" font-weight="700">Customer</text>"#));
         assert!(out.contains(r#"font-size="11" font-weight="400">[Person]</text>"#));
         assert!(out.contains(r#"font-size="13" font-weight="400">Banks online.</text>"#));
-        assert_eq!(C4Shape::Person.text_area(rect).y, 66.0);
-        // An arrow from above ends on the circle, or on the box beside it.
+        assert_eq!(C4Shape::Person.text_area(rect).y, 36.0);
+        // An arrow from above ends on the circle, above the box, or on the box beside it.
         assert_eq!(
-            person_top_point(rect, Point::new(100.0, 0.0)),
-            Point::new(100.0, 0.0)
+            person_top_point(rect, Point::new(120.0, 0.0)),
+            Point::new(120.0, -30.0)
         );
         assert_eq!(
-            person_top_point(rect, Point::new(118.0, 0.0)),
-            Point::new(118.0, 6.0)
+            person_top_point(rect, Point::new(138.0, 0.0)),
+            Point::new(138.0, -24.0)
         );
         assert_eq!(
-            person_top_point(rect, Point::new(150.0, 0.0)),
-            Point::new(150.0, 30.0)
+            person_top_point(rect, Point::new(170.0, 0.0)),
+            Point::new(170.0, 0.0)
         );
         let cells = drawio_cells(
             &e,
@@ -1736,12 +1719,12 @@ mod tests {
         assert!(cells[1].contains(r#"id="e-box""#));
         assert!(cells[1].contains("Customer"));
         assert!(
-            cells[1].contains(r#"x="0" y="30" width="200" height="130""#),
+            cells[1].contains(r#"x="0" y="0" width="240" height="160""#),
             "{}",
             cells[1]
         );
         assert!(cells[2].contains(r#"id="e-figure""#));
-        assert!(cells[2].contains(r#"x="70" y="0" width="60" height="60""#));
+        assert!(cells[2].contains(r#"x="90" y="-30" width="60" height="60""#));
     }
 
     #[test]

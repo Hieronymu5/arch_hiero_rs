@@ -1358,6 +1358,10 @@ mod tests {
                 assert_eq!(proxies.len(), 2);
                 assert!(proxies[0].x < gtm.x && gtm.x < proxies[1].x);
                 assert!(proxies.iter().all(|p| p.y == gtm.y));
+                // Each data center's web front end is level with its load balancer.
+                let webs = all("Static Web Front End");
+                assert_eq!(webs.len(), 2);
+                assert!(webs.iter().zip(&proxies).all(|(w, p)| w.y == p.y));
             }
         }
     }

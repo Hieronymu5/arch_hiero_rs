@@ -889,43 +889,27 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn a_person_or_robot_shape_keeps_its_height_on_the_grid() {
+    fn whatever_is_drawn_as_a_person_or_robot_is_a_persons_size_on_the_grid() {
         use crate::model::{CONTAINER_SIZE, PERSON_SIZE, SYSTEM_SIZE};
-        use hiero_core::c4::PERSON_CIRCLE_RADIUS;
         let mut e = engine();
         e.add_at_free_position(C4Kind::Person);
         e.add_at_free_position(C4Kind::System);
         e.add_at_free_position(C4Kind::Container);
         let size = |e: &Engine<C4>, of: &str| e.laid(&id(of)).unwrap().rect.size();
-        // A person's box, under its circle, is half a grid square shorter than a container's,
-        // so the whole is 180px.
+        // A person's box is as large as a system's or a container's: its circle stands on top.
         assert_eq!(size(&e, "id1"), PERSON_SIZE);
-        assert_eq!(
-            PERSON_SIZE.height - PERSON_CIRCLE_RADIUS,
-            CONTAINER_SIZE.height - 10.0
-        );
+        assert_eq!(PERSON_SIZE, SYSTEM_SIZE);
+        assert_eq!(PERSON_SIZE, CONTAINER_SIZE);
         change(&mut e, "id2", |w| {
             w.props.c4_shape = Some(ExtraShape::Person);
         });
-        assert_eq!(
-            size(&e, "id2"),
-            Size::new(
-                SYSTEM_SIZE.width,
-                SYSTEM_SIZE.height - 10.0 + PERSON_CIRCLE_RADIUS
-            )
-        );
+        assert_eq!(size(&e, "id2"), PERSON_SIZE);
+        // Even a service, whose hexagon is narrower, is a person's size drawn as a robot.
         change(&mut e, "id3", |w| {
             w.props.container_type = Some(ContainerType::Service);
             w.props.c4_shape = Some(ExtraShape::Robot);
         });
-        assert_eq!(
-            size(&e, "id3"),
-            Size::new(
-                ContainerType::size(Some(ContainerType::Service)).width,
-                CONTAINER_SIZE.height - 10.0 + PERSON_CIRCLE_RADIUS
-            )
-        );
-        // A person drawn as a robot is a person's size already.
+        assert_eq!(size(&e, "id3"), PERSON_SIZE);
         change(&mut e, "id1", |w| {
             w.props.c4_shape = Some(ExtraShape::Robot);
         });

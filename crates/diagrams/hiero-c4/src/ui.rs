@@ -123,6 +123,18 @@ impl DiagramView for C4 {
         Some(shown)
     }
 
+    /// A person's or robot's reaches up over the half of its circle above its box, so the
+    /// circle picks it too.
+    fn drawn_rect(_eng: &Engine<Self>, element: &Laid<Self>) -> Rect {
+        let rect = element.rect;
+        if shape_of(&element.el).has_figure_circle() {
+            let r = hiero_core::c4::PERSON_CIRCLE_RADIUS;
+            Rect::new(rect.x, rect.y - r, rect.width, rect.height + r)
+        } else {
+            rect
+        }
+    }
+
     fn link_mark_at(_eng: &Engine<Self>, element: &Laid<Self>) -> Point {
         shape_of(&element.el).link_mark_at(element.rect)
     }

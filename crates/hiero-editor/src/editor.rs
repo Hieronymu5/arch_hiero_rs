@@ -815,10 +815,12 @@ impl<T: DiagramView> Editor<T> {
             let Some(shown) = T::perspective_of(element, name) else {
                 continue;
             };
-            let rect = xf.rect(T::drawn_rect(&self.eng, element));
+            let drawn = xf.rect(T::drawn_rect(&self.eng, element));
+            // The badge is on its own box's top-right corner, not above what stands on it.
+            let rect = xf.rect(element.rect);
             match shown {
                 None => {
-                    painter.rect_filled(rect.expand(2.0), 4, paper.gamma_multiply(0.7));
+                    painter.rect_filled(drawn.expand(2.0), 4, paper.gamma_multiply(0.7));
                 }
                 Some(value) => {
                     // In the arrows' text's font and size, scaled with the zoom as it is.

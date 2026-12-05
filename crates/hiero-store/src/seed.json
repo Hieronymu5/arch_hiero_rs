@@ -1601,8 +1601,8 @@
         "id": "9ffe1572-e9fd-45f7-a216-ef00ffa496f7",
         "kind": "person",
         "label": "Software Architect",
-        "x": 360,
-        "y": 20,
+        "x": 500,
+        "y": 40,
         "description": "Designs systems and records them as diagrams."
       },
       {
@@ -1618,7 +1618,7 @@
         "id": "4e715f11-a28f-4b40-a4fb-6e1a1c58d490",
         "kind": "system",
         "label": "Claude Code",
-        "x": 720,
+        "x": 700,
         "y": 320,
         "description": "Agentic coding tool that draws diagrams for its user.",
         "color": "red"
@@ -1689,8 +1689,8 @@
         "id": "c2b6fc19-321e-4eea-a440-a96349e44f3d",
         "kind": "person",
         "label": "Software Architect",
-        "x": 540,
-        "y": 20,
+        "x": 480,
+        "y": 40,
         "description": "Designs systems and records them as diagrams."
       },
       {
@@ -1700,7 +1700,7 @@
         "x": 40,
         "y": 220,
         "description": "Desktop app for drawing architecture diagrams.",
-        "width": 1100,
+        "width": 1120,
         "height": 600
       },
       {
@@ -1828,7 +1828,7 @@
         "kind": "system",
         "label": "Claude Code",
         "x": 100,
-        "y": 20,
+        "y": 40,
         "description": "Agentic coding tool that draws diagrams for its user.",
         "color": "red"
       },
@@ -1910,7 +1910,7 @@
         "kind": "container",
         "label": "Diagram Database",
         "x": 920,
-        "y": 620,
+        "y": 580,
         "parentId": "78996fa6-7585-428f-b01f-83b156a0e90a",
         "technology": "SQLite",
         "description": "Diagrams, their elements, and their versions.",
@@ -3576,12 +3576,12 @@
               },
               {
                 "id": "1",
-                "x": 182,
+                "x": 73,
                 "y": 73
               },
               {
                 "id": "2",
-                "x": 655,
+                "x": 618,
                 "y": 73
               },
               {
@@ -3592,7 +3592,7 @@
               {
                 "id": "15",
                 "x": 1200,
-                "y": 1164
+                "y": 1127
               }
             ],
             "relationships": [
@@ -3653,7 +3653,7 @@
               {
                 "id": "50",
                 "x": 182,
-                "y": 1164
+                "y": 1200
               },
               {
                 "id": "53",
@@ -3673,7 +3673,7 @@
               {
                 "id": "64",
                 "x": 3745,
-                "y": 1164
+                "y": 1200
               },
               {
                 "id": "67",
@@ -3783,7 +3783,7 @@
               {
                 "id": "106",
                 "x": 1127,
-                "y": 1236
+                "y": 1273
               },
               {
                 "id": "105",
@@ -3803,7 +3803,7 @@
               {
                 "id": "118",
                 "x": 2182,
-                "y": 2400
+                "y": 2364
               }
             ],
             "properties": {

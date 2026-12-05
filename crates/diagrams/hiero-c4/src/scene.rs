@@ -274,10 +274,10 @@ mod tests {
         }
         assert!(svg.contains(">[Software System]</text>"));
         assert!(svg.contains(">Lets customers bank online.</text>"));
-        // People's heads, in their colour, in a white circle.
-        assert!(svg.contains(r##"<circle cx="140" cy="30" r="30" fill="#ffffff""##));
-        assert!(svg.contains(r##"<circle cx="140" cy="26" r="10" fill="#dae8fc""##));
-        assert!(svg.contains(r##"<circle cx="500" cy="26" r="10" fill="#d5e8d4""##));
+        // People's heads, in their colour, in a white circle centred on their box's top edge.
+        assert!(svg.contains(r##"<circle cx="160" cy="0" r="30" fill="#ffffff""##));
+        assert!(svg.contains(r##"<circle cx="160" cy="-4" r="10" fill="#dae8fc""##));
+        assert!(svg.contains(r##"<circle cx="520" cy="-4" r="10" fill="#d5e8d4""##));
         // A boundary is only a line, in its colour.
         assert!(svg.contains(r##"fill="none" stroke="#9c3530""##));
         // The relationship is dashed and in the arrow colour, with its description on its middle.

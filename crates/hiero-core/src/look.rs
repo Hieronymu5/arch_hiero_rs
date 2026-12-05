@@ -1290,7 +1290,17 @@ pub fn bounds_of(elements: &[LookElement], arrows: &[ArrowLook]) -> Rect {
         ys.extend([rect.y, rect.bottom()]);
     };
     for e in elements {
-        add(&e.rect);
+        // A C4 person's or robot's circle stands half above its box.
+        let above = match e.look.shape {
+            Shape::C4(shape) if shape.has_figure_circle() => crate::c4::PERSON_CIRCLE_RADIUS,
+            _ => 0.0,
+        };
+        add(&Rect::new(
+            e.rect.x,
+            e.rect.y - above,
+            e.rect.width,
+            e.rect.height + above,
+        ));
     }
     for a in arrows {
         for rect in [

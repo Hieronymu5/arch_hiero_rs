@@ -13,7 +13,7 @@
 
 use std::collections::BTreeMap;
 
-use hiero_core::c4::{BOUNDARY_FOOTER, C4Shape, PERSON_CIRCLE_RADIUS};
+use hiero_core::c4::{BOUNDARY_FOOTER, C4Shape};
 use hiero_core::count::InstanceCount;
 use hiero_core::geometry::Size;
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
@@ -265,9 +265,8 @@ impl ExtraShape {
 }
 
 /// The size an element starts at, until it's resized: its own shape's, when that has a size of
-/// its own, else its container type's for a container, else `kind_size`, its kind's. Something
-/// other than a person drawn as a person or a robot is taller by the circle on its top edge, less
-/// half a grid square, so its height stays on the 20px grid.
+/// its own, else a person's for anything drawn as a person or a robot, else its container type's
+/// for a container, else `kind_size`, its kind's.
 pub fn natural_size(
     kind: C4Kind,
     container_type: Option<ContainerType>,
@@ -278,23 +277,15 @@ pub fn natural_size(
     if let Some(size) = shape.and_then(ExtraShape::size) {
         return size;
     }
-    let base = if kind == C4Kind::Container {
+    // A person's or robot's box is a person's, whatever it is, its circle standing on its top.
+    if matches!(shape, Some(ExtraShape::Person | ExtraShape::Robot)) {
+        return PERSON_SIZE;
+    }
+    if kind == C4Kind::Container {
         ContainerType::size(container_type)
     } else {
         kind_size
-    };
-    if kind != C4Kind::Person && matches!(shape, Some(ExtraShape::Person | ExtraShape::Robot)) {
-        let height = if kind == C4Kind::Container {
-            CONTAINER_SIZE.height
-        } else {
-            base.height
-        };
-        return Size::new(
-            base.width,
-            height - PERSON_BODY_GRID_TRIM + PERSON_CIRCLE_RADIUS,
-        );
     }
-    base
 }
 
 /// How an element's border is drawn, other than solid, which unset means.
@@ -457,16 +448,12 @@ pub const TYPE_NAME_MAX: usize = 40;
 pub const ARROW_DESCRIPTION_MAX: usize = 150;
 pub const ARROW_TECHNOLOGY_MAX: usize = 60;
 
-/// A person's figure, name, type, and three lines of description: the circle holding the figure
-/// on top of a box half a grid square shorter than a container's, so the whole is on the 20px
-/// grid.
-pub const PERSON_SIZE: Size = Size::new(200.0, 180.0);
-/// Half a 20px grid square, taken off the box under a person's or robot's circle, so the circle
-/// on top leaves the whole on the grid.
-const PERSON_BODY_GRID_TRIM: f64 = 10.0;
-pub const SYSTEM_SIZE: Size = Size::new(240.0, 140.0);
+/// A person's box, as large as the other elements', on the grid: their text, under the circle
+/// centred on its top edge, which stands half above it and holds their figure.
+pub const PERSON_SIZE: Size = Size::new(240.0, 160.0);
+pub const SYSTEM_SIZE: Size = Size::new(240.0, 160.0);
 pub const CONTAINER_SIZE: Size = Size::new(240.0, 160.0);
-pub const COMPONENT_SIZE: Size = Size::new(240.0, 140.0);
+pub const COMPONENT_SIZE: Size = Size::new(240.0, 160.0);
 /// A service's hexagon is narrower than the other containers' boxes.
 pub const SERVICE_SIZE: Size = Size::new(200.0, 160.0);
 /// A queue's or topic's cylinder lies on its side, so it's lower than the other containers.
