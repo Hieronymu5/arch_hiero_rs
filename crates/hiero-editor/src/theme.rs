@@ -263,9 +263,24 @@ fn accent_grounds(dark: bool) -> &'static [Color32] {
 
 /// `color` mixed with white by `amount`, from 0 to 1, or with black when it's below 0.
 pub fn mixed_shade(color: Color32, amount: f32) -> Color32 {
-    let toward = if amount > 0.0 { 255.0 } else { 0.0 };
+    shifted_ground(color, amount, None)
+}
+
+/// How much of the accent is in the white, or black, a background is shifted toward, when it
+/// takes a tint: a light background made darker, or a dark one lighter.
+const BACKGROUND_ACCENT_TINT: f32 = 0.6;
+
+/// `color` mixed with white by `amount`, from 0 to 1, or with black when it's below 0; with
+/// `tint`, toward that white or black with [`BACKGROUND_ACCENT_TINT`] of `tint` in it.
+fn shifted_ground(color: Color32, amount: f32, tint: Option<Color32>) -> Color32 {
+    let base = if amount > 0.0 { 255.0 } else { 0.0 };
+    let toward = |channel: fn(&Color32) -> u8| {
+        tint.map_or(base, |t| {
+            base + (f32::from(channel(&t)) - base) * BACKGROUND_ACCENT_TINT
+        })
+    };
     let share = amount.abs().min(1.0);
-    let mix = |c: u8| {
+    let mix = |c: u8, toward: f32| {
         let c = f32::from(c);
         #[expect(
             clippy::cast_possible_truncation,
@@ -275,7 +290,17 @@ pub fn mixed_shade(color: Color32, amount: f32) -> Color32 {
         let mixed = (c + (toward - c) * share).round().clamp(0.0, 255.0) as u8;
         mixed
     };
-    Color32::from_rgb(mix(color.r()), mix(color.g()), mix(color.b()))
+    Color32::from_rgb(
+        mix(color.r(), toward(Color32::r)),
+        mix(color.g(), toward(Color32::g)),
+        mix(color.b(), toward(Color32::b)),
+    )
+}
+
+/// The accent `accent` when it tints the theme `dark`'s, or light's, backgrounds shifted by
+/// `amount`: a light theme's made darker, or a dark theme's made lighter.
+fn tint_for(dark: bool, amount: f32, accent: Color32) -> Option<Color32> {
+    ((dark && amount > 0.0) || (!dark && amount < 0.0)).then_some(accent)
 }
 
 /// A colour's relative luminance, as WCAG defines it.
@@ -369,8 +394,8 @@ impl Grounds {
     }
 }
 
-/// The most black the light theme's background takes, keeping its warnings readable.
-const MAX_LIGHT_BG_DARKEN: f32 = 0.118;
+/// The most the light theme's background is darkened, as far as its text stays readable.
+const MAX_LIGHT_BG_DARKEN: f32 = 0.2;
 /// The most black the dark theme's background takes: down to black.
 const MAX_DARK_BG_DARKEN: f32 = 1.0;
 /// How far the dividers move with the background, so they still show.
@@ -381,7 +406,8 @@ const RAISED_SHIFT: f32 = 0.51;
 
 /// How much white and black the theme `dark`'s, or light's, backgrounds can take while what's
 /// drawn on them, its text, muted text, errors, and the accent's `accent` shade, stays as
-/// readable as WCAG AA asks, or as it is as designed, if that's less.
+/// readable as WCAG AA asks, or as it is as designed, if that's less. A light background made
+/// darker, or a dark one lighter, is tinted with the accent.
 pub fn background_limits(dark: bool, accent: Color32) -> MixLimits {
     let designed = Grounds::designed(dark);
     let colors = if dark { DARK } else { LIGHT };
@@ -402,7 +428,7 @@ pub fn background_limits(dark: bool, accent: Color32) -> MixLimits {
         .collect();
     let readable = |amount: f32| {
         grounds.iter().zip(&needed).all(|((g, scale), needed)| {
-            let shifted = mixed_shade(*g, amount * scale);
+            let shifted = shifted_ground(*g, amount * scale, tint_for(dark, amount, accent));
             foregrounds
                 .iter()
                 .zip(needed)
@@ -421,21 +447,23 @@ pub fn background_limits(dark: bool, accent: Color32) -> MixLimits {
 }
 
 /// The theme `dark`'s, or light's, backgrounds `steps` lighter, or darker below 0: that share of
-/// the way to as light, or as dark, as they can go with the accent's `accent` shade on them.
+/// the way to as light, or as dark, as they can go with the accent's `accent` shade on them. A
+/// light theme's made darker, or a dark theme's made lighter, take a little of the accent.
 pub fn grounds_at(dark: bool, steps: i8, accent: Color32) -> Grounds {
     let designed = Grounds::designed(dark);
     if steps == 0 {
         return designed;
     }
     let amount = amount_at(steps, background_limits(dark, accent));
+    let tint = tint_for(dark, amount, accent);
     let border = amount.abs().min(MAX_MIX) * BORDER_SHIFT * amount.signum();
     let raised = if dark { amount * RAISED_SHIFT } else { amount };
     Grounds {
-        page: mixed_shade(designed.page, amount),
-        surface: mixed_shade(designed.surface, amount),
-        raised: mixed_shade(designed.raised, raised),
-        border: mixed_shade(designed.border, border),
-        canvas: mixed_shade(designed.canvas, amount),
+        page: shifted_ground(designed.page, amount, tint),
+        surface: shifted_ground(designed.surface, amount, tint),
+        raised: shifted_ground(designed.raised, raised, tint),
+        border: shifted_ground(designed.border, border, tint),
+        canvas: shifted_ground(designed.canvas, amount, tint),
     }
 }
 
@@ -1276,6 +1304,21 @@ mod tests {
         assert!(luminance(lighter) > luminance(Grounds::designed(false).page));
         let darker = grounds_at(false, -BRIGHTNESS_STEPS, light).page;
         assert!(luminance(darker) < luminance(Grounds::designed(false).page));
+    }
+
+    #[test]
+    fn a_darker_light_background_and_a_lighter_dark_one_take_the_accent() {
+        let (light, dark) = Accent::Forest.shades();
+        // Darker light grounds lean toward the accent's hue, not plain grey.
+        let darker = grounds_at(false, -BRIGHTNESS_STEPS, light).page;
+        assert!(darker.g() > darker.r(), "{darker:?}");
+        let lighter = grounds_at(true, BRIGHTNESS_STEPS, dark).page;
+        assert!(lighter.g() > lighter.r(), "{lighter:?}");
+        // Lighter light grounds and darker dark ones stay grey.
+        let plain = grounds_at(false, BRIGHTNESS_STEPS, light).page;
+        assert_eq!((plain.r(), plain.g()), (plain.g(), plain.b()));
+        let black = grounds_at(true, -BRIGHTNESS_STEPS, dark).page;
+        assert_eq!(black, Color32::BLACK);
     }
 
     #[test]
