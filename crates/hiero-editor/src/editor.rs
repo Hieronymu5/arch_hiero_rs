@@ -441,6 +441,10 @@ const VIEW_HELP: &str = concat!(
 /// How far the pointer moves, in canvas pixels, before a press on empty canvas draws a box.
 const SELECT_THRESHOLD: f64 = 3.0;
 
+/// With a perspective shown, the elements faded for not having it, and those badged, each with
+/// what its badge says.
+type PerspectiveMarks<'a, T> = (Vec<&'a Laid<T>>, Vec<(&'a Laid<T>, String)>);
+
 /// The zoom, as a percentage, at or below which the diagram is shown zoomed out, where a type
 /// may draw it simpler, as C4 draws it compact (see [`Engine::set_zoomed_out`]).
 pub const ZOOMED_OUT_PERCENT: u32 = 50;
@@ -801,52 +805,95 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
+    /// Shows the perspective `name` while viewing, or none, as choosing it above the canvas
+    /// does.
+    pub fn set_perspective(&mut self, name: Option<&str>) {
+        self.perspective = name.map(str::to_owned);
+    }
+
+    /// With a perspective shown, the ids of the elements faded for not having it, and those
+    /// badged, each with what its badge says (see [`Editor::paint_perspective`]).
+    pub fn perspective_marks(&self) -> (Vec<ElementId>, Vec<(ElementId, String)>) {
+        let Some(name) = &self.perspective else {
+            return (Vec::new(), Vec::new());
+        };
+        let displayed = self.displayed();
+        let (faded, badged) = self.marks_of(name, &displayed, &self.hidden_now().elements);
+        (
+            faded.into_iter().map(|e| e.id().clone()).collect(),
+            badged
+                .into_iter()
+                .map(|(e, value)| (e.id().clone(), value))
+                .collect(),
+        )
+    }
+
+    /// Of `displayed`, the elements faded for not having the perspective `name`, and those
+    /// badged with their value from it. While tags or scenes hide some elements (`hidden`),
+    /// or a scene is shown, they decide what's seen: only the elements shown are badged, and
+    /// none is faded.
+    fn marks_of<'a>(
+        &self,
+        name: &str,
+        displayed: &'a [Laid<T>],
+        hidden: &std::collections::BTreeSet<ElementId>,
+    ) -> PerspectiveMarks<'a, T> {
+        let scenes_in_play = !hidden.is_empty() || self.active_scene().is_some();
+        let mut faded = Vec::new();
+        let mut badged = Vec::new();
+        for element in displayed.iter().filter(|e| !hidden.contains(e.id())) {
+            match T::perspective_of(element, name) {
+                Some(Some(value)) => badged.push((element, value)),
+                Some(None) if !scenes_in_play => faded.push(element),
+                _ => {}
+            }
+        }
+        (faded, badged)
+    }
+
     /// With a perspective chosen, fades each element that hasn't it, and badges each that has
-    /// with its value, in its top-right corner.
+    /// it with its value, or its name when it has none, as [`Editor::marks_of`] picks them.
+    /// Every fade is painted before any badge, so a badge reaching over a faded neighbour stays
+    /// whole.
     fn paint_perspective(
         &self,
         painter: &egui::Painter,
         xf: Transform,
         displayed: &[Laid<T>],
+        hidden: &std::collections::BTreeSet<ElementId>,
         ui: &Ui,
     ) {
         let Some(name) = &self.perspective else {
             return;
         };
-        let colors = palette(ui);
+        let (faded, badged) = self.marks_of(name, displayed, hidden);
         let paper = ui.visuals().extreme_bg_color;
-        for element in displayed {
-            let Some(shown) = T::perspective_of(element, name) else {
-                continue;
-            };
+        for element in faded {
             let drawn = xf.rect(T::drawn_rect(&self.eng, element));
+            painter.rect_filled(drawn.expand(2.0), 4, paper.gamma_multiply(0.7));
+        }
+        let colors = palette(ui);
+        // In the arrows' text's font and size, scaled with the zoom as it is.
+        let font_size = xf.len(hiero_core::look::ARROW_LABEL_SIZE);
+        if font_size < 1.0 {
+            return;
+        }
+        for (element, value) in badged {
             // The badge is on its own box's top-right corner, not above what stands on it.
             let rect = xf.rect(element.rect);
-            match shown {
-                None => {
-                    painter.rect_filled(drawn.expand(2.0), 4, paper.gamma_multiply(0.7));
-                }
-                Some(value) => {
-                    // In the arrows' text's font and size, scaled with the zoom as it is.
-                    let font_size = xf.len(hiero_core::look::ARROW_LABEL_SIZE);
-                    if font_size < 1.0 {
-                        continue;
-                    }
-                    let galley = painter.layout_no_wrap(
-                        value,
-                        crate::fonts::font_id(font_size, hiero_core::text::Weight::Regular),
-                        colors.on_accent,
-                    );
-                    let padding = egui::vec2(font_size * 0.5, font_size * 0.25);
-                    let size = galley.size() + 2.0 * padding;
-                    let badge = egui::Rect::from_min_size(
-                        egui::pos2(rect.right() - size.x / 2.0, rect.top() - size.y / 2.0),
-                        size,
-                    );
-                    painter.rect_filled(badge, size.y / 2.0, colors.accent);
-                    painter.galley(badge.min + padding, galley, colors.on_accent);
-                }
-            }
+            let galley = painter.layout_no_wrap(
+                value,
+                crate::fonts::font_id(font_size, hiero_core::text::Weight::Regular),
+                colors.on_accent,
+            );
+            let padding = egui::vec2(font_size * 0.5, font_size * 0.25);
+            let size = galley.size() + 2.0 * padding;
+            let badge = egui::Rect::from_min_size(
+                egui::pos2(rect.right() - size.x / 2.0, rect.top() - size.y / 2.0),
+                size,
+            );
+            painter.rect_filled(badge, size.y / 2.0, colors.accent);
+            painter.galley(badge.min + padding, galley, colors.on_accent);
         }
     }
 
@@ -2027,7 +2074,7 @@ impl<T: DiagramView> Editor<T> {
         };
         self.paint_link_marks(&painter, &scene, xf, &displayed, dragging, &hidden.elements);
         if self.viewing {
-            self.paint_perspective(&painter, xf, &displayed, ui);
+            self.paint_perspective(&painter, xf, &displayed, &hidden.elements, ui);
         }
         if !self.viewing {
             self.paint_applying_rings(&painter, xf, &displayed, palette(ui).accent);

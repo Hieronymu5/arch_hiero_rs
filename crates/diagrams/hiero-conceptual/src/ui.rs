@@ -904,6 +904,57 @@ mod tests {
     }
 
     #[test]
+    fn a_perspective_badges_only_what_a_scene_shows_and_fades_nothing_then() {
+        use hiero_core::tags::{DiagramScene, DiagramTag};
+        let elements = serde_json::json!([
+            { "id": "d1", "kind": "domain", "label": "Sales", "x": 600, "y": 40,
+              "width": 400, "height": 300, "tags": ["one"] },
+            { "id": "u1", "kind": "actor", "label": "Rep", "x": 40, "y": 40, "tags": ["one"],
+              "perspectives": [{ "name": "Security", "value": "High" }] },
+            { "id": "u2", "kind": "actor", "label": "Agent", "x": 240, "y": 40,
+              "tags": ["one"] },
+            { "id": "a1", "kind": "application", "label": "CRM", "x": 40, "y": 300,
+              "tags": ["two"], "perspectives": [{ "name": "Security" }] },
+        ]);
+        let id = |id: &str| ElementId::from(id);
+        // Without scenes, what hasn't the perspective is faded, but a domain, round what it
+        // holds, isn't; what has it is badged with its value, or else the perspective's name.
+        let mut w = Window::with(elements.clone());
+        w.editor.set_viewing(true);
+        w.frame(vec![], Modifiers::NONE);
+        w.editor.set_perspective(Some("Security"));
+        let (faded, badged) = w.editor.perspective_marks();
+        assert_eq!(faded, [id("u2")]);
+        assert_eq!(
+            badged,
+            [(id("a1"), "Security".into()), (id("u1"), "High".into())]
+        );
+        // With a scene showing only the tag "one", it decides what's seen: CRM, which it
+        // hides, isn't badged, and nothing is faded.
+        let mut w = Window::with(elements);
+        let tag = |id: &str| DiagramTag {
+            id: id.into(),
+            name: id.to_uppercase(),
+        };
+        let scene = DiagramScene {
+            id: "s".into(),
+            name: "First".into(),
+            tags: vec!["one".into()],
+        };
+        w.editor.set_tags(&[tag("one"), tag("two")], &[scene]);
+        w.editor.set_viewing(true);
+        w.frame(vec![], Modifiers::NONE);
+        assert_eq!(
+            w.editor.tag_hidden().into_iter().collect::<Vec<_>>(),
+            [id("a1")]
+        );
+        w.editor.set_perspective(Some("Security"));
+        let (faded, badged) = w.editor.perspective_marks();
+        assert!(faded.is_empty(), "{faded:?}");
+        assert_eq!(badged, [(id("u1"), "High".into())]);
+    }
+
+    #[test]
     fn a_diagram_too_big_for_the_view_is_fitted_when_first_viewed_no_smaller_than_half() {
         use hiero_editor::DiagramEditor;
         // ERP sits far off, so the drawing is wider and taller than the window.

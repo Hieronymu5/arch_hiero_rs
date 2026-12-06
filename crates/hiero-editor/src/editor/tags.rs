@@ -413,7 +413,7 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// The scene showing, and where it is in the scenes, while viewing a diagram with scenes.
-    fn active_scene(&self) -> Option<(usize, &DiagramScene)> {
+    pub(super) fn active_scene(&self) -> Option<(usize, &DiagramScene)> {
         if !self.viewing || self.tag.scenes.is_empty() {
             return None;
         }
