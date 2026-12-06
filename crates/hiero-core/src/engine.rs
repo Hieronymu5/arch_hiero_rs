@@ -691,6 +691,8 @@ pub struct Engine<T: DiagramType> {
     /// Whether a moved element goes into the container it's dropped on, though it doesn't fit
     /// yet (see [`Engine::set_rehoming`]).
     rehoming: bool,
+    /// Whether the editor shows the diagram small (see [`Engine::set_zoomed_out`]).
+    zoomed_out: bool,
 }
 
 impl<T: DiagramType> Engine<T> {
@@ -712,6 +714,7 @@ impl<T: DiagramType> Engine<T> {
             changes: 0,
             undrawn: HashSet::new(),
             rehoming: false,
+            zoomed_out: false,
         };
         engine.relayout();
         engine
@@ -756,6 +759,7 @@ impl<T: DiagramType> Engine<T> {
             changes: self.changes,
             undrawn: HashSet::new(),
             rehoming: self.rehoming,
+            zoomed_out: self.zoomed_out,
         }
     }
 
@@ -863,6 +867,18 @@ impl<T: DiagramType> Engine<T> {
     /// of it. Otherwise an element goes into a container only once it fits in it.
     pub fn set_rehoming(&mut self, rehoming: bool) {
         self.rehoming = rehoming;
+    }
+
+    /// Says whether the editor shows the diagram small, zoomed out to 50% or less, where a
+    /// type may draw it simpler, as C4 draws it compact. Only the editor sets it, so exports
+    /// draw the diagram as it's saved. It isn't a change to the diagram.
+    pub fn set_zoomed_out(&mut self, zoomed_out: bool) {
+        self.zoomed_out = zoomed_out;
+    }
+
+    /// Whether the editor shows the diagram small (see [`Engine::set_zoomed_out`]).
+    pub fn zoomed_out(&self) -> bool {
+        self.zoomed_out
     }
 
     /// Rehoming, the container an element at `rect`, now in `own`, goes into, of `containers`:

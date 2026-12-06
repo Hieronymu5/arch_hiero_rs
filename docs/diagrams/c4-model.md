@@ -50,7 +50,8 @@ edited has the room.
 
 Whether the views are **Compact** (names larger, descriptions left out) and their **Line
 thickness** are in Settings, under Appearance, kept as the view configuration's
-`archhiero.compact` and `archhiero.lineWeight` properties.
+`archhiero.compact` and `archhiero.lineWeight` properties. Zoomed out to 50% or less, a view is
+drawn compact whatever the setting; exports still follow it.
 
 Everything is read-only until **Edit**, when what's done to the model as a whole is on the
 toolbar; Save records a version, Cancel puts the model back as it

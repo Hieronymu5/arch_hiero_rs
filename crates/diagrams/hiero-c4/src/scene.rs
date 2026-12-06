@@ -40,9 +40,11 @@ pub const COMPACT_NAME_SIZE: f64 = 22.0;
 /// relationships' text.
 pub const COMPACT_SCALE: f64 = COMPACT_NAME_SIZE / 16.0;
 
-/// Whether `eng`'s diagram is drawn compact: without descriptions, and its text larger.
+/// Whether `eng`'s diagram is drawn compact: without descriptions, and its text larger. It is
+/// when its Compact setting is on, and in the editor while it's zoomed out to 50% or less,
+/// without changing the setting, so exports still follow the setting.
 pub fn is_compact(eng: &Engine<C4>) -> bool {
-    eng.settings().flag("compact")
+    eng.settings().flag("compact") || eng.zoomed_out()
 }
 
 /// How an element looks: in its own colours, such as a Structurizr style's, else its colour's;
@@ -289,6 +291,47 @@ mod tests {
         let box_at = before.rfind("<rect ").unwrap();
         assert!(before[box_at..].contains(r##"fill="#ffffff""##));
         assert!(!before[box_at..].contains("stroke="));
+    }
+
+    #[test]
+    fn zoomed_out_draws_compact_without_changing_the_setting() {
+        let mut e = engine(
+            serde_json::json!([
+                { "id": "a", "kind": "container", "label": "API", "x": 0, "y": 0 },
+                { "id": "d", "kind": "container", "label": "Accounts", "x": 400, "y": 0,
+                  "containerType": "database", "description": "Holds accounts." },
+            ]),
+            serde_json::json!([
+                { "id": "r", "sourceId": "a", "targetId": "d", "description": "Reads from",
+                  "technology": "SQL" },
+            ]),
+        );
+        let caption_size = |e: &Engine<C4>| {
+            drawn_arrows(e, e.layout())[0]
+                .look
+                .caption
+                .as_ref()
+                .unwrap()
+                .scale
+        };
+        assert!(!is_compact(&e));
+        assert!(scene_to_svg("Test", &scene(&e)).contains(">Holds accounts.</text>"));
+        assert!((caption_size(&e) - 1.0).abs() < 1e-9);
+
+        // Zoomed out, it's drawn compact, though the setting is off, and isn't a change.
+        let changes = e.changes();
+        e.set_zoomed_out(true);
+        assert!(is_compact(&e));
+        assert_eq!(e.changes(), changes);
+        assert!(!e.settings().flag("compact"));
+        let svg = scene_to_svg("Test", &scene(&e));
+        assert!(!svg.contains(">Holds accounts.</text>"));
+        assert!(svg.contains(">Accounts</text>"));
+        assert!((caption_size(&e) - COMPACT_SCALE).abs() < 1e-9);
+
+        // Zoomed back in, it's drawn as the setting says.
+        e.set_zoomed_out(false);
+        assert!(scene_to_svg("Test", &scene(&e)).contains(">Holds accounts.</text>"));
     }
 
     #[test]

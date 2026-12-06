@@ -441,6 +441,10 @@ const VIEW_HELP: &str = concat!(
 /// How far the pointer moves, in canvas pixels, before a press on empty canvas draws a box.
 const SELECT_THRESHOLD: f64 = 3.0;
 
+/// The zoom, as a percentage, at or below which the diagram is shown zoomed out, where a type
+/// may draw it simpler, as C4 draws it compact (see [`Engine::set_zoomed_out`]).
+pub const ZOOMED_OUT_PERCENT: u32 = 50;
+
 /// Whether the canvas is dark: it follows the app's theme. Exports stay light.
 fn dark_canvas(ctx: &egui::Context) -> bool {
     ctx.theme() == egui::Theme::Dark
@@ -1996,6 +2000,8 @@ impl<T: DiagramView> Editor<T> {
             self.keyboard_input(ui, rect);
         }
 
+        self.note_zoomed_out();
+
         // Paint the diagram.
         let xf = self.view.transform(rect);
         let dragging = !matches!(
@@ -2034,6 +2040,17 @@ impl<T: DiagramView> Editor<T> {
             self.inline = None;
         } else {
             self.inline_ui(ui, xf, id);
+        }
+    }
+
+    /// Tells the engine whether the diagram is shown at `ZOOMED_OUT_PERCENT` or less, where a
+    /// type may draw it simpler, and draws it again when that changes.
+    fn note_zoomed_out(&mut self) {
+        let zoomed_out = self.zoom_percent() <= ZOOMED_OUT_PERCENT;
+        if zoomed_out != self.eng.zoomed_out() {
+            self.eng.set_zoomed_out(zoomed_out);
+            self.scene_cache = None;
+            self.tag.cache.clear();
         }
     }
 
