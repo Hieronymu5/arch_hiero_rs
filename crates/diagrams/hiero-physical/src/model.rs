@@ -5,6 +5,7 @@ use hiero_core::figures::PhysicalFigure;
 use hiero_core::geometry::Size;
 use hiero_core::model::{ColorScheme, KindInfo};
 use hiero_core::palette;
+use hiero_core::perspectives::Perspective;
 use serde::{Deserialize, Serialize};
 
 /// The physical diagram type.
@@ -167,6 +168,10 @@ pub struct PhysicalProps {
     /// A zone behind a firewall: each arrow into it from outside shows one on its edge.
     #[serde(default, skip_serializing_if = "is_false")]
     pub firewall: bool,
+    /// Views of it from one angle each, such as "Security", shown while the diagram is
+    /// viewed from one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub perspectives: Vec<Perspective>,
 }
 
 fn is_false(value: &bool) -> bool {

@@ -116,4 +116,5 @@ Rust shape: `Element<HighLevelKind, HighLevelProps>` and `Connection<BlockArrow>
 - [x] Wide arrows, one way or both
 - [x] Line thickness, canvas size, view mode, sub diagrams and links, cut/copy/paste (shared)
 - [x] SVG and draw.io export
+- [x] Perspectives: any element can have perspectives (a name, its own once, and an optional description, value, and link), added in its properties' Perspectives; in the file, `perspectives`, as a C4 element's. While viewing, a Perspective select above the diagram shows each element's value from the perspective chosen, fading those without it; a group shows its value too, but isn't faded
 - [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`

@@ -3,14 +3,15 @@
 use egui::Ui;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
+use hiero_core::perspectives;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
-use hiero_editor::widgets::{checkbox, select, text_field};
+use hiero_editor::widgets::{self, checkbox, select, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
 use crate::model::{
-    DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, Physical, PhysicalArrow, ServerType,
-    ZoneColor,
+    DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, Physical, PhysicalArrow, PhysicalKind,
+    ServerType, ZoneColor,
 };
 use crate::rules::{is_stacked, stack_holder_of};
 use crate::scene::{drawn_arrows, scene_of};
@@ -49,6 +50,25 @@ impl DiagramView for Physical {
                 std::iter::once(line(a.id.clone())).chain(a.reverse.clone().map(line))
             })
             .collect()
+    }
+
+    fn perspectives(eng: &Engine<Self>) -> Vec<String> {
+        perspectives::names(
+            eng.elements()
+                .iter()
+                .map(|e| e.props.perspectives.as_slice()),
+        )
+    }
+
+    /// A network or zone, round what it holds, shows its value from the perspective when it has one, but isn't faded
+    /// when it hasn't.
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+        let shown = perspectives::shown(&element.el.props.perspectives, name);
+        if shown.is_none() && matches!(element.el.kind, PhysicalKind::Network | PhysicalKind::Zone)
+        {
+            return None;
+        }
+        Some(shown)
     }
 
     fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {
@@ -146,6 +166,14 @@ impl DiagramView for Physical {
         let parent = cx.parent_field(ui, element, required);
         if parent.is_some() {
             field = Some("parent");
+        }
+        if let Some(perspectives) = widgets::perspectives_field(
+            ui,
+            cx.field_id(element.id(), "perspectives"),
+            &element.el.props.perspectives,
+        ) {
+            with.props.perspectives = perspectives;
+            field = Some("perspectives");
         }
         if let Some(field) = field {
             cx.commit(element, with, parent, field);

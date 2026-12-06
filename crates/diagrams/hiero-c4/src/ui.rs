@@ -95,28 +95,17 @@ impl DiagramView for C4 {
     }
 
     fn perspectives(eng: &Engine<Self>) -> Vec<String> {
-        let mut names: Vec<String> = Vec::new();
-        for element in eng.elements() {
-            for p in &element.props.details.perspectives {
-                if !names.contains(&p.name) {
-                    names.push(p.name.clone());
-                }
-            }
-        }
-        names
+        hiero_core::perspectives::names(
+            eng.elements()
+                .iter()
+                .map(|e| e.props.details.perspectives.as_slice()),
+        )
     }
 
     /// A boundary, such as a software system drawn around its containers, shows its value from
     /// the perspective when it has one, but isn't faded when it hasn't.
     fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
-        let shown = element
-            .el
-            .props
-            .details
-            .perspectives
-            .iter()
-            .find(|p| p.name == name)
-            .map(|p| p.value.clone().unwrap_or_else(|| p.name.clone()));
+        let shown = hiero_core::perspectives::shown(&element.el.props.details.perspectives, name);
         if element.el.kind == C4Kind::Boundary && shown.is_none() {
             return None;
         }

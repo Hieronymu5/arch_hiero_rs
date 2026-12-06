@@ -83,7 +83,19 @@
           "phase-1"
         ],
         "x": 20,
-        "y": 240
+        "y": 240,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Agentic coding CLI invoking diagram workflows locally.",
+            "value": "Local Agent"
+          },
+          {
+            "name": "Automation",
+            "description": "Generates diagram JSON files imported manually.",
+            "value": "File Export"
+          }
+        ]
       },
       {
         "id": "c4cd693f-b6bb-4cc6-ab0d-4f112b9053da",
@@ -105,7 +117,14 @@
           "phase-1"
         ],
         "x": 300,
-        "y": 240
+        "y": 240,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Angular single-page app running locally in the browser.",
+            "value": "Browser"
+          }
+        ]
       },
       {
         "id": "c057cf9d-b0dd-41f6-a528-e73562456793",
@@ -146,7 +165,19 @@
           "phase-2"
         ],
         "x": 540,
-        "y": 240
+        "y": 240,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Agentic coding CLI connected to the local MCP server.",
+            "value": "Local Agent"
+          },
+          {
+            "name": "Automation",
+            "description": "Queries diagrams and type specs through MCP read tools.",
+            "value": "MCP Read"
+          }
+        ]
       },
       {
         "description": "[RUST]",
@@ -157,7 +188,19 @@
           "phase-2"
         ],
         "x": 820,
-        "y": 240
+        "y": 240,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Local Rust MCP server communicating over stdio.",
+            "value": "Rust CLI"
+          },
+          {
+            "name": "Automation",
+            "description": "Exposes read-only diagram inspection tools over MCP.",
+            "value": "MCP Read"
+          }
+        ]
       },
       {
         "id": "9b02b45f-c932-48fd-b6e5-c558538d4558",
@@ -198,7 +241,19 @@
           "phase-3"
         ],
         "x": 20,
-        "y": 620
+        "y": 620,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Agentic coding CLI driving full diagram mutations.",
+            "value": "Local Agent"
+          },
+          {
+            "name": "Automation",
+            "description": "Iteratively inspects and refines diagrams via MCP write tools.",
+            "value": "MCP Write"
+          }
+        ]
       },
       {
         "description": "[RUST]",
@@ -209,7 +264,19 @@
           "phase-3"
         ],
         "x": 300,
-        "y": 620
+        "y": 620,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Local Rust MCP server applying rule-checked diagram edits.",
+            "value": "Rust CLI"
+          },
+          {
+            "name": "Automation",
+            "description": "Supports live element, connection, and layout edits over MCP.",
+            "value": "MCP Write"
+          }
+        ]
       },
       {
         "agent": true,
@@ -220,7 +287,14 @@
           "phase-3"
         ],
         "x": 340,
-        "y": 460
+        "y": 460,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Creates and updates complete diagrams without manual import.",
+            "value": "Autonomous"
+          }
+        ]
       },
       {
         "id": "4b873f33-e5ef-4450-ae04-8cb2f15a7177",
@@ -251,7 +325,19 @@
           "phase-4"
         ],
         "x": 540,
-        "y": 620
+        "y": 620,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Agentic coding tool connected directly to the browser session.",
+            "value": "Local Agent"
+          },
+          {
+            "name": "Automation",
+            "description": "Invokes live browser-hosted WebMCP diagram tools.",
+            "value": "WebMCP"
+          }
+        ]
       },
       {
         "cloudHosted": true,
@@ -263,7 +349,19 @@
           "phase-4"
         ],
         "x": 820,
-        "y": 620
+        "y": 620,
+        "perspectives": [
+          {
+            "name": "Runtime",
+            "description": "Browser-hosted Angular app exposing WebMCP tools directly.",
+            "value": "WebMCP"
+          },
+          {
+            "name": "Automation",
+            "description": "Renders agent edits live on the active canvas.",
+            "value": "In-Browser"
+          }
+        ]
       },
       {
         "agent": true,
@@ -274,7 +372,14 @@
           "phase-4"
         ],
         "x": 860,
-        "y": 460
+        "y": 460,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Co-edits diagrams live alongside the engineer.",
+            "value": "Interactive"
+          }
+        ]
       }
     ],
     "connections": [
@@ -467,6 +572,13 @@
         "y": 60,
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Authenticated traveller session with scoped profile access.",
+            "value": "OAuth 2.0"
+          }
         ]
       },
       {
@@ -496,6 +608,13 @@
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
           "78722bbf-b1ff-4950-be21-aa2f12c88538",
           "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Central orchestrator holding traveller profiles and itineraries.",
+            "value": "High"
+          }
         ]
       },
       {
@@ -511,7 +630,19 @@
           "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe",
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
         ],
-        "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859"
+        "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Strips payment and passport identifiers before calling external LLMs.",
+            "value": "PII Redact"
+          },
+          {
+            "name": "AI / Automation",
+            "description": "Selects fast or reasoning models per latency and cost budget.",
+            "value": "Routing"
+          }
+        ]
       },
       {
         "id": "c27f8af0-ee29-43a7-9be6-682edc1d68cd",
@@ -524,6 +655,18 @@
           "b0da1e6e-96e4-4194-9cf5-331316706b09",
           "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe",
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+        ],
+        "perspectives": [
+          {
+            "name": "AI / Automation",
+            "description": "Foundation models synthesizing recommendations, risks, and checklists.",
+            "value": "GenAI"
+          },
+          {
+            "name": "External Dependency",
+            "description": "Multi-provider fallback across hosted foundation model APIs.",
+            "value": "Tier 1"
+          }
         ]
       },
       {
@@ -562,6 +705,13 @@
         "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
+        ],
+        "perspectives": [
+          {
+            "name": "AI / Automation",
+            "description": "Extracts structured preferences from natural-language prompts.",
+            "value": "Inference"
+          }
         ]
       },
       {
@@ -575,6 +725,13 @@
         "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
+        ],
+        "perspectives": [
+          {
+            "name": "AI / Automation",
+            "description": "Ranks destinations against curated catalogs and traveller preferences.",
+            "value": "RAG"
+          }
         ]
       },
       {
@@ -588,6 +745,13 @@
         "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Stores personal traveller profile, dietary, and mobility preferences.",
+            "value": "PII"
+          }
         ]
       },
       {
@@ -600,7 +764,14 @@
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
         ],
-        "parentId": "22595637-f7dc-44c5-b65d-c49d72a0ea36"
+        "parentId": "22595637-f7dc-44c5-b65d-c49d72a0ea36",
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Third-party cruise inventory and reservation API.",
+            "value": "Partner API"
+          }
+        ]
       },
       {
         "id": "ec41f1cf-cd4d-45cc-aec3-93e81d45d04c",
@@ -612,6 +783,13 @@
         "parentId": "22595637-f7dc-44c5-b65d-c49d72a0ea36",
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
+        ],
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Third-party hotel availability and booking API.",
+            "value": "Partner API"
+          }
         ]
       },
       {
@@ -634,6 +812,13 @@
         "y": 60,
         "tags": [
           "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Step-up verification required before confirming bookings.",
+            "value": "MFA"
+          }
         ]
       },
       {
@@ -647,7 +832,14 @@
         "tags": [
           "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
         ],
-        "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859"
+        "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Booking references and itinerary details encrypted at rest.",
+            "value": "Encrypted"
+          }
+        ]
       },
       {
         "id": "51081d15-6c30-4234-a643-a6a94c2c67d2",
@@ -660,6 +852,13 @@
         "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
         "tags": [
           "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Delegates card capture to the payment processor using tokens.",
+            "value": "Tokenized"
+          }
         ]
       },
       {
@@ -671,6 +870,18 @@
         "cloudHosted": true,
         "tags": [
           "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Certified Level 1 payment gateway handling card authorization.",
+            "value": "PCI-DSS L1"
+          },
+          {
+            "name": "External Dependency",
+            "description": "Required synchronously during checkout and booking confirmation.",
+            "value": "Critical"
+          }
         ]
       },
       {
@@ -691,6 +902,13 @@
         "y": 60,
         "tags": [
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Authenticated traveller session accessing trip checklists.",
+            "value": "OAuth 2.0"
+          }
         ]
       },
       {
@@ -719,6 +937,13 @@
           "b0da1e6e-96e4-4194-9cf5-331316706b09",
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
           "78722bbf-b1ff-4950-be21-aa2f12c88538"
+        ],
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Primary weather forecast feed with fallback provider.",
+            "value": "Redundant"
+          }
         ]
       },
       {
@@ -733,6 +958,13 @@
           "b0da1e6e-96e4-4194-9cf5-331316706b09",
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
           "78722bbf-b1ff-4950-be21-aa2f12c88538"
+        ],
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Secondary weather forecast feed for provider failover.",
+            "value": "Redundant"
+          }
         ]
       },
       {
@@ -745,7 +977,14 @@
         "tags": [
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
         ],
-        "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396"
+        "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Optional retail catalog integration for trip gear.",
+            "value": "Affiliate"
+          }
+        ]
       },
       {
         "id": "aba5ee8d-5b15-46fa-9af1-533b7475f08e",
@@ -757,7 +996,14 @@
         "tags": [
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
         ],
-        "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396"
+        "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Optional European outdoor gear catalog integration.",
+            "value": "Affiliate"
+          }
+        ]
       },
       {
         "id": "45eed397-dc46-4873-b5fc-76802c43f5af",
@@ -769,7 +1015,14 @@
         "tags": [
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
         ],
-        "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396"
+        "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Optional outdoor gear catalog and availability lookup.",
+            "value": "Affiliate"
+          }
+        ]
       },
       {
         "id": "22fe4e0b-1430-4139-8b3c-9173d8457396",
@@ -793,7 +1046,14 @@
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
         ],
-        "parentId": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69"
+        "parentId": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69",
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Asynchronous news feed cached for destination risk summaries.",
+            "value": "Best Effort"
+          }
+        ]
       },
       {
         "id": "fb9935b6-94f0-4156-bcaa-2374046718d5",
@@ -805,7 +1065,14 @@
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
         ],
-        "parentId": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69"
+        "parentId": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69",
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Cached external reviews blended into destination rankings.",
+            "value": "Best Effort"
+          }
+        ]
       },
       {
         "id": "10f9515c-6ee8-46c0-9174-ad6b92e714d0",
@@ -818,6 +1085,13 @@
         "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
         "tags": [
           "b0da1e6e-96e4-4194-9cf5-331316706b09"
+        ],
+        "perspectives": [
+          {
+            "name": "AI / Automation",
+            "description": "Summarizes travel advisories, weather alerts, and recent news.",
+            "value": "Scoring"
+          }
         ]
       },
       {
@@ -843,6 +1117,13 @@
         "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
         "tags": [
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+        ],
+        "perspectives": [
+          {
+            "name": "AI / Automation",
+            "description": "Builds packing lists and gear suggestions tailored to forecasts.",
+            "value": "Agentic"
+          }
         ]
       },
       {
@@ -894,6 +1175,13 @@
         "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
         "tags": [
           "78722bbf-b1ff-4950-be21-aa2f12c88538"
+        ],
+        "perspectives": [
+          {
+            "name": "AI / Automation",
+            "description": "Monitors flights and rentals to alert on delays or disruptions.",
+            "value": "Proactive"
+          }
         ]
       },
       {
@@ -904,6 +1192,13 @@
         "y": 60,
         "tags": [
           "78722bbf-b1ff-4950-be21-aa2f12c88538"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Mobile session receiving signed itinerary updates.",
+            "value": "OAuth 2.0"
+          }
         ]
       },
       {
@@ -928,7 +1223,14 @@
         "tags": [
           "78722bbf-b1ff-4950-be21-aa2f12c88538"
         ],
-        "parentId": "10f2d5de-a23b-42d3-b34d-160e2296adb5"
+        "parentId": "10f2d5de-a23b-42d3-b34d-160e2296adb5",
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Live airline schedules, pricing, and disruption webhooks.",
+            "value": "Partner API"
+          }
+        ]
       },
       {
         "id": "5b92e79c-ff1e-458c-aa16-afbcaa871321",
@@ -940,6 +1242,13 @@
         "parentId": "10f2d5de-a23b-42d3-b34d-160e2296adb5",
         "tags": [
           "78722bbf-b1ff-4950-be21-aa2f12c88538"
+        ],
+        "perspectives": [
+          {
+            "name": "External Dependency",
+            "description": "Car and ground transport reservation API.",
+            "value": "Partner API"
+          }
         ]
       },
       {
@@ -955,6 +1264,13 @@
           "b0da1e6e-96e4-4194-9cf5-331316706b09",
           "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
           "78722bbf-b1ff-4950-be21-aa2f12c88538"
+        ],
+        "perspectives": [
+          {
+            "name": "AI / Automation",
+            "description": "Pulls rolling weather updates along the active itinerary.",
+            "value": "Automated"
+          }
         ]
       },
       {
@@ -977,6 +1293,13 @@
         "y": 60,
         "tags": [
           "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+        ],
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Authenticated traveller submitting verified trip reviews.",
+            "value": "OAuth 2.0"
+          }
         ]
       },
       {
@@ -1301,7 +1624,14 @@
         "label": "NORTH",
         "width": 420,
         "x": 20,
-        "y": 420
+        "y": 420,
+        "perspectives": [
+          {
+            "name": "Availability",
+            "description": "Serves 50% of production traffic with full failover capacity.",
+            "value": "Active"
+          }
+        ]
       },
       {
         "firewall": true,
@@ -1312,7 +1642,14 @@
         "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
         "width": 420,
         "x": 20,
-        "y": 460
+        "y": 460,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Public DMZ isolated from application and data tiers by firewall.",
+            "value": "DMZ"
+          }
+        ]
       },
       {
         "firewall": true,
@@ -1334,7 +1671,14 @@
         "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
         "width": 420,
         "x": 20,
-        "y": 1180
+        "y": 1180,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "No direct internet access; reachable only from the Business zone.",
+            "value": "Isolated"
+          }
+        ]
       },
       {
         "height": 1020,
@@ -1343,7 +1687,14 @@
         "label": "SOUTH",
         "width": 420,
         "x": 440,
-        "y": 420
+        "y": 420,
+        "perspectives": [
+          {
+            "name": "Availability",
+            "description": "Serves 50% of production traffic with full failover capacity.",
+            "value": "Active"
+          }
+        ]
       },
       {
         "firewall": true,
@@ -1354,7 +1705,14 @@
         "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
         "width": 420,
         "x": 440,
-        "y": 460
+        "y": 460,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Public DMZ isolated from application and data tiers by firewall.",
+            "value": "DMZ"
+          }
+        ]
       },
       {
         "firewall": true,
@@ -1376,7 +1734,14 @@
         "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
         "width": 420,
         "x": 440,
-        "y": 1180
+        "y": 1180,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "No direct internet access; reachable only from the Business zone.",
+            "value": "Isolated"
+          }
+        ]
       },
       {
         "height": 180,
@@ -1402,7 +1767,19 @@
         "label": "GTM",
         "parentId": "4d26af39-28f9-45cc-81cc-bdec5133f690",
         "x": 380,
-        "y": 260
+        "y": 260,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Terminates public TLS 1.3 and enforces edge rate limits.",
+            "value": "TLS 1.3"
+          },
+          {
+            "name": "Availability",
+            "description": "Health-checked Geo-DNS routing with 30-second failover.",
+            "value": "Geo-DNS"
+          }
+        ]
       },
       {
         "height": 180,
@@ -1412,7 +1789,14 @@
         "width": 840,
         "x": 20,
         "y": 220,
-        "zoneColor": "yellow"
+        "zoneColor": "yellow",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Edge web application firewall and volumetric DDoS mitigation.",
+            "value": "WAF / DDoS"
+          }
+        ]
       },
       {
         "id": "e40e9438-0eaf-41e4-b49a-4838832f0521",
@@ -1420,7 +1804,19 @@
         "kind": "server",
         "label": "HTTP Server",
         "x": 160,
-        "y": 720
+        "y": 720,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Hardened web tier serving static assets with strict CSP headers.",
+            "value": "Hardened"
+          },
+          {
+            "name": "Capacity",
+            "description": "Static assets offloaded to Cloudflare edge cache.",
+            "value": "Edge Cached"
+          }
+        ]
       },
       {
         "id": "00310b73-326a-4d36-97d2-c6216de537d8",
@@ -1428,7 +1824,19 @@
         "kind": "server",
         "label": "HTTP Server",
         "x": 600,
-        "y": 720
+        "y": 720,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Hardened web tier serving static assets with strict CSP headers.",
+            "value": "Hardened"
+          },
+          {
+            "name": "Capacity",
+            "description": "Static assets offloaded to Cloudflare edge cache.",
+            "value": "Edge Cached"
+          }
+        ]
       },
       {
         "id": "e7a45bda-baaa-48d4-900a-c2119850546c",
@@ -1436,7 +1844,19 @@
         "label": "Load Balancer",
         "parentId": "5ea8f423-0869-4f4e-b80f-97e327b18a5d",
         "x": 160,
-        "y": 500
+        "y": 500,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Authenticates upstream traffic and forwards verified headers.",
+            "value": "mTLS"
+          },
+          {
+            "name": "Availability",
+            "description": "Redundant VIP pair distributing requests across healthy backends.",
+            "value": "HA Pair"
+          }
+        ]
       },
       {
         "id": "d1bea4c3-d38e-4636-a5f3-216f3b63eb16",
@@ -1444,7 +1864,19 @@
         "label": "Load Balancer",
         "parentId": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b",
         "x": 600,
-        "y": 500
+        "y": 500,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Authenticates upstream traffic and forwards verified headers.",
+            "value": "mTLS"
+          },
+          {
+            "name": "Availability",
+            "description": "Redundant VIP pair distributing requests across healthy backends.",
+            "value": "HA Pair"
+          }
+        ]
       },
       {
         "id": "2f1ebed0-3fed-472a-989b-677601ad33b7",
@@ -1454,7 +1886,24 @@
         "parentId": "f252c303-b37d-4d81-9273-a50f9b2bc83c",
         "serverType": "container",
         "x": 160,
-        "y": 1000
+        "y": 1000,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Validates signed JWTs and enforces role-based API authorization.",
+            "value": "JWT / RBAC"
+          },
+          {
+            "name": "Availability",
+            "description": "Stateless application cluster scaled horizontally in North.",
+            "value": "99.95%"
+          },
+          {
+            "name": "Capacity",
+            "description": "Scales instance count automatically on CPU and latency.",
+            "value": "Autoscale"
+          }
+        ]
       },
       {
         "id": "395bdd2a-5c9f-4a95-9b66-0a0dd009cd3c",
@@ -1464,7 +1913,24 @@
         "parentId": "e47cd309-bfb6-461c-8e4b-309d2100137c",
         "serverType": "container",
         "x": 600,
-        "y": 1000
+        "y": 1000,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Validates signed JWTs and enforces role-based API authorization.",
+            "value": "JWT / RBAC"
+          },
+          {
+            "name": "Availability",
+            "description": "Stateless application cluster scaled horizontally in South.",
+            "value": "99.95%"
+          },
+          {
+            "name": "Capacity",
+            "description": "Scales instance count automatically on CPU and latency.",
+            "value": "Autoscale"
+          }
+        ]
       },
       {
         "databaseType": "mysql",
@@ -1474,7 +1940,24 @@
         "label": "MySQL",
         "parentId": "8aa1db04-43a4-445b-98b5-ba3a1661abdc",
         "x": 160,
-        "y": 1300
+        "y": 1300,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Encrypted at rest (AES-256) and over TLS with least-privilege roles.",
+            "value": "AES-256"
+          },
+          {
+            "name": "Availability",
+            "description": "Local primary/standby failover with cross-region replication.",
+            "value": "Multi-Region"
+          },
+          {
+            "name": "Capacity",
+            "description": "Separates read-heavy queries onto local read replicas.",
+            "value": "Read Replicas"
+          }
+        ]
       },
       {
         "databaseType": "mysql",
@@ -1484,14 +1967,43 @@
         "label": "MySQL",
         "parentId": "376efe6d-1ed1-40ec-b66b-0e097814510a",
         "x": 600,
-        "y": 1300
+        "y": 1300,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Encrypted at rest (AES-256) and over TLS with least-privilege roles.",
+            "value": "AES-256"
+          },
+          {
+            "name": "Availability",
+            "description": "Local primary/standby failover with cross-region replication.",
+            "value": "Multi-Region"
+          },
+          {
+            "name": "Capacity",
+            "description": "Separates read-heavy queries onto local read replicas.",
+            "value": "Read Replicas"
+          }
+        ]
       },
       {
         "id": "a84eaed8-0f54-495b-aae9-36dd0bd6c6c2",
         "kind": "gateway",
         "label": "Gateway",
         "x": 380,
-        "y": 1300
+        "y": 1300,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Encrypted private IPsec tunnel carrying inter-region replication.",
+            "value": "IPsec VPN"
+          },
+          {
+            "name": "Availability",
+            "description": "Streams database changes continuously between North and South.",
+            "value": "Async Sync"
+          }
+        ]
       }
     ],
     "connections": [
@@ -1603,7 +2115,14 @@
         "label": "Software Architect",
         "x": 500,
         "y": 40,
-        "description": "Designs systems and records them as diagrams."
+        "description": "Designs systems and records them as diagrams.",
+        "perspectives": [
+          {
+            "name": "Data Ownership",
+            "description": "Owns diagram authoring, review, and repository publishing.",
+            "value": "Author"
+          }
+        ]
       },
       {
         "id": "0991b605-040b-43fc-9871-b36eee94cd37",
@@ -1612,7 +2131,19 @@
         "x": 300,
         "y": 320,
         "description": "Desktop app for drawing architecture diagrams.",
-        "subDiagramId": "496d9b78-92ff-47aa-99e6-6cbd53e4792a"
+        "subDiagramId": "496d9b78-92ff-47aa-99e6-6cbd53e4792a",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Runs locally on the workstation with no required cloud telemetry.",
+            "value": "Local-First"
+          },
+          {
+            "name": "Data Ownership",
+            "description": "Holds editable working diagrams and exports portable JSON/SVG.",
+            "value": "Working Copy"
+          }
+        ]
       },
       {
         "id": "4e715f11-a28f-4b40-a4fb-6e1a1c58d490",
@@ -1621,7 +2152,14 @@
         "x": 700,
         "y": 320,
         "description": "Agentic coding tool that draws diagrams for its user.",
-        "color": "red"
+        "color": "red",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Interacts with diagrams only through explicit MCP tool permissions.",
+            "value": "Sandboxed"
+          }
+        ]
       },
       {
         "id": "0385edf7-24f9-4ae9-a74f-425558fc35c6",
@@ -1630,7 +2168,14 @@
         "x": 120,
         "y": 600,
         "description": "Diagram editor that opens exported diagrams.",
-        "color": "red"
+        "color": "red",
+        "perspectives": [
+          {
+            "name": "Data Ownership",
+            "description": "Opens exported .drawio XML for ad-hoc presentation tweaks.",
+            "value": "Export Target"
+          }
+        ]
       },
       {
         "id": "f3c8af9f-67d5-49dd-89a0-9a6e28e502a4",
@@ -1639,7 +2184,19 @@
         "x": 480,
         "y": 600,
         "description": "Keeps the organisation's approved diagrams.",
-        "color": "orange"
+        "color": "orange",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Protected branches and pull-request approvals guard releases.",
+            "value": "Git RBAC"
+          },
+          {
+            "name": "Data Ownership",
+            "description": "Versioned system of record for approved architecture diagrams.",
+            "value": "Source of Truth"
+          }
+        ]
       }
     ],
     "connections": [
@@ -1712,7 +2269,14 @@
         "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
         "technology": "PNG",
         "description": "Logos drawn on deployed component diagrams.",
-        "containerType": "static-content"
+        "containerType": "static-content",
+        "perspectives": [
+          {
+            "name": "Performance",
+            "description": "Bundled vector icons loaded locally without network fetches.",
+            "value": "Cached SVG"
+          }
+        ]
       },
       {
         "id": "eaf6756d-52bd-4261-a94c-c2377771e431",
@@ -1723,7 +2287,19 @@
         "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
         "technology": "Rust and egui",
         "description": "Native editor for drawing and exporting diagrams.",
-        "containerType": "web-application"
+        "containerType": "web-application",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Validates every imported diagram file before rendering or saving.",
+            "value": "Local UI"
+          },
+          {
+            "name": "Performance",
+            "description": "Incremental rendering keeps panning and zooming responsive.",
+            "value": "60 fps"
+          }
+        ]
       },
       {
         "id": "3480f03f-0352-4762-a0aa-bb40850c3574",
@@ -1735,7 +2311,14 @@
         "technology": "Rust and rmcp",
         "description": "Lets agents read and edit diagrams over stdio.",
         "subDiagramId": "bd8859de-479a-4f6a-bb25-4f5b6f385668",
-        "containerType": "backend"
+        "containerType": "backend",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Listens on local standard I/O with no exposed network ports.",
+            "value": "Stdio Only"
+          }
+        ]
       },
       {
         "id": "8fb2252b-1529-4edc-9b67-4a987d509669",
@@ -1746,7 +2329,14 @@
         "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
         "technology": "File system",
         "description": "SVG, draw.io, and .zip files.",
-        "containerType": "store"
+        "containerType": "store",
+        "perspectives": [
+          {
+            "name": "Performance",
+            "description": "Generates SVG, draw.io XML, and archives directly in memory.",
+            "value": "Client-Side"
+          }
+        ]
       },
       {
         "id": "8bc9df39-eca1-4513-a1a4-a672bd6bb154",
@@ -1757,7 +2347,19 @@
         "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
         "technology": "SQLite",
         "description": "Diagrams, their elements, and their versions.",
-        "containerType": "database"
+        "containerType": "database",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Persisted on the user filesystem with revision integrity checks.",
+            "value": "Local Store"
+          },
+          {
+            "name": "Performance",
+            "description": "Fast local reads and optimistic revision updates.",
+            "value": "Indexed"
+          }
+        ]
       },
       {
         "id": "30fbe6ac-2554-4cb4-b577-da6566c81cbc",
@@ -1766,7 +2368,14 @@
         "x": 1320,
         "y": 260,
         "description": "Agentic coding tool that draws diagrams for its user.",
-        "color": "red"
+        "color": "red",
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Restricted to schema-validated MCP diagram operations.",
+            "value": "Tool Scoped"
+          }
+        ]
       }
     ],
     "connections": [
@@ -1862,7 +2471,19 @@
         "y": 340,
         "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
         "technology": "rmcp",
-        "description": "Offers the MCP tools and the type specs."
+        "description": "Offers the MCP tools and the type specs.",
+        "perspectives": [
+          {
+            "name": "Reliability",
+            "description": "Rejects malformed MCP payloads before they reach domain logic.",
+            "value": "Typed JSON"
+          },
+          {
+            "name": "Extensibility",
+            "description": "Publishes diagram type specs dynamically to connected agents.",
+            "value": "Schema-Driven"
+          }
+        ]
       },
       {
         "id": "2a742051-bf07-4374-8f77-c3a45e69e661",
@@ -1872,7 +2493,19 @@
         "y": 340,
         "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
         "technology": "hiero-registry",
-        "description": "Applies edits with each diagram type's rules."
+        "description": "Applies edits with each diagram type's rules.",
+        "perspectives": [
+          {
+            "name": "Reliability",
+            "description": "Enforces diagram-type invariants and connection rules on every edit.",
+            "value": "Rule Checked"
+          },
+          {
+            "name": "Extensibility",
+            "description": "Encapsulates each diagram type’s elements, layouts, and validators.",
+            "value": "Pluggable"
+          }
+        ]
       },
       {
         "id": "99db20c5-7d57-4785-a012-9af9f8e286c8",
@@ -1882,7 +2515,14 @@
         "y": 580,
         "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
         "technology": "hiero-core",
-        "description": "Draws diagrams as SVG and draw.io."
+        "description": "Draws diagrams as SVG and draw.io.",
+        "perspectives": [
+          {
+            "name": "Extensibility",
+            "description": "Shared geometry pipeline targeting both SVG and draw.io output.",
+            "value": "Multi-Format"
+          }
+        ]
       },
       {
         "id": "a3a63b95-a4a3-4ff3-a4ef-2b6036431e7f",
@@ -1892,7 +2532,14 @@
         "y": 580,
         "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
         "technology": "hiero-store",
-        "description": "Reads and saves diagrams, checking revisions."
+        "description": "Reads and saves diagrams, checking revisions.",
+        "perspectives": [
+          {
+            "name": "Reliability",
+            "description": "Checks diagram revision numbers to prevent conflicting writes.",
+            "value": "Optimistic Lock"
+          }
+        ]
       },
       {
         "id": "e9021930-6b5e-4756-b733-cd2ba55be9fc",
@@ -1914,7 +2561,14 @@
         "parentId": "78996fa6-7585-428f-b01f-83b156a0e90a",
         "technology": "SQLite",
         "description": "Diagrams, their elements, and their versions.",
-        "containerType": "database"
+        "containerType": "database",
+        "perspectives": [
+          {
+            "name": "Reliability",
+            "description": "Commits diagram updates transactionally with version history.",
+            "value": "Atomic"
+          }
+        ]
       }
     ],
     "connections": [
@@ -4538,7 +5192,14 @@
         "parentId": "6434c14f-609b-4e88-94f8-7e1b236df1fd",
         "width": 220,
         "x": 60,
-        "y": 100
+        "y": 100,
+        "perspectives": [
+          {
+            "name": "Ownership",
+            "description": "Sets capability priorities, funding, and risk appetite.",
+            "value": "Sponsor"
+          }
+        ]
       },
       {
         "height": 100,
@@ -4548,7 +5209,14 @@
         "parentId": "6434c14f-609b-4e88-94f8-7e1b236df1fd",
         "width": 220,
         "x": 320,
-        "y": 100
+        "y": 100,
+        "perspectives": [
+          {
+            "name": "Ownership",
+            "description": "Stream-aligned squads owning user-facing and backend services.",
+            "value": "Product Teams"
+          }
+        ]
       },
       {
         "height": 100,
@@ -4558,7 +5226,14 @@
         "parentId": "6434c14f-609b-4e88-94f8-7e1b236df1fd",
         "width": 220,
         "x": 580,
-        "y": 100
+        "y": 100,
+        "perspectives": [
+          {
+            "name": "Ownership",
+            "description": "Operates shared cloud foundations, CI/CD, and observability.",
+            "value": "Platform Eng"
+          }
+        ]
       },
       {
         "height": 100,
@@ -4568,7 +5243,14 @@
         "parentId": "6434c14f-609b-4e88-94f8-7e1b236df1fd",
         "width": 220,
         "x": 840,
-        "y": 100
+        "y": 100,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "External customer and partner traffic entering via edge WAF.",
+            "value": "Public Edge"
+          }
+        ]
       },
       {
         "dashed": true,
@@ -4578,7 +5260,14 @@
         "label": "Cybersecurity, Governance & Compliance",
         "width": 200,
         "x": 40,
-        "y": 260
+        "y": 260,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Cross-cutting identity, policy, and audit guardrails across all layers.",
+            "value": "Zero Trust"
+          }
+        ]
       },
       {
         "color": "green",
@@ -4597,7 +5286,14 @@
         "label": "User Interfaces",
         "parentId": "ce976585-dffd-4828-8e3e-9826c1e9acac",
         "x": 300,
-        "y": 320
+        "y": 320,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Web and mobile clients authenticating through enterprise IdP.",
+            "value": "SSO / OIDC"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4606,7 +5302,14 @@
         "label": "Cloud-Based Applications",
         "parentId": "ce976585-dffd-4828-8e3e-9826c1e9acac",
         "x": 480,
-        "y": 320
+        "y": 320,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "SaaS and managed cloud workloads with elastic scaling.",
+            "value": "Cloud-Native"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4615,7 +5318,14 @@
         "label": "Enterprise Applications",
         "parentId": "ce976585-dffd-4828-8e3e-9826c1e9acac",
         "x": 660,
-        "y": 320
+        "y": 320,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "Core ERP and CRM systems migrating behind API facades.",
+            "value": "Modernizing"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4624,7 +5334,14 @@
         "label": "Big Data & Analytics",
         "parentId": "ce976585-dffd-4828-8e3e-9826c1e9acac",
         "x": 300,
-        "y": 420
+        "y": 420,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "Serverless query engines and scheduled lakehouse pipelines.",
+            "value": "Managed"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4633,7 +5350,14 @@
         "label": "API Management",
         "parentId": "ce976585-dffd-4828-8e3e-9826c1e9acac",
         "x": 480,
-        "y": 420
+        "y": 420,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Enforces OAuth scopes, API keys, throttling, and schema checks.",
+            "value": "OAuth / WAF"
+          }
+        ]
       },
       {
         "color": "blue",
@@ -4652,7 +5376,14 @@
         "label": "Automated Monitoring",
         "parentId": "5f6b4a94-4a64-4177-9f02-9d402342d849",
         "x": 300,
-        "y": 620
+        "y": 620,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "Unified OpenTelemetry logs, metrics, and distributed traces.",
+            "value": "Observability"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4661,7 +5392,14 @@
         "label": "Event-Driven Architecture",
         "parentId": "5f6b4a94-4a64-4177-9f02-9d402342d849",
         "x": 480,
-        "y": 620
+        "y": 620,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "Asynchronous domain events decoupling producers and consumers.",
+            "value": "Target State"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4670,7 +5408,14 @@
         "label": "Microservices & Serverless",
         "parentId": "5f6b4a94-4a64-4177-9f02-9d402342d849",
         "x": 660,
-        "y": 620
+        "y": 620,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "Independently deployable services scaling elastically on demand.",
+            "value": "Target State"
+          }
+        ]
       },
       {
         "color": "yellow",
@@ -4680,7 +5425,14 @@
         "label": "Data Layer",
         "width": 560,
         "x": 280,
-        "y": 760
+        "y": 760,
+        "perspectives": [
+          {
+            "name": "Ownership",
+            "description": "Governed operational stores and analytical data products.",
+            "value": "Data Platform"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4689,7 +5441,14 @@
         "label": "Relational Databases",
         "parentId": "e950c3c9-f78d-4929-9e15-28f044efcbad",
         "x": 300,
-        "y": 820
+        "y": 820,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Encrypted at rest and in transit with audited row-level access.",
+            "value": "Encrypted"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4698,7 +5457,14 @@
         "label": "NoSQL & Data Lakes",
         "parentId": "e950c3c9-f78d-4929-9e15-28f044efcbad",
         "x": 480,
-        "y": 820
+        "y": 820,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Classified data zones with column masking and lineage auditing.",
+            "value": "Encrypted"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4707,7 +5473,14 @@
         "label": "Edge Computing",
         "parentId": "e950c3c9-f78d-4929-9e15-28f044efcbad",
         "x": 660,
-        "y": 820
+        "y": 820,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "Low-latency regional compute for telemetry and local caching.",
+            "value": "Emerging"
+          }
+        ]
       },
       {
         "color": "red",
@@ -4717,7 +5490,14 @@
         "label": "Platform & DevOps",
         "width": 200,
         "x": 880,
-        "y": 260
+        "y": 260,
+        "perspectives": [
+          {
+            "name": "Ownership",
+            "description": "Self-service developer platform reducing team cognitive load.",
+            "value": "Shared Platform"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4726,7 +5506,14 @@
         "label": "Cloud-Native Microservices",
         "parentId": "c0457fa0-b020-4e4c-889f-73293b483871",
         "x": 900,
-        "y": 360
+        "y": 360,
+        "perspectives": [
+          {
+            "name": "Cloud Maturity",
+            "description": "Containerized workloads orchestrated with automated rollouts.",
+            "value": "Target State"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4735,7 +5522,14 @@
         "label": "API Gateway & Integration",
         "parentId": "c0457fa0-b020-4e4c-889f-73293b483871",
         "x": 900,
-        "y": 600
+        "y": 600,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Centralized mTLS ingress, token verification, and traffic policy.",
+            "value": "OAuth / WAF"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -4744,7 +5538,14 @@
         "label": "CI/CD & DevOps Pipelines",
         "parentId": "c0457fa0-b020-4e4c-889f-73293b483871",
         "x": 900,
-        "y": 800
+        "y": 800,
+        "perspectives": [
+          {
+            "name": "Security",
+            "description": "Automated SAST, SBOM generation, and signed release artifacts.",
+            "value": "Signed Builds"
+          }
+        ]
       }
     ],
     "connections": [
@@ -5239,7 +6040,19 @@
         "width": 200,
         "x": 60,
         "y": 100,
-        "subDiagramId": "01f93d16-5581-4cb9-a7db-6449f0e9dfe7"
+        "subDiagramId": "01f93d16-5581-4cb9-a7db-6449f0e9dfe7",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Phased scenes, tags, and perspectives on a conceptual diagram.",
+            "value": "Scenes"
+          },
+          {
+            "name": "Audience",
+            "description": "Illustrates agent tooling evolution for architects.",
+            "value": "Architect"
+          }
+        ]
       },
       {
         "description": "Conceptual - High Level",
@@ -5251,7 +6064,19 @@
         "width": 200,
         "x": 280,
         "y": 100,
-        "subDiagramId": "7227e761-2cae-4c0a-b99c-aa62a897a467"
+        "subDiagramId": "7227e761-2cae-4c0a-b99c-aa62a897a467",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "High-level landscape with Security, Cloud Maturity, and Ownership views.",
+            "value": "Perspectives"
+          },
+          {
+            "name": "Audience",
+            "description": "Enterprise-wide capability map for leadership and stakeholders.",
+            "value": "Executive"
+          }
+        ]
       },
       {
         "description": "Conceptual - High Level",
@@ -5263,7 +6088,19 @@
         "width": 200,
         "x": 500,
         "y": 100,
-        "subDiagramId": "e23201c3-4522-40b0-b7ee-35451e5bad97"
+        "subDiagramId": "e23201c3-4522-40b0-b7ee-35451e5bad97",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Drills down into six pillar sub-diagrams with perspectives.",
+            "value": "Drill-Down"
+          },
+          {
+            "name": "Audience",
+            "description": "Cloud governance pillars for leadership and review boards.",
+            "value": "Executive"
+          }
+        ]
       },
       {
         "height": 180,
@@ -5285,7 +6122,19 @@
         "width": 200,
         "x": 1020,
         "y": 100,
-        "subDiagramId": "d1a6a000-0000-4000-8000-000000000003"
+        "subDiagramId": "d1a6a000-0000-4000-8000-000000000003",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Physical topology with Security, Availability, and Capacity views.",
+            "value": "Perspectives"
+          },
+          {
+            "name": "Audience",
+            "description": "Network zones, failover, and routing for infrastructure teams.",
+            "value": "Operations"
+          }
+        ]
       },
       {
         "color": "yellow",
@@ -5298,7 +6147,14 @@
         "width": 200,
         "x": 1240,
         "y": 100,
-        "subDiagramId": "d1a6a000-0000-4000-8000-000000000002"
+        "subDiagramId": "d1a6a000-0000-4000-8000-000000000002",
+        "perspectives": [
+          {
+            "name": "Audience",
+            "description": "Runtime tiers and tech stack for operations and platform teams.",
+            "value": "Operations"
+          }
+        ]
       },
       {
         "height": 180,
@@ -5320,7 +6176,19 @@
         "width": 200,
         "x": 60,
         "y": 340,
-        "subDiagramId": "6edb8f79-4665-4909-a41d-4100ea2645ec"
+        "subDiagramId": "6edb8f79-4665-4909-a41d-4100ea2645ec",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Drills down into Container and MCP Component C4 views.",
+            "value": "Drill-Down"
+          },
+          {
+            "name": "Audience",
+            "description": "System boundaries and external dependencies for architects.",
+            "value": "Architect"
+          }
+        ]
       },
       {
         "color": "green",
@@ -5333,7 +6201,19 @@
         "width": 200,
         "x": 280,
         "y": 340,
-        "subDiagramId": "496d9b78-92ff-47aa-99e6-6cbd53e4792a"
+        "subDiagramId": "496d9b78-92ff-47aa-99e6-6cbd53e4792a",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Drills down from MCP Server into its internal components.",
+            "value": "Drill-Down"
+          },
+          {
+            "name": "Audience",
+            "description": "Runtime containers and responsibilities for architects.",
+            "value": "Architect"
+          }
+        ]
       },
       {
         "color": "green",
@@ -5346,7 +6226,19 @@
         "width": 200,
         "x": 500,
         "y": 340,
-        "subDiagramId": "bd8859de-479a-4f6a-bb25-4f5b6f385668"
+        "subDiagramId": "bd8859de-479a-4f6a-bb25-4f5b6f385668",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Component view with Reliability and Extensibility perspectives.",
+            "value": "Perspectives"
+          },
+          {
+            "name": "Audience",
+            "description": "Internal module responsibilities for implementation engineers.",
+            "value": "Engineer"
+          }
+        ]
       },
       {
         "height": 180,
@@ -5367,7 +6259,19 @@
         "width": 200,
         "x": 1020,
         "y": 340,
-        "subDiagramId": "9b3806fa-ee9a-4f98-b119-e4700408da16"
+        "subDiagramId": "9b3806fa-ee9a-4f98-b119-e4700408da16",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Step-by-step flowchart scenes across swimlanes.",
+            "value": "Scenes"
+          },
+          {
+            "name": "Audience",
+            "description": "Order fulfillment workflow for engineers and analysts.",
+            "value": "Engineer"
+          }
+        ]
       },
       {
         "description": "Sequence",
@@ -5379,7 +6283,19 @@
         "width": 200,
         "x": 1240,
         "y": 340,
-        "subDiagramId": "0240ea75-79b5-4c66-88ca-a8f3f45338f9"
+        "subDiagramId": "0240ea75-79b5-4c66-88ca-a8f3f45338f9",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Message-by-message sequence diagram scenes.",
+            "value": "Scenes"
+          },
+          {
+            "name": "Audience",
+            "description": "Detailed OAuth 2.0 token exchange for developers.",
+            "value": "Engineer"
+          }
+        ]
       },
       {
         "id": "0aa008c5-324c-458f-b901-21bdb78cded4",
@@ -5391,7 +6307,19 @@
         "x": 720,
         "y": 100,
         "width": 200,
-        "height": 100
+        "height": 100,
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Multi-stage trip scenes, domains, and perspectives.",
+            "value": "Scenes"
+          },
+          {
+            "name": "Audience",
+            "description": "End-to-end customer journey for business and architecture teams.",
+            "value": "Executive"
+          }
+        ]
       },
       {
         "color": "green",
@@ -5404,7 +6332,19 @@
         "width": 200,
         "x": 720,
         "y": 340,
-        "subDiagramId": "d1a6a000-0000-4000-8000-000000000004"
+        "subDiagramId": "d1a6a000-0000-4000-8000-000000000004",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Full Structurizr C4 workspace with five views and three perspectives.",
+            "value": "C4 Model"
+          },
+          {
+            "name": "Audience",
+            "description": "Multi-view architecture model spanning context to deployment.",
+            "value": "Architect"
+          }
+        ]
       }
     ],
     "connections": []
@@ -5436,7 +6376,19 @@
         "width": 240,
         "x": 60,
         "y": 140,
-        "subDiagramId": "8ba9c0c7-8c12-4221-83a6-9b32873fd251"
+        "subDiagramId": "8ba9c0c7-8c12-4221-83a6-9b32873fd251",
+        "perspectives": [
+          {
+            "name": "Review Priority",
+            "description": "Runbooks, observability, and safe release practices reviewed quarterly.",
+            "value": "High"
+          },
+          {
+            "name": "Primary Owner",
+            "description": "Led by Site Reliability Engineering and delivery teams.",
+            "value": "SRE"
+          }
+        ]
       },
       {
         "color": "red",
@@ -5449,7 +6401,19 @@
         "width": 240,
         "x": 320,
         "y": 140,
-        "subDiagramId": "74208f54-b07a-4c11-8274-356be4d07932"
+        "subDiagramId": "74208f54-b07a-4c11-8274-356be4d07932",
+        "perspectives": [
+          {
+            "name": "Review Priority",
+            "description": "Mandatory gate prior to any production launch or major change.",
+            "value": "Critical"
+          },
+          {
+            "name": "Primary Owner",
+            "description": "Led by Application Security and Cloud Security teams.",
+            "value": "AppSec"
+          }
+        ]
       },
       {
         "color": "green",
@@ -5462,7 +6426,19 @@
         "width": 240,
         "x": 580,
         "y": 140,
-        "subDiagramId": "dbbe4ba5-dc30-4eba-ab33-2ead433f6097"
+        "subDiagramId": "dbbe4ba5-dc30-4eba-ab33-2ead433f6097",
+        "perspectives": [
+          {
+            "name": "Review Priority",
+            "description": "Mandatory failover and recovery validation for Tier 1 workloads.",
+            "value": "Critical"
+          },
+          {
+            "name": "Primary Owner",
+            "description": "Led by Site Reliability Engineering.",
+            "value": "SRE"
+          }
+        ]
       },
       {
         "description": "Use computing resources efficiently to meet requirements, and stay efficient as demand and technologies change",
@@ -5474,7 +6450,19 @@
         "width": 240,
         "x": 60,
         "y": 280,
-        "subDiagramId": "aff5bb73-de6b-4b70-ac5e-f54bb431d6b0"
+        "subDiagramId": "aff5bb73-de6b-4b70-ac5e-f54bb431d6b0",
+        "perspectives": [
+          {
+            "name": "Review Priority",
+            "description": "Reviewed during capacity planning and architecture refreshes.",
+            "value": "Medium"
+          },
+          {
+            "name": "Primary Owner",
+            "description": "Led by Platform Engineering and service owners.",
+            "value": "Platform"
+          }
+        ]
       },
       {
         "color": "yellow",
@@ -5487,7 +6475,19 @@
         "width": 240,
         "x": 320,
         "y": 280,
-        "subDiagramId": "999f320d-b279-40ca-98c1-17fc790c7381"
+        "subDiagramId": "999f320d-b279-40ca-98c1-17fc790c7381",
+        "perspectives": [
+          {
+            "name": "Review Priority",
+            "description": "Tracked monthly against unit economics and cloud budgets.",
+            "value": "High"
+          },
+          {
+            "name": "Primary Owner",
+            "description": "Led by FinOps and engineering leadership.",
+            "value": "FinOps"
+          }
+        ]
       },
       {
         "color": "green",
@@ -5500,7 +6500,19 @@
         "width": 240,
         "x": 580,
         "y": 280,
-        "subDiagramId": "4a09d1db-4b77-4f73-8417-f25f88511421"
+        "subDiagramId": "4a09d1db-4b77-4f73-8417-f25f88511421",
+        "perspectives": [
+          {
+            "name": "Review Priority",
+            "description": "Evaluated annually alongside right-sizing and hardware updates.",
+            "value": "Medium"
+          },
+          {
+            "name": "Primary Owner",
+            "description": "Led by Cloud Platform and GreenOps champions.",
+            "value": "GreenOps"
+          }
+        ]
       }
     ],
     "connections": [],
@@ -5535,7 +6547,14 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 60,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Requires leadership alignment on team boundaries and ownership.",
+            "value": "Foundational"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5547,7 +6566,19 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 320,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Structured logs, traces, and SLO alerts emitted automatically.",
+            "value": "Telemetry"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "High-impact instrumentation using standard SDKs and dashboards.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5559,7 +6590,19 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 580,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Operations and infrastructure codified with automated guardrails.",
+            "value": "IaC"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Iterative migration from manual tasks to tested pipelines.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5571,7 +6614,19 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 60,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Feature flags, canary deploys, and automated rollbacks.",
+            "value": "CI/CD"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Incremental rollout through existing deployment pipelines.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5583,7 +6638,19 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 320,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Executable runbooks rehearsed during scheduled game days.",
+            "value": "Runbooks"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Start by documenting top-five incident playbooks.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5595,7 +6662,14 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 580,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Pre-mortems and tabletop drills before major launches.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5607,7 +6681,14 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 60,
-        "y": 460
+        "y": 460,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Blameless post-incident reviews shared across teams.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5619,7 +6700,19 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 320,
-        "y": 460
+        "y": 460,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Delegates patching, backups, and scaling to AWS managed services.",
+            "value": "Managed"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Evaluate managed alternatives when building or refreshing services.",
+            "value": "Medium"
+          }
+        ]
       }
     ],
     "connections": [],
@@ -5654,7 +6747,19 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 60,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Short-lived IAM roles and federated SSO enforced via policy.",
+            "value": "IAM / SSO"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Core prerequisite for all cloud accounts and workloads.",
+            "value": "Foundational"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5666,7 +6771,19 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 320,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "CloudTrail, SIEM alerts, and real-time drift detection.",
+            "value": "SIEM"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Enable centralized audit logging across all accounts.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5678,7 +6795,14 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 580,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Layered controls across edge WAF, VPC, compute, and app code.",
+            "value": "Foundational"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5690,7 +6814,19 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 60,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Policy-as-code checks and automated remediation in CI/CD.",
+            "value": "Policy / IaC"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Codify guardrails incrementally with Service Control Policies.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5702,7 +6838,19 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 320,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "KMS key rotation, TLS enforcement, and automated DLP scans.",
+            "value": "KMS / TLS"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Enforce default encryption on storage and network endpoints.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5714,7 +6862,19 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 580,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Automated pipelines replace manual production data access.",
+            "value": "Pipelines"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Replace ad-hoc shell access with audited automation workflows.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5726,7 +6886,14 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 60,
-        "y": 460
+        "y": 460,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Incident response playbooks rehearsed via tabletop simulations.",
+            "value": "Medium"
+          }
+        ]
       }
     ],
     "connections": [],
@@ -5761,7 +6928,19 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 60,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Health checks trigger automated instance replacement and failover.",
+            "value": "Self-Heal"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Configure health checks and automated recovery policies.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5773,7 +6952,19 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 320,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Scheduled fault-injection experiments validate recovery paths.",
+            "value": "Chaos Tests"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Start in staging before running controlled production drills.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5785,7 +6976,14 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 580,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Requires stateless design and multi-AZ load distribution.",
+            "value": "Foundational"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5797,7 +6995,19 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 60,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Demand-driven auto scaling adds or removes capacity dynamically.",
+            "value": "Autoscale"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Attach target-tracking scaling policies to key load metrics.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5809,7 +7019,19 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 320,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "All infrastructure changes applied through reviewed IaC pipelines.",
+            "value": "IaC"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Eliminate manual console edits in production accounts.",
+            "value": "Medium"
+          }
+        ]
       }
     ],
     "connections": [],
@@ -5844,7 +7066,19 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 60,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Managed AI, search, and streaming services handle tuning automatically.",
+            "value": "Managed"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Adopt managed services for new capabilities first.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5856,7 +7090,19 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 320,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Multi-region IaC stacks and edge CDN distribution.",
+            "value": "Edge / IaC"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Add CDN caching quickly; plan multi-region data replication carefully.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5868,7 +7114,19 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 580,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Event-driven functions and serverless databases scale automatically.",
+            "value": "Serverless"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Best suited for spiky workloads and greenfield APIs.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5880,7 +7138,19 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 60,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Automated load tests benchmark instance and storage choices.",
+            "value": "Benchmarks"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Spin up ephemeral test environments for quick comparisons.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5892,7 +7162,14 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 320,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Match storage engines and network patterns to access profiles.",
+            "value": "Foundational"
+          }
+        ]
       }
     ],
     "connections": [],
@@ -5927,7 +7204,14 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 60,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Establish cross-functional FinOps rituals and budget ownership.",
+            "value": "Foundational"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5939,7 +7223,19 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 320,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Scheduled shutdown of non-production environments and auto scaling.",
+            "value": "Autoscale"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Stop idle dev/test clusters outside working hours immediately.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5951,7 +7247,19 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 580,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Automated dashboards tracking cost per transaction or active user.",
+            "value": "Unit Metrics"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Combine billing exports with business KPI telemetry.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5963,7 +7271,14 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 60,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Prefer managed cloud services over self-hosted infrastructure.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -5975,7 +7290,19 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 320,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Mandatory cost-allocation tags validated in CI/CD pipelines.",
+            "value": "Tag Policy"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Enforce owner, service, and environment tags on every resource.",
+            "value": "Quick Win"
+          }
+        ]
       }
     ],
     "connections": [],
@@ -6010,7 +7337,19 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 60,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Automated carbon and utilization telemetry per workload.",
+            "value": "Telemetry"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Baseline current compute and storage footprint first.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -6022,7 +7361,14 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 320,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Define energy-efficiency KPIs alongside product roadmaps.",
+            "value": "Foundational"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -6034,7 +7380,19 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 580,
-        "y": 140
+        "y": 140,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Automated right-sizing and cleanup of orphaned volumes and instances.",
+            "value": "Right-Size"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Remove idle resources and enforce storage lifecycle rules.",
+            "value": "Quick Win"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -6046,7 +7404,19 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 60,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Multi-architecture builds simplify adopting Arm/Graviton instances.",
+            "value": "Multi-Arch"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Migrate stateless compute to energy-efficient silicon.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -6058,7 +7428,19 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 320,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Automation",
+            "description": "Multi-tenant managed services pool capacity across customers.",
+            "value": "Managed"
+          },
+          {
+            "name": "Adoption Effort",
+            "description": "Replace underutilized dedicated clusters with managed services.",
+            "value": "Medium"
+          }
+        ]
       },
       {
         "color": "grey",
@@ -6070,7 +7452,14 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 580,
-        "y": 300
+        "y": 300,
+        "perspectives": [
+          {
+            "name": "Adoption Effort",
+            "description": "Optimize payload sizes, caching, and client compute demands.",
+            "value": "Medium"
+          }
+        ]
       }
     ],
     "connections": [],

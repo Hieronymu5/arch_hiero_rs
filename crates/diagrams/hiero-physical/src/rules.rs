@@ -587,6 +587,19 @@ impl DiagramType for Physical {
         }
     }
 
+    const ELEMENT_CHECKED_KEYS: &'static [&'static str] = &["perspectives"];
+
+    /// Any element can have perspectives, each with a name of its own.
+    fn check_file_element(
+        _kind: PhysicalKind,
+        element: &serde_json::Map<String, serde_json::Value>,
+        at: &str,
+    ) -> Result<(), String> {
+        hiero_core::perspectives::check_perspectives(&hiero_core::file_check::Fields::new(
+            at, element,
+        ))
+    }
+
     fn palette() -> &'static [KindInfo<PhysicalKind>] {
         &PALETTE
     }

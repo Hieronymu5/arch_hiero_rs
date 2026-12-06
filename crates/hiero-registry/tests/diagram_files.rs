@@ -23,7 +23,10 @@ fn conceptual() -> Value {
             {"id": "d1", "kind": "domain", "label": "Sales", "x": 200, "y": 40,
              "width": 600, "height": 400},
             {"id": "p1", "kind": "application", "label": "CRM", "description": "Customer\ndata",
-             "cloudHosted": true, "parentId": "d1", "x": 220, "y": 100},
+             "cloudHosted": true, "parentId": "d1", "x": 220, "y": 100,
+             "perspectives": [{"name": "Security", "value": "High",
+                               "description": "Holds customer data",
+                               "url": "https://example.com/security"}]},
             {"id": "c1", "kind": "component", "label": "DB", "componentType": "database",
              "parentId": "p1", "x": 240, "y": 160},
             {"id": "r1", "kind": "process", "label": "Billing", "parentId": "c1", "x": 260, "y": 200.5},
@@ -54,7 +57,8 @@ fn physical() -> Value {
             {"id": "z1", "kind": "zone", "label": "App", "parentId": "n1", "x": 60, "y": 340},
             {"id": "z0", "kind": "zone", "label": "DMZ", "zoneColor": "red", "x": 40, "y": 40},
             {"id": "sv", "kind": "server", "label": "Web", "serverType": "container",
-             "instanceCount": 3, "parentId": "z1", "x": 80, "y": 380},
+             "instanceCount": 3, "parentId": "z1", "x": 80, "y": 380,
+             "perspectives": [{"name": "Cost", "value": "$200/month"}]},
             {"id": "db", "kind": "database", "label": "Main", "databaseType": "postgresql",
              "instanceCount": 2, "parentId": "z1", "x": 200, "y": 380},
             {"id": "u1", "kind": "user", "label": "Staff", "x": 600, "y": 40},
@@ -115,6 +119,67 @@ fn remove(pointer: &str, key: &str) -> impl FnOnce(&mut Value) {
 }
 
 const D: &str = "/diagram";
+
+#[test]
+fn conceptual_high_level_and_physical_elements_have_perspectives() {
+    let element = "/diagram/elements/2";
+    assert_eq!(
+        refused(conceptual(), set(element, "perspectives", json!([]))),
+        "“CRM”: “perspectives” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(
+            conceptual(),
+            set(
+                element,
+                "perspectives",
+                json!([{"name": "A"}, {"name": "A"}])
+            )
+        ),
+        "“CRM”: The perspective “A” is there twice."
+    );
+    assert_eq!(
+        refused(
+            physical(),
+            set(
+                "/diagram/elements/3",
+                "perspectives",
+                json!([{"value": "High"}])
+            )
+        ),
+        "“Web” perspective 1: Enter the perspective’s name."
+    );
+    // A deployed component diagram's elements have none.
+    assert!(
+        refused(
+            deployed(),
+            set(
+                "/diagram/elements/1",
+                "perspectives",
+                json!([{"name": "Cost"}])
+            )
+        )
+        .contains("“perspectives” isn’t a field")
+    );
+    // An agent gives a high level block perspectives, checked as a file's are.
+    let t = ops(DiagramTypeId::HighLevelConceptual);
+    let diagram = new_diagram(DiagramTypeId::HighLevelConceptual, "Landscape", None);
+    let add = |perspectives: Value| -> Vec<EditOp> {
+        serde_json::from_value(json!([
+            {"op": "add_element", "kind": "block", "label": "CRM",
+             "props": {"perspectives": perspectives}}
+        ]))
+        .unwrap()
+    };
+    let outcome = t
+        .apply(&diagram, &add(json!([{"name": "Owner", "value": "Sales"}])))
+        .unwrap();
+    assert_eq!(
+        outcome.content.elements[0].props["perspectives"],
+        json!([{"name": "Owner", "value": "Sales"}])
+    );
+    assert!(t.apply(&diagram, &add(json!([{"name": " "}]))).is_err());
+}
 
 #[test]
 fn valid_files_import_and_export_unchanged() {

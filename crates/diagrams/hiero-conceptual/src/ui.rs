@@ -7,6 +7,7 @@ use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::ArrowText;
 use hiero_core::model::{ArrowPayload, ConnectionId};
 use hiero_core::name_size::font_size_choices;
+use hiero_core::perspectives;
 use hiero_core::routing::payload_icon_placement;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
@@ -112,6 +113,29 @@ impl DiagramView for Conceptual {
         element.el.kind == ConceptualKind::Section
     }
 
+    fn perspectives(eng: &Engine<Self>) -> Vec<String> {
+        perspectives::names(
+            eng.elements()
+                .iter()
+                .map(|e| e.props.perspectives.as_slice()),
+        )
+    }
+
+    /// A domain, round the applications it holds, or a section, shows its value from the perspective when it has one, but isn't faded
+    /// when it hasn't.
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+        let shown = perspectives::shown(&element.el.props.perspectives, name);
+        if shown.is_none()
+            && matches!(
+                element.el.kind,
+                ConceptualKind::Domain | ConceptualKind::Section
+            )
+        {
+            return None;
+        }
+        Some(shown)
+    }
+
     fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {
         let mut with = element.el.clone();
         let kind = element.el.kind;
@@ -190,6 +214,17 @@ impl DiagramView for Conceptual {
         let parent = cx.parent_field(ui, element, false);
         if parent.is_some() {
             field = Some("parent");
+        }
+        // A section, a stage's header, has none to give.
+        if element.el.kind != ConceptualKind::Section
+            && let Some(perspectives) = widgets::perspectives_field(
+                ui,
+                cx.field_id(element.id(), "perspectives"),
+                &element.el.props.perspectives,
+            )
+        {
+            with.props.perspectives = perspectives;
+            field = Some("perspectives");
         }
         if let Some(field) = field {
             cx.commit(element, with, parent, field);

@@ -23,6 +23,8 @@ type Object = Map<String, Value>;
 /// The longest diagram name, element name, and diagram description.
 const NAME_MAX: usize = 100;
 const DIAGRAM_DESCRIPTION_MAX: usize = 1000;
+/// The longest web address.
+pub const URL_MAX: usize = 2000;
 
 /// What a field's value must be.
 #[derive(Debug, Clone, Copy)]
@@ -1081,4 +1083,100 @@ fn check_arrow<'a, T: DiagramType>(
         field(object, f).map_err(at)?;
     }
     Ok(())
+}
+
+/// Fields of an object, named `at` in messages, as the prototype's `Fields` checks them.
+pub struct Fields<'a> {
+    /// What the fields are of, such as "“Booking”", which begins each message.
+    pub at: String,
+    pub object: &'a Object,
+}
+
+impl<'a> Fields<'a> {
+    /// The fields of `object`, named `at` in messages.
+    pub fn new(at: impl Into<String>, object: &'a Object) -> Self {
+        Self {
+            at: at.into(),
+            object,
+        }
+    }
+
+    /// `message`, about these fields.
+    pub fn fail<T>(&self, message: impl AsRef<str>) -> Result<T, String> {
+        Err(format!("{}: {}", self.at, message.as_ref()))
+    }
+
+    /// An optional field's value, refused when it's empty.
+    pub fn optional(&self, key: &str) -> Result<Option<&'a Value>, String> {
+        match self.object.get(key) {
+            Some(value) if is_empty(value) => self.fail(left_out(key)),
+            value => Ok(value),
+        }
+    }
+
+    /// Text that's left out when there's none, at most `max` characters long.
+    pub fn optional_text(
+        &self,
+        key: &str,
+        max: usize,
+        too_long: &str,
+    ) -> Result<Option<&'a str>, String> {
+        let Some(value) = self.optional(key)? else {
+            return Ok(None);
+        };
+        let Some(text) = value.as_str() else {
+            return self.fail(must_be(key, "text"));
+        };
+        if chars(text) > max {
+            return self.fail(too_long);
+        }
+        Ok(Some(text))
+    }
+
+    /// A web address, starting `http://` or `https://`, or left out.
+    pub fn optional_url(&self, key: &str) -> Result<(), String> {
+        let too_long = format!("A URL must be {URL_MAX} characters or fewer.");
+        if let Some(url) = self.optional_text(key, URL_MAX, &too_long)?
+            && !is_web_address(url.trim())
+        {
+            return self.fail("A URL must start with http:// or https://.");
+        }
+        Ok(())
+    }
+
+    /// One of `values`, or left out for none, or for the default, `fallback`.
+    pub fn optional_one_of(
+        &self,
+        key: &str,
+        values: &[&str],
+        fallback: Option<&str>,
+    ) -> Result<(), String> {
+        let Some(value) = self.optional(key)? else {
+            return Ok(());
+        };
+        if fallback.is_some() && value.as_str() == fallback {
+            return self.fail(left_out(key));
+        }
+        if !value.as_str().is_some_and(|v| values.contains(&v)) {
+            return self.fail(one_of(key, values));
+        }
+        Ok(())
+    }
+
+    /// Fails on the first key, in code point order, that isn't in `allowed`.
+    pub fn no_unknown(&self, allowed: &[&str], what: &str) -> Result<(), String> {
+        match first_unknown(self.object, |k| allowed.contains(&k)) {
+            Some(key) => self.fail(format!("“{key}” isn’t a field {what} has.")),
+            None => Ok(()),
+        }
+    }
+}
+
+/// Whether `text` is a web address: `http://` or `https://`, in any case, then no spaces.
+pub fn is_web_address(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    let rest = lower
+        .strip_prefix("https://")
+        .or_else(|| lower.strip_prefix("http://"));
+    rest.is_some_and(|r| !r.is_empty() && !r.chars().any(char::is_whitespace))
 }

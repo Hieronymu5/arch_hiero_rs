@@ -8,6 +8,7 @@
 use hiero_core::geometry::Size;
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
 use hiero_core::palette::{BLUE, FillColors, GREEN, GREY, RED, YELLOW};
+use hiero_core::perspectives::Perspective;
 use serde::{Deserialize, Serialize};
 
 /// The high level conceptual diagram type.
@@ -114,6 +115,10 @@ pub struct HighLevelProps {
     /// A dashed border, rather than a solid one. Actors have no border.
     #[serde(default, skip_serializing_if = "is_false")]
     pub dashed: bool,
+    /// Views of it from one angle each, such as "Security", shown while the diagram is
+    /// viewed from one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub perspectives: Vec<Perspective>,
 }
 
 impl HighLevelProps {

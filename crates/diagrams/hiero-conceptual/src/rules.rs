@@ -279,6 +279,19 @@ impl DiagramType for Conceptual {
         }
     }
 
+    const ELEMENT_CHECKED_KEYS: &'static [&'static str] = &["perspectives"];
+
+    /// Any element can have perspectives, each with a name of its own.
+    fn check_file_element(
+        _kind: ConceptualKind,
+        element: &serde_json::Map<String, serde_json::Value>,
+        at: &str,
+    ) -> Result<(), String> {
+        hiero_core::perspectives::check_perspectives(&hiero_core::file_check::Fields::new(
+            at, element,
+        ))
+    }
+
     fn normalized_arrow(arrow: ConceptualArrow) -> ConceptualArrow {
         normalized_arrow(arrow)
     }

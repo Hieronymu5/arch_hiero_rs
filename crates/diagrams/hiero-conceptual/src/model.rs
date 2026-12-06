@@ -5,6 +5,7 @@ use hiero_core::geometry::Size;
 use hiero_core::look::DiagramColors;
 pub use hiero_core::model::ArrowPayload;
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
+use hiero_core::perspectives::Perspective;
 use serde::{Deserialize, Serialize};
 
 /// The conceptual diagram type.
@@ -82,6 +83,10 @@ pub struct ConceptualProps {
     /// Where a domain's name sits. Unset means centred along its top.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub name_position: Option<NamePosition>,
+    /// Views of it from one angle each, such as "Security", shown while the diagram is
+    /// viewed from one.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub perspectives: Vec<Perspective>,
 }
 
 impl ConceptualProps {

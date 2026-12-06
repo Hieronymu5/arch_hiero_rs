@@ -1296,6 +1296,41 @@ mod tests {
     }
 
     #[test]
+    fn samples_of_types_with_perspectives_have_some() {
+        use hiero_core::model::DiagramTypeId as T;
+        let names = |elements: &[hiero_core::stored::StoredElement]| {
+            let mut names: Vec<String> = elements
+                .iter()
+                .filter_map(|e| e.props.get("perspectives")?.as_array().cloned())
+                .flatten()
+                .filter_map(|p| p.get("name")?.as_str().map(str::to_owned))
+                .collect();
+            names.sort();
+            names.dedup();
+            names
+        };
+        for sample in hiero_store::seed_diagrams() {
+            let name = &sample.meta.name;
+            match sample.meta.diagram_type {
+                T::C4Model => {
+                    let w = workspace_of(&sample);
+                    for view in all_views(&w) {
+                        let drawn = model_view(&w, &view, NOW).unwrap();
+                        assert!(
+                            !names(&drawn.diagram.content.elements).is_empty(),
+                            "{name}: {view:?}"
+                        );
+                    }
+                }
+                T::C4 | T::Conceptual | T::HighLevelConceptual | T::Physical => {
+                    assert!(names(&sample.content.elements).len() >= 2, "{name}");
+                }
+                _ => assert!(names(&sample.content.elements).is_empty(), "{name}"),
+            }
+        }
+    }
+
+    #[test]
     fn the_bakery_samples_views_have_its_perspectives() {
         let bakery = hiero_store::seed_diagrams()
             .into_iter()

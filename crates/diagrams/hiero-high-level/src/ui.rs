@@ -3,6 +3,7 @@
 use egui::Ui;
 use hiero_core::engine::{Conn, Engine, Laid, validate_length};
 use hiero_core::name_size::font_size_choices;
+use hiero_core::perspectives;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::widgets::{self, text_field};
@@ -32,6 +33,24 @@ impl DiagramView for HighLevel {
                 boxes: Vec::new(),
             })
             .collect()
+    }
+
+    fn perspectives(eng: &Engine<Self>) -> Vec<String> {
+        perspectives::names(
+            eng.elements()
+                .iter()
+                .map(|e| e.props.perspectives.as_slice()),
+        )
+    }
+
+    /// A group, round the blocks it holds, shows its value from the perspective when it has one, but isn't faded
+    /// when it hasn't.
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+        let shown = perspectives::shown(&element.el.props.perspectives, name);
+        if shown.is_none() && element.el.kind == HighLevelKind::Group {
+            return None;
+        }
+        Some(shown)
     }
 
     fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {
@@ -100,6 +119,14 @@ impl DiagramView for HighLevel {
         let parent = cx.parent_field(ui, element, false);
         if parent.is_some() {
             field = Some("parent");
+        }
+        if let Some(perspectives) = widgets::perspectives_field(
+            ui,
+            cx.field_id(element.id(), "perspectives"),
+            &element.el.props.perspectives,
+        ) {
+            with.props.perspectives = perspectives;
+            field = Some("perspectives");
         }
         if let Some(field) = field {
             cx.commit(element, with, parent, field);

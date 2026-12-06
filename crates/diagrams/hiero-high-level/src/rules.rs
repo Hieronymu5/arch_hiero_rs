@@ -72,6 +72,7 @@ pub fn kept(kind: HighLevelKind, props: HighLevelProps) -> HighLevelProps {
         color: props.color.filter(|c| *c != kind.default_color()),
         font_size: props.font_size.filter(|s| *s != kind.default_font_size()),
         dashed: props.dashed && kind != HighLevelKind::Actors,
+        perspectives: props.perspectives,
     }
 }
 
@@ -182,6 +183,19 @@ impl DiagramType for HighLevel {
             HighLevelKind::Group => GROUP_FIELDS,
             HighLevelKind::Actors => ACTORS_FIELDS,
         }
+    }
+
+    const ELEMENT_CHECKED_KEYS: &'static [&'static str] = &["perspectives"];
+
+    /// Any element can have perspectives, each with a name of its own.
+    fn check_file_element(
+        _kind: HighLevelKind,
+        element: &serde_json::Map<String, serde_json::Value>,
+        at: &str,
+    ) -> Result<(), String> {
+        hiero_core::perspectives::check_perspectives(&hiero_core::file_check::Fields::new(
+            at, element,
+        ))
     }
 
     fn palette() -> &'static [KindInfo<HighLevelKind>] {
