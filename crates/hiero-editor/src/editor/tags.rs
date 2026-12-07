@@ -470,6 +470,41 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
+    /// How opaque `element` is drawn at `now`, as its tags and scenes show it, while viewing:
+    /// whole when shown, faint when a scene hides it, and in between as a step brings it in or
+    /// takes it away, in step with how it's painted; `None` when it isn't drawn at all, as
+    /// when tags hide it while viewing without scenes. `hidden` is what they hide now.
+    pub(super) fn opacity_of(&self, element: &Laid<T>, hidden: &Hidden, now: f64) -> Option<f32> {
+        let faint = self.active_scene().map(|_| SCENE_FAINT);
+        let id = element.id();
+        let between = |shown: f64| {
+            #[expect(clippy::cast_possible_truncation, reason = "a fraction")]
+            let shown = shown.clamp(0.0, 1.0) as f32;
+            faint.map(|faint| faint + (1.0 - faint) * shown)
+        };
+        if let Some(step) = self.tag.step.as_ref().filter(|_| faint.is_some()) {
+            let elapsed = now - step.start;
+            let was_hidden = step.before.elements.contains(id);
+            match (was_hidden, hidden.elements.contains(id)) {
+                (true, false) => {
+                    let shown = step.sweep.map_or(1.0, |sweep| {
+                        let top = T::drawn_rect(&self.eng, element).y;
+                        let delay = sweep.start + (top - sweep.top) / sweep.speed;
+                        ease((elapsed - delay) / APPEAR_SECONDS)
+                    });
+                    return between(shown);
+                }
+                (false, true) => return between(1.0 - ease(elapsed / LEAVE_SECONDS)),
+                _ => {}
+            }
+        }
+        if hidden.elements.contains(id) {
+            faint
+        } else {
+            Some(1.0)
+        }
+    }
+
     /// What its tags hide now: while the scenes are about to play from the start, everything a
     /// scene could show, which is every element, or where tags hold arrows, every arrow.
     pub(super) fn hidden_now(&self) -> Hidden {

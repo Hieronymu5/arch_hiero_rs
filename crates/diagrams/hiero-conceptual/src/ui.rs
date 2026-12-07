@@ -8,6 +8,7 @@ use hiero_core::look::ArrowText;
 use hiero_core::model::{ArrowPayload, ConnectionId};
 use hiero_core::name_size::font_size_choices;
 use hiero_core::perspectives;
+use hiero_core::perspectives::Perspective;
 use hiero_core::routing::payload_icon_placement;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
@@ -123,7 +124,7 @@ impl DiagramView for Conceptual {
 
     /// A domain, round the applications it holds, or a section, shows its value from the perspective when it has one, but isn't faded
     /// when it hasn't.
-    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<Perspective>> {
         let shown = perspectives::shown(&element.el.props.perspectives, name);
         if shown.is_none()
             && matches!(
@@ -221,6 +222,7 @@ impl DiagramView for Conceptual {
                 ui,
                 cx.field_id(element.id(), "perspectives"),
                 &element.el.props.perspectives,
+                false,
             )
         {
             with.props.perspectives = perspectives;
@@ -904,7 +906,7 @@ mod tests {
     }
 
     #[test]
-    fn a_perspective_badges_only_what_a_scene_shows_and_fades_nothing_then() {
+    fn a_perspective_badge_is_drawn_as_its_element_is_in_a_scene_and_fades_nothing_then() {
         use hiero_core::tags::{DiagramScene, DiagramTag};
         let elements = serde_json::json!([
             { "id": "d1", "kind": "domain", "label": "Sales", "x": 600, "y": 40,
@@ -923,14 +925,18 @@ mod tests {
         w.editor.set_viewing(true);
         w.frame(vec![], Modifiers::NONE);
         w.editor.set_perspective(Some("Security"));
-        let (faded, badged) = w.editor.perspective_marks();
+        let (faded, badged) = w.editor.perspective_marks(1000.0);
         assert_eq!(faded, [id("u2")]);
         assert_eq!(
             badged,
-            [(id("a1"), "Security".into()), (id("u1"), "High".into())]
+            [
+                (id("a1"), "Security".into(), 1.0),
+                (id("u1"), "High".into(), 1.0)
+            ]
         );
         // With a scene showing only the tag "one", it decides what's seen: CRM, which it
-        // hides, isn't badged, and nothing is faded.
+        // hides, is drawn faint, and so is its badge; and nothing is faded for want of the
+        // perspective.
         let mut w = Window::with(elements);
         let tag = |id: &str| DiagramTag {
             id: id.into(),
@@ -949,9 +955,15 @@ mod tests {
             [id("a1")]
         );
         w.editor.set_perspective(Some("Security"));
-        let (faded, badged) = w.editor.perspective_marks();
+        let (faded, badged) = w.editor.perspective_marks(1000.0);
         assert!(faded.is_empty(), "{faded:?}");
-        assert_eq!(badged, [(id("u1"), "High".into())]);
+        assert_eq!(
+            badged,
+            [
+                (id("a1"), "Security".into(), 0.08),
+                (id("u1"), "High".into(), 1.0)
+            ]
+        );
     }
 
     #[test]

@@ -215,6 +215,13 @@ fn model_details_are_on_every_element_and_relationship() {
 
 #[test]
 fn structurizr_tags_urls_properties_and_perspectives_follow_its_rules() {
+    // A C4 element's perspectives keep to Structurizr's: no badge colour or border.
+    assert_eq!(
+        refused(booking(
+            json!({"perspectives": [{"name": "Security", "color": "red"}]})
+        )),
+        "“Booking” perspective 1: “color” isn’t a field a perspective has."
+    );
     assert_eq!(
         refused(booking(json!({"labels": ["JVM", "JVM"]}))),
         "“Booking”: The Structurizr tag “JVM” is there twice."

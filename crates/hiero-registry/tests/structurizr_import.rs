@@ -1063,3 +1063,25 @@ fn keeps_node_perspectives_and_gives_instances_those_of_what_theyre_instances_of
         json!([{"name": "Compliance", "description": "PCI DSS", "value": "Scope"}])
     );
 }
+
+/// A perspective in a workspace keeps to Structurizr's: a badge colour or dashed border, which
+/// only conceptual, high level, and physical elements have, is left out.
+#[test]
+fn leaves_out_a_perspectives_badge_colour_and_border() {
+    let workspace = json!({
+        "name": "Shop",
+        "model": {"softwareSystems": [{
+            "id": "sys", "name": "Shop",
+            "perspectives": [{"name": "Security", "value": "High", "color": "red",
+                              "dashed": true}],
+        }]},
+        "views": {"systemLandscapeViews": [{
+            "key": "Landscape", "elements": [{"id": "sys"}], "relationships": [],
+        }]},
+    });
+    let result = imported(&workspace.to_string(), false);
+    assert_eq!(
+        element(&result.files.diagram, "Shop")["perspectives"],
+        json!([{"name": "Security", "value": "High"}])
+    );
+}

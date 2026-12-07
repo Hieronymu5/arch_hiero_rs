@@ -149,6 +149,14 @@ fn conceptual_high_level_and_physical_elements_have_perspectives() {
         ),
         "“Web” perspective 1: Enter the perspective’s name."
     );
+    // Their badges can have a colour and a dashed border.
+    let styled = conceptual();
+    let mut styled = styled;
+    at(&mut styled, element).insert(
+        "perspectives".into(),
+        json!([{"name": "Security", "color": "green", "dashed": true}]),
+    );
+    diagram_from_file(&styled).unwrap_or_else(|e| panic!("{e}"));
     // A deployed component diagram's elements have none.
     assert!(
         refused(

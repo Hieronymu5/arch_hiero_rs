@@ -149,7 +149,7 @@ fn check_details(at: &Fields<'_>) -> Result<(), String> {
             }
         }
     }
-    check_perspectives(at)?;
+    check_perspectives(at, false)?;
     Ok(())
 }
 

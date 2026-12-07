@@ -2383,7 +2383,7 @@ impl<'f> Parser<'f> {
                     name: t.get(0),
                     description: Some(t.get(1)),
                     value: (t.has(2) && !value.is_empty()).then_some(value),
-                    url: None,
+                    ..Perspective::default()
                 },
             )?;
         }

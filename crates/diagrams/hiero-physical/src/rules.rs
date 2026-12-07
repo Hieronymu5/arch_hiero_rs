@@ -595,9 +595,10 @@ impl DiagramType for Physical {
         element: &serde_json::Map<String, serde_json::Value>,
         at: &str,
     ) -> Result<(), String> {
-        hiero_core::perspectives::check_perspectives(&hiero_core::file_check::Fields::new(
-            at, element,
-        ))
+        hiero_core::perspectives::check_perspectives(
+            &hiero_core::file_check::Fields::new(at, element),
+            true,
+        )
     }
 
     fn palette() -> &'static [KindInfo<PhysicalKind>] {

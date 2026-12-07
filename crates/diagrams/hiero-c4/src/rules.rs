@@ -137,6 +137,7 @@ pub fn normalized_details(details: ModelDetails) -> ModelDetails {
                     description: clean(p.description),
                     value: clean(p.value),
                     url: clean(p.url),
+                    ..p
                 })
             })
             .collect(),

@@ -214,6 +214,13 @@ pub struct Perspective {
     pub value: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    /// The colour of its badge while it's shown, left out for the usual accent badge. Only a
+    /// conceptual, high level, or physical element's has one, not Structurizr's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<crate::perspectives::PerspectiveColor>,
+    /// Whether its badge has a dashed border, left out when solid. Not Structurizr's either.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dashed: bool,
 }
 
 /// What every element and relationship has.

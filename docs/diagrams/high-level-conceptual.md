@@ -116,5 +116,5 @@ Rust shape: `Element<HighLevelKind, HighLevelProps>` and `Connection<BlockArrow>
 - [x] Wide arrows, one way or both
 - [x] Line thickness, canvas size, view mode, sub diagrams and links, cut/copy/paste (shared)
 - [x] SVG and draw.io export
-- [x] Perspectives: any element can have perspectives (a name, its own once, and an optional description, value, and link), added in its properties' Perspectives; in the file, `perspectives`, as a C4 element's. While viewing, a Perspective select above the diagram shows each element's value from the perspective chosen, fading those without it; a group shows its value too, but isn't faded
+- [x] Perspectives: any element can have perspectives (a name, its own once, an optional value, and its badge's colour and border), added in its properties' Perspectives (Name, Value, Color, and Border); in the file, `perspectives`, as a C4 element's, whose description and link are kept but not offered. While viewing, a Perspective select above the diagram shows each element's value from the perspective chosen, fading those without it; a group shows its value too, but isn't faded. While scenes are in play, nothing is faded for want of the perspective, and each badge is drawn as its element is: faint with it when a scene hides it, and fading in and out with it
 - [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`

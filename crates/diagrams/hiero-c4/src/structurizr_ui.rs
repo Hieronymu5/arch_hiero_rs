@@ -204,7 +204,8 @@ pub fn details_fields(
         });
     }
     let base = changed.clone().unwrap_or_else(|| details.clone());
-    if let Some(perspectives) = perspectives_field(ui, id.with("perspectives"), &base.perspectives)
+    if let Some(perspectives) =
+        perspectives_field(ui, id.with("perspectives"), &base.perspectives, true)
     {
         changed = Some(ModelDetails {
             perspectives,

@@ -5,6 +5,7 @@ use hiero_core::engine::{Conn, DiagramType, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::ArrowText;
 use hiero_core::model::ConnectionId;
+use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::widgets::{self, text_field};
@@ -104,7 +105,7 @@ impl DiagramView for C4 {
 
     /// A boundary, such as a software system drawn around its containers, shows its value from
     /// the perspective when it has one, but isn't faded when it hasn't.
-    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<Perspective>> {
         let shown = hiero_core::perspectives::shown(&element.el.props.details.perspectives, name);
         if element.el.kind == C4Kind::Boundary && shown.is_none() {
             return None;

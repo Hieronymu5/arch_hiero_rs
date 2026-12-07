@@ -4,6 +4,7 @@ use egui::Ui;
 use hiero_core::engine::{Conn, Engine, Laid, validate_length};
 use hiero_core::name_size::font_size_choices;
 use hiero_core::perspectives;
+use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::widgets::{self, text_field};
@@ -45,7 +46,7 @@ impl DiagramView for HighLevel {
 
     /// A group, round the blocks it holds, shows its value from the perspective when it has one, but isn't faded
     /// when it hasn't.
-    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<Perspective>> {
         let shown = perspectives::shown(&element.el.props.perspectives, name);
         if shown.is_none() && element.el.kind == HighLevelKind::Group {
             return None;
@@ -124,6 +125,7 @@ impl DiagramView for HighLevel {
             ui,
             cx.field_id(element.id(), "perspectives"),
             &element.el.props.perspectives,
+            false,
         ) {
             with.props.perspectives = perspectives;
             field = Some("perspectives");

@@ -4,6 +4,7 @@ use egui::Ui;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
 use hiero_core::perspectives;
+use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::widgets::{self, checkbox, select, text_field};
@@ -62,7 +63,7 @@ impl DiagramView for Physical {
 
     /// A network or zone, round what it holds, shows its value from the perspective when it has one, but isn't faded
     /// when it hasn't.
-    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<String>> {
+    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<Perspective>> {
         let shown = perspectives::shown(&element.el.props.perspectives, name);
         if shown.is_none() && matches!(element.el.kind, PhysicalKind::Network | PhysicalKind::Zone)
         {
@@ -171,6 +172,7 @@ impl DiagramView for Physical {
             ui,
             cx.field_id(element.id(), "perspectives"),
             &element.el.props.perspectives,
+            false,
         ) {
             with.props.perspectives = perspectives;
             field = Some("perspectives");

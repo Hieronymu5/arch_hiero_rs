@@ -4,7 +4,7 @@
 use egui::{Id, RichText, Ui};
 
 use hiero_core::file_check::is_web_address;
-use hiero_core::perspectives::Perspective;
+use hiero_core::perspectives::{Perspective, PerspectiveColor};
 
 use crate::theme::{field_label, page_button, palette};
 
@@ -349,13 +349,16 @@ pub fn validate_url(url: &str) -> Result<(), String> {
     }
 }
 
-/// The Perspectives field of an element's properties: the perspectives, each with its name, description, value, and link, changed as they're
+/// The Perspectives field of an element's properties: the perspectives, each with its name and
+/// value, and with `structurizr`, as a C4 element's, which keep to Structurizr's, its
+/// description and link; otherwise its badge's colour and border. Each is changed as it's
 /// typed, but a name taken or blank; with Add Perspective, which starts one kept once it has a
 /// name.
 pub fn perspectives_field(
     ui: &mut Ui,
     id: Id,
     current: &[Perspective],
+    structurizr: bool,
 ) -> Option<Vec<Perspective>> {
     let mut result = None;
     label(ui, "Perspectives", false);
@@ -401,7 +404,10 @@ pub fn perspectives_field(
             for (key, label, value) in [
                 ("description", "Description", &perspective.description),
                 ("value", "Value", &perspective.value),
-            ] {
+            ]
+            .into_iter()
+            .filter(|(key, ..)| structurizr || *key == "value")
+            {
                 if let Some(text) = text_field(
                     ui,
                     row.with(key),
@@ -419,15 +425,20 @@ pub fn perspectives_field(
                     result = Some(perspectives.clone());
                 }
             }
-            if let Some(url) = text_field(
-                ui,
-                row.with("url"),
-                "Link",
-                perspective.url.as_deref().unwrap_or_default(),
-                false,
-                validate_url,
-            ) {
+            if structurizr
+                && let Some(url) = text_field(
+                    ui,
+                    row.with("url"),
+                    "Link",
+                    perspective.url.as_deref().unwrap_or_default(),
+                    false,
+                    validate_url,
+                )
+            {
                 perspectives[i].url = Some(url).filter(|u| !u.trim().is_empty());
+                result = Some(perspectives.clone());
+            }
+            if !structurizr && badge_style(ui, row, &mut perspectives[i]) {
                 result = Some(perspectives.clone());
             }
             if ui.link("Remove").clicked() {
@@ -453,7 +464,10 @@ pub fn perspectives_field(
                 ("Description", draft.description.get_or_insert_default()),
                 ("Value", draft.value.get_or_insert_default()),
                 ("Link", draft.url.get_or_insert_default()),
-            ] {
+            ]
+            .into_iter()
+            .filter(|(label, _)| structurizr || matches!(*label, "Name" | "Value"))
+            {
                 self::label(ui, label, false);
                 let field = ui.add(
                     egui::TextEdit::singleline(text)
@@ -469,6 +483,9 @@ pub fn perspectives_field(
                 });
                 focused |= field.has_focus();
                 left |= field.lost_focus();
+            }
+            if !structurizr {
+                badge_style(ui, id.with("new"), draft);
             }
             let name = draft.name.trim().to_owned();
             let taken = perspectives
@@ -501,6 +518,8 @@ pub fn perspectives_field(
                     description: kept(&draft.description),
                     value: kept(&draft.value),
                     url: kept(&draft.url),
+                    color: draft.color,
+                    dashed: draft.dashed,
                 });
                 result = Some(perspectives.clone());
                 done = true;
@@ -523,4 +542,47 @@ pub fn perspectives_field(
         None => d.remove::<Perspective>(adding),
     });
     result
+}
+
+/// A perspective's badge's Color, none for the accent, and Border, solid or dashed, side by
+/// side. Changes `perspective` and returns whether it changed.
+fn badge_style(ui: &mut Ui, id: Id, perspective: &mut Perspective) -> bool {
+    let mut changed = false;
+    ui.columns(2, |columns| {
+        label(&mut columns[0], "Color", false);
+        egui::ComboBox::from_id_salt(id.with("color"))
+            .selected_text(perspective.color.map_or("None", PerspectiveColor::label))
+            .width(columns[0].available_width())
+            .show_ui(&mut columns[0], |ui| {
+                changed |= ui
+                    .selectable_value(&mut perspective.color, None, "None")
+                    .changed();
+                for color in PerspectiveColor::ALL {
+                    changed |= ui
+                        .selectable_value(&mut perspective.color, Some(color), color.label())
+                        .changed();
+                }
+            })
+            .response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Badge color"));
+        label(&mut columns[1], "Border", false);
+        egui::ComboBox::from_id_salt(id.with("border"))
+            .selected_text(if perspective.dashed {
+                "Dashed"
+            } else {
+                "Solid"
+            })
+            .width(columns[1].available_width())
+            .show_ui(&mut columns[1], |ui| {
+                changed |= ui
+                    .selectable_value(&mut perspective.dashed, false, "Solid")
+                    .changed();
+                changed |= ui
+                    .selectable_value(&mut perspective.dashed, true, "Dashed")
+                    .changed();
+            })
+            .response
+            .widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Badge border"));
+    });
+    changed
 }
