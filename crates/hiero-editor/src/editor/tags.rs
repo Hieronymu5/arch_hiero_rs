@@ -470,19 +470,29 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
-    /// How opaque `element` is drawn at `now`, as its tags and scenes show it, while viewing:
-    /// whole when shown, faint when a scene hides it, and in between as a step brings it in or
-    /// takes it away, in step with how it's painted; `None` when it isn't drawn at all, as
-    /// when tags hide it while viewing without scenes. `hidden` is what they hide now.
+    /// How opaque `element` is drawn at `now`, as its tags and scenes show it: whole when
+    /// shown, faint when tags hide it while editing or a scene hides it while viewing, and in
+    /// between as a step brings it in or takes it away, in step with how it's painted; `None`
+    /// when it isn't drawn at all, as when tags hide it while viewing without scenes. `hidden`
+    /// is what they hide now.
     pub(super) fn opacity_of(&self, element: &Laid<T>, hidden: &Hidden, now: f64) -> Option<f32> {
-        let faint = self.active_scene().map(|_| SCENE_FAINT);
+        let faint = if self.viewing {
+            self.active_scene().map(|_| SCENE_FAINT)
+        } else {
+            Some(EDIT_FAINT)
+        };
         let id = element.id();
         let between = |shown: f64| {
             #[expect(clippy::cast_possible_truncation, reason = "a fraction")]
             let shown = shown.clamp(0.0, 1.0) as f32;
             faint.map(|faint| faint + (1.0 - faint) * shown)
         };
-        if let Some(step) = self.tag.step.as_ref().filter(|_| faint.is_some()) {
+        if let Some(step) = self
+            .tag
+            .step
+            .as_ref()
+            .filter(|_| self.active_scene().is_some())
+        {
             let elapsed = now - step.start;
             let was_hidden = step.before.elements.contains(id);
             match (was_hidden, hidden.elements.contains(id)) {
@@ -880,11 +890,12 @@ impl<T: DiagramView> Editor<T> {
             .layout()
             .iter()
             .filter(|e| !hidden.contains(e.id()))
-            .map(|e| {
-                (
-                    T::drawn_rect(&self.eng, e),
-                    somewhere_hidden.contains(e.id()),
-                )
+            .flat_map(|e| {
+                // With the badge of the perspective shown, so it isn't cut off at the edge.
+                let somewhere = somewhere_hidden.contains(e.id());
+                std::iter::once(T::drawn_rect(&self.eng, e))
+                    .chain(self.badge_rect(e))
+                    .map(move |r| (r, somewhere))
             })
             .collect();
         scene_frame(&shown).map(Frame::Area)

@@ -544,7 +544,8 @@ fn theme_icon(
 
 /// The toolbar's quiet controls on the right: Export SVG and Export draw.io, each shown as the
 /// format and a download icon; then how the canvas is shown: while editing, Grid, which shows
-/// or hides the grid for every diagram; Help, which shows or hides the editor's instructions;
+/// or hides the grid for every diagram; while editing a diagram with tags, the tag buttons;
+/// when its elements have perspectives, the perspective button; Help, which shows or hides the editor's instructions;
 /// then Zoom out, the zoom, which resets it to 100%, and Zoom in. Zooming says the new zoom to
 /// screen readers. They're laid out left to right in a box of their own width, so Tab visits
 /// them in the order they're seen. Returns `"svg"`, `"drawio"`, for a C4 diagram or model
@@ -634,11 +635,20 @@ fn view_controls(
     } else {
         0.0
     };
+    // Viewing or editing, the perspective button, when the diagram's elements have some.
+    let perspectives = editor.perspective_names();
+    let perspective = editor.perspective();
+    let perspective_width = if perspectives.is_empty() {
+        0.0
+    } else {
+        perspective_button_width(ui, perspective.as_deref()) + GAP
+    };
     let width = exports_width
         + GAP
         + GROUP_GAP
         + grid_width
         + tag_width
+        + perspective_width
         + BUTTON.x
         + GAP
         + GROUP_GAP
@@ -691,6 +701,9 @@ fn view_controls(
                     name_width,
                     &tag_font,
                 );
+            }
+            if !perspectives.is_empty() {
+                perspective_button(ui, editor, &perspectives, perspective.as_deref());
             }
             // Shaded while the help shows.
             let help = editor.show_help();
@@ -832,6 +845,147 @@ fn tag_buttons(
         ui.data_mut(|d| d.insert_temp(tag_choice_id(), tag.clone()));
         editor.apply_tag(Some(&tag));
     }
+}
+
+/// The font of the perspective button's name: semibold while a perspective is shown.
+fn perspective_font(shown: Option<&str>) -> egui::FontId {
+    fonts::font_id(
+        13.0,
+        if shown.is_some() {
+            hiero_core::text::Weight::SemiBold
+        } else {
+            hiero_core::text::Weight::Regular
+        },
+    )
+}
+
+/// The size of the perspective button's cube icon, and the room either side of what it holds.
+const CUBE: f32 = 18.0;
+const PERSPECTIVE_PADDING: f32 = 6.0;
+
+/// How wide the perspective button is, showing `shown` or "None".
+fn perspective_button_width(ui: &Ui, shown: Option<&str>) -> f32 {
+    let text = ui
+        .painter()
+        .layout_no_wrap(
+            shown.unwrap_or("None").to_owned(),
+            perspective_font(shown),
+            Color32::PLACEHOLDER,
+        )
+        .size()
+        .x;
+    2.0 * PERSPECTIVE_PADDING + CUBE + 4.0 + text.min(TAG_NAME_MAX) + 4.0 + CHEVRON
+}
+
+/// The toolbar's perspective button, viewing or editing, when the diagram's elements have
+/// perspectives: a cube with one face shaded, the perspective shown (or "None"), and a chevron,
+/// which lists None and each perspective to choose from. Shaded while a perspective is shown
+/// or the list is open.
+fn perspective_button(
+    ui: &mut Ui,
+    editor: &mut dyn DiagramEditor,
+    names: &[String],
+    shown: Option<&str>,
+) {
+    let menu_id = egui::Id::unique("hiero-app.perspective-menu");
+    let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
+    let width = perspective_button_width(ui, shown);
+    let font = perspective_font(shown);
+    let label = match shown {
+        Some(name) => format!("Perspective: {name}. Choose another"),
+        None => "Perspective: None. Choose a perspective".to_owned(),
+    };
+    let button = quiet_button(
+        ui,
+        egui::vec2(width, 24.0),
+        &label,
+        true,
+        Some(shown.is_some() || open),
+        |p, c, col| {
+            let left = c.x - width / 2.0 + PERSPECTIVE_PADDING;
+            cube_icon(p, egui::pos2(left + CUBE / 2.0, c.y), col);
+            let mut job = egui::text::LayoutJob::simple_singleline(
+                shown.unwrap_or("None").to_owned(),
+                font.clone(),
+                col,
+            );
+            job.wrap = egui::text::TextWrapping::truncate_at_width(TAG_NAME_MAX);
+            let galley = p.layout_job(job);
+            let text = egui::Rect::from_min_size(
+                egui::pos2(left + CUBE + 4.0, c.y - galley.size().y / 2.0),
+                galley.size(),
+            );
+            p.galley(text.min, galley, col);
+            // A chevron down, after the name.
+            let at = egui::pos2(text.right() + 4.0 + CHEVRON / 2.0, c.y);
+            p.line(
+                vec![
+                    at + egui::vec2(-3.0, -1.5),
+                    at + egui::vec2(0.0, 1.5),
+                    at + egui::vec2(3.0, -1.5),
+                ],
+                egui::Stroke::new(1.5, col),
+            );
+        },
+    )
+    .on_hover_text("Choose perspective");
+    let mut chosen = None;
+    egui::Popup::menu(&button)
+        .id(menu_id)
+        .align(egui::RectAlign::BOTTOM_END)
+        .show(|ui| {
+            ui.label(RichText::new("Perspective").small().weak());
+            let none = std::iter::once(None);
+            for name in none.chain(names.iter().map(|n| Some(n.as_str()))) {
+                let current = name == shown;
+                let text = format!(
+                    "{}  {}",
+                    if current { "✓" } else { "   " },
+                    name.unwrap_or("None")
+                );
+                let text = if current {
+                    RichText::new(text).color(palette(ui).accent).strong()
+                } else {
+                    RichText::new(text)
+                };
+                if ui.button(text).clicked() {
+                    chosen = Some(name.map(str::to_owned));
+                }
+            }
+        });
+    if let Some(name) = chosen {
+        editor.set_perspective(name.as_deref());
+    }
+}
+
+/// Paints the prototype's 18px cube, drawn on a 20-unit grid, with its right face filled.
+fn cube_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
+    let scale = CUBE / 20.0;
+    let at = |x: f32, y: f32| center + egui::vec2(x - 10.0, y - 10.0) * scale;
+    painter.add(egui::Shape::convex_polygon(
+        vec![
+            at(10.0, 10.0),
+            at(16.5, 6.25),
+            at(16.5, 13.75),
+            at(10.0, 17.5),
+        ],
+        color,
+        egui::Stroke::NONE,
+    ));
+    let stroke = egui::Stroke::new(1.6 * scale, color);
+    painter.add(egui::Shape::closed_line(
+        vec![
+            at(10.0, 2.5),
+            at(16.5, 6.25),
+            at(16.5, 13.75),
+            at(10.0, 17.5),
+            at(3.5, 13.75),
+            at(3.5, 6.25),
+        ],
+        stroke,
+    ));
+    painter.line(vec![at(3.5, 6.25), at(10.0, 10.0), at(16.5, 6.25)], stroke);
+    painter.line_segment([at(10.0, 10.0), at(10.0, 17.5)], stroke);
 }
 
 /// A quiet toolbar button, set apart from the buttons that change the diagram: no face, its

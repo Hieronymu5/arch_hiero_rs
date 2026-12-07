@@ -548,11 +548,9 @@ pub fn set_show_grid(ctx: &egui::Context, show: bool) {
 pub struct Editor<T: DiagramView> {
     pub eng: Engine<T>,
     view: View,
-    /// While viewing, the perspective shown, such as "Security": each element's value from it.
+    /// The perspective shown, such as "Security": each element's value from it, viewing or
+    /// editing.
     perspective: Option<String>,
-    /// Whether the page draws the perspective's select itself, as a C4 model's does in its
-    /// view bar, rather than the editor drawing it above the canvas.
-    perspective_elsewhere: bool,
     /// Set until the canvas is first drawn, when the diagram has no zoom of its own yet: if it's
     /// being viewed then, it's zoomed out to fit.
     fit_pending: bool,
@@ -677,7 +675,6 @@ impl<T: DiagramView> Editor<T> {
             eng,
             view,
             perspective: None,
-            perspective_elsewhere: false,
             fit_pending: false,
             fit_exact: false,
             start_pending: false,
@@ -787,84 +784,53 @@ impl<T: DiagramView> Editor<T> {
         self.viewing
     }
 
-    /// While viewing, the names of the perspectives the diagram's elements have, in
-    /// alphabetical order; none while editing.
+    /// The names of the perspectives the diagram's elements have, in alphabetical order.
     pub fn perspective_names(&self) -> Vec<String> {
-        if !self.viewing {
-            return Vec::new();
-        }
         let mut names = T::perspectives(&self.eng);
         names.sort_by_key(|n| n.to_lowercase());
         names
     }
 
-    /// Leaves the perspective's select to the page, which draws it with
-    /// [`Editor::perspective_select`], rather than above the canvas.
-    pub fn set_perspective_elsewhere(&mut self, elsewhere: bool) {
-        self.perspective_elsewhere = elsewhere;
+    /// The perspective shown, if any.
+    pub fn perspective(&self) -> Option<&str> {
+        self.perspective.as_deref()
     }
 
-    /// On one line, right to left: the select of the perspective to show, or none, styled as
-    /// the forms' selects are, then its label. For a right-to-left layout.
-    pub fn perspective_select(&mut self, ui: &mut Ui, names: &[String]) {
-        let chosen = self.perspective.clone();
-        let font = egui::FontId::proportional(14.0);
-        // Wide enough for the longest name, and at least 160pt, as the prototype's 10rem.
-        let longest = names
-            .iter()
-            .map(|name| {
-                ui.fonts_mut(|f| {
-                    f.layout_no_wrap(name.clone(), font.clone(), egui::Color32::WHITE)
-                        .size()
-                        .x
-                })
-            })
-            .fold(0.0, f32::max);
-        let width = (longest + 40.0).clamp(160.0, 320.0);
-        ui.scope(|ui| {
-            crate::theme::form_style(ui);
-            ui.style_mut().spacing.button_padding = egui::vec2(10.0, 4.0);
-            ui.style_mut()
-                .text_styles
-                .insert(egui::TextStyle::Button, font.clone());
-            ui.style_mut()
-                .text_styles
-                .insert(egui::TextStyle::Body, font.clone());
-            egui::ComboBox::from_id_salt(self.salt.with("perspective"))
-                .width(width)
-                .truncate()
-                .selected_text(chosen.as_deref().unwrap_or("None"))
-                .show_ui(ui, |ui| {
-                    ui.selectable_value(&mut self.perspective, None, "None");
-                    for name in names {
-                        ui.selectable_value(&mut self.perspective, Some(name.clone()), name);
-                    }
-                })
-                .response
-                .widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Perspective to show")
-                });
-        });
-        ui.add_space(8.0);
-        // Smaller than a form's labels, as the select's text is.
-        ui.label(
-            egui::RichText::new("Perspective").font(crate::fonts::font_id(
-                14.0,
-                hiero_core::text::Weight::SemiBold,
-            )),
-        );
-        if self.perspective != chosen {
-            self.eng.announcement = match &self.perspective {
+    /// Shows the perspective `name`, or none, as choosing it on the page's toolbar does, and
+    /// says so to screen readers.
+    pub fn set_perspective(&mut self, name: Option<&str>) {
+        let name = name.map(str::to_owned);
+        if self.perspective != name {
+            self.eng.announcement = match &name {
                 Some(name) => format!("Showing the {name} perspective."),
                 None => "Showing no perspective.".into(),
             };
         }
+        self.perspective = name;
     }
 
-    /// Shows the perspective `name` while viewing, or none, as choosing it above the canvas
-    /// does.
-    pub fn set_perspective(&mut self, name: Option<&str>) {
-        self.perspective = name.map(str::to_owned);
+    /// Where `element`'s badge is drawn for the perspective shown, in canvas pixels, if it has
+    /// one: centred on its top-right corner, as wide as its text in bold at the arrows' text
+    /// size, with its padding.
+    pub(super) fn badge_rect(&self, element: &Laid<T>) -> Option<Rect> {
+        let name = self.perspective.as_deref()?;
+        let Some(Some(perspective)) = T::perspective_of(element, name) else {
+            return None;
+        };
+        let text = hiero_core::perspectives::badge_text(&perspective);
+        let width = hiero_core::text::MeasureText::width(
+            hiero_core::text::font_metrics(),
+            text,
+            hiero_core::look::ARROW_LABEL_SIZE,
+            hiero_core::text::Weight::Bold,
+        ) + 2.0 * badge_padding();
+        let height = badge_height();
+        Some(Rect::new(
+            element.rect.right() - width / 2.0,
+            element.rect.y - height / 2.0,
+            width,
+            height,
+        ))
     }
 
     /// With a perspective shown, the ids of the elements faded for not having it, and those
@@ -948,8 +914,6 @@ impl<T: DiagramView> Editor<T> {
             return;
         }
         let border_width = xf.len(BADGE_BORDER);
-        let height = xf.len(badge_height());
-        let padding = xf.len(badge_padding());
         for (element, perspective, opacity) in badged {
             let (fill, border, text) = match perspective.color {
                 Some(color) => {
@@ -960,24 +924,21 @@ impl<T: DiagramView> Editor<T> {
                         crate::widgets::shown_color(ui, BADGE_TEXT),
                     )
                 }
-                None if perspective.dashed => {
-                    (paper, Some(colors.accent), ui.visuals().text_color())
-                }
-                None => (colors.accent, None, colors.on_accent),
+                // Neutral, as the canvas's text and paper are, not the app's accent.
+                None if perspective.dashed => (paper, Some(colors.text), colors.text),
+                None => (colors.text, None, paper),
             };
             // The badge is on its own box's top-right corner, not above what stands on it.
-            let rect = xf.rect(element.rect);
+            let Some(at) = self.badge_rect(element) else {
+                continue;
+            };
+            let badge = xf.rect(at);
             let galley = painter.layout_no_wrap(
                 hiero_core::perspectives::badge_text(&perspective).to_owned(),
                 crate::fonts::font_id(font_size, hiero_core::text::Weight::Bold),
                 text.gamma_multiply(opacity),
             );
-            let size = egui::vec2(galley.size().x + 2.0 * padding, height);
-            let badge = egui::Rect::from_min_size(
-                egui::pos2(rect.right() - size.x / 2.0, rect.top() - size.y / 2.0),
-                size,
-            );
-            let radius = size.y / 2.0;
+            let radius = badge.height() / 2.0;
             painter.rect_filled(badge, radius, fill.gamma_multiply(opacity));
             if let Some(border) = border {
                 let stroke = egui::Stroke::new(border_width, border.gamma_multiply(opacity));
@@ -1363,26 +1324,6 @@ impl<T: DiagramView> Editor<T> {
         let perspectives = self.perspective_names();
         if !perspectives.contains(&self.perspective.clone().unwrap_or_default()) {
             self.perspective = None;
-        }
-        // While viewing, the perspective to show, as Structurizr's do: on one line above the
-        // diagram, on the right, unless the page shows it.
-        if !perspectives.is_empty() && !self.perspective_elsewhere {
-            egui::Frame::new()
-                .inner_margin(egui::Margin {
-                    left: inset,
-                    right: inset,
-                    top: 0,
-                    bottom: 6,
-                })
-                .show(ui, |ui| {
-                    // One line, as tall as the select.
-                    let size = egui::vec2(ui.available_width(), 32.0);
-                    ui.allocate_ui_with_layout(
-                        size,
-                        egui::Layout::right_to_left(egui::Align::Center),
-                        |ui| self.perspective_select(ui, &perspectives),
-                    );
-                });
         }
         // While editing, wide enough for the properties, as the prototype's 18rem.
         const SIDEBAR_WIDTH: f32 = 290.0;
@@ -2063,8 +2004,18 @@ impl<T: DiagramView> Editor<T> {
         // While viewing, the paper is only as big as the drawing, so there's no empty paper to
         // scroll to.
         let area = if self.viewing {
-            // The legend can reach past the canvas's edge, and the paper holds it.
-            let bounds = self.still_scene().bounds;
+            // The legend can reach past the canvas's edge, and the paper holds it, as it does
+            // the badges of the perspective shown, centred on their elements' corners.
+            let badges: Vec<Rect> = self
+                .eng
+                .layout()
+                .iter()
+                .filter_map(|e| self.badge_rect(e))
+                .collect();
+            let bounds = hiero_core::tags::bounds_of(
+                std::iter::once(self.still_scene().bounds).chain(badges),
+            )
+            .unwrap_or_default();
             let canvas = self.eng.canvas();
             let canvas = Size::new(
                 canvas.width.max(bounds.right() + GRID),
@@ -2205,9 +2156,8 @@ impl<T: DiagramView> Editor<T> {
             }
         };
         self.paint_link_marks(&painter, &scene, xf, &displayed, dragging, &hidden.elements);
-        if self.viewing {
-            self.paint_perspective(&painter, xf, &displayed, &hidden, now, ui);
-        }
+        // Viewing or editing.
+        self.paint_perspective(&painter, xf, &displayed, &hidden, now, ui);
         if !self.viewing {
             self.paint_applying_rings(&painter, xf, &displayed, palette(ui).accent);
         }
@@ -3270,6 +3220,17 @@ pub trait DiagramEditor {
     fn applying_tag(&self) -> Option<String>;
     /// Starts applying the tag `id` by clicking elements, or stops with `None`.
     fn apply_tag(&mut self, id: Option<&str>);
+    /// The names of the perspectives the diagram's elements have, in alphabetical order, for
+    /// the toolbar's Perspective button; none for a diagram whose type has no perspectives.
+    fn perspective_names(&self) -> Vec<String> {
+        Vec::new()
+    }
+    /// The perspective shown, if any.
+    fn perspective(&self) -> Option<String> {
+        None
+    }
+    /// Shows the perspective `name`, or none.
+    fn set_perspective(&mut self, _name: Option<&str>) {}
     /// How large the canvas is drawn, as a whole percentage.
     fn zoom_percent(&self) -> u32;
     /// The zoom to remember as the user's own: none while it's the one a scene's camera set.
@@ -3438,6 +3399,18 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
 
     fn applying_tag(&self) -> Option<String> {
         Editor::applying_tag(self).map(str::to_owned)
+    }
+
+    fn perspective_names(&self) -> Vec<String> {
+        Editor::perspective_names(self)
+    }
+
+    fn perspective(&self) -> Option<String> {
+        Editor::perspective(self).map(str::to_owned)
+    }
+
+    fn set_perspective(&mut self, name: Option<&str>) {
+        Editor::set_perspective(self, name);
     }
 
     fn apply_tag(&mut self, id: Option<&str>) {
