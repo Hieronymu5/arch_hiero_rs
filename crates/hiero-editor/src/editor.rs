@@ -442,8 +442,35 @@ const VIEW_HELP: &str = concat!(
 /// How far the pointer moves, in canvas pixels, before a press on empty canvas draws a box.
 const SELECT_THRESHOLD: f64 = 3.0;
 
+/// Link marks as made: for the content's changes, what tags hid, and the perspective shown,
+/// which moves a mark below its badge.
+type LinkMarks = (
+    u64,
+    std::collections::BTreeSet<ElementId>,
+    Option<String>,
+    Vec<Node>,
+);
+
 /// The text on a perspective's badge of its own colour, as on the diagrams' coloured shapes.
 const BADGE_TEXT: &str = "#1b1f24";
+
+/// How thick a perspective badge's border is, in canvas pixels.
+const BADGE_BORDER: f64 = 2.0;
+
+/// A perspective badge's padding either side of its text, in canvas pixels, its border
+/// included.
+fn badge_padding() -> f64 {
+    hiero_core::look::ARROW_LABEL_SIZE * 0.5 + BADGE_BORDER
+}
+
+/// How tall a perspective badge is, in canvas pixels: a line of bold text at the arrows' text
+/// size, with its padding and border above and below.
+fn badge_height() -> f64 {
+    let size = hiero_core::look::ARROW_LABEL_SIZE;
+    let metrics = hiero_core::text::font_metrics();
+    let weight = hiero_core::text::Weight::Bold;
+    (metrics.ascent(weight) - metrics.descent(weight)) * size + 2.0 * (size * 0.125 + BADGE_BORDER)
+}
 
 /// The outline of a pill filling `rect`, its ends half circles, as points round it, closed.
 fn pill(rect: egui::Rect) -> Vec<egui::Pos2> {
@@ -540,7 +567,7 @@ pub struct Editor<T: DiagramView> {
     cache: PaintCache,
     scene_cache: Option<(u64, Scene)>,
     /// The marks on the elements that open a diagram, for the content they were made from.
-    link_marks: Option<(u64, std::collections::BTreeSet<ElementId>, Vec<Node>)>,
+    link_marks: Option<LinkMarks>,
     /// The diagram's tags and scenes, and what's shown of them.
     tag: tags::TagState,
     /// A name or an arrow's text being typed in place on the canvas.
@@ -920,7 +947,9 @@ impl<T: DiagramView> Editor<T> {
         if font_size < 1.0 {
             return;
         }
-        let border_width = xf.len(2.0);
+        let border_width = xf.len(BADGE_BORDER);
+        let height = xf.len(badge_height());
+        let padding = xf.len(badge_padding());
         for (element, perspective, opacity) in badged {
             let (fill, border, text) = match perspective.color {
                 Some(color) => {
@@ -940,12 +969,10 @@ impl<T: DiagramView> Editor<T> {
             let rect = xf.rect(element.rect);
             let galley = painter.layout_no_wrap(
                 hiero_core::perspectives::badge_text(&perspective).to_owned(),
-                crate::fonts::font_id(font_size, hiero_core::text::Weight::Regular),
+                crate::fonts::font_id(font_size, hiero_core::text::Weight::Bold),
                 text.gamma_multiply(opacity),
             );
-            let padding =
-                egui::vec2(font_size * 0.5, font_size * 0.125) + egui::Vec2::splat(border_width);
-            let size = galley.size() + 2.0 * padding;
+            let size = egui::vec2(galley.size().x + 2.0 * padding, height);
             let badge = egui::Rect::from_min_size(
                 egui::pos2(rect.right() - size.x / 2.0, rect.top() - size.y / 2.0),
                 size,
@@ -972,7 +999,8 @@ impl<T: DiagramView> Editor<T> {
                     );
                 }
             }
-            painter.galley(badge.min + padding, galley, text.gamma_multiply(opacity));
+            let at = badge.center() - galley.size() / 2.0;
+            painter.galley(at, galley, text.gamma_multiply(opacity));
         }
     }
 
@@ -1195,7 +1223,22 @@ impl<T: DiagramView> Editor<T> {
         let scene = T::scene(&self.eng, std::slice::from_ref(element), None);
         let color = first_text_color(&scene.nodes, &scene.text_color)
             .unwrap_or_else(|| scene.text_color.clone());
-        link_mark(T::link_mark_at(&self.eng, element), &color, bold)
+        link_mark(self.link_mark_place(element), &color, bold)
+    }
+
+    /// Where `element`'s link mark goes: where its type puts it, or, while the perspective
+    /// shown badges it, below the badge on its top-right corner, so the badge doesn't cover it.
+    fn link_mark_place(&self, element: &Laid<T>) -> Point {
+        let at = T::link_mark_at(&self.eng, element);
+        let badged = self
+            .perspective
+            .as_deref()
+            .is_some_and(|name| matches!(T::perspective_of(element, name), Some(Some(_))));
+        if !badged {
+            return at;
+        }
+        let below = element.rect.y + badge_height() / 2.0 + hiero_core::look::LINK_MARK_GAP;
+        Point::new(at.x, at.y.max(below))
     }
 
     /// Shows the mark in the top-right corner of each element in `elements` that opens a
@@ -1211,8 +1254,11 @@ impl<T: DiagramView> Editor<T> {
     ) {
         let changes = self.eng.changes();
         let marks = match &self.link_marks {
-            Some((made, was_hidden, marks))
-                if !dragging && *made == changes && was_hidden == hidden =>
+            Some((made, was_hidden, perspective, marks))
+                if !dragging
+                    && *made == changes
+                    && was_hidden == hidden
+                    && *perspective == self.perspective =>
             {
                 marks.clone()
             }
@@ -1223,7 +1269,14 @@ impl<T: DiagramView> Editor<T> {
                     .filter(|e| self.opens(&e.el).is_some() && !hidden.contains(&e.el.id))
                     .map(|e| self.link_mark_for(e, false))
                     .collect();
-                self.link_marks = (!dragging).then(|| (changes, hidden.clone(), marks.clone()));
+                self.link_marks = (!dragging).then(|| {
+                    (
+                        changes,
+                        hidden.clone(),
+                        self.perspective.clone(),
+                        marks.clone(),
+                    )
+                });
                 marks
             }
         };
