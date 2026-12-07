@@ -110,6 +110,13 @@ pub enum Dialog {
     },
     /// How to import a Structurizr workspace.
     StructurizrImport(Box<crate::structurizr_import::StructurizrImportForm>),
+    /// The app's version, its settings, and what it keeps, opened from the version.
+    About {
+        /// Whether the files kept are listed.
+        details: bool,
+        /// Whether Clear All Data was pressed, so it asks to be sure.
+        confirming: bool,
+    },
 }
 
 /// Why a diagram couldn't be opened.
@@ -1233,6 +1240,51 @@ impl App {
                 self.outcome = Some(Outcome::error(format!("“{name}” couldn't be deleted. {e}")));
             }
         }
+        self.refresh_list();
+    }
+
+    /// Deletes every diagram in the database in use, with its sub diagrams and history, and
+    /// puts every setting back to its default, as the About dialog's Clear All Data does.
+    pub fn clear_all_data(&mut self, ctx: &egui::Context) {
+        let tops: Vec<DiagramId> = self
+            .list
+            .iter()
+            .filter(|s| s.parent.is_none())
+            .map(|s| s.meta.id.clone())
+            .collect();
+        let mut failed = None;
+        for id in tops {
+            match self.worker.call(|reply| Request::Delete {
+                id: id.clone(),
+                reply,
+            }) {
+                Ok(deleted) => {
+                    for gone in &deleted {
+                        self.undo.remove(gone);
+                    }
+                }
+                Err(e) => failed = Some(e),
+            }
+        }
+        self.open = None;
+        self.save_due = None;
+        self.expanded.clear();
+        self.viewed.clear();
+        self.theme = egui::ThemePreference::System;
+        ctx.set_theme(self.theme);
+        self.accent = hiero_editor::theme::Accent::default();
+        hiero_editor::theme::set_accent(ctx, self.accent);
+        self.accent_brightness = hiero_editor::theme::Brightness::default();
+        hiero_editor::theme::set_accent_brightness(ctx, self.accent_brightness);
+        self.background_brightness = hiero_editor::theme::Brightness::default();
+        hiero_editor::theme::set_background_brightness(ctx, self.background_brightness);
+        hiero_editor::editor::set_show_grid(ctx, true);
+        crate::zoom_memory::clear(ctx);
+        self.new_type = DiagramTypeId::by_label()[0];
+        self.outcome = Some(match failed {
+            None => Outcome::ok("Cleared Arch Hiero's data."),
+            Some(e) => Outcome::error(format!("Some diagrams couldn't be deleted. {e}")),
+        });
         self.refresh_list();
     }
 

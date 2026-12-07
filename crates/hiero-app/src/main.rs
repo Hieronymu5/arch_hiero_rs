@@ -1,6 +1,7 @@
 //! Arch Hiero: a native diagramming app. Diagrams are kept in a local SQLite database, with
 //! versions saved on request and every change saved as it's made.
 
+mod about;
 mod app;
 mod c4_model;
 mod devtools;
@@ -24,6 +25,9 @@ use hiero_core::model::DiagramTypeId;
 use hiero_editor::theme::Accent;
 use hiero_store::Store;
 use hiero_store::locations::Locations;
+
+/// The app's name to eframe, which keeps its settings in a folder named after it.
+pub const APP_ID: &str = "Arch Hiero";
 
 const THEME_KEY: &str = "theme";
 const ACCENT_KEY: &str = "accent";
@@ -212,7 +216,7 @@ impl eframe::App for Shell {
         app.handle_events();
         app.top_bar(ui);
         if matches!(app.page, Page::List) {
-            App::version_bar(ui);
+            app.version_bar(ui);
         }
         // The editor lines up its own toolbar; its panels and canvas fill the window.
         egui::CentralPanel::default_margins().show(ui, |ui| match app.page.clone() {
@@ -250,7 +254,7 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "Arch Hiero",
+        APP_ID,
         options,
         Box::new(|cc| Ok(Box::new(Shell::start(cc)))),
     )

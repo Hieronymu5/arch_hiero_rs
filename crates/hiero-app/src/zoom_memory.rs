@@ -40,6 +40,16 @@ pub fn remembered_as(ctx: &Context, kept: &str) -> Option<u32> {
         .map(|(_, percent)| percent)
 }
 
+/// How many diagrams' and views' zooms are kept.
+pub fn count(ctx: &Context) -> usize {
+    zooms(ctx).len()
+}
+
+/// Forgets every zoom kept.
+pub fn clear(ctx: &Context) {
+    ctx.data_mut(|d| d.insert_persisted(key(), Vec::<(String, u32)>::new()));
+}
+
 /// Keeps `percent` as the zoom kept as `kept`.
 pub fn remember_as(ctx: &Context, kept: &str, percent: u32) {
     let mut zooms = zooms(ctx);
@@ -71,6 +81,9 @@ mod tests {
             remember(&ctx, &DiagramId(format!("x{i}")), 100);
         }
         assert_eq!(remembered(&ctx, &a), None);
+        assert_eq!(count(&ctx), KEPT);
+        clear(&ctx);
+        assert_eq!(count(&ctx), 0);
     }
 
     #[test]

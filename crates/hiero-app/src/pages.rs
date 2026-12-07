@@ -988,6 +988,181 @@ fn cube_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
     painter.line_segment([at(10.0, 10.0), at(10.0, 17.5)], stroke);
 }
 
+/// The version and build date, at 12pt and muted, as a button: in the accent and underlined
+/// while hovered.
+fn version_button(ui: &mut Ui) -> egui::Response {
+    let text = crate::format::version_and_build();
+    // As the prototype's 0.75rem.
+    let font = egui::FontId::proportional(12.0);
+    let galley = ui
+        .painter()
+        .layout_no_wrap(text.clone(), font, Color32::PLACEHOLDER);
+    let size = galley.size() + egui::vec2(8.0, 8.0);
+    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(
+            egui::Role::Button,
+            true,
+            format!("{text}. About Arch Hiero"),
+        )
+    });
+    let colors = palette(ui);
+    let color = if response.hovered() {
+        colors.accent
+    } else {
+        ui.visuals().weak_text_color()
+    };
+    let at = rect.center() - galley.size() / 2.0;
+    let bottom = at.y + galley.size().y;
+    let width = galley.size().x;
+    ui.painter().galley(at, galley, color);
+    if response.hovered() {
+        ui.painter().hline(
+            at.x..=at.x + width,
+            bottom - 1.0,
+            egui::Stroke::new(1.0, color),
+        );
+    }
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            rect,
+            4,
+            egui::Stroke::new(2.0, colors.accent),
+            egui::StrokeKind::Inside,
+        );
+    }
+    response.on_hover_text("About Arch Hiero and its data")
+}
+
+/// What's chosen in the About dialog.
+enum AboutChoice {
+    Stay,
+    Close,
+    Clear,
+}
+
+/// The About dialog: the version and build date, the settings in use, and what's kept on this
+/// computer, the files listed with Show Details; then Clear All Data, which asks to be sure,
+/// and Close.
+fn about_dialog(ui: &mut Ui, app: &App, details: &mut bool, confirming: &mut bool) -> AboutChoice {
+    use crate::about;
+    let mut choice = AboutChoice::Stay;
+    let rows = |ui: &mut Ui, id: &str, rows: &[(&str, String)]| {
+        // The names in one column through the dialog, so the values line up.
+        egui::Grid::new(id)
+            .num_columns(2)
+            .min_col_width(170.0)
+            .spacing([16.0, 6.0])
+            .show(ui, |ui| {
+                for (name, value) in rows {
+                    ui.label(RichText::new(*name).weak());
+                    ui.label(value);
+                    ui.end_row();
+                }
+            });
+    };
+    let heading = |ui: &mut Ui, text: &str| {
+        ui.add_space(12.0);
+        ui.label(RichText::new(text).font(fonts::bold(15.0)));
+        ui.add_space(4.0);
+    };
+    // Bold, at the headings' size.
+    let size = egui::TextStyle::Heading.resolve(ui.style()).size;
+    ui.label(RichText::new("About Arch Hiero").font(fonts::bold(size)));
+    ui.add_space(8.0);
+    rows(
+        ui,
+        "about-version",
+        &[
+            ("Version", env!("CARGO_PKG_VERSION").to_owned()),
+            ("Built", date(env!("ARCH_HIERO_BUILT"))),
+        ],
+    );
+    heading(ui, "Settings");
+    let settings = about::Settings {
+        theme: app.theme,
+        accent: app.accent,
+        accent_brightness: app.accent_brightness,
+        background_brightness: app.background_brightness,
+        grid: show_grid(ui.ctx()),
+        new_type: app.new_type,
+    };
+    rows(ui, "about-settings", &settings.rows());
+    heading(ui, "Storage");
+    let files = about::stored(
+        &app.databases.path,
+        app.list.len(),
+        zoom_memory::count(ui.ctx()),
+    );
+    rows(
+        ui,
+        "about-storage",
+        &[
+            ("Diagrams", app.list.len().to_string()),
+            ("Storage used", about::summary(&files)),
+        ],
+    );
+    ui.add_space(6.0);
+    let toggle = if *details {
+        "Hide Details"
+    } else {
+        "Show Details"
+    };
+    if ui.link(toggle).clicked() {
+        *details = !*details;
+    }
+    if *details {
+        ui.add_space(4.0);
+        egui::Grid::new("about-files")
+            .num_columns(3)
+            .spacing([16.0, 6.0])
+            .striped(true)
+            .show(ui, |ui| {
+                for heading in ["File", "Stored", "Size"] {
+                    ui.label(RichText::new(heading).weak());
+                }
+                ui.end_row();
+                for file in &files {
+                    ui.label(RichText::new(&file.name).monospace())
+                        .on_hover_text(file.path.display().to_string());
+                    ui.label(&file.holds);
+                    ui.label(about::format_bytes(file.bytes));
+                    ui.end_row();
+                }
+            });
+    }
+    ui.add_space(12.0);
+    if *confirming {
+        ui.label(error_text(
+            ui,
+            "This will delete every diagram in this database, with its history, and reset all \
+             settings for Arch Hiero. This can’t be undone.",
+        ));
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if page_button(ui, "Cancel", false).clicked() {
+                *confirming = false;
+            }
+            if danger_button(ui, "Clear All Data").clicked() {
+                choice = AboutChoice::Clear;
+            }
+        });
+    } else {
+        ui.horizontal(|ui| {
+            if danger_button(ui, "Clear All Data").clicked() {
+                *confirming = true;
+            }
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if page_button(ui, "Close", true).clicked() {
+                    choice = AboutChoice::Close;
+                }
+            });
+        });
+    }
+    choice
+}
+
 /// A quiet toolbar button, set apart from the buttons that change the diagram: no face, its
 /// icon in the muted text colour, shaded in the accent while hovered, or while `pressed` is
 /// `Some(true)` for a toggle. One that can't be used is faded but stays focusable, so focus
@@ -1570,9 +1745,10 @@ impl App {
 
     // The list of diagrams
 
-    /// The app's version and build date, small in the home page's bottom-right corner. Shown
-    /// before the page's central panel, so the list stops above it.
-    pub fn version_bar(ui: &mut Ui) {
+    /// The app's version and build date, small in the home page's bottom-right corner, which
+    /// opens the About dialog. Shown before the page's central panel, so the list stops above
+    /// it.
+    pub fn version_bar(&mut self, ui: &mut Ui) {
         let fill = ui.visuals().panel_fill;
         egui::Panel::bottom("version")
             .resizable(false)
@@ -1584,11 +1760,12 @@ impl App {
             )
             .show(ui, |ui| {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(
-                        RichText::new(crate::format::version_and_build())
-                            .small()
-                            .weak(),
-                    );
+                    if version_button(ui).clicked() {
+                        self.dialog = Some(Dialog::About {
+                            details: false,
+                            confirming: false,
+                        });
+                    }
                 });
             });
     }
@@ -2462,7 +2639,19 @@ impl App {
         let mut keep = true;
         let mut next: Option<Action> = None;
         let mut dialog = dialog;
-        let modal = egui::Modal::new(egui::Id::unique("dialog")).show(ctx, |ui| {
+        // Roomy, and set off from the page by the inputs' stronger border.
+        let style = ctx.global_style();
+        let colors = if style.visuals.dark_mode {
+            hiero_editor::theme::DARK
+        } else {
+            hiero_editor::theme::LIGHT
+        };
+        let frame = egui::Frame::popup(&style)
+            .inner_margin(24)
+            .stroke(egui::Stroke::new(1.5, colors.input_border));
+        let modal = egui::Modal::new(egui::Id::unique("dialog"))
+            .frame(frame)
+            .show(ctx, |ui| {
             ui.set_width(420.0);
             match &mut dialog {
                 Dialog::DeleteDiagram {
@@ -2582,6 +2771,20 @@ impl App {
                             next = Some(Box::new(move |app| {
                                 app.import_files(*files, &file_name, &report);
                             }));
+                            keep = false;
+                        }
+                    }
+                }
+                Dialog::About {
+                    details,
+                    confirming,
+                } => {
+                    match about_dialog(ui, self, details, confirming) {
+                        AboutChoice::Stay => {}
+                        AboutChoice::Close => keep = false,
+                        AboutChoice::Clear => {
+                            let ctx = ui.ctx().clone();
+                            next = Some(Box::new(move |app| app.clear_all_data(&ctx)));
                             keep = false;
                         }
                     }
