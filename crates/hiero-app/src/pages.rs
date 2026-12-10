@@ -1053,7 +1053,13 @@ enum AboutChoice {
 /// The About dialog: the version and build date, the settings in use, and what's kept on this
 /// computer, the files listed with Show Details; then Clear All Data, which asks to be sure,
 /// and Close.
-fn about_dialog(ui: &mut Ui, app: &App, details: &mut bool, confirming: &mut bool) -> AboutChoice {
+fn about_dialog(
+    ui: &mut Ui,
+    app: &App,
+    details: &mut bool,
+    confirming: &mut bool,
+    elapsed: f64,
+) -> AboutChoice {
     use crate::about;
     let mut choice = AboutChoice::Stay;
     let rows = |ui: &mut Ui, id: &str, rows: &[(&str, String)]| {
@@ -1075,18 +1081,45 @@ fn about_dialog(ui: &mut Ui, app: &App, details: &mut bool, confirming: &mut boo
         ui.label(RichText::new(text).font(fonts::bold(15.0)));
         ui.add_space(4.0);
     };
-    // Bold, at the headings' size.
-    let size = egui::TextStyle::Heading.resolve(ui.style()).size;
-    ui.label(RichText::new("About Arch Hiero").font(fonts::bold(size)));
-    ui.add_space(8.0);
-    rows(
-        ui,
-        "about-version",
-        &[
-            ("Version", env!("CARGO_PKG_VERSION").to_owned()),
-            ("Built", date(env!("ARCH_HIERO_BUILT"))),
-        ],
+    // The logo, as the app's icon, beside the title, the version, and when it was built, over
+    // a rule.
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 20.0;
+        about_logo(ui, about::shade_angle(elapsed));
+        ui.vertical(|ui| {
+            // Bold, at the headings' size.
+            let size = egui::TextStyle::Heading.resolve(ui.style()).size;
+            ui.label(RichText::new("About Arch Hiero").font(fonts::bold(size)));
+            ui.add_space(6.0);
+            egui::Grid::new("about-version")
+                .num_columns(2)
+                .spacing([16.0, 6.0])
+                .show(ui, |ui| {
+                    for (name, value) in [
+                        ("Version", env!("CARGO_PKG_VERSION").to_owned()),
+                        ("Built", date(env!("ARCH_HIERO_BUILT"))),
+                    ] {
+                        ui.label(RichText::new(name).weak());
+                        ui.label(value);
+                        ui.end_row();
+                    }
+                });
+        });
+    });
+    // The light keeps turning until it's done.
+    if elapsed < 2.5 {
+        ui.ctx().request_repaint();
+    }
+    ui.add_space(16.0);
+    let rule = palette(ui).border;
+    let width = ui.available_width();
+    let (line, _) = ui.allocate_exact_size(egui::vec2(width, 1.0), egui::Sense::hover());
+    ui.painter().hline(
+        line.x_range(),
+        line.center().y,
+        egui::Stroke::new(1.0, rule),
     );
+    ui.add_space(4.0);
     heading(ui, "Settings");
     let settings = about::Settings {
         theme: app.theme,
@@ -1169,6 +1202,111 @@ fn about_dialog(ui: &mut Ui, app: &App, details: &mut bool, confirming: &mut boo
         });
     }
     choice
+}
+
+/// The logo as the app's icon, 96 points square: white lettering on a black tile, lit from
+/// `angle` degrees, as a CSS gradient's, with a sheen over it, a light edge on top, a dark one
+/// below, and shadows under it.
+fn about_logo(ui: &mut Ui, angle: f64) {
+    const SIZE: f32 = 96.0;
+    const RADIUS: f32 = 22.0;
+    const STEPS: u32 = 32;
+    let (rect, _) = ui.allocate_exact_size(egui::Vec2::splat(SIZE), egui::Sense::hover());
+    let painter = ui.painter();
+    // The shadows: a close one and a wide one, as the prototype's 0 2px 4px and 0 10px 20px.
+    for (y, blur, alpha) in [(10, 20, 115), (2, 4, 89)] {
+        painter.add(
+            egui::Shadow {
+                offset: [0, y],
+                blur,
+                spread: 0,
+                color: Color32::from_black_alpha(alpha),
+            }
+            .as_shape(rect, RADIUS),
+        );
+    }
+    // The tile, a mesh fine enough to carry the gradient's stops, its corners pulled in to
+    // their curves.
+    let stops = [
+        (0.0, Color32::from_rgb(0x35, 0x3c, 0x46)),
+        (0.46, Color32::from_rgb(0x14, 0x17, 0x1c)),
+        (1.0, Color32::from_rgb(0x04, 0x05, 0x07)),
+    ];
+    let shade = |t: f32| {
+        let i = usize::from(t > stops[1].0);
+        let (a, b) = (stops[i], stops[i + 1]);
+        let u = ((t - a.0) / (b.0 - a.0)).clamp(0.0, 1.0);
+        let base = a.1.lerp_to_gamma(b.1, u);
+        // The sheen: white at 16%, gone halfway along.
+        let sheen = (0.16 * (1.0 - t / 0.52)).max(0.0);
+        base.lerp_to_gamma(Color32::WHITE, sheen)
+    };
+    let inside = |p: egui::Pos2| {
+        let local = p - rect.min;
+        let cx = local.x.clamp(RADIUS, SIZE - RADIUS);
+        let cy = local.y.clamp(RADIUS, SIZE - RADIUS);
+        let from = egui::vec2(local.x - cx, local.y - cy);
+        if from.length() > RADIUS {
+            rect.min + egui::vec2(cx, cy) + from.normalized() * RADIUS
+        } else {
+            p
+        }
+    };
+    let mut mesh = egui::Mesh::default();
+    #[expect(clippy::cast_precision_loss, reason = "a few steps")]
+    for row in 0..=STEPS {
+        for column in 0..=STEPS {
+            let at = rect.min + egui::vec2(column as f32, row as f32) * (SIZE / STEPS as f32);
+            let at = inside(at);
+            let local = at - rect.min;
+            #[expect(clippy::cast_possible_truncation, reason = "a fraction")]
+            let t = crate::about::gradient_at(
+                angle,
+                f64::from(SIZE),
+                f64::from(SIZE),
+                f64::from(local.x),
+                f64::from(local.y),
+            ) as f32;
+            mesh.colored_vertex(at, shade(t));
+        }
+    }
+    for row in 0..STEPS {
+        for column in 0..STEPS {
+            let i = row * (STEPS + 1) + column;
+            mesh.add_triangle(i, i + 1, i + STEPS + 1);
+            mesh.add_triangle(i + 1, i + STEPS + 2, i + STEPS + 1);
+        }
+    }
+    painter.add(mesh);
+    // A dark edge below, and a light one on top, then the tile's edge, which smooths its
+    // curves.
+    let edge = rect.shrink(0.5);
+    painter.rect_stroke(
+        edge.translate(egui::vec2(0.0, -1.5)).intersect(rect),
+        RADIUS,
+        egui::Stroke::new(2.0, Color32::from_black_alpha(140)),
+        egui::StrokeKind::Inside,
+    );
+    painter.rect_stroke(
+        edge.translate(egui::vec2(0.0, 1.0)).intersect(rect),
+        RADIUS,
+        egui::Stroke::new(1.0, Color32::from_white_alpha(66)),
+        egui::StrokeKind::Inside,
+    );
+    painter.rect_stroke(
+        rect,
+        RADIUS,
+        egui::Stroke::new(1.0, Color32::from_white_alpha(41)),
+        egui::StrokeKind::Inside,
+    );
+    // The lettering, with a shadow under it.
+    let logo = egui::Rect::from_center_size(rect.center(), egui::vec2(78.0, 51.0));
+    let image = egui::Image::new(egui::include_image!("../assets/logo.png"));
+    image
+        .clone()
+        .tint(Color32::from_black_alpha(150))
+        .paint_at(ui, logo.translate(egui::vec2(0.0, 2.0)));
+    image.tint(Color32::WHITE).paint_at(ui, logo);
 }
 
 /// A quiet toolbar button, set apart from the buttons that change the diagram: no face, its
@@ -1782,6 +1920,7 @@ impl App {
                         self.dialog = Some(Dialog::About {
                             details: false,
                             confirming: false,
+                            opened: None,
                         });
                     }
                 });
@@ -2803,8 +2942,11 @@ impl App {
                 Dialog::About {
                     details,
                     confirming,
+                    opened,
                 } => {
-                    match about_dialog(ui, self, details, confirming) {
+                    let now = ui.input(|i| i.time);
+                    let elapsed = now - *opened.get_or_insert(now);
+                    match about_dialog(ui, self, details, confirming, elapsed) {
                         AboutChoice::Stay => {}
                         AboutChoice::Close => keep = false,
                         AboutChoice::Clear => {

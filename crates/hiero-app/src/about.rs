@@ -52,6 +52,31 @@ fn steps(brightness: Brightness) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join(", "))
 }
 
+/// The angle, in degrees, of the light across the logo's tile `elapsed` seconds after the
+/// dialog opened: turning from 125° to 235° over 2.2 seconds, after 0.15, easing in and out,
+/// as the prototype's.
+pub fn shade_angle(elapsed: f64) -> f64 {
+    const FROM: f64 = 125.0;
+    const TO: f64 = 235.0;
+    let t = ((elapsed - 0.15) / 2.2).clamp(0.0, 1.0);
+    // Close to the prototype's cubic-bezier(0.37, 0, 0.63, 1), a sine's ease.
+    let eased = (1.0 - (std::f64::consts::PI * t).cos()) / 2.0;
+    FROM + (TO - FROM) * eased
+}
+
+/// How far along a CSS `linear-gradient` at `angle` degrees the point `(x, y)` is in a box
+/// `width` by `height`, from 0 at its start to 1 at its end: 0° runs up, 90° to the right, and
+/// the line is as long as reaches the box's far corners.
+pub fn gradient_at(angle: f64, width: f64, height: f64, x: f64, y: f64) -> f64 {
+    let (sin, cos) = angle.to_radians().sin_cos();
+    let length = (width * sin).abs() + (height * cos).abs();
+    if length == 0.0 {
+        return 0.0;
+    }
+    let along = (x - width / 2.0) * sin - (y - height / 2.0) * cos;
+    (along / length + 0.5).clamp(0.0, 1.0)
+}
+
 /// One file the app keeps its data in: its name, what it holds, its size in bytes, and where
 /// it is.
 pub struct Stored {
@@ -191,6 +216,25 @@ mod tests {
         );
         assert_eq!(rows[2], ("Background brightness", "Dark -1".to_owned()));
         assert_eq!(rows[3], ("Canvas grid", "Lines".to_owned()));
+    }
+
+    #[test]
+    fn the_logos_light_turns_from_125_to_235_degrees() {
+        assert!((shade_angle(0.0) - 125.0).abs() < 1e-9);
+        assert!((shade_angle(0.15 + 1.1) - 180.0).abs() < 1e-9);
+        assert!((shade_angle(10.0) - 235.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_gradient_runs_corner_to_corner_along_its_angle() {
+        // 180° runs down: the top is its start and the bottom its end.
+        assert!(gradient_at(180.0, 100.0, 50.0, 30.0, 0.0).abs() < 1e-9);
+        assert!((gradient_at(180.0, 100.0, 50.0, 30.0, 50.0) - 1.0).abs() < 1e-9);
+        // 90° runs to the right.
+        assert!((gradient_at(90.0, 100.0, 50.0, 75.0, 10.0) - 0.75).abs() < 1e-9);
+        // At 135°, the top-left corner starts it and the bottom-right ends it.
+        assert!(gradient_at(135.0, 80.0, 80.0, 0.0, 0.0).abs() < 1e-9);
+        assert!((gradient_at(135.0, 80.0, 80.0, 80.0, 80.0) - 1.0).abs() < 1e-9);
     }
 
     #[test]

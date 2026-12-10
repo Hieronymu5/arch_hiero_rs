@@ -116,6 +116,8 @@ pub enum Dialog {
         details: bool,
         /// Whether Clear All Data was pressed, so it asks to be sure.
         confirming: bool,
+        /// When it opened, for the logo's light, which turns as it opens.
+        opened: Option<f64>,
     },
 }
 
