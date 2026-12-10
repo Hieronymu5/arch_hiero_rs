@@ -2666,7 +2666,14 @@ impl App {
         };
         let frame = egui::Frame::popup(&style)
             .inner_margin(24)
-            .stroke(egui::Stroke::new(1.5, colors.input_border));
+            .stroke(egui::Stroke::new(2.0, colors.input_border))
+            // As the prototype's 0 12px 32px at 35% black.
+            .shadow(egui::Shadow {
+                offset: [0, 12],
+                blur: 32,
+                spread: 0,
+                color: Color32::from_black_alpha(89),
+            });
         let modal = egui::Modal::new(egui::Id::unique("dialog"))
             .frame(frame)
             .show(ctx, |ui| {
