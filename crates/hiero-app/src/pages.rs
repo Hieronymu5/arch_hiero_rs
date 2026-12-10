@@ -9,7 +9,7 @@ use hiero_core::history::validate_version_description;
 use hiero_core::model::{
     DiagramId, DiagramTypeId, LineWeight, validate_description, validate_name,
 };
-use hiero_editor::editor::{set_show_grid, show_grid};
+use hiero_editor::editor::{GridMode, grid_mode, set_grid_mode};
 use hiero_editor::theme::{
     Accent, BRIGHTNESS_STEPS, Brightness, CONTENT_INSET, DOWNLOAD_ICON, choice_button,
     danger_button, download_icon, field_label, form_style, page_button, palette, row_button,
@@ -543,8 +543,8 @@ fn theme_icon(
 }
 
 /// The toolbar's quiet controls on the right: Export SVG and Export draw.io, each shown as the
-/// format and a download icon; then how the canvas is shown: while editing, Grid, which shows
-/// or hides the grid for every diagram; while editing a diagram with tags, the tag buttons;
+/// format and a download icon; then how the canvas is shown: while editing, Grid, which draws
+/// the grid for every diagram as dots, then lines, then not at all; while editing a diagram with tags, the tag buttons;
 /// when its elements have perspectives, the perspective button; Help, which shows or hides the editor's instructions;
 /// then Zoom out, the zoom, which resets it to 100%, and Zoom in. Zooming says the new zoom to
 /// screen readers. They're laid out left to right in a box of their own width, so Tab visits
@@ -679,17 +679,25 @@ fn view_controls(
                 }
             }
             ui.add_space(GROUP_GAP);
-            // Viewing never shows the grid.
+            // Viewing never shows the grid. Each click draws it the next way.
             if !viewing {
-                let shown = show_grid(ui.ctx());
-                let grid = quiet_button(ui, BUTTON, "Grid", true, Some(shown), grid_icon);
-                let hint = if shown {
-                    "Hide the grid"
-                } else {
-                    "Show the grid"
+                let mode = grid_mode(ui.ctx());
+                let label = format!("Grid: {}", mode.label());
+                let grid = quiet_button(
+                    ui,
+                    BUTTON,
+                    &label,
+                    true,
+                    Some(mode != GridMode::None),
+                    |p, c, col| grid_icon(p, c, col, mode),
+                );
+                let hint = match mode {
+                    GridMode::None => "Grid: None (click for dotted grid)",
+                    GridMode::Dots => "Grid: Dots (click for grid lines)",
+                    GridMode::Lines => "Grid: Lines (click to hide grid)",
                 };
                 if grid.on_hover_text(hint).clicked() {
-                    set_show_grid(ui.ctx(), !shown);
+                    set_grid_mode(ui.ctx(), mode.next());
                 }
             }
             if let Some((id, name)) = &current {
@@ -1085,7 +1093,7 @@ fn about_dialog(ui: &mut Ui, app: &App, details: &mut bool, confirming: &mut boo
         accent: app.accent,
         accent_brightness: app.accent_brightness,
         background_brightness: app.background_brightness,
-        grid: show_grid(ui.ctx()),
+        grid: grid_mode(ui.ctx()),
         new_type: app.new_type,
     };
     rows(ui, "about-settings", &settings.rows());
@@ -1262,8 +1270,18 @@ fn help_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
 }
 
 /// Paints the prototype's 18px grid icon: three rows of three dots, on a 20-unit grid.
-fn grid_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
+fn grid_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32, mode: GridMode) {
     let scale = 18.0 / 20.0;
+    let at = |x: f32, y: f32| center + egui::vec2(x - 10.0, y - 10.0) * scale;
+    // Lines for grid lines; dots otherwise, as for no grid, which the button shows unshaded.
+    if mode == GridMode::Lines {
+        let stroke = egui::Stroke::new(1.4 * scale, color);
+        for v in [4.0, 10.0, 16.0] {
+            painter.line_segment([at(v, 3.0), at(v, 17.0)], stroke);
+            painter.line_segment([at(3.0, v), at(17.0, v)], stroke);
+        }
+        return;
+    }
     for y in [4.0, 10.0, 16.0] {
         for x in [4.0, 10.0, 16.0] {
             let at = center + egui::vec2(x - 10.0, y - 10.0) * scale;

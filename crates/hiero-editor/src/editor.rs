@@ -530,18 +530,75 @@ const CONNECT_RADIUS: f32 = 7.0;
 /// How far the pointer may move, in points, for a press and release to count as a click.
 const CLICK_SLOP: f32 = 4.0;
 
-/// Whether the canvas shows its grid: one setting for every diagram, kept between runs.
-fn grid_id() -> Id {
+/// How the canvas's grid is drawn while editing: one setting for every diagram, kept between
+/// runs. Elements snap to the grid however it's drawn.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum GridMode {
+    None,
+    #[default]
+    Dots,
+    Lines,
+}
+
+impl GridMode {
+    /// The mode the Grid button goes to next: dots, then lines, then none, then dots.
+    pub fn next(self) -> Self {
+        match self {
+            Self::None => Self::Dots,
+            Self::Dots => Self::Lines,
+            Self::Lines => Self::None,
+        }
+    }
+
+    /// Its name, such as "Dots".
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::None => "None",
+            Self::Dots => "Dots",
+            Self::Lines => "Lines",
+        }
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Dots => "dots",
+            Self::Lines => "lines",
+        }
+    }
+}
+
+/// Where the grid's mode is kept, and where whether it was shown was kept before it had modes.
+fn grid_mode_id() -> Id {
+    Id::unique("hiero-editor.grid-mode")
+}
+fn grid_shown_id() -> Id {
     Id::unique("hiero-editor.show-grid")
 }
 
-pub fn show_grid(ctx: &egui::Context) -> bool {
-    ctx.data_mut(|d| d.get_persisted(grid_id())).unwrap_or(true)
+/// How the grid is drawn: as last chosen, or none if it was hidden before it had modes, or
+/// dots.
+pub fn grid_mode(ctx: &egui::Context) -> GridMode {
+    ctx.data_mut(|d| {
+        match d.get_persisted::<String>(grid_mode_id()).as_deref() {
+            Some("none") => Some(GridMode::None),
+            Some("lines") => Some(GridMode::Lines),
+            Some(_) => Some(GridMode::Dots),
+            None => None,
+        }
+        .or_else(|| {
+            (d.get_persisted::<bool>(grid_shown_id()) == Some(false)).then_some(GridMode::None)
+        })
+        .unwrap_or_default()
+    })
 }
 
-/// Shows or hides the grid, for every diagram.
-pub fn set_show_grid(ctx: &egui::Context, show: bool) {
-    ctx.data_mut(|d| d.insert_persisted(grid_id(), show));
+/// Draws the grid as `mode`, for every diagram.
+pub fn set_grid_mode(ctx: &egui::Context, mode: GridMode) {
+    ctx.data_mut(|d| {
+        d.insert_persisted(grid_mode_id(), mode.key().to_owned());
+        d.remove::<bool>(grid_shown_id());
+    });
 }
 
 /// The diagram editor for diagram type `T`.
@@ -2068,8 +2125,8 @@ impl<T: DiagramView> Editor<T> {
         let paper = xf.rect(area);
         painter.rect_filled(paper, 0.0, paper_color);
         // Viewing never shows the grid.
-        if !self.viewing && show_grid(ui.ctx()) {
-            self.paint_grid(&painter, xf, rect);
+        if !self.viewing {
+            self.paint_grid(&painter, xf, rect, grid_mode(ui.ctx()));
         }
 
         // Input that changes the view. Cmd or Ctrl with the wheel, and pinching, zoom through
@@ -2203,9 +2260,11 @@ impl<T: DiagramView> Editor<T> {
         scene
     }
 
-    fn paint_grid(&self, painter: &egui::Painter, xf: Transform, clip: egui::Rect) {
+    /// Paints the grid on the paper as `mode`: a dot at each point elements snap to, or lines
+    /// through them, fainter than the dots.
+    fn paint_grid(&self, painter: &egui::Painter, xf: Transform, clip: egui::Rect, mode: GridMode) {
         let step = GRID as f32 * xf.zoom;
-        if step < 6.0 {
+        if step < 6.0 || mode == GridMode::None {
             return;
         }
         // The light grid's grey, as the dark canvas shows it.
@@ -2218,6 +2277,20 @@ impl<T: DiagramView> Editor<T> {
         let paper = xf.rect(canvas_rect(self.eng.canvas())).intersect(clip);
         let first_x = ((paper.min.x - xf.origin.x) / step).ceil();
         let first_y = ((paper.min.y - xf.origin.y) / step).ceil();
+        if mode == GridMode::Lines {
+            let stroke = egui::Stroke::new(1.0, dot.gamma_multiply(0.6));
+            let mut x = xf.origin.x + first_x * step;
+            while x <= paper.max.x {
+                painter.vline(x, paper.y_range(), stroke);
+                x += step;
+            }
+            let mut y = xf.origin.y + first_y * step;
+            while y <= paper.max.y {
+                painter.hline(paper.x_range(), y, stroke);
+                y += step;
+            }
+            return;
+        }
         let mut y = xf.origin.y + first_y * step;
         while y <= paper.max.y {
             let mut x = xf.origin.x + first_x * step;
@@ -3483,6 +3556,20 @@ pub fn forget_field(ui: &Ui, id: Id) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_grid_cycles_through_dots_lines_and_none_reading_a_hidden_grid_as_none() {
+        let ctx = egui::Context::default();
+        assert_eq!(grid_mode(&ctx), GridMode::Dots);
+        // A grid hidden before it had modes.
+        ctx.data_mut(|d| d.insert_persisted(grid_shown_id(), false));
+        assert_eq!(grid_mode(&ctx), GridMode::None);
+        set_grid_mode(&ctx, GridMode::None.next());
+        assert_eq!(grid_mode(&ctx), GridMode::Dots);
+        set_grid_mode(&ctx, GridMode::Dots.next());
+        assert_eq!(grid_mode(&ctx), GridMode::Lines);
+        assert_eq!(GridMode::Lines.next(), GridMode::None);
+    }
 
     #[test]
     fn the_wheel_scrolls_sideways_with_shift() {

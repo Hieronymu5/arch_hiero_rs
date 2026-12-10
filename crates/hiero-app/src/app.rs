@@ -1278,7 +1278,7 @@ impl App {
         hiero_editor::theme::set_accent_brightness(ctx, self.accent_brightness);
         self.background_brightness = hiero_editor::theme::Brightness::default();
         hiero_editor::theme::set_background_brightness(ctx, self.background_brightness);
-        hiero_editor::editor::set_show_grid(ctx, true);
+        hiero_editor::editor::set_grid_mode(ctx, hiero_editor::editor::GridMode::default());
         crate::zoom_memory::clear(ctx);
         self.new_type = DiagramTypeId::by_label()[0];
         self.outcome = Some(match failed {

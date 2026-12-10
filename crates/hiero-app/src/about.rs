@@ -13,7 +13,7 @@ pub struct Settings {
     pub accent: Accent,
     pub accent_brightness: Brightness,
     pub background_brightness: Brightness,
-    pub grid: bool,
+    pub grid: hiero_editor::editor::GridMode,
     pub new_type: DiagramTypeId,
 }
 
@@ -35,10 +35,7 @@ impl Settings {
         if let Some(steps) = steps(self.background_brightness) {
             rows.push(("Background brightness", steps));
         }
-        rows.push((
-            "Canvas grid",
-            if self.grid { "Shown" } else { "Hidden" }.to_owned(),
-        ));
+        rows.push(("Canvas grid", self.grid.label().to_owned()));
         rows.push(("Last new diagram type", self.new_type.label().to_owned()));
         rows
     }
@@ -154,7 +151,7 @@ mod tests {
             accent: Accent::default(),
             accent_brightness: Brightness::default(),
             background_brightness: Brightness::default(),
-            grid: true,
+            grid: hiero_editor::editor::GridMode::Dots,
             new_type: DiagramTypeId::by_label()[0],
         }
     }
@@ -174,7 +171,7 @@ mod tests {
         );
         assert_eq!(rows[0].1, "System");
         assert_eq!(rows[1].1, Accent::default().label());
-        assert_eq!(rows[2].1, "Shown");
+        assert_eq!(rows[2].1, "Dots");
     }
 
     #[test]
@@ -183,7 +180,7 @@ mod tests {
             theme: egui::ThemePreference::Dark,
             accent_brightness: Brightness { light: 2, dark: 0 },
             background_brightness: Brightness { light: 0, dark: -1 },
-            grid: false,
+            grid: hiero_editor::editor::GridMode::Lines,
             ..settings()
         }
         .rows();
@@ -193,7 +190,7 @@ mod tests {
             format!("{} (Light +2)", Accent::default().label())
         );
         assert_eq!(rows[2], ("Background brightness", "Dark -1".to_owned()));
-        assert_eq!(rows[3], ("Canvas grid", "Hidden".to_owned()));
+        assert_eq!(rows[3], ("Canvas grid", "Lines".to_owned()));
     }
 
     #[test]
