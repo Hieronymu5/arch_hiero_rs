@@ -1309,8 +1309,40 @@ mod tests {
             names.dedup();
             names
         };
+        // As the prototype's: these leave perspectives out, though their types have them.
+        let without = [
+            "Arch Hiero - MCP Capabilities",
+            "AWS - Well-Architected Framework",
+            "AWS - Operational Excellence",
+            "AWS - Security",
+            "AWS - Reliability",
+            "AWS - Performance Efficiency",
+            "AWS - Cost Optimization",
+            "AWS - Sustainability",
+        ];
         for sample in hiero_store::seed_diagrams() {
             let name = &sample.meta.name;
+            if without.contains(&name.as_str()) {
+                assert!(names(&sample.content.elements).is_empty(), "{name}");
+                continue;
+            }
+            if name == "Website Example - Active - Active" {
+                assert_eq!(
+                    names(&sample.content.elements),
+                    [
+                        "Authentication",
+                        "Authorization",
+                        "Availability Requirement",
+                        "Compliance",
+                        "DR Pattern",
+                        "Deployment Model",
+                        "Encryption",
+                        "Lifecycle Status",
+                        "RPO",
+                        "RTO"
+                    ]
+                );
+            }
             match sample.meta.diagram_type {
                 T::C4Model => {
                     let w = workspace_of(&sample);
@@ -1360,11 +1392,24 @@ mod tests {
                 .collect();
             names.sort();
             names.dedup();
-            assert_eq!(
-                names,
-                ["Availability", "Compliance", "Security"],
-                "{view:?}"
-            );
+            // Every view has the base perspectives; all but the context have the deployment
+            // model too.
+            let mut expected = vec![
+                "Authentication",
+                "Authorization",
+                "Availability Requirement",
+                "Compliance",
+                "DR Pattern",
+                "Encryption",
+                "Lifecycle Status",
+                "RPO",
+                "RTO",
+            ];
+            if view.kind != ModelViewKind::Context {
+                expected.push("Deployment Model");
+                expected.sort_unstable();
+            }
+            assert_eq!(names, expected, "{view:?}");
         }
     }
 
@@ -1383,6 +1428,10 @@ mod tests {
             let elements = &drawn.diagram.content.elements;
             let all =
                 |label: &str| -> Vec<_> { elements.iter().filter(|e| e.label == label).collect() };
+            // Development runs on a laptop, with an emulator rather than a phone.
+            if view.environment.as_deref() == Some("Development") {
+                continue;
+            }
             assert!(
                 all("Web Browser")[0].x < all("Customer Phone")[0].x,
                 "{view:?}"
@@ -1413,7 +1462,7 @@ mod tests {
             .iter()
             .filter(|v| v.kind == ModelViewKind::Deployment)
             .collect();
-        assert_eq!(deployments.len(), 2, "{views:?}");
+        assert_eq!(deployments.len(), 3, "{views:?}");
         let staging = deployments
             .iter()
             .find(|v| v.environment.as_deref() == Some("Staging"))
@@ -1457,6 +1506,64 @@ mod tests {
                 "Accounting Cloud"
             ]
         );
+    }
+
+    #[test]
+    fn the_bakery_sample_develops_on_a_laptop_against_sandboxes() {
+        let bakery = hiero_store::seed_diagrams()
+            .into_iter()
+            .find(|d| d.meta.name == "Bakery & Coffee Shop")
+            .unwrap();
+        let w = workspace_of(&bakery);
+        let views = all_views(&w);
+        let development = views
+            .iter()
+            .find(|v| v.environment.as_deref() == Some("Development"))
+            .unwrap();
+        let drawn = model_view(&w, development, NOW).unwrap();
+        assert_eq!(drawn.diagram.meta.name, "Deployment View: Development");
+        let elements = &drawn.diagram.content.elements;
+        for label in [
+            "Developer Laptop",
+            "Web Browser",
+            "Angular Dev Server",
+            "Mobile Emulator",
+            "Docker Compose",
+            "API Container",
+            "Database Container",
+            "Payment Sandbox",
+            "Accounting Sandbox",
+        ] {
+            assert!(elements.iter().any(|e| e.label == label), "{label}");
+        }
+        assert_eq!(drawn.diagram.content.connections.len(), 6);
+        // Nothing overlaps at the top, nor in the laptop.
+        let apart = |group: &[&hiero_core::stored::StoredElement]| {
+            for (i, a) in group.iter().enumerate() {
+                for b in &group[i + 1..] {
+                    let (aw, ah) = (a.width.unwrap_or(0.0), a.height.unwrap_or(0.0));
+                    let (bw, bh) = (b.width.unwrap_or(0.0), b.height.unwrap_or(0.0));
+                    assert!(
+                        a.x + aw <= b.x || b.x + bw <= a.x || a.y + ah <= b.y || b.y + bh <= a.y,
+                        "{} and {} overlap",
+                        a.label,
+                        b.label
+                    );
+                }
+            }
+        };
+        let top: Vec<_> = elements.iter().filter(|e| e.parent_id.is_none()).collect();
+        assert_eq!(
+            top.iter().map(|e| e.label.as_str()).collect::<Vec<_>>(),
+            ["Developer Laptop", "Payment Sandbox", "Accounting Sandbox"]
+        );
+        apart(&top);
+        let laptop = &top[0].id;
+        let inside: Vec<_> = elements
+            .iter()
+            .filter(|e| e.parent_id.as_ref() == Some(laptop))
+            .collect();
+        apart(&inside);
     }
 
     #[test]

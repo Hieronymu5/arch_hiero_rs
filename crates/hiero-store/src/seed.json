@@ -83,19 +83,7 @@
           "phase-1"
         ],
         "x": 20,
-        "y": 240,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Agentic coding CLI invoking diagram workflows locally.",
-            "value": "Local Agent"
-          },
-          {
-            "name": "Automation",
-            "description": "Generates diagram JSON files imported manually.",
-            "value": "File Export"
-          }
-        ]
+        "y": 240
       },
       {
         "id": "c4cd693f-b6bb-4cc6-ab0d-4f112b9053da",
@@ -117,14 +105,7 @@
           "phase-1"
         ],
         "x": 300,
-        "y": 240,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Angular single-page app running locally in the browser.",
-            "value": "Browser"
-          }
-        ]
+        "y": 240
       },
       {
         "id": "c057cf9d-b0dd-41f6-a528-e73562456793",
@@ -165,19 +146,7 @@
           "phase-2"
         ],
         "x": 540,
-        "y": 240,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Agentic coding CLI connected to the local MCP server.",
-            "value": "Local Agent"
-          },
-          {
-            "name": "Automation",
-            "description": "Queries diagrams and type specs through MCP read tools.",
-            "value": "MCP Read"
-          }
-        ]
+        "y": 240
       },
       {
         "description": "[RUST]",
@@ -188,19 +157,7 @@
           "phase-2"
         ],
         "x": 820,
-        "y": 240,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Local Rust MCP server communicating over stdio.",
-            "value": "Rust CLI"
-          },
-          {
-            "name": "Automation",
-            "description": "Exposes read-only diagram inspection tools over MCP.",
-            "value": "MCP Read"
-          }
-        ]
+        "y": 240
       },
       {
         "id": "9b02b45f-c932-48fd-b6e5-c558538d4558",
@@ -241,19 +198,7 @@
           "phase-3"
         ],
         "x": 20,
-        "y": 620,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Agentic coding CLI driving full diagram mutations.",
-            "value": "Local Agent"
-          },
-          {
-            "name": "Automation",
-            "description": "Iteratively inspects and refines diagrams via MCP write tools.",
-            "value": "MCP Write"
-          }
-        ]
+        "y": 620
       },
       {
         "description": "[RUST]",
@@ -264,19 +209,7 @@
           "phase-3"
         ],
         "x": 300,
-        "y": 620,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Local Rust MCP server applying rule-checked diagram edits.",
-            "value": "Rust CLI"
-          },
-          {
-            "name": "Automation",
-            "description": "Supports live element, connection, and layout edits over MCP.",
-            "value": "MCP Write"
-          }
-        ]
+        "y": 620
       },
       {
         "agent": true,
@@ -287,14 +220,7 @@
           "phase-3"
         ],
         "x": 340,
-        "y": 460,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Creates and updates complete diagrams without manual import.",
-            "value": "Autonomous"
-          }
-        ]
+        "y": 460
       },
       {
         "id": "4b873f33-e5ef-4450-ae04-8cb2f15a7177",
@@ -325,19 +251,7 @@
           "phase-4"
         ],
         "x": 540,
-        "y": 620,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Agentic coding tool connected directly to the browser session.",
-            "value": "Local Agent"
-          },
-          {
-            "name": "Automation",
-            "description": "Invokes live browser-hosted WebMCP diagram tools.",
-            "value": "WebMCP"
-          }
-        ]
+        "y": 620
       },
       {
         "cloudHosted": true,
@@ -349,19 +263,7 @@
           "phase-4"
         ],
         "x": 820,
-        "y": 620,
-        "perspectives": [
-          {
-            "name": "Runtime",
-            "description": "Browser-hosted Angular app exposing WebMCP tools directly.",
-            "value": "WebMCP"
-          },
-          {
-            "name": "Automation",
-            "description": "Renders agent edits live on the active canvas.",
-            "value": "In-Browser"
-          }
-        ]
+        "y": 620
       },
       {
         "agent": true,
@@ -372,14 +274,7 @@
           "phase-4"
         ],
         "x": 860,
-        "y": 460,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Co-edits diagrams live alongside the engineer.",
-            "value": "Interactive"
-          }
-        ]
+        "y": 460
       }
     ],
     "connections": [
@@ -1624,14 +1519,7 @@
         "label": "NORTH",
         "width": 420,
         "x": 20,
-        "y": 420,
-        "perspectives": [
-          {
-            "name": "Availability",
-            "description": "Serves 50% of production traffic with full failover capacity.",
-            "value": "Active"
-          }
-        ]
+        "y": 420
       },
       {
         "firewall": true,
@@ -1642,14 +1530,7 @@
         "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
         "width": 420,
         "x": 20,
-        "y": 460,
-        "perspectives": [
-          {
-            "name": "Security",
-            "description": "Public DMZ isolated from application and data tiers by firewall.",
-            "value": "DMZ"
-          }
-        ]
+        "y": 460
       },
       {
         "firewall": true,
@@ -1671,14 +1552,7 @@
         "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
         "width": 420,
         "x": 20,
-        "y": 1180,
-        "perspectives": [
-          {
-            "name": "Security",
-            "description": "No direct internet access; reachable only from the Business zone.",
-            "value": "Isolated"
-          }
-        ]
+        "y": 1180
       },
       {
         "height": 1020,
@@ -1687,14 +1561,7 @@
         "label": "SOUTH",
         "width": 420,
         "x": 440,
-        "y": 420,
-        "perspectives": [
-          {
-            "name": "Availability",
-            "description": "Serves 50% of production traffic with full failover capacity.",
-            "value": "Active"
-          }
-        ]
+        "y": 420
       },
       {
         "firewall": true,
@@ -1705,14 +1572,7 @@
         "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
         "width": 420,
         "x": 440,
-        "y": 460,
-        "perspectives": [
-          {
-            "name": "Security",
-            "description": "Public DMZ isolated from application and data tiers by firewall.",
-            "value": "DMZ"
-          }
-        ]
+        "y": 460
       },
       {
         "firewall": true,
@@ -1734,14 +1594,7 @@
         "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
         "width": 420,
         "x": 440,
-        "y": 1180,
-        "perspectives": [
-          {
-            "name": "Security",
-            "description": "No direct internet access; reachable only from the Business zone.",
-            "value": "Isolated"
-          }
-        ]
+        "y": 1180
       },
       {
         "height": 180,
@@ -1770,14 +1623,46 @@
         "y": 260,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Terminates public TLS 1.3 and enforces edge rate limits.",
-            "value": "TLS 1.3"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Global DNS health-checked routing across North and South sites.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Health-checked Geo-DNS routing with 30-second failover.",
-            "value": "Geo-DNS"
+            "name": "RPO",
+            "value": "0 (Stateless)",
+            "description": "Stateless edge routing layer.",
+            "color": "green"
+          },
+          {
+            "name": "RTO",
+            "value": "< 1 min",
+            "description": "Automatic Geo-DNS failover on health-check failure.",
+            "color": "green"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Global edge SLA.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production global traffic manager.",
+            "color": "green"
+          },
+          {
+            "name": "Encryption",
+            "value": "TLS 1.3 / AES-256-GCM",
+            "description": "Edge TLS 1.3 termination with AEAD cipher suite.",
+            "color": "blue"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Serverless",
+            "description": "Managed Cloudflare global edge service.",
+            "color": "blue"
           }
         ]
       },
@@ -1789,14 +1674,7 @@
         "width": 840,
         "x": 20,
         "y": 220,
-        "zoneColor": "yellow",
-        "perspectives": [
-          {
-            "name": "Security",
-            "description": "Edge web application firewall and volumetric DDoS mitigation.",
-            "value": "WAF / DDoS"
-          }
-        ]
+        "zoneColor": "yellow"
       },
       {
         "id": "e40e9438-0eaf-41e4-b49a-4838832f0521",
@@ -1807,14 +1685,64 @@
         "y": 720,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Hardened web tier serving static assets with strict CSP headers.",
-            "value": "Hardened"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Served concurrently from both North and South sites.",
+            "color": "green"
           },
           {
-            "name": "Capacity",
-            "description": "Static assets offloaded to Cloudflare edge cache.",
-            "value": "Edge Cached"
+            "name": "RPO",
+            "value": "0 (Stateless)",
+            "description": "Immutable static content deployed to both regions.",
+            "color": "green"
+          },
+          {
+            "name": "RTO",
+            "value": "< 5 min",
+            "description": "Automated container replacement on failure.",
+            "color": "green"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Dual-site redundant web tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production web front end.",
+            "color": "green"
+          },
+          {
+            "name": "Authentication",
+            "value": "OAuth 2.0",
+            "description": "User sign-in via OAuth 2.0 Authorization Code with PKCE.",
+            "color": "blue"
+          },
+          {
+            "name": "Authorization",
+            "value": "RBAC",
+            "description": "Role-based UI and route access controls.",
+            "color": "blue"
+          },
+          {
+            "name": "Encryption",
+            "value": "TLS 1.3 / ECDHE",
+            "description": "HTTPS with TLS 1.3 and ECDHE forward secrecy.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "PCI",
+            "description": "Serves checkout pages in PCI scope.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Container",
+            "description": "Stateless containerized web servers.",
+            "color": "blue"
           }
         ]
       },
@@ -1827,14 +1755,64 @@
         "y": 720,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Hardened web tier serving static assets with strict CSP headers.",
-            "value": "Hardened"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Served concurrently from both North and South sites.",
+            "color": "green"
           },
           {
-            "name": "Capacity",
-            "description": "Static assets offloaded to Cloudflare edge cache.",
-            "value": "Edge Cached"
+            "name": "RPO",
+            "value": "0 (Stateless)",
+            "description": "Immutable static content deployed to both regions.",
+            "color": "green"
+          },
+          {
+            "name": "RTO",
+            "value": "< 5 min",
+            "description": "Automated container replacement on failure.",
+            "color": "green"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Dual-site redundant web tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production web front end.",
+            "color": "green"
+          },
+          {
+            "name": "Authentication",
+            "value": "OAuth 2.0",
+            "description": "User sign-in via OAuth 2.0 Authorization Code with PKCE.",
+            "color": "blue"
+          },
+          {
+            "name": "Authorization",
+            "value": "RBAC",
+            "description": "Role-based UI and route access controls.",
+            "color": "blue"
+          },
+          {
+            "name": "Encryption",
+            "value": "TLS 1.3 / ECDHE",
+            "description": "HTTPS with TLS 1.3 and ECDHE forward secrecy.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "PCI",
+            "description": "Serves checkout pages in PCI scope.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Container",
+            "description": "Stateless containerized web servers.",
+            "color": "blue"
           }
         ]
       },
@@ -1847,14 +1825,52 @@
         "y": 500,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Authenticates upstream traffic and forwards verified headers.",
-            "value": "mTLS"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Redundant regional load balancers in North and South.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Redundant VIP pair distributing requests across healthy backends.",
-            "value": "HA Pair"
+            "name": "RPO",
+            "value": "0 (Stateless)",
+            "description": "Stateless reverse proxy configuration managed as code.",
+            "color": "green"
+          },
+          {
+            "name": "RTO",
+            "value": "< 1 min",
+            "description": "HA pair with instant failover.",
+            "color": "green"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Active-active HA load balancing tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production perimeter load balancer.",
+            "color": "green"
+          },
+          {
+            "name": "Encryption",
+            "value": "TLS 1.3 / AES-256-GCM",
+            "description": "TLS 1.3 termination and re-encryption to internal tier.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "PCI",
+            "description": "Inspects and routes cardholder traffic in DMZ.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Virtual Machine",
+            "description": "Dedicated HA virtual appliances in Perimeter zone.",
+            "color": "grey"
           }
         ]
       },
@@ -1867,14 +1883,52 @@
         "y": 500,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Authenticates upstream traffic and forwards verified headers.",
-            "value": "mTLS"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Redundant regional load balancers in North and South.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Redundant VIP pair distributing requests across healthy backends.",
-            "value": "HA Pair"
+            "name": "RPO",
+            "value": "0 (Stateless)",
+            "description": "Stateless reverse proxy configuration managed as code.",
+            "color": "green"
+          },
+          {
+            "name": "RTO",
+            "value": "< 1 min",
+            "description": "HA pair with instant failover.",
+            "color": "green"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Active-active HA load balancing tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production perimeter load balancer.",
+            "color": "green"
+          },
+          {
+            "name": "Encryption",
+            "value": "TLS 1.3 / AES-256-GCM",
+            "description": "TLS 1.3 termination and re-encryption to internal tier.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "PCI",
+            "description": "Inspects and routes cardholder traffic in DMZ.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Virtual Machine",
+            "description": "Dedicated HA virtual appliances in Perimeter zone.",
+            "color": "grey"
           }
         ]
       },
@@ -1889,19 +1943,64 @@
         "y": 1000,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Validates signed JWTs and enforces role-based API authorization.",
-            "value": "JWT / RBAC"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Stateless application cluster running in both regions.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Stateless application cluster scaled horizontally in North.",
-            "value": "99.95%"
+            "name": "RPO",
+            "value": "< 1 min",
+            "description": "Persists state immediately to replicated database.",
+            "color": "green"
           },
           {
-            "name": "Capacity",
-            "description": "Scales instance count automatically on CPU and latency.",
-            "value": "Autoscale"
+            "name": "RTO",
+            "value": "< 5 min",
+            "description": "Auto-scaled instances recover within minutes.",
+            "color": "green"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Multi-site active application tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production API service.",
+            "color": "green"
+          },
+          {
+            "name": "Authentication",
+            "value": "JWT",
+            "description": "Validates signed JWT bearer tokens on every request.",
+            "color": "blue"
+          },
+          {
+            "name": "Authorization",
+            "value": "RBAC",
+            "description": "Role- and permission-based endpoint authorization.",
+            "color": "blue"
+          },
+          {
+            "name": "Encryption",
+            "value": "mTLS / TLS 1.3",
+            "description": "Mutual TLS 1.3 between perimeter and business tier.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "SOX / PCI",
+            "description": "Processes financial orders and tokenized payment flows.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Container",
+            "description": "Containerized Spring Boot pods.",
+            "color": "blue"
           }
         ]
       },
@@ -1916,19 +2015,64 @@
         "y": 1000,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Validates signed JWTs and enforces role-based API authorization.",
-            "value": "JWT / RBAC"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Stateless application cluster running in both regions.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Stateless application cluster scaled horizontally in South.",
-            "value": "99.95%"
+            "name": "RPO",
+            "value": "< 1 min",
+            "description": "Persists state immediately to replicated database.",
+            "color": "green"
           },
           {
-            "name": "Capacity",
-            "description": "Scales instance count automatically on CPU and latency.",
-            "value": "Autoscale"
+            "name": "RTO",
+            "value": "< 5 min",
+            "description": "Auto-scaled instances recover within minutes.",
+            "color": "green"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Multi-site active application tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production API service.",
+            "color": "green"
+          },
+          {
+            "name": "Authentication",
+            "value": "JWT",
+            "description": "Validates signed JWT bearer tokens on every request.",
+            "color": "blue"
+          },
+          {
+            "name": "Authorization",
+            "value": "RBAC",
+            "description": "Role- and permission-based endpoint authorization.",
+            "color": "blue"
+          },
+          {
+            "name": "Encryption",
+            "value": "mTLS / TLS 1.3",
+            "description": "Mutual TLS 1.3 between perimeter and business tier.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "SOX / PCI",
+            "description": "Processes financial orders and tokenized payment flows.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Container",
+            "description": "Containerized Spring Boot pods.",
+            "color": "blue"
           }
         ]
       },
@@ -1943,19 +2087,64 @@
         "y": 1300,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Encrypted at rest (AES-256) and over TLS with least-privilege roles.",
-            "value": "AES-256"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Cross-site database replication between North and South.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Local primary/standby failover with cross-region replication.",
-            "value": "Multi-Region"
+            "name": "RPO",
+            "value": "< 1 min",
+            "description": "Continuous asynchronous replication across sites.",
+            "color": "yellow"
           },
           {
-            "name": "Capacity",
-            "description": "Separates read-heavy queries onto local read replicas.",
-            "value": "Read Replicas"
+            "name": "RTO",
+            "value": "< 5 min",
+            "description": "Automated promotion during regional failover.",
+            "color": "yellow"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Highly available multi-site database tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production relational database.",
+            "color": "green"
+          },
+          {
+            "name": "Authentication",
+            "value": "Credentials",
+            "description": "Rotated service credentials scoped per application role.",
+            "color": "yellow"
+          },
+          {
+            "name": "Authorization",
+            "value": "RBAC",
+            "description": "Least-privilege database roles per schema.",
+            "color": "blue"
+          },
+          {
+            "name": "Encryption",
+            "value": "AES-256 / TLS 1.3",
+            "description": "AES-256 tablespace encryption at rest and TLS 1.3 in transit.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "SOX / PCI",
+            "description": "Stores financial ledger and audited order records.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Bare Metal",
+            "description": "Dedicated bare-metal database servers for predictable IOPS.",
+            "color": "grey"
           }
         ]
       },
@@ -1970,19 +2159,64 @@
         "y": 1300,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Encrypted at rest (AES-256) and over TLS with least-privilege roles.",
-            "value": "AES-256"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Cross-site database replication between North and South.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Local primary/standby failover with cross-region replication.",
-            "value": "Multi-Region"
+            "name": "RPO",
+            "value": "< 1 min",
+            "description": "Continuous asynchronous replication across sites.",
+            "color": "yellow"
           },
           {
-            "name": "Capacity",
-            "description": "Separates read-heavy queries onto local read replicas.",
-            "value": "Read Replicas"
+            "name": "RTO",
+            "value": "< 5 min",
+            "description": "Automated promotion during regional failover.",
+            "color": "yellow"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Highly available multi-site database tier.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active production relational database.",
+            "color": "green"
+          },
+          {
+            "name": "Authentication",
+            "value": "Credentials",
+            "description": "Rotated service credentials scoped per application role.",
+            "color": "yellow"
+          },
+          {
+            "name": "Authorization",
+            "value": "RBAC",
+            "description": "Least-privilege database roles per schema.",
+            "color": "blue"
+          },
+          {
+            "name": "Encryption",
+            "value": "AES-256 / TLS 1.3",
+            "description": "AES-256 tablespace encryption at rest and TLS 1.3 in transit.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "SOX / PCI",
+            "description": "Stores financial ledger and audited order records.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Bare Metal",
+            "description": "Dedicated bare-metal database servers for predictable IOPS.",
+            "color": "grey"
           }
         ]
       },
@@ -1994,14 +2228,52 @@
         "y": 1300,
         "perspectives": [
           {
-            "name": "Security",
-            "description": "Encrypted private IPsec tunnel carrying inter-region replication.",
-            "value": "IPsec VPN"
+            "name": "DR Pattern",
+            "value": "Active - Active",
+            "description": "Redundant encrypted inter-site replication link.",
+            "color": "green"
           },
           {
-            "name": "Availability",
-            "description": "Streams database changes continuously between North and South.",
-            "value": "Async Sync"
+            "name": "RPO",
+            "value": "< 1 min",
+            "description": "Streams replication traffic continuously.",
+            "color": "yellow"
+          },
+          {
+            "name": "RTO",
+            "value": "< 5 min",
+            "description": "Dual-path failover between sites.",
+            "color": "yellow"
+          },
+          {
+            "name": "Availability Requirement",
+            "value": "99.99%",
+            "description": "Redundant private interconnect.",
+            "color": "green"
+          },
+          {
+            "name": "Lifecycle Status",
+            "value": "Live",
+            "description": "Active inter-region replication gateway.",
+            "color": "green"
+          },
+          {
+            "name": "Encryption",
+            "value": "IPsec / AES-256",
+            "description": "Encrypted VPN tunnel using AES-256-GCM.",
+            "color": "blue"
+          },
+          {
+            "name": "Compliance",
+            "value": "SOX / PCI",
+            "description": "Carries replicated financial and customer data.",
+            "color": "red"
+          },
+          {
+            "name": "Deployment Model",
+            "value": "Virtual Machine",
+            "description": "Managed virtual network gateway appliances.",
+            "color": "grey"
           }
         ]
       }
@@ -2631,13 +2903,6 @@
             "properties": {
               "structurizr.dsl.identifier": "customer"
             },
-            "perspectives": [
-              {
-                "name": "Security",
-                "description": "Unauthenticated browsing; OAuth login for ordering and saved cards.",
-                "value": "Public"
-              }
-            ],
             "relationships": [
               {
                 "id": "16",
@@ -2673,13 +2938,6 @@
             "properties": {
               "structurizr.dsl.identifier": "employee"
             },
-            "perspectives": [
-              {
-                "name": "Security",
-                "description": "Staff accounts require SSO with multi-factor authentication.",
-                "value": "MFA"
-              }
-            ],
             "relationships": [
               {
                 "id": "17",
@@ -2709,23 +2967,6 @@
             "properties": {
               "structurizr.dsl.identifier": "bakery"
             },
-            "perspectives": [
-              {
-                "name": "Security",
-                "description": "Internet-facing storefront and POS API protected by WAF and TLS 1.3.",
-                "value": "High"
-              },
-              {
-                "name": "Availability",
-                "description": "Active-active across East and West data centers during store hours.",
-                "value": "99.9%"
-              },
-              {
-                "name": "Compliance",
-                "description": "Tokenized card capture avoids storing raw cardholder numbers.",
-                "value": "PCI SAQ-A"
-              }
-            ],
             "relationships": [
               {
                 "id": "18",
@@ -2753,18 +2994,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.webApp"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Static SPA delivered over HTTPS with strict Content Security Policy.",
-                    "value": "CSP / TLS"
-                  },
-                  {
-                    "name": "Availability",
-                    "description": "Cached and replicated across web servers in both data centers.",
-                    "value": "99.95%"
-                  }
-                ],
                 "relationships": [
                   {
                     "id": "23",
@@ -2791,7 +3020,59 @@
                     "tags": "Relationship"
                   }
                 ],
-                "technology": "Angular / HTML, CSS, JS"
+                "technology": "Angular / HTML, CSS, JS",
+                "perspectives": [
+                  {
+                    "name": "DR Pattern",
+                    "value": "Active - Active",
+                    "description": "Served from both East and West web tiers."
+                  },
+                  {
+                    "name": "RPO",
+                    "value": "0 (Stateless)",
+                    "description": "Static bundle rebuilt from source control."
+                  },
+                  {
+                    "name": "RTO",
+                    "value": "< 5 min",
+                    "description": "Stateless container recovery."
+                  },
+                  {
+                    "name": "Availability Requirement",
+                    "value": "99.99%",
+                    "description": "Redundant storefront delivery."
+                  },
+                  {
+                    "name": "Lifecycle Status",
+                    "value": "Live",
+                    "description": "Active production web application."
+                  },
+                  {
+                    "name": "Authentication",
+                    "value": "OAuth 2.0",
+                    "description": "Authorization Code + PKCE sign-in flow."
+                  },
+                  {
+                    "name": "Authorization",
+                    "value": "RBAC",
+                    "description": "Role-gated customer and employee routes."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "TLS 1.3 / ECDHE",
+                    "description": "HTTPS-only with HSTS and TLS 1.3."
+                  },
+                  {
+                    "name": "Compliance",
+                    "value": "PCI",
+                    "description": "Hosts tokenized payment checkout UI."
+                  },
+                  {
+                    "name": "Deployment Model",
+                    "value": "Container",
+                    "description": "Containerized NGINX static asset servers."
+                  }
+                ]
               },
               {
                 "id": "5",
@@ -2801,13 +3082,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.mobileApp"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Uses OAuth 2.0 PKCE and device keychain for refresh tokens.",
-                    "value": "PKCE"
-                  }
-                ],
                 "relationships": [
                   {
                     "id": "24",
@@ -2834,7 +3108,39 @@
                     "tags": "Relationship"
                   }
                 ],
-                "technology": "iOS & Android"
+                "technology": "iOS & Android",
+                "perspectives": [
+                  {
+                    "name": "Availability Requirement",
+                    "value": "99.95%",
+                    "description": "Client availability tied to API uptime."
+                  },
+                  {
+                    "name": "Lifecycle Status",
+                    "value": "Planned",
+                    "description": "Next-generation mobile ordering release in rollout."
+                  },
+                  {
+                    "name": "Authentication",
+                    "value": "OAuth 2.0",
+                    "description": "OAuth 2.0 PKCE with biometric token storage."
+                  },
+                  {
+                    "name": "Authorization",
+                    "value": "Scopes",
+                    "description": "OAuth scopes limited to customer ordering."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "TLS 1.3 / Pinning",
+                    "description": "TLS 1.3 with certificate pinning to ordering API."
+                  },
+                  {
+                    "name": "Compliance",
+                    "value": "PCI",
+                    "description": "Uses payment SDK tokenization without storing PANs."
+                  }
+                ]
               },
               {
                 "id": "6",
@@ -2844,23 +3150,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.middleTier"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Enforces JWT authorization, rate limits, and role-based POS access.",
-                    "value": "High"
-                  },
-                  {
-                    "name": "Availability",
-                    "description": "Stateless Spring Boot cluster behind redundant load balancers.",
-                    "value": "99.9%"
-                  },
-                  {
-                    "name": "Compliance",
-                    "description": "Records immutable order, refund, and price-change audit events.",
-                    "value": "Audit Log"
-                  }
-                ],
                 "relationships": [
                   {
                     "id": "25",
@@ -2897,13 +3186,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.storefrontController"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Availability",
-                        "description": "Read-heavy menu responses cached with a 60-second TTL.",
-                        "value": "Cached"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "32",
@@ -2913,7 +3195,34 @@
                         "tags": "Relationship"
                       }
                     ],
-                    "technology": "Spring MVC"
+                    "technology": "Spring MVC",
+                    "perspectives": [
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.99%",
+                        "description": "Public catalog and menu read endpoints."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Production storefront controller."
+                      },
+                      {
+                        "name": "Authentication",
+                        "value": "JWT",
+                        "description": "Optional JWT for personalized menu pricing."
+                      },
+                      {
+                        "name": "Authorization",
+                        "value": "RBAC",
+                        "description": "Public read; manager role required for edits."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3",
+                        "description": "HTTPS ingress terminated and re-encrypted via mTLS."
+                      }
+                    ]
                   },
                   {
                     "id": "8",
@@ -2923,13 +3232,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.orderController"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Security",
-                        "description": "Separates customer self-service endpoints from staff POS routes.",
-                        "value": "RBAC"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "33",
@@ -2939,7 +3241,39 @@
                         "tags": "Relationship"
                       }
                     ],
-                    "technology": "Spring MVC"
+                    "technology": "Spring MVC",
+                    "perspectives": [
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.99%",
+                        "description": "High-throughput order and POS submission."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Production order & POS controller."
+                      },
+                      {
+                        "name": "Authentication",
+                        "value": "JWT",
+                        "description": "Requires verified JWT bearer token."
+                      },
+                      {
+                        "name": "Authorization",
+                        "value": "ABAC",
+                        "description": "Attribute-based checks by store location and role."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3",
+                        "description": "Encrypted end-to-end over mTLS / TLS 1.3."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "PCI",
+                        "description": "Receives payment tokens during checkout."
+                      }
+                    ]
                   },
                   {
                     "id": "9",
@@ -2949,18 +3283,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.orderService"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Availability",
-                        "description": "Uses idempotency keys to prevent duplicate orders on retries.",
-                        "value": "Idempotent"
-                      },
-                      {
-                        "name": "Compliance",
-                        "description": "Emits signed order and refund audit events.",
-                        "value": "Audit Log"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "34",
@@ -2984,7 +3306,44 @@
                         "tags": "Relationship"
                       }
                     ],
-                    "technology": "Spring Service"
+                    "technology": "Spring Service",
+                    "perspectives": [
+                      {
+                        "name": "DR Pattern",
+                        "value": "Active - Active",
+                        "description": "Stateless idempotent order workflow across both sites."
+                      },
+                      {
+                        "name": "RPO",
+                        "value": "< 1 min",
+                        "description": "Transactional persistence per order."
+                      },
+                      {
+                        "name": "RTO",
+                        "value": "< 5 min",
+                        "description": "Recovers automatically with API pod restart."
+                      },
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.99%",
+                        "description": "Core business logic for order fulfillment."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Production ordering domain service."
+                      },
+                      {
+                        "name": "Authorization",
+                        "value": "ABAC",
+                        "description": "Validates order ownership and store attributes."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "SOX / PCI",
+                        "description": "Enforces order totals, refunds, and audit trail."
+                      }
+                    ]
                   },
                   {
                     "id": "10",
@@ -2994,18 +3353,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.paymentClient"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Security",
-                        "description": "Authenticates to the payment processor with rotated API credentials.",
-                        "value": "mTLS / Keys"
-                      },
-                      {
-                        "name": "Compliance",
-                        "description": "Processes payment tokens only; never handles raw card numbers.",
-                        "value": "PCI Scope"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "37",
@@ -3016,7 +3363,39 @@
                         "tags": "Relationship"
                       }
                     ],
-                    "technology": "REST Client"
+                    "technology": "REST Client",
+                    "perspectives": [
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.99%",
+                        "description": "Real-time payment authorization adapter."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Production payment client."
+                      },
+                      {
+                        "name": "Authentication",
+                        "value": "OAuth 2.0",
+                        "description": "OAuth 2.0 client credentials to Payment Processor."
+                      },
+                      {
+                        "name": "Authorization",
+                        "value": "Scopes",
+                        "description": "Least-privilege charge and refund scopes."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3 / AES-256-GCM",
+                        "description": "Strict TLS 1.3 outbound cipher suite."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "PCI",
+                        "description": "Handles tokenized payment authorization requests."
+                      }
+                    ]
                   },
                   {
                     "id": "11",
@@ -3026,13 +3405,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.accountingClient"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Compliance",
-                        "description": "Reconciles daily gross sales, discounts, and local tax totals.",
-                        "value": "Tax Ledger"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "38",
@@ -3043,7 +3415,54 @@
                         "tags": "Relationship"
                       }
                     ],
-                    "technology": "Scheduled Client"
+                    "technology": "Scheduled Client",
+                    "perspectives": [
+                      {
+                        "name": "DR Pattern",
+                        "value": "Back-Up and Restore",
+                        "description": "Idempotent nightly batch job safely re-runnable."
+                      },
+                      {
+                        "name": "RPO",
+                        "value": "24 hr",
+                        "description": "Daily ledger export schedule."
+                      },
+                      {
+                        "name": "RTO",
+                        "value": "4 hr",
+                        "description": "Batch window allows delayed replay."
+                      },
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.5%",
+                        "description": "Non-critical scheduled export."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "To Be Retired",
+                        "description": "Will be replaced when migrating off legacy accounting SaaS."
+                      },
+                      {
+                        "name": "Authentication",
+                        "value": "SAML 2.0",
+                        "description": "Federated SAML assertion token exchange."
+                      },
+                      {
+                        "name": "Authorization",
+                        "value": "RBAC",
+                        "description": "Dedicated accounting-exporter service role."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3",
+                        "description": "Encrypted HTTPS export payload."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "SOX",
+                        "description": "Produces daily financial reconciliation entries."
+                      }
+                    ]
                   },
                   {
                     "id": "12",
@@ -3053,18 +3472,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "bakery.middleTier.dataRepo"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Security",
-                        "description": "Parameterized JPA queries with a least-privilege DB role.",
-                        "value": "Least Priv"
-                      },
-                      {
-                        "name": "Availability",
-                        "description": "Connection pool with automatic read/write failover.",
-                        "value": "Pooled"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "39",
@@ -3075,7 +3482,91 @@
                         "tags": "Relationship"
                       }
                     ],
-                    "technology": "Spring Data JPA"
+                    "technology": "Spring Data JPA",
+                    "perspectives": [
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.99%",
+                        "description": "Core persistence gateway for all order operations."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Production JPA repository layer."
+                      },
+                      {
+                        "name": "Authentication",
+                        "value": "Credentials",
+                        "description": "Authenticates to PostgreSQL with rotated credentials."
+                      },
+                      {
+                        "name": "Authorization",
+                        "value": "RBAC",
+                        "description": "Uses least-privilege DML database role."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3 / AES-256",
+                        "description": "Enforces JDBC over TLS 1.3 to encrypted tablespaces."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "SOX / PCI",
+                        "description": "Reads and writes audited financial order records."
+                      }
+                    ]
+                  }
+                ],
+                "perspectives": [
+                  {
+                    "name": "DR Pattern",
+                    "value": "Active - Active",
+                    "description": "Active Kubernetes deployments in East and West."
+                  },
+                  {
+                    "name": "RPO",
+                    "value": "< 1 min",
+                    "description": "Stateless API backed by replicated PostgreSQL."
+                  },
+                  {
+                    "name": "RTO",
+                    "value": "< 5 min",
+                    "description": "Automated pod rescheduling and regional failover."
+                  },
+                  {
+                    "name": "Availability Requirement",
+                    "value": "99.99%",
+                    "description": "Core ordering and POS API uptime target."
+                  },
+                  {
+                    "name": "Lifecycle Status",
+                    "value": "Live",
+                    "description": "Active production middle-tier API."
+                  },
+                  {
+                    "name": "Authentication",
+                    "value": "JWT",
+                    "description": "Verifies short-lived signed JWT access tokens."
+                  },
+                  {
+                    "name": "Authorization",
+                    "value": "RBAC",
+                    "description": "Enforces customer, staff, and admin roles."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "mTLS / TLS 1.3",
+                    "description": "Mutual TLS 1.3 between reverse proxy and API pods."
+                  },
+                  {
+                    "name": "Compliance",
+                    "value": "SOX / PCI",
+                    "description": "Orchestrates payments and financial order state."
+                  },
+                  {
+                    "name": "Deployment Model",
+                    "value": "Container",
+                    "description": "Spring Boot containers on Kubernetes."
                   }
                 ]
               },
@@ -3087,24 +3578,106 @@
                 "properties": {
                   "structurizr.dsl.identifier": "bakery.database"
                 },
+                "technology": "PostgreSQL",
                 "perspectives": [
                   {
-                    "name": "Security",
-                    "description": "Restricted zone only; TLS in transit and AES-256 encryption at rest.",
-                    "value": "Encrypted"
+                    "name": "DR Pattern",
+                    "value": "Active - Active",
+                    "description": "Cross-region PostgreSQL streaming replication."
                   },
                   {
-                    "name": "Availability",
-                    "description": "Synchronous local failover with cross-DC async read replica.",
-                    "value": "Multi-DC"
+                    "name": "RPO",
+                    "value": "< 1 min",
+                    "description": "Continuous WAL streaming across data centers."
+                  },
+                  {
+                    "name": "RTO",
+                    "value": "< 5 min",
+                    "description": "Automated standby promotion on site failure."
+                  },
+                  {
+                    "name": "Availability Requirement",
+                    "value": "99.99%",
+                    "description": "HA database cluster across regions."
+                  },
+                  {
+                    "name": "Lifecycle Status",
+                    "value": "Live",
+                    "description": "Primary production relational store."
+                  },
+                  {
+                    "name": "Authentication",
+                    "value": "Credentials",
+                    "description": "Vault-rotated database service credentials."
+                  },
+                  {
+                    "name": "Authorization",
+                    "value": "RBAC",
+                    "description": "Least-privilege PostgreSQL schema roles."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "AES-256 / TDE",
+                    "description": "AES-256 encryption at rest and TLS 1.3 JDBC connections."
                   },
                   {
                     "name": "Compliance",
-                    "description": "Retains order receipts for 7 years; supports customer data erasure.",
-                    "value": "PII / 7yr"
+                    "value": "SOX / PCI",
+                    "description": "Stores audited sales ledger and order history."
+                  },
+                  {
+                    "name": "Deployment Model",
+                    "value": "Bare Metal",
+                    "description": "Dedicated bare-metal PostgreSQL nodes."
                   }
-                ],
-                "technology": "PostgreSQL"
+                ]
+              }
+            ],
+            "perspectives": [
+              {
+                "name": "DR Pattern",
+                "value": "Active - Active",
+                "description": "Runs concurrently across East and West data centers."
+              },
+              {
+                "name": "RPO",
+                "value": "< 1 min",
+                "description": "Continuous cross-region database replication."
+              },
+              {
+                "name": "RTO",
+                "value": "< 5 min",
+                "description": "Automated Geo-DNS failover between data centers."
+              },
+              {
+                "name": "Availability Requirement",
+                "value": "99.99%",
+                "description": "Multi-region storefront and ordering availability target."
+              },
+              {
+                "name": "Lifecycle Status",
+                "value": "Live",
+                "description": "Core production platform."
+              },
+              {
+                "name": "Authentication",
+                "value": "OAuth 2.0",
+                "description": "Customer and employee SSO via OAuth 2.0 / OIDC."
+              },
+              {
+                "name": "Authorization",
+                "value": "RBAC",
+                "description": "Customer, barista, and manager role separation."
+              },
+              {
+                "name": "Encryption",
+                "value": "TLS 1.3 / AES-256",
+                "description": "TLS 1.3 in transit and AES-256 encryption at rest."
+              },
+              {
+                "name": "Compliance",
+                "value": "SOX / PCI",
+                "description": "Processes card payments and financial order records."
               }
             ]
           },
@@ -3118,19 +3691,49 @@
             },
             "perspectives": [
               {
-                "name": "Security",
-                "description": "Handles cardholder authorization, settlement, and signed webhooks.",
-                "value": "Critical"
+                "name": "DR Pattern",
+                "value": "Active - Active",
+                "description": "Multi-region managed SaaS payment gateway."
               },
               {
-                "name": "Availability",
-                "description": "Required for live card payments; cash fallback available at POS.",
-                "value": "99.99%"
+                "name": "RPO",
+                "value": "0 (Sync)",
+                "description": "Synchronous ledger commit per payment transaction."
+              },
+              {
+                "name": "RTO",
+                "value": "< 1 min",
+                "description": "Provider-managed instant regional failover."
+              },
+              {
+                "name": "Availability Requirement",
+                "value": "99.99%",
+                "description": "Contractual payment gateway uptime SLA."
+              },
+              {
+                "name": "Lifecycle Status",
+                "value": "Live",
+                "description": "Active external payment processor."
+              },
+              {
+                "name": "Authentication",
+                "value": "OAuth 2.0",
+                "description": "Client credentials OAuth 2.0 token exchange."
+              },
+              {
+                "name": "Authorization",
+                "value": "Scopes",
+                "description": "Scoped charge and refund API permissions."
+              },
+              {
+                "name": "Encryption",
+                "value": "TLS 1.3 / AES-256-GCM",
+                "description": "TLS 1.3 transport and tokenized card vaulting."
               },
               {
                 "name": "Compliance",
-                "description": "Certified Level 1 payment service provider.",
-                "value": "PCI-DSS L1"
+                "value": "PCI",
+                "description": "PCI DSS Level 1 certified processor."
               }
             ]
           },
@@ -3144,9 +3747,49 @@
             },
             "perspectives": [
               {
+                "name": "DR Pattern",
+                "value": "Warm Stand-By",
+                "description": "Vendor-managed standby region for nightly batch sync."
+              },
+              {
+                "name": "RPO",
+                "value": "1 hr",
+                "description": "Hourly replicated accounting backups."
+              },
+              {
+                "name": "RTO",
+                "value": "4 hr",
+                "description": "Non-real-time batch recovery target."
+              },
+              {
+                "name": "Availability Requirement",
+                "value": "99.5%",
+                "description": "Business-hours availability SLA for ledger sync."
+              },
+              {
+                "name": "Lifecycle Status",
+                "value": "To Be Retired",
+                "description": "Legacy accounting SaaS scheduled for ERP replacement."
+              },
+              {
+                "name": "Authentication",
+                "value": "SAML 2.0",
+                "description": "Federated SAML 2.0 SSO for finance users and service integration."
+              },
+              {
+                "name": "Authorization",
+                "value": "RBAC",
+                "description": "Role-based ledger write and audit permissions."
+              },
+              {
+                "name": "Encryption",
+                "value": "TLS 1.3 / AES-256",
+                "description": "Encrypted API ingestion and encrypted ledger storage."
+              },
+              {
                 "name": "Compliance",
-                "description": "Stores daily sales journals, sales tax filings, and reconciliations.",
-                "value": "SOX / Tax"
+                "value": "SOX",
+                "description": "System of record for financial reporting and tax audits."
               }
             ]
           }
@@ -3261,18 +3904,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.edge.gtm"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Edge WAF and DDoS mitigation in front of both data centers.",
-                    "value": "WAF / Edge"
-                  },
-                  {
-                    "name": "Availability",
-                    "description": "Health-checked Geo-DNS failover between East and West.",
-                    "value": "Active-Active"
-                  }
-                ],
                 "relationships": [
                   {
                     "id": "86",
@@ -3292,7 +3923,44 @@
                   }
                 ],
                 "environment": "Production",
-                "technology": "Geo-DNS & WAF"
+                "technology": "Geo-DNS & WAF",
+                "perspectives": [
+                  {
+                    "name": "DR Pattern",
+                    "value": "Active - Active",
+                    "description": "Geo-DNS health-checked routing between East and West."
+                  },
+                  {
+                    "name": "RPO",
+                    "value": "0 (Stateless)",
+                    "description": "Stateless edge routing."
+                  },
+                  {
+                    "name": "RTO",
+                    "value": "< 1 min",
+                    "description": "Sub-minute DNS failover on health-check failure."
+                  },
+                  {
+                    "name": "Availability Requirement",
+                    "value": "99.99%",
+                    "description": "Global edge routing SLA."
+                  },
+                  {
+                    "name": "Lifecycle Status",
+                    "value": "Live",
+                    "description": "Production global traffic manager."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "TLS 1.3 / AES-256-GCM",
+                    "description": "Edge TLS 1.3 and WAF inspection."
+                  },
+                  {
+                    "name": "Deployment Model",
+                    "value": "Serverless",
+                    "description": "Cloudflare managed global edge."
+                  }
+                ]
               }
             ]
           },
@@ -3319,13 +3987,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc1.perimeter1"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Public DMZ isolated from application and data tiers by firewall.",
-                    "value": "DMZ"
-                  }
-                ],
                 "environment": "Production",
                 "technology": "Firewall & DMZ",
                 "instances": "1",
@@ -3374,13 +4035,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "production.dc1.perimeter1.lb1"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Security",
-                        "description": "Terminates TLS 1.3 and enforces request rate limiting.",
-                        "value": "TLS 1.3"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "88",
@@ -3400,7 +4054,61 @@
                       }
                     ],
                     "environment": "Production",
-                    "technology": "NGINX / HAProxy"
+                    "technology": "NGINX / HAProxy",
+                    "perspectives": [
+                      {
+                        "name": "DR Pattern",
+                        "value": "Active - Active",
+                        "description": "Regional active reverse proxy pair."
+                      },
+                      {
+                        "name": "RPO",
+                        "value": "0 (Stateless)",
+                        "description": "Declarative proxy config."
+                      },
+                      {
+                        "name": "RTO",
+                        "value": "< 1 min",
+                        "description": "HA pair failover."
+                      },
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.99%",
+                        "description": "Perimeter ingress availability."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Production reverse proxy."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3 / ECDHE",
+                        "description": "TLS 1.3 ingress and mTLS backend forwarding."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "PCI",
+                        "description": "DMZ ingress for cardholder checkout traffic."
+                      },
+                      {
+                        "name": "Deployment Model",
+                        "value": "Virtual Machine",
+                        "description": "Hardened HA proxy VMs."
+                      }
+                    ]
+                  }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "PCI",
+                    "description": "DMZ isolated from internal application and data zones."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "TLS 1.3",
+                    "description": "External HTTPS ingress terminated in Perimeter Zone."
                   }
                 ]
               },
@@ -3466,6 +4174,18 @@
                       }
                     ]
                   }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "SOX / PCI",
+                    "description": "Private internal subnet for audited application services."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "mTLS / TLS 1.3",
+                    "description": "Internal service-to-service mutual TLS."
+                  }
                 ]
               },
               {
@@ -3476,18 +4196,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc1.restricted1"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "No direct internet egress; reachable only from Business Zone.",
-                    "value": "Isolated"
-                  },
-                  {
-                    "name": "Compliance",
-                    "description": "Hosts order, customer, and tax ledger records under access controls.",
-                    "value": "PII / Audit"
-                  }
-                ],
                 "environment": "Production",
                 "technology": "Private Data Subnet",
                 "instances": "1",
@@ -3526,6 +4234,18 @@
                       }
                     ]
                   }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "SOX / PCI",
+                    "description": "Restricted data subnet reachable only from Business Zone."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "AES-256 / TDE",
+                    "description": "Encrypted storage and TLS-only database access."
+                  }
                 ]
               }
             ]
@@ -3553,13 +4273,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc2.perimeter2"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Public DMZ isolated from application and data tiers by firewall.",
-                    "value": "DMZ"
-                  }
-                ],
                 "environment": "Production",
                 "technology": "Firewall & DMZ",
                 "instances": "1",
@@ -3608,13 +4321,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "production.dc2.perimeter2.lb2"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Security",
-                        "description": "Terminates TLS 1.3 and enforces request rate limiting.",
-                        "value": "TLS 1.3"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "90",
@@ -3634,7 +4340,61 @@
                       }
                     ],
                     "environment": "Production",
-                    "technology": "NGINX / HAProxy"
+                    "technology": "NGINX / HAProxy",
+                    "perspectives": [
+                      {
+                        "name": "DR Pattern",
+                        "value": "Active - Active",
+                        "description": "Regional active reverse proxy pair."
+                      },
+                      {
+                        "name": "RPO",
+                        "value": "0 (Stateless)",
+                        "description": "Declarative proxy config."
+                      },
+                      {
+                        "name": "RTO",
+                        "value": "< 1 min",
+                        "description": "HA pair failover."
+                      },
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.99%",
+                        "description": "Perimeter ingress availability."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Production reverse proxy."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3 / ECDHE",
+                        "description": "TLS 1.3 ingress and mTLS backend forwarding."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "PCI",
+                        "description": "DMZ ingress for cardholder checkout traffic."
+                      },
+                      {
+                        "name": "Deployment Model",
+                        "value": "Virtual Machine",
+                        "description": "Hardened HA proxy VMs."
+                      }
+                    ]
+                  }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "PCI",
+                    "description": "DMZ isolated from internal application and data zones."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "TLS 1.3",
+                    "description": "External HTTPS ingress terminated in Perimeter Zone."
                   }
                 ]
               },
@@ -3700,6 +4460,18 @@
                       }
                     ]
                   }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "SOX / PCI",
+                    "description": "Private internal subnet for audited application services."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "mTLS / TLS 1.3",
+                    "description": "Internal service-to-service mutual TLS."
+                  }
                 ]
               },
               {
@@ -3710,18 +4482,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.dc2.restricted2"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "No direct internet egress; reachable only from Business Zone.",
-                    "value": "Isolated"
-                  },
-                  {
-                    "name": "Compliance",
-                    "description": "Hosts standby order, customer, and tax ledger replicas.",
-                    "value": "PII / Audit"
-                  }
-                ],
                 "environment": "Production",
                 "technology": "Private Data Subnet",
                 "instances": "1",
@@ -3750,6 +4510,18 @@
                       }
                     ]
                   }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "SOX / PCI",
+                    "description": "Restricted data subnet reachable only from Business Zone."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "AES-256 / TDE",
+                    "description": "Encrypted storage and TLS-only database access."
+                  }
                 ]
               }
             ]
@@ -3774,18 +4546,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "production.replicationLink.replGw"
                 },
-                "perspectives": [
-                  {
-                    "name": "Availability",
-                    "description": "Continuous PostgreSQL WAL streaming for cross-region failover.",
-                    "value": "WAL Sync"
-                  },
-                  {
-                    "name": "Security",
-                    "description": "Encrypted replication over private inter-DC VPN.",
-                    "value": "Private TLS"
-                  }
-                ],
                 "relationships": [
                   {
                     "id": "93",
@@ -3797,7 +4557,49 @@
                   }
                 ],
                 "environment": "Production",
-                "technology": "PostgreSQL Streaming"
+                "technology": "PostgreSQL Streaming",
+                "perspectives": [
+                  {
+                    "name": "DR Pattern",
+                    "value": "Active - Active",
+                    "description": "Dedicated cross-DC replication path."
+                  },
+                  {
+                    "name": "RPO",
+                    "value": "< 1 min",
+                    "description": "Streams PostgreSQL WAL between East and West."
+                  },
+                  {
+                    "name": "RTO",
+                    "value": "< 5 min",
+                    "description": "Redundant private fiber paths."
+                  },
+                  {
+                    "name": "Availability Requirement",
+                    "value": "99.99%",
+                    "description": "Dual-carrier inter-DC link."
+                  },
+                  {
+                    "name": "Lifecycle Status",
+                    "value": "Live",
+                    "description": "Production replication gateway."
+                  },
+                  {
+                    "name": "Encryption",
+                    "value": "IPsec / AES-256",
+                    "description": "Encrypted inter-DC VPN tunnel."
+                  },
+                  {
+                    "name": "Compliance",
+                    "value": "SOX / PCI",
+                    "description": "Carries replicated financial and customer data."
+                  },
+                  {
+                    "name": "Deployment Model",
+                    "value": "Virtual Machine",
+                    "description": "Virtual network gateway appliance."
+                  }
+                ]
               }
             ]
           },
@@ -3954,13 +4756,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "staging.dc.perimeter"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Staging DMZ isolated from application and data tiers by firewall.",
-                    "value": "DMZ"
-                  }
-                ],
                 "environment": "Staging",
                 "technology": "Firewall & DMZ",
                 "instances": "1",
@@ -3995,7 +4790,34 @@
                         ],
                         "environment": "Staging",
                         "instanceId": 1,
-                        "containerId": "4"
+                        "containerId": "4",
+                        "perspectives": [
+                          {
+                            "name": "DR Pattern",
+                            "value": "Pilot Light",
+                            "description": "Single-region staging stack rebuilt via IaC on demand."
+                          },
+                          {
+                            "name": "RPO",
+                            "value": "15 min",
+                            "description": "Periodic staging snapshots."
+                          },
+                          {
+                            "name": "RTO",
+                            "value": "1 hr",
+                            "description": "Rebuilt from automated deployment pipeline."
+                          },
+                          {
+                            "name": "Availability Requirement",
+                            "value": "99.5%",
+                            "description": "Pre-production staging SLA."
+                          },
+                          {
+                            "name": "Compliance",
+                            "value": "Out of Scope",
+                            "description": "Synthetic data only; no production PII or card data."
+                          }
+                        ]
                       }
                     ]
                   }
@@ -4009,13 +4831,6 @@
                     "properties": {
                       "structurizr.dsl.identifier": "staging.dc.perimeter.lb"
                     },
-                    "perspectives": [
-                      {
-                        "name": "Security",
-                        "description": "Terminates TLS 1.3 and routes staging traffic.",
-                        "value": "TLS 1.3"
-                      }
-                    ],
                     "relationships": [
                       {
                         "id": "108",
@@ -4035,7 +4850,56 @@
                       }
                     ],
                     "environment": "Staging",
-                    "technology": "NGINX / HAProxy"
+                    "technology": "NGINX / HAProxy",
+                    "perspectives": [
+                      {
+                        "name": "DR Pattern",
+                        "value": "Pilot Light",
+                        "description": "Single staging reverse proxy recreated via IaC."
+                      },
+                      {
+                        "name": "RPO",
+                        "value": "0 (Stateless)",
+                        "description": "Declarative proxy configuration."
+                      },
+                      {
+                        "name": "RTO",
+                        "value": "1 hr",
+                        "description": "Re-provisioned from infrastructure-as-code."
+                      },
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.5%",
+                        "description": "Pre-production testing target."
+                      },
+                      {
+                        "name": "Lifecycle Status",
+                        "value": "Live",
+                        "description": "Active staging ingress."
+                      },
+                      {
+                        "name": "Encryption",
+                        "value": "TLS 1.3",
+                        "description": "Staging TLS 1.3 termination."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "Out of Scope",
+                        "description": "Staging uses synthetic test data only."
+                      },
+                      {
+                        "name": "Deployment Model",
+                        "value": "Virtual Machine",
+                        "description": "Single staging proxy VM."
+                      }
+                    ]
+                  }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "Out of Scope",
+                    "description": "Staging DMZ with non-production data."
                   }
                 ]
               },
@@ -4097,9 +4961,43 @@
                         ],
                         "environment": "Staging",
                         "instanceId": 1,
-                        "containerId": "6"
+                        "containerId": "6",
+                        "perspectives": [
+                          {
+                            "name": "DR Pattern",
+                            "value": "Pilot Light",
+                            "description": "Single-region staging stack rebuilt via IaC on demand."
+                          },
+                          {
+                            "name": "RPO",
+                            "value": "15 min",
+                            "description": "Periodic staging snapshots."
+                          },
+                          {
+                            "name": "RTO",
+                            "value": "1 hr",
+                            "description": "Rebuilt from automated deployment pipeline."
+                          },
+                          {
+                            "name": "Availability Requirement",
+                            "value": "99.5%",
+                            "description": "Pre-production staging SLA."
+                          },
+                          {
+                            "name": "Compliance",
+                            "value": "Out of Scope",
+                            "description": "Synthetic data only; no production PII or card data."
+                          }
+                        ]
                       }
                     ]
+                  }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "Out of Scope",
+                    "description": "Staging internal app subnet."
                   }
                 ]
               },
@@ -4111,13 +5009,6 @@
                 "properties": {
                   "structurizr.dsl.identifier": "staging.dc.restricted"
                 },
-                "perspectives": [
-                  {
-                    "name": "Security",
-                    "description": "Isolated staging data subnet reachable only from Business Zone.",
-                    "value": "Isolated"
-                  }
-                ],
                 "environment": "Staging",
                 "technology": "Private Data Subnet",
                 "instances": "1",
@@ -4142,9 +5033,48 @@
                         },
                         "environment": "Staging",
                         "instanceId": 1,
-                        "containerId": "13"
+                        "containerId": "13",
+                        "perspectives": [
+                          {
+                            "name": "DR Pattern",
+                            "value": "Pilot Light",
+                            "description": "Single-region staging stack rebuilt via IaC on demand."
+                          },
+                          {
+                            "name": "RPO",
+                            "value": "15 min",
+                            "description": "Periodic staging snapshots."
+                          },
+                          {
+                            "name": "RTO",
+                            "value": "1 hr",
+                            "description": "Rebuilt from automated deployment pipeline."
+                          },
+                          {
+                            "name": "Availability Requirement",
+                            "value": "99.5%",
+                            "description": "Pre-production staging SLA."
+                          },
+                          {
+                            "name": "Compliance",
+                            "value": "Out of Scope",
+                            "description": "Synthetic data only; no production PII or card data."
+                          },
+                          {
+                            "name": "Deployment Model",
+                            "value": "Virtual Machine",
+                            "description": "Single staging PostgreSQL VM."
+                          }
+                        ]
                       }
                     ]
+                  }
+                ],
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "Out of Scope",
+                    "description": "Staging data subnet with synthetic test fixtures."
                   }
                 ]
               }
@@ -4170,7 +5100,14 @@
                 },
                 "environment": "Staging",
                 "instanceId": 1,
-                "softwareSystemId": "14"
+                "softwareSystemId": "14",
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "Out of Scope",
+                    "description": "Connected to staging payment sandbox."
+                  }
+                ]
               }
             ]
           },
@@ -4194,7 +5131,394 @@
                 },
                 "environment": "Staging",
                 "instanceId": 1,
-                "softwareSystemId": "15"
+                "softwareSystemId": "15",
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "Out of Scope",
+                    "description": "Connected to staging accounting sandbox."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "123",
+            "name": "Developer Laptop",
+            "description": "Local developer workstation running the full stack.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "development.laptop"
+            },
+            "environment": "Development",
+            "technology": "macOS / Linux / Windows",
+            "instances": "1",
+            "infrastructureNodes": [
+              {
+                "id": "124",
+                "name": "Web Browser",
+                "description": "Developer browser for local testing.",
+                "tags": "Element,Infrastructure Node,Web Browser,Grey",
+                "properties": {
+                  "structurizr.dsl.identifier": "development.laptop.webBrowser"
+                },
+                "relationships": [
+                  {
+                    "id": "125",
+                    "sourceId": "124",
+                    "destinationId": "127",
+                    "description": "Loads local app from",
+                    "technology": "HTTP (localhost:4200)",
+                    "tags": "Relationship"
+                  }
+                ],
+                "environment": "Development",
+                "technology": "Chrome / Safari / Edge"
+              }
+            ],
+            "children": [
+              {
+                "id": "130",
+                "name": "Angular Dev Server",
+                "description": "Hot-reloading local web front-end dev server.",
+                "tags": "Element,Deployment Node",
+                "properties": {
+                  "structurizr.dsl.identifier": "development.laptop.webDevServer"
+                },
+                "environment": "Development",
+                "technology": "Node.js / ng serve",
+                "instances": "1",
+                "containerInstances": [
+                  {
+                    "id": "127",
+                    "tags": "Container Instance",
+                    "properties": {
+                      "structurizr.dsl.identifier": "development.laptop.webDevServer.webInst"
+                    },
+                    "relationships": [
+                      {
+                        "id": "131",
+                        "sourceId": "127",
+                        "destinationId": "133",
+                        "description": "Makes API calls to",
+                        "technology": "JSON/HTTP (localhost:8080)",
+                        "linkedRelationshipId": "23"
+                      }
+                    ],
+                    "environment": "Development",
+                    "instanceId": 1,
+                    "containerId": "4",
+                    "perspectives": [
+                      {
+                        "name": "DR Pattern",
+                        "value": "Back-Up and Restore",
+                        "description": "Local environment recreated from Git and seed scripts."
+                      },
+                      {
+                        "name": "RPO",
+                        "value": "N/A",
+                        "description": "Ephemeral local test state."
+                      },
+                      {
+                        "name": "RTO",
+                        "value": "N/A",
+                        "description": "Restarted locally in seconds."
+                      },
+                      {
+                        "name": "Availability Requirement",
+                        "value": "99.0%",
+                        "description": "Best-effort local workstation availability."
+                      },
+                      {
+                        "name": "Compliance",
+                        "value": "Out of Scope",
+                        "description": "No production or customer data stored locally."
+                      },
+                      {
+                        "name": "Deployment Model",
+                        "value": "Container",
+                        "description": "Runs locally via dev server / Docker Compose."
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "126",
+                "name": "Mobile Emulator",
+                "description": "Local mobile simulator for ordering app development.",
+                "tags": "Element,Deployment Node",
+                "properties": {
+                  "structurizr.dsl.identifier": "development.laptop.mobileEmulator"
+                },
+                "environment": "Development",
+                "technology": "iOS Simulator / Android Emulator",
+                "instances": "1",
+                "containerInstances": [
+                  {
+                    "id": "128",
+                    "tags": "Container Instance",
+                    "properties": {
+                      "structurizr.dsl.identifier": "development.laptop.mobileEmulator.mobileInst"
+                    },
+                    "relationships": [
+                      {
+                        "id": "129",
+                        "sourceId": "128",
+                        "destinationId": "133",
+                        "description": "Makes API calls to",
+                        "technology": "JSON/HTTP (localhost:8080)",
+                        "linkedRelationshipId": "24"
+                      }
+                    ],
+                    "environment": "Development",
+                    "instanceId": 1,
+                    "containerId": "5"
+                  }
+                ]
+              },
+              {
+                "id": "132",
+                "name": "Docker Compose",
+                "description": "Local container runtime hosting the API and database.",
+                "tags": "Element,Deployment Node,Business Zone",
+                "properties": {
+                  "structurizr.dsl.identifier": "development.laptop.docker"
+                },
+                "environment": "Development",
+                "technology": "Docker Desktop",
+                "instances": "1",
+                "children": [
+                  {
+                    "id": "134",
+                    "name": "API Container",
+                    "description": "Local Middle Tier API with hot reload.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "development.laptop.docker.apiHost"
+                    },
+                    "environment": "Development",
+                    "technology": "JVM / Spring Boot DevTools",
+                    "instances": "1",
+                    "containerInstances": [
+                      {
+                        "id": "133",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "development.laptop.docker.apiHost.api"
+                        },
+                        "relationships": [
+                          {
+                            "id": "135",
+                            "sourceId": "133",
+                            "destinationId": "137",
+                            "description": "Reads from and writes to",
+                            "technology": "JDBC (localhost:5432)",
+                            "linkedRelationshipId": "25"
+                          },
+                          {
+                            "id": "138",
+                            "sourceId": "133",
+                            "destinationId": "140",
+                            "description": "Processes test payments via",
+                            "technology": "HTTPS/REST (Sandbox)",
+                            "linkedRelationshipId": "26"
+                          },
+                          {
+                            "id": "139",
+                            "sourceId": "133",
+                            "destinationId": "142",
+                            "description": "Exports test ledger entries to",
+                            "technology": "HTTPS/REST (Sandbox)",
+                            "linkedRelationshipId": "27"
+                          }
+                        ],
+                        "environment": "Development",
+                        "instanceId": 1,
+                        "containerId": "6",
+                        "perspectives": [
+                          {
+                            "name": "DR Pattern",
+                            "value": "Back-Up and Restore",
+                            "description": "Local environment recreated from Git and seed scripts."
+                          },
+                          {
+                            "name": "RPO",
+                            "value": "N/A",
+                            "description": "Ephemeral local test state."
+                          },
+                          {
+                            "name": "RTO",
+                            "value": "N/A",
+                            "description": "Restarted locally in seconds."
+                          },
+                          {
+                            "name": "Availability Requirement",
+                            "value": "99.0%",
+                            "description": "Best-effort local workstation availability."
+                          },
+                          {
+                            "name": "Compliance",
+                            "value": "Out of Scope",
+                            "description": "No production or customer data stored locally."
+                          },
+                          {
+                            "name": "Deployment Model",
+                            "value": "Container",
+                            "description": "Runs locally via dev server / Docker Compose."
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "id": "136",
+                    "name": "Database Container",
+                    "description": "Local PostgreSQL seeded with synthetic test data.",
+                    "tags": "Element,Deployment Node",
+                    "properties": {
+                      "structurizr.dsl.identifier": "development.laptop.docker.dbHost"
+                    },
+                    "environment": "Development",
+                    "technology": "PostgreSQL 16 (Docker)",
+                    "instances": "1",
+                    "containerInstances": [
+                      {
+                        "id": "137",
+                        "tags": "Container Instance",
+                        "properties": {
+                          "structurizr.dsl.identifier": "development.laptop.docker.dbHost.db"
+                        },
+                        "environment": "Development",
+                        "instanceId": 1,
+                        "containerId": "13",
+                        "perspectives": [
+                          {
+                            "name": "DR Pattern",
+                            "value": "Back-Up and Restore",
+                            "description": "Local environment recreated from Git and seed scripts."
+                          },
+                          {
+                            "name": "RPO",
+                            "value": "N/A",
+                            "description": "Ephemeral local test state."
+                          },
+                          {
+                            "name": "RTO",
+                            "value": "N/A",
+                            "description": "Restarted locally in seconds."
+                          },
+                          {
+                            "name": "Availability Requirement",
+                            "value": "99.0%",
+                            "description": "Best-effort local workstation availability."
+                          },
+                          {
+                            "name": "Compliance",
+                            "value": "Out of Scope",
+                            "description": "No production or customer data stored locally."
+                          },
+                          {
+                            "name": "Deployment Model",
+                            "value": "Container",
+                            "description": "Runs locally via dev server / Docker Compose."
+                          }
+                        ]
+                      }
+                    ],
+                    "perspectives": [
+                      {
+                        "name": "Compliance",
+                        "value": "Out of Scope",
+                        "description": "Seeded with synthetic local test fixtures only."
+                      },
+                      {
+                        "name": "Deployment Model",
+                        "value": "Container",
+                        "description": "Local PostgreSQL Docker container."
+                      }
+                    ]
+                  }
+                ],
+                "perspectives": [
+                  {
+                    "name": "DR Pattern",
+                    "value": "Back-Up and Restore",
+                    "description": "Ephemeral local containers recreated with docker compose."
+                  },
+                  {
+                    "name": "Availability Requirement",
+                    "value": "99.0%",
+                    "description": "Local developer workstation runtime."
+                  },
+                  {
+                    "name": "Deployment Model",
+                    "value": "Container",
+                    "description": "Local Docker Desktop containers."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "141",
+            "name": "Payment Sandbox",
+            "description": "External payment processor test sandbox.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "development.paymentSandbox"
+            },
+            "environment": "Development",
+            "technology": "Vendor Sandbox API",
+            "instances": "1",
+            "softwareSystemInstances": [
+              {
+                "id": "140",
+                "tags": "Software System Instance",
+                "properties": {
+                  "structurizr.dsl.identifier": "development.paymentSandbox.paymentInst"
+                },
+                "environment": "Development",
+                "instanceId": 1,
+                "softwareSystemId": "14",
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "Out of Scope",
+                    "description": "Vendor sandbox with test cards only."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "143",
+            "name": "Accounting Sandbox",
+            "description": "External accounting test sandbox.",
+            "tags": "Element,Deployment Node",
+            "properties": {
+              "structurizr.dsl.identifier": "development.accountingSandbox"
+            },
+            "environment": "Development",
+            "technology": "Vendor Sandbox API",
+            "instances": "1",
+            "softwareSystemInstances": [
+              {
+                "id": "142",
+                "tags": "Software System Instance",
+                "properties": {
+                  "structurizr.dsl.identifier": "development.accountingSandbox.accountingInst"
+                },
+                "environment": "Development",
+                "instanceId": 1,
+                "softwareSystemId": "15",
+                "perspectives": [
+                  {
+                    "name": "Compliance",
+                    "value": "Out of Scope",
+                    "description": "Vendor sandbox with synthetic ledger entries."
+                  }
+                ]
               }
             ]
           }
@@ -4487,6 +5811,67 @@
               },
               {
                 "id": "115"
+              }
+            ]
+          },
+          {
+            "key": "Deployment-Development",
+            "environment": "Development",
+            "elements": [
+              {
+                "id": "124",
+                "x": 255,
+                "y": 291
+              },
+              {
+                "id": "127",
+                "x": 1091,
+                "y": 291
+              },
+              {
+                "id": "128",
+                "x": 1927,
+                "y": 291
+              },
+              {
+                "id": "133",
+                "x": 1091,
+                "y": 1200
+              },
+              {
+                "id": "137",
+                "x": 1091,
+                "y": 2073
+              },
+              {
+                "id": "140",
+                "x": 2800,
+                "y": 1018
+              },
+              {
+                "id": "142",
+                "x": 2800,
+                "y": 1673
+              }
+            ],
+            "relationships": [
+              {
+                "id": "125"
+              },
+              {
+                "id": "131"
+              },
+              {
+                "id": "129"
+              },
+              {
+                "id": "135"
+              },
+              {
+                "id": "138"
+              },
+              {
+                "id": "139"
               }
             ]
           }
@@ -6376,19 +7761,7 @@
         "width": 240,
         "x": 60,
         "y": 140,
-        "subDiagramId": "8ba9c0c7-8c12-4221-83a6-9b32873fd251",
-        "perspectives": [
-          {
-            "name": "Review Priority",
-            "description": "Runbooks, observability, and safe release practices reviewed quarterly.",
-            "value": "High"
-          },
-          {
-            "name": "Primary Owner",
-            "description": "Led by Site Reliability Engineering and delivery teams.",
-            "value": "SRE"
-          }
-        ]
+        "subDiagramId": "8ba9c0c7-8c12-4221-83a6-9b32873fd251"
       },
       {
         "color": "red",
@@ -6401,19 +7774,7 @@
         "width": 240,
         "x": 320,
         "y": 140,
-        "subDiagramId": "74208f54-b07a-4c11-8274-356be4d07932",
-        "perspectives": [
-          {
-            "name": "Review Priority",
-            "description": "Mandatory gate prior to any production launch or major change.",
-            "value": "Critical"
-          },
-          {
-            "name": "Primary Owner",
-            "description": "Led by Application Security and Cloud Security teams.",
-            "value": "AppSec"
-          }
-        ]
+        "subDiagramId": "74208f54-b07a-4c11-8274-356be4d07932"
       },
       {
         "color": "green",
@@ -6426,19 +7787,7 @@
         "width": 240,
         "x": 580,
         "y": 140,
-        "subDiagramId": "dbbe4ba5-dc30-4eba-ab33-2ead433f6097",
-        "perspectives": [
-          {
-            "name": "Review Priority",
-            "description": "Mandatory failover and recovery validation for Tier 1 workloads.",
-            "value": "Critical"
-          },
-          {
-            "name": "Primary Owner",
-            "description": "Led by Site Reliability Engineering.",
-            "value": "SRE"
-          }
-        ]
+        "subDiagramId": "dbbe4ba5-dc30-4eba-ab33-2ead433f6097"
       },
       {
         "description": "Use computing resources efficiently to meet requirements, and stay efficient as demand and technologies change",
@@ -6450,19 +7799,7 @@
         "width": 240,
         "x": 60,
         "y": 280,
-        "subDiagramId": "aff5bb73-de6b-4b70-ac5e-f54bb431d6b0",
-        "perspectives": [
-          {
-            "name": "Review Priority",
-            "description": "Reviewed during capacity planning and architecture refreshes.",
-            "value": "Medium"
-          },
-          {
-            "name": "Primary Owner",
-            "description": "Led by Platform Engineering and service owners.",
-            "value": "Platform"
-          }
-        ]
+        "subDiagramId": "aff5bb73-de6b-4b70-ac5e-f54bb431d6b0"
       },
       {
         "color": "yellow",
@@ -6475,19 +7812,7 @@
         "width": 240,
         "x": 320,
         "y": 280,
-        "subDiagramId": "999f320d-b279-40ca-98c1-17fc790c7381",
-        "perspectives": [
-          {
-            "name": "Review Priority",
-            "description": "Tracked monthly against unit economics and cloud budgets.",
-            "value": "High"
-          },
-          {
-            "name": "Primary Owner",
-            "description": "Led by FinOps and engineering leadership.",
-            "value": "FinOps"
-          }
-        ]
+        "subDiagramId": "999f320d-b279-40ca-98c1-17fc790c7381"
       },
       {
         "color": "green",
@@ -6500,19 +7825,7 @@
         "width": 240,
         "x": 580,
         "y": 280,
-        "subDiagramId": "4a09d1db-4b77-4f73-8417-f25f88511421",
-        "perspectives": [
-          {
-            "name": "Review Priority",
-            "description": "Evaluated annually alongside right-sizing and hardware updates.",
-            "value": "Medium"
-          },
-          {
-            "name": "Primary Owner",
-            "description": "Led by Cloud Platform and GreenOps champions.",
-            "value": "GreenOps"
-          }
-        ]
+        "subDiagramId": "4a09d1db-4b77-4f73-8417-f25f88511421"
       }
     ],
     "connections": [],
@@ -6547,14 +7860,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 60,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Requires leadership alignment on team boundaries and ownership.",
-            "value": "Foundational"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6566,19 +7872,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 320,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Structured logs, traces, and SLO alerts emitted automatically.",
-            "value": "Telemetry"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "High-impact instrumentation using standard SDKs and dashboards.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6590,19 +7884,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 580,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Operations and infrastructure codified with automated guardrails.",
-            "value": "IaC"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Iterative migration from manual tasks to tested pipelines.",
-            "value": "Medium"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6614,19 +7896,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 60,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Feature flags, canary deploys, and automated rollbacks.",
-            "value": "CI/CD"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Incremental rollout through existing deployment pipelines.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -6638,19 +7908,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 320,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Executable runbooks rehearsed during scheduled game days.",
-            "value": "Runbooks"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Start by documenting top-five incident playbooks.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -6662,14 +7920,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 580,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Pre-mortems and tabletop drills before major launches.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -6681,14 +7932,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 60,
-        "y": 460,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Blameless post-incident reviews shared across teams.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 460
       },
       {
         "color": "grey",
@@ -6700,19 +7944,7 @@
         "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
         "width": 240,
         "x": 320,
-        "y": 460,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Delegates patching, backups, and scaling to AWS managed services.",
-            "value": "Managed"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Evaluate managed alternatives when building or refreshing services.",
-            "value": "Medium"
-          }
-        ]
+        "y": 460
       }
     ],
     "connections": [],
@@ -6747,19 +7979,7 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 60,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Short-lived IAM roles and federated SSO enforced via policy.",
-            "value": "IAM / SSO"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Core prerequisite for all cloud accounts and workloads.",
-            "value": "Foundational"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6771,19 +7991,7 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 320,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "CloudTrail, SIEM alerts, and real-time drift detection.",
-            "value": "SIEM"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Enable centralized audit logging across all accounts.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6795,14 +8003,7 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 580,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Layered controls across edge WAF, VPC, compute, and app code.",
-            "value": "Foundational"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6814,19 +8015,7 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 60,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Policy-as-code checks and automated remediation in CI/CD.",
-            "value": "Policy / IaC"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Codify guardrails incrementally with Service Control Policies.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -6838,19 +8027,7 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 320,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "KMS key rotation, TLS enforcement, and automated DLP scans.",
-            "value": "KMS / TLS"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Enforce default encryption on storage and network endpoints.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -6862,19 +8039,7 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 580,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Automated pipelines replace manual production data access.",
-            "value": "Pipelines"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Replace ad-hoc shell access with audited automation workflows.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -6886,14 +8051,7 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 60,
-        "y": 460,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Incident response playbooks rehearsed via tabletop simulations.",
-            "value": "Medium"
-          }
-        ]
+        "y": 460
       }
     ],
     "connections": [],
@@ -6928,19 +8086,7 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 60,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Health checks trigger automated instance replacement and failover.",
-            "value": "Self-Heal"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Configure health checks and automated recovery policies.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6952,19 +8098,7 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 320,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Scheduled fault-injection experiments validate recovery paths.",
-            "value": "Chaos Tests"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Start in staging before running controlled production drills.",
-            "value": "Medium"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6976,14 +8110,7 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 580,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Requires stateless design and multi-AZ load distribution.",
-            "value": "Foundational"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -6995,19 +8122,7 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 60,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Demand-driven auto scaling adds or removes capacity dynamically.",
-            "value": "Autoscale"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Attach target-tracking scaling policies to key load metrics.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -7019,19 +8134,7 @@
         "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
         "width": 240,
         "x": 320,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "All infrastructure changes applied through reviewed IaC pipelines.",
-            "value": "IaC"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Eliminate manual console edits in production accounts.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       }
     ],
     "connections": [],
@@ -7066,19 +8169,7 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 60,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Managed AI, search, and streaming services handle tuning automatically.",
-            "value": "Managed"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Adopt managed services for new capabilities first.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7090,19 +8181,7 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 320,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Multi-region IaC stacks and edge CDN distribution.",
-            "value": "Edge / IaC"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Add CDN caching quickly; plan multi-region data replication carefully.",
-            "value": "Medium"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7114,19 +8193,7 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 580,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Event-driven functions and serverless databases scale automatically.",
-            "value": "Serverless"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Best suited for spiky workloads and greenfield APIs.",
-            "value": "Medium"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7138,19 +8205,7 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 60,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Automated load tests benchmark instance and storage choices.",
-            "value": "Benchmarks"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Spin up ephemeral test environments for quick comparisons.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -7162,14 +8217,7 @@
         "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
         "width": 240,
         "x": 320,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Match storage engines and network patterns to access profiles.",
-            "value": "Foundational"
-          }
-        ]
+        "y": 300
       }
     ],
     "connections": [],
@@ -7204,14 +8252,7 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 60,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Establish cross-functional FinOps rituals and budget ownership.",
-            "value": "Foundational"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7223,19 +8264,7 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 320,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Scheduled shutdown of non-production environments and auto scaling.",
-            "value": "Autoscale"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Stop idle dev/test clusters outside working hours immediately.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7247,19 +8276,7 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 580,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Automated dashboards tracking cost per transaction or active user.",
-            "value": "Unit Metrics"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Combine billing exports with business KPI telemetry.",
-            "value": "Medium"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7271,14 +8288,7 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 60,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Prefer managed cloud services over self-hosted infrastructure.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -7290,19 +8300,7 @@
         "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
         "width": 240,
         "x": 320,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Mandatory cost-allocation tags validated in CI/CD pipelines.",
-            "value": "Tag Policy"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Enforce owner, service, and environment tags on every resource.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 300
       }
     ],
     "connections": [],
@@ -7337,19 +8335,7 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 60,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Automated carbon and utilization telemetry per workload.",
-            "value": "Telemetry"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Baseline current compute and storage footprint first.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7361,14 +8347,7 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 320,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Define energy-efficiency KPIs alongside product roadmaps.",
-            "value": "Foundational"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7380,19 +8359,7 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 580,
-        "y": 140,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Automated right-sizing and cleanup of orphaned volumes and instances.",
-            "value": "Right-Size"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Remove idle resources and enforce storage lifecycle rules.",
-            "value": "Quick Win"
-          }
-        ]
+        "y": 140
       },
       {
         "color": "grey",
@@ -7404,19 +8371,7 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 60,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Multi-architecture builds simplify adopting Arm/Graviton instances.",
-            "value": "Multi-Arch"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Migrate stateless compute to energy-efficient silicon.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -7428,19 +8383,7 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 320,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Automation",
-            "description": "Multi-tenant managed services pool capacity across customers.",
-            "value": "Managed"
-          },
-          {
-            "name": "Adoption Effort",
-            "description": "Replace underutilized dedicated clusters with managed services.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       },
       {
         "color": "grey",
@@ -7452,14 +8395,7 @@
         "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
         "width": 240,
         "x": 580,
-        "y": 300,
-        "perspectives": [
-          {
-            "name": "Adoption Effort",
-            "description": "Optimize payload sizes, caching, and client compute demands.",
-            "value": "Medium"
-          }
-        ]
+        "y": 300
       }
     ],
     "connections": [],
