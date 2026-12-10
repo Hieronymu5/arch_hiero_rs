@@ -58,10 +58,22 @@ fn steps(brightness: Brightness) -> Option<String> {
 pub fn shade_angle(elapsed: f64) -> f64 {
     const FROM: f64 = 125.0;
     const TO: f64 = 235.0;
+    FROM + (TO - FROM) * sweep(elapsed)
+}
+
+/// How far, in points, the logo's shadows fall to the right `elapsed` seconds after the dialog
+/// opened: from 8 to -8 in step with [`shade_angle`], so they move opposite the light.
+pub fn shadow_x(elapsed: f64) -> f64 {
+    const FROM: f64 = 8.0;
+    const TO: f64 = -8.0;
+    FROM + (TO - FROM) * sweep(elapsed)
+}
+
+/// How far along the logo's light has turned, from 0 to 1: over 2.2 seconds, after 0.15,
+/// easing in and out, close to the prototype's cubic-bezier(0.37, 0, 0.63, 1), a sine's ease.
+fn sweep(elapsed: f64) -> f64 {
     let t = ((elapsed - 0.15) / 2.2).clamp(0.0, 1.0);
-    // Close to the prototype's cubic-bezier(0.37, 0, 0.63, 1), a sine's ease.
-    let eased = (1.0 - (std::f64::consts::PI * t).cos()) / 2.0;
-    FROM + (TO - FROM) * eased
+    (1.0 - (std::f64::consts::PI * t).cos()) / 2.0
 }
 
 /// How far along a CSS `linear-gradient` at `angle` degrees the point `(x, y)` is in a box
@@ -223,6 +235,13 @@ mod tests {
         assert!((shade_angle(0.0) - 125.0).abs() < 1e-9);
         assert!((shade_angle(0.15 + 1.1) - 180.0).abs() < 1e-9);
         assert!((shade_angle(10.0) - 235.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn the_logos_shadows_move_opposite_its_light() {
+        assert!((shadow_x(0.0) - 8.0).abs() < 1e-9);
+        assert!(shadow_x(0.15 + 1.1).abs() < 1e-9);
+        assert!((shadow_x(10.0) + 8.0).abs() < 1e-9);
     }
 
     #[test]

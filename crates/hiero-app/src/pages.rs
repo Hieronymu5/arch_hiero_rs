@@ -1085,7 +1085,7 @@ fn about_dialog(
     // a rule.
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 20.0;
-        about_logo(ui, about::shade_angle(elapsed));
+        about_logo(ui, about::shade_angle(elapsed), about::shadow_x(elapsed));
         ui.vertical(|ui| {
             // Bold, at the headings' size.
             let size = egui::TextStyle::Heading.resolve(ui.style()).size;
@@ -1206,23 +1206,27 @@ fn about_dialog(
 
 /// The logo as the app's icon, 96 points square: white lettering on a black tile, lit from
 /// `angle` degrees, as a CSS gradient's, with a sheen over it, a light edge on top, a dark one
-/// below, and shadows under it.
-fn about_logo(ui: &mut Ui, angle: f64) {
+/// below, and shadows under it, falling `shadow_x` points to the right, opposite the light.
+fn about_logo(ui: &mut Ui, angle: f64, shadow_x: f64) {
     const SIZE: f32 = 96.0;
     const RADIUS: f32 = 22.0;
     const STEPS: u32 = 32;
     let (rect, _) = ui.allocate_exact_size(egui::Vec2::splat(SIZE), egui::Sense::hover());
     let painter = ui.painter();
-    // The shadows: a close one and a wide one, as the prototype's 0 2px 4px and 0 10px 20px.
-    for (y, blur, alpha) in [(10, 20, 115), (2, 4, 89)] {
+    #[expect(clippy::cast_possible_truncation, reason = "a few points")]
+    let shadow_x = shadow_x as f32;
+    // The shadows: a wide one and a close one, as the prototype's x 10px 20px and
+    // 0.35x 3px 5px. The rect moves rather than the offset, which is whole points only, so
+    // they glide.
+    for (x, y, blur, alpha) in [(1.0, 10.0, 20, 128), (0.35, 3.0, 5, 97)] {
         painter.add(
             egui::Shadow {
-                offset: [0, y],
+                offset: [0, 0],
                 blur,
                 spread: 0,
                 color: Color32::from_black_alpha(alpha),
             }
-            .as_shape(rect, RADIUS),
+            .as_shape(rect.translate(egui::vec2(shadow_x * x, y)), RADIUS),
         );
     }
     // The tile, a mesh fine enough to carry the gradient's stops, its corners pulled in to
@@ -1282,13 +1286,15 @@ fn about_logo(ui: &mut Ui, angle: f64) {
     // curves.
     let edge = rect.shrink(0.5);
     painter.rect_stroke(
-        edge.translate(egui::vec2(0.0, -1.5)).intersect(rect),
+        edge.translate(egui::vec2(shadow_x * 0.25, -1.5))
+            .intersect(rect),
         RADIUS,
         egui::Stroke::new(2.0, Color32::from_black_alpha(140)),
         egui::StrokeKind::Inside,
     );
     painter.rect_stroke(
-        edge.translate(egui::vec2(0.0, 1.0)).intersect(rect),
+        edge.translate(egui::vec2(shadow_x * -0.15, 1.0))
+            .intersect(rect),
         RADIUS,
         egui::Stroke::new(1.0, Color32::from_white_alpha(66)),
         egui::StrokeKind::Inside,
@@ -1299,13 +1305,13 @@ fn about_logo(ui: &mut Ui, angle: f64) {
         egui::Stroke::new(1.0, Color32::from_white_alpha(41)),
         egui::StrokeKind::Inside,
     );
-    // The lettering, with a shadow under it.
+    // The lettering, with a shadow under it, away from the light.
     let logo = egui::Rect::from_center_size(rect.center(), egui::vec2(78.0, 51.0));
     let image = egui::Image::new(egui::include_image!("../assets/logo.png"));
     image
         .clone()
-        .tint(Color32::from_black_alpha(150))
-        .paint_at(ui, logo.translate(egui::vec2(0.0, 2.0)));
+        .tint(Color32::from_black_alpha(160))
+        .paint_at(ui, logo.translate(egui::vec2(shadow_x * 0.35, 2.0)));
     image.tint(Color32::WHITE).paint_at(ui, logo);
 }
 
