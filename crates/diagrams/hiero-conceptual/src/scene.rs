@@ -176,9 +176,9 @@ fn holder_of<'a>(
 }
 
 /// Where an arrow's connector box, such as "API", goes: against the side of its target where
-/// the arrow meets it, between the two. An actor's arrow to a process in an application or a
-/// component has it where the arrow crosses into that instead, with how far along the arrow
-/// that is, and the arrow runs on through it. On a cloud it sits a little way in, so its
+/// the arrow meets it, between the two. An actor's or application's arrow to a process in
+/// another application or a component has it where the arrow crosses into that instead, with
+/// how far along the arrow that is, and the arrow runs on through it. On a cloud it sits a little way in, so its
 /// corners don't stand off the cloud's curves.
 fn place_connector(
     route: &Route,
@@ -189,9 +189,13 @@ fn place_connector(
 ) -> (ConnectorPlacement, Option<f64>) {
     let holder = match (source, target) {
         (Some(s), Some(t))
-            if s.el.kind == ConceptualKind::Actor && t.el.kind == ConceptualKind::Process =>
+            if matches!(
+                s.el.kind,
+                ConceptualKind::Actor | ConceptualKind::Application
+            ) && t.el.kind == ConceptualKind::Process =>
         {
-            holder_of(t, by_id)
+            // Not the application the process is in: its arrow starts inside it.
+            holder_of(t, by_id).filter(|h| h.el.id != s.el.id)
         }
         _ => None,
     };
@@ -571,11 +575,12 @@ mod tests {
         assert_eq!(into.route.to.y, 250.0);
     }
 
-    /// An actor left of an application holding a process, and a component holding another,
-    /// and a process in nothing, with `connections`.
+    /// An actor and an external application left of an application holding a process, and a
+    /// component holding another, and a process in nothing, with `connections`.
     fn connectors_on_the_way_in(connections: serde_json::Value) -> Engine<Conceptual> {
         let elements = serde_json::from_value(serde_json::json!([
             { "id": "u1", "kind": "actor", "label": "Rep", "x": 0, "y": 200 },
+            { "id": "a0", "kind": "application", "label": "Portal", "x": 0, "y": 0 },
             { "id": "a1", "kind": "application", "label": "CRM", "x": 200, "y": 0, "width": 600, "height": 440 },
             { "id": "p1", "kind": "process", "label": "Quote", "x": 400, "y": 200, "parentId": "a1" },
             { "id": "k1", "kind": "component", "label": "Billing", "x": 560, "y": 100, "width": 220, "height": 240, "parentId": "a1" },
@@ -659,10 +664,37 @@ mod tests {
     }
 
     #[test]
+    fn puts_an_applications_connector_to_a_process_in_another_at_its_edge() {
+        let e = connectors_on_the_way_in(serde_json::json!([
+            { "id": "c1", "sourceId": "a0", "targetId": "p1", "connector": "API" },
+            { "id": "c2", "sourceId": "a0", "targetId": "p2", "connector": "REST" },
+        ]));
+        let arrows = drawn_arrows(&e, e.layout(), None);
+        let rect = |id: &str| e.laid(&id.into()).unwrap().rect;
+        for (arrow, holder, process) in [("c1", "a1", "p1"), ("c2", "k1", "p2")] {
+            let look = &arrows.iter().find(|a| a.id == arrow.into()).unwrap().look;
+            let holder = rect(holder);
+            let (_, boxed) = look.connector.clone().unwrap();
+            assert!(
+                (boxed.right() - holder.x).abs() < 0.5,
+                "{boxed:?} {holder:?}"
+            );
+            let middle = boxed.y + boxed.height / 2.0;
+            assert!(
+                (middle - y_at(look, holder.x)).abs() < 0.5,
+                "{boxed:?} {look:?}"
+            );
+            assert_eq!(look.to.y, rect(process).y);
+            assert!(look.connector_along.is_some());
+        }
+    }
+
+    #[test]
     fn keeps_the_connector_at_the_target_for_a_process_in_nothing_or_another_source() {
         let e = connectors_on_the_way_in(serde_json::json!([
             { "id": "c1", "sourceId": "u1", "targetId": "p3", "connector": "API" },
             { "id": "c2", "sourceId": "p3", "targetId": "p1", "connector": "REST" },
+            { "id": "c3", "sourceId": "a1", "targetId": "p1", "connector": "Internal" },
         ]));
         let arrows = drawn_arrows(&e, e.layout(), None);
         let look = |id: &str| &arrows.iter().find(|a| a.id == id.into()).unwrap().look;
@@ -676,6 +708,13 @@ mod tests {
         let (_, rest) = look("c2").connector.clone().unwrap();
         assert_eq!(rest.x, rect("p1").right());
         assert_eq!(look("c2").connector_along, None);
+        // From the application holding the process: at the process, not its own edge.
+        let (_, internal) = look("c3").connector.clone().unwrap();
+        assert!(
+            (internal.right() - rect("a1").x).abs() > 0.5,
+            "{internal:?}"
+        );
+        assert_eq!(look("c3").connector_along, None);
     }
 
     #[test]
