@@ -212,8 +212,10 @@ const COMPONENT: KindInfo<ConceptualKind> = KindInfo {
 pub const DATABASE_ENTRY: &str = "Database";
 pub const STORAGE_ENTRY: &str = "Storage";
 
-/// The elements offered in a conceptual diagram's palette: the kinds, then sections, files,
-/// databases, and storage, the last two being components that start as that type.
+/// The elements offered in a conceptual diagram's palette: actors, applications, components,
+/// processes, and jobs, then sections and domains, and the data elements (entities, files,
+/// databases, and storage, the last two being components that start as that type), as the
+/// prototype's.
 pub static PALETTE: [KindInfo<ConceptualKind>; 11] = [
     KindInfo {
         // Other actors too, such as a person who hands work to an assistant.
@@ -230,13 +232,6 @@ pub static PALETTE: [KindInfo<ConceptualKind>; 11] = [
         layer: FIGURES,
         size: Some(Size::new(120.0, 80.0)),
         ..KindInfo::new(K::Actor, "Actor")
-    },
-    KindInfo {
-        can_contain: &[K::Application],
-        has_description: true,
-        layer: DOMAINS,
-        size: Some(Size::new(480.0, 180.0)),
-        ..KindInfo::new(K::Domain, "Domain")
     },
     KindInfo {
         has_description: true,
@@ -297,19 +292,26 @@ pub static PALETTE: [KindInfo<ConceptualKind>; 11] = [
         size: Some(Size::new(160.0, 40.0)),
         ..KindInfo::new(K::Job, "Job")
     },
-    KindInfo {
-        layer: FIGURES,
-        resizable: Resizable::Both,
-        min_size: Some(SMALL_BOX_MIN_SIZE),
-        size: Some(Size::new(140.0, 40.0)),
-        ..KindInfo::new(K::Entity, "Entity")
-    },
     // Placed above a part of the diagram, and stretched across it, to name that part.
     KindInfo {
         layer: FIGURES,
         resizable: Resizable::Width,
         size: Some(Size::new(480.0, 40.0)),
         ..KindInfo::new(K::Section, "Section")
+    },
+    KindInfo {
+        can_contain: &[K::Application],
+        has_description: true,
+        layer: DOMAINS,
+        size: Some(Size::new(480.0, 180.0)),
+        ..KindInfo::new(K::Domain, "Domain")
+    },
+    KindInfo {
+        layer: FIGURES,
+        resizable: Resizable::Both,
+        min_size: Some(SMALL_BOX_MIN_SIZE),
+        size: Some(Size::new(140.0, 40.0)),
+        ..KindInfo::new(K::Entity, "Entity")
     },
     // Data kept as a file, such as an export: placed as an entity is, but drawn as a page with
     // its name underneath, sized as a component drawn as a figure.
@@ -337,8 +339,7 @@ impl ConceptualKind {
         match self {
             Self::Application => Some(FillRole::Applications),
             Self::Component => Some(FillRole::Components),
-            Self::Process => Some(FillRole::Processes),
-            Self::Job => Some(FillRole::Connectors),
+            Self::Process | Self::Job => Some(FillRole::Processes),
             Self::Entity | Self::File => Some(FillRole::Data),
             _ => None,
         }

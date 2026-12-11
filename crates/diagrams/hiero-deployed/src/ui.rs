@@ -27,6 +27,21 @@ fn parse_count(text: &str) -> Result<Option<InstanceCount>, String> {
 }
 
 impl DiagramView for DeployedComponent {
+    /// A layer's border, and a core component's for a component, as it starts.
+    fn palette_color(
+        _eng: &Engine<Self>,
+        entry: &'static hiero_core::model::KindInfo<crate::model::DeployedKind>,
+    ) -> Option<String> {
+        Some(
+            if entry.kind == crate::model::DeployedKind::Layer {
+                crate::model::colors::LAYER_BORDER
+            } else {
+                hiero_core::palette::CORE_COMPONENT.border
+            }
+            .to_owned(),
+        )
+    }
+
     const HELP: &'static str = crate::HELP;
 
     fn legend(eng: &Engine<Self>, stamp: Stamp) -> Option<LegendBeside> {

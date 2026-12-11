@@ -39,6 +39,15 @@ const ORDER_MAX: usize = 20;
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for C4 {
+    /// The blue border every element starts with. A C4 model's views set their own, from its
+    /// styles (see `Editor::set_palette_colors`).
+    fn palette_color(
+        _eng: &Engine<Self>,
+        _entry: &'static hiero_core::model::KindInfo<crate::model::C4Kind>,
+    ) -> Option<String> {
+        Some(hiero_core::palette::BLUE.border.to_owned())
+    }
+
     const HELP: &'static str = crate::HELP;
 
     fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {

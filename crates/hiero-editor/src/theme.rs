@@ -51,10 +51,10 @@ pub const LIGHT: Palette = Palette {
 /// The app's primary colour, for buttons, links, focus rings, and the editor's selection, chosen
 /// beside the theme picker. Each has a shade for the light theme and one for the dark, which pass
 /// WCAG AA, 4.5:1, against the backgrounds and as a button's fill under the theme's
-/// `on_accent` text. None is red, which reads as an error.
+/// `on_accent` text. None is red, which reads as an error. Graphite until one is chosen, as the
+/// prototype's.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Accent {
-    #[default]
     Blue,
     Navy,
     Denim,
@@ -62,6 +62,7 @@ pub enum Accent {
     Pine,
     Forest,
     Slate,
+    #[default]
     Graphite,
     Gold,
     Bronze,
@@ -948,12 +949,36 @@ pub fn element_button(ui: &mut Ui, text: &str, height: f32) -> egui::Response {
     choice_button(ui, text, height, false)
 }
 
+/// An [`element_button`] for a palette entry, with a stripe of `stripe` down its left side,
+/// such as the colour its elements are drawn in, the text moved over to clear it.
+pub fn palette_button(
+    ui: &mut Ui,
+    text: &str,
+    height: f32,
+    stripe: Option<Color32>,
+) -> egui::Response {
+    button_with_stripe(ui, text, height, false, stripe)
+}
+
 /// An [`element_button`] that can be the one chosen, such as the scene showing: its border then
 /// thicker and in the accent, and its text bold in the accent. A name too long for one line
 /// wraps, and the button grows to fit it, at least `height` tall.
 pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui::Response {
+    button_with_stripe(ui, text, height, chosen, None)
+}
+
+fn button_with_stripe(
+    ui: &mut Ui,
+    text: &str,
+    height: f32,
+    chosen: bool,
+    stripe: Option<Color32>,
+) -> egui::Response {
     /// The space round the text: as the prototype's 0.5rem by 0.625rem.
     const PAD: egui::Vec2 = egui::vec2(10.0, 8.0);
+    /// How wide a stripe is, as the prototype's.
+    const STRIPE: f32 = 6.0;
+    let inset = if stripe.is_some() { STRIPE } else { 0.0 };
     let colors = palette(ui);
     let width = ui.available_width();
     let font = egui::TextStyle::Button.resolve(ui.style());
@@ -966,7 +991,7 @@ pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui
         text.to_owned(),
         font,
         Color32::PLACEHOLDER,
-        (width - PAD.x * 2.0).max(1.0),
+        (width - PAD.x * 2.0 - inset).max(1.0),
     );
     let size = egui::vec2(width, height.max(galley.size().y + PAD.y * 2.0));
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
@@ -995,10 +1020,30 @@ pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui
         };
         let painter = ui.painter();
         let radius = egui::CornerRadius::same(6);
-        painter.rect(
+        painter.rect_filled(rect, radius, fill);
+        // Down the left side, inside the corners, set off by a faint line.
+        if let Some(stripe) = stripe {
+            let band =
+                egui::Rect::from_min_max(rect.min, egui::pos2(rect.left() + STRIPE, rect.bottom()));
+            painter.rect_filled(
+                band,
+                egui::CornerRadius {
+                    nw: 6,
+                    sw: 6,
+                    ne: 0,
+                    se: 0,
+                },
+                stripe,
+            );
+            painter.vline(
+                band.right() + 0.5,
+                band.y_range(),
+                egui::Stroke::new(1.0, colors.border.gamma_multiply(0.65)),
+            );
+        }
+        painter.rect_stroke(
             rect,
             radius,
-            fill,
             egui::Stroke::new(width, border),
             egui::StrokeKind::Inside,
         );
@@ -1011,7 +1056,10 @@ pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui
             );
         }
         // In the middle, top to bottom, on the left.
-        let at = egui::pos2(rect.left() + PAD.x, rect.center().y - galley.size().y / 2.0);
+        let at = egui::pos2(
+            rect.left() + PAD.x + inset,
+            rect.center().y - galley.size().y / 2.0,
+        );
         painter.galley(at, galley, color);
     }
     response

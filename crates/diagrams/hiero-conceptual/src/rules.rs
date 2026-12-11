@@ -301,6 +301,25 @@ impl DiagramType for Conceptual {
         &PALETTE
     }
 
+    /// In the kinds' own order, as the prototype names them, not the palette's.
+    fn kinds() -> Vec<&'static KindInfo<ConceptualKind>> {
+        use ConceptualKind as K;
+        [
+            K::Actor,
+            K::Domain,
+            K::Application,
+            K::Component,
+            K::Process,
+            K::Job,
+            K::Entity,
+            K::Section,
+            K::File,
+        ]
+        .into_iter()
+        .map(Self::info)
+        .collect()
+    }
+
     /// A component drawn as a figure is taller, to fit its name under the figure.
     fn natural_size(element: &El<Self>, info: &'static KindInfo<ConceptualKind>) -> Size {
         match figure_of(element) {

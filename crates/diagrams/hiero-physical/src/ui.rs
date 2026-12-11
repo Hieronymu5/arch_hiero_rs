@@ -27,6 +27,19 @@ fn parse_count(text: &str) -> Result<Option<InstanceCount>, String> {
 }
 
 impl DiagramView for Physical {
+    /// Its border, or a yellow fill itself, which would otherwise read as brown.
+    fn palette_color(
+        eng: &Engine<Self>,
+        entry: &'static hiero_core::model::KindInfo<crate::model::PhysicalKind>,
+    ) -> Option<String> {
+        let fill = entry.kind.fill().of(eng.colors());
+        Some(if hiero_core::color::is_yellow_fill(fill) {
+            fill.to_owned()
+        } else {
+            hiero_core::color::border_for(fill)
+        })
+    }
+
     const HELP: &'static str = crate::HELP;
 
     fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {

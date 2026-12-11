@@ -57,6 +57,33 @@ fn fill_of(
     }
 }
 
+/// The colour of the stripe on `entry`'s palette button, as the prototype's: a section's is
+/// the domains' border, and any other's the border its elements are drawn with, or a yellow
+/// fill itself, such as data's, which would otherwise read as brown. One with no fill takes the
+/// borders' colour.
+pub fn palette_color(
+    eng: &Engine<Conceptual>,
+    entry: &'static hiero_core::model::KindInfo<ConceptualKind>,
+) -> String {
+    let colors = eng.colors();
+    let fill = match entry.kind {
+        ConceptualKind::Section => return border_for(&colors.domains),
+        // Drawn as a person.
+        ConceptualKind::Actor => Some(colors.applications.clone()),
+        // The only region, drawn in the domains' colour.
+        ConceptualKind::Domain => Some(colors.domains.clone()),
+        // Databases and storage, which start as figures in the data colour.
+        ConceptualKind::Component if entry.palette_label.is_some() => Some(colors.data.clone()),
+        ConceptualKind::File => Some(colors.data.clone()),
+        kind => kind.fill().map(|role| role.of(colors)),
+    };
+    match fill {
+        Some(fill) if hiero_core::color::is_yellow_fill(&fill) => fill,
+        Some(fill) => border_for(&fill),
+        None => colors.borders.clone(),
+    }
+}
+
 /// The shape of an element's figure, such as an actor for a person or a bot, if it's drawn as
 /// one. A region or section is drawn as itself instead.
 fn figure_shape(element: &Laid<Conceptual>) -> Option<Shape> {
@@ -108,8 +135,13 @@ pub fn look_of(eng: &Engine<Conceptual>, element: &Laid<Conceptual>) -> LookElem
                 NameAt::TopCenter
             },
             name_size,
-            // A shade of its fill, as the other types' borders are.
-            border_color: fill.as_deref().map(border_for),
+            // A shade of its fill, as the other types' borders are; a section's lines take its
+            // name's colour.
+            border_color: if kind == ConceptualKind::Section {
+                text_color.clone()
+            } else {
+                fill.as_deref().map(border_for)
+            },
             fill,
             text_color,
             ..Look::new(shape)
@@ -661,6 +693,51 @@ mod tests {
             let along = look.connector_along.unwrap();
             assert!((look.from.x + (look.to.x - look.from.x) * along - holder.x).abs() < 0.5);
         }
+    }
+
+    #[test]
+    fn colours_palette_buttons_by_their_elements_borders_or_yellow_fills() {
+        let e = Engine::<Conceptual>::new(vec![], vec![], DiagramColors::default());
+        let colors = DiagramColors::default();
+        let stripes: Vec<(&str, String)> = crate::model::PALETTE
+            .iter()
+            .map(|entry| {
+                (
+                    entry.palette_label.unwrap_or(entry.label),
+                    palette_color(&e, entry),
+                )
+            })
+            .collect();
+        let of = |label: &str| stripes.iter().find(|(l, _)| *l == label).unwrap().1.clone();
+        assert_eq!(of("Actor"), border_for(&colors.applications));
+        assert_eq!(of("Application"), border_for(&colors.applications));
+        assert_eq!(of("Component"), border_for(&colors.components));
+        // A job in the processes' colour now, as a process.
+        assert_eq!(of("Job"), of("Process"));
+        assert_eq!(of("Process"), border_for(&colors.processes));
+        // Sections and domains grey; the data yellow, its fill itself.
+        assert_eq!(of("Section"), border_for(&colors.domains));
+        assert_eq!(of("Domain"), border_for(&colors.domains));
+        for data in ["Entity", "File", "Database", "Storage"] {
+            assert_eq!(of(data), colors.data, "{data}");
+        }
+    }
+
+    #[test]
+    fn draws_a_sections_lines_in_its_names_colour() {
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "s", "kind": "section", "label": "Stage", "x": 0, "y": 0 },
+        ]))
+        .unwrap();
+        let colors = DiagramColors {
+            section_names: "#aa3300".into(),
+            ..DiagramColors::default()
+        };
+        let e = Engine::<Conceptual>::new(elements, vec![], colors).with_measure(&ESTIMATE);
+        let svg = scene_to_svg("t", &scene(&e));
+        assert!(svg.contains(r##"stroke="#aa3300""##), "{svg}");
+        let xml = to_drawio(&e, "Test", None, None);
+        assert!(xml.contains("strokeColor=#aa3300"), "{xml}");
     }
 
     #[test]

@@ -20,10 +20,10 @@ ones). Elements inside a container are always drawn on top of it.
 | `application` | Application | 200×100 | applications | component, process, entity, file | actor, application, component, domain, job, process, entity, file | 1 | Has a description. The container look is `box`: it looks like a plain box until it holds elements, then its name and description move to the top. Header is 60. Resizable. Has a **Cloud hosted** option. |
 | `component` | Component | 160×60 (120×80 as a figure) | components (data for database/storage) | process, entity, file, and a component only as a database or storage | actor, application, component, domain, job, process, entity, file | 2 | Container look is `box`. Its type, stored as `componentType`, is a box, a database (cylinder), or storage (a stack of drives); the palette's **Database** and **Storage** entries add a component of that type, at 120×80. A database or storage component is a figure with its name underneath, and can't contain anything. |
 | `process` | Process | 140×40 | processes (dark blue, light text) | – | actor, application, component, domain, job, process, entity, file | 3 | Resizable, down to 120×40. |
-| `job` | Job | 160×40 | connectors | – | actor, application, component, domain, process, entity, file | 3 | Something that runs on a schedule. Resizable, down to 120×40. |
+| `job` | Job | 160×40 | processes | – | actor, application, component, domain, process, entity, file | 3 | Something that runs on a schedule. Resizable, down to 120×40. |
 | `entity` | Entity | 140×40 | data | – | – | 3 | Resizable, down to 120×40. |
 | `file` | File | 120×80 | data | – | – | 3 | Data kept as a file, such as an export. Placed as an entity is, but drawn as a figure: an upright page with its upper-left corner folded down and five lines of text, with the name underneath. |
-| `section` | Section | 480×40 | – | – | – | 3 | A horizontal line with short end ticks and the name centred on it, in the *section names* color. It names the part of the diagram below it. Resizes across only, from handles on its two ends. |
+| `section` | Section | 480×40 | – | – | – | 3 | A horizontal line with short end ticks and the name centred on it, the line and the name in the *section names* color. It names the part of the diagram below it. Resizes across only, from handles on its two ends. |
 
 Containers grow to fit what they hold: a 40 px header (60 for an application with a
 description) and 20 px of padding around their children.
@@ -94,12 +94,12 @@ Each diagram can override any of these. Only colors that differ from the default
 | `domains` | `#f5f5f5` | Domain fill |
 | `applications` | `#d0e6fb` | Applications and people |
 | `components` | `#a1c6e9` | Components (a quarter of the way from the applications default to the processes one) |
-| `connectors` | `#cfd4da` | Connector and transformation boxes, jobs, and bots |
+| `connectors` | `#cfd4da` | Connector and transformation boxes, and bots |
 | `data` | `#ffe599` | Entities, files, databases, and storage |
-| `processes` | `#1466b3` | Processes |
+| `processes` | `#1466b3` | Processes and jobs |
 | `borders` | `#1e1e1e` | Element, figure, and arrow-box borders |
 | `lines` | `#333333` | Arrow lines and heads |
-| `sectionNames` | `#0b3d91` | Section names |
+| `sectionNames` | `#0b3d91` | Section lines and names |
 
 Text on a fill is black or white, whichever has more contrast (WCAG). This uses
 `hiero_core::color::readable_text`.
@@ -200,7 +200,8 @@ Rust shape: `Element<ConceptualKind, ConceptualProps>`, where `ConceptualKind` i
 
 ## Parity checklist
 
-- [x] Palette with the kinds, sections, and Database and Storage entries (components of that type). Click adds the element at a free spot. Drag drops it where released.
+- [x] Palette with the kinds, sections, and Database and Storage entries (components of that type), in the prototype's order: Actor, Application, Component, Process, Job, Section, Domain, Entity, File, Database, Storage. Click adds the element at a free spot. Drag drops it where released.
+- [x] Palette stripes, for every type: each palette button has a 6 px stripe down its left side in the border its elements are drawn with, or a yellow fill itself (which would read as brown as a border); a section's and a domain's are the domains' grey border. On the dark canvas the stripe takes the canvas's dark colour, but a yellow stays bright. A C4 model's views take theirs from the workspace's element styles
 - [x] Containment rules and the container `box` look for application and component
 - [x] Resize domain, application, process, job, and entity from two corners, and section across only
 - [x] Font size on domains and boxes, and a domain's name at the top or bottom, in the editor, SVG, and draw.io

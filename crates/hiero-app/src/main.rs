@@ -3,6 +3,7 @@
 
 mod about;
 mod app;
+mod brand;
 mod c4_model;
 mod devtools;
 mod editors;

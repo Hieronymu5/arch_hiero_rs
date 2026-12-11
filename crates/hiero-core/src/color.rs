@@ -162,9 +162,33 @@ pub fn border_for(fill: &str) -> String {
     format!("#{r:02x}{g:02x}{b:02x}")
 }
 
+/// Whether `hex` is a light yellow fill: light, noticeably coloured, and its OKLab hue about
+/// yellow's. Where a yellow element's darker border reads as brown or olive, its fill shows
+/// instead, such as on a palette button's stripe.
+pub fn is_yellow_fill(hex: &str) -> bool {
+    if !is_hex_color(hex) {
+        return false;
+    }
+    let [lightness, a, b] = to_oklab(channels(hex));
+    let hue = b.atan2(a).to_degrees().rem_euclid(360.0);
+    a.hypot(b) > 0.02 && lightness > 0.7 && (75.0..=115.0).contains(&hue)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn knows_light_yellow_fills_from_other_hues_and_greys() {
+        for yellow in ["#ffe599", "#fff2cc", "#fbf8e3"] {
+            assert!(is_yellow_fill(yellow), "{yellow}");
+        }
+        for other in [
+            "#d0e6fb", "#c5e0b4", "#f8cecc", "#ffe6cc", "#f5f5f5", "yellow",
+        ] {
+            assert!(!is_yellow_fill(other), "{other}");
+        }
+    }
 
     #[test]
     fn borders_are_a_darker_shade_of_their_fill() {

@@ -160,8 +160,16 @@ use HighLevelKind as K;
 /// Arrows join any two elements, and a group holds any.
 const EVERYTHING: &[HighLevelKind] = &[K::Block, K::Group, K::Actors];
 
-/// The elements offered in the palette.
+/// The elements offered in the palette: actors first, as the prototype's.
 pub static PALETTE: [KindInfo<HighLevelKind>; 3] = [
+    KindInfo {
+        connects_to: EVERYTHING,
+        has_description: true,
+        layer: BLOCKS,
+        resizable: Resizable::Both,
+        size: Some(ACTORS_SIZE),
+        ..KindInfo::new(K::Actors, "Actors")
+    },
     KindInfo {
         connects_to: EVERYTHING,
         has_description: true,
@@ -178,14 +186,6 @@ pub static PALETTE: [KindInfo<HighLevelKind>; 3] = [
         layer: GROUPS,
         size: Some(GROUP_SIZE),
         ..KindInfo::new(K::Group, "Group")
-    },
-    KindInfo {
-        connects_to: EVERYTHING,
-        has_description: true,
-        layer: BLOCKS,
-        resizable: Resizable::Both,
-        size: Some(ACTORS_SIZE),
-        ..KindInfo::new(K::Actors, "Actors")
     },
 ];
 

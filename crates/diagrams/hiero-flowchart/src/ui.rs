@@ -15,6 +15,22 @@ use crate::rules::{arrow_title, normalized_arrow};
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for Flowchart {
+    /// Its border, or a yellow fill itself, which would otherwise read as brown.
+    fn palette_color(
+        _eng: &Engine<Self>,
+        entry: &'static hiero_core::model::KindInfo<FlowchartKind>,
+    ) -> Option<String> {
+        let colors = entry.kind.colors();
+        Some(
+            if hiero_core::color::is_yellow_fill(colors.fill) {
+                colors.fill
+            } else {
+                colors.border
+            }
+            .to_owned(),
+        )
+    }
+
     const HELP: &'static str = crate::HELP;
 
     fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {

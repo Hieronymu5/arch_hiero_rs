@@ -25,6 +25,13 @@ use crate::rules::{arrow_title, figure_of, normalized_arrow};
 use crate::scene::{drawn_arrows, drawn_rect, scene_of};
 
 impl DiagramView for Conceptual {
+    fn palette_color(
+        eng: &Engine<Self>,
+        entry: &'static hiero_core::model::KindInfo<ConceptualKind>,
+    ) -> Option<String> {
+        Some(crate::scene::palette_color(eng, entry))
+    }
+
     const HELP: &'static str = crate::HELP;
 
     fn legend(eng: &Engine<Self>, stamp: Stamp) -> Option<LegendBeside> {
@@ -1179,10 +1186,10 @@ mod tests {
         let mut w = Window::new();
         let count = |w: &Window| w.editor.eng.elements().len();
         let before = count(&w);
-        // Application, the third entry, dragged onto the canvas.
+        // Application, the second entry, dragged onto the canvas.
         let button = w
             .ctx
-            .read_response(w.salt.with(("palette", 2_usize)))
+            .read_response(w.salt.with(("palette", 1_usize)))
             .unwrap()
             .rect
             .center();
@@ -1252,7 +1259,7 @@ mod tests {
             vec![Event::PointerMoved(Pos2::new(20.0, 400.0))],
             Modifiers::NONE,
         );
-        press(&mut w, egui::Key::Num2, Modifiers::NONE);
+        press(&mut w, egui::Key::Num7, Modifiers::NONE);
         assert_eq!(count(&w), before + 1);
         assert_eq!(
             w.editor.eng.selected().unwrap().el.kind,

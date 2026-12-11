@@ -15,13 +15,13 @@ use hiero_core::geometry::{GRID, Point, Rect, Size};
 use hiero_core::layout::{canvas_rect, viewed_area};
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::{ArrowText, HOVER_EXTRA_WIDTH, link_mark, link_mark_corner};
-use hiero_core::model::{ColorScheme, ConnectionId, DiagramId, ElementId, LineWeight};
+use hiero_core::model::{ColorScheme, ConnectionId, DiagramId, ElementId, KindInfo, LineWeight};
 use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene, first_text_color, outlines};
 use hiero_core::stored::{ContentError, StoredContent};
 
 use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
-use crate::theme::{element_button, page_button, palette, selection_color};
+use crate::theme::{page_button, palette, palette_button, selection_color};
 use crate::view::{View, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP};
 use crate::widgets::{self, heading, select, text_field};
 
@@ -56,6 +56,8 @@ pub struct PaletteExtra {
     /// Said when the pointer is over it.
     pub hover: &'static str,
     pub enabled: bool,
+    /// The colour of the stripe down its button's left side, as on the light canvas, if any.
+    pub color: Option<&'static str>,
 }
 
 /// What a diagram type adds to the shared editor: how it's drawn, and its properties.
@@ -175,6 +177,13 @@ pub trait DiagramView: DiagramType {
 
     /// Puts a slid arrow where it was let go.
     fn commit_slide(_eng: &mut Engine<Self>, _slide: Slide<'_>) {}
+
+    /// The colour of the stripe down the left side of `entry`'s palette button, as on the light
+    /// canvas: the border its elements are drawn with, or for a yellow one, its fill. None
+    /// leaves the button plain.
+    fn palette_color(_eng: &Engine<Self>, _entry: &'static KindInfo<Self::Kind>) -> Option<String> {
+        None
+    }
 
     /// The entries the palette offers past the type's kinds, such as a sequence diagram's note.
     /// Their keys follow the kinds'.
@@ -658,6 +667,9 @@ pub struct Editor<T: DiagramView> {
     /// it's shown with, if not its own, in place of those the type offers: for a page that
     /// offers some of them, such as a C4 model's view. Shown without headings.
     palette_offered: Option<Vec<(usize, Option<&'static str>)>>,
+    /// Palette stripes' colours, by entry, in place of the type's (see
+    /// [`DiagramView::palette_color`]).
+    palette_colors: Option<BTreeMap<usize, String>>,
     /// Whether the sidebar's Properties tab shows the selection's properties. A page that shows
     /// them itself, such as a C4 model's, turns them off, and draws its own where
     /// [`Editor::ui_beside`] says.
@@ -757,6 +769,7 @@ impl<T: DiagramView> Editor<T> {
             reveal_due: false,
             room_back: 0.0,
             palette_offered: None,
+            palette_colors: None,
             properties_panel: true,
             resizing: true,
             side_tab: SideTab::Elements,
@@ -1073,6 +1086,12 @@ impl<T: DiagramView> Editor<T> {
     /// with the label it's shown with, if not its own; or, with `None`, those the type offers.
     pub fn set_palette_offered(&mut self, offered: Option<Vec<(usize, Option<&'static str>)>>) {
         self.palette_offered = offered;
+    }
+
+    /// The colours of the palette's stripes, by the entries' places in the type's palette, in
+    /// place of the type's own; or, with `None`, the type's.
+    pub fn set_palette_colors(&mut self, colors: Option<BTreeMap<usize, String>>) {
+        self.palette_colors = colors;
     }
 
     /// Whether a moved element goes into the container it's dropped on, though it doesn't fit
@@ -1638,6 +1657,19 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
+    /// A palette stripe's `color` as the canvas shows it: on the dark canvas in its dark
+    /// colour, unless it's a yellow fill, which stays bright rather than turning brown.
+    fn palette_stripe(&self, ui: &Ui, color: Option<&str>) -> Option<Color32> {
+        let color = color.filter(|c| hiero_core::color::is_hex_color(c))?;
+        let [r, g, b] = hiero_core::color::channels(color);
+        let [r, g, b] = if dark_canvas(ui.ctx()) && !hiero_core::color::is_yellow_fill(color) {
+            hiero_core::dark::map([r, g, b], hiero_core::scene::Tone::Element)
+        } else {
+            [r, g, b]
+        };
+        Some(Color32::from_rgb(r, g, b))
+    }
+
     fn palette_ui(&mut self, ui: &mut Ui) {
         // An entry pressed and let go where it was pressed: a click, which adds it.
         let (released, at) = ui.input(|i| (i.pointer.any_released(), i.pointer.interact_pos()));
@@ -1681,8 +1713,15 @@ impl<T: DiagramView> Editor<T> {
             }
             let id = self.salt.with(("palette", index));
             // The button's and the drag's response together, so a drag let go is seen too.
+            let color = match &self.palette_colors {
+                Some(colors) => colors.get(&index).cloned(),
+                None => T::palette_color(&self.eng, kind),
+            };
+            let stripe = self.palette_stripe(ui, color.as_deref());
             let response = ui
-                .dnd_drag_source(id, PaletteDrag(index), |ui| element_button(ui, label, 28.0))
+                .dnd_drag_source(id, PaletteDrag(index), |ui| {
+                    palette_button(ui, label, 28.0, stripe)
+                })
                 .response;
             // The key that adds it where the pointer is, small, at the button's right end.
             if let Some(key) = palette_shortcut(index) {
@@ -1717,15 +1756,16 @@ impl<T: DiagramView> Editor<T> {
         for (i, extra) in T::palette_extras(&self.eng).into_iter().enumerate() {
             let index = kinds + i;
             let id = self.salt.with(("palette", index));
+            let stripe = self.palette_stripe(ui, extra.color);
             let response = ui
                 .add_enabled_ui(extra.enabled, |ui| {
                     if extra.enabled {
                         ui.dnd_drag_source(id, PaletteDrag(index), |ui| {
-                            element_button(ui, extra.label, 28.0)
+                            palette_button(ui, extra.label, 28.0, stripe)
                         })
                         .response
                     } else {
-                        element_button(ui, extra.label, 28.0)
+                        palette_button(ui, extra.label, 28.0, stripe)
                     }
                 })
                 .inner

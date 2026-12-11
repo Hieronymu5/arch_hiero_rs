@@ -20,6 +20,7 @@ use hiero_editor::{DiagramEditor, fonts};
 use hiero_store::Status;
 
 use crate::app::{App, DetailsForm, DetailsTab, Dialog, ExportFormat, Outcome, Page, TagsForm};
+use crate::brand::{HEADER_RULE, HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill};
 use crate::format::date;
 use crate::list_sort::{Column, ListSort, tree_rows};
 use crate::trail::{NAME_MAX, abbreviate, trail};
@@ -49,12 +50,16 @@ pub(crate) fn error_text(ui: &Ui, text: &str) -> RichText {
     RichText::new(text).color(palette(ui).error)
 }
 
-/// The prototype's theme picker: a monitor, a sun, and a moon in a bordered group, with the
-/// chosen one filled with the accent. Returns the theme clicked, if any.
-fn theme_picker(ui: &mut Ui, current: egui::ThemePreference) -> Option<egui::ThemePreference> {
+/// The prototype's theme picker: a monitor, a sun, and a moon in a bordered group, on the
+/// header's colours, with the chosen one filled with its accent. Returns the theme clicked, if
+/// any.
+fn theme_picker(
+    ui: &mut Ui,
+    current: egui::ThemePreference,
+    header: &HeaderColors,
+) -> Option<egui::ThemePreference> {
     const CELL: f32 = 28.0;
     const GAP: f32 = 2.0;
-    let colors = palette(ui);
     let themes = [
         (egui::ThemePreference::System, "System theme"),
         (egui::ThemePreference::Light, "Light theme"),
@@ -65,10 +70,11 @@ fn theme_picker(ui: &mut Ui, current: egui::ThemePreference) -> Option<egui::The
     let size = egui::vec2(2.0 * inset + 3.0 * CELL + 2.0 * GAP, 2.0 * inset + CELL);
     let (group, _) = ui.allocate_exact_size(size, egui::Sense::hover());
     let painter = ui.painter();
-    painter.rect_stroke(
+    painter.rect(
         group,
         egui::CornerRadius::same(12),
-        egui::Stroke::new(1.0, colors.input_border),
+        header.control_face,
+        egui::Stroke::new(1.0, header.control_border),
         egui::StrokeKind::Inside,
     );
     let mut chosen = None;
@@ -89,18 +95,18 @@ fn theme_picker(ui: &mut Ui, current: egui::ThemePreference) -> Option<egui::The
         });
         let painter = ui.painter();
         let color = if selected {
-            painter.rect_filled(cell, egui::CornerRadius::same(9), colors.accent);
-            colors.on_accent
+            painter.rect_filled(cell, egui::CornerRadius::same(9), header.accent);
+            header.on_accent
         } else if response.hovered() {
-            colors.text
+            header.text
         } else {
-            colors.text_muted
+            header.text_muted
         };
         if response.has_focus() {
             painter.rect_stroke(
                 cell.expand(2.0),
                 egui::CornerRadius::same(11),
-                egui::Stroke::new(2.0, colors.accent),
+                egui::Stroke::new(2.0, header.accent),
                 egui::StrokeKind::Outside,
             );
         }
@@ -124,6 +130,7 @@ fn accent_picker(
     current: Accent,
     brightness: Brightness,
     background: Brightness,
+    header: &HeaderColors,
 ) -> Option<AccentChange> {
     const CELL: f32 = 32.0;
     const GAP: f32 = 6.0;
@@ -141,24 +148,26 @@ fn accent_picker(
     let was_open = egui::Popup::is_id_open(ui.ctx(), popup_id);
 
     let painter = ui.painter();
-    painter.rect_stroke(
+    painter.rect(
         rect,
         egui::CornerRadius::same(12),
-        egui::Stroke::new(1.0, colors.input_border),
+        header.control_face,
+        egui::Stroke::new(1.0, header.control_border),
         egui::StrokeKind::Inside,
     );
-    // The colour in use, in this theme's shade.
+    // The colour in use, in this theme's shade, ringed lightly so a dark one reads on the
+    // header.
     let dot = egui::pos2(rect.left() + 17.0, rect.center().y);
     painter.circle_filled(dot, 10.0, colors.accent);
     painter.circle_stroke(
         dot,
         9.5,
-        egui::Stroke::new(1.0, Color32::from_black_alpha(51)),
+        egui::Stroke::new(1.0, Color32::from_white_alpha(89)),
     );
     let arrow = if toggle.hovered() {
-        colors.text
+        header.text
     } else {
-        colors.text_muted
+        header.text_muted
     };
     let corner = egui::pos2(rect.right() - 17.0, rect.center().y - 3.0);
     painter.add(egui::Shape::line(
@@ -173,7 +182,7 @@ fn accent_picker(
         painter.rect_stroke(
             rect.expand(2.0),
             egui::CornerRadius::same(14),
-            egui::Stroke::new(2.0, colors.accent),
+            egui::Stroke::new(2.0, header.accent),
             egui::StrokeKind::Outside,
         );
     }
@@ -1702,14 +1711,19 @@ impl App {
 
     /// The type of the diagram a page is about, such as "Conceptual diagram", shown in the
     /// header beside the theme picker: on the diagram's page and its Settings.
-    fn page_type_label(&self) -> Option<String> {
+    fn page_type_label(&self) -> Option<(String, TypeTone)> {
         let (Page::Editor(id) | Page::Details(id)) = &self.page else {
             return None;
         };
         self.open
             .as_ref()
             .filter(|o| o.record.meta.id == *id)
-            .map(|o| format!("{} diagram", o.record.type_label()))
+            .map(|o| {
+                (
+                    format!("{} diagram", o.record.type_label()),
+                    TypeTone::of(o.record.meta.diagram_type),
+                )
+            })
     }
 
     /// A diagram's name, from the list or the open diagram.
@@ -1732,177 +1746,220 @@ impl App {
         }
     }
 
+    /// The header across the top: navy in both themes, with an orange rule under it, as the
+    /// prototype's brand header. Its logo and text are light, and its links take the accent's
+    /// dark-theme shade, which reads on it.
     pub fn top_bar(&mut self, ui: &mut Ui) {
-        // 12 points above and below the logo, as in the prototype; the sides as egui has them,
-        // which the logo's inset allows for.
-        let frame = egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
-            left: 8,
-            right: 8,
-            top: 12,
-            bottom: 12,
-        });
-        egui::Panel::top("top-bar").frame(frame).show(ui, |ui| {
-            ui.horizontal(|ui| {
-                // White on transparent, tinted to the theme's text colour: black or white.
-                let tint = if ui.visuals().dark_mode {
-                    Color32::WHITE
-                } else {
-                    Color32::BLACK
-                };
-                // Moved in so its lettering, about 1 point into the image, lines up with the
-                // pages' content, CONTENT_INSET in from the edge.
-                ui.add_space(f32::from(CONTENT_INSET) - 1.0);
-                let logo = ui
-                    .add(
-                        egui::Image::new(egui::include_image!("../assets/logo.png"))
-                            .fit_to_exact_size(egui::vec2(53.0, 35.0))
-                            .tint(tint)
-                            .sense(egui::Sense::click()),
-                    )
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
-                logo.widget_info(|| {
-                    egui::WidgetInfo::labeled(egui::Role::Link, true, "ArchHiero, go to diagrams")
-                });
-                if logo.clicked() {
-                    self.go_to_list();
-                }
-                if let Some((title, description)) = self.page_heading() {
-                    // In the editor and the history, the diagram's version tag goes
-                    // next to its name.
-                    let status = match &self.page {
-                        Page::Editor(id) | Page::History(id) => self.status_of(id),
-                        _ => None,
-                    };
-                    ui.add_space(8.0);
-                    // The title on one line with the description under it, each cut short when
-                    // there isn't room. The description's full text shows on hover.
-                    let room = (ui.available_width() - 260.0).max(120.0);
-                    // In the editor, the diagrams the open one was reached through come
-                    // before its name, from the list on: "Diagrams / Sales / Payments".
-                    let path: Vec<(Option<usize>, String)> = match &self.page {
-                        Page::Editor(id) => std::iter::once((None, "Diagrams".to_owned()))
-                            .chain(trail(&self.back, id).into_iter().map(|(at, id)| {
-                                let name = self
-                                    .list
-                                    .iter()
-                                    .find(|s| s.meta.id == id)
-                                    .map_or_else(|| "Diagram".to_owned(), |s| s.meta.name.clone());
-                                (Some(at), name)
-                            }))
-                            .collect(),
-                        _ => Vec::new(),
-                    };
-                    // After the name, what of the diagram is being edited, such as a C4
-                    // model's view.
-                    let section = match &self.page {
-                        Page::Editor(_) => {
-                            self.open.as_ref().and_then(|o| o.editor.section_title())
-                        }
-                        _ => None,
-                    };
-                    let mut jump: Option<Option<usize>> = None;
-                    ui.allocate_ui(egui::vec2(room, 35.0), |ui| {
-                        ui.vertical(|ui| {
-                            // No gap between the lines, so both fit beside the logo.
-                            ui.spacing_mut().item_spacing.y = 0.0;
-                            // A title alone is centred on the logo; one with a description sits
-                            // above it.
-                            let description = description.filter(|d| !d.is_empty());
-                            ui.add_space(if description.is_some() { 0.0 } else { 8.0 });
-                            let title = RichText::new(title)
-                                .font(fonts::bold(16.0))
-                                .color(ui.visuals().strong_text_color());
-                            ui.horizontal(|ui| {
-                                // Leave room for the badge, about 90 points wide.
-                                let badge_room = if status.is_some() { 90.0 } else { 0.0 };
-                                ui.scope(|ui| {
-                                    ui.set_max_width(ui.available_width() - badge_room);
-                                    ui.spacing_mut().item_spacing.x = 6.0;
-                                    for (at, name) in &path {
-                                        let short = abbreviate(name, NAME_MAX);
-                                        let link = ui.add(egui::Link::new(
-                                            RichText::new(&short).font(fonts::bold(16.0)),
-                                        ));
-                                        let link = if short == *name {
-                                            link
-                                        } else {
-                                            link.on_hover_text(name)
-                                        };
-                                        if link.clicked() {
-                                            jump = Some(*at);
-                                        }
-                                        ui.label(RichText::new("/").size(16.0).weak());
-                                    }
-                                    ui.add(egui::Label::new(title).truncate());
-                                    if let Some(section) = &section {
-                                        ui.label(RichText::new("/").size(16.0).weak());
-                                        ui.add(
-                                            egui::Label::new(
-                                                RichText::new(section)
-                                                    .font(fonts::bold(16.0))
-                                                    .color(ui.visuals().strong_text_color()),
-                                            )
-                                            .truncate(),
+        let header = HeaderColors::new(
+            ui.visuals().dark_mode,
+            hiero_editor::theme::accent_shades(ui.ctx()).1,
+        );
+        // The page's own look, for the pickers' menus, and the header's: the dark theme's,
+        // with its text colours.
+        let page_visuals = ui.visuals().clone();
+        let mut header_visuals = ui.ctx().style_of(egui::Theme::Dark).visuals.clone();
+        header_visuals.panel_fill = header.background;
+        header_visuals.widgets.noninteractive.fg_stroke.color = header.text;
+        header_visuals.widgets.inactive.fg_stroke.color = header.text;
+        header_visuals.widgets.active.fg_stroke.color = header.text;
+        header_visuals.weak_text_color = Some(header.text_muted);
+        header_visuals.hyperlink_color = header.accent;
+        // 12 points above and below the logo, as in the prototype, and the rule's width more
+        // below; the sides as egui has them, which the logo's inset allows for.
+        #[expect(clippy::cast_possible_truncation, reason = "a few points")]
+        let frame = egui::Frame::side_top_panel(ui.style())
+            .fill(header.background)
+            .stroke(egui::Stroke::NONE)
+            .inner_margin(egui::Margin {
+                left: 8,
+                right: 8,
+                top: 12,
+                bottom: 12 + HEADER_RULE_WIDTH as i8,
+            });
+        let shown = egui::Panel::top("top-bar")
+            .frame(frame)
+            .show_separator_line(false)
+            .show(ui, |ui| {
+                *ui.visuals_mut() = header_visuals;
+                ui.horizontal(|ui| {
+                    // White on transparent, light on the navy in either theme.
+                    let tint = Color32::WHITE;
+                    // Moved in so its lettering, about 1 point into the image, lines up with the
+                    // pages' content, CONTENT_INSET in from the edge.
+                    ui.add_space(f32::from(CONTENT_INSET) - 1.0);
+                    let logo = ui
+                        .add(
+                            egui::Image::new(egui::include_image!("../assets/logo.png"))
+                                .fit_to_exact_size(egui::vec2(53.0, 35.0))
+                                .tint(tint)
+                                .sense(egui::Sense::click()),
+                        )
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    logo.widget_info(|| {
+                        egui::WidgetInfo::labeled(
+                            egui::Role::Link,
+                            true,
+                            "ArchHiero, go to diagrams",
+                        )
+                    });
+                    if logo.clicked() {
+                        self.go_to_list();
+                    }
+                    if let Some((title, description)) = self.page_heading() {
+                        // In the editor and the history, the diagram's version tag goes
+                        // next to its name.
+                        let status = match &self.page {
+                            Page::Editor(id) | Page::History(id) => self.status_of(id),
+                            _ => None,
+                        };
+                        ui.add_space(8.0);
+                        // The title on one line with the description under it, each cut short when
+                        // there isn't room. The description's full text shows on hover.
+                        let room = (ui.available_width() - 260.0).max(120.0);
+                        // In the editor, the diagrams the open one was reached through come
+                        // before its name, from the list on: "Diagrams / Sales / Payments".
+                        let path: Vec<(Option<usize>, String)> = match &self.page {
+                            Page::Editor(id) => std::iter::once((None, "Diagrams".to_owned()))
+                                .chain(trail(&self.back, id).into_iter().map(|(at, id)| {
+                                    let name =
+                                        self.list.iter().find(|s| s.meta.id == id).map_or_else(
+                                            || "Diagram".to_owned(),
+                                            |s| s.meta.name.clone(),
                                         );
+                                    (Some(at), name)
+                                }))
+                                .collect(),
+                            _ => Vec::new(),
+                        };
+                        // After the name, what of the diagram is being edited, such as a C4
+                        // model's view.
+                        let section = match &self.page {
+                            Page::Editor(_) => {
+                                self.open.as_ref().and_then(|o| o.editor.section_title())
+                            }
+                            _ => None,
+                        };
+                        let mut jump: Option<Option<usize>> = None;
+                        ui.allocate_ui(egui::vec2(room, 35.0), |ui| {
+                            ui.vertical(|ui| {
+                                // No gap between the lines, so both fit beside the logo.
+                                ui.spacing_mut().item_spacing.y = 0.0;
+                                // A title alone is centred on the logo; one with a description sits
+                                // above it.
+                                let description = description.filter(|d| !d.is_empty());
+                                ui.add_space(if description.is_some() { 0.0 } else { 8.0 });
+                                let title = RichText::new(title)
+                                    .font(fonts::bold(16.0))
+                                    .color(ui.visuals().strong_text_color());
+                                ui.horizontal(|ui| {
+                                    // Leave room for the badge, about 90 points wide.
+                                    let badge_room = if status.is_some() { 90.0 } else { 0.0 };
+                                    ui.scope(|ui| {
+                                        ui.set_max_width(ui.available_width() - badge_room);
+                                        ui.spacing_mut().item_spacing.x = 6.0;
+                                        for (at, name) in &path {
+                                            let short = abbreviate(name, NAME_MAX);
+                                            let link = ui.add(egui::Link::new(
+                                                RichText::new(&short).font(fonts::bold(16.0)),
+                                            ));
+                                            let link = if short == *name {
+                                                link
+                                            } else {
+                                                link.on_hover_text(name)
+                                            };
+                                            if link.clicked() {
+                                                jump = Some(*at);
+                                            }
+                                            ui.label(RichText::new("/").size(16.0).weak());
+                                        }
+                                        ui.add(egui::Label::new(title).truncate());
+                                        if let Some(section) = &section {
+                                            ui.label(RichText::new("/").size(16.0).weak());
+                                            ui.add(
+                                                egui::Label::new(
+                                                    RichText::new(section)
+                                                        .font(fonts::bold(16.0))
+                                                        .color(ui.visuals().strong_text_color()),
+                                                )
+                                                .truncate(),
+                                            );
+                                        }
+                                    });
+                                    if let Some(status) = status {
+                                        status_badge(ui, status);
                                     }
                                 });
-                                if let Some(status) = status {
-                                    status_badge(ui, status);
+                                if let Some(description) = description {
+                                    ui.add(
+                                        egui::Label::new(
+                                            RichText::new(&description).size(13.0).weak(),
+                                        )
+                                        .truncate(),
+                                    )
+                                    .on_hover_text(description);
                                 }
                             });
-                            if let Some(description) = description {
-                                ui.add(
-                                    egui::Label::new(RichText::new(&description).size(13.0).weak())
-                                        .truncate(),
-                                )
-                                .on_hover_text(description);
-                            }
                         });
+                        match jump {
+                            Some(Some(at)) => self.go_back_to(at),
+                            Some(None) => self.go_to_list(),
+                            None => {}
+                        }
+                    }
+                    // The theme picker, then the accent colour picker, at the end of the bar, in
+                    // the header's colours, their menus in the page's.
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        let header_visuals = std::mem::replace(ui.visuals_mut(), page_visuals);
+                        match accent_picker(
+                            ui,
+                            self.accent,
+                            self.accent_brightness,
+                            self.background_brightness,
+                            &header,
+                        ) {
+                            Some(AccentChange::Color(accent)) => {
+                                self.accent = accent;
+                                set_accent(ui.ctx(), accent);
+                            }
+                            Some(AccentChange::Brightness(brightness)) => {
+                                self.accent_brightness = brightness;
+                                set_accent_brightness(ui.ctx(), brightness);
+                            }
+                            Some(AccentChange::Background(brightness)) => {
+                                self.background_brightness = brightness;
+                                set_background_brightness(ui.ctx(), brightness);
+                            }
+                            None => {}
+                        }
+                        if let Some(theme) = theme_picker(ui, self.theme, &header) {
+                            self.theme = theme;
+                            ui.ctx().set_theme(theme);
+                        }
+                        *ui.visuals_mut() = header_visuals;
+                        // The diagram's type, beside the theme picker, in its colour.
+                        if let Some((label, tone)) = self.page_type_label() {
+                            ui.add_space(8.0);
+                            type_pill(
+                                ui,
+                                &label,
+                                tone.on_header(),
+                                egui::vec2(10.0, 4.0),
+                                hiero_core::text::Weight::Bold,
+                            );
+                        }
                     });
-                    match jump {
-                        Some(Some(at)) => self.go_back_to(at),
-                        Some(None) => self.go_to_list(),
-                        None => {}
-                    }
-                }
-                // The theme picker, then the accent colour picker, at the end of the bar.
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    match accent_picker(
-                        ui,
-                        self.accent,
-                        self.accent_brightness,
-                        self.background_brightness,
-                    ) {
-                        Some(AccentChange::Color(accent)) => {
-                            self.accent = accent;
-                            set_accent(ui.ctx(), accent);
-                        }
-                        Some(AccentChange::Brightness(brightness)) => {
-                            self.accent_brightness = brightness;
-                            set_accent_brightness(ui.ctx(), brightness);
-                        }
-                        Some(AccentChange::Background(brightness)) => {
-                            self.background_brightness = brightness;
-                            set_background_brightness(ui.ctx(), brightness);
-                        }
-                        None => {}
-                    }
-                    if let Some(theme) = theme_picker(ui, self.theme) {
-                        self.theme = theme;
-                        ui.ctx().set_theme(theme);
-                    }
-                    // The diagram's type, beside the theme picker.
-                    if let Some(label) = self.page_type_label() {
-                        ui.add_space(8.0);
-                        ui.label(
-                            RichText::new(label)
-                                .font(fonts::bold(14.0))
-                                .color(palette(ui).text_muted),
-                        );
-                    }
                 });
             });
-        });
+        // The orange rule along its bottom.
+        let rect = shown.response.rect;
+        ui.ctx().layer_painter(shown.response.layer_id).rect_filled(
+            egui::Rect::from_min_max(
+                egui::pos2(rect.left(), rect.bottom() - HEADER_RULE_WIDTH),
+                rect.max,
+            ),
+            0.0,
+            HEADER_RULE,
+        );
     }
 
     // The list of diagrams
@@ -2007,7 +2064,14 @@ impl App {
                             self.open_diagram(&id, true);
                         }
                     });
-                    ui.label(row.type_label());
+                    let dark = ui.visuals().dark_mode;
+                    type_pill(
+                        ui,
+                        &row.type_label(),
+                        TypeTone::of(row.meta.diagram_type).on_page(dark),
+                        egui::vec2(9.0, 2.0),
+                        hiero_core::text::Weight::SemiBold,
+                    );
                     ui.label(date(&row.meta.updated_at));
                     // Raised as the buttons are, so it's level with them.
                     ui.vertical(|ui| {
@@ -3159,11 +3223,11 @@ mod tests {
     }
 
     impl Window {
-        /// Tabs to the picker's button.
+        /// Tabs to the picker's button, with blue, the first colour, in use.
         fn new() -> Self {
             let mut w = Self {
                 ctx: egui::Context::default(),
-                accent: Accent::default(),
+                accent: Accent::Blue,
                 toggle: Id::NULL,
             };
             w.frame(vec![]);
@@ -3180,8 +3244,14 @@ mod tests {
             let (current, mut picked) = (self.accent, None);
             self.ctx
                 .run_ui(input, |ui| {
-                    picked =
-                        accent_picker(ui, current, Brightness::default(), Brightness::default());
+                    let header = crate::brand::HeaderColors::new(false, egui::Color32::WHITE);
+                    picked = accent_picker(
+                        ui,
+                        current,
+                        Brightness::default(),
+                        Brightness::default(),
+                        &header,
+                    );
                 })
                 .textures_delta
                 .clear();

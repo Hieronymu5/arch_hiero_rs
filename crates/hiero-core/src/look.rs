@@ -33,17 +33,17 @@ pub struct DiagramColors {
     pub applications: String,
     /// Fill of components: by default a quarter of the way from `applications` to `processes`.
     pub components: String,
-    /// Fill of connector and transformation boxes on arrows, of jobs, and of bots.
+    /// Fill of connector and transformation boxes on arrows, and of bots.
     pub connectors: String,
     /// Fill of entities and files, and of databases and storage.
     pub data: String,
-    /// Fill of processes.
+    /// Fill of processes and jobs.
     pub processes: String,
     /// Borders of elements, figures, and the boxes on arrows.
     pub borders: String,
     /// Arrows: their lines and heads.
     pub lines: String,
-    /// Sections' names.
+    /// Sections' lines and names.
     pub section_names: String,
 }
 
@@ -68,9 +68,9 @@ impl ColorScheme for DiagramColors {
         ("domains", "Domains"),
         ("applications", "Applications and Actors"),
         ("components", "Components"),
-        ("connectors", "Connectors, Transformations, Jobs, and Bots"),
+        ("connectors", "Connectors, Transformations, and Bots"),
         ("data", "Entities, Files, Databases, and Storage"),
-        ("processes", "Processes"),
+        ("processes", "Processes and Jobs"),
         ("borders", "Borders"),
         ("lines", "Lines"),
         ("sectionNames", "Section Names"),
@@ -1258,7 +1258,14 @@ fn draw_section(
         d,
         Paint {
             fill: Some("none".into()),
-            stroke: Some(colors.borders.clone()),
+            // Its own colour when it has one, such as a conceptual section's name colour.
+            stroke: Some(
+                element
+                    .look
+                    .border_color
+                    .clone()
+                    .unwrap_or_else(|| colors.borders.clone()),
+            ),
             stroke_width: Some(line_width),
             ..Paint::default()
         },

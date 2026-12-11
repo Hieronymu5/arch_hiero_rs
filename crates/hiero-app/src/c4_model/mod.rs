@@ -260,8 +260,10 @@ impl ModelEditor {
             .map(|(key, _, name)| (DiagramId(key.clone()), name.clone()))
             .collect();
         self.canvas.set_diagram_names(names);
+        let offered = palette_for(drawn.choice.kind);
         self.canvas
-            .set_palette_offered(Some(palette_for(drawn.choice.kind)));
+            .set_palette_colors(Some(palette_colors(&self.workspace, &offered)));
+        self.canvas.set_palette_offered(Some(offered));
         // On a deployment view, what's dragged onto a node is deployed there.
         self.canvas
             .set_rehoming(drawn.choice.kind == ModelViewKind::Deployment);
@@ -779,6 +781,69 @@ fn palette_for(kind: ModelViewKind) -> Vec<(usize, Option<&'static str>)> {
         .collect()
 }
 
+/// The colours of the stripes on the `offered` palette entries, from `workspace`'s styles, as
+/// the prototype's: a boundary's border, or its text's colour; any other's border, the C4
+/// colour nearest its background's, or a yellow background itself. Blue's border when the
+/// styles set none.
+fn palette_colors(
+    workspace: &Workspace,
+    offered: &[(usize, Option<&'static str>)],
+) -> BTreeMap<usize, String> {
+    use hiero_c4::model::{C4Kind, PALETTE};
+    use hiero_core::palette::{BLUE, GREEN, ORANGE, RED};
+    use hiero_core::structurizr::style::{element_style, hex_color, nearest_c4_color};
+    use hiero_core::structurizr::workspace::ColorScheme;
+    let configuration = workspace
+        .views
+        .as_ref()
+        .and_then(|v| v.configuration.as_ref());
+    let style = |tags: &[&str]| element_style(configuration, tags, ColorScheme::Light);
+    let color_of = |kind: C4Kind| -> Option<String> {
+        let tag = match kind {
+            C4Kind::Boundary => {
+                let style = style(&["Element", "Deployment Node"]);
+                return hex_color(style.stroke.as_deref())
+                    .or_else(|| hex_color(style.color.as_deref()));
+            }
+            C4Kind::Person => "Person",
+            C4Kind::System => "Software System",
+            C4Kind::Container => "Container",
+            C4Kind::Component => "Component",
+            C4Kind::InfrastructureNode => "Infrastructure Node",
+            C4Kind::Element => "",
+        };
+        let style = if tag.is_empty() {
+            style(&["Element"])
+        } else {
+            style(&["Element", tag])
+        };
+        if let Some(background) = hex_color(style.background.as_deref())
+            && hiero_core::color::is_yellow_fill(&background)
+        {
+            return Some(background);
+        }
+        hex_color(style.stroke.as_deref()).or_else(|| {
+            let colors = match nearest_c4_color(style.background.as_deref())? {
+                "green" => GREEN,
+                "orange" => ORANGE,
+                "red" => RED,
+                _ => BLUE,
+            };
+            Some(colors.border.to_owned())
+        })
+    };
+    offered
+        .iter()
+        .filter_map(|&(index, _)| {
+            let kind = PALETTE.get(index)?.kind;
+            Some((
+                index,
+                color_of(kind).unwrap_or_else(|| BLUE.border.to_owned()),
+            ))
+        })
+        .collect()
+}
+
 /// Whether `t` is an instance, which is shown as what it's an instance of.
 pub(crate) const fn is_instance(t: ModelType) -> bool {
     matches!(
@@ -1280,6 +1345,41 @@ impl TreeButton {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn colours_the_palette_from_the_workspaces_styles() {
+        let workspace: Workspace = serde_json::from_value(serde_json::json!({
+            "name": "W",
+            "views": { "configuration": { "styles": { "elements": [
+                { "tag": "Person", "background": "#ffe599" },
+                { "tag": "Software System", "background": "#2e7d32" },
+                { "tag": "Container", "stroke": "#123456" },
+            ] } } }
+        }))
+        .unwrap();
+        let context = palette_for(ModelViewKind::Context);
+        let colors = palette_colors(&workspace, &context);
+        let by_label = |label: &str| {
+            let (index, _) = context
+                .iter()
+                .find(|(i, l)| {
+                    l.unwrap_or_else(|| hiero_c4::model::PALETTE[*i].entry_label()) == label
+                })
+                .unwrap();
+            colors[index].clone()
+        };
+        // A yellow background itself; the C4 colour nearest a background, by its border.
+        assert_eq!(by_label("Person"), "#ffe599");
+        assert_eq!(
+            by_label("Software System"),
+            hiero_core::palette::GREEN.border
+        );
+        // Unstyled: blue's border.
+        assert_eq!(by_label("Element"), hiero_core::palette::BLUE.border);
+        let container = palette_for(ModelViewKind::Container);
+        let colors = palette_colors(&workspace, &container);
+        assert_eq!(colors[&container[0].0], "#123456");
+    }
 
     #[test]
     fn back_returns_to_the_view_a_link_was_followed_from() {

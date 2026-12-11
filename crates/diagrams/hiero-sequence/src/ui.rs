@@ -6,7 +6,7 @@ use egui::Ui;
 use hiero_core::engine::{Conn, DiagramType, Dir, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::ArrowText;
-use hiero_core::model::{ConnectionId, ElementId};
+use hiero_core::model::{ConnectionId, ElementId, KindInfo};
 use hiero_core::scene::Scene;
 use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{self, select, text_field};
@@ -604,7 +604,20 @@ impl DiagramView for Sequence {
             label: "Note",
             hover: "Drag onto a participant or its lifeline, or click to add a note",
             enabled: !eng.elements().is_empty(),
+            color: Some(crate::timeline::NOTE_COLORS.fill),
         }]
+    }
+
+    /// A participant's border, as it's drawn before a colour is chosen.
+    fn palette_color(
+        _eng: &Engine<Self>,
+        _entry: &'static KindInfo<crate::SequenceKind>,
+    ) -> Option<String> {
+        Some(
+            crate::model::ParticipantColor::colors(None)
+                .border
+                .to_owned(),
+        )
     }
 
     /// A note dropped beside or over the participant nearest, at its place in time, or else

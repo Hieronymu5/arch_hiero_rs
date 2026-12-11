@@ -14,6 +14,14 @@ use crate::model::{BlockArrow, Color, DESCRIPTION_MAX, HighLevel, HighLevelKind}
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for HighLevel {
+    /// The border of the colour it starts in.
+    fn palette_color(
+        _eng: &Engine<Self>,
+        entry: &'static hiero_core::model::KindInfo<HighLevelKind>,
+    ) -> Option<String> {
+        Some(entry.kind.default_color().colors().border.to_owned())
+    }
+
     const HELP: &'static str = crate::HELP;
 
     fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {

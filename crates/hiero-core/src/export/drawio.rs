@@ -909,7 +909,11 @@ pub fn diagram_to_drawio(
                 weight,
             ),
             Shape::Section => {
-                let style = base_style(colors, weight)
+                let mut style = base_style(colors, weight);
+                if let Some(border) = &look.border_color {
+                    style = style.set("strokeColor", border);
+                }
+                let style = style
                     .set("shape", format!("stencil({SECTION_STENCIL})"))
                     .num("strokeWidth", weight.width())
                     .set("fillColor", "none")
