@@ -1575,9 +1575,16 @@ impl<T: DiagramView> Editor<T> {
 
     /// A palette entry's key, a number or a letter, adds it where the pointer is on the canvas,
     /// as dropping it there would, or at a free spot when the pointer isn't on the canvas. Not
-    /// while typing, nor with Ctrl, Cmd, or Alt held.
+    /// while typing, under a dialog or a menu, nor with Ctrl, Cmd, or Alt held.
     fn palette_keys(&mut self, ui: &Ui) {
-        if ui.ctx().egui_wants_keyboard_input() {
+        // Only a text field's focus: egui's `egui_wants_keyboard_input` is any widget's, such
+        // as the canvas's once it's clicked, or a palette button's. Nor under a dialog or an
+        // open menu.
+        let ctx = ui.ctx();
+        if ctx.text_edit_focused()
+            || ctx.memory(|m| m.top_modal_layer().is_some())
+            || egui::Popup::is_any_open(ctx)
+        {
             return;
         }
         let pressed = ui.input(|i| {
@@ -2492,30 +2499,26 @@ impl<T: DiagramView> Editor<T> {
         rect: egui::Rect,
     ) {
         let kinds = T::palette().len();
+        // Taken once: egui lets go of the payload as it hands it over.
         if let Some(payload) = response.dnd_release_payload::<PaletteDrag>()
-            && payload.0 >= kinds
             && let Some(p) = ui.input(|i| i.pointer.interact_pos())
         {
             let world = xf.world(p);
-            self.act(None, |eng| {
-                T::add_palette_extra(eng, payload.0 - kinds, Some(world));
-            });
+            if payload.0 >= kinds {
+                // One of the type's other entries, such as a note.
+                self.act(None, |eng| {
+                    T::add_palette_extra(eng, payload.0 - kinds, Some(world));
+                });
+                self.focus = Focus::Canvas;
+            } else if let Some(kind) = T::palette().get(payload.0) {
+                self.act(None, |eng| eng.palette_drop_entry(kind, world));
+                self.focus = self
+                    .eng
+                    .selected_id()
+                    .cloned()
+                    .map_or(Focus::Canvas, Focus::Element);
+            }
             response.request_focus();
-            self.focus = Focus::Canvas;
-            return;
-        }
-        if let Some(payload) = response.dnd_release_payload::<PaletteDrag>()
-            && let Some(p) = ui.input(|i| i.pointer.interact_pos())
-            && let Some(kind) = T::palette().get(payload.0)
-        {
-            let world = xf.world(p);
-            self.act(None, |eng| eng.palette_drop_entry(kind, world));
-            response.request_focus();
-            self.focus = self
-                .eng
-                .selected_id()
-                .cloned()
-                .map_or(Focus::Canvas, Focus::Element);
             return;
         }
         let (pressed, pan_pressed, down, released, pos, modifiers) = ui.input(|i| {

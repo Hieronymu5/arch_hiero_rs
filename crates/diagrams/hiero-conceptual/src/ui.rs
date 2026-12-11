@@ -1174,6 +1174,44 @@ mod tests {
     }
 
     #[test]
+    fn dropping_a_palette_entry_adds_it_and_its_keys_still_work() {
+        use crate::model::ConceptualKind;
+        let mut w = Window::new();
+        let count = |w: &Window| w.editor.eng.elements().len();
+        let before = count(&w);
+        // Application, the third entry, dragged onto the canvas.
+        let button = w
+            .ctx
+            .read_response(w.salt.with(("palette", 2_usize)))
+            .unwrap()
+            .rect
+            .center();
+        let at = Point::new(900.0, 700.0);
+        let to = w.screen(at, Vec2::ZERO);
+        w.drag(button, to, PointerButton::Primary, Modifiers::NONE);
+        assert_eq!(count(&w), before + 1);
+        let added = w.editor.eng.selected().unwrap().clone();
+        assert_eq!(added.el.kind, ConceptualKind::Application);
+        assert!(
+            (added.rect.center().x - at.x).abs() <= 10.0,
+            "{:?}",
+            added.rect
+        );
+        // Then a key adds one under the pointer, the canvas focused as it is after the drop.
+        let at = Point::new(500.0, 700.0);
+        w.frame(
+            vec![Event::PointerMoved(w.screen(at, Vec2::ZERO))],
+            Modifiers::NONE,
+        );
+        w.key(egui::Key::Num1);
+        assert_eq!(count(&w), before + 2);
+        assert_eq!(
+            w.editor.eng.selected().unwrap().el.kind,
+            ConceptualKind::Actor
+        );
+    }
+
+    #[test]
     fn a_palette_entrys_key_adds_it_where_the_pointer_is() {
         use crate::model::ConceptualKind;
         let mut w = Window::new();

@@ -3026,7 +3026,9 @@ impl App {
         if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::S)) {
             self.ask_save_version();
         }
-        if ctx.egui_wants_keyboard_input() {
+        // A text field undoes its own typing; any other focus, such as the canvas's, doesn't
+        // take the keys.
+        if ctx.text_edit_focused() {
             return;
         }
         let (redo, undo) = ctx.input_mut(|i| {
