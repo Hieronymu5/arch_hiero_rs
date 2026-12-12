@@ -17,7 +17,7 @@ use hiero_core::tags::{
     DiagramScene, DiagramTag, scene_of, scene_problem, tag_name_problem, untag_connections,
     untag_elements,
 };
-use hiero_editor::theme::{Accent, Brightness};
+use hiero_editor::theme::Brightness;
 use hiero_editor::{DiagramEditor, DiagramRequest};
 use hiero_store::locations::Locations;
 use hiero_store::{Imported, Record, Status, Store, StoreError, Summary};
@@ -305,8 +305,8 @@ pub struct App {
     pub form: DetailsForm,
     pub save_due: Option<Instant>,
     pub theme: egui::ThemePreference,
-    pub accent: Accent,
-    /// How much lighter or darker than designed the accent is, in each theme. Kept with it.
+    /// How much lighter or darker than designed the accent and the text are, in each theme, the
+    /// prototype's foreground brightness. Kept with the theme.
     pub accent_brightness: Brightness,
     /// How much lighter or darker than designed the backgrounds are, in each theme.
     pub background_brightness: Brightness,
@@ -326,7 +326,6 @@ impl App {
         store: Store,
         worker: Worker,
         theme: egui::ThemePreference,
-        accent: Accent,
         new_type: DiagramTypeId,
         databases: Databases,
     ) -> Self {
@@ -346,7 +345,6 @@ impl App {
             form: DetailsForm::default(),
             save_due: None,
             theme,
-            accent,
             accent_brightness: Brightness::default(),
             background_brightness: Brightness::default(),
             new_type,
@@ -1274,8 +1272,6 @@ impl App {
         self.viewed.clear();
         self.theme = egui::ThemePreference::System;
         ctx.set_theme(self.theme);
-        self.accent = hiero_editor::theme::Accent::default();
-        hiero_editor::theme::set_accent(ctx, self.accent);
         self.accent_brightness = hiero_editor::theme::Brightness::default();
         hiero_editor::theme::set_accent_brightness(ctx, self.accent_brightness);
         self.background_brightness = hiero_editor::theme::Brightness::default();
@@ -2029,7 +2025,6 @@ mod tests {
             store,
             worker,
             egui::ThemePreference::Light,
-            hiero_editor::theme::Accent::default(),
             DiagramTypeId::Physical,
             databases,
         );

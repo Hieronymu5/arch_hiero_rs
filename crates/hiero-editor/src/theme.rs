@@ -48,154 +48,13 @@ pub const LIGHT: Palette = Palette {
     raised: Color32::WHITE,
 };
 
-/// The app's primary colour, for buttons, links, focus rings, and the editor's selection, chosen
-/// beside the theme picker. Each has a shade for the light theme and one for the dark, which pass
-/// WCAG AA, 4.5:1, against the backgrounds and as a button's fill under the theme's
-/// `on_accent` text. None is red, which reads as an error. Graphite until one is chosen, as the
-/// prototype's.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum Accent {
-    Blue,
-    Navy,
-    Denim,
-    Indigo,
-    Pine,
-    Forest,
-    Slate,
-    #[default]
-    Graphite,
-    Gold,
-    Bronze,
-    Copper,
-    Brown,
-    Chestnut,
-    Amber,
-    Tangerine,
-    Rose,
-}
-
-impl Accent {
-    /// Every accent in the order offered, four to a row in the picker: blues, greens and greys,
-    /// yellow and browns, then reddish brown, oranges, and pink.
-    pub const ALL: [Self; 16] = [
-        Self::Blue,
-        Self::Navy,
-        Self::Denim,
-        Self::Indigo,
-        Self::Pine,
-        Self::Forest,
-        Self::Slate,
-        Self::Graphite,
-        Self::Gold,
-        Self::Bronze,
-        Self::Copper,
-        Self::Brown,
-        Self::Chestnut,
-        Self::Amber,
-        Self::Tangerine,
-        Self::Rose,
-    ];
-
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Blue => "Blue",
-            Self::Navy => "Navy",
-            Self::Denim => "Denim",
-            Self::Indigo => "Indigo",
-            Self::Pine => "Pine",
-            Self::Forest => "Forest",
-            Self::Slate => "Slate",
-            Self::Graphite => "Graphite",
-            Self::Gold => "Gold",
-            Self::Bronze => "Bronze",
-            Self::Copper => "Copper",
-            Self::Brown => "Brown",
-            Self::Chestnut => "Chestnut",
-            Self::Amber => "Amber",
-            Self::Tangerine => "Tangerine",
-            Self::Rose => "Rose",
-        }
-    }
-
-    /// The accent's name as it's stored, such as "pine".
-    pub fn key(self) -> String {
-        self.label().to_lowercase()
-    }
-
-    pub fn from_key(key: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|a| a.key() == key)
-    }
-
-    /// Its light theme's shade and its dark theme's.
-    pub const fn shades(self) -> (Color32, Color32) {
-        match self {
-            Self::Blue => (
-                Color32::from_rgb(0x0b, 0x5c, 0xad),
-                Color32::from_rgb(0x6c, 0xb2, 0xff),
-            ),
-            Self::Navy => (
-                Color32::from_rgb(0x22, 0x40, 0x7a),
-                Color32::from_rgb(0x93, 0xb3, 0xee),
-            ),
-            Self::Denim => (
-                Color32::from_rgb(0x42, 0x69, 0xae),
-                Color32::from_rgb(0x9f, 0xb5, 0xdb),
-            ),
-            Self::Indigo => (
-                Color32::from_rgb(0x39, 0x49, 0xab),
-                Color32::from_rgb(0x9f, 0xa8, 0xff),
-            ),
-            Self::Pine => (
-                Color32::from_rgb(0x0f, 0x61, 0x52),
-                Color32::from_rgb(0x6c, 0xcf, 0xae),
-            ),
-            Self::Forest => (
-                Color32::from_rgb(0x34, 0x79, 0x40),
-                Color32::from_rgb(0x77, 0xc5, 0x84),
-            ),
-            Self::Slate => (
-                Color32::from_rgb(0x4a, 0x5b, 0x74),
-                Color32::from_rgb(0xa7, 0xb6, 0xcc),
-            ),
-            Self::Graphite => (
-                Color32::from_rgb(0x4b, 0x55, 0x63),
-                Color32::from_rgb(0xc0, 0xc7, 0xd1),
-            ),
-            Self::Gold => (
-                Color32::from_rgb(0x7f, 0x62, 0x00),
-                Color32::from_rgb(0xf0, 0xc6, 0x4a),
-            ),
-            Self::Bronze => (
-                Color32::from_rgb(0x81, 0x67, 0x31),
-                Color32::from_rgb(0xcd, 0xb1, 0x7a),
-            ),
-            Self::Copper => (
-                Color32::from_rgb(0x9e, 0x44, 0x20),
-                Color32::from_rgb(0xf2, 0xa2, 0x83),
-            ),
-            Self::Brown => (
-                Color32::from_rgb(0x7a, 0x4e, 0x2d),
-                Color32::from_rgb(0xd4, 0xa5, 0x7e),
-            ),
-            Self::Chestnut => (
-                Color32::from_rgb(0xa6, 0x54, 0x3f),
-                Color32::from_rgb(0xdd, 0xa7, 0x9a),
-            ),
-            Self::Amber => (
-                Color32::from_rgb(0xb0, 0x4f, 0x00),
-                Color32::from_rgb(0xfb, 0xa9, 0x5a),
-            ),
-            Self::Tangerine => (
-                Color32::from_rgb(0xb3, 0x4a, 0x00),
-                Color32::from_rgb(0xfb, 0x9e, 0x5b),
-            ),
-            Self::Rose => (
-                Color32::from_rgb(0xa8, 0x32, 0x5e),
-                Color32::from_rgb(0xf7, 0xa1, 0xc1),
-            ),
-        }
-    }
-}
+/// The app's primary colour, for buttons, links, focus rings, and the editor's selection: the
+/// prototype's Graphite, its light theme's shade and its dark theme's. Each passes WCAG AA,
+/// 4.5:1, against the backgrounds and as a button's fill under the theme's `on_accent` text.
+pub const ACCENT: (Color32, Color32) = (
+    Color32::from_rgb(0x4b, 0x55, 0x63),
+    Color32::from_rgb(0xc0, 0xc7, 0xd1),
+);
 
 /// How many steps the accent's brightness goes either way of the colour as designed, which is
 /// in the middle. The last step either way is as far as the colour can go, and the others share
@@ -487,22 +346,22 @@ pub fn amount_at(steps: i8, limits: MixLimits) -> f32 {
     }
 }
 
-/// How much white and black `accent`'s shade can take in the theme `dark` or light.
-pub fn mix_limits(accent: Accent, dark: bool) -> MixLimits {
-    let (light_shade, dark_shade) = accent.shades();
+/// How much white and black the accent's shade can take in the theme `dark` or light.
+pub fn mix_limits(dark: bool) -> MixLimits {
+    let (light_shade, dark_shade) = ACCENT;
     let shade = if dark { dark_shade } else { light_shade };
     mix_limits_of(shade, accent_grounds(dark))
 }
 
-/// `accent`'s light and dark shades at `brightness`: in each theme, that share of the way to as
-/// light, or as dark, as it can go there.
-pub fn shades_at(accent: Accent, brightness: Brightness) -> (Color32, Color32) {
-    let (light, dark) = accent.shades();
+/// The accent's light and dark shades at `brightness`: in each theme, that share of the way to
+/// as light, or as dark, as it can go there.
+pub fn shades_at(brightness: Brightness) -> (Color32, Color32) {
+    let (light, dark) = ACCENT;
     let at = |shade: Color32, steps: i8, dark: bool| {
         if steps == 0 {
             return shade;
         }
-        mixed_shade(shade, amount_at(steps, mix_limits(accent, dark)))
+        mixed_shade(shade, amount_at(steps, mix_limits(dark)))
     };
     (
         at(light, brightness.light, false),
@@ -557,11 +416,10 @@ pub fn foregrounds_at(dark: bool, steps: i8, ground: &Grounds) -> Foregrounds {
     }
 }
 
-/// The accent in use, its brightness, and its shades at that brightness, with the backgrounds'
-/// brightness and their shades at it, worked out once.
+/// The accent's brightness and its shades at it, with the backgrounds' brightness and their
+/// shades at it, worked out once.
 #[derive(Clone, Copy, Debug, Default)]
 struct AccentInUse {
-    accent: Accent,
     brightness: Brightness,
     shades: Option<(Color32, Color32)>,
     background: Brightness,
@@ -579,11 +437,6 @@ fn accent_in_use(ctx: &egui::Context) -> AccentInUse {
     ctx.data(|d| d.get_temp(accent_id())).unwrap_or_default()
 }
 
-/// The accent colour in use.
-pub fn accent(ctx: &egui::Context) -> Accent {
-    accent_in_use(ctx).accent
-}
-
 /// How much lighter or darker than designed the accent is, in each theme.
 pub fn accent_brightness(ctx: &egui::Context) -> Brightness {
     accent_in_use(ctx).brightness
@@ -591,8 +444,7 @@ pub fn accent_brightness(ctx: &egui::Context) -> Brightness {
 
 /// The accent's light theme shade and its dark theme shade, at its brightness.
 pub fn accent_shades(ctx: &egui::Context) -> (Color32, Color32) {
-    let in_use = accent_in_use(ctx);
-    in_use.shades.unwrap_or_else(|| in_use.accent.shades())
+    accent_in_use(ctx).shades.unwrap_or(ACCENT)
 }
 
 /// How much lighter or darker than designed the backgrounds are, in each theme.
@@ -617,31 +469,20 @@ pub fn foregrounds(ctx: &egui::Context) -> (Foregrounds, Foregrounds) {
     })
 }
 
-/// Uses `accent` from now on, for the palette and for egui's links in each theme.
-pub fn set_accent(ctx: &egui::Context, accent: Accent) {
-    let in_use = accent_in_use(ctx);
-    set_accent_with(ctx, accent, in_use.brightness, in_use.background);
-}
-
 /// Makes the accent `brightness` lighter or darker than designed from now on.
 pub fn set_accent_brightness(ctx: &egui::Context, brightness: Brightness) {
     let in_use = accent_in_use(ctx);
-    set_accent_with(ctx, in_use.accent, brightness, in_use.background);
+    set_accent_with(ctx, brightness, in_use.background);
 }
 
 /// Makes the backgrounds `brightness` lighter or darker than designed from now on.
 pub fn set_background_brightness(ctx: &egui::Context, brightness: Brightness) {
     let in_use = accent_in_use(ctx);
-    set_accent_with(ctx, in_use.accent, in_use.brightness, brightness);
+    set_accent_with(ctx, in_use.brightness, brightness);
 }
 
-fn set_accent_with(
-    ctx: &egui::Context,
-    accent: Accent,
-    brightness: Brightness,
-    background: Brightness,
-) {
-    let shades = shades_at(accent, brightness);
+fn set_accent_with(ctx: &egui::Context, brightness: Brightness, background: Brightness) {
+    let shades = shades_at(brightness);
     let (light, dark) = shades;
     let grounds = (
         grounds_at(false, background.light, light),
@@ -655,7 +496,6 @@ fn set_accent_with(
         d.insert_temp(
             accent_id(),
             AccentInUse {
-                accent,
                 brightness,
                 shades: Some(shades),
                 background,
@@ -1322,36 +1162,26 @@ mod tests {
     use super::*;
 
     #[test]
-    fn an_accent_as_designed_keeps_its_shades() {
-        for accent in Accent::ALL {
-            assert_eq!(shades_at(accent, Brightness::default()), accent.shades());
-        }
+    fn the_accent_as_designed_keeps_its_shades() {
+        assert_eq!(shades_at(Brightness::default()), ACCENT);
     }
 
     #[test]
     fn each_end_of_the_brightness_stays_readable_in_its_theme() {
-        for accent in Accent::ALL {
-            let designed = accent.shades();
-            for steps in [-BRIGHTNESS_STEPS, BRIGHTNESS_STEPS] {
-                let (light, dark) = shades_at(
-                    accent,
-                    Brightness {
-                        light: steps,
-                        dark: steps,
-                    },
-                );
-                for (shade, was, dark_theme) in
-                    [(light, designed.0, false), (dark, designed.1, true)]
-                {
-                    for ground in accent_grounds(dark_theme) {
-                        let needed = contrast(was, *ground).min(AA);
-                        // A rounding of the channels away.
-                        assert!(
-                            contrast(shade, *ground) >= needed - 0.05,
-                            "{} at {steps} on {ground:?}",
-                            accent.label()
-                        );
-                    }
+        let designed = ACCENT;
+        for steps in [-BRIGHTNESS_STEPS, BRIGHTNESS_STEPS] {
+            let (light, dark) = shades_at(Brightness {
+                light: steps,
+                dark: steps,
+            });
+            for (shade, was, dark_theme) in [(light, designed.0, false), (dark, designed.1, true)] {
+                for ground in accent_grounds(dark_theme) {
+                    let needed = contrast(was, *ground).min(AA);
+                    // A rounding of the channels away.
+                    assert!(
+                        contrast(shade, *ground) >= needed - 0.05,
+                        "at {steps} on {ground:?}"
+                    );
                 }
             }
         }
@@ -1359,12 +1189,11 @@ mod tests {
 
     #[test]
     fn lighter_steps_lighten_and_darker_ones_darken() {
-        let accent = Accent::Blue;
-        let limits = mix_limits(accent, false);
+        let limits = mix_limits(false);
         assert!(limits.lighter > 0.0 || limits.darker > 0.0);
-        let (designed, _) = accent.shades();
-        let (lighter, _) = shades_at(accent, Brightness { light: 5, dark: 0 });
-        let (darker, _) = shades_at(accent, Brightness { light: -5, dark: 0 });
+        let (designed, _) = ACCENT;
+        let (lighter, _) = shades_at(Brightness { light: 5, dark: 0 });
+        let (darker, _) = shades_at(Brightness { light: -5, dark: 0 });
         assert!(luminance(darker) <= luminance(designed));
         assert!(luminance(lighter) >= luminance(designed));
         assert_ne!(lighter, darker);
@@ -1387,7 +1216,7 @@ mod tests {
     #[test]
     fn backgrounds_are_as_designed_in_the_middle() {
         for dark in [false, true] {
-            let (light, dark_shade) = Accent::Blue.shades();
+            let (light, dark_shade) = ACCENT;
             let accent = if dark { dark_shade } else { light };
             assert_eq!(grounds_at(dark, 0, accent), Grounds::designed(dark));
         }
@@ -1395,25 +1224,23 @@ mod tests {
 
     #[test]
     fn each_end_of_the_background_brightness_keeps_text_readable() {
-        for accent in Accent::ALL {
-            for dark in [false, true] {
-                let (light, dark_shade) = accent.shades();
-                let shade = if dark { dark_shade } else { light };
-                let colors = if dark { DARK } else { LIGHT };
-                let designed = Grounds::designed(dark);
-                for steps in [-BRIGHTNESS_STEPS, BRIGHTNESS_STEPS] {
-                    let grounds = grounds_at(dark, steps, shade);
-                    for (before, after) in [
-                        (designed.page, grounds.page),
-                        (designed.surface, grounds.surface),
-                    ] {
-                        for text in [colors.text, colors.text_muted, colors.error, shade] {
-                            let needed = contrast(before, text).min(AA);
-                            assert!(
-                                contrast(after, text) >= needed - 0.01,
-                                "{accent:?} dark {dark} at {steps}: {after:?} under {text:?}"
-                            );
-                        }
+        for dark in [false, true] {
+            let (light, dark_shade) = ACCENT;
+            let shade = if dark { dark_shade } else { light };
+            let colors = if dark { DARK } else { LIGHT };
+            let designed = Grounds::designed(dark);
+            for steps in [-BRIGHTNESS_STEPS, BRIGHTNESS_STEPS] {
+                let grounds = grounds_at(dark, steps, shade);
+                for (before, after) in [
+                    (designed.page, grounds.page),
+                    (designed.surface, grounds.surface),
+                ] {
+                    for text in [colors.text, colors.text_muted, colors.error, shade] {
+                        let needed = contrast(before, text).min(AA);
+                        assert!(
+                            contrast(after, text) >= needed - 0.01,
+                            "dark {dark} at {steps}: {after:?} under {text:?}"
+                        );
                     }
                 }
             }
@@ -1422,7 +1249,7 @@ mod tests {
 
     #[test]
     fn the_dark_background_goes_down_to_black_and_the_light_one_lighter() {
-        let (light, dark) = Accent::Blue.shades();
+        let (light, dark) = ACCENT;
         assert_eq!(
             grounds_at(true, -BRIGHTNESS_STEPS, dark).page,
             Color32::BLACK
@@ -1435,12 +1262,12 @@ mod tests {
 
     #[test]
     fn a_darker_light_background_and_a_lighter_dark_one_take_the_accent() {
-        let (light, dark) = Accent::Forest.shades();
-        // Darker light grounds lean toward the accent's hue, not plain grey.
+        let (light, dark) = ACCENT;
+        // Darker light grounds lean toward the accent's blue-grey, not plain grey.
         let darker = grounds_at(false, -BRIGHTNESS_STEPS, light).page;
-        assert!(darker.g() > darker.r(), "{darker:?}");
+        assert!(darker.b() > darker.r(), "{darker:?}");
         let lighter = grounds_at(true, BRIGHTNESS_STEPS, dark).page;
-        assert!(lighter.g() > lighter.r(), "{lighter:?}");
+        assert!(lighter.b() > lighter.r(), "{lighter:?}");
         // Lighter light grounds and darker dark ones stay grey.
         let plain = grounds_at(false, BRIGHTNESS_STEPS, light).page;
         assert_eq!((plain.r(), plain.g()), (plain.g(), plain.b()));

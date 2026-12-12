@@ -23,7 +23,6 @@ use std::path::{Path, PathBuf};
 
 use app::{App, Databases, Outcome, Page};
 use hiero_core::model::DiagramTypeId;
-use hiero_editor::theme::Accent;
 use hiero_store::Store;
 use hiero_store::locations::Locations;
 
@@ -31,7 +30,6 @@ use hiero_store::locations::Locations;
 pub const APP_ID: &str = "Arch Hiero";
 
 const THEME_KEY: &str = "theme";
-const ACCENT_KEY: &str = "accent";
 /// Where the accent's brightness in each theme is kept: steps lighter, or darker below 0.
 const BRIGHTNESS_KEYS: [&str; 2] = ["accent-brightness-light", "accent-brightness-dark"];
 /// Where the backgrounds' brightness in each theme is kept, as the accent's is.
@@ -73,12 +71,7 @@ impl Shell {
                 .ok()
                 .map_or(theme, |name| theme_from(Some(name))),
         );
-        // Applied before the first frame, as the theme is. An unknown name gives the default.
-        let accent = cc
-            .storage
-            .and_then(|s| s.get_string(ACCENT_KEY))
-            .and_then(|key| Accent::from_key(&key))
-            .unwrap_or_default();
+        // Applied before the first frame, as the theme is.
         let steps = |key: &str| {
             cc.storage
                 .and_then(|s| s.get_string(key))
@@ -96,7 +89,6 @@ impl Shell {
         };
         hiero_editor::theme::set_accent_brightness(&cc.egui_ctx, brightness);
         hiero_editor::theme::set_background_brightness(&cc.egui_ctx, background);
-        hiero_editor::theme::set_accent(&cc.egui_ctx, accent);
         // A type that's no longer offered, or anything else, falls back to the first.
         let new_type = cc
             .storage
@@ -153,7 +145,7 @@ impl Shell {
             Ok((store, worker)) => {
                 locations.use_path(&path);
                 let databases = Databases::new(path, locations, remember);
-                let mut app = App::new(store, worker, theme, accent, new_type, databases);
+                let mut app = App::new(store, worker, theme, new_type, databases);
                 app.accent_brightness = brightness;
                 app.background_brightness = background;
                 app.remember_locations();
@@ -174,7 +166,6 @@ impl eframe::App for Shell {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         if let Self::Running(app, _) = self {
             storage.set_string(THEME_KEY, theme_name(app.theme).to_owned());
-            storage.set_string(ACCENT_KEY, app.accent.key());
             for (keys, brightness) in [
                 (BRIGHTNESS_KEYS, app.accent_brightness),
                 (BACKGROUND_KEYS, app.background_brightness),

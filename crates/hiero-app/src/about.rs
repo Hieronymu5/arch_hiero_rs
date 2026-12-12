@@ -5,12 +5,11 @@
 use std::path::{Path, PathBuf};
 
 use hiero_core::model::DiagramTypeId;
-use hiero_editor::theme::{Accent, Brightness};
+use hiero_editor::theme::Brightness;
 
 /// The settings in use, as the About dialog lists them.
 pub struct Settings {
     pub theme: egui::ThemePreference,
-    pub accent: Accent,
     pub accent_brightness: Brightness,
     pub background_brightness: Brightness,
     pub grid: hiero_editor::editor::GridMode,
@@ -18,20 +17,18 @@ pub struct Settings {
 }
 
 impl Settings {
-    /// Each setting's name and value, such as ("Theme", "Dark"): the background's brightness
-    /// only when it's been changed.
+    /// Each setting's name and value, such as ("Theme", "Dark"): the foreground's and the
+    /// background's brightness only when they've been changed.
     pub fn rows(&self) -> Vec<(&'static str, String)> {
         let theme = match self.theme {
             egui::ThemePreference::System => "System",
             egui::ThemePreference::Light => "Light",
             egui::ThemePreference::Dark => "Dark",
         };
-        let accent = self.accent.label();
-        let accent = match steps(self.accent_brightness) {
-            Some(steps) => format!("{accent} ({steps})"),
-            None => accent.to_owned(),
-        };
-        let mut rows = vec![("Theme", theme.to_owned()), ("Accent color", accent)];
+        let mut rows = vec![("Theme", theme.to_owned())];
+        if let Some(steps) = steps(self.accent_brightness) {
+            rows.push(("Foreground brightness", steps));
+        }
         if let Some(steps) = steps(self.background_brightness) {
             rows.push(("Background brightness", steps));
         }
@@ -185,7 +182,6 @@ mod tests {
     fn settings() -> Settings {
         Settings {
             theme: egui::ThemePreference::System,
-            accent: Accent::default(),
             accent_brightness: Brightness::default(),
             background_brightness: Brightness::default(),
             grid: hiero_editor::editor::GridMode::Dots,
@@ -194,21 +190,12 @@ mod tests {
     }
 
     #[test]
-    fn the_settings_are_listed_by_name_leaving_out_an_unchanged_background() {
+    fn the_settings_are_listed_by_name_leaving_out_unchanged_brightnesses() {
         let rows = settings().rows();
         let names: Vec<&str> = rows.iter().map(|(name, _)| *name).collect();
-        assert_eq!(
-            names,
-            [
-                "Theme",
-                "Accent color",
-                "Canvas grid",
-                "Last new diagram type"
-            ]
-        );
+        assert_eq!(names, ["Theme", "Canvas grid", "Last new diagram type"]);
         assert_eq!(rows[0].1, "System");
-        assert_eq!(rows[1].1, Accent::default().label());
-        assert_eq!(rows[2].1, "Dots");
+        assert_eq!(rows[1].1, "Dots");
     }
 
     #[test]
@@ -222,10 +209,7 @@ mod tests {
         }
         .rows();
         assert_eq!(rows[0], ("Theme", "Dark".to_owned()));
-        assert_eq!(
-            rows[1].1,
-            format!("{} (Light +2)", Accent::default().label())
-        );
+        assert_eq!(rows[1], ("Foreground brightness", "Light +2".to_owned()));
         assert_eq!(rows[2], ("Background brightness", "Dark -1".to_owned()));
         assert_eq!(rows[3], ("Canvas grid", "Lines".to_owned()));
     }

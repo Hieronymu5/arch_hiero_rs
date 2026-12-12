@@ -26,7 +26,7 @@ pub struct HeaderColors {
     pub background: Color32,
     pub text: Color32,
     pub text_muted: Color32,
-    /// The theme and accent pickers' borders and faces.
+    /// The theme and brightness pickers' borders and faces.
     pub control_border: Color32,
     pub control_face: Color32,
     pub accent: Color32,
