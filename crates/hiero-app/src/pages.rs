@@ -1435,6 +1435,21 @@ pub(crate) fn ruled_grid(
     columns: usize,
     rows: impl FnOnce(&mut Ui, &mut dyn FnMut(&mut Ui)),
 ) {
+    ruled_grid_with(ui, id, columns, false, rows);
+}
+
+/// A [`ruled_grid`] whose rows under its first, the headings, are shaded when `shaded`, as the
+/// prototype's diagram list, and the History page's too: from top to bottom, the odd ones from a little toward the surface
+/// to the page, and the even ones from a little toward the rules' colour to less so.
+fn ruled_grid_with(
+    ui: &mut Ui,
+    id: &str,
+    columns: usize,
+    shaded: bool,
+    rows: impl FnOnce(&mut Ui, &mut dyn FnMut(&mut Ui)),
+) {
+    // The shading goes under the rows, once they're laid out.
+    let shading = ui.painter().add(egui::Shape::Noop);
     let mut rules = Vec::new();
     let grid = egui::Grid::new(id)
         .num_columns(columns)
@@ -1445,6 +1460,39 @@ pub(crate) fn ruled_grid(
                 rules.push(ui.cursor().min.y - ROW_GAP / 2.0);
             });
         });
+    if shaded {
+        let colors = palette(ui);
+        let page = ui.visuals().panel_fill;
+        let x = grid.response.rect.x_range();
+        let meshes = rules
+            .windows(2)
+            .enumerate()
+            .map(|(i, ys)| {
+                let (top, bottom) = if i % 2 == 0 {
+                    (page.lerp_to_gamma(colors.surface, 0.7), page)
+                } else {
+                    (
+                        page.lerp_to_gamma(colors.border, 0.42),
+                        page.lerp_to_gamma(colors.border, 0.16),
+                    )
+                };
+                let rect = egui::Rect::from_x_y_ranges(x, ys[0]..=ys[1]);
+                let mut mesh = egui::Mesh::default();
+                for (corner, color) in [
+                    (rect.left_top(), top),
+                    (rect.right_top(), top),
+                    (rect.right_bottom(), bottom),
+                    (rect.left_bottom(), bottom),
+                ] {
+                    mesh.colored_vertex(corner, color);
+                }
+                mesh.add_triangle(0, 1, 2);
+                mesh.add_triangle(0, 2, 3);
+                egui::Shape::mesh(mesh)
+            })
+            .collect();
+        ui.painter().set(shading, egui::Shape::Vec(meshes));
+    }
     // No rule under the last row.
     rules.pop();
     let stroke = egui::Stroke::new(1.0, palette(ui).border);
@@ -1823,14 +1871,14 @@ impl App {
             .ctx()
             .layer_painter(shown.response.layer_id)
             .with_clip_rect(rect);
-        // The grid, faint in its muted text, which the accent's brightness makes stronger or
-        // fainter.
-        let share = hiero_editor::theme::foregrounds(ui.ctx());
-        let share = if dark { share.1 } else { share.0 }.share;
-        let line = crate::brand::grid::line_color(dark, header.text_muted, share);
+        // The grid in burnt orange, brighter or darker with the foreground's brightness.
+        let foregrounds = hiero_editor::theme::foregrounds(ui.ctx());
+        let foreground = if dark { foregrounds.1 } else { foregrounds.0 };
+        let line = crate::brand::grid::line_color(dark, &foreground);
+        let dot = crate::brand::grid::dot_color(dark, line);
         painter.set(
             shown.inner,
-            egui::Shape::Vec(crate::brand::grid::lines(rect, line)),
+            egui::Shape::Vec(crate::brand::grid::shapes(rect, line, dot)),
         );
         // The orange rule along its bottom.
         painter.rect_filled(
@@ -1909,7 +1957,7 @@ impl App {
                     font.size += LIST_TEXT_GROWTH;
                 }
             }
-            ruled_grid(ui, "diagrams", 5, |ui, end_row| {
+            ruled_grid_with(ui, "diagrams", 5, true, |ui, end_row| {
                 for (column, header) in Column::ALL {
                     if sort_header(ui, header, self.list_sort.filter(|s| s.column == column))
                         .clicked()
@@ -2459,7 +2507,7 @@ impl App {
             // The top bar shows the name, description, and status.
             under_logo(ui, |ui| {
                 ui.horizontal(|ui| {
-                    // While viewing: Back, the way out; Edit; Settings; and History. While
+                    // While viewing: Back, the way out; Edit; Export; Settings; and History. While
                     // editing: Save and Cancel, the way back to viewing, then Undo and Redo.
                     let viewing = open.editor.viewing();
                     if viewing {
@@ -2471,6 +2519,12 @@ impl App {
                             .clicked()
                         {
                             action = Some("edit");
+                        }
+                        if page_button(ui, "Export", false)
+                            .on_hover_text("Export this diagram as a zip file")
+                            .clicked()
+                        {
+                            action = Some("zip");
                         }
                         if page_button(ui, "Settings", false).clicked() {
                             action = Some("details");
@@ -2575,6 +2629,7 @@ impl App {
             Some("structurizr_dsl") => self.export(id, None, ExportFormat::StructurizrDsl),
             Some("structurizr_json") => self.export(id, None, ExportFormat::StructurizrJson),
             Some("svg") => self.export(id, None, ExportFormat::Svg),
+            Some("zip") => self.export(id, None, ExportFormat::Zip),
             Some("sequence_dsl") => self.export(id, None, ExportFormat::SequenceDsl),
             Some("history") => self.go(Page::History(id.clone())),
             Some("snapshot") => self.take_snapshot(),
@@ -2685,7 +2740,7 @@ impl App {
         });
         ui.add_space(6.0);
         egui::ScrollArea::vertical().show(ui, |ui| {
-            ruled_grid(ui, "versions", 4, |ui, end_row| {
+            ruled_grid_with(ui, "versions", 4, true, |ui, end_row| {
                 column_headers(ui, &["Version", "Saved", "Description", ""]);
                 end_row(ui);
                 for v in versions {

@@ -26,7 +26,8 @@ pub struct HeaderColors {
     pub background: Color32,
     pub text: Color32,
     pub text_muted: Color32,
-    /// The theme and brightness pickers' borders and faces.
+    /// The theme and brightness pickers' borders and faces, the faces a little see-through so
+    /// the grid shows softly behind them.
     pub control_border: Color32,
     pub control_face: Color32,
     pub accent: Color32,
@@ -44,7 +45,7 @@ impl HeaderColors {
                 text: Color32::from_rgb(0xee, 0xf3, 0xfc),
                 text_muted: Color32::from_rgb(0xa6, 0xb8, 0xd4),
                 control_border: Color32::from_rgb(0x48, 0x61, 0x8a),
-                control_face: Color32::from_white_alpha(15),
+                control_face: Color32::from_rgba_unmultiplied_const(35, 47, 68, 199),
                 accent,
                 on_accent,
             }
@@ -54,7 +55,7 @@ impl HeaderColors {
                 text: Color32::from_rgb(0xf4, 0xf7, 0xfc),
                 text_muted: Color32::from_rgb(0xb6, 0xc6, 0xdf),
                 control_border: Color32::from_rgb(0x4e, 0x69, 0x94),
-                control_face: Color32::from_white_alpha(20),
+                control_face: Color32::from_rgba_unmultiplied_const(46, 62, 88, 199),
                 accent,
                 on_accent,
             }
@@ -62,63 +63,84 @@ impl HeaderColors {
     }
 }
 
-/// The header's grid, a squared grid as the editor's line grid, turned to 110°.
+/// The header's grid, a squared grid as the editor's line grid, turned to 110°, in burnt orange,
+/// with a brighter dot where its lines cross.
 pub mod grid {
     use egui::{Color32, Rect, Shape, Stroke, Vec2};
+    use hiero_editor::theme::Foregrounds;
 
     /// How far apart its lines are.
     const SPACING: f32 = 20.0;
-    /// The two ways its lines run across, as CSS gradient angles: clockwise from up.
-    const ANGLES: [f32; 2] = [110.0, 20.0];
+    /// How far it's turned, clockwise, in degrees.
+    const TURN: f32 = 110.0;
+    /// The radius of the dots where its lines cross.
+    const DOT: f32 = 1.15;
 
-    /// Its lines' colour on the header of the theme `dark`, or light, whose `muted` text they're
-    /// a faint shade of, at `share` of the way to as light, or as dark below 0, as the accent's
-    /// brightness goes: from 16% of the text, as designed, to 8% and 26% (12%, 5%, and 22% in
-    /// the dark theme).
-    pub fn line_color(dark: bool, muted: Color32, share: f32) -> Color32 {
-        let (base, least, most) = if dark {
-            (0.12, 0.05, 0.22)
+    /// Its lines' colour on the header of the theme `dark`, or light, at the foreground's
+    /// brightness: burnt orange as designed, toward a brighter orange as it's made lighter,
+    /// and toward black as it's made darker.
+    pub fn line_color(dark: bool, foreground: &Foregrounds) -> Color32 {
+        let rgb = Color32::from_rgb;
+        let (line, bright) = if dark {
+            (rgb(0x52, 0x2e, 0x12), rgb(0x80, 0x44, 0x19))
         } else {
-            (0.16, 0.08, 0.26)
+            (rgb(0x6e, 0x3d, 0x18), rgb(0x99, 0x56, 0x24))
         };
-        let opacity = if share >= 0.0 {
-            base + share * (most - base)
+        if foreground.share > 0.0 {
+            line.lerp_to_gamma(bright, foreground.share)
         } else {
-            base + share * (base - least)
-        };
-        muted.gamma_multiply(opacity)
+            foreground.grid(line)
+        }
     }
 
-    /// Its lines across `rect`, 1 point wide in `color`; they run past it, so clip them to it.
-    pub fn lines(rect: Rect, color: Color32) -> Vec<Shape> {
-        let stroke = Stroke::new(1.0, color);
+    /// The dots' colour where lines in `line` cross: 24% of the way to the header's rule, in
+    /// the theme `dark`, or light.
+    pub fn dot_color(dark: bool, line: Color32) -> Color32 {
+        line.lerp_to_gamma(super::header_rule(dark), 0.24)
+    }
+
+    /// Its lines across `rect`, 1 point wide in `line`, and dots in `dot` where they cross,
+    /// laid from `rect`'s top-left corner; the lines run past it, so clip them to it.
+    pub fn shapes(rect: Rect, line: Color32, dot: Color32) -> Vec<Shape> {
+        let (sin, cos) = TURN.to_radians().sin_cos();
+        // The grid's own axes, turned.
+        let (u, v) = (Vec2::new(cos, sin), Vec2::new(-sin, cos));
+        let corners = [
+            rect.left_top(),
+            rect.right_top(),
+            rect.left_bottom(),
+            rect.right_bottom(),
+        ]
+        .map(|c| c - rect.min);
+        let range = |axis: Vec2| {
+            let along = corners.map(|c| c.dot(axis));
+            let low = along.iter().copied().fold(f32::INFINITY, f32::min);
+            let high = along.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+            // The lines sit halfway across each square, as the prototype's pattern has them.
+            let first = ((low - SPACING / 2.0) / SPACING).floor() * SPACING + SPACING / 2.0;
+            std::iter::successors(Some(first), |t| Some(t + SPACING))
+                .take_while(move |t| *t <= high)
+        };
         let reach = rect.size().length();
+        let stroke = Stroke::new(1.0, line);
         let mut shapes = Vec::new();
-        for angle in ANGLES {
-            let (sin, cos) = angle.to_radians().sin_cos();
-            // The way the gradient runs, which the lines cross, and the way they run.
-            let across = Vec2::new(sin, -cos);
-            let along = Vec2::new(-across.y, across.x);
-            let at = |p: egui::Pos2| p.to_vec2().dot(across);
-            let corners = [
-                rect.left_top(),
-                rect.right_top(),
-                rect.left_bottom(),
-                rect.right_bottom(),
-            ];
-            let from = corners.iter().map(|c| at(*c)).fold(f32::INFINITY, f32::min);
-            let to = corners
-                .iter()
-                .map(|c| at(*c))
-                .fold(f32::NEG_INFINITY, f32::max);
-            let mut t = (from / SPACING).floor() * SPACING;
-            while t <= to {
-                let through = rect.center() + across * (t - at(rect.center()));
+        for (across, along) in [(u, v), (v, u)] {
+            let middle = rect.center() - rect.min;
+            for t in range(across) {
+                let through = rect.min + across * t + along * middle.dot(along);
                 shapes.push(Shape::line_segment(
                     [through - along * reach, through + along * reach],
                     stroke,
                 ));
-                t += SPACING;
+            }
+        }
+        let room = rect.expand(DOT);
+        for x in range(u) {
+            for y in range(v) {
+                let at = rect.min + u * x + v * y;
+                if room.contains(at) {
+                    shapes.push(Shape::circle_filled(at, DOT, dot));
+                }
             }
         }
         shapes
@@ -208,7 +230,7 @@ impl TypeTone {
     /// `steps` lighter or darker, as the accent is, as far as the text still passes WCAG AA on
     /// the fill over the header; the border is the text, see-through.
     pub fn on_header(self, dark: bool, steps: i8) -> PillColors {
-        let designed = self.designed_on_header();
+        let designed = self.designed_on_header(dark);
         let ground = HeaderColors::new(dark, Color32::WHITE).background;
         let fill = ground.blend(designed.fill);
         let amount = amount_at(steps, mix_limits_of(designed.text, &[fill]));
@@ -222,41 +244,21 @@ impl TypeTone {
         }
     }
 
-    /// Its pill's colours on the header as designed, the same in both themes: calm,
-    /// see-through shades.
-    const fn designed_on_header(self) -> PillColors {
-        let (r, g, b, fill, border, text, dot) = match self {
-            Self::Blue => (
-                108,
-                178,
-                255,
-                41,
-                107,
-                [0x9f, 0xd0, 0xff],
-                [0x7c, 0xc0, 0xff],
-            ),
-            Self::Yellow => (
-                216,
-                189,
-                118,
-                36,
-                97,
-                [0xd8, 0xbd, 0x76],
-                [0xc9, 0xae, 0x66],
-            ),
-            Self::Green => (
-                126,
-                196,
-                158,
-                36,
-                97,
-                [0x7e, 0xc4, 0x9e],
-                [0x6e, 0xb3, 0x8d],
-            ),
+    /// Its pill's colours on the header of the theme `dark`, or light, as designed: calm shades,
+    /// a little see-through so the grid shows softly behind them, with the text's colour for the
+    /// border, see-through too.
+    const fn designed_on_header(self, dark: bool) -> PillColors {
+        let (fill, border, text, dot) = match (self, dark) {
+            (Self::Blue, false) => ([41, 66, 103], 140, [0x9f, 0xd0, 0xff], [0x7c, 0xc0, 0xff]),
+            (Self::Blue, true) => ([35, 57, 88], 140, [0x9f, 0xd0, 0xff], [0x7c, 0xc0, 0xff]),
+            (Self::Yellow, false) => ([54, 65, 80], 128, [0xd8, 0xbd, 0x76], [0xc9, 0xae, 0x66]),
+            (Self::Yellow, true) => ([48, 56, 65], 128, [0xd8, 0xbd, 0x76], [0xc9, 0xae, 0x66]),
+            (Self::Green, false) => ([42, 66, 86], 128, [0x7e, 0xc4, 0x9e], [0x6e, 0xb3, 0x8d]),
+            (Self::Green, true) => ([36, 57, 70], 128, [0x7e, 0xc4, 0x9e], [0x6e, 0xb3, 0x8d]),
         };
         PillColors {
-            fill: Color32::from_rgba_unmultiplied_const(r, g, b, fill),
-            border: Color32::from_rgba_unmultiplied_const(r, g, b, border),
+            fill: Color32::from_rgba_unmultiplied_const(fill[0], fill[1], fill[2], 204),
+            border: Color32::from_rgba_unmultiplied_const(text[0], text[1], text[2], border),
             text: Color32::from_rgb(text[0], text[1], text[2]),
             dot: Color32::from_rgb(dot[0], dot[1], dot[2]),
         }
@@ -354,7 +356,7 @@ mod tests {
                 let page = tone.designed_on_page(dark);
                 assert_eq!(tone.on_page(dark, 0), page);
                 let header = tone.on_header(dark, 0);
-                assert_eq!(header.text, tone.designed_on_header().text);
+                assert_eq!(header.text, tone.designed_on_header(dark).text);
                 let ground = HeaderColors::new(dark, Color32::WHITE).background;
                 let header_fill = ground.blend(header.fill);
                 for steps in [BRIGHTNESS_STEPS, -BRIGHTNESS_STEPS] {
@@ -372,18 +374,41 @@ mod tests {
     }
 
     #[test]
-    fn the_header_grid_is_faint_and_follows_the_brightness() {
-        let muted = Color32::from_rgb(0xb6, 0xc6, 0xdf);
-        let alpha = |dark, share| grid::line_color(dark, muted, share).a();
-        assert_eq!(alpha(false, 0.0), 41);
-        assert_eq!(alpha(true, 0.0), 31);
-        assert_eq!(alpha(false, 1.0), 66);
-        assert_eq!(alpha(false, -1.0), 20);
-        assert_eq!(alpha(true, -1.0), 13);
-        // Two sets of lines, 20 points apart, across a 200 by 60 header.
+    fn the_header_grid_is_burnt_orange_and_follows_the_brightness() {
+        use hiero_editor::theme::{BRIGHTNESS_STEPS, Grounds, foregrounds_at};
+        let line = |dark, steps| {
+            grid::line_color(dark, &foregrounds_at(dark, steps, &Grounds::designed(dark)))
+        };
+        assert_eq!(line(false, 0), Color32::from_rgb(0x6e, 0x3d, 0x18));
+        assert_eq!(line(true, 0), Color32::from_rgb(0x52, 0x2e, 0x12));
+        assert_eq!(
+            line(false, BRIGHTNESS_STEPS),
+            Color32::from_rgb(0x99, 0x56, 0x24)
+        );
+        assert_eq!(
+            line(true, BRIGHTNESS_STEPS),
+            Color32::from_rgb(0x80, 0x44, 0x19)
+        );
+        let darker = line(false, -BRIGHTNESS_STEPS);
+        assert!(darker.r() < 0x6e && darker.g() < 0x3d, "{darker:?}");
+        // The crossings are a little nearer the rule's orange.
+        let dot = grid::dot_color(false, line(false, 0));
+        assert!(dot.r() > 0x6e && dot.r() < 0xe8, "{dot:?}");
+    }
+
+    #[test]
+    fn the_header_grid_has_a_dot_where_its_lines_cross() {
+        // Lines 20 points apart, and a dot at each crossing, across a 200 by 60 header.
         let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 60.0));
-        let lines = grid::lines(rect, Color32::WHITE).len();
+        let shapes = grid::shapes(rect, Color32::WHITE, Color32::RED);
+        let dots = shapes
+            .iter()
+            .filter(|s| matches!(s, egui::Shape::Circle(_)))
+            .count();
+        let lines = shapes.len() - dots;
         assert!((15..25).contains(&lines), "{lines}");
+        // About one a square: 200 × 60 / 20².
+        assert!((25..40).contains(&dots), "{dots}");
     }
 
     #[test]

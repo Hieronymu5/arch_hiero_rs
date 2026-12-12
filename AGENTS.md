@@ -111,7 +111,7 @@ Crate boundaries:
   drop it when a version is saved (`Store::save_version` does this).
 - No usernames anywhere: records carry dates only.
 - **Two kinds of save:** every change autosaves to the current record. A diagram is viewed
-  until Edit is pressed (Back, Edit, Settings, History); while editing, Save and Cancel end it
+  until Edit is pressed (Back, Edit, Export, Settings, History); while editing, Save and Cancel end it
   (Save, Cancel, Undo, Redo). Save records an immutable version in `diagram_versions`, with an
   optional description (≤ 200 characters) asked for in the Save prompt, unless nothing changed
   since Edit; the prompt's Save as Draft ends editing without one, leaving the diagram a Draft;
