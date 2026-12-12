@@ -5,11 +5,18 @@ use egui::{Color32, Ui};
 use hiero_core::model::DiagramTypeId;
 
 use hiero_editor::fonts;
+use hiero_editor::theme::{amount_at, mix_limits_of, mixed_shade};
 
-/// The orange rule under the header.
-pub const HEADER_RULE: Color32 = Color32::from_rgb(0xe8, 0x83, 0x3a);
+/// The orange rule under the header, in the dark theme when `dark`: a shade darker there.
+pub const fn header_rule(dark: bool) -> Color32 {
+    if dark {
+        Color32::from_rgb(0xb8, 0x5f, 0x22)
+    } else {
+        Color32::from_rgb(0xe8, 0x83, 0x3a)
+    }
+}
 /// How thick the rule is.
-pub const HEADER_RULE_WIDTH: f32 = 5.0;
+pub const HEADER_RULE_WIDTH: f32 = 3.0;
 
 /// The header's colours: navy in both themes, a shade darker in the dark one, with light text.
 /// Its links, the chosen theme, and focus rings take the accent's dark-theme shade, which reads
@@ -55,6 +62,69 @@ impl HeaderColors {
     }
 }
 
+/// The header's grid, a squared grid as the editor's line grid, turned to 110°.
+pub mod grid {
+    use egui::{Color32, Rect, Shape, Stroke, Vec2};
+
+    /// How far apart its lines are.
+    const SPACING: f32 = 20.0;
+    /// The two ways its lines run across, as CSS gradient angles: clockwise from up.
+    const ANGLES: [f32; 2] = [110.0, 20.0];
+
+    /// Its lines' colour on the header of the theme `dark`, or light, whose `muted` text they're
+    /// a faint shade of, at `share` of the way to as light, or as dark below 0, as the accent's
+    /// brightness goes: from 16% of the text, as designed, to 8% and 26% (12%, 5%, and 22% in
+    /// the dark theme).
+    pub fn line_color(dark: bool, muted: Color32, share: f32) -> Color32 {
+        let (base, least, most) = if dark {
+            (0.12, 0.05, 0.22)
+        } else {
+            (0.16, 0.08, 0.26)
+        };
+        let opacity = if share >= 0.0 {
+            base + share * (most - base)
+        } else {
+            base + share * (base - least)
+        };
+        muted.gamma_multiply(opacity)
+    }
+
+    /// Its lines across `rect`, 1 point wide in `color`; they run past it, so clip them to it.
+    pub fn lines(rect: Rect, color: Color32) -> Vec<Shape> {
+        let stroke = Stroke::new(1.0, color);
+        let reach = rect.size().length();
+        let mut shapes = Vec::new();
+        for angle in ANGLES {
+            let (sin, cos) = angle.to_radians().sin_cos();
+            // The way the gradient runs, which the lines cross, and the way they run.
+            let across = Vec2::new(sin, -cos);
+            let along = Vec2::new(-across.y, across.x);
+            let at = |p: egui::Pos2| p.to_vec2().dot(across);
+            let corners = [
+                rect.left_top(),
+                rect.right_top(),
+                rect.left_bottom(),
+                rect.right_bottom(),
+            ];
+            let from = corners.iter().map(|c| at(*c)).fold(f32::INFINITY, f32::min);
+            let to = corners
+                .iter()
+                .map(|c| at(*c))
+                .fold(f32::NEG_INFINITY, f32::max);
+            let mut t = (from / SPACING).floor() * SPACING;
+            while t <= to {
+                let through = rect.center() + across * (t - at(rect.center()));
+                shapes.push(Shape::line_segment(
+                    [through - along * reach, through + along * reach],
+                    stroke,
+                ));
+                t += SPACING;
+            }
+        }
+        shapes
+    }
+}
+
 /// The colour group a diagram's type is shown in: C4 and conceptual diagrams blue, flowcharts
 /// and sequence diagrams yellow, and physical and deployed component diagrams green.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -76,9 +146,23 @@ impl TypeTone {
         }
     }
 
-    /// Its pill's fill, border, text, and dot on the page, in the dark theme when `dark`. The
-    /// text passes WCAG AA, 4.5:1, on the fill.
-    pub const fn on_page(self, dark: bool) -> PillColors {
+    /// Its pill's colours on the page, in the dark theme when `dark`, with the text, dot, and
+    /// border made `steps` lighter or darker, as the accent is, as far as the text still passes
+    /// WCAG AA, 4.5:1, on the fill.
+    pub fn on_page(self, dark: bool, steps: i8) -> PillColors {
+        let designed = self.designed_on_page(dark);
+        let amount = amount_at(steps, mix_limits_of(designed.text, &[designed.fill]));
+        PillColors {
+            border: mixed_shade(designed.border, amount),
+            text: mixed_shade(designed.text, amount),
+            dot: mixed_shade(designed.dot, amount),
+            ..designed
+        }
+    }
+
+    /// Its pill's fill, border, text, and dot on the page as designed, in the dark theme when
+    /// `dark`. The text passes WCAG AA, 4.5:1, on the fill.
+    const fn designed_on_page(self, dark: bool) -> PillColors {
         let rgb = Color32::from_rgb;
         match (self, dark) {
             (Self::Blue, false) => PillColors {
@@ -120,8 +204,27 @@ impl TypeTone {
         }
     }
 
-    /// Its pill's colours on the header, the same in both themes: calm, see-through shades.
-    pub const fn on_header(self) -> PillColors {
+    /// Its pill's colours on the header of the theme `dark` or light, with the text and dot made
+    /// `steps` lighter or darker, as the accent is, as far as the text still passes WCAG AA on
+    /// the fill over the header; the border is the text, see-through.
+    pub fn on_header(self, dark: bool, steps: i8) -> PillColors {
+        let designed = self.designed_on_header();
+        let ground = HeaderColors::new(dark, Color32::WHITE).background;
+        let fill = ground.blend(designed.fill);
+        let amount = amount_at(steps, mix_limits_of(designed.text, &[fill]));
+        let text = mixed_shade(designed.text, amount);
+        let [r, g, b, _] = text.to_srgba_unmultiplied();
+        PillColors {
+            border: Color32::from_rgba_unmultiplied(r, g, b, designed.border.a()),
+            text,
+            dot: mixed_shade(designed.dot, amount),
+            ..designed
+        }
+    }
+
+    /// Its pill's colours on the header as designed, the same in both themes: calm,
+    /// see-through shades.
+    const fn designed_on_header(self) -> PillColors {
         let (r, g, b, fill, border, text, dot) = match self {
             Self::Blue => (
                 108,
@@ -236,10 +339,56 @@ mod tests {
         let hex = |c: Color32| format!("#{:02x}{:02x}{:02x}", c.r(), c.g(), c.b());
         for tone in [TypeTone::Blue, TypeTone::Yellow, TypeTone::Green] {
             for dark in [false, true] {
-                let pill = tone.on_page(dark);
+                let pill = tone.on_page(dark, 0);
                 let ratio = hiero_core::color::contrast_ratio(&hex(pill.text), &hex(pill.fill));
                 assert!(ratio >= 4.5, "{tone:?} dark {dark}: {ratio}");
             }
         }
+    }
+
+    #[test]
+    fn pills_follow_the_accents_brightness_and_stay_readable() {
+        use hiero_editor::theme::{BRIGHTNESS_STEPS, contrast};
+        for tone in [TypeTone::Blue, TypeTone::Yellow, TypeTone::Green] {
+            for dark in [false, true] {
+                let page = tone.designed_on_page(dark);
+                assert_eq!(tone.on_page(dark, 0), page);
+                let header = tone.on_header(dark, 0);
+                assert_eq!(header.text, tone.designed_on_header().text);
+                let ground = HeaderColors::new(dark, Color32::WHITE).background;
+                let header_fill = ground.blend(header.fill);
+                for steps in [BRIGHTNESS_STEPS, -BRIGHTNESS_STEPS] {
+                    let shifted = tone.on_page(dark, steps);
+                    assert_ne!(shifted.text, page.text, "{tone:?} {dark} {steps}");
+                    assert_eq!(shifted.fill, page.fill);
+                    assert!(contrast(shifted.text, page.fill) >= 4.5 - 1e-3);
+                    let shifted = tone.on_header(dark, steps);
+                    assert_ne!(shifted.text, header.text, "{tone:?} {dark} {steps}");
+                    assert!(contrast(shifted.text, header_fill) >= 4.5 - 1e-3);
+                    assert_eq!(shifted.border.a(), header.border.a());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_header_grid_is_faint_and_follows_the_brightness() {
+        let muted = Color32::from_rgb(0xb6, 0xc6, 0xdf);
+        let alpha = |dark, share| grid::line_color(dark, muted, share).a();
+        assert_eq!(alpha(false, 0.0), 41);
+        assert_eq!(alpha(true, 0.0), 31);
+        assert_eq!(alpha(false, 1.0), 66);
+        assert_eq!(alpha(false, -1.0), 20);
+        assert_eq!(alpha(true, -1.0), 13);
+        // Two sets of lines, 20 points apart, across a 200 by 60 header.
+        let rect = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(200.0, 60.0));
+        let lines = grid::lines(rect, Color32::WHITE).len();
+        assert!((15..25).contains(&lines), "{lines}");
+    }
+
+    #[test]
+    fn darkens_the_header_rule_in_the_dark_theme() {
+        assert_eq!(header_rule(false), Color32::from_rgb(0xe8, 0x83, 0x3a));
+        assert_eq!(header_rule(true), Color32::from_rgb(0xb8, 0x5f, 0x22));
     }
 }

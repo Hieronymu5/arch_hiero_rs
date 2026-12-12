@@ -208,6 +208,9 @@ const MAX_MIX: f32 = 0.35;
 /// The least contrast WCAG AA asks of text.
 const AA: f32 = 4.5;
 
+/// The least contrast WCAG AA asks of large text and of controls' outlines.
+const AA_LARGE: f32 = 3.0;
+
 /// How much lighter than designed the accent is in each theme, in steps from
 /// `-BRIGHTNESS_STEPS` to `BRIGHTNESS_STEPS`, or darker below 0. Each theme keeps its own, as a
 /// colour that reads well on light may want to differ on dark.
@@ -326,9 +329,15 @@ pub fn contrast(a: Color32, b: Color32) -> f32 {
 /// How much white and black `shade` can take and stay readable against each of `grounds`: at
 /// least 4.5:1, or as readable as it is as designed, if that's less.
 pub fn mix_limits_of(shade: Color32, grounds: &[Color32]) -> MixLimits {
+    mix_limits_within(shade, grounds, AA)
+}
+
+/// How much white and black `shade` can take and keep a contrast of at least `least` against
+/// each of `grounds`, or as much as it has as designed, if that's less.
+fn mix_limits_within(shade: Color32, grounds: &[Color32], least: f32) -> MixLimits {
     let needed: Vec<f32> = grounds
         .iter()
-        .map(|g| contrast(shade, *g).min(AA))
+        .map(|g| contrast(shade, *g).min(least))
         .collect();
     let readable = |amount: f32| {
         let mixed = mixed_shade(shade, amount);
@@ -469,7 +478,7 @@ pub fn grounds_at(dark: bool, steps: i8, accent: Color32) -> Grounds {
 }
 
 /// The white, or black below 0, that `steps` mixes in, within `limits`.
-fn amount_at(steps: i8, limits: MixLimits) -> f32 {
+pub fn amount_at(steps: i8, limits: MixLimits) -> f32 {
     let share = (f32::from(steps) / f32::from(BRIGHTNESS_STEPS)).clamp(-1.0, 1.0);
     if share > 0.0 {
         share * limits.lighter
@@ -501,6 +510,53 @@ pub fn shades_at(accent: Accent, brightness: Brightness) -> (Color32, Color32) {
     )
 }
 
+/// A theme's text, muted text, and form fields' borders, and how far its grids move, at the
+/// accent's brightness, the prototype's foreground brightness.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Foregrounds {
+    pub text: Color32,
+    pub text_muted: Color32,
+    pub input_border: Color32,
+    /// How far the brightness goes, from -1, as dark as it goes, to 1, as light, for the grids.
+    pub share: f32,
+}
+
+impl Foregrounds {
+    /// The canvas grid's `dot` made lighter or darker with the brightness, by up to `MAX_MIX`
+    /// white or black: it isn't text, so it needn't stay as readable.
+    pub fn grid(&self, dot: Color32) -> Color32 {
+        mixed_shade(dot, self.share * MAX_MIX)
+    }
+}
+
+/// The theme `dark`'s, or light's, text, muted text, and form fields' borders `steps` lighter,
+/// or darker below 0: that share of the way to as far as they can go and stay readable on
+/// `ground`'s page and surface (and, in the dark theme, its raised buttons). Text keeps WCAG AA,
+/// 4.5:1, and borders 3:1.
+pub fn foregrounds_at(dark: bool, steps: i8, ground: &Grounds) -> Foregrounds {
+    let designed = if dark { DARK } else { LIGHT };
+    let grounds: &[Color32] = if dark {
+        &[ground.page, ground.surface, ground.raised]
+    } else {
+        &[ground.page, ground.surface]
+    };
+    let at = |shade: Color32, least: f32| {
+        if steps == 0 {
+            return shade;
+        }
+        mixed_shade(
+            shade,
+            amount_at(steps, mix_limits_within(shade, grounds, least)),
+        )
+    };
+    Foregrounds {
+        text: at(designed.text, AA),
+        text_muted: at(designed.text_muted, AA),
+        input_border: at(designed.input_border, AA_LARGE),
+        share: (f32::from(steps) / f32::from(BRIGHTNESS_STEPS)).clamp(-1.0, 1.0),
+    }
+}
+
 /// The accent in use, its brightness, and its shades at that brightness, with the backgrounds'
 /// brightness and their shades at it, worked out once.
 #[derive(Clone, Copy, Debug, Default)]
@@ -511,6 +567,8 @@ struct AccentInUse {
     background: Brightness,
     /// The light theme's backgrounds and the dark theme's.
     grounds: Option<(Grounds, Grounds)>,
+    /// The light theme's foregrounds and the dark theme's.
+    foregrounds: Option<(Foregrounds, Foregrounds)>,
 }
 
 fn accent_id() -> egui::Id {
@@ -549,6 +607,16 @@ pub fn grounds(ctx: &egui::Context) -> (Grounds, Grounds) {
         .unwrap_or((Grounds::designed(false), Grounds::designed(true)))
 }
 
+/// The light theme's text colours and the dark theme's, at the accent's brightness.
+pub fn foregrounds(ctx: &egui::Context) -> (Foregrounds, Foregrounds) {
+    accent_in_use(ctx).foregrounds.unwrap_or_else(|| {
+        (
+            foregrounds_at(false, 0, &Grounds::designed(false)),
+            foregrounds_at(true, 0, &Grounds::designed(true)),
+        )
+    })
+}
+
 /// Uses `accent` from now on, for the palette and for egui's links in each theme.
 pub fn set_accent(ctx: &egui::Context, accent: Accent) {
     let in_use = accent_in_use(ctx);
@@ -579,6 +647,10 @@ fn set_accent_with(
         grounds_at(false, background.light, light),
         grounds_at(true, background.dark, dark),
     );
+    let foregrounds = (
+        foregrounds_at(false, brightness.light, &grounds.0),
+        foregrounds_at(true, brightness.dark, &grounds.1),
+    );
     ctx.data_mut(|d| {
         d.insert_temp(
             accent_id(),
@@ -588,6 +660,7 @@ fn set_accent_with(
                 shades: Some(shades),
                 background,
                 grounds: Some(grounds),
+                foregrounds: Some(foregrounds),
             },
         );
     });
@@ -605,6 +678,7 @@ fn set_accent_with(
             visuals.widgets.noninteractive.weak_bg_fill = ground.page;
         });
     }
+    install_text_colors(ctx);
 }
 
 /// The colour of the editor's selection, in the accent's light shade, as the paper is always
@@ -617,13 +691,17 @@ pub fn selection_color(ctx: &egui::Context) -> Color32 {
 pub fn palette(ui: &Ui) -> Palette {
     let (light, dark) = accent_shades(ui.ctx());
     let (light_grounds, dark_grounds) = grounds(ui.ctx());
-    let (accent, ground, colors) = if ui.visuals().dark_mode {
-        (dark, dark_grounds, DARK)
+    let (light_text, dark_text) = foregrounds(ui.ctx());
+    let (accent, ground, text, colors) = if ui.visuals().dark_mode {
+        (dark, dark_grounds, dark_text, DARK)
     } else {
-        (light, light_grounds, LIGHT)
+        (light, light_grounds, light_text, LIGHT)
     };
     Palette {
         accent,
+        text: text.text,
+        text_muted: text.text_muted,
+        input_border: text.input_border,
         surface: ground.surface,
         raised: ground.raised,
         border: ground.border,
@@ -633,9 +711,10 @@ pub fn palette(ui: &Ui) -> Palette {
 
 /// Gives labels, headings, and buttons the prototype's text colours in each theme, in place of
 /// egui's greys, which are too faint in the dark theme. Weak text, such as descriptions, gets the
-/// prototype's muted colour.
+/// prototype's muted colour. Both are at the accent's brightness.
 pub fn install_text_colors(ctx: &egui::Context) {
-    for (theme, colors) in [(egui::Theme::Dark, DARK), (egui::Theme::Light, LIGHT)] {
+    let (light, dark) = foregrounds(ctx);
+    for (theme, colors) in [(egui::Theme::Dark, dark), (egui::Theme::Light, light)] {
         ctx.style_mut_of(theme, |style| {
             let visuals = &mut style.visuals;
             visuals.weak_text_color = Some(colors.text_muted);
@@ -1380,5 +1459,42 @@ mod tests {
             }
         );
         assert_eq!(b.of(true), 3);
+    }
+
+    #[test]
+    fn text_follows_the_brightness_and_stays_readable() {
+        for dark in [false, true] {
+            let colors = if dark { DARK } else { LIGHT };
+            let designed = Grounds::designed(dark);
+            let neutral = foregrounds_at(dark, 0, &designed);
+            assert_eq!(
+                (neutral.text, neutral.text_muted, neutral.input_border),
+                (colors.text, colors.text_muted, colors.input_border)
+            );
+            assert_eq!(neutral.grid(Color32::GRAY), Color32::GRAY);
+            for steps in [-BRIGHTNESS_STEPS, BRIGHTNESS_STEPS] {
+                let shifted = foregrounds_at(dark, steps, &designed);
+                assert_ne!(shifted.text_muted, colors.text_muted, "dark {dark} {steps}");
+                assert_ne!(shifted.grid(Color32::GRAY), Color32::GRAY);
+                for ground in [designed.page, designed.surface] {
+                    for (text, least) in [
+                        (shifted.text, AA),
+                        (shifted.text_muted, AA),
+                        (shifted.input_border, AA_LARGE),
+                    ] {
+                        assert!(
+                            contrast(text, ground) >= least - 0.01,
+                            "dark {dark} at {steps}: {text:?} on {ground:?}"
+                        );
+                    }
+                }
+            }
+        }
+        // Lighter is lighter, in the light theme's muted text too.
+        let designed = Grounds::designed(false);
+        assert!(
+            luminance(foregrounds_at(false, BRIGHTNESS_STEPS, &designed).text_muted)
+                > luminance(LIGHT.text_muted)
+        );
     }
 }

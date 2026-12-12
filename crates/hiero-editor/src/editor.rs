@@ -2314,13 +2314,17 @@ impl<T: DiagramView> Editor<T> {
         if step < 6.0 || mode == GridMode::None {
             return;
         }
-        // The light grid's grey, as the dark canvas shows it.
-        let gray = if dark_canvas(painter.ctx()) {
+        // The light grid's grey, as the dark canvas shows it, lighter or darker with the
+        // accent's brightness.
+        let dark = dark_canvas(painter.ctx());
+        let gray = if dark {
             hiero_core::dark::map([200; 3], hiero_core::scene::Tone::Element)
         } else {
             [200; 3]
         };
-        let dot = Color32::from_rgb(gray[0], gray[1], gray[2]);
+        let (light_text, dark_text) = crate::theme::foregrounds(painter.ctx());
+        let text = if dark { dark_text } else { light_text };
+        let dot = text.grid(Color32::from_rgb(gray[0], gray[1], gray[2]));
         let paper = xf.rect(canvas_rect(self.eng.canvas())).intersect(clip);
         let first_x = ((paper.min.x - xf.origin.x) / step).ceil();
         let first_y = ((paper.min.y - xf.origin.y) / step).ceil();

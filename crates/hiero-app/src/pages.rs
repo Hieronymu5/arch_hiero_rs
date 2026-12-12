@@ -20,7 +20,7 @@ use hiero_editor::{DiagramEditor, fonts};
 use hiero_store::Status;
 
 use crate::app::{App, DetailsForm, DetailsTab, Dialog, ExportFormat, Outcome, Page, TagsForm};
-use crate::brand::{HEADER_RULE, HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill};
+use crate::brand::{HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill};
 use crate::format::date;
 use crate::list_sort::{Column, ListSort, tree_rows};
 use crate::trail::{NAME_MAX, abbreviate, trail};
@@ -1750,10 +1750,8 @@ impl App {
     /// prototype's brand header. Its logo and text are light, and its links take the accent's
     /// dark-theme shade, which reads on it.
     pub fn top_bar(&mut self, ui: &mut Ui) {
-        let header = HeaderColors::new(
-            ui.visuals().dark_mode,
-            hiero_editor::theme::accent_shades(ui.ctx()).1,
-        );
+        let dark = ui.visuals().dark_mode;
+        let header = HeaderColors::new(dark, hiero_editor::theme::accent_shades(ui.ctx()).1);
         // The page's own look, for the pickers' menus, and the header's: the dark theme's,
         // with its text colours.
         let page_visuals = ui.visuals().clone();
@@ -1781,6 +1779,8 @@ impl App {
             .show_separator_line(false)
             .show(ui, |ui| {
                 *ui.visuals_mut() = header_visuals;
+                // The faint grid behind what's in it, once that's laid out.
+                let grid = ui.painter().add(egui::Shape::Noop);
                 ui.horizontal(|ui| {
                     // White on transparent, light on the navy in either theme.
                     let tint = Color32::WHITE;
@@ -1942,23 +1942,37 @@ impl App {
                             type_pill(
                                 ui,
                                 &label,
-                                tone.on_header(),
+                                tone.on_header(dark, self.accent_brightness.of(dark)),
                                 egui::vec2(10.0, 4.0),
                                 hiero_core::text::Weight::Bold,
                             );
                         }
                     });
                 });
+                grid
             });
-        // The orange rule along its bottom.
         let rect = shown.response.rect;
-        ui.ctx().layer_painter(shown.response.layer_id).rect_filled(
+        let painter = ui
+            .ctx()
+            .layer_painter(shown.response.layer_id)
+            .with_clip_rect(rect);
+        // The grid, faint in its muted text, which the accent's brightness makes stronger or
+        // fainter.
+        let share = hiero_editor::theme::foregrounds(ui.ctx());
+        let share = if dark { share.1 } else { share.0 }.share;
+        let line = crate::brand::grid::line_color(dark, header.text_muted, share);
+        painter.set(
+            shown.inner,
+            egui::Shape::Vec(crate::brand::grid::lines(rect, line)),
+        );
+        // The orange rule along its bottom.
+        painter.rect_filled(
             egui::Rect::from_min_max(
                 egui::pos2(rect.left(), rect.bottom() - HEADER_RULE_WIDTH),
                 rect.max,
             ),
             0.0,
-            HEADER_RULE,
+            crate::brand::header_rule(dark),
         );
     }
 
@@ -2068,7 +2082,8 @@ impl App {
                     type_pill(
                         ui,
                         &row.type_label(),
-                        TypeTone::of(row.meta.diagram_type).on_page(dark),
+                        TypeTone::of(row.meta.diagram_type)
+                            .on_page(dark, self.accent_brightness.of(dark)),
                         egui::vec2(9.0, 2.0),
                         hiero_core::text::Weight::SemiBold,
                     );
