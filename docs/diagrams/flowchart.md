@@ -15,7 +15,11 @@ removed, with no change of type or sub type.
 
 All sizes are in canvas pixels and multiples of the 20 px grid; every default height is a
 multiple of 40, so any two elements can be centred level with each other on the grid and an
-arrow between them runs straight into a diamond's point. Every element is resizable and has
+arrow between them runs straight into a diamond's point. Positions snap to half the grid,
+10 px, when an element is placed, dragged, dropped, or moved with the arrow keys, so a
+connector or a shape can also be centred on one an odd number of grid steps wide or high.
+Resizing from either corner still changes the width and height in whole grid steps, even for
+an element on a half step, and a lane's smallest size, round its steps, is rounded up to them. Every element is resizable and has
 a name, shown centred in its shape (14, semibold, wrapped to fit) unless the table says
 otherwise; a step also has a color. Arrows end on each shape's drawn outline, not its box, and
 a decision's at the points of its diamond. A start or end can be made as small as 80×40, a
@@ -201,6 +205,7 @@ A lane's position in its pool is its order in the elements, as with zones.
 - [x] Free-form steps and pools on the same diagram
 - [x] Add diagram on a subprocess (shared: any element)
 - [x] Line thickness, a canvas that grows with what's on it, view mode, sub diagrams and links, cut/copy/paste (shared)
+- [x] Positions on half grid steps, sizes on whole ones
 - [x] SVG and draw.io export
 - [x] MCP: `list_diagram_types`, the `arch-hiero://types/flowchart` resource, `edit_diagram`
 

@@ -13,7 +13,7 @@ use hiero_core::file_check::{Field, FieldRule};
 use hiero_core::geometry::{GRID, Point, Rect, Size, max_of, min_of};
 use hiero_core::layout::{
     CONTAINER_HEADER, ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container,
-    snap_to_grid, stacked_placement,
+    snap_to_grid_by, stacked_placement,
 };
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo};
 
@@ -357,7 +357,7 @@ fn step_out_of_container(eng: &mut PEngine, element: &PLaid, dir: Dir) -> bool {
             c.id() != element.id() && !inside.contains(c.id()) && c.rect.contains_point(middle)
         })
         .cloned();
-    let snapped = snap_to_grid(out);
+    let snapped = snap_to_grid_by(out, MOVE_STEP);
     let placement = Placement {
         position: next
             .as_ref()
@@ -509,12 +509,20 @@ fn new_element(
     }
 }
 
+/// The grid elements are placed and moved on: half a grid step, so a figure can be centred
+/// over two others, such as a load balancer over two servers. Sizes stay in whole steps.
+pub const MOVE_STEP: f64 = GRID / 2.0;
+
 impl DiagramType for Physical {
     const ID: DiagramTypeId = DiagramTypeId::Physical;
     type Kind = PhysicalKind;
     type Props = PhysicalProps;
     type Arrow = PhysicalArrow;
     type Colors = PhysicalColors;
+
+    fn move_step(_child: hiero_core::engine::Child<'_, Self>) -> f64 {
+        MOVE_STEP
+    }
 
     const ARROW_FIELDS: &'static [Field] = &[
         Field {
@@ -880,7 +888,7 @@ impl DiagramType for Physical {
     ) -> Point {
         let size = Self::new_size_of(eng, kind);
         keep_inside(
-            snap_to_grid(keep_inside(position, size, parent)),
+            snap_to_grid_by(keep_inside(position, size, parent), MOVE_STEP),
             size,
             parent,
         )
@@ -912,7 +920,7 @@ impl DiagramType for Physical {
                     .collect::<Vec<_>>(),
                 default_size.height,
             ),
-            _ => Rect::from_parts(snap_to_grid(placement.position), size),
+            _ => Rect::from_parts(snap_to_grid_by(placement.position, MOVE_STEP), size),
         };
         let mut element = new_element(eng, kind.kind, kind.label, placement.parent_id.clone());
         let stored = if template.is_some() {
@@ -1188,6 +1196,33 @@ mod tests {
     }
 
     #[test]
+    fn figures_move_half_a_grid_step_to_centre_over_two_others() {
+        let mut e = engine();
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "s1", "kind": "server", "label": "Web 1", "x": 40, "y": 300 },
+            { "id": "s2", "kind": "server", "label": "Web 2", "x": 220, "y": 300 },
+            { "id": "lb", "kind": "load-balancer", "label": "LB", "x": 40, "y": 60 },
+        ]))
+        .unwrap();
+        e.replace_content(elements, Vec::new());
+        // The servers' middles are at x 100 and 280, so between them the balancer is at x 130,
+        // off the grid. Dragged 92 across, it snaps there rather than to 140.
+        let lb = e.laid(&id("lb")).unwrap().clone();
+        let placement = e.move_placement(&lb, Point::new(132.0, 60.0));
+        e.commit_move(&id("lb"), placement);
+        let middle = rect(&e, "lb").center().x;
+        assert_eq!(
+            middle,
+            f64::midpoint(rect(&e, "s1").center().x, rect(&e, "s2").center().x)
+        );
+        // The arrow keys move it half a step too, and Shift five whole squares.
+        e.arrow_key(&id("lb"), Dir::Down, false);
+        assert_eq!(rect(&e, "lb").y, 70.0);
+        e.arrow_key(&id("lb"), Dir::Down, true);
+        assert_eq!(rect(&e, "lb").y, 170.0);
+    }
+
+    #[test]
     fn zones_swap_with_the_arrow_keys() {
         let mut e = engine();
         e.select(&id("id3"));
@@ -1294,10 +1329,14 @@ mod tests {
         let server = e.selected().unwrap().clone();
         assert_eq!(server.el.parent_id, Some(id("id3")));
         // Perimeter is 600×200 at y=320 with a 20 header, footer, and padding: a server's top
-        // can go from 340 to 380. Two steps reach the edge; the third crosses it.
-        for _ in 0..3 {
+        // can go from 340 to 380. Four half steps reach the edge; the fifth crosses it.
+        for step in 1..=4 {
             e.arrow_key(server.id(), Dir::Down, false);
+            let moved = e.laid(server.id()).unwrap();
+            assert_eq!(moved.el.parent_id, Some(id("id3")));
+            assert_eq!(moved.rect.y, server.rect.y + 10.0 * f64::from(step));
         }
+        e.arrow_key(server.id(), Dir::Down, false);
         let moved = e.element(server.id()).unwrap();
         assert_eq!(moved.parent_id, Some(id("id4")), "stepped into Business");
     }

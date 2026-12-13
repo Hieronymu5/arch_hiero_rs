@@ -9,8 +9,8 @@ use hiero_core::engine::{
     validate_length,
 };
 use hiero_core::file_check::{Field, FieldRule};
-use hiero_core::geometry::{Point, Rect};
-use hiero_core::layout::snap_to_grid;
+use hiero_core::geometry::{GRID, Point, Rect};
+use hiero_core::layout::snap_to_grid_by;
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo, NoColors};
 
 use crate::lanes::{
@@ -215,7 +215,7 @@ fn placed(
 
 /// A pool at `at`, with its two lanes.
 fn new_pool(eng: &mut FEngine, at: Point) -> Created<Flowchart> {
-    let at = snap_to_grid(at);
+    let at = snap_to_grid_by(at, MOVE_STEP);
     let pool = new_element(eng, FlowchartKind::Pool, (at.x, at.y));
     let mut added = vec![pool.clone()];
     for (label, rect) in starting_lanes(at) {
@@ -351,6 +351,10 @@ fn arrow_details(eng: &Engine<Flowchart>, element: &Laid<Flowchart>) -> Vec<Stri
         .collect()
 }
 
+/// The grid elements are placed and moved on: half a grid step, so a connector or a shape can
+/// sit in the middle of one an odd number of grid steps wide or high. Sizes stay in whole steps.
+pub const MOVE_STEP: f64 = GRID / 2.0;
+
 impl DiagramType for Flowchart {
     const ID: DiagramTypeId = DiagramTypeId::Flowchart;
     type Kind = FlowchartKind;
@@ -359,6 +363,10 @@ impl DiagramType for Flowchart {
     type Colors = NoColors;
 
     const ARROW_FIELDS: &'static [Field] = ARROW_FIELDS;
+
+    fn move_step(_child: hiero_core::engine::Child<'_, Self>) -> f64 {
+        MOVE_STEP
+    }
 
     fn normalized_arrow(arrow: FlowchartArrow) -> FlowchartArrow {
         normalized_arrow(arrow)
@@ -552,7 +560,7 @@ impl DiagramType for Flowchart {
     ) -> Point {
         let size = Self::new_size_of(eng, kind);
         keep_inside(
-            snap_to_grid(keep_inside(position, size, parent)),
+            snap_to_grid_by(keep_inside(position, size, parent), MOVE_STEP),
             size,
             parent,
         )
@@ -752,6 +760,47 @@ pub(crate) mod tests {
             FieldRule::OneOf { values, default: Some("yellow") } if !values.contains(&"yellow")
         ));
         assert!(Flowchart::file_fields(FlowchartKind::Lane).is_empty());
+    }
+
+    #[test]
+    fn steps_move_in_half_grid_steps_and_keep_whole_grid_sizes() {
+        use hiero_core::engine::{Corner, Dir};
+        let mut e = engine();
+        e.add_at_free_position(FlowchartKind::Process);
+        e.add_at_free_position(FlowchartKind::Connector);
+        let (p, c) = (id("id1"), id("id2"));
+        e.replace(&p, |el| Element {
+            x: 80.0,
+            y: 80.0,
+            width: Some(180.0),
+            height: Some(100.0),
+            ..el
+        });
+        e.replace(&c, |el| Element {
+            x: 300.0,
+            y: 100.0,
+            ..el
+        });
+        let rect = |e: &Engine<Flowchart>, at: &ElementId| e.laid(at).unwrap().rect;
+        // The arrow keys move a connector half a grid step, so it can sit level with the
+        // middle of a process 5 steps high.
+        e.arrow_key(&c, Dir::Down, false);
+        assert_eq!(rect(&e, &c), Rect::new(300.0, 110.0, 40.0, 40.0));
+        assert_eq!(rect(&e, &c).center().y, rect(&e, &p).center().y);
+        e.arrow_key(&c, Dir::Left, false);
+        assert_eq!(rect(&e, &c).position(), Point::new(290.0, 110.0));
+        // Moving snaps to half steps too.
+        let process = e.laid(&p).unwrap().clone();
+        let placement = e.move_placement(&process, Point::new(92.0, 88.0));
+        e.commit_move(&p, placement);
+        assert_eq!(rect(&e, &p), Rect::new(90.0, 90.0, 180.0, 100.0));
+        // Resized from either corner, it keeps whole grid sizes.
+        e.resize_key(&p, Corner::BottomRight, Dir::Right, false);
+        e.resize_key(&p, Corner::BottomRight, Dir::Down, false);
+        assert_eq!(rect(&e, &p), Rect::new(90.0, 90.0, 200.0, 120.0));
+        e.resize_key(&p, Corner::TopLeft, Dir::Left, false);
+        e.resize_key(&p, Corner::TopLeft, Dir::Up, false);
+        assert_eq!(rect(&e, &p), Rect::new(70.0, 70.0, 220.0, 140.0));
     }
 
     #[test]

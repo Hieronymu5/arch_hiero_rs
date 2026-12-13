@@ -10,9 +10,10 @@ use std::collections::HashMap;
 use hiero_core::engine::{Dir, El, Engine, Laid, Placement, ResizeLimits, descendant_ids};
 use hiero_core::geometry::{Point, Rect, Size, max_of};
 use hiero_core::layout::{
-    ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container, snap_to_grid,
+    ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container, snap_to_grid_by,
 };
 use hiero_core::model::ElementId;
+use hiero_core::name_size::on_grid;
 
 use crate::model::{Flowchart, FlowchartKind, LANE_SIZE, Orientation, POOL_SIZE};
 
@@ -83,13 +84,15 @@ pub fn minimum_of(eng: &FEngine, lane: &FLaid) -> Size {
         .filter(|c| c.el.parent_id.as_ref() == Some(lane.id()))
         .map(|c| c.rect)
         .collect();
-    fit_container(
+    let fit = fit_container(
         &ContainerRect {
             rect: lane.rect.with_size(MIN_CONTAINER_SIZE),
             ..lane.container_rect()
         },
         &children,
-    )
+    );
+    // Whole grid steps, though what it holds may sit on half steps.
+    Size::new(on_grid(fit.width), on_grid(fit.height))
 }
 
 /// `position` moved so an element of `size` fits in `container` without it growing: inside
@@ -137,7 +140,7 @@ pub fn fill_pool(elements: Vec<El<Flowchart>>, pool_id: &ElementId) -> Vec<El<Fl
         .iter()
         .map(|lane| {
             let lk = info(lane.kind);
-            fit_container(
+            let fit = fit_container(
                 &ContainerRect {
                     rect: Rect::from_parts(Point::new(lane.x, lane.y), MIN_CONTAINER_SIZE),
                     header: lk.header(),
@@ -149,7 +152,8 @@ pub fn fill_pool(elements: Vec<El<Flowchart>>, pool_id: &ElementId) -> Vec<El<Fl
                     .filter(|e| e.parent_id.as_ref() == Some(&lane.id))
                     .map(sized)
                     .collect::<Vec<_>>(),
-            )
+            );
+            Size::new(on_grid(fit.width), on_grid(fit.height))
         })
         .collect();
     let size = sized(&pool);
@@ -330,7 +334,7 @@ pub fn step_out_of_lane(eng: &mut FEngine, element: &FLaid, dir: Dir) -> bool {
         .rev()
         .find(|c| c.id() != element.id() && c.rect.contains_point(middle))
         .cloned();
-    let snapped = snap_to_grid(out);
+    let snapped = snap_to_grid_by(out, crate::rules::MOVE_STEP);
     let placement = Placement {
         position: next
             .as_ref()
