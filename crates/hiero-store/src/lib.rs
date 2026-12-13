@@ -2109,13 +2109,13 @@ mod tests {
                 sample.meta.name
             );
         }
-        assert_eq!(seed_diagrams().len(), 19);
+        assert_eq!(seed_diagrams().len(), 20);
     }
 
     #[test]
     fn samples_load_once() {
         let mut store = Store::open_in_memory().unwrap();
-        assert_eq!(store.load_samples().unwrap(), 19);
+        assert_eq!(store.load_samples().unwrap(), 20);
         assert_eq!(store.load_samples().unwrap(), 0);
         let names: Vec<String> = store
             .list()
@@ -2137,6 +2137,7 @@ mod tests {
                 "AWS - Security",
                 "AWS - Sustainability",
                 "AWS - Well-Architected Framework",
+                "AWS Policy Evaluation",
                 "Bakery & Coffee Shop",
                 "Enterprise Architecture Overview",
                 "OAuth 2.0 Login",
@@ -2164,12 +2165,15 @@ mod tests {
             .iter()
             .filter_map(|e| e.props.get(SUB_DIAGRAM)?.as_str())
             .collect();
-        // The AWS pillars are opened from the framework's diagram, not from Samples.
-        let pillar =
-            |name: &str| name.starts_with("AWS - ") && name != "AWS - Well-Architected Framework";
+        // The AWS pillars and their sub diagrams are opened from the framework's tree, not from
+        // Samples.
+        let under_aws_framework = |name: &str| {
+            (name.starts_with("AWS - ") && name != "AWS - Well-Architected Framework")
+                || name == "AWS Policy Evaluation"
+        };
         let shown: Vec<&Summary> = all
             .iter()
-            .filter(|s| s.meta.id != samples.meta.id && !pillar(&s.meta.name))
+            .filter(|s| s.meta.id != samples.meta.id && !under_aws_framework(&s.meta.name))
             .collect();
         assert_eq!(opened.len(), shown.len());
         for other in shown {
@@ -2235,6 +2239,29 @@ mod tests {
                 "{pillar}"
             );
         }
+        // Security's identity principle opens the policy evaluation flowchart, under it.
+        let security = all
+            .iter()
+            .find(|s| s.meta.name == "AWS - Security")
+            .unwrap();
+        let identity = store
+            .get(&security.meta.id)
+            .unwrap()
+            .unwrap()
+            .diagram
+            .content
+            .elements
+            .into_iter()
+            .find(|e| e.label == "Implement a strong identity foundation")
+            .unwrap();
+        let opened = identity.props.get(SUB_DIAGRAM).and_then(|v| v.as_str());
+        let policy = all
+            .iter()
+            .find(|s| Some(s.meta.id.0.as_str()) == opened)
+            .unwrap();
+        assert_eq!(policy.meta.name, "AWS Policy Evaluation");
+        assert_eq!(policy.meta.diagram_type, DiagramTypeId::Flowchart);
+        assert_eq!(policy.parent.as_ref(), Some(&security.meta.id));
     }
 
     /// Each scene's name and the names of the tags it shows.

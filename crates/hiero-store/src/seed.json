@@ -7979,7 +7979,8 @@
         "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
         "width": 240,
         "x": 60,
-        "y": 140
+        "y": 140,
+        "subDiagramId": "f7bce1b1-2033-4aaf-88c0-29a8cecb1ee6"
       },
       {
         "color": "grey",
@@ -8057,6 +8058,864 @@
     "connections": [],
     "createdAt": "2026-11-16T09:00:00.000Z",
     "updatedAt": "2026-11-16T09:00:00.000Z"
+  },
+  {
+    "name": "AWS Policy Evaluation",
+    "type": "flowchart",
+    "description": "AWS Policy Evaluation",
+    "tags": [
+      {
+        "id": "ccc9f480-69fb-4091-9853-2ba21ce4c671",
+        "name": "Policy and Denial Check"
+      },
+      {
+        "id": "5da781d0-4f99-413c-9724-4effa9da64d3",
+        "name": "Organization with an SCP Check"
+      },
+      {
+        "id": "dce120b6-16da-42d1-91f8-1f0b72536a2d",
+        "name": "Destination Resource Policy Check"
+      },
+      {
+        "id": "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e",
+        "name": "Identity Based Policy Check"
+      },
+      {
+        "id": "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b",
+        "name": "Principal Permissions Boundary Check"
+      },
+      {
+        "id": "d332d98b-5505-4cef-b7da-5597ae6ff032",
+        "name": "Session Principal Check"
+      },
+      {
+        "id": "a4a40c45-875b-4b75-a1c6-3be46db910d3",
+        "name": "AWS Policy Evaluation"
+      }
+    ],
+    "scenes": [
+      {
+        "id": "a368135f-ad0e-42cf-9a53-9f3d68f245fe",
+        "name": "Policy and Denial Check",
+        "tags": [
+          "ccc9f480-69fb-4091-9853-2ba21ce4c671"
+        ]
+      },
+      {
+        "id": "854cc345-6d53-42d0-b7bc-2493174f12c2",
+        "name": "Organization with an SCP Check",
+        "tags": [
+          "5da781d0-4f99-413c-9724-4effa9da64d3"
+        ]
+      },
+      {
+        "id": "1e43c1f3-7268-4286-9f93-1d7f257fb3a5",
+        "name": "Destination Resource Policy Check",
+        "tags": [
+          "dce120b6-16da-42d1-91f8-1f0b72536a2d"
+        ]
+      },
+      {
+        "id": "b43cfee7-7fa4-495a-b8f3-029eae091d96",
+        "name": "Identity Based Policy Check",
+        "tags": [
+          "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e"
+        ]
+      },
+      {
+        "id": "d4ec3561-d0be-4467-a1bb-e111bacd0d75",
+        "name": "Principal Permissions Boundary Check",
+        "tags": [
+          "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b"
+        ]
+      },
+      {
+        "id": "197204e8-7287-4aae-b0ab-e039a5e1a718",
+        "name": "Session Principal Check",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032"
+        ]
+      },
+      {
+        "id": "5520f483-acb1-48b6-a8ff-ccda0aaab89a",
+        "name": "AWS Policy Evaluation",
+        "tags": [
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      }
+    ],
+    "id": "f7bce1b1-2033-4aaf-88c0-29a8cecb1ee6",
+    "createdAt": "2026-12-12T19:37:45.825Z",
+    "updatedAt": "2026-12-13T18:39:00.771Z",
+    "lineWeight": "medium",
+    "elements": [
+      {
+        "id": "7fd7d80b-bd7a-434d-ad52-77624aad824d",
+        "kind": "start",
+        "label": "Default Deny",
+        "x": 40,
+        "y": 140,
+        "width": 140,
+        "height": 40,
+        "parentId": "f65144a1-41fb-4e1e-9340-ae66eaaa14eb",
+        "tags": [
+          "ccc9f480-69fb-4091-9853-2ba21ce4c671",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "6d3d8b16-0fe2-4cb1-bfe0-5dffc757e9b2",
+        "kind": "end",
+        "label": "Deny",
+        "x": 1060,
+        "y": 980,
+        "parentId": "169d62f3-ff77-4606-b378-c030bf73e965",
+        "tags": [
+          "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "f780da80-3f2d-4eb1-8cf4-b008673c0db1",
+        "kind": "process",
+        "label": "Evaluate All Applicable Policies",
+        "x": 220,
+        "y": 120,
+        "width": 120,
+        "height": 80,
+        "parentId": "f65144a1-41fb-4e1e-9340-ae66eaaa14eb",
+        "tags": [
+          "ccc9f480-69fb-4091-9853-2ba21ce4c671",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "efff0b90-7def-4c66-a5d2-8c931aeabe4e",
+        "kind": "decision",
+        "label": "Explicit Deny?",
+        "x": 460,
+        "y": 100,
+        "width": 240,
+        "height": 120,
+        "parentId": "f65144a1-41fb-4e1e-9340-ae66eaaa14eb",
+        "tags": [
+          "ccc9f480-69fb-4091-9853-2ba21ce4c671",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "cd813528-9fdf-4eb3-be16-e23928f0bcc8",
+        "kind": "decision",
+        "label": "Is the AWS Account in an Organization with an SCP?",
+        "x": 160,
+        "y": 380,
+        "width": 240,
+        "height": 120,
+        "parentId": "dedfc2be-688c-413f-9dd3-84b2de441af5",
+        "tags": [
+          "5da781d0-4f99-413c-9724-4effa9da64d3",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "d605b9db-e969-4006-a301-3ce171f2bcd0",
+        "kind": "decision",
+        "label": "Is there an Allow?",
+        "x": 460,
+        "y": 380,
+        "width": 240,
+        "height": 120,
+        "parentId": "dedfc2be-688c-413f-9dd3-84b2de441af5",
+        "tags": [
+          "5da781d0-4f99-413c-9724-4effa9da64d3",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "0211248d-7130-4e3a-a36c-67367d93ce9e",
+        "kind": "decision",
+        "label": "Does the Destination Resource have a Policy?",
+        "x": 160,
+        "y": 660,
+        "width": 240,
+        "height": 120,
+        "parentId": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
+        "tags": [
+          "dce120b6-16da-42d1-91f8-1f0b72536a2d",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "150d9aa4-6155-455b-ba8f-73c17ecc738b",
+        "kind": "decision",
+        "label": "Is there an Allow?",
+        "x": 460,
+        "y": 660,
+        "width": 240,
+        "height": 120,
+        "parentId": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
+        "tags": [
+          "dce120b6-16da-42d1-91f8-1f0b72536a2d",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "6791b582-23b1-492b-abe9-a7f22a651cdf",
+        "kind": "end",
+        "label": "Allow",
+        "x": 800,
+        "y": 700,
+        "color": "green",
+        "parentId": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
+        "tags": [
+          "dce120b6-16da-42d1-91f8-1f0b72536a2d",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "ff3965fe-e721-48cf-9ab5-d05f6d170c62",
+        "kind": "decision",
+        "label": "Does the Principle use Identity Based Policies?",
+        "x": 160,
+        "y": 940,
+        "width": 240,
+        "height": 120,
+        "parentId": "169d62f3-ff77-4606-b378-c030bf73e965",
+        "tags": [
+          "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "f9b86fb2-7496-4892-9183-2d786a092130",
+        "kind": "decision",
+        "label": "Is there an Allow?",
+        "x": 160,
+        "y": 1100,
+        "width": 240,
+        "height": 120,
+        "parentId": "169d62f3-ff77-4606-b378-c030bf73e965",
+        "tags": [
+          "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "b02f077b-a573-4fad-9508-bc01102a14fa",
+        "kind": "decision",
+        "label": "Does the Principal Have a Permissions Boundary?",
+        "x": 160,
+        "y": 1380,
+        "width": 240,
+        "height": 120,
+        "parentId": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
+        "tags": [
+          "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "91a2b3c7-faee-42d1-952e-c44d814a94c5",
+        "kind": "decision",
+        "label": "Is the Principle a Session Principle?",
+        "x": 160,
+        "y": 1660,
+        "width": 240,
+        "height": 120,
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "d145f602-ed32-4119-b8f3-7d37afb08290",
+        "kind": "decision",
+        "label": "Is there an Allow?",
+        "x": 460,
+        "y": 1380,
+        "width": 240,
+        "height": 120,
+        "parentId": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
+        "tags": [
+          "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "b512b089-81fe-4e60-87c0-7e9d70119576",
+        "kind": "decision",
+        "label": "Is there a Session Policy?",
+        "x": 460,
+        "y": 1660,
+        "width": 240,
+        "height": 120,
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "a9511107-5fe0-4a6c-9286-a287fd5b9d25",
+        "kind": "decision",
+        "label": "Is this a Role Session?",
+        "x": 760,
+        "y": 1660,
+        "width": 240,
+        "height": 120,
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "ab510362-1c81-4ea2-8465-474da3e0e7f8",
+        "kind": "decision",
+        "label": "Is there an Allow?",
+        "x": 460,
+        "y": 1820,
+        "width": 240,
+        "height": 120,
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "579ee5e2-391d-40e2-954f-b06c04f5be77",
+        "kind": "end",
+        "label": "Deny",
+        "x": 1060,
+        "y": 420,
+        "parentId": "dedfc2be-688c-413f-9dd3-84b2de441af5",
+        "tags": [
+          "5da781d0-4f99-413c-9724-4effa9da64d3",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "e63deaef-7d6b-4c60-837b-dffa3262e9f7",
+        "kind": "end",
+        "label": "Deny",
+        "x": 1060,
+        "y": 1700,
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "b7ac4f76-6238-491d-9e87-0dc1b24707e0",
+        "kind": "end",
+        "label": "Deny",
+        "x": 1060,
+        "y": 140,
+        "parentId": "f65144a1-41fb-4e1e-9340-ae66eaaa14eb",
+        "tags": [
+          "ccc9f480-69fb-4091-9853-2ba21ce4c671",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "ccbe4195-bb0f-4d63-a5d4-546ae3725260",
+        "kind": "end",
+        "label": "Deny",
+        "x": 1060,
+        "y": 1420,
+        "width": 160,
+        "height": 40,
+        "parentId": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
+        "tags": [
+          "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "d6ec505c-24f1-4293-a8ef-ae8f900f1ddb",
+        "kind": "end",
+        "label": "Deny",
+        "x": 1060,
+        "y": 1140,
+        "parentId": "169d62f3-ff77-4606-b378-c030bf73e965",
+        "tags": [
+          "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "f9a5318a-d527-4d00-ac82-764e56118d5e",
+        "kind": "end",
+        "label": "Allow",
+        "x": 500,
+        "y": 1980,
+        "color": "green",
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "ed5f2523-c883-4f80-8a6d-2260ace4405b",
+        "kind": "connector",
+        "label": "4",
+        "x": 40,
+        "y": 980,
+        "parentId": "169d62f3-ff77-4606-b378-c030bf73e965",
+        "tags": [
+          "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "567bce2c-16b1-4c34-8b01-26538959e79e",
+        "kind": "connector",
+        "label": "4",
+        "x": 260,
+        "y": 820,
+        "parentId": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
+        "tags": [
+          "dce120b6-16da-42d1-91f8-1f0b72536a2d",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "5be97d60-0a15-4647-aee7-7e97f8c3ee51",
+        "kind": "connector",
+        "label": "3",
+        "x": 260,
+        "y": 540,
+        "parentId": "dedfc2be-688c-413f-9dd3-84b2de441af5",
+        "tags": [
+          "5da781d0-4f99-413c-9724-4effa9da64d3",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "cfe0ead3-d749-4679-807c-65a39548b36d",
+        "kind": "connector",
+        "label": "4",
+        "x": 560,
+        "y": 820,
+        "parentId": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
+        "tags": [
+          "dce120b6-16da-42d1-91f8-1f0b72536a2d",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "351458bb-bdad-431f-82ee-d8330d481ea9",
+        "kind": "end",
+        "label": "Allow",
+        "x": 200,
+        "y": 1980,
+        "color": "green",
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "0718c1c7-90df-42e2-bed5-c5a25a381ae2",
+        "kind": "end",
+        "label": "Allow",
+        "x": 800,
+        "y": 1820,
+        "color": "green",
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "2930f9f4-c6c2-49fd-b4d6-06dd998430a2",
+        "kind": "connector",
+        "label": "6",
+        "x": 40,
+        "y": 1700,
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "b248ed89-8849-48ce-b34b-456408bb266a",
+        "kind": "connector",
+        "label": "6",
+        "x": 260,
+        "y": 1540,
+        "parentId": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
+        "tags": [
+          "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "5a8b83b2-27b2-4439-9d4a-5c65cbf221c0",
+        "kind": "connector",
+        "label": "6",
+        "x": 560,
+        "y": 1540,
+        "parentId": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
+        "tags": [
+          "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
+        "kind": "pool",
+        "label": "AWS Policy Evaluation",
+        "x": 20,
+        "y": 20,
+        "width": 1220,
+        "height": 2020
+      },
+      {
+        "id": "f65144a1-41fb-4e1e-9340-ae66eaaa14eb",
+        "kind": "lane",
+        "label": "1 - Policy and Denial Check",
+        "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
+        "x": 20,
+        "y": 60,
+        "width": 1220,
+        "height": 260
+      },
+      {
+        "id": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
+        "kind": "lane",
+        "label": "5 - Principal Permissions Boundary Check",
+        "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
+        "x": 20,
+        "y": 1320,
+        "width": 1220,
+        "height": 280
+      },
+      {
+        "id": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "kind": "lane",
+        "label": "6 - Session Principal Check",
+        "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
+        "x": 20,
+        "y": 1600,
+        "width": 1220,
+        "height": 440
+      },
+      {
+        "id": "dedfc2be-688c-413f-9dd3-84b2de441af5",
+        "kind": "lane",
+        "label": "2 - Organization with an Service Control Policy (SCP) Check",
+        "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
+        "x": 20,
+        "y": 320,
+        "width": 1220,
+        "height": 280
+      },
+      {
+        "id": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
+        "kind": "lane",
+        "label": "3 - Destination Resource Policy Check",
+        "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
+        "x": 20,
+        "y": 600,
+        "width": 1220,
+        "height": 280
+      },
+      {
+        "id": "169d62f3-ff77-4606-b378-c030bf73e965",
+        "kind": "lane",
+        "label": "4 - Identity Based Policy Check",
+        "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
+        "x": 20,
+        "y": 880,
+        "width": 1220,
+        "height": 440
+      },
+      {
+        "id": "2c394027-7648-4d15-8e81-96fd55d911ad",
+        "kind": "connector",
+        "label": "2",
+        "x": 560,
+        "y": 260,
+        "parentId": "f65144a1-41fb-4e1e-9340-ae66eaaa14eb",
+        "tags": [
+          "ccc9f480-69fb-4091-9853-2ba21ce4c671",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "e634f6c4-7662-4366-a789-ec3987f2c2e1",
+        "kind": "connector",
+        "label": "2",
+        "x": 40,
+        "y": 420,
+        "parentId": "dedfc2be-688c-413f-9dd3-84b2de441af5",
+        "tags": [
+          "5da781d0-4f99-413c-9724-4effa9da64d3",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "ea4f3097-9aba-4c63-a82b-88704fc8a460",
+        "kind": "connector",
+        "label": "3",
+        "x": 560,
+        "y": 540,
+        "parentId": "dedfc2be-688c-413f-9dd3-84b2de441af5",
+        "tags": [
+          "5da781d0-4f99-413c-9724-4effa9da64d3",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "261e9693-9b06-4542-96c8-7b8bb8e119fa",
+        "kind": "connector",
+        "label": "3",
+        "x": 40,
+        "y": 700,
+        "parentId": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
+        "tags": [
+          "dce120b6-16da-42d1-91f8-1f0b72536a2d",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "a68b9f10-6339-4453-8eb2-5acd7276a7ba",
+        "kind": "connector",
+        "label": "5",
+        "x": 260,
+        "y": 1260,
+        "parentId": "169d62f3-ff77-4606-b378-c030bf73e965",
+        "tags": [
+          "6e7ee6a9-c34f-40a0-aaa7-a93c2e73b38e",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "35d361ac-7717-4cb0-a22d-ef7176823a36",
+        "kind": "connector",
+        "label": "5",
+        "x": 40,
+        "y": 1420,
+        "parentId": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
+        "tags": [
+          "cb42f1c2-ee74-47a3-89ce-b6e1f1247d1b",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      },
+      {
+        "id": "4ced133a-f9b3-4b6e-b4f6-956abcc720fc",
+        "kind": "end",
+        "label": "Deny",
+        "x": 1060,
+        "y": 1860,
+        "parentId": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
+        "tags": [
+          "d332d98b-5505-4cef-b7da-5597ae6ff032",
+          "a4a40c45-875b-4b75-a1c6-3be46db910d3"
+        ]
+      }
+    ],
+    "connections": [
+      {
+        "id": "de5218da-5220-426b-b663-eb6bab53a205",
+        "sourceId": "7fd7d80b-bd7a-434d-ad52-77624aad824d",
+        "targetId": "f780da80-3f2d-4eb1-8cf4-b008673c0db1"
+      },
+      {
+        "id": "feffb654-972a-485f-be7c-4372d83e0b2b",
+        "sourceId": "f780da80-3f2d-4eb1-8cf4-b008673c0db1",
+        "targetId": "efff0b90-7def-4c66-a5d2-8c931aeabe4e"
+      },
+      {
+        "id": "24e271bd-f9d3-433f-bc19-00c1543f9f7e",
+        "sourceId": "cd813528-9fdf-4eb3-be16-e23928f0bcc8",
+        "targetId": "d605b9db-e969-4006-a301-3ce171f2bcd0",
+        "label": "Yes"
+      },
+      {
+        "id": "1e123b89-86ed-4def-9066-8bb7293b149e",
+        "sourceId": "0211248d-7130-4e3a-a36c-67367d93ce9e",
+        "targetId": "150d9aa4-6155-455b-ba8f-73c17ecc738b",
+        "label": "Yes"
+      },
+      {
+        "id": "f7595702-8ac0-4c89-acbb-5ce8715529eb",
+        "sourceId": "150d9aa4-6155-455b-ba8f-73c17ecc738b",
+        "targetId": "6791b582-23b1-492b-abe9-a7f22a651cdf",
+        "label": "Yes"
+      },
+      {
+        "id": "4af86e6d-cebd-4be4-b35d-1eaf9f0bd02c",
+        "sourceId": "ff3965fe-e721-48cf-9ab5-d05f6d170c62",
+        "targetId": "6d3d8b16-0fe2-4cb1-bfe0-5dffc757e9b2",
+        "label": "No"
+      },
+      {
+        "id": "278f64aa-8dab-431c-8517-662a3c1bb505",
+        "sourceId": "ff3965fe-e721-48cf-9ab5-d05f6d170c62",
+        "targetId": "f9b86fb2-7496-4892-9183-2d786a092130",
+        "label": "Yes"
+      },
+      {
+        "id": "dbee054e-9bbc-433c-b266-ef8f574f8204",
+        "sourceId": "b02f077b-a573-4fad-9508-bc01102a14fa",
+        "targetId": "d145f602-ed32-4119-b8f3-7d37afb08290",
+        "label": "Yes"
+      },
+      {
+        "id": "be911780-b9e4-4c27-ad94-60770895cf49",
+        "sourceId": "91a2b3c7-faee-42d1-952e-c44d814a94c5",
+        "targetId": "b512b089-81fe-4e60-87c0-7e9d70119576",
+        "label": "Yes"
+      },
+      {
+        "id": "e30a1737-3af9-402f-848b-f41f3ed08f70",
+        "sourceId": "b512b089-81fe-4e60-87c0-7e9d70119576",
+        "targetId": "a9511107-5fe0-4a6c-9286-a287fd5b9d25",
+        "label": "No"
+      },
+      {
+        "id": "099578a9-c445-4fd0-a0cc-e99862197a7b",
+        "sourceId": "b512b089-81fe-4e60-87c0-7e9d70119576",
+        "targetId": "ab510362-1c81-4ea2-8465-474da3e0e7f8",
+        "label": "Yes"
+      },
+      {
+        "id": "5f93ce19-1ae0-4bd3-b595-6c2e5336b50e",
+        "sourceId": "d605b9db-e969-4006-a301-3ce171f2bcd0",
+        "targetId": "579ee5e2-391d-40e2-954f-b06c04f5be77",
+        "label": "No"
+      },
+      {
+        "id": "30325b81-58e6-426d-a6e4-f51823b68b6f",
+        "sourceId": "a9511107-5fe0-4a6c-9286-a287fd5b9d25",
+        "targetId": "e63deaef-7d6b-4c60-837b-dffa3262e9f7",
+        "label": "No"
+      },
+      {
+        "id": "2ab50113-f2cc-48da-a3e6-6c6c6dfcc71e",
+        "sourceId": "efff0b90-7def-4c66-a5d2-8c931aeabe4e",
+        "targetId": "b7ac4f76-6238-491d-9e87-0dc1b24707e0",
+        "label": "Yes"
+      },
+      {
+        "id": "7d46f300-aaf7-48d3-bba1-e68a006eb51c",
+        "sourceId": "d145f602-ed32-4119-b8f3-7d37afb08290",
+        "targetId": "ccbe4195-bb0f-4d63-a5d4-546ae3725260",
+        "label": "No"
+      },
+      {
+        "id": "2e1801e3-5034-496d-8170-99634ac3c416",
+        "sourceId": "f9b86fb2-7496-4892-9183-2d786a092130",
+        "targetId": "d6ec505c-24f1-4293-a8ef-ae8f900f1ddb",
+        "label": "No"
+      },
+      {
+        "id": "9b66eee2-2de7-40ea-91c7-1e45130f885a",
+        "sourceId": "ab510362-1c81-4ea2-8465-474da3e0e7f8",
+        "targetId": "f9a5318a-d527-4d00-ac82-764e56118d5e",
+        "label": "Yes"
+      },
+      {
+        "id": "c486b78c-e07d-4027-9fbb-530bf783dfe4",
+        "sourceId": "ed5f2523-c883-4f80-8a6d-2260ace4405b",
+        "targetId": "ff3965fe-e721-48cf-9ab5-d05f6d170c62"
+      },
+      {
+        "id": "d8646b53-d1b3-4b8c-84d7-43b9028ba262",
+        "sourceId": "0211248d-7130-4e3a-a36c-67367d93ce9e",
+        "targetId": "567bce2c-16b1-4c34-8b01-26538959e79e",
+        "label": "No"
+      },
+      {
+        "id": "65070d8e-da87-460e-9780-a06552ceeb5b",
+        "sourceId": "cd813528-9fdf-4eb3-be16-e23928f0bcc8",
+        "targetId": "5be97d60-0a15-4647-aee7-7e97f8c3ee51",
+        "label": "No"
+      },
+      {
+        "id": "2474ce27-195a-41df-8d8b-c47db589550a",
+        "sourceId": "150d9aa4-6155-455b-ba8f-73c17ecc738b",
+        "targetId": "cfe0ead3-d749-4679-807c-65a39548b36d",
+        "label": "No"
+      },
+      {
+        "id": "0287c4ca-3808-4c13-b6d7-218926d7463c",
+        "sourceId": "91a2b3c7-faee-42d1-952e-c44d814a94c5",
+        "targetId": "351458bb-bdad-431f-82ee-d8330d481ea9",
+        "label": "No"
+      },
+      {
+        "id": "6a525110-6458-43aa-b1ec-cf92161bff76",
+        "sourceId": "a9511107-5fe0-4a6c-9286-a287fd5b9d25",
+        "targetId": "0718c1c7-90df-42e2-bed5-c5a25a381ae2",
+        "label": "Yes"
+      },
+      {
+        "id": "52ff4d38-3b77-4475-8bdc-b21d9c351542",
+        "sourceId": "2930f9f4-c6c2-49fd-b4d6-06dd998430a2",
+        "targetId": "91a2b3c7-faee-42d1-952e-c44d814a94c5"
+      },
+      {
+        "id": "5d7db0b5-a7c5-4a1d-bb30-fbf65594492e",
+        "sourceId": "b02f077b-a573-4fad-9508-bc01102a14fa",
+        "targetId": "b248ed89-8849-48ce-b34b-456408bb266a",
+        "label": "No"
+      },
+      {
+        "id": "bac72bec-566e-4320-a318-f16027a429c3",
+        "sourceId": "d145f602-ed32-4119-b8f3-7d37afb08290",
+        "targetId": "5a8b83b2-27b2-4439-9d4a-5c65cbf221c0",
+        "label": "Yes"
+      },
+      {
+        "id": "3c84f0a5-566f-4cb4-a4a1-c4b537ab0d46",
+        "sourceId": "efff0b90-7def-4c66-a5d2-8c931aeabe4e",
+        "targetId": "2c394027-7648-4d15-8e81-96fd55d911ad",
+        "label": "No"
+      },
+      {
+        "id": "53d425a9-f75c-4c9d-ba80-e2848d558bf3",
+        "sourceId": "e634f6c4-7662-4366-a789-ec3987f2c2e1",
+        "targetId": "cd813528-9fdf-4eb3-be16-e23928f0bcc8"
+      },
+      {
+        "id": "a3b4723c-b27c-4551-a6f1-36b02da0ef6b",
+        "sourceId": "d605b9db-e969-4006-a301-3ce171f2bcd0",
+        "targetId": "ea4f3097-9aba-4c63-a82b-88704fc8a460",
+        "label": "Yes"
+      },
+      {
+        "id": "e8a286e1-9784-47b2-9862-da7570271442",
+        "sourceId": "261e9693-9b06-4542-96c8-7b8bb8e119fa",
+        "targetId": "0211248d-7130-4e3a-a36c-67367d93ce9e"
+      },
+      {
+        "id": "708c330a-c296-4315-a073-5e78c46c78d4",
+        "sourceId": "f9b86fb2-7496-4892-9183-2d786a092130",
+        "targetId": "a68b9f10-6339-4453-8eb2-5acd7276a7ba",
+        "label": "Yes"
+      },
+      {
+        "id": "9cb3a2e6-6d72-4060-8055-d752eb3428c9",
+        "sourceId": "35d361ac-7717-4cb0-a22d-ef7176823a36",
+        "targetId": "b02f077b-a573-4fad-9508-bc01102a14fa"
+      },
+      {
+        "id": "78f80edb-e89d-4d7c-827b-647c54d8b57a",
+        "sourceId": "ab510362-1c81-4ea2-8465-474da3e0e7f8",
+        "targetId": "4ced133a-f9b3-4b6e-b4f6-956abcc720fc",
+        "label": "No"
+      }
+    ]
   },
   {
     "id": "dbbe4ba5-dc30-4eba-ab33-2ead433f6097",
