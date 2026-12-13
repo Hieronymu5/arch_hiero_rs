@@ -22,8 +22,8 @@ use hiero_core::auto_layout::{
 use hiero_core::c4::BOUNDARY_FOOTER;
 use hiero_core::count::InstanceCount;
 use hiero_core::file::{DIAGRAM_FILE_FORMAT, DIAGRAM_FILE_VERSION, DiagramFileError, SubDiagram};
-use hiero_core::geometry::{DEFAULT_CANVAS, GRID, MAX_CANVAS, Rect, Size};
-use hiero_core::layout::{CONTAINER_PADDING, min_canvas};
+use hiero_core::geometry::{GRID, Rect, Size};
+use hiero_core::layout::CONTAINER_PADDING;
 use hiero_core::model::DiagramId;
 use hiero_core::stored::StoredDiagram;
 use hiero_core::structurizr::index::{ModelEntry, ModelIndex, ModelType, index_model};
@@ -1711,22 +1711,6 @@ fn diagram_of(
     content: Map<String, Value>,
     context: &mut Context<'_, '_>,
 ) -> Map<String, Value> {
-    let rects = content
-        .get("elements")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .map(|e| {
-            let n = |k: &str| e.get(k).and_then(Value::as_f64).unwrap_or(0.0);
-            Rect::new(n("x"), n("y"), n("width"), n("height"))
-        });
-    let canvas = min_canvas(rects);
-    if canvas.width > MAX_CANVAS.width || canvas.height > MAX_CANVAS.height {
-        context.report.add(
-            "Views too big for the canvas were cut off at its edge",
-            Some(&view.view.key),
-        );
-    }
     let mut diagram = Map::new();
     diagram.insert(
         "id".into(),
@@ -1744,18 +1728,6 @@ fn diagram_of(
         view.view.description.as_deref(),
         limits::DIAGRAM_DESCRIPTION,
     );
-    if canvas.width > DEFAULT_CANVAS.width {
-        diagram.insert(
-            "canvasWidth".into(),
-            json!(canvas.width.min(MAX_CANVAS.width)),
-        );
-    }
-    if canvas.height > DEFAULT_CANVAS.height {
-        diagram.insert(
-            "canvasHeight".into(),
-            json!(canvas.height.min(MAX_CANVAS.height)),
-        );
-    }
     diagram.extend(content);
     diagram
         .entry("connections")

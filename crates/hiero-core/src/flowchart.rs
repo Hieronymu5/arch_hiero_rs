@@ -215,9 +215,18 @@ impl FlowShape {
     }
 
     /// Where an arrow ending at `point`, on `side` of the shape filling `rect`, meets its
-    /// outline: the point moved straight in until it reaches it.
+    /// outline: the point moved straight in until it reaches it. A decision's arrows meet it
+    /// at the point of the diamond on `side`.
     pub fn edge_point(self, rect: Rect, side: Side, point: Point) -> Point {
         let middle = rect.center();
+        if self == Self::Decision {
+            return match side {
+                Side::Left => Point::new(rect.x, middle.y),
+                Side::Right => Point::new(rect.right(), middle.y),
+                Side::Top => Point::new(middle.x, rect.y),
+                Side::Bottom => Point::new(middle.x, rect.bottom()),
+            };
+        }
         let inward = |depth: f64| match side {
             Side::Left => Point::new(rect.x + depth, point.y),
             Side::Right => Point::new(rect.right() - depth, point.y),
@@ -232,19 +241,8 @@ impl FlowShape {
         }
         .max(0.0);
         let depth = match self {
-            Self::Process | Self::Subprocess | Self::Note | Self::Document => 0.0,
-            Self::Decision => {
-                let (half, across) = if side.is_vertical() {
-                    (rect.height / 2.0, rect.width / 2.0)
-                } else {
-                    (rect.width / 2.0, rect.height / 2.0)
-                };
-                if half <= 0.0 {
-                    0.0
-                } else {
-                    across * (1.0 - from_end / half).clamp(0.0, 1.0)
-                }
-            }
+            // A decision's points are met above.
+            Self::Process | Self::Subprocess | Self::Note | Self::Document | Self::Decision => 0.0,
             Self::Terminal => {
                 let r = end_radius(rect);
                 if side.is_vertical() {
@@ -789,7 +787,7 @@ mod tests {
     }
 
     #[test]
-    fn arrows_end_on_a_diamonds_slants() {
+    fn arrows_meet_a_diamond_at_its_points() {
         let d = FlowShape::Decision;
         // Its points stay where they are.
         assert_eq!(
@@ -800,14 +798,14 @@ mod tests {
             d.edge_point(RECT, Side::Top, Point::new(180.0, 100.0)),
             Point::new(180.0, 100.0)
         );
-        // Halfway up its left side, it's halfway in.
+        // Anywhere else along a side, it moves to that side's point.
         assert_eq!(
             d.edge_point(RECT, Side::Left, Point::new(100.0, 125.0)),
-            Point::new(140.0, 125.0)
+            Point::new(100.0, 150.0)
         );
         assert_eq!(
             d.edge_point(RECT, Side::Bottom, Point::new(140.0, 200.0)),
-            Point::new(140.0, 175.0)
+            Point::new(180.0, 200.0)
         );
     }
 

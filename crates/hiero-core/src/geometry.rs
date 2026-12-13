@@ -6,10 +6,12 @@ use serde::{Deserialize, Serialize};
 /// Spacing between grid dots, in pixels. Elements snap to this grid.
 pub const GRID: f64 = 20.0;
 
-/// Size of a diagram's drawing area unless it's been made bigger, in pixels.
-pub const DEFAULT_CANVAS: Size = Size::new(2400.0, 1600.0);
-/// The biggest a diagram's drawing area can be made, in pixels.
-pub const MAX_CANVAS: Size = Size::new(12000.0, 8000.0);
+/// The smallest a diagram's drawing area is while editing, in pixels, such as for an empty
+/// diagram. It grows past this, in every direction, with what's on it.
+pub const MIN_CANVAS: Size = Size::new(1600.0, 1000.0);
+/// The working space kept round what's on a diagram, on all four sides, while editing, so there
+/// is always room to drag, resize, or drop past any edge.
+pub const CANVAS_MARGIN: f64 = 120.0;
 
 /// A position in pixels.
 #[derive(Debug, Clone, Copy, PartialEq, Default, Serialize, Deserialize)]

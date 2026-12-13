@@ -76,16 +76,17 @@ the same in every diagram type, in the editor and the exports: layers, component
 dividers, characteristics and protocol bars with their separators, logo boxes, and the instance
 oval.
 
-## Canvas size
+## Canvas
 
-Settings, on its Appearance tab, offers **Canvas size**: the width and height of the area elements can be placed on,
-in 20 px grid steps. It starts at 2400 × 1600 px, and can be made as big as 12000 × 8000 px, but no
-smaller than 2400 × 1600 px or than what's on it needs. Moving, resizing, adding, and pasting keep
-elements on it, the editor's paper shows it, and changing it is one undo step. It's stored as the
-diagram's `canvasWidth` and `canvasHeight`, each left out at its default, so files of diagrams
-that keep the default size stay as the prototype's. Agents set it with `update_diagram_details`.
-The prototype's canvas is always 2400 × 1600 px. Exports are cropped to what's drawn, so the
-canvas size doesn't change them.
+The area elements can be placed on grows and shrinks with what's on it, in every direction:
+while editing, the editor's paper is what's drawn with 120 px of room on all four sides, out to
+whole grid steps, and at least 1600 × 1000 px. It starts at the top-left corner while what's
+drawn does, so dropping a shape on an empty diagram never moves it, and grows up and to the
+left, past it, when elements are moved there; what's on screen stays put as it grows. The
+paper always fills the window, and dragging something near or past the window's edge scrolls
+that way, so there's always room to take it further. Nothing is stored for it: a
+`canvasWidth` or `canvasHeight` in a file from before is ignored, and left out of the file
+written. Exports are cropped to what's drawn, as before.
 
 ## Element properties
 

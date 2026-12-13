@@ -1,6 +1,6 @@
 # Flowchart
 
-**Type id:** `flowchart` · **Sub types:** none · **Has arrows:** yes (flows) · **Custom colors:** no (a fixed color per kind) · **Line weight:** medium by default
+**Type id:** `flowchart` · **Sub types:** none · **Has arrows:** yes (flows) · **Custom colors:** per step (each kind has its own by default) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-flowchart`; its shapes go in `hiero-core` next to C4's
 **Reference:** ISO 5807 flowchart symbols (no prototype: new in the Rust app)
 
@@ -16,8 +16,11 @@ removed, with no change of type or sub type.
 All sizes are in canvas pixels and multiples of the 20 px grid; every default height is a
 multiple of 40, so any two elements can be centred level with each other on the grid and an
 arrow between them runs straight into a diamond's point. Every element is resizable and has
-only a name, shown centred in its shape (14, semibold, wrapped to fit) unless the table says
-otherwise. Arrows end on each shape's drawn outline, not its box.
+a name, shown centred in its shape (14, semibold, wrapped to fit) unless the table says
+otherwise; a step also has a color. Arrows end on each shape's drawn outline, not its box, and
+a decision's at the points of its diamond. A start or end can be made as small as 80×40, a
+connector no smaller than it starts, and any other step down to 120×60 (or its own size, when
+that's smaller).
 
 ### Steps
 
@@ -96,6 +99,7 @@ purpose so the two can differ (lanes can run either way, for one).
 | Field | Applies to | Rule |
 |---|---|---|
 | Name | all | Required, at most 100 characters (connector: at most 3) |
+| Color | steps, note, connector | Radio, with a swatch of each: *Blue*, *Green*, *Red*, *Yellow*, *Orange*, *Purple*, *Teal*, *Cream*, *Grey*, or *White*. Stored as `color`, left out at the kind's own (below). |
 | Orientation | pool | Radio: *Horizontal* or *Vertical*. Stored as `orientation`: `"vertical"`, left out for horizontal. |
 | Lane | steps, note, connector | The lane it's in, or none |
 | Arrows list and Add arrow to | steps | Same as the other types |
@@ -103,7 +107,8 @@ purpose so the two can differ (lanes can run either way, for one).
 ## Arrows
 
 Arrows are straight lines between the facing sides of what they join, with the shared routing
-(straight across where the sides overlap), and ignore lane lines: an arrow that crosses one is
+(straight across where the sides overlap), and ignore lane lines. A decision's arrows meet it
+at the point of its diamond on that side, wherever the other end is: an arrow that crosses one is
 a handoff from one role to another. Their look follows from what they join, so there's no
 style to pick:
 
@@ -126,21 +131,25 @@ style to pick:
 
 ## Colors
 
-Fixed per kind, the same in the editor and the exports. Text is the usual dark text; the
-fills come from `hiero-core::palette` where a match exists.
+Each step kind has its own color, which a step's Color property can change; the same in the
+editor and the exports. Text is the usual dark text; the fills come from
+`hiero-core::palette` where a match exists.
 
-| Kinds | Fill | Border |
-|---|---|---|
-| Start | `#d5e8d4` | `#356b24` |
-| End | `#f8cecc` | `#9c3530` |
-| Decision | `#fff2cc` | `#9a7210` |
-| Process, subprocess, manual step, delay | `#dae8fc` | `#2d5f9e` |
-| Input / output | `#e1d5e7` | `#6c4fb3` |
-| Document, data store | `#d9eef1` | `#22727d` |
-| Connector | `#ffffff` | `#333333` |
-| Note | `#fbf8e3` | `#8f8640` |
-| Pool, lanes | `#ffffff` and `#f3f5f8`, headers `#e6e9f0` | `#333333` |
-| Arrows | – | `#333333` |
+| Color | Fill | Border | The default of |
+|---|---|---|---|
+| Blue | `#dae8fc` | `#2d5f9e` | Process, subprocess, manual step, delay |
+| Green | `#d5e8d4` | `#356b24` | Start |
+| Red | `#f8cecc` | `#9c3530` | End |
+| Yellow | `#fff2cc` | `#9a7210` | Decision |
+| Orange | `#ffe6cc` | `#b46504` | – |
+| Purple | `#e1d5e7` | `#6c4fb3` | Input / output |
+| Teal | `#d9eef1` | `#22727d` | Document, data store |
+| Cream | `#fbf8e3` | `#8f8640` | Note |
+| Grey | `#f5f5f5` | `#666666` | – |
+| White | `#ffffff` | `#333333` | Connector |
+
+Pools and lanes keep theirs: `#ffffff` and `#f3f5f8`, headers `#e6e9f0`, borders `#333333`.
+Arrows are `#333333`.
 
 ## Sub diagrams
 
@@ -182,7 +191,8 @@ A lane's position in its pool is its order in the elements, as with zones.
 
 - [x] Crate `hiero-flowchart` with the type registered in `hiero-registry` and the app (store migration 8)
 - [x] Steps: start, end, process, decision, input / output, subprocess, document, data store, manual step, delay, connector, note
-- [x] Arrows end on each shape's outline
+- [x] Arrows end on each shape's outline, and at a decision's points
+- [x] A color per step, its kind's by default
 - [x] Arrow looks follow what they join; labels; Yes/No defaults out of a decision
 - [x] Refused arrows (into a start, out of an end, and the rest)
 - [x] Connectors named in pairs
@@ -190,7 +200,7 @@ A lane's position in its pool is its order in the elements, as with zones.
 - [x] Vertical lanes, and turning a pool keeps each step's place along the flow
 - [x] Free-form steps and pools on the same diagram
 - [x] Add diagram on a subprocess (shared: any element)
-- [x] Line thickness, canvas size, view mode, sub diagrams and links, cut/copy/paste (shared)
+- [x] Line thickness, a canvas that grows with what's on it, view mode, sub diagrams and links, cut/copy/paste (shared)
 - [x] SVG and draw.io export
 - [x] MCP: `list_diagram_types`, the `arch-hiero://types/flowchart` resource, `edit_diagram`
 

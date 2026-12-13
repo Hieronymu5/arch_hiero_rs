@@ -2,89 +2,90 @@
 //! `utils/diagram-layout.ts`.
 
 use crate::geometry::{
-    DEFAULT_CANVAS, GRID, MAX_CANVAS, Point, Rect, Size, fmt_num, max_of, min_of, snap, snap_by,
+    CANVAS_MARGIN, GRID, MIN_CANVAS, Point, Rect, Size, max_of, min_of, snap, snap_by,
 };
 
-/// The whole of a canvas of size `canvas`.
-pub const fn canvas_rect(canvas: Size) -> Rect {
-    Rect::new(0.0, 0.0, canvas.width, canvas.height)
+/// `value` with a negative zero made positive, so it's written as `0`.
+fn unsigned_zero(value: f64) -> f64 {
+    value + 0.0
 }
 
-/// The part of a canvas of size `canvas` that shows a drawing covering `bounds`, as viewing
-/// shows it: the drawing with a one-grid margin, on whole grid steps, so there's no empty paper
-/// to scroll to. An empty drawing shows the whole canvas.
-pub fn viewed_area(bounds: Rect, canvas: Size) -> Rect {
+/// The drawing area needed to edit `rects`: their bounding box with `CANVAS_MARGIN` on all four
+/// sides, out to whole grid steps, and at least `MIN_CANVAS` wide and tall. It starts at the
+/// origin while what's drawn starts within the first `MIN_CANVAS` of it, so dropping a shape on
+/// an empty canvas never moves it, and grows up and to the left past the origin with what's
+/// moved there. With nothing drawn, it's `MIN_CANVAS` at the origin.
+pub fn canvas_bounds(rects: impl IntoIterator<Item = Rect>) -> Rect {
+    let mut rects = rects.into_iter().peekable();
+    if rects.peek().is_none() {
+        return Rect::from_parts(Point::default(), MIN_CANVAS);
+    }
+    let (left, top, right, bottom) = rects.fold(
+        (
+            f64::INFINITY,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::NEG_INFINITY,
+        ),
+        |(l, t, r, b), rect| {
+            (
+                l.min(rect.x),
+                t.min(rect.y),
+                r.max(rect.right()),
+                b.max(rect.bottom()),
+            )
+        },
+    );
+    let down = |value: f64| (value / GRID).floor() * GRID;
+    let up = |value: f64| (value / GRID).ceil() * GRID;
+    let start = |low: f64, room: f64| {
+        if low < 0.0 || low >= room {
+            unsigned_zero(down(low - CANVAS_MARGIN))
+        } else {
+            0.0
+        }
+    };
+    let x = start(left, MIN_CANVAS.width);
+    let y = start(top, MIN_CANVAS.height);
+    Rect::new(
+        x,
+        y,
+        (up(right + CANVAS_MARGIN) - x).max(MIN_CANVAS.width),
+        (up(bottom + CANVAS_MARGIN) - y).max(MIN_CANVAS.height),
+    )
+}
+
+/// The part of the canvas that shows a drawing covering `bounds`, as viewing shows it: the
+/// drawing with a one-grid margin on all four sides, on whole grid steps, so there's no empty
+/// paper to scroll to. An empty drawing shows `fallback`.
+pub fn viewed_area(bounds: Rect, fallback: Rect) -> Rect {
     if bounds.width <= 0.0 && bounds.height <= 0.0 {
-        return canvas_rect(canvas);
+        return fallback;
     }
     let down = |value: f64| ((value - GRID) / GRID).floor() * GRID;
     let up = |value: f64| ((value + GRID) / GRID).ceil() * GRID;
-    let left = down(bounds.x).max(0.0);
-    let top = down(bounds.y).max(0.0);
-    let right = up(bounds.right()).min(canvas.width).max(left);
-    let bottom = up(bounds.bottom()).min(canvas.height).max(top);
+    let left = unsigned_zero(down(bounds.x));
+    let top = unsigned_zero(down(bounds.y));
+    let right = up(bounds.right()).max(left);
+    let bottom = up(bounds.bottom()).max(top);
     Rect::new(left, top, right - left, bottom - top)
 }
 
-/// Where elements can be placed automatically on a canvas of size `canvas`: all of it less a
-/// one-grid margin.
-pub const fn canvas_area(canvas: Size) -> Rect {
-    Rect::new(GRID, GRID, canvas.width - GRID, canvas.height - GRID)
-}
-
-/// The smallest a canvas can be: its default size, or bigger to hold all of `rects`, rounded
-/// up to the grid.
-pub fn min_canvas(rects: impl IntoIterator<Item = Rect>) -> Size {
-    let up = |value: f64| (value / GRID).ceil() * GRID;
-    rects.into_iter().fold(DEFAULT_CANVAS, |min, r| {
-        Size::new(min.width.max(up(r.right())), min.height.max(up(r.bottom())))
-    })
-}
-
-/// Checks a canvas size: whole grid steps, from `min` (see `min_canvas`) to `MAX_CANVAS`.
-pub fn check_canvas(size: Size, min: Size) -> Result<(), String> {
-    let sides = [
-        (
-            "width",
-            size.width,
-            min.width,
-            DEFAULT_CANVAS.width,
-            MAX_CANVAS.width,
-        ),
-        (
-            "height",
-            size.height,
-            min.height,
-            DEFAULT_CANVAS.height,
-            MAX_CANVAS.height,
-        ),
-    ];
-    for (side, value, low, default, high) in sides {
-        if !value.is_finite() || value % GRID != 0.0 {
-            return Err(format!(
-                "The canvas {side} must be a multiple of {} px.",
-                fmt_num(GRID)
-            ));
-        }
-        if value < low {
-            let why = if low > default {
-                ", to hold what's on it"
-            } else {
-                ""
-            };
-            return Err(format!(
-                "The canvas {side} must be at least {} px{why}.",
-                fmt_num(low)
-            ));
-        }
-        if value > high {
-            return Err(format!(
-                "The canvas {side} must be at most {} px.",
-                fmt_num(high)
-            ));
-        }
+/// Where elements are placed automatically when added from the palette: from near the top
+/// left of what's drawn (or a grid step from the origin, with nothing drawn), at least a
+/// screenful across, and as far down as needed.
+pub fn placement_area(rects: &[Rect]) -> Rect {
+    let across = MIN_CANVAS.width - GRID * 2.0;
+    if rects.is_empty() {
+        return Rect::new(GRID, GRID, across, f64::INFINITY);
     }
-    Ok(())
+    let down = |value: f64| (value / GRID).floor() * GRID;
+    let left = down(min_of(f64::INFINITY, rects.iter().map(|r| r.x)));
+    let top = down(min_of(f64::INFINITY, rects.iter().map(|r| r.y)));
+    let right = (max_of(f64::NEG_INFINITY, rects.iter().map(Rect::right)) / GRID).ceil() * GRID;
+    let x = unsigned_zero(GRID.min(left));
+    let y = unsigned_zero(GRID.min(top));
+    Rect::new(x, y, across.max(right - x + GRID * 2.0), f64::INFINITY)
 }
 
 /// Size of a placed element when its kind doesn't set one. Both are multiples of the grid.
@@ -123,28 +124,26 @@ impl ContainerRect {
     }
 }
 
-/// Rounds a position to the nearest grid point and keeps an element of `size` fully on a
-/// canvas of size `canvas`.
-pub fn snap_to_canvas(p: Point, size: Size, canvas: Size) -> Point {
-    snap_to_canvas_by(p, size, canvas, GRID)
+/// Rounds a position to the nearest grid point.
+pub fn snap_to_grid(p: Point) -> Point {
+    snap_to_grid_by(p, GRID)
 }
 
-/// `p` snapped to a grid of `step`, such as half a grid square, and kept on the canvas.
-pub fn snap_to_canvas_by(p: Point, size: Size, canvas: Size, step: f64) -> Point {
+/// `p` snapped to a grid of `step`, such as half a grid square.
+pub fn snap_to_grid_by(p: Point, step: f64) -> Point {
     Point::new(
-        snap_by(p.x, step).max(0.0).min(canvas.width - size.width),
-        snap_by(p.y, step).max(0.0).min(canvas.height - size.height),
+        unsigned_zero(snap_by(p.x, step)),
+        unsigned_zero(snap_by(p.y, step)),
     )
 }
 
-/// The size an element can be resized to: snapped to the grid, no smaller than `min_size` or
-/// than needed to hold its children (for a container), and kept on a canvas of size `canvas`.
+/// The size an element can be resized to: snapped to the grid, and no smaller than `min_size`
+/// or than needed to hold its children (for a container).
 pub fn resize_element(
     element: &ContainerRect,
     desired: Size,
     min_size: Size,
     children: &[Rect],
-    canvas: Size,
 ) -> Size {
     let min = fit_container(
         &ContainerRect {
@@ -154,25 +153,22 @@ pub fn resize_element(
         children,
     );
     Size::new(
-        snap(desired.width)
-            .max(min.width)
-            .min(canvas.width - element.rect.x),
-        snap(desired.height)
-            .max(min.height)
-            .min(canvas.height - element.rect.y),
+        snap(desired.width).max(min.width),
+        snap(desired.height).max(min.height),
     )
 }
 
 /// Where an element goes when it's resized by moving its top-left corner to `desired`: its
-/// bottom-right corner stays put. The corner snaps to the grid and stays inside `bounds`. It
-/// can't come so close to the bottom-right corner that the element is smaller than `min_size`,
-/// and a container's corner stays clear of its children.
+/// bottom-right corner stays put. The corner snaps to the grid and, when there are `bounds`
+/// (such as the content area of the element's container), stays inside them. It can't come so
+/// close to the bottom-right corner that the element is smaller than `min_size`, and a
+/// container's corner stays clear of its children.
 pub fn resize_from_top_left(
     element: &ContainerRect,
     desired: Point,
     min_size: Size,
     children: &[Rect],
-    bounds: Rect,
+    bounds: Option<Rect>,
 ) -> Rect {
     let r = element.rect;
     let right = r.right();
@@ -185,8 +181,9 @@ pub fn resize_from_top_left(
         bottom - min_size.height,
         children.iter().map(|c| c.y - element.header),
     );
-    let x = snap(desired.x).max(bounds.x).min(max_x);
-    let y = snap(desired.y).max(bounds.y).min(max_y);
+    let (low_x, low_y) = bounds.map_or((f64::NEG_INFINITY, f64::NEG_INFINITY), |b| (b.x, b.y));
+    let x = unsigned_zero(snap(desired.x).max(low_x).min(max_x));
+    let y = unsigned_zero(snap(desired.y).max(low_y).min(max_y));
     Rect::new(x, y, right - x, bottom - y)
 }
 
@@ -210,16 +207,14 @@ pub fn content_area(container: &ContainerRect) -> Rect {
 }
 
 /// Where new children are placed automatically: inside the container's padding, under its
-/// header, and extending to the bottom of a canvas of size `canvas`, so the container can grow
-/// downwards.
-pub fn child_placement_area(container: &ContainerRect, canvas: Size) -> Rect {
+/// header, and as far down as needed, so the container can grow downwards.
+pub fn child_placement_area(container: &ContainerRect) -> Rect {
     let r = container.rect;
-    let y = r.y + container.header;
     Rect::new(
         r.x + container.padding,
-        y,
+        r.y + container.header,
         r.width - container.padding * 2.0,
-        canvas.height - y,
+        f64::INFINITY,
     )
 }
 
@@ -259,6 +254,9 @@ pub fn stacked_placement(container: &ContainerRect, siblings: &[Rect], height: f
 /// `size` doesn't overlap any `occupied` area and keeps a one-grid gap from it. Falls back to
 /// the area's top-left corner when it's full.
 pub fn find_free_position(occupied: &[Rect], size: Size, area: Rect) -> Point {
+    if size.width > area.width || size.height > area.height {
+        return area.position();
+    }
     let padded: Vec<Rect> = occupied
         .iter()
         .map(|r| {
@@ -325,84 +323,70 @@ mod tests {
 
     #[test]
     fn viewing_shows_the_drawing_with_a_margin_on_the_grid() {
-        let canvas = DEFAULT_CANVAS;
+        let fallback = Rect::from_parts(Point::default(), MIN_CANVAS);
         assert_eq!(
-            viewed_area(Rect::new(205.0, 100.0, 300.0, 150.0), canvas),
+            viewed_area(Rect::new(205.0, 100.0, 300.0, 150.0), fallback),
             Rect::new(180.0, 80.0, 360.0, 200.0)
         );
-        // Never past the canvas.
+        // Past the origin too.
         assert_eq!(
-            viewed_area(Rect::new(5.0, 10.0, canvas.width, 50.0), canvas),
-            Rect::new(0.0, 0.0, canvas.width, 80.0)
+            viewed_area(Rect::new(-205.0, 5.0, 100.0, 50.0), fallback),
+            Rect::new(-240.0, -20.0, 160.0, 100.0)
         );
-        assert_eq!(viewed_area(Rect::default(), canvas), canvas_rect(canvas));
+        assert_eq!(viewed_area(Rect::default(), fallback), fallback);
     }
 
     #[test]
-    fn snap_to_canvas_keeps_elements_on_the_canvas() {
-        let size = Size::new(160.0, 60.0);
-        let canvas = DEFAULT_CANVAS;
+    fn snapping_rounds_to_the_grid_anywhere() {
+        assert_eq!(snap_to_grid(Point::new(31.0, 49.0)), Point::new(40.0, 40.0));
         assert_eq!(
-            snap_to_canvas(Point::new(-30.0, 9.0), size, canvas),
-            Point::new(0.0, 0.0)
+            snap_to_grid(Point::new(-31.0, 3009.0)),
+            Point::new(-40.0, 3000.0)
         );
+        // Never a negative zero, which a file would show as -0.
+        assert!(snap_to_grid(Point::new(-4.0, -4.0)).x.is_sign_positive());
+    }
+
+    #[test]
+    fn the_canvas_grows_round_what_is_drawn() {
+        let empty = Rect::from_parts(Point::default(), MIN_CANVAS);
+        assert_eq!(canvas_bounds([]), empty);
+        // Something near the origin keeps it there, at its smallest.
         assert_eq!(
-            snap_to_canvas(Point::new(3000.0, 3000.0), size, canvas),
-            Point::new(2240.0, 1540.0)
+            canvas_bounds([Rect::new(100.0, 100.0, 200.0, 100.0)]),
+            empty
         );
+        // Past its right, it grows with a margin.
         assert_eq!(
-            snap_to_canvas(Point::new(3000.0, 3000.0), size, Size::new(4000.0, 2000.0)),
-            Point::new(3000.0, 1940.0)
+            canvas_bounds([Rect::new(1500.0, 100.0, 210.0, 100.0)]),
+            Rect::new(0.0, 0.0, 1840.0, 1000.0)
         );
+        // Moved up and left past the origin, it grows that way.
         assert_eq!(
-            snap_to_canvas(Point::new(31.0, 49.0), size, canvas),
-            Point::new(40.0, 40.0)
+            canvas_bounds([Rect::new(-50.0, -10.0, 100.0, 100.0)]),
+            Rect::new(-180.0, -140.0, 1600.0, 1000.0)
+        );
+        // Everything far from the origin: it starts near what's drawn.
+        assert_eq!(
+            canvas_bounds([Rect::new(3000.0, 2000.0, 100.0, 100.0)]),
+            Rect::new(2880.0, 1880.0, 1600.0, 1000.0)
         );
     }
 
     #[test]
-    fn the_smallest_canvas_holds_everything_on_it() {
-        assert_eq!(min_canvas([]), DEFAULT_CANVAS);
+    fn new_elements_go_near_the_top_left_of_what_is_drawn() {
         assert_eq!(
-            min_canvas([Rect::new(100.0, 100.0, 200.0, 100.0)]),
-            DEFAULT_CANVAS
+            placement_area(&[]),
+            Rect::new(20.0, 20.0, 1560.0, f64::INFINITY)
         );
-        assert_eq!(
-            min_canvas([Rect::new(2500.0, 100.0, 210.0, 100.0)]),
-            Size::new(2720.0, 1600.0)
-        );
-    }
-
-    #[test]
-    fn canvas_sizes_are_checked() {
-        let min = Size::new(2400.0, 2000.0);
-        assert_eq!(check_canvas(Size::new(4800.0, 3200.0), min), Ok(()));
-        assert_eq!(
-            check_canvas(Size::new(2410.0, 3200.0), min),
-            Err("The canvas width must be a multiple of 20 px.".into())
-        );
-        assert_eq!(
-            check_canvas(Size::new(2000.0, 3200.0), min),
-            Err("The canvas width must be at least 2400 px.".into())
-        );
-        assert_eq!(
-            check_canvas(Size::new(2400.0, 1800.0), min),
-            Err("The canvas height must be at least 2000 px, to hold what's on it.".into())
-        );
-        assert_eq!(
-            check_canvas(Size::new(2400.0, 8020.0), min),
-            Err("The canvas height must be at most 8000 px.".into())
-        );
+        let area = placement_area(&[Rect::new(-200.0, 40.0, 2000.0, 100.0)]);
+        assert_eq!((area.x, area.y, area.width), (-200.0, 20.0, 2040.0));
     }
 
     #[test]
     fn find_free_position_keeps_a_grid_gap() {
         let occupied = [Rect::new(20.0, 20.0, 160.0, 60.0)];
-        let p = find_free_position(
-            &occupied,
-            Size::new(160.0, 60.0),
-            canvas_area(DEFAULT_CANVAS),
-        );
+        let p = find_free_position(&occupied, Size::new(160.0, 60.0), placement_area(&occupied));
         assert_eq!(p, Point::new(200.0, 20.0));
     }
 
@@ -444,9 +428,18 @@ mod tests {
             Point::new(60.0, 61.0),
             MIN_CONTAINER_SIZE,
             &[],
-            canvas_rect(DEFAULT_CANVAS),
+            None,
         );
         assert_eq!(r, Rect::new(60.0, 60.0, 340.0, 240.0));
+        // With no container to stay in, it can go past the origin.
+        let r = resize_from_top_left(
+            &element,
+            Point::new(-60.0, -40.0),
+            MIN_CONTAINER_SIZE,
+            &[],
+            None,
+        );
+        assert_eq!(r, Rect::new(-60.0, -40.0, 460.0, 340.0));
     }
 
     #[test]
@@ -457,7 +450,6 @@ mod tests {
             Size::new(10.0, 10.0),
             MIN_CONTAINER_SIZE,
             &[Rect::new(20.0, 40.0, 240.0, 60.0)],
-            DEFAULT_CANVAS,
         );
         assert_eq!(s, Size::new(280.0, 120.0));
     }

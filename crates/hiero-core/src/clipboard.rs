@@ -8,9 +8,9 @@ use serde_json::{Map, Value};
 
 use crate::engine::{Conn, DiagramType, El, Engine, Placement, descendant_ids, list_labels};
 use crate::file_check::check_content;
-use crate::geometry::{GRID, Point, Rect};
+use crate::geometry::{GRID, MIN_CANVAS, Point, Rect};
 use crate::layout::{
-    canvas_area, child_placement_area, clamp_into, content_area, find_free_position, snap_to_canvas,
+    child_placement_area, clamp_into, content_area, find_free_position, snap_to_grid,
 };
 use crate::model::{ConnectionId, DiagramTypeId, ElementId};
 use crate::stored::{StoredConnection, StoredElement};
@@ -244,19 +244,15 @@ impl<T: DiagramType> Engine<T> {
                     .find(|c| c.rect.contains_point(root.rect.center()));
                 let placement = match parent {
                     Some(parent) => Placement {
-                        position: snap_to_canvas(
-                            clamp_into(
-                                root.rect.position(),
-                                size,
-                                content_area(&parent.container_rect()),
-                            ),
+                        position: snap_to_grid(clamp_into(
+                            root.rect.position(),
                             size,
-                            self.canvas(),
-                        ),
+                            content_area(&parent.container_rect()),
+                        )),
                         parent_id: Some(parent.id().clone()),
                     },
                     None => Placement {
-                        position: snap_to_canvas(root.rect.position(), size, self.canvas()),
+                        position: snap_to_grid(root.rect.position()),
                         parent_id: None,
                     },
                 };
@@ -323,7 +319,7 @@ impl<T: DiagramType> Engine<T> {
             let position = find_free_position(
                 &siblings,
                 bounds.size(),
-                child_placement_area(&target.container_rect(), self.canvas()),
+                child_placement_area(&target.container_rect()),
             );
             return Point::new(position.x - left, position.y - top);
         }
@@ -334,7 +330,7 @@ impl<T: DiagramType> Engine<T> {
                     .any(|e| e.kind == r.kind && e.x == r.x + step && e.y == r.y + step)
             })
         };
-        let steps = (canvas_area(self.canvas()).right() / GRID) as u32;
+        let steps = (MIN_CANVAS.width / GRID) as u32;
         let step = (0..steps)
             .map(|n| f64::from(n) * GRID)
             .find(|step| !taken(*step))

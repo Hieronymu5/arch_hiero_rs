@@ -10,7 +10,7 @@ use std::collections::HashMap;
 use hiero_core::engine::{Dir, El, Engine, Laid, Placement, ResizeLimits, descendant_ids};
 use hiero_core::geometry::{Point, Rect, Size, max_of};
 use hiero_core::layout::{
-    ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container, snap_to_canvas,
+    ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container, snap_to_grid,
 };
 use hiero_core::model::ElementId;
 
@@ -330,7 +330,7 @@ pub fn step_out_of_lane(eng: &mut FEngine, element: &FLaid, dir: Dir) -> bool {
         .rev()
         .find(|c| c.id() != element.id() && c.rect.contains_point(middle))
         .cloned();
-    let snapped = snap_to_canvas(out, r.size(), eng.canvas());
+    let snapped = snap_to_grid(out);
     let placement = Placement {
         position: next
             .as_ref()

@@ -12,7 +12,7 @@ use hiero_core::engine::{
     Conn, Corner, DiagramType, Dir, El, Engine, Laid, Placement, validate_label,
 };
 use hiero_core::geometry::{GRID, Point, Rect, Size};
-use hiero_core::layout::{canvas_rect, viewed_area};
+use hiero_core::layout::viewed_area;
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::{ArrowText, HOVER_EXTRA_WIDTH, link_mark, link_mark_corner};
 use hiero_core::model::{ColorScheme, ConnectionId, DiagramId, ElementId, KindInfo, LineWeight};
@@ -529,12 +529,20 @@ fn paper_colors(dark: bool) -> (Color32, Color32) {
         (Color32::WHITE, Color32::from_gray(232))
     }
 }
-/// The size of handles on screen, whatever the zoom.
-const HANDLE: f32 = 12.0;
+/// The size of resize handles on screen, whatever the zoom.
+const HANDLE: f32 = 10.0;
+/// The square round a resize handle's corner that grabs it: small, so a small element (such as
+/// a 40px connector) keeps room between its handles to be grabbed and moved.
+const HANDLE_TARGET: f32 = 14.0;
 /// The least a diagram is zoomed to fit the view when it's first viewed, so what can be pressed
 /// on it stays large enough to press.
 const FIT_MIN: f32 = 0.5;
 const CONNECT_RADIUS: f32 = 7.0;
+
+/// How near an edge of the view, in points, something dragged starts it scrolling that way, and
+/// how far it scrolls each frame at most.
+const EDGE_SCROLL_ZONE: f32 = 20.0;
+const EDGE_SCROLL_SPEED: f32 = 12.0;
 
 /// How far the pointer may move, in points, for a press and release to count as a click.
 const CLICK_SLOP: f32 = 4.0;
@@ -614,6 +622,9 @@ pub fn set_grid_mode(ctx: &egui::Context, mode: GridMode) {
 pub struct Editor<T: DiagramView> {
     pub eng: Engine<T>,
     view: View,
+    /// Where the pointer is, in canvas pixels, while something is dragged: the paper reaches
+    /// it, so the view can follow it past the canvas's edge into new space.
+    drag_pointer: Point,
     /// The perspective shown, such as "Security": each element's value from it, viewing or
     /// editing.
     perspective: Option<String>,
@@ -739,10 +750,11 @@ fn distance_to_segment(p: Pos2, a: Pos2, b: Pos2) -> f32 {
 
 impl<T: DiagramView> Editor<T> {
     pub fn new(eng: Engine<T>, salt: Id) -> Self {
-        let view = View::default().with_canvas(eng.canvas());
+        let view = View::default().with_paper(eng.canvas());
         Self {
             eng,
             view,
+            drag_pointer: Point::default(),
             perspective: None,
             fit_pending: false,
             fit_exact: false,
@@ -833,16 +845,17 @@ impl<T: DiagramView> Editor<T> {
         self.eng.set_line_weight(weight);
     }
 
-    /// Sizes the drawing area, which the paper shows. It can't be made smaller than what's on
-    /// it needs (see `min_canvas`).
-    pub fn set_canvas(&mut self, size: Size) {
-        self.eng.set_canvas(size);
-        self.view = self.view.with_canvas(self.eng.canvas());
-    }
-
-    /// The smallest the drawing area can be: its default size, or bigger to hold everything.
-    pub fn min_canvas(&self) -> Size {
-        self.eng.min_canvas()
+    /// The paper while editing: the canvas, which grows and shrinks with what's drawn, reaching
+    /// the pointer while something's dragged, and everything `viewport` shows now, so the paper
+    /// fills it and what's on screen stays put as the canvas grows or shrinks.
+    fn editing_paper(&self, viewport: egui::Rect) -> Rect {
+        let canvas = self.eng.canvas();
+        let reach = self.dragging_on_canvas().then(|| {
+            Rect::new(self.drag_pointer.x, self.drag_pointer.y, 0.0, 0.0)
+                .expand(hiero_core::geometry::CANVAS_MARGIN)
+        });
+        hiero_core::tags::bounds_of([canvas, self.view.shown(viewport)].into_iter().chain(reach))
+            .unwrap_or(canvas)
     }
 
     /// How the canvas is zoomed and scrolled.
@@ -2120,14 +2133,9 @@ impl<T: DiagramView> Editor<T> {
                 std::iter::once(self.still_scene().bounds).chain(badges),
             )
             .unwrap_or_default();
-            let canvas = self.eng.canvas();
-            let canvas = Size::new(
-                canvas.width.max(bounds.right() + GRID),
-                canvas.height.max(bounds.bottom() + GRID),
-            );
-            viewed_area(bounds, canvas)
+            viewed_area(bounds, self.eng.canvas())
         } else {
-            canvas_rect(self.eng.canvas())
+            self.editing_paper(rect)
         };
         self.view = self.view.with_paper(area);
         // While viewing, a drawing smaller than the window sits in its top-left corner.
@@ -2325,7 +2333,7 @@ impl<T: DiagramView> Editor<T> {
         let (light_text, dark_text) = crate::theme::foregrounds(painter.ctx());
         let text = if dark { dark_text } else { light_text };
         let dot = text.grid(Color32::from_rgb(gray[0], gray[1], gray[2]));
-        let paper = xf.rect(canvas_rect(self.eng.canvas())).intersect(clip);
+        let paper = xf.rect(self.editing_paper(clip)).intersect(clip);
         let first_x = ((paper.min.x - xf.origin.x) / step).ceil();
         let first_y = ((paper.min.y - xf.origin.y) / step).ceil();
         if mode == GridMode::Lines {
@@ -2593,6 +2601,9 @@ impl<T: DiagramView> Editor<T> {
             response.request_focus();
             self.press(pos, world, modifiers, xf);
         } else if down {
+            if self.edge_scroll(pos, rect) {
+                response.ctx.request_repaint();
+            }
             self.drag_to(pos, world, rect);
         }
         if released {
@@ -2728,7 +2739,7 @@ impl<T: DiagramView> Editor<T> {
         if let Some(selected) = self.eng.selected().cloned() {
             for corner in self.handles(&selected) {
                 let c = xf.pos(Engine::<T>::handle_position(&selected, corner));
-                if (c - pos).length() <= HANDLE {
+                if egui::Rect::from_center_size(c, Vec2::splat(HANDLE_TARGET)).contains(pos) {
                     self.drag = Drag::Resize {
                         id: selected.id().clone(),
                         corner,
@@ -2741,7 +2752,7 @@ impl<T: DiagramView> Editor<T> {
             }
             if T::ID.has_arrows()
                 && Engine::<T>::can_connect_from(&selected)
-                && (self.connect_handle(&xf, &selected) - pos).length() <= CONNECT_RADIUS + 3.0
+                && (self.connect_handle(&xf, &selected) - pos).length() <= CONNECT_RADIUS + 2.0
             {
                 self.drag = Drag::Connect {
                     source: selected.id().clone(),
@@ -2851,7 +2862,44 @@ impl<T: DiagramView> Editor<T> {
         );
     }
 
+    /// Whether something is being dragged on the canvas, rather than the canvas itself.
+    fn dragging_on_canvas(&self) -> bool {
+        matches!(
+            self.drag,
+            Drag::Move { .. } | Drag::Resize { .. } | Drag::Connect { .. } | Drag::Select { .. }
+        )
+    }
+
+    /// Scrolls the view while something is dragged near or past one of its edges, faster the
+    /// further past, so it can be taken into new space. Returns whether it scrolled.
+    fn edge_scroll(&mut self, pos: Pos2, rect: egui::Rect) -> bool {
+        if !self.dragging_on_canvas() {
+            return false;
+        }
+        let speed = |over: f32| {
+            if over <= 0.0 {
+                0.0
+            } else {
+                (over / EDGE_SCROLL_ZONE).min(1.0) * EDGE_SCROLL_SPEED
+            }
+        };
+        let by = Vec2::new(
+            speed(pos.x - (rect.max.x - EDGE_SCROLL_ZONE))
+                - speed(rect.min.x + EDGE_SCROLL_ZONE - pos.x),
+            speed(pos.y - (rect.max.y - EDGE_SCROLL_ZONE))
+                - speed(rect.min.y + EDGE_SCROLL_ZONE - pos.y),
+        );
+        if by == Vec2::ZERO {
+            return false;
+        }
+        let before = self.view.scroll;
+        self.view.scroll -= by;
+        self.view.clamp(rect);
+        self.view.scroll != before
+    }
+
     fn drag_to(&mut self, pos: Pos2, world: Point, rect: egui::Rect) {
+        self.drag_pointer = world;
         match &mut self.drag {
             Drag::None => {}
             Drag::Pan { scroll, pointer } => {
@@ -3309,11 +3357,9 @@ pub trait DiagramEditor {
     fn replace_content(&mut self, content: &StoredContent) -> Result<(), ContentError>;
     fn set_colors(&mut self, overrides: &BTreeMap<String, String>);
     fn set_line_weight(&mut self, weight: LineWeight);
-    fn set_canvas(&mut self, size: Size);
     /// Sets the diagram's sub type and its type's own fields, such as a C4 diagram's
     /// `compact`, which can change how it's drawn and what it allows.
     fn set_settings(&mut self, settings: hiero_core::engine::DiagramSettings);
-    fn min_canvas(&self) -> Size;
     fn scene(&self) -> Scene;
     fn has_content(&self) -> bool;
     fn show_help(&mut self) -> &mut bool;
@@ -3453,20 +3499,12 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         }
     }
 
-    fn set_canvas(&mut self, size: Size) {
-        Editor::set_canvas(self, size);
-    }
-
     fn set_settings(&mut self, settings: hiero_core::engine::DiagramSettings) {
         if *self.eng.settings() != settings {
             self.eng.set_settings(settings);
             self.scene_cache = None;
             self.tag.cache.clear();
         }
-    }
-
-    fn min_canvas(&self) -> Size {
-        Editor::min_canvas(self)
     }
 
     fn scene(&self) -> Scene {

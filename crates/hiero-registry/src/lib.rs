@@ -19,7 +19,7 @@ use hiero_core::export::drawio::{Heading, Stamp};
 use hiero_core::export::svg::scene_to_svg;
 use hiero_core::file::{DiagramFileError, SubDiagram, diagram_from_json, read_zip_files};
 use hiero_core::file_check;
-use hiero_core::geometry::{Rect, Size};
+use hiero_core::geometry::Rect;
 use hiero_core::model::{ColorScheme, DiagramId, DiagramTypeId, ElementId, LineWeight, Resizable};
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent, StoredDiagram};
@@ -95,9 +95,6 @@ pub trait TypeOps: Send + Sync {
     ) -> Result<StoredContent, ContentError>;
     /// Each element's laid-out area, in drawing order.
     fn layout(&self, diagram: &StoredDiagram) -> Result<Vec<(ElementId, Rect)>, ContentError>;
-    /// The smallest the diagram's canvas can be: its default size, or bigger to hold
-    /// everything on it.
-    fn min_canvas(&self, diagram: &StoredDiagram) -> Result<Size, ContentError>;
     /// The diagram drawn.
     fn scene(&self, diagram: &StoredDiagram) -> Result<Scene, ContentError>;
     /// The palette, for agents.
@@ -235,7 +232,7 @@ impl Drawn for Flowchart {
     fn scene(eng: &Engine<Self>) -> Scene {
         hiero_flowchart::scene::scene(eng)
     }
-    const PROPS_DOC: &'static str = "A flowchart maps out a process. A new one starts with a start and an end. Elements have only a name, drawn inside their shape: start and end (pills; nothing leads into a start or out of an end), process (box), decision (diamond; its name is a question, and each arrow out is labelled), input-output (parallelogram), subprocess (box with doubled sides; it can open another flowchart), document (wavy bottom), data-store (cylinder), manual (trapezoid), delay (D shape), connector (40 × 40 circle; its name is at most 3 characters, such as \"A\", and matches its other end), note (folded corner; linked to at most one element). For swimlanes, add a pool (a frame named after the process; it starts with two lanes, \"Lane 1\" and \"Lane 2\") and name its lanes after who does the steps; put each step in its lane with parent_id. A lane added with parent_id of a pool goes after its last lane; lanes fill their pool and stack in order, so positions only set their order. Pool props: {orientation: \"vertical\" (lanes are columns and the flow goes down; omit for rows, the flow going right)}; changing it turns the lanes and keeps each step's place along the flow. Steps have no props; a flowchart can mix steps in lanes with steps outside any pool. Pools and lanes take no arrows. Arrow props: {label (≤ 40), such as \"Yes\" or \"No\"}; a decision's first two arrows out start as Yes and No. Arrows to or from a data store or document are drawn dashed (data), and a note's dotted with no head.";
+    const PROPS_DOC: &'static str = "A flowchart maps out a process. A new one starts with a start and an end. Elements have a name, drawn inside their shape: start and end (pills; nothing leads into a start or out of an end), process (box), decision (diamond; its name is a question, and each arrow out is labelled), input-output (parallelogram), subprocess (box with doubled sides; it can open another flowchart), document (wavy bottom), data-store (cylinder), manual (trapezoid), delay (D shape), connector (40 × 40 circle; its name is at most 3 characters, such as \"A\", and matches its other end), note (folded corner; linked to at most one element). For swimlanes, add a pool (a frame named after the process; it starts with two lanes, \"Lane 1\" and \"Lane 2\") and name its lanes after who does the steps; put each step in its lane with parent_id. A lane added with parent_id of a pool goes after its last lane; lanes fill their pool and stack in order, so positions only set their order. Pool props: {orientation: \"vertical\" (lanes are columns and the flow goes down; omit for rows, the flow going right)}; changing it turns the lanes and keeps each step's place along the flow. Step props: {color: \"blue\" | \"green\" | \"red\" | \"yellow\" | \"orange\" | \"purple\" | \"teal\" | \"cream\" | \"grey\" | \"white\" (omit for the kind's own: green for a start, red for an end, yellow for a decision, purple for input-output, teal for a document or data store, white for a connector, cream for a note, and blue for the others)}; a flowchart can mix steps in lanes with steps outside any pool. Pools and lanes take no arrows. Arrow props: {label (≤ 40), such as \"Yes\" or \"No\"}; a decision's first two arrows out start as Yes and No, and a decision's arrows meet its diamond at its points. Arrows to or from a data store or document are drawn dashed (data), and a note's dotted with no head.";
 }
 
 impl Drawn for Sequence {
@@ -280,15 +277,14 @@ pub fn engine_for<T: DiagramType>(
     ))
 }
 
-/// An engine for a stored diagram, to edit: with its colours and canvas.
+/// An engine for a stored diagram, to edit: with its colours and settings.
 pub fn diagram_engine<T: DiagramType>(diagram: &StoredDiagram) -> Result<Engine<T>, ContentError> {
     let mut eng = engine_for::<T>(&diagram.content, &diagram.colors)?;
-    eng.set_canvas(diagram.canvas());
     eng.set_settings(diagram.settings());
     Ok(eng)
 }
 
-/// An engine for a stored diagram, to draw: with its colours, canvas, and line weight.
+/// An engine for a stored diagram, to draw: with its colours, settings, and line weight.
 fn drawing_engine<T: DiagramType>(diagram: &StoredDiagram) -> Result<Engine<T>, ContentError> {
     let mut eng = diagram_engine::<T>(diagram)?;
     eng.set_line_weight(diagram.line_weight());
@@ -372,10 +368,6 @@ impl<T: Drawn> TypeOps for Entry<T> {
             .iter()
             .map(|l| (l.el.id.clone(), l.rect))
             .collect())
-    }
-
-    fn min_canvas(&self, diagram: &StoredDiagram) -> Result<Size, ContentError> {
-        Ok(engine_for::<T>(&diagram.content, &diagram.colors)?.min_canvas())
     }
 
     fn scene(&self, diagram: &StoredDiagram) -> Result<Scene, ContentError> {
@@ -690,7 +682,6 @@ pub fn new_diagram(
         },
         colors: BTreeMap::new(),
         line_weight: None,
-        canvas: None,
         subtype: None,
         tags: Vec::new(),
         scenes: Vec::new(),

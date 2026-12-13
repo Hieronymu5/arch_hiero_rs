@@ -12,7 +12,6 @@ use std::path::{Path, PathBuf};
 pub mod locations;
 
 use hiero_core::file::{SubDiagram, diagram_from_json, diagram_to_json};
-use hiero_core::geometry::Size;
 use hiero_core::history::{DiagramSnapshot, content_hash};
 use hiero_core::model::{
     ConnectionId, DiagramId, DiagramMeta, DiagramTypeId, ElementId, LineWeight, now_rfc3339,
@@ -505,6 +504,93 @@ CREATE INDEX diagrams_by_name ON diagrams(name COLLATE NOCASE);
 CREATE INDEX diagrams_by_parent ON diagrams(parent_diagram_id);
 ";
 
+/// The canvas grows with what's on a diagram, so its size is no longer kept: the columns go,
+/// and the diagrams that had one are noted for `rehash_without_canvas`.
+const MIGRATION_14: &str = r"
+CREATE TABLE canvas_rehash AS
+  SELECT id FROM diagrams WHERE canvas_width IS NOT NULL OR canvas_height IS NOT NULL;
+
+CREATE TABLE diagrams_14 (
+  id                TEXT PRIMARY KEY,
+  type              TEXT NOT NULL CHECK (type IN ('conceptual', 'physical', 'deployed-component',
+                                                  'c4', 'flowchart', 'sequence',
+                                                  'high-level-conceptual', 'c4-model')),
+  name              TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 100),
+  description       TEXT CHECK (description IS NULL OR length(description) <= 1000),
+  colors            TEXT CHECK (colors IS NULL OR json_valid(colors)),
+  content_hash      TEXT NOT NULL,
+  revision          INTEGER NOT NULL DEFAULT 0,
+  next_version      INTEGER NOT NULL DEFAULT 1,
+  created_at        TEXT NOT NULL,
+  updated_at        TEXT NOT NULL,
+  line_weight       TEXT CHECK (line_weight IS NULL OR line_weight IN ('thin', 'medium', 'thick')),
+  parent_diagram_id TEXT REFERENCES diagrams(id) ON DELETE CASCADE,
+  subtype           TEXT CHECK (subtype IS NULL OR length(subtype) > 0),
+  tags              TEXT CHECK (tags IS NULL OR json_valid(tags)),
+  scenes            TEXT CHECK (scenes IS NULL OR json_valid(scenes)),
+  fields            TEXT CHECK (fields IS NULL OR json_valid(fields))
+) STRICT;
+INSERT INTO diagrams_14 (id, type, name, description, colors, content_hash, revision,
+                         next_version, created_at, updated_at, line_weight, parent_diagram_id,
+                         subtype, tags, scenes, fields)
+  SELECT id, type, name, description, colors, content_hash, revision, next_version, created_at,
+         updated_at, line_weight, parent_diagram_id, subtype, tags, scenes, fields
+  FROM diagrams;
+DROP TABLE diagrams;
+ALTER TABLE diagrams_14 RENAME TO diagrams;
+
+CREATE TRIGGER diagrams_type_is_fixed BEFORE UPDATE OF type ON diagrams
+WHEN NEW.type <> OLD.type
+BEGIN SELECT RAISE(ABORT, 'A diagram''s type can''t be changed.'); END;
+CREATE INDEX diagrams_by_name ON diagrams(name COLLATE NOCASE);
+CREATE INDEX diagrams_by_parent ON diagrams(parent_diagram_id);
+";
+
+/// A hash covered a diagram's canvas size where it had one, so the hashes of those diagrams,
+/// and of the versions that kept a size, are worked out again without it, and the versions'
+/// snapshots written without it. A version that matched the diagram still does.
+fn rehash_without_canvas(tx: &Transaction<'_>) -> rusqlite_migration::HookResult {
+    let hook = |e: StoreError| rusqlite_migration::HookError::Hook(e.to_string());
+    let ids: Vec<String> = tx
+        .prepare("SELECT id FROM canvas_rehash")?
+        .query_map([], |row| row.get(0))?
+        .collect::<std::result::Result<_, _>>()?;
+    for id in ids {
+        if let Some(record) = read_record(tx, &DiagramId(id.clone())).map_err(hook)? {
+            tx.execute(
+                "UPDATE diagrams SET content_hash = ?2 WHERE id = ?1",
+                params![id, content_hash(&record.diagram)],
+            )?;
+        }
+    }
+    tx.execute_batch("DROP TABLE canvas_rehash;")?;
+    let versions: Vec<(String, i64, String)> = tx
+        .prepare(
+            "SELECT diagram_id, version, snapshot FROM diagram_versions
+             WHERE json_extract(snapshot, '$.canvasWidth') IS NOT NULL
+                OR json_extract(snapshot, '$.canvasHeight') IS NOT NULL",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
+        .collect::<std::result::Result<_, _>>()?;
+    for (id, version, snapshot) in versions {
+        let value: Value = serde_json::from_str(&snapshot)
+            .map_err(|e| rusqlite_migration::HookError::Hook(e.to_string()))?;
+        let diagram =
+            diagram_from_json(&value).map_err(|e| rusqlite_migration::HookError::Hook(e.0))?;
+        tx.execute(
+            "UPDATE diagram_versions SET content_hash = ?3, snapshot = ?4
+             WHERE diagram_id = ?1 AND version = ?2",
+            params![
+                id,
+                version,
+                content_hash(&diagram),
+                serde_json::to_string(&diagram_to_json(&diagram)).expect("snapshots serialise"),
+            ],
+        )?;
+    }
+    Ok(())
+}
+
 fn migrations() -> Migrations<'static> {
     Migrations::new(vec![
         M::up(MIGRATION_1),
@@ -520,6 +606,7 @@ fn migrations() -> Migrations<'static> {
         M::up(MIGRATION_11),
         M::up(MIGRATION_12),
         M::up(MIGRATION_13),
+        M::up_with_hook(MIGRATION_14, rehash_without_canvas),
     ])
 }
 
@@ -1145,7 +1232,7 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
     let row = conn
         .query_row(
             "SELECT type, name, description, colors, created_at, updated_at, revision,
-                    line_weight, canvas_width, canvas_height, subtype, tags, scenes, fields
+                    line_weight, subtype, tags, scenes, fields
              FROM diagrams WHERE id = ?1",
             params![id.0],
             |row| {
@@ -1158,12 +1245,10 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
                     row.get::<_, String>(5)?,
                     row.get::<_, i64>(6)?,
                     row.get::<_, Option<String>>(7)?,
-                    row.get::<_, Option<f64>>(8)?,
-                    row.get::<_, Option<f64>>(9)?,
+                    row.get::<_, Option<String>>(8)?,
+                    row.get::<_, Option<String>>(9)?,
                     row.get::<_, Option<String>>(10)?,
                     row.get::<_, Option<String>>(11)?,
-                    row.get::<_, Option<String>>(12)?,
-                    row.get::<_, Option<String>>(13)?,
                 ))
             },
         )
@@ -1177,8 +1262,6 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
         updated_at,
         revision,
         line_weight,
-        canvas_width,
-        canvas_height,
         subtype,
         tags,
         scenes,
@@ -1186,11 +1269,6 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
     )) = row
     else {
         return Ok(None);
-    };
-    let canvas = match (canvas_width, canvas_height) {
-        (Some(width), Some(height)) => Some(Size::new(width, height)),
-        (None, None) => None,
-        _ => return Err(StoreError::Corrupt("A canvas has only one side.".into())),
     };
     let line_weight = match line_weight {
         Some(text) => Some(
@@ -1255,7 +1333,6 @@ fn read_record(conn: &Connection, id: &DiagramId) -> Result<Option<Record>> {
             },
             colors,
             line_weight,
-            canvas,
             subtype,
             tags: read_list(tags.as_deref(), "tags")?,
             scenes: read_list(scenes.as_deref(), "scenes")?,
@@ -1295,8 +1372,8 @@ fn insert_diagram(tx: &Transaction<'_>, diagram: &StoredDiagram) -> Result<()> {
     tx.execute(
         "INSERT INTO diagrams (id, type, name, description, colors, line_weight, content_hash,
                                revision, next_version, created_at, updated_at,
-                               canvas_width, canvas_height, subtype, tags, scenes, fields)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 1, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)",
+                               subtype, tags, scenes, fields)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 0, 1, ?8, ?9, ?10, ?11, ?12, ?13)",
         params![
             m.id.0,
             m.diagram_type.as_str(),
@@ -1307,8 +1384,6 @@ fn insert_diagram(tx: &Transaction<'_>, diagram: &StoredDiagram) -> Result<()> {
             content_hash(diagram),
             m.created_at,
             m.updated_at,
-            diagram.canvas.map(|c| c.width),
-            diagram.canvas.map(|c| c.height),
             diagram.subtype,
             list_json(&diagram.tags),
             list_json(&diagram.scenes),
@@ -1368,8 +1443,7 @@ fn write_record(tx: &Transaction<'_>, diagram: &StoredDiagram, revision: i64) ->
     let changed = tx.execute(
         "UPDATE diagrams SET name = ?2, description = ?3, colors = ?4, line_weight = ?5,
                 content_hash = ?6, revision = revision + 1, updated_at = ?7,
-                canvas_width = ?9, canvas_height = ?10, subtype = ?11, tags = ?12,
-                scenes = ?13, fields = ?14
+                subtype = ?9, tags = ?10, scenes = ?11, fields = ?12
          WHERE id = ?1 AND revision = ?8",
         params![
             m.id.0,
@@ -1380,8 +1454,6 @@ fn write_record(tx: &Transaction<'_>, diagram: &StoredDiagram, revision: i64) ->
             content_hash(diagram),
             now_rfc3339(),
             revision,
-            diagram.canvas.map(|c| c.width),
-            diagram.canvas.map(|c| c.height),
             diagram.subtype,
             list_json(&diagram.tags),
             list_json(&diagram.scenes),
@@ -1449,7 +1521,6 @@ mod tests {
             },
             colors: BTreeMap::new(),
             line_weight: None,
-            canvas: None,
             subtype: None,
             tags: Vec::new(),
             scenes: Vec::new(),
@@ -1601,23 +1672,41 @@ mod tests {
     }
 
     #[test]
-    fn canvas_sizes_are_kept_in_records_and_versions() {
-        let mut store = Store::open_in_memory().unwrap();
-        let record = store
-            .create(&diagram("d1", DiagramTypeId::Conceptual))
+    fn a_canvas_size_is_dropped_and_its_diagrams_stay_saved() {
+        // A database from before, with a diagram whose canvas was made bigger, saved as a
+        // version with that size.
+        let mut conn = Connection::open_in_memory().unwrap();
+        migrations().to_version(&mut conn, 13).unwrap();
+        let d = diagram("d", DiagramTypeId::Conceptual);
+        let mut snapshot = diagram_to_json(&d);
+        snapshot["canvasWidth"] = json!(4800);
+        snapshot["canvasHeight"] = json!(1600);
+        conn.execute(
+            "INSERT INTO diagrams (id, type, name, content_hash, created_at, updated_at,
+                                   canvas_width, canvas_height, next_version)
+             VALUES ('d', 'conceptual', 'Overview', 'old', '', '', 4800, 1600, 2)",
+            [],
+        )
+        .unwrap();
+        let tx = conn.transaction().unwrap();
+        insert_content(&tx, &"d".into(), &d.content).unwrap();
+        tx.commit().unwrap();
+        conn.execute(
+            "INSERT INTO diagram_versions (diagram_id, version, saved_at, content_hash, snapshot)
+             VALUES ('d', 1, '', 'old too', ?1)",
+            params![snapshot.to_string()],
+        )
+        .unwrap();
+        let store = Store::setup(conn).unwrap();
+        let summary = store.list().unwrap().remove(0);
+        assert_eq!(summary.status.label(), "Release · v1");
+        let version = store.get_version(&"d".into(), 1).unwrap().unwrap();
+        assert_eq!(version.content, d.content);
+        let kept: String = store
+            .conn
+            .query_row("SELECT snapshot FROM diagram_versions", [], |r| r.get(0))
             .unwrap();
-        assert_eq!(record.diagram.canvas, None);
-        let mut bigger = record.diagram.clone();
-        bigger.set_canvas(Size::new(4800.0, 3200.0));
-        store.save(&bigger, Some(record.revision)).unwrap();
-        let got = store.get(&"d1".into()).unwrap().unwrap().diagram;
-        assert_eq!(got.canvas, Some(Size::new(4800.0, 3200.0)));
-        assert_eq!(store.status(&"d1".into()).unwrap().label(), "Draft · v1");
-        assert_eq!(store.save_version(&"d1".into(), None).unwrap(), Some(2));
-        let v2 = store.get_version(&"d1".into(), 2).unwrap().unwrap();
-        assert_eq!(v2.canvas(), Size::new(4800.0, 3200.0));
-        let (reverted, _) = store.revert_to_version(&"d1".into(), 1, None).unwrap();
-        assert_eq!(reverted.diagram.canvas, None);
+        assert!(!kept.contains("canvasWidth"));
     }
 
     #[test]

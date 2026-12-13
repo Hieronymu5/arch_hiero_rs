@@ -359,7 +359,7 @@ impl DiagramType for DeployedComponent {
             !is_layer(&s.el) && s.el.parent_id.as_ref() == layer.as_ref().map(Laid::id)
         });
         let width = component_size(Some("")).width;
-        let x = after.as_ref().map_or(eng.canvas().width, |a| {
+        let x = after.as_ref().map_or(eng.canvas().right(), |a| {
             a.rect.x + a.rect.width / 2.0 - width / 2.0
         });
         eng.add(
@@ -519,7 +519,7 @@ impl DiagramType for DeployedComponent {
             eng.base_commit_move(
                 id,
                 Placement {
-                    position: Point::new(eng.canvas().width, y),
+                    position: Point::new(eng.canvas().right(), y),
                     parent_id,
                 },
                 Some(with),

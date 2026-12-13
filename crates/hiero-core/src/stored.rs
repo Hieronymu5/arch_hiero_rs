@@ -8,7 +8,6 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
-use crate::geometry::{DEFAULT_CANVAS, Size};
 use crate::model::{Connection, ConnectionId, DiagramMeta, Element, ElementId, LineWeight};
 use crate::tags::{DiagramScene, DiagramTag};
 
@@ -65,8 +64,6 @@ pub struct StoredDiagram {
     pub colors: BTreeMap<String, String>,
     /// How thick elements' lines are, when it differs from the type's default.
     pub line_weight: Option<LineWeight>,
-    /// The size of the drawing area, when it's been made bigger than the default.
-    pub canvas: Option<Size>,
     /// The kind of diagram within its type, such as a C4 diagram's level, when it isn't the
     /// type's first.
     pub subtype: Option<String>,
@@ -93,16 +90,6 @@ impl StoredDiagram {
     pub fn set_line_weight(&mut self, weight: LineWeight) {
         self.line_weight =
             (weight != self.meta.diagram_type.default_line_weight()).then_some(weight);
-    }
-
-    /// The size of the drawing area.
-    pub fn canvas(&self) -> Size {
-        self.canvas.unwrap_or(DEFAULT_CANVAS)
-    }
-
-    /// Sizes the drawing area, keeping the size only when it differs from the default.
-    pub fn set_canvas(&mut self, size: Size) {
-        self.canvas = (size != DEFAULT_CANVAS).then_some(size);
     }
 
     /// The diagram's sub type, such as "container", or the type's first; empty for a type

@@ -6,7 +6,7 @@
 //! their names in fields, typed over to rename them, how many elements (or on a sequence
 //! diagram, messages) are in each, and buttons to move one earlier or later, or delete it, with
 //! a field to add one. Deleting a tag that has elements, or that a scene shows alone, asks
-//! first. Each change goes to the page's draft, saved with the rest by Save Changes. Elements
+//! first. Each change goes to the page's draft, applied with the rest by Back. Elements
 //! are put in tags, and tags shown and hidden, on the diagram itself.
 
 use egui::{RichText, Ui};

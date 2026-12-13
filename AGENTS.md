@@ -100,7 +100,7 @@ Crate boundaries:
   database enforces this with a trigger.
 - A type can have **sub types** (`DiagramTypeId::subtypes`), such as a C4 diagram's level:
   context, container, or component. Unlike the type, a diagram's sub type can be changed in
-  Settings; it only names the diagram ("C4 - Container"). It's stored like the canvas size:
+  Settings; it only names the diagram ("C4 - Container"). It's stored like the line weight:
   left out at the type's first, and part of versions and the content hash.
 - **Sub diagrams and links:** an element links to (opens) at most one diagram through
   `subDiagramId` in its props; any number of elements, in any diagrams, can link to the same
@@ -111,8 +111,9 @@ Crate boundaries:
   drop it when a version is saved (`Store::save_version` does this).
 - No usernames anywhere: records carry dates only.
 - **Two kinds of save:** every change autosaves to the current record. A diagram is viewed
-  until Edit is pressed (Back, Edit, Export, Settings, History); while editing, Save and Cancel end it
-  (Save, Cancel, Undo, Redo). Save records an immutable version in `diagram_versions`, with an
+  until Edit is pressed (Back, Edit, Export, History); while editing, Save and Cancel end it
+  (Save, Cancel, Settings, Undo, Redo). Settings' changes are part of the edit: its Back applies
+  them, Save keeps them, and Cancel puts them back. Save records an immutable version in `diagram_versions`, with an
   optional description (≤ 200 characters) asked for in the Save prompt, unless nothing changed
   since Edit; the prompt's Save as Draft ends editing without one, leaving the diagram a Draft;
   Cmd+S records one without ending editing. Cancel puts back the diagram as it was

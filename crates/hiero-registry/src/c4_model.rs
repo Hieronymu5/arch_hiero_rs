@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use hiero_core::export::drawio::{DrawioPage, FIRST_PAGE_ID, Stamp, combine_pages};
 use hiero_core::file::{DIAGRAM_FILE_FORMAT, DIAGRAM_FILE_VERSION, SubDiagram, files_to_zip};
 use hiero_core::file_check;
-use hiero_core::geometry::{DEFAULT_CANVAS, GRID, Rect, Size};
+use hiero_core::geometry::{GRID, Rect};
 use hiero_core::model::{DiagramId, DiagramTypeId, ElementId, LineWeight};
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent, StoredDiagram};
@@ -1020,13 +1020,6 @@ impl TypeOps for C4ModelOps {
 
     fn layout(&self, _: &StoredDiagram) -> Result<Vec<(ElementId, Rect)>, ContentError> {
         Ok(Vec::new())
-    }
-
-    fn min_canvas(&self, diagram: &StoredDiagram) -> Result<Size, ContentError> {
-        match first_view(diagram) {
-            Some(d) => ops(DiagramTypeId::C4).min_canvas(&d.diagram),
-            None => Ok(DEFAULT_CANVAS),
-        }
     }
 
     fn scene(&self, diagram: &StoredDiagram) -> Result<Scene, ContentError> {

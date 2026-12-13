@@ -644,7 +644,7 @@ mod tests {
 
     #[test]
     fn dragging_with_the_right_button_scrolls_over_elements() {
-        let mut w = Window::new();
+        let mut w = Window::wide();
         let u1 = w.editor.eng.laid(&"u1".into()).unwrap().rect;
         let u2 = w.editor.eng.laid(&"u2".into()).unwrap().rect;
         let from = w.screen(u1.center(), Vec2::ZERO);
@@ -679,7 +679,7 @@ mod tests {
             }
             w.editor.view()
         };
-        let mut w = Window::new();
+        let mut w = Window::wide();
         let start = w.editor.view();
         // A mouse wheel turned towards the user scrolls down, as does a trackpad, and neither
         // zooms.

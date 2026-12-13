@@ -374,17 +374,14 @@ impl DiagramType for Sequence {
     /// At the end of the row.
     fn preferred_position(
         eng: &Engine<Self>,
-        kind: &'static KindInfo<SequenceKind>,
+        _kind: &'static KindInfo<SequenceKind>,
     ) -> Option<Point> {
         let right = eng
             .layout()
             .iter()
             .map(|e| e.rect.right() + GAP)
             .fold(LEFT, f64::max);
-        Some(Point::new(
-            right.min(eng.canvas().width - kind.size().width),
-            TOP,
-        ))
+        Some(Point::new(right, TOP))
     }
 
     /// Along the row only: where it's let go sets its place in it.

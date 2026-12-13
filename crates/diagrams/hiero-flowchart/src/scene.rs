@@ -9,7 +9,7 @@ use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::{ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram};
 use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::routing::{ConnectionEnds, Side, route_connections};
+use hiero_core::routing::{ConnectionEnds, Side, route_connections_centred};
 use hiero_core::scene::Scene;
 
 use crate::lanes::is_vertical;
@@ -30,7 +30,7 @@ pub fn colors() -> DiagramColors {
 /// How an element looks. `alternate` gives a lane the second of the two lane fills.
 pub fn look_of(element: &Laid<Flowchart>, alternate: bool) -> LookElement {
     let kind = element.el.kind;
-    let colors = kind.colors();
+    let colors = element.el.props.colors_of(kind);
     let look = match kind.shape() {
         Some(shape) => Look {
             fill: Some(colors.fill.into()),
@@ -103,7 +103,7 @@ pub struct DrawnArrow {
     pub look: ArrowLook,
 }
 
-/// Every arrow, between its elements' facing sides.
+/// Every arrow, between its elements' facing sides, and at a decision's points.
 pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<DrawnArrow> {
     let rects: HashMap<ElementId, Rect> =
         layout.iter().map(|e| (e.el.id.clone(), e.rect)).collect();
@@ -117,7 +117,13 @@ pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<
             manual_offset: None,
         })
         .collect();
-    let routes = route_connections(&rects, &ends);
+    // A decision's arrows meet the points of its diamond, in the middle of its sides.
+    let decisions: HashSet<ElementId> = layout
+        .iter()
+        .filter(|e| e.el.kind == FlowchartKind::Decision)
+        .map(|e| e.el.id.clone())
+        .collect();
+    let routes = route_connections_centred(&rects, &ends, &decisions);
     let by_id: HashMap<&ElementId, &Laid<Flowchart>> =
         layout.iter().map(|e| (&e.el.id, e)).collect();
     eng.connections()

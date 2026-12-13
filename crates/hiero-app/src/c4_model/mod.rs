@@ -20,7 +20,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use egui::{Id, RichText, Ui};
 use hiero_c4::C4;
-use hiero_core::geometry::{DEFAULT_CANVAS, Size};
 use hiero_core::model::{DiagramId, ElementId, LineWeight};
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent};
@@ -253,7 +252,6 @@ impl ModelEditor {
         let _ = self.canvas.replace_content(&diagram.content);
         self.canvas.set_settings(diagram.settings());
         self.canvas.set_line_weight(diagram.line_weight());
-        self.canvas.set_canvas(diagram.canvas());
         let names: BTreeMap<DiagramId, String> = drawn
             .opens
             .iter()
@@ -1020,13 +1018,7 @@ impl DiagramEditor for ModelEditor {
 
     fn set_line_weight(&mut self, _: LineWeight) {}
 
-    fn set_canvas(&mut self, _: Size) {}
-
     fn set_settings(&mut self, _: hiero_core::engine::DiagramSettings) {}
-
-    fn min_canvas(&self) -> Size {
-        DEFAULT_CANVAS
-    }
 
     fn scene(&self) -> Scene {
         self.canvas.scene()

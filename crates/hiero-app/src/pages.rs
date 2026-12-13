@@ -4,7 +4,6 @@
 use std::path::{Path, PathBuf};
 
 use egui::{Align, Color32, Key, Layout, Modifiers, RichText, Ui};
-use hiero_core::geometry::{DEFAULT_CANVAS, GRID, MAX_CANVAS, Size, fmt_num, snap};
 use hiero_core::history::validate_version_description;
 use hiero_core::model::{
     DiagramId, DiagramTypeId, LineWeight, validate_description, validate_name,
@@ -1556,54 +1555,6 @@ fn status_colors(status: Status) -> (Color32, Color32, Color32) {
     }
 }
 
-/// The canvas's width and height, in grid steps, from `min` (what's on it needs) to the most
-/// it can be.
-fn canvas_fields(ui: &mut Ui, canvas: &mut Size, min: Size) {
-    ui.horizontal(|ui| {
-        for (label, side, low, high) in [
-            ("Width", &mut canvas.width, min.width, MAX_CANVAS.width),
-            ("Height", &mut canvas.height, min.height, MAX_CANVAS.height),
-        ] {
-            ui.label(label);
-            let field = ui.add(
-                egui::DragValue::new(side)
-                    .range(low..=high)
-                    .speed(GRID)
-                    .fixed_decimals(0)
-                    .suffix(" px"),
-            );
-            if field.changed() {
-                *side = snap(*side).clamp(low, high);
-            }
-            ui.add_space(8.0);
-        }
-        if *canvas != min && ui.link("Use the smallest size").clicked() {
-            *canvas = min;
-        }
-    });
-    let why = if min == DEFAULT_CANVAS {
-        ""
-    } else {
-        ", to hold what's on it"
-    };
-    ui.label(
-        RichText::new(format!(
-            "Where elements can go, up to {} × {} px.",
-            fmt_num(MAX_CANVAS.width),
-            fmt_num(MAX_CANVAS.height)
-        ))
-        .weak(),
-    );
-    ui.label(
-        RichText::new(format!(
-            "At least {} × {} px{why}.",
-            fmt_num(min.width),
-            fmt_num(min.height)
-        ))
-        .weak(),
-    );
-}
-
 impl App {
     /// The page's title for the top bar, with a description under it: the diagram's name and
     /// description in the editor, the diagram's history, and Diagrams on the list. Other pages
@@ -2239,26 +2190,13 @@ impl App {
             return;
         };
         let meta = open.record.meta.clone();
-        let min_canvas = open.editor.min_canvas();
-        // Back, which leaves without saving anything changed here, and Save Changes, above
-        // every tab, where the diagram's page has its Back.
-        let changed = self.settings_changed();
-        let (back, save) = ui
-            .horizontal(|ui| {
-                let back = page_button(ui, "Back", false).clicked();
-                let save = ui
-                    .add_enabled_ui(changed, |ui| page_button(ui, "Save Changes", true))
-                    .inner
-                    .clicked();
-                (back, save)
-            })
-            .inner;
-        if back {
-            self.go_back();
-            return;
-        }
-        if save {
-            self.save_settings();
+        // Back, above every tab, where the diagram's page has its Back: it keeps what's changed
+        // here with the diagram's other changes, which Save on the diagram saves.
+        if page_button(ui, "Back", false)
+            .on_hover_text("Go back to the diagram, keeping the changes until you save it")
+            .clicked()
+        {
+            self.leave_settings();
             if !matches!(self.page, Page::Details(_)) {
                 return;
             }
@@ -2294,7 +2232,7 @@ impl App {
                         ui.add_space(4.0);
                         self.details_fields(ui, false);
                     }
-                    DetailsTab::Appearance => self.appearance_tab(ui, &meta, min_canvas),
+                    DetailsTab::Appearance => self.appearance_tab(ui, &meta),
                     DetailsTab::SubDiagrams => {
                         ui.heading(RichText::new("Sub Diagrams").font(fonts::bold(18.0)));
                         self.sub_diagrams_section(ui, id);
@@ -2319,13 +2257,8 @@ impl App {
         });
     }
 
-    /// The diagram's appearance: its line thickness, canvas size, and colours.
-    fn appearance_tab(
-        &mut self,
-        ui: &mut Ui,
-        meta: &hiero_core::model::DiagramMeta,
-        min_canvas: Size,
-    ) {
+    /// The diagram's appearance: its line thickness and colours.
+    fn appearance_tab(&mut self, ui: &mut Ui, meta: &hiero_core::model::DiagramMeta) {
         ui.heading(RichText::new("Appearance").font(fonts::bold(18.0)));
         ui.add_space(4.0);
         form_style(ui);
@@ -2345,11 +2278,6 @@ impl App {
                 ))
                 .weak(),
             );
-        }
-        if let Some(canvas) = &mut self.form.canvas {
-            ui.add_space(14.0);
-            field_label(ui, "Canvas size", false);
-            canvas_fields(ui, canvas, min_canvas);
         }
         if matches!(
             meta.diagram_type,
@@ -2507,8 +2435,8 @@ impl App {
             // The top bar shows the name, description, and status.
             under_logo(ui, |ui| {
                 ui.horizontal(|ui| {
-                    // While viewing: Back, the way out; Edit; Export; Settings; and History. While
-                    // editing: Save and Cancel, the way back to viewing, then Undo and Redo.
+                    // While viewing: Back, the way out; Edit; Export; and History. While editing:
+                    // Save and Cancel, the way back to viewing, then Settings, Undo, and Redo.
                     let viewing = open.editor.viewing();
                     if viewing {
                         if page_button(ui, "Back", true).clicked() {
@@ -2525,9 +2453,6 @@ impl App {
                             .clicked()
                         {
                             action = Some("zip");
-                        }
-                        if page_button(ui, "Settings", false).clicked() {
-                            action = Some("details");
                         }
                         if page_button(ui, "History", false).clicked() {
                             action = Some("history");
@@ -2553,6 +2478,9 @@ impl App {
                             .clicked()
                         {
                             action = Some("cancel_edit");
+                        }
+                        if page_button(ui, "Settings", false).clicked() {
+                            action = Some("details");
                         }
                         let undo = ui.add_enabled_ui(can_undo, |ui| page_button(ui, "Undo", false));
                         if undo.inner.on_hover_text("Cmd+Z").clicked() {
@@ -2647,7 +2575,13 @@ impl App {
         }
     }
 
+    /// Opens the open diagram's Settings, which are part of editing it: opened while viewing,
+    /// editing starts.
     pub fn start_details(&mut self) {
+        let from_viewing = self.open.as_ref().is_some_and(|o| o.editor.viewing());
+        if from_viewing {
+            self.start_editing();
+        }
         let Some(open) = &self.open else {
             return;
         };
@@ -2658,7 +2592,6 @@ impl App {
             description: meta.description.clone().unwrap_or_default(),
             colors: open.record.colors.clone(),
             line_weight: Some(open.record.line_weight()),
-            canvas: Some(open.record.canvas()),
             subtype: Some(open.record.subtype().to_owned()).filter(|s| !s.is_empty()),
             starting: None,
             tried: false,
@@ -2672,16 +2605,15 @@ impl App {
                 ..TagsForm::default()
             },
             c4: crate::structurizr_tab::C4Form::of(&open.record),
-            removed: Vec::new(),
+            removed: open.removals.clone(),
+            from_viewing,
         };
-        // A C4 model's Compact and line thickness are its workspace's, and it has no canvas
-        // of its own: each view's is as big as it needs.
+        // A C4 model's Compact and line thickness are its workspace's.
         if meta.diagram_type == hiero_core::model::DiagramTypeId::C4Model {
             let workspace = hiero_registry::c4_model::workspace_of(&open.record);
             let display = hiero_core::structurizr::model::display::display_of(&workspace);
             self.form.line_weight = Some(display.line_weight);
             self.form.c4.compact = display.compact;
-            self.form.canvas = None;
         }
         let id = meta.id.clone();
         self.go(Page::Details(id));

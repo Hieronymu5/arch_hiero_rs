@@ -10,7 +10,9 @@ use hiero_editor::Slide;
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
-use crate::model::{CONNECTOR_NAME_MAX, Flowchart, FlowchartKind, LABEL_MAX, Orientation};
+use crate::model::{
+    CONNECTOR_NAME_MAX, FlowColor, Flowchart, FlowchartKind, LABEL_MAX, Orientation,
+};
 use crate::rules::{arrow_title, normalized_arrow};
 use crate::scene::{drawn_arrows, scene_of};
 
@@ -117,6 +119,31 @@ impl DiagramView for Flowchart {
             }
         } else if cx.name_field(ui, element, &mut with) {
             field = Some("label");
+        }
+        if let Some(current) = element.el.props.color_of(element.el.kind) {
+            widgets::label(ui, "Color", false);
+            // Three to a row, so they fit the panel.
+            egui::Grid::new(cx.field_id(element.id(), "color"))
+                .num_columns(3)
+                .spacing([12.0, 4.0])
+                .show(ui, |ui| {
+                    for (i, value) in FlowColor::CHOICES.into_iter().enumerate() {
+                        let colors = value.colors();
+                        if widgets::color_choice(
+                            ui,
+                            value == current,
+                            value.label(),
+                            colors.fill,
+                            colors.border,
+                        ) {
+                            with.props.color = Some(value);
+                            field = Some("color");
+                        }
+                        if i % 3 == 2 {
+                            ui.end_row();
+                        }
+                    }
+                });
         }
         if element.el.kind == FlowchartKind::Pool {
             widgets::label(ui, "Lanes run", false);

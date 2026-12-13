@@ -14,11 +14,11 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 use crate::file_check::{DescriptionRule, Field};
-use crate::geometry::{DEFAULT_CANVAS, GRID, MAX_CANVAS, Point, Rect, Size, fmt_num, snap_by};
+use crate::geometry::{GRID, Point, Rect, Size, fmt_num, snap_by};
 use crate::layout::{
-    ContainerRect, MIN_CONTAINER_SIZE, MIN_ELEMENT_SIZE, canvas_area, canvas_rect,
-    child_placement_area, clamp_into, content_area, find_free_position, fit_container, min_canvas,
-    resize_element, resize_from_top_left, snap_to_canvas, snap_to_canvas_by,
+    ContainerRect, MIN_CONTAINER_SIZE, MIN_ELEMENT_SIZE, canvas_bounds, child_placement_area,
+    clamp_into, content_area, find_free_position, fit_container, placement_area, resize_element,
+    resize_from_top_left, snap_to_grid, snap_to_grid_by,
 };
 use crate::model::{
     ColorScheme, Connection, ConnectionId, ContainerLook, DiagramTypeId, Element, ElementId,
@@ -672,8 +672,6 @@ pub struct Engine<T: DiagramType> {
     layout: Vec<Laid<T>>,
     colors: T::Colors,
     line_weight: LineWeight,
-    /// The size of the drawing area.
-    canvas: Size,
     /// The diagram's sub type, such as a C4 diagram's "dynamic", and its type's own
     /// diagram-level fields, such as a C4 diagram's `compact`, which can change how it's
     /// drawn and what it allows.
@@ -704,7 +702,6 @@ impl<T: DiagramType> Engine<T> {
             layout: Vec::new(),
             colors,
             line_weight: T::ID.default_line_weight(),
-            canvas: DEFAULT_CANVAS,
             settings: DiagramSettings::default(),
             selection: Vec::new(),
             selected_connection: None,
@@ -749,7 +746,6 @@ impl<T: DiagramType> Engine<T> {
                 .collect(),
             colors: self.colors.clone(),
             line_weight: self.line_weight,
-            canvas: self.canvas,
             settings: self.settings.clone(),
             selection: Vec::new(),
             selected_connection: None,
@@ -957,27 +953,10 @@ impl<T: DiagramType> Engine<T> {
         }
     }
 
-    /// The size of the drawing area, which elements stay on.
-    pub fn canvas(&self) -> Size {
-        self.canvas
-    }
-
-    /// Sizes the drawing area, keeping it from `min_canvas` to `MAX_CANVAS`.
-    pub fn set_canvas(&mut self, size: Size) {
-        let min = self.min_canvas();
-        let size = Size::new(
-            size.width.min(MAX_CANVAS.width).max(min.width),
-            size.height.min(MAX_CANVAS.height).max(min.height),
-        );
-        if size != self.canvas {
-            self.canvas = size;
-            self.changes += 1;
-        }
-    }
-
-    /// The smallest the drawing area can be: its default size, or bigger to hold everything.
-    pub fn min_canvas(&self) -> Size {
-        min_canvas(self.layout.iter().map(|l| l.rect))
+    /// The drawing area while editing: what's drawn with room round it, growing and
+    /// shrinking with it in every direction (see `canvas_bounds`).
+    pub fn canvas(&self) -> Rect {
+        canvas_bounds(self.layout.iter().map(|l| l.rect))
     }
 
     fn relayout(&mut self) {
@@ -1329,7 +1308,7 @@ impl<T: DiagramType> Engine<T> {
             .and_then(|p| others.iter().find(|e| e.el.id == *p));
         let position = match parent {
             Some(parent) if parent.rect.contains_rect(&selected.rect) => {
-                let area = child_placement_area(&parent.container_rect(), self.canvas);
+                let area = child_placement_area(&parent.container_rect());
                 Point::new(selected.rect.x, selected.rect.y.max(area.y))
             }
             Some(parent) => find_free_position(
@@ -1339,13 +1318,12 @@ impl<T: DiagramType> Engine<T> {
                     .map(|e| e.rect)
                     .collect::<Vec<_>>(),
                 selected.rect.size(),
-                child_placement_area(&parent.container_rect(), self.canvas),
+                child_placement_area(&parent.container_rect()),
             ),
-            None => find_free_position(
-                &others.iter().map(|e| e.rect).collect::<Vec<_>>(),
-                selected.rect.size(),
-                canvas_area(self.canvas),
-            ),
+            None => {
+                let rects: Vec<Rect> = others.iter().map(|e| e.rect).collect();
+                find_free_position(&rects, selected.rect.size(), placement_area(&rects))
+            }
         };
         T::commit_move(
             self,
@@ -1389,7 +1367,7 @@ impl<T: DiagramType> Engine<T> {
             let position = find_free_position(
                 &siblings,
                 size,
-                child_placement_area(&container.container_rect(), self.canvas),
+                child_placement_area(&container.container_rect()),
             );
             self.add(
                 kind,
@@ -1403,19 +1381,17 @@ impl<T: DiagramType> Engine<T> {
         let preferred = T::preferred_position(self, kind);
         let free = preferred.is_some_and(|p| {
             let spot = Rect::from_parts(p, size);
-            canvas_area(self.canvas).contains_rect(&spot)
-                && !self
-                    .layout
-                    .iter()
-                    .any(|e| e.el.parent_id.is_none() && e.rect.overlaps(&spot))
+            !self
+                .layout
+                .iter()
+                .any(|e| e.el.parent_id.is_none() && e.rect.overlaps(&spot))
         });
         let position = match preferred {
             Some(p) if free => p,
-            _ => find_free_position(
-                &self.layout.iter().map(|e| e.rect).collect::<Vec<_>>(),
-                size,
-                canvas_area(self.canvas),
-            ),
+            _ => {
+                let rects: Vec<Rect> = self.layout.iter().map(|e| e.rect).collect();
+                find_free_position(&rects, size, placement_area(&rects))
+            }
         };
         self.add(
             kind,
@@ -1466,14 +1442,14 @@ impl<T: DiagramType> Engine<T> {
         self.announcement = format!("{}{holding} added.", T::describe(self, &current));
     }
 
-    /// The usual new element: the kind's label, snapped onto the canvas.
+    /// The usual new element: the kind's label, snapped to the grid.
     pub fn base_created(
         &mut self,
         kind: &'static KindInfo<T::Kind>,
         placement: Placement,
     ) -> Created<T> {
         let step = T::move_step(Child::Entry(kind));
-        let position = snap_to_canvas_by(placement.position, kind.size(), self.canvas, step);
+        let position = snap_to_grid_by(placement.position, step);
         let element = Element {
             id: ElementId(self.new_id()),
             kind: kind.kind,
@@ -1500,7 +1476,7 @@ impl<T: DiagramType> Engine<T> {
     /// container while it's fully inside the container's content area.
     pub fn move_placement(&self, element: &Laid<T>, desired: Point) -> Placement {
         let step = T::move_step(Child::Element(&element.el));
-        let position = snap_to_canvas_by(desired, element.rect.size(), self.canvas, step);
+        let position = snap_to_grid_by(desired, step);
         let rect = Rect::from_parts(position, element.rect.size());
         let inside = descendant_ids(&self.elements, element.id());
         let containers: Vec<&Laid<T>> = self
@@ -1553,30 +1529,16 @@ impl<T: DiagramType> Engine<T> {
             .collect()
     }
 
-    /// Where each selected element lands when the group moves by `delta`: snapped to the grid,
-    /// and all kept on the canvas.
+    /// Where each selected element lands when the group moves by `delta`: snapped to the
+    /// grid.
     pub fn group_placements(&self, delta: Point) -> Vec<(ElementId, Placement)> {
         let roots = self.group_roots();
         if roots.is_empty() {
             return Vec::new();
         }
-        let left = roots.iter().map(|e| e.rect.x).fold(f64::INFINITY, f64::min);
-        let top = roots.iter().map(|e| e.rect.y).fold(f64::INFINITY, f64::min);
-        let right = roots
-            .iter()
-            .map(|e| e.rect.right())
-            .fold(f64::NEG_INFINITY, f64::max);
-        let bottom = roots
-            .iter()
-            .map(|e| e.rect.bottom())
-            .fold(f64::NEG_INFINITY, f64::max);
         let step = self.group_step();
-        let dx = snap_by(delta.x, step)
-            .max(-left)
-            .min(self.canvas.width - right);
-        let dy = snap_by(delta.y, step)
-            .max(-top)
-            .min(self.canvas.height - bottom);
+        let dx = snap_by(delta.x, step);
+        let dy = snap_by(delta.y, step);
         let moving: HashSet<ElementId> = roots
             .iter()
             .flat_map(|root| {
@@ -1643,7 +1605,7 @@ impl<T: DiagramType> Engine<T> {
     pub fn drop_placement(&self, kind: &'static KindInfo<T::Kind>, desired: Point) -> Placement {
         let size = T::new_size_of(self, kind);
         let step = T::move_step(Child::Entry(kind));
-        let position = snap_to_canvas_by(desired, size, self.canvas, step);
+        let position = snap_to_grid_by(desired, step);
         let center = Rect::from_parts(position, size).center();
         let parent = self
             .containers_for(Child::Entry(kind), &self.layout)
@@ -1669,11 +1631,11 @@ impl<T: DiagramType> Engine<T> {
         parent: &Laid<T>,
     ) -> Point {
         let size = T::new_size_of(self, kind);
-        snap_to_canvas(
-            clamp_into(position, size, content_area(&parent.container_rect())),
+        snap_to_grid(clamp_into(
+            position,
             size,
-            self.canvas,
-        )
+            content_area(&parent.container_rect()),
+        ))
     }
 
     /// Containers in `layout` that can hold elements of `kind`. Later ones draw on top, so
@@ -1866,12 +1828,19 @@ impl<T: DiagramType> Engine<T> {
         format!("Resize {} from the {where_}", element.el.label)
     }
 
+    /// The smallest an element can be resized to, and what it holds that it must stay around.
+    /// When its kind sets no `min_size`, the fallback is never larger than the kind's own
+    /// starting size, so a small element can always be shrunk back down.
     pub fn base_resize_limits(&self, element: &Laid<T>) -> ResizeLimits {
         ResizeLimits {
-            min_size: element.info.min_size.unwrap_or(if element.is_region {
-                MIN_CONTAINER_SIZE
-            } else {
-                MIN_ELEMENT_SIZE
+            min_size: element.info.min_size.unwrap_or_else(|| {
+                let base = if element.is_region {
+                    MIN_CONTAINER_SIZE
+                } else {
+                    MIN_ELEMENT_SIZE
+                };
+                let start = element.info.size();
+                Size::new(base.width.min(start.width), base.height.min(start.height))
             }),
             children: if element.is_container {
                 self.layout
@@ -1904,13 +1873,7 @@ impl<T: DiagramType> Engine<T> {
         let r = element.rect;
         if corner == Corner::BottomRight {
             let desired = Size::new(r.width + delta.x, r.height + delta.y);
-            let size = resize_element(
-                &element.container_rect(),
-                desired,
-                min_size,
-                &children,
-                self.canvas,
-            );
+            let size = resize_element(&element.container_rect(), desired, min_size, &children);
             return Rect::from_parts(r.position(), size);
         }
         let parent = element
@@ -1924,7 +1887,7 @@ impl<T: DiagramType> Engine<T> {
             Point::new(r.x + delta.x, r.y + delta.y),
             min_size,
             &children,
-            parent.unwrap_or(canvas_rect(self.canvas)),
+            parent,
         )
     }
 
@@ -2588,9 +2551,11 @@ mod tests {
         assert_eq!(e.element(&id("id1")).unwrap().y, 40.0);
         assert_eq!(e.element(&id("id2")).unwrap().y, 40.0);
         assert_eq!(e.announcement, "Item and Item moved.");
-        // Kept on the canvas.
+        // Free to go past the origin, as the canvas grows to hold them.
+        let x = e.element(&id("id1")).unwrap().x;
         e.arrow_key(&id("id1"), Dir::Left, true);
-        assert_eq!(e.element(&id("id1")).unwrap().x, 0.0);
+        e.arrow_key(&id("id1"), Dir::Left, true);
+        assert!(e.element(&id("id1")).unwrap().x < x.min(0.0));
     }
 
     #[test]

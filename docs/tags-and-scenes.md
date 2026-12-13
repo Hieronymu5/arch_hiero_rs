@@ -54,12 +54,14 @@ The Tags panel sits under the palette, and shows only once the diagram has tags.
 
 ### Settings
 
-A diagram's Settings page has six tabs down its left: Details,
-Appearance, Sub Diagrams, Scenes, Tags, and About, with Back and Save Changes above them. The
-tabs edit one draft: Save Changes, enabled once something has changed, saves every tab's changes
-as one undo step and goes back to the diagram, and Back leaves without saving any. If a tab has
-something that isn't valid, Save Changes shows that tab instead. Sub diagrams removed there are
-deleted only when the changes are saved, and until then are marked, with Undo to keep them.
+A diagram's Settings are part of editing it: the Settings button shows while editing, after
+Save and Cancel. The page has six tabs down its left: Details, Appearance, Sub Diagrams, Scenes,
+Tags, and About, with Back above them. The tabs edit one draft: Back applies every tab's changes
+to the diagram as one undo step and goes back to editing it, where Save keeps them, in a version
+with the rest, and Cancel puts them back. If a tab has something that isn't valid, Back shows
+that tab instead. Opened while viewing, such as from the tag button's Edit Tags, editing starts,
+and Back with nothing changed goes back to viewing. Sub diagrams removed there are deleted only
+when Save keeps the diagram's changes, and until then are marked, with Undo to keep them.
 About shows when the diagram was created and last updated.
 
 The Tags tab lists each tag with its name in a field, typed over to rename it, how many elements

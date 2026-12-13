@@ -297,6 +297,25 @@ pub fn shown_color(ui: &Ui, hex: &str) -> egui::Color32 {
     egui::Color32::from_rgb(r, g, b)
 }
 
+/// A radio button for a colour named `label`, followed by a small swatch of it: its `fill` and
+/// `border`, as the mode showing draws them. Returns whether it was picked.
+pub fn color_choice(ui: &mut Ui, checked: bool, label: &str, fill: &str, border: &str) -> bool {
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        let picked = ui.radio(checked, label).clicked() && !checked;
+        let (rect, _) = ui.allocate_exact_size(egui::vec2(14.0, 14.0), egui::Sense::hover());
+        ui.painter().rect(
+            rect,
+            3,
+            shown_color(ui, fill),
+            egui::Stroke::new(1.5, shown_color(ui, border)),
+            egui::StrokeKind::Inside,
+        );
+        picked
+    })
+    .inner
+}
+
 /// A swatch of the diagram's colour `hex`, as the mode showing draws it, that opens a picker of
 /// the light colour it comes from. Returns the colour picked, as `#rrggbb`, when it changes.
 pub fn color_swatch(ui: &mut Ui, key: &str, label: &str, hex: &str) -> Option<String> {

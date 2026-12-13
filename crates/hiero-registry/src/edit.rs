@@ -986,21 +986,15 @@ mod tests {
     }
 
     #[test]
-    fn elements_stay_on_the_diagrams_canvas() {
-        let mut diagram = new_diagram(DiagramTypeId::Conceptual, "C", None);
+    fn elements_go_wherever_they_are_moved() {
+        let diagram = new_diagram(DiagramTypeId::Conceptual, "C", None);
         let edits = parse(json!([
             {"op": "add_element", "ref": "a", "kind": "actor", "label": "Customer"},
-            {"op": "move_element", "id": "a", "x": 4000, "y": 3000}
+            {"op": "move_element", "id": "a", "x": 4000, "y": -300}
         ]));
         let t = ops(DiagramTypeId::Conceptual);
-        let at = |diagram: &StoredDiagram| {
-            let e = &t.apply(diagram, &edits).unwrap().content.elements[0];
-            (e.x, e.y)
-        };
-        let usual = at(&diagram);
-        assert!(usual.0 < 2400.0 && usual.1 < 1600.0, "{usual:?}");
-        diagram.set_canvas(hiero_core::geometry::Size::new(4800.0, 3200.0));
-        assert_eq!(at(&diagram), (4000.0, 3000.0));
+        let e = &t.apply(&diagram, &edits).unwrap().content.elements[0];
+        assert_eq!((e.x, e.y), (4000.0, -300.0));
     }
 
     #[test]

@@ -1,13 +1,14 @@
 //! The flowchart type, its kinds of element, and what its arrows have.
 //!
 //! A flowchart maps out a process: where it starts, its steps and decisions, and where it
-//! ends. Each kind is drawn in its ISO 5807 shape and a fixed colour. A pool divides it into
+//! ends. Each kind is drawn in its ISO 5807 shape and a colour of its own, which a step can
+//! change. A pool divides it into
 //! swimlanes, one for each role, and the steps sit in the lane of whoever does them.
 
 use hiero_core::flowchart::FlowShape;
 use hiero_core::geometry::Size;
 use hiero_core::model::{KindInfo, Resizable};
-use hiero_core::palette::{BLUE, FillColors, GREEN, RED};
+use hiero_core::palette::{BLUE, FillColors, GREEN, GREY, ORANGE, RED, YELLOW};
 use serde::{Deserialize, Serialize};
 
 /// The flowchart diagram type.
@@ -70,19 +71,28 @@ impl FlowchartKind {
         matches!(self, Self::Pool | Self::Lane)
     }
 
-    /// The fill and border it's drawn in.
+    /// The colour a step of this kind is drawn in unless it has its own. Unset for a pool or a
+    /// lane, which keep their own colours.
+    pub const fn default_color(self) -> Option<FlowColor> {
+        Some(match self {
+            Self::Start => FlowColor::Green,
+            Self::End => FlowColor::Red,
+            Self::Decision => FlowColor::Yellow,
+            Self::InputOutput => FlowColor::Purple,
+            Self::Document | Self::DataStore => FlowColor::Teal,
+            Self::Connector => FlowColor::White,
+            Self::Note => FlowColor::Cream,
+            Self::Process | Self::Subprocess | Self::Manual | Self::Delay => FlowColor::Blue,
+            Self::Pool | Self::Lane => return None,
+        })
+    }
+
+    /// The fill and border it's drawn in unless it has a colour of its own.
     pub const fn colors(self) -> FillColors {
-        match self {
-            Self::Start => GREEN,
-            Self::End => RED,
-            Self::Decision => DECISION,
-            Self::InputOutput => INPUT_OUTPUT,
-            Self::Document | Self::DataStore => DATA,
-            Self::Connector => CONNECTOR,
-            Self::Note => NOTE,
-            Self::Pool => POOL,
-            Self::Lane => LANE,
-            Self::Process | Self::Subprocess | Self::Manual | Self::Delay => BLUE,
+        match (self, self.default_color()) {
+            (Self::Pool, _) => POOL,
+            (_, Some(color)) => color.colors(),
+            _ => LANE,
         }
     }
 
@@ -93,27 +103,103 @@ impl FlowchartKind {
     }
 }
 
-/// A decision's amber.
-pub const DECISION: FillColors = FillColors {
-    fill: "#fff2cc",
-    border: "#9a7210",
-};
+/// A colour a step can be drawn in: a light fill with a darker border, in the other types'
+/// hues.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum FlowColor {
+    Blue,
+    Green,
+    Red,
+    Yellow,
+    Orange,
+    Purple,
+    Teal,
+    Cream,
+    Grey,
+    White,
+}
+
+impl FlowColor {
+    /// Every choice, in the order offered.
+    pub const CHOICES: [Self; 10] = [
+        Self::Blue,
+        Self::Green,
+        Self::Red,
+        Self::Yellow,
+        Self::Orange,
+        Self::Purple,
+        Self::Teal,
+        Self::Cream,
+        Self::Grey,
+        Self::White,
+    ];
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Blue => "Blue",
+            Self::Green => "Green",
+            Self::Red => "Red",
+            Self::Yellow => "Yellow",
+            Self::Orange => "Orange",
+            Self::Purple => "Purple",
+            Self::Teal => "Teal",
+            Self::Cream => "Cream",
+            Self::Grey => "Grey",
+            Self::White => "White",
+        }
+    }
+
+    /// As stored and in files.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Blue => "blue",
+            Self::Green => "green",
+            Self::Red => "red",
+            Self::Yellow => "yellow",
+            Self::Orange => "orange",
+            Self::Purple => "purple",
+            Self::Teal => "teal",
+            Self::Cream => "cream",
+            Self::Grey => "grey",
+            Self::White => "white",
+        }
+    }
+
+    /// The fill and border it's drawn in.
+    pub const fn colors(self) -> FillColors {
+        match self {
+            Self::Blue => BLUE,
+            Self::Green => GREEN,
+            Self::Red => RED,
+            Self::Yellow => YELLOW,
+            Self::Orange => ORANGE,
+            Self::Purple => PURPLE,
+            Self::Teal => TEAL,
+            Self::Cream => CREAM,
+            Self::Grey => GREY,
+            Self::White => WHITE,
+        }
+    }
+}
+
 /// Input and output's purple.
-pub const INPUT_OUTPUT: FillColors = FillColors {
+pub const PURPLE: FillColors = FillColors {
     fill: "#e1d5e7",
     border: "#6c4fb3",
 };
 /// Documents' and data stores' teal.
-pub const DATA: FillColors = FillColors {
+pub const TEAL: FillColors = FillColors {
     fill: "#d9eef1",
     border: "#22727d",
 };
-pub const CONNECTOR: FillColors = FillColors {
+/// A connector's white.
+pub const WHITE: FillColors = FillColors {
     fill: "#ffffff",
     border: "#333333",
 };
-/// A note's pale yellow.
-pub const NOTE: FillColors = FillColors {
+/// A note's cream.
+pub const CREAM: FillColors = FillColors {
     fill: "#fbf8e3",
     border: "#8f8640",
 };
@@ -159,6 +245,23 @@ pub struct FlowchartProps {
     /// Which way a pool's lanes run: unset is horizontally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub orientation: Option<Orientation>,
+    /// A step's colour: unset is its kind's own. A pool and a lane have none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<FlowColor>,
+}
+
+impl FlowchartProps {
+    /// The colour a step of `kind` is drawn in: its own, or its kind's. Unset for a pool or a
+    /// lane.
+    pub fn color_of(&self, kind: FlowchartKind) -> Option<FlowColor> {
+        kind.default_color()
+            .map(|default| self.color.unwrap_or(default))
+    }
+
+    /// The fill and border an element of `kind` is drawn in.
+    pub fn colors_of(&self, kind: FlowchartKind) -> FillColors {
+        self.color_of(kind).map_or(kind.colors(), FlowColor::colors)
+    }
 }
 
 /// An arrow: the flow from one step to the next, data read or written, or a note's link.
@@ -181,6 +284,8 @@ pub const TERMINAL_SIZE: Size = Size::new(160.0, 40.0);
 pub const STEP_SIZE: Size = Size::new(160.0, 80.0);
 pub const DECISION_SIZE: Size = Size::new(160.0, 120.0);
 pub const DATA_STORE_SIZE: Size = Size::new(120.0, 80.0);
+/// The smallest a start or end pill can be resized to: as short as it starts.
+pub const TERMINAL_MIN_SIZE: Size = Size::new(80.0, 40.0);
 pub const CONNECTOR_SIZE: Size = Size::new(40.0, 40.0);
 /// A pool with its header and two lanes.
 pub const POOL_SIZE: Size = Size::new(1200.0, 440.0);
@@ -252,8 +357,14 @@ const fn step(
 
 /// The elements offered in a flowchart's palette.
 pub static PALETTE: [KindInfo<FlowchartKind>; 14] = [
-    step(K::Start, "Start", TERMINAL_SIZE, FLOW_TARGETS),
-    step(K::End, "End", TERMINAL_SIZE, &[]),
+    KindInfo {
+        min_size: Some(TERMINAL_MIN_SIZE),
+        ..step(K::Start, "Start", TERMINAL_SIZE, FLOW_TARGETS)
+    },
+    KindInfo {
+        min_size: Some(TERMINAL_MIN_SIZE),
+        ..step(K::End, "End", TERMINAL_SIZE, &[])
+    },
     step(K::Process, "Process", STEP_SIZE, FLOW_TARGETS),
     step(K::Decision, "Decision", DECISION_SIZE, FLOW_TARGETS),
     step(K::InputOutput, "Input / Output", STEP_SIZE, FLOW_TARGETS),
@@ -262,7 +373,10 @@ pub static PALETTE: [KindInfo<FlowchartKind>; 14] = [
     step(K::DataStore, "Data Store", DATA_STORE_SIZE, DATA_TARGETS),
     step(K::Manual, "Manual Step", STEP_SIZE, FLOW_TARGETS),
     step(K::Delay, "Delay", STEP_SIZE, FLOW_TARGETS),
-    step(K::Connector, "Connector", CONNECTOR_SIZE, FLOW_TARGETS),
+    KindInfo {
+        min_size: Some(CONNECTOR_SIZE),
+        ..step(K::Connector, "Connector", CONNECTOR_SIZE, FLOW_TARGETS)
+    },
     KindInfo {
         // Notes sit in front of the steps they're about.
         layer: 2,

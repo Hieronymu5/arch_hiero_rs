@@ -1,8 +1,7 @@
 //! The canvas's view: how far it's zoomed and scrolled.
 
 use egui::{Pos2, Rect, Vec2};
-use hiero_core::geometry::{DEFAULT_CANVAS, Rect as WorldRect, Size};
-use hiero_core::layout::canvas_rect;
+use hiero_core::geometry::{MIN_CANVAS, Point, Rect as WorldRect};
 
 use crate::paint::Transform;
 
@@ -48,7 +47,7 @@ impl Default for View {
             corner: Vec2::ZERO,
             centred: true,
         }
-        .with_canvas(DEFAULT_CANVAS)
+        .with_paper(WorldRect::from_parts(Point::default(), MIN_CANVAS))
     }
 }
 
@@ -58,11 +57,6 @@ impl View {
             origin: viewport.min + self.scroll - self.corner * self.zoom,
             zoom: self.zoom,
         }
-    }
-
-    /// The view of a canvas of `size`.
-    pub fn with_canvas(self, size: Size) -> Self {
-        self.with_paper(canvas_rect(size))
     }
 
     /// The view of `area` of the canvas, keeping what's on screen where it is.
@@ -199,10 +193,15 @@ impl View {
 mod tests {
     use super::*;
 
+    /// A view of a paper of 2400 × 1600.
+    fn sheet() -> View {
+        View::default().with_paper(WorldRect::new(0.0, 0.0, 2400.0, 1600.0))
+    }
+
     /// A 2400-wide paper at 100%, in a viewport `width` wide, scrolled to its right edge.
     fn at_right_edge(width: f32) -> (View, Rect) {
         let viewport = Rect::from_min_size(Pos2::new(160.0, 0.0), Vec2::new(width, 800.0));
-        let mut view = View::default();
+        let mut view = sheet();
         view.scroll.x = -10_000.0;
         view.clamp(viewport);
         (view, viewport)
@@ -214,7 +213,7 @@ mod tests {
         let mut view = View {
             zoom: 0.5,
             scroll: Vec2::new(-100.0, -60.0),
-            ..View::default()
+            ..sheet()
         };
         let point = hiero_core::geometry::Point::new(700.0, 300.0);
         let before = view.transform(viewport).pos(point);
@@ -232,7 +231,7 @@ mod tests {
     #[test]
     fn the_camera_frames_an_area_in_the_middle_zoomed_in_no_further_than_150_percent() {
         let viewport = Rect::from_min_size(Pos2::new(160.0, 40.0), Vec2::new(800.0, 600.0));
-        let mut view = View::default();
+        let mut view = sheet();
         view.clamp(viewport);
         let area = View::framing(WorldRect::new(400.0, 200.0, 360.0, 260.0), viewport).unwrap();
         view.show(area, viewport);
@@ -253,7 +252,7 @@ mod tests {
 
     #[test]
     fn only_a_paper_larger_than_the_viewport_can_be_scrolled() {
-        let view = View::default();
+        let view = sheet();
         let size = |w, h| Rect::from_min_size(Pos2::ZERO, Vec2::new(w, h));
         assert!(!view.can_scroll(size(3000.0, 2000.0)));
         assert!(!view.can_scroll(size(2400.0, 1600.0)));
@@ -264,7 +263,7 @@ mod tests {
     #[test]
     fn a_small_paper_is_centred_or_in_the_corner() {
         let viewport = Rect::from_min_size(Pos2::new(10.0, 20.0), Vec2::new(3000.0, 2000.0));
-        let mut view = View::default();
+        let mut view = sheet();
         view.clamp(viewport);
         assert_eq!(view.scroll, Vec2::new(300.0, 200.0));
         view.centred = false;
@@ -294,7 +293,7 @@ mod tests {
     #[test]
     fn revealing_a_span_wider_than_the_view_shows_its_left_end() {
         let viewport = Rect::from_min_size(Pos2::ZERO, Vec2::new(600.0, 800.0));
-        let mut view = View::default();
+        let mut view = sheet();
         view.clamp(viewport);
         let moved = view.reveal_x(1000.0, 2000.0, viewport, 20.0);
         assert_eq!(moved, -980.0);

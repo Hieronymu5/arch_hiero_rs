@@ -10,7 +10,7 @@ use hiero_core::engine::{
 };
 use hiero_core::file_check::{Field, FieldRule};
 use hiero_core::geometry::{Point, Rect};
-use hiero_core::layout::snap_to_canvas;
+use hiero_core::layout::snap_to_grid;
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo, NoColors};
 
 use crate::lanes::{
@@ -18,8 +18,8 @@ use crate::lanes::{
     new_lane_rect, pool_of, starting_lanes, step_out_of_lane, turned,
 };
 use crate::model::{
-    CONNECTOR_NAME_MAX, Flowchart, FlowchartArrow, FlowchartKind, FlowchartProps, LABEL_MAX,
-    Orientation, PALETTE, TERMINAL_SIZE,
+    CONNECTOR_NAME_MAX, FlowColor, Flowchart, FlowchartArrow, FlowchartKind, FlowchartProps,
+    LABEL_MAX, Orientation, PALETTE, TERMINAL_SIZE,
 };
 
 type FEngine = Engine<Flowchart>;
@@ -32,6 +32,97 @@ const ORIENTATION_FIELD: &[Field] = &[Field {
         default: Some("horizontal"),
     },
 }];
+
+/// A step's `color` field: any flowchart colour but `default`, its kind's own, which is left
+/// out.
+macro_rules! color_field {
+    ($default:literal, [$($value:literal),*]) => {
+        &[Field {
+            key: "color",
+            rule: FieldRule::OneOf {
+                values: &[$($value),*],
+                default: Some($default),
+            },
+        }]
+    };
+}
+
+/// The `color` field of a step whose kind is drawn in `default` unless set.
+const fn color_fields(default: FlowColor) -> &'static [Field] {
+    match default {
+        FlowColor::Blue => color_field!(
+            "blue",
+            [
+                "green", "red", "yellow", "orange", "purple", "teal", "cream", "grey", "white"
+            ]
+        ),
+        FlowColor::Green => color_field!(
+            "green",
+            [
+                "blue", "red", "yellow", "orange", "purple", "teal", "cream", "grey", "white"
+            ]
+        ),
+        FlowColor::Red => color_field!(
+            "red",
+            [
+                "blue", "green", "yellow", "orange", "purple", "teal", "cream", "grey", "white"
+            ]
+        ),
+        FlowColor::Yellow => color_field!(
+            "yellow",
+            [
+                "blue", "green", "red", "orange", "purple", "teal", "cream", "grey", "white"
+            ]
+        ),
+        FlowColor::Orange => color_field!(
+            "orange",
+            [
+                "blue", "green", "red", "yellow", "purple", "teal", "cream", "grey", "white"
+            ]
+        ),
+        FlowColor::Purple => color_field!(
+            "purple",
+            [
+                "blue", "green", "red", "yellow", "orange", "teal", "cream", "grey", "white"
+            ]
+        ),
+        FlowColor::Teal => color_field!(
+            "teal",
+            [
+                "blue", "green", "red", "yellow", "orange", "purple", "cream", "grey", "white"
+            ]
+        ),
+        FlowColor::Cream => color_field!(
+            "cream",
+            [
+                "blue", "green", "red", "yellow", "orange", "purple", "teal", "grey", "white"
+            ]
+        ),
+        FlowColor::Grey => color_field!(
+            "grey",
+            [
+                "blue", "green", "red", "yellow", "orange", "purple", "teal", "cream", "white"
+            ]
+        ),
+        FlowColor::White => color_field!(
+            "white",
+            [
+                "blue", "green", "red", "yellow", "orange", "purple", "teal", "cream", "grey"
+            ]
+        ),
+    }
+}
+
+/// A step's properties as stored: its colour left out at its kind's own, and a pool's
+/// orientation only on a pool, so every look has one spelling.
+pub fn kept(kind: FlowchartKind, props: FlowchartProps) -> FlowchartProps {
+    FlowchartProps {
+        orientation: props.orientation.filter(|_| kind == FlowchartKind::Pool),
+        color: props
+            .color
+            .filter(|c| kind.default_color().is_some_and(|d| d != *c)),
+    }
+}
 
 const ARROW_FIELDS: &[Field] = &[Field {
     key: "label",
@@ -124,8 +215,7 @@ fn placed(
 
 /// A pool at `at`, with its two lanes.
 fn new_pool(eng: &mut FEngine, at: Point) -> Created<Flowchart> {
-    let size = Flowchart::info(FlowchartKind::Pool).size();
-    let at = snap_to_canvas(at, size, eng.canvas());
+    let at = snap_to_grid(at);
     let pool = new_element(eng, FlowchartKind::Pool, (at.x, at.y));
     let mut added = vec![pool.clone()];
     for (label, rect) in starting_lanes(at) {
@@ -287,10 +377,10 @@ impl DiagramType for Flowchart {
     }
 
     fn file_fields(kind: FlowchartKind) -> &'static [Field] {
-        if kind == FlowchartKind::Pool {
-            ORIENTATION_FIELD
-        } else {
-            &[]
+        match kind.default_color() {
+            Some(default) => color_fields(default),
+            None if kind == FlowchartKind::Pool => ORIENTATION_FIELD,
+            None => &[],
         }
     }
 
@@ -462,7 +552,7 @@ impl DiagramType for Flowchart {
     ) -> Point {
         let size = Self::new_size_of(eng, kind);
         keep_inside(
-            snap_to_canvas(keep_inside(position, size, parent), size, eng.canvas()),
+            snap_to_grid(keep_inside(position, size, parent)),
             size,
             parent,
         )
@@ -472,16 +562,24 @@ impl DiagramType for Flowchart {
     fn apply_element(
         eng: &mut FEngine,
         id: &ElementId,
-        with: El<Self>,
+        mut with: El<Self>,
         parent_id: Option<ElementId>,
     ) {
-        let turn = eng
-            .element(id)
-            .is_some_and(|e| e.kind == FlowchartKind::Pool && e.props != with.props);
+        let Some(before) = eng.element(id).cloned() else {
+            return;
+        };
+        with.props = kept(before.kind, with.props);
+        let turn = before.kind == FlowchartKind::Pool && before.props != with.props;
         let label = with.label.clone();
         let orientation = with.props.orientation;
         if !turn {
+            let recoloured = (with.props.color != before.props.color)
+                .then(|| with.props.color_of(before.kind))
+                .flatten();
             eng.apply_changes(id, with, parent_id);
+            if let Some(color) = recoloured {
+                eng.announcement = format!("{label} set to {}.", color.as_str());
+            }
             return;
         }
         // Turned as it was laid out, then given its new orientation.
@@ -502,11 +600,15 @@ impl DiagramType for Flowchart {
         );
     }
 
-    /// Such as "Pool (vertical)".
+    /// Such as "Pool (vertical)" or "Process (green)": how it differs from the usual look.
     fn kind_description(_eng: &FEngine, element: &FLaid) -> String {
-        match element.el.props.orientation {
-            Some(o) if element.el.kind == FlowchartKind::Pool => {
+        let props = &element.el.props;
+        match (props.orientation, props.color) {
+            (Some(o), _) if element.el.kind == FlowchartKind::Pool => {
                 format!("Pool ({})", Orientation::label(Some(o)).to_lowercase())
+            }
+            (_, Some(color)) if element.el.kind.default_color() != Some(color) => {
+                format!("{} ({})", element.info.label, color.as_str())
             }
             _ => element.info.label.to_owned(),
         }
@@ -610,6 +712,68 @@ pub(crate) mod tests {
             [(FlowchartKind::Start, "Start"), (FlowchartKind::End, "End")]
         );
         assert!(e.connections().is_empty());
+    }
+
+    #[test]
+    fn a_step_takes_a_color_of_its_own() {
+        use crate::model::FlowColor;
+        let mut e = engine();
+        e.add_at_free_position(FlowchartKind::Process);
+        e.add_at_free_position(FlowchartKind::Pool);
+        let recolor = |e: &mut Engine<Flowchart>, color| {
+            let mut with = e.element(&id("id1")).unwrap().clone();
+            with.props.color = Some(color);
+            Flowchart::apply_element(e, &id("id1"), with, None);
+        };
+        recolor(&mut e, FlowColor::Green);
+        let process = e.laid(&id("id1")).unwrap();
+        assert_eq!(process.el.props.color, Some(FlowColor::Green));
+        assert_eq!(Flowchart::kind_description(&e, process), "Process (green)");
+        assert_eq!(e.announcement, "Process set to green.");
+        // Its kind's own is left out, so every look has one spelling.
+        recolor(&mut e, FlowColor::Blue);
+        assert_eq!(e.element(&id("id1")).unwrap().props.color, None);
+        // Pools and lanes keep their own colours.
+        assert_eq!(
+            kept(
+                FlowchartKind::Pool,
+                FlowchartProps {
+                    color: Some(FlowColor::Red),
+                    ..FlowchartProps::default()
+                }
+            )
+            .color,
+            None
+        );
+        // In a file, a step's colour is one of the others; its kind's own is left out.
+        let fields = Flowchart::file_fields(FlowchartKind::Decision);
+        assert!(matches!(
+            fields[0].rule,
+            FieldRule::OneOf { values, default: Some("yellow") } if !values.contains(&"yellow")
+        ));
+        assert!(Flowchart::file_fields(FlowchartKind::Lane).is_empty());
+    }
+
+    #[test]
+    fn small_shapes_shrink_as_far_as_they_start() {
+        use crate::model::{CONNECTOR_SIZE, TERMINAL_MIN_SIZE};
+        use hiero_core::engine::Corner;
+        let mut e = engine();
+        e.add_at_free_position(FlowchartKind::Start);
+        e.add_at_free_position(FlowchartKind::End);
+        e.add_at_free_position(FlowchartKind::Connector);
+        let shrunk = |e: &Engine<Flowchart>, at: &str| {
+            let el = e.laid(&id(at)).unwrap().clone();
+            e.resize_bounds(&el, Corner::BottomRight, Point::new(-500.0, -500.0))
+                .size()
+        };
+        assert_eq!(shrunk(&e, "id1"), TERMINAL_MIN_SIZE);
+        assert_eq!(shrunk(&e, "id2"), TERMINAL_MIN_SIZE);
+        assert_eq!(shrunk(&e, "id3"), CONNECTOR_SIZE);
+        // Grown first, a connector shrinks back down to where it started.
+        let grown = e.laid(&id("id3")).unwrap().rect;
+        e.commit_resize(&id("id3"), grown.with_size(Size::new(80.0, 80.0)));
+        assert_eq!(shrunk(&e, "id3"), CONNECTOR_SIZE);
     }
 
     #[test]

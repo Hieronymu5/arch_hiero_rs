@@ -7,7 +7,6 @@ use std::time::{Duration, Instant};
 
 use hiero_core::export::drawio::Stamp;
 use hiero_core::file::{SubDiagram, diagram_with_sub_diagrams_to_zip, file_name};
-use hiero_core::geometry::Size;
 use hiero_core::history::{DiagramSnapshot, UndoStack};
 use hiero_core::model::{
     DiagramId, DiagramTypeId, ElementId, LineWeight, validate_description, validate_name,
@@ -80,6 +79,9 @@ pub struct OpenDiagram {
     pub zoom_restored: bool,
     /// While editing: the diagram as it was when editing started, which Cancel puts back.
     pub edit_start: Option<DiagramSnapshot>,
+    /// Sub diagrams removed in Settings while editing, deleted when Save keeps the changes and
+    /// forgotten on Cancel.
+    pub removals: Vec<RemovedSubDiagram>,
 }
 
 /// A dialog over the page.
@@ -180,7 +182,7 @@ impl DetailsTab {
 }
 
 /// The Tags and Scenes tabs' draft: the tags and scenes as changed on the Settings page, with
-/// their names as typed, saved with the rest by Save Changes; and what's being typed to add one.
+/// their names as typed, applied with the rest by Back; and what's being typed to add one.
 #[derive(Debug, Clone, Default)]
 pub struct TagsForm {
     pub tags: Vec<DiagramTag>,
@@ -222,7 +224,7 @@ impl TagsForm {
 }
 
 /// A sub diagram removed on the Settings page, deleted when the changes are saved.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RemovedSubDiagram {
     pub id: DiagramId,
     pub name: String,
@@ -239,8 +241,6 @@ pub struct DetailsForm {
     pub colors: BTreeMap<String, String>,
     /// How thick elements' lines are. Unset while adding a diagram.
     pub line_weight: Option<LineWeight>,
-    /// The canvas's size. Unset while adding a diagram.
-    pub canvas: Option<Size>,
     /// The kind of diagram within its type, such as a C4 diagram's level, by id. Unset means
     /// the type's first, and for a type without sub types.
     pub subtype: Option<String>,
@@ -259,8 +259,10 @@ pub struct DetailsForm {
     pub tags: TagsForm,
     /// A C4 diagram's own settings: Compact, and its Structurizr view.
     pub c4: crate::structurizr_tab::C4Form,
-    /// The sub diagrams removed, deleted when the changes are saved.
+    /// The sub diagrams removed, deleted when the diagram's changes are saved.
     pub removed: Vec<RemovedSubDiagram>,
+    /// Whether Settings was opened while viewing, to go back to viewing when nothing's changed.
+    pub from_viewing: bool,
 }
 
 /// The database in use and the ones used before it.
@@ -600,6 +602,7 @@ impl App {
             notice: None,
             zoom_restored: false,
             edit_start: None,
+            removals: Vec::new(),
         })
     }
 
@@ -691,7 +694,6 @@ impl App {
         }
         open.editor.set_colors(&open.record.colors);
         open.editor.set_line_weight(open.record.line_weight());
-        open.editor.set_canvas(open.record.canvas());
         open.editor.set_settings(open.record.settings());
         open.editor.set_tags(&open.record.tags, &open.record.scenes);
         open.editor.set_fields(&open.record.fields);
@@ -770,8 +772,12 @@ impl App {
         };
         let unchanged = open.edit_start.as_ref() == Some(&DiagramSnapshot::of(&open.record));
         if unchanged {
-            open.edit_start = None;
-            open.editor.set_viewing(true);
+            if self.delete_removals()
+                && let Some(open) = &mut self.open
+            {
+                open.edit_start = None;
+                open.editor.set_viewing(true);
+            }
             return;
         }
         let id = open.record.meta.id.clone();
@@ -797,7 +803,9 @@ impl App {
     /// change is, and the diagram stays a Draft until a version is saved.
     pub fn save_as_draft(&mut self) {
         self.flush_save();
-        if let Some(open) = &mut self.open {
+        if self.delete_removals()
+            && let Some(open) = &mut self.open
+        {
             open.edit_start = None;
             open.editor.set_viewing(true);
         }
@@ -810,6 +818,7 @@ impl App {
             return;
         };
         let start = open.edit_start.take();
+        open.removals.clear();
         let current = DiagramSnapshot::of(&open.record);
         open.editor.set_viewing(true);
         let Some(start) = start.filter(|s| *s != current) else {
@@ -831,10 +840,10 @@ impl App {
     /// the version couldn't be saved.
     pub fn save_version_then(&mut self, description: &str, then_view: bool) {
         self.save_version(description);
-        if then_view
-            && let Some(open) = &mut self.open
-            && open.save_failed.is_none()
-        {
+        if self.open.as_ref().is_some_and(|o| o.save_failed.is_some()) || !self.delete_removals() {
+            return;
+        }
+        if then_view && let Some(open) = &mut self.open {
             open.edit_start = None;
             open.editor.set_viewing(true);
         }
@@ -1076,9 +1085,6 @@ impl App {
                     .insert(WORKSPACE_FIELD.to_owned(), to_stored(&next));
             }
         }
-        if let Some(size) = form.canvas {
-            record.set_canvas(size);
-        }
         if let Some(subtype) = &form.subtype {
             record.set_subtype(subtype);
         }
@@ -1120,14 +1126,15 @@ impl App {
         Some(record)
     }
 
-    /// Whether anything has been changed on the Settings page, which Save Changes saves.
+    /// Whether anything has been changed on the Settings page since it was opened, which Back
+    /// applies.
     pub fn settings_changed(&self) -> bool {
-        !self.form.removed.is_empty()
-            || self.open.as_ref().is_some_and(|open| {
-                self.settings_applied().is_some_and(|applied| {
+        self.open.as_ref().is_some_and(|open| {
+            self.form.removed != open.removals
+                || self.settings_applied().is_some_and(|applied| {
                     DiagramSnapshot::of(&applied) != DiagramSnapshot::of(&open.record)
                 })
-            })
+        })
     }
 
     /// The first section of the Settings page with something that isn't valid, if any.
@@ -1146,11 +1153,24 @@ impl App {
         }
     }
 
-    /// Saves every section of the Settings page, as one undo step, once they're all valid,
-    /// deletes the sub diagrams removed there, then goes back to the diagram. If a section isn't
-    /// valid, it shows, saying what to fix; if a sub diagram can't be deleted, the page stays,
-    /// saying so.
-    pub fn save_settings(&mut self) {
+    /// Goes back to the diagram from its Settings page. Every section's changes are applied to
+    /// it as one undo step, once they're all valid, and kept as the diagram's other changes
+    /// are: Save on the diagram records them in a version, and deletes the sub diagrams
+    /// removed; Cancel puts them all back. If a section isn't valid, it shows, saying what to
+    /// fix. Opened while viewing with nothing changed, it goes back to viewing.
+    pub fn leave_settings(&mut self) {
+        if !self.settings_changed() {
+            if self.form.from_viewing
+                && let Some(open) = &mut self.open
+                && open.removals.is_empty()
+                && open.edit_start.as_ref() == Some(&DiagramSnapshot::of(&open.record))
+            {
+                open.edit_start = None;
+                open.editor.set_viewing(true);
+            }
+            self.go_back();
+            return;
+        }
         self.form.tried = true;
         self.form.error = None;
         if let Some(tab) = self.settings_problem() {
@@ -1165,12 +1185,12 @@ impl App {
         };
         let id = open.record.meta.id.clone();
         let before = DiagramSnapshot::of(&open.record);
+        open.removals.clone_from(&self.form.removed);
         if DiagramSnapshot::of(&applied) != before {
             let content_changed = applied.content != open.record.content;
             open.record = applied;
             open.editor.set_colors(&open.record.colors);
             open.editor.set_line_weight(open.record.line_weight());
-            open.editor.set_canvas(open.record.canvas());
             open.editor.set_fields(&open.record.fields);
             if content_changed && let Err(e) = open.editor.replace_content(&open.record.content) {
                 open.save_failed = Some(e.to_string());
@@ -1181,9 +1201,22 @@ impl App {
             stack.push(before);
             self.save_due = Some(Instant::now());
         }
-        self.flush_save();
-        // One at a time, each taken off the list once it's gone, so trying again skips it.
-        while let Some(child) = self.form.removed.first().cloned() {
+        self.go_back();
+    }
+
+    /// Deletes the sub diagrams removed in the open diagram's Settings, as its changes are
+    /// kept. One at a time, each taken off the list once it's gone, so trying again skips it.
+    /// False, saying so, when one couldn't be deleted.
+    fn delete_removals(&mut self) -> bool {
+        let removals = self
+            .open
+            .as_ref()
+            .map(|o| o.removals.clone())
+            .unwrap_or_default();
+        if removals.is_empty() {
+            return true;
+        }
+        for child in removals {
             match self.worker.call(|reply| Request::Delete {
                 id: child.id.clone(),
                 reply,
@@ -1194,20 +1227,22 @@ impl App {
                         self.expanded.remove(gone);
                         self.viewed.remove(gone);
                     }
-                    self.form.removed.remove(0);
+                    if let Some(open) = &mut self.open {
+                        open.removals.retain(|r| r.id != child.id);
+                    }
                 }
                 Err(e) => {
-                    self.form.error = Some(format!(
+                    self.outcome = Some(Outcome::error(format!(
                         "“{}” couldn't be deleted, so the changes weren't all saved. {e}",
                         child.name
-                    ));
+                    )));
                     self.refresh_list();
-                    return;
+                    return false;
                 }
             }
         }
         self.refresh_list();
-        self.go_back();
+        true
     }
 
     pub fn delete(&mut self, id: &DiagramId, name: &str) {
@@ -2065,6 +2100,63 @@ mod tests {
         // Undo takes the Cancel back.
         app.undo();
         assert_eq!(elements(&app), count - 2);
+    }
+
+    #[test]
+    fn settings_changes_are_part_of_the_edit() {
+        let (mut app, _dir) = app_viewing();
+        let id = open_id(&app);
+        let child = hiero_registry::new_diagram(DiagramTypeId::Physical, "Racks", None);
+        let child = app
+            .store
+            .create_under(&child, Some(&id))
+            .unwrap()
+            .diagram
+            .meta
+            .id;
+        // Opened while viewing, Settings starts editing; Back with nothing changed goes back to
+        // viewing.
+        app.start_details();
+        assert!(!app.open.as_ref().unwrap().editor.viewing());
+        app.leave_settings();
+        assert!(app.open.as_ref().unwrap().editor.viewing());
+        // Back applies the changes, and holds the sub diagram removed until Save.
+        app.start_editing();
+        app.start_details();
+        app.form.name = "Network".into();
+        app.form.removed.push(RemovedSubDiagram {
+            id: child.clone(),
+            name: "Racks".into(),
+            sub_diagrams: 0,
+        });
+        app.leave_settings();
+        let open = app.open.as_ref().unwrap();
+        assert!(!open.editor.viewing());
+        assert_eq!(open.record.meta.name, "Network");
+        assert_eq!(open.removals.len(), 1);
+        assert!(app.store.get(&child).unwrap().is_some());
+        // Opened again, the removal is still marked.
+        app.start_details();
+        assert_eq!(app.form.removed.len(), 1);
+        app.leave_settings();
+        // Cancel puts the name back and keeps the sub diagram.
+        app.cancel_editing();
+        let open = app.open.as_ref().unwrap();
+        assert_eq!(open.record.meta.name, "Infra");
+        assert!(open.removals.is_empty());
+        assert!(app.store.get(&child).unwrap().is_some());
+        // Removed again, Save deletes it.
+        app.start_editing();
+        app.start_details();
+        app.form.removed.push(RemovedSubDiagram {
+            id: child.clone(),
+            name: "Racks".into(),
+            sub_diagrams: 0,
+        });
+        app.leave_settings();
+        app.save_editing();
+        assert!(app.open.as_ref().unwrap().editor.viewing());
+        assert!(app.store.get(&child).unwrap().is_none());
     }
 
     #[test]

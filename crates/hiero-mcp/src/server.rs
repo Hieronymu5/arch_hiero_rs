@@ -7,8 +7,6 @@ use std::sync::{Arc, Mutex};
 
 use hiero_core::export::drawio::Stamp;
 use hiero_core::file::{SubDiagram, diagram_to_json, diagram_with_sub_diagrams_to_zip};
-use hiero_core::geometry::Size;
-use hiero_core::layout::check_canvas;
 use hiero_core::model::{
     DiagramId, DiagramTypeId, LineWeight, validate_description, validate_name,
 };
@@ -142,17 +140,6 @@ pub struct DetailsParams {
     /// medium.
     #[serde(default)]
     pub line_weight: Option<String>,
-    /// The canvas's width in pixels: a multiple of 20 from 2400 (the default) to 12000, and
-    /// wide enough for what's on it. Elements can't be moved or resized past the canvas's
-    /// edges, so make it bigger for a diagram that needs more room. A diagram's JSON has it in
-    /// "canvasWidth", left out at the default.
-    #[serde(default)]
-    pub canvas_width: Option<f64>,
-    /// The canvas's height in pixels: a multiple of 20 from 1600 (the default) to 8000, and
-    /// tall enough for what's on it. A diagram's JSON has it in "canvasHeight", left out at
-    /// the default.
-    #[serde(default)]
-    pub canvas_height: Option<f64>,
     /// The kind of diagram within its type, from list_diagram_types' subtypes: for "c4",
     /// "context", "container", or "component", which only names the diagram's level. Unset
     /// means the type's first. A diagram's JSON has it in "subtype", left out at the first.
@@ -771,7 +758,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), canvas size (the area elements can be placed on), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), or a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr). Its type can't be changed."
+        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), or a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr). Its type can't be changed."
     )]
     pub async fn update_diagram_details(
         &self,
@@ -799,18 +786,6 @@ impl HieroServer {
                     )
                 })?;
                 d.set_line_weight(weight);
-            }
-            if p.canvas_width.is_some() || p.canvas_height.is_some() {
-                let current = d.canvas();
-                let size = Size::new(
-                    p.canvas_width.unwrap_or(current.width),
-                    p.canvas_height.unwrap_or(current.height),
-                );
-                let min = ops(d.meta.diagram_type)
-                    .min_canvas(d)
-                    .map_err(|e| StoreError::Corrupt(e.0))?;
-                check_canvas(size, min).map_err(StoreError::Corrupt)?;
-                d.set_canvas(size);
             }
             if let Some(subtype) = &p.subtype {
                 check_subtype(d.meta.diagram_type, subtype).map_err(StoreError::Corrupt)?;

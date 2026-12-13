@@ -7,7 +7,6 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use egui::{RichText, Ui};
-use hiero_core::geometry::Size;
 use hiero_core::model::{DiagramId, ElementId, LineWeight};
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent};
@@ -363,16 +362,8 @@ impl DiagramEditor for SequencePage {
         DiagramEditor::set_line_weight(&mut self.editor, weight);
     }
 
-    fn set_canvas(&mut self, size: Size) {
-        DiagramEditor::set_canvas(&mut self.editor, size);
-    }
-
     fn set_settings(&mut self, settings: hiero_core::engine::DiagramSettings) {
         DiagramEditor::set_settings(&mut self.editor, settings);
-    }
-
-    fn min_canvas(&self) -> Size {
-        DiagramEditor::min_canvas(&self.editor)
     }
 
     fn scene(&self) -> Scene {
