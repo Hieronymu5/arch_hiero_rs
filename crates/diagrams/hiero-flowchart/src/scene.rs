@@ -271,7 +271,7 @@ mod tests {
     #[test]
     fn exports_to_drawio() {
         let xml = to_drawio(&engine(), "Test", None);
-        assert!(xml.contains("rhombus=1"));
+        assert!(xml.contains("shape=rhombus;perimeter=rhombusPerimeter"));
         assert!(xml.contains("shape=cylinder3"));
         assert!(xml.contains("endArrow=none"));
         assert!(xml.contains(r#"value="Yes""#));

@@ -570,8 +570,8 @@ fn c4_elements_are_drawn_in_their_own_shapes_and_looks() {
         .to_drawio(&diagram, None)
         .unwrap();
     for style in [
-        "rhombus=1",
-        "ellipse=1",
+        "shape=rhombus;perimeter=rhombusPerimeter",
+        "shape=ellipse;perimeter=ellipsePerimeter",
         "shape=image",
         "dashPattern=1 2",
         "opacity=60",

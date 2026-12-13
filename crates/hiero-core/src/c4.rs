@@ -1219,10 +1219,14 @@ pub fn drawio_cells(
         | C4Shape::Window
         | C4Shape::Shell => rounded(style),
         C4Shape::Square => style,
-        C4Shape::Ellipse => style.set("ellipse", 1).set("perimeter", "ellipsePerimeter"),
+        C4Shape::Ellipse => style
+            .set("shape", "ellipse")
+            .set("perimeter", "ellipsePerimeter"),
         // Drawn by its circle, a detail on a cell of its own that holds its text and arrows.
         C4Shape::Circle => style.set("fillColor", "none").set("strokeColor", "none"),
-        C4Shape::Diamond => style.set("rhombus", 1).set("perimeter", "rhombusPerimeter"),
+        C4Shape::Diamond => style
+            .set("shape", "rhombus")
+            .set("perimeter", "rhombusPerimeter"),
         // The frame is the cell, in the border colour; the screen is a detail over it.
         C4Shape::MobilePortrait | C4Shape::MobileLandscape => style
             .set("rounded", 1)
@@ -1316,7 +1320,7 @@ pub fn drawio_cells(
             let figure = if look.icon.is_some() {
                 Style::new()
                     .set("html", 1)
-                    .set("ellipse", 1)
+                    .set("shape", "ellipse")
                     .set("fillColor", "#ffffff")
             } else {
                 let stencil = if shape == C4Shape::Robot {
@@ -1344,7 +1348,7 @@ pub fn drawio_cells(
                 "circle",
                 Style::new()
                     .set("html", 1)
-                    .set("ellipse", 1)
+                    .set("shape", "ellipse")
                     .set("fillColor", fill)
                     .set("strokeColor", border)
                     .num("strokeWidth", weight.width()),
@@ -1392,7 +1396,7 @@ pub fn drawio_cells(
             ));
             cells.push(detail(
                 "button",
-                solid(fill).set("ellipse", 1),
+                solid(fill).set("shape", "ellipse"),
                 Rect::new(bx, by, 10.0, 10.0),
             ));
         }
@@ -1407,7 +1411,7 @@ pub fn drawio_cells(
             for (i, dx) in [10.0, 20.0, 30.0].into_iter().enumerate() {
                 cells.push(detail(
                     &format!("dot-{i}"),
-                    solid("#ffffff").set("ellipse", 1),
+                    solid("#ffffff").set("shape", "ellipse"),
                     Rect::new(dx - 3.5, BROWSER_BAR / 2.0 - 3.5, 7.0, 7.0),
                 ));
             }

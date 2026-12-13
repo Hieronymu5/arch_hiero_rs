@@ -605,7 +605,9 @@ pub fn drawio_cell(
             .set("rounded", 1)
             .set("absoluteArcSize", 1)
             .num("arcSize", PROCESS_RADIUS * 2.0),
-        FlowShape::Decision => base.set("rhombus", 1),
+        FlowShape::Decision => base
+            .set("shape", "rhombus")
+            .set("perimeter", "rhombusPerimeter"),
         FlowShape::InputOutput => base
             .set("shape", "parallelogram")
             .set("perimeter", "parallelogramPerimeter")
@@ -636,7 +638,9 @@ pub fn drawio_cell(
             .set("fixedSize", 1)
             .num("size", slant(rect)),
         FlowShape::Delay => base.set("shape", "delay"),
-        FlowShape::Connector => base.set("ellipse", 1),
+        FlowShape::Connector => base
+            .set("shape", "ellipse")
+            .set("perimeter", "ellipsePerimeter"),
         FlowShape::Note => base
             .set("shape", "note")
             .set("backgroundOutline", 1)
@@ -925,7 +929,12 @@ mod tests {
                 LineWeight::Medium,
             )
         };
-        assert!(xml(FlowShape::Decision).contains("rhombus=1"));
+        // Shapes by name: draw.io doesn't read `rhombus=1` or `ellipse=1`.
+        let decision = xml(FlowShape::Decision);
+        assert!(decision.contains("shape=rhombus;perimeter=rhombusPerimeter"));
+        let connector = xml(FlowShape::Connector);
+        assert!(connector.contains("shape=ellipse;perimeter=ellipsePerimeter"));
+        assert!(!decision.contains("rhombus=1") && !connector.contains("ellipse=1"));
         assert!(xml(FlowShape::InputOutput).contains("shape=parallelogram"));
         assert!(xml(FlowShape::Subprocess).contains("shape=process"));
         assert!(xml(FlowShape::Document).contains("shape=document"));
