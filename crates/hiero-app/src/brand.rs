@@ -183,45 +183,47 @@ impl TypeTone {
     }
 
     /// Its pill's fill, border, text, and dot on the page as designed, in the dark theme when
-    /// `dark`. The text passes WCAG AA, 4.5:1, on the fill.
+    /// `dark`: the C4 elements' blue, yellow, or green fill, with their border colour for the
+    /// rest (as the dark canvas draws them, in the dark theme). The text passes WCAG AA, 4.5:1,
+    /// on the fill.
     const fn designed_on_page(self, dark: bool) -> PillColors {
         let rgb = Color32::from_rgb;
         match (self, dark) {
             (Self::Blue, false) => PillColors {
-                fill: rgb(0xe0, 0xef, 0xfe),
-                border: rgb(0xa6, 0xcc, 0xf8),
-                text: rgb(0x0b, 0x4f, 0x9c),
-                dot: rgb(0x14, 0x66, 0xc4),
+                fill: rgb(0xda, 0xe8, 0xfc),
+                border: rgb(0x2d, 0x5f, 0x9e),
+                text: rgb(0x2d, 0x5f, 0x9e),
+                dot: rgb(0x2d, 0x5f, 0x9e),
             },
             (Self::Yellow, false) => PillColors {
-                fill: rgb(0xf9, 0xef, 0xc8),
-                border: rgb(0xde, 0xc0, 0x5c),
-                text: rgb(0x5c, 0x3f, 0x00),
-                dot: rgb(0x9e, 0x70, 0x00),
+                fill: rgb(0xff, 0xf2, 0xcc),
+                border: rgb(0x80, 0x66, 0x14),
+                text: rgb(0x80, 0x66, 0x14),
+                dot: rgb(0x80, 0x66, 0x14),
             },
             (Self::Green, false) => PillColors {
-                fill: rgb(0xdd, 0xf1, 0xe5),
-                border: rgb(0x96, 0xcf, 0xa9),
-                text: rgb(0x12, 0x4a, 0x2c),
-                dot: rgb(0x1d, 0x6b, 0x41),
+                fill: rgb(0xd5, 0xe8, 0xd4),
+                border: rgb(0x35, 0x6b, 0x24),
+                text: rgb(0x35, 0x6b, 0x24),
+                dot: rgb(0x35, 0x6b, 0x24),
             },
             (Self::Blue, true) => PillColors {
-                fill: rgb(0x15, 0x2c, 0x4a),
-                border: rgb(0x2e, 0x5a, 0x8f),
-                text: rgb(0x8c, 0xc5, 0xff),
-                dot: rgb(0x6c, 0xb2, 0xff),
+                fill: rgb(0x1c, 0x28, 0x39),
+                border: rgb(0x7b, 0xa6, 0xdc),
+                text: rgb(0x7b, 0xa6, 0xdc),
+                dot: rgb(0x7b, 0xa6, 0xdc),
             },
             (Self::Yellow, true) => PillColors {
-                fill: rgb(0x2e, 0x24, 0x0e),
-                border: rgb(0x5e, 0x4a, 0x1b),
-                text: rgb(0xcf, 0xb0, 0x63),
-                dot: rgb(0xbf, 0xa0, 0x52),
+                fill: rgb(0x28, 0x1d, 0x00),
+                border: rgb(0xac, 0x96, 0x50),
+                text: rgb(0xac, 0x96, 0x50),
+                dot: rgb(0xac, 0x96, 0x50),
             },
             (Self::Green, true) => PillColors {
-                fill: rgb(0x13, 0x2d, 0x20),
-                border: rgb(0x24, 0x57, 0x3d),
-                text: rgb(0x6c, 0xb8, 0x8e),
-                dot: rgb(0x5a, 0xa6, 0x7d),
+                fill: rgb(0x1f, 0x2f, 0x1e),
+                border: rgb(0x7f, 0xae, 0x71),
+                text: rgb(0x7f, 0xae, 0x71),
+                dot: rgb(0x7f, 0xae, 0x71),
             },
         }
     }
@@ -230,7 +232,7 @@ impl TypeTone {
     /// `steps` lighter or darker, as the accent is, as far as the text still passes WCAG AA on
     /// the fill over the header; the border is the text, see-through.
     pub fn on_header(self, dark: bool, steps: i8) -> PillColors {
-        let designed = self.designed_on_header(dark);
+        let designed = self.designed_on_header();
         let ground = HeaderColors::new(dark, Color32::WHITE).background;
         let fill = ground.blend(designed.fill);
         let amount = amount_at(steps, mix_limits_of(designed.text, &[fill]));
@@ -244,23 +246,20 @@ impl TypeTone {
         }
     }
 
-    /// Its pill's colours on the header of the theme `dark`, or light, as designed: calm shades,
-    /// a little see-through so the grid shows softly behind them, with the text's colour for the
-    /// border, see-through too.
-    const fn designed_on_header(self, dark: bool) -> PillColors {
-        let (fill, border, text, dot) = match (self, dark) {
-            (Self::Blue, false) => ([41, 66, 103], 140, [0x9f, 0xd0, 0xff], [0x7c, 0xc0, 0xff]),
-            (Self::Blue, true) => ([35, 57, 88], 140, [0x9f, 0xd0, 0xff], [0x7c, 0xc0, 0xff]),
-            (Self::Yellow, false) => ([54, 65, 80], 128, [0xd8, 0xbd, 0x76], [0xc9, 0xae, 0x66]),
-            (Self::Yellow, true) => ([48, 56, 65], 128, [0xd8, 0xbd, 0x76], [0xc9, 0xae, 0x66]),
-            (Self::Green, false) => ([42, 66, 86], 128, [0x7e, 0xc4, 0x9e], [0x6e, 0xb3, 0x8d]),
-            (Self::Green, true) => ([36, 57, 70], 128, [0x7e, 0xc4, 0x9e], [0x6e, 0xb3, 0x8d]),
+    /// Its pill's colours on the header as designed, the same in both themes: the C4 elements'
+    /// colours as the dark canvas draws them, a little see-through so the grid shows softly
+    /// behind them, with the text's colour for the dot and the border, see-through too.
+    const fn designed_on_header(self) -> PillColors {
+        let (fill, border, text) = match self {
+            Self::Blue => ([28, 40, 57], 140, [0x7b, 0xa6, 0xdc]),
+            Self::Yellow => ([40, 29, 0], 128, [0xac, 0x96, 0x50]),
+            Self::Green => ([31, 47, 30], 128, [0x7f, 0xae, 0x71]),
         };
         PillColors {
             fill: Color32::from_rgba_unmultiplied_const(fill[0], fill[1], fill[2], 204),
             border: Color32::from_rgba_unmultiplied_const(text[0], text[1], text[2], border),
             text: Color32::from_rgb(text[0], text[1], text[2]),
-            dot: Color32::from_rgb(dot[0], dot[1], dot[2]),
+            dot: Color32::from_rgb(text[0], text[1], text[2]),
         }
     }
 }
@@ -356,7 +355,7 @@ mod tests {
                 let page = tone.designed_on_page(dark);
                 assert_eq!(tone.on_page(dark, 0), page);
                 let header = tone.on_header(dark, 0);
-                assert_eq!(header.text, tone.designed_on_header(dark).text);
+                assert_eq!(header.text, tone.designed_on_header().text);
                 let ground = HeaderColors::new(dark, Color32::WHITE).background;
                 let header_fill = ground.blend(header.fill);
                 for steps in [BRIGHTNESS_STEPS, -BRIGHTNESS_STEPS] {
