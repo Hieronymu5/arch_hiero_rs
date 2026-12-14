@@ -9,7 +9,7 @@ use hiero_core::engine::{
     validate_length,
 };
 use hiero_core::file_check::{Field, FieldRule};
-use hiero_core::geometry::{GRID, Point, Rect};
+use hiero_core::geometry::{Point, Rect};
 use hiero_core::layout::snap_to_grid_by;
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo, NoColors};
 
@@ -215,7 +215,7 @@ fn placed(
 
 /// A pool at `at`, with its two lanes.
 fn new_pool(eng: &mut FEngine, at: Point) -> Created<Flowchart> {
-    let at = snap_to_grid_by(at, MOVE_STEP);
+    let at = snap_to_grid_by(at, hiero_core::geometry::MOVE_STEP);
     let pool = new_element(eng, FlowchartKind::Pool, (at.x, at.y));
     let mut added = vec![pool.clone()];
     for (label, rect) in starting_lanes(at) {
@@ -351,10 +351,6 @@ fn arrow_details(eng: &Engine<Flowchart>, element: &Laid<Flowchart>) -> Vec<Stri
         .collect()
 }
 
-/// The grid elements are placed and moved on: half a grid step, so a connector or a shape can
-/// sit in the middle of one an odd number of grid steps wide or high. Sizes stay in whole steps.
-pub const MOVE_STEP: f64 = GRID / 2.0;
-
 impl DiagramType for Flowchart {
     const ID: DiagramTypeId = DiagramTypeId::Flowchart;
     type Kind = FlowchartKind;
@@ -363,10 +359,6 @@ impl DiagramType for Flowchart {
     type Colors = NoColors;
 
     const ARROW_FIELDS: &'static [Field] = ARROW_FIELDS;
-
-    fn move_step(_child: hiero_core::engine::Child<'_, Self>) -> f64 {
-        MOVE_STEP
-    }
 
     fn normalized_arrow(arrow: FlowchartArrow) -> FlowchartArrow {
         normalized_arrow(arrow)
@@ -560,7 +552,10 @@ impl DiagramType for Flowchart {
     ) -> Point {
         let size = Self::new_size_of(eng, kind);
         keep_inside(
-            snap_to_grid_by(keep_inside(position, size, parent), MOVE_STEP),
+            snap_to_grid_by(
+                keep_inside(position, size, parent),
+                hiero_core::geometry::MOVE_STEP,
+            ),
             size,
             parent,
         )

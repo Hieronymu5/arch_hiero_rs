@@ -17,8 +17,9 @@ use crate::diagram_engine;
 #[serde(tag = "op", rename_all = "snake_case")]
 pub enum EditOp {
     /// Adds an element. With `parent_id` it goes in that container; with `x` and `y` its
-    /// top-left corner goes there (inside whatever container is there); with neither it goes
-    /// at a free spot, as a palette click does.
+    /// top-left corner goes there (inside whatever container is there), snapped to 10 px, half
+    /// the grid, so it can be centred on another element; with neither it goes at a free spot,
+    /// as a palette click does.
     AddElement {
         #[serde(default, rename = "ref")]
         reference: Option<String>,
@@ -59,13 +60,14 @@ pub enum EditOp {
         #[serde(default)]
         tags: Option<Vec<String>>,
     },
-    /// Moves an element's top-left corner to `x`, `y`, as dragging it there would.
+    /// Moves an element's top-left corner to `x`, `y`, as dragging it there would, snapped to
+    /// 10 px, half the grid.
     MoveElement {
         id: String,
         x: f64,
         y: f64,
     },
-    /// Resizes a resizable element, keeping its top-left corner.
+    /// Resizes a resizable element, keeping its top-left corner. Sizes snap to the 20 px grid.
     ResizeElement {
         id: String,
         width: f64,

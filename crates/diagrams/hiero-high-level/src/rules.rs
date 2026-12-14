@@ -274,6 +274,29 @@ mod tests {
     }
 
     #[test]
+    fn blocks_move_in_half_grid_steps_and_keep_whole_grid_sizes() {
+        use hiero_core::engine::{Corner, Dir};
+        use hiero_core::geometry::Rect;
+        let mut e = test_engine();
+        e.add_at_free_position(HighLevelKind::Block);
+        let at = id("id1");
+        e.replace(&at, |el| hiero_core::model::Element {
+            x: 80.0,
+            y: 80.0,
+            ..el
+        });
+        e.arrow_key(&at, Dir::Right, false);
+        e.arrow_key(&at, Dir::Down, false);
+        let rect = |e: &Engine<_>| e.laid(&at).unwrap().rect;
+        assert_eq!(rect(&e), Rect::new(90.0, 90.0, 160.0, 80.0));
+        // Resized from either corner, it keeps whole grid sizes.
+        e.resize_key(&at, Corner::BottomRight, Dir::Right, false);
+        assert_eq!(rect(&e), Rect::new(90.0, 90.0, 160.0 + 20.0, 80.0));
+        e.resize_key(&at, Corner::TopLeft, Dir::Left, false);
+        assert_eq!(rect(&e), Rect::new(70.0, 90.0, 160.0 + 40.0, 80.0));
+    }
+
+    #[test]
     fn headers_grow_with_the_font_on_the_grid() {
         assert_eq!(header_for(14.0), 40.0);
         assert_eq!(header_for(16.0), 40.0);

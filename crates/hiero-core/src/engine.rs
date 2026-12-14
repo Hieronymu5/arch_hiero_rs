@@ -14,11 +14,11 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 use crate::file_check::{DescriptionRule, Field};
-use crate::geometry::{GRID, Point, Rect, Size, fmt_num, snap_by};
+use crate::geometry::{GRID, MOVE_STEP, Point, Rect, Size, fmt_num, snap_by};
 use crate::layout::{
     ContainerRect, MIN_CONTAINER_SIZE, MIN_ELEMENT_SIZE, canvas_bounds, child_placement_area,
     clamp_into, content_area, find_free_position, fit_container, placement_area, resize_element,
-    resize_from_top_left, snap_to_grid, snap_to_grid_by,
+    resize_from_top_left, snap_to_grid_by,
 };
 use crate::model::{
     ColorScheme, Connection, ConnectionId, ContainerLook, DiagramTypeId, Element, ElementId,
@@ -454,10 +454,10 @@ pub trait DiagramType: Sized + 'static {
         None
     }
 
-    /// The grid `child` snaps to when it's placed or moved: a grid square, unless the type gives
-    /// it a finer one, such as for an element that can't be resized to line up.
+    /// The grid `child` snaps to when it's placed or moved: half a grid square, unless the type
+    /// gives it another.
     fn move_step(_child: Child<'_, Self>) -> f64 {
-        GRID
+        MOVE_STEP
     }
 
     /// Whether an element holds others.
@@ -1631,11 +1631,10 @@ impl<T: DiagramType> Engine<T> {
         parent: &Laid<T>,
     ) -> Point {
         let size = T::new_size_of(self, kind);
-        snap_to_grid(clamp_into(
-            position,
-            size,
-            content_area(&parent.container_rect()),
-        ))
+        snap_to_grid_by(
+            clamp_into(position, size, content_area(&parent.container_rect())),
+            T::move_step(Child::Entry(kind)),
+        )
     }
 
     /// Containers in `layout` that can hold elements of `kind`. Later ones draw on top, so
@@ -2499,8 +2498,8 @@ mod tests {
         e.palette_drop(Kind::Item, Point::new(400.0, 200.0));
         let item = e.laid(&id("id2")).unwrap().clone();
         assert_eq!(item.el.parent_id, Some(id("id1")));
-        // Kept inside the content area.
-        assert_eq!(item.rect.position(), Point::new(280.0, 180.0));
+        // Kept inside the content area, on half grid steps.
+        assert_eq!(item.rect.position(), Point::new(280.0, 170.0));
         // Containers come first, then what they hold.
         assert_eq!(e.layout()[0].id(), &id("id1"));
         assert_eq!(e.laid(&id("id1")).unwrap().child_count, 1);
@@ -2522,8 +2521,8 @@ mod tests {
         let mut e = engine();
         e.palette_drop(Kind::Group, Point::new(240.0, 140.0));
         e.palette_drop(Kind::Item, Point::new(200.0, 140.0));
-        // Move the item up until it leaves the content area.
-        for _ in 0..3 {
+        // Move the item up, half a grid step at a time, until it leaves the content area.
+        for _ in 0..6 {
             e.arrow_key(&id("id2"), Dir::Up, false);
         }
         assert_eq!(e.element(&id("id2")).unwrap().parent_id, None);
@@ -2548,8 +2547,9 @@ mod tests {
         e.add_at_free_position(Kind::Item);
         e.selection = vec![id("id1"), id("id2")];
         e.arrow_key(&id("id1"), Dir::Down, false);
-        assert_eq!(e.element(&id("id1")).unwrap().y, 40.0);
-        assert_eq!(e.element(&id("id2")).unwrap().y, 40.0);
+        // Half a grid step.
+        assert_eq!(e.element(&id("id1")).unwrap().y, 30.0);
+        assert_eq!(e.element(&id("id2")).unwrap().y, 30.0);
         assert_eq!(e.announcement, "Item and Item moved.");
         // Free to go past the origin, as the canvas grows to hold them.
         let x = e.element(&id("id1")).unwrap().x;

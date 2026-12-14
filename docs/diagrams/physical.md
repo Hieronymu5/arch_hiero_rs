@@ -63,10 +63,10 @@ diagram's colors, so they live in `hiero-core::palette`.
 
 These are the type-specific `rules` hooks. They're all UI-free and unit-testable.
 
-0. **Half grid steps:** positions snap to 10 px, half the grid, when an element is placed,
-   dragged, dropped, moved with the arrow keys (Shift still moves five whole squares), or
-   moved by an agent, so a figure such as a load balancer can be centred over two servers.
-   Sizes still change in whole grid steps.
+0. **Half grid steps (shared):** positions snap to 10 px, half the grid, when an element is
+   placed, dragged, dropped, pasted, moved with the arrow keys (Shift still moves five whole
+   squares), or moved by an agent, so a figure such as a load balancer can be centred over two
+   servers. Sizes still change in whole grid steps. Every type does this.
 
 1. **New diagram:** starts with an **End User** zone across the top (at 40,40). Under it is an
    **Intranet** network divided into **Perimeter**, **Business**, and **Restricted** zones,

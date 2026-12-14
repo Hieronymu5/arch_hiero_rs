@@ -6,6 +6,10 @@ use serde::{Deserialize, Serialize};
 /// Spacing between grid dots, in pixels. Elements snap to this grid.
 pub const GRID: f64 = 20.0;
 
+/// What elements' positions snap to when they're placed or moved: half a grid step, so one can
+/// be centred on another an odd number of grid steps wide or high. Sizes stay in whole steps.
+pub const MOVE_STEP: f64 = GRID / 2.0;
+
 /// The smallest a diagram's drawing area is while editing, in pixels, such as for an empty
 /// diagram. It grows past this, in every direction, with what's on it.
 pub const MIN_CANVAS: Size = Size::new(1600.0, 1000.0);

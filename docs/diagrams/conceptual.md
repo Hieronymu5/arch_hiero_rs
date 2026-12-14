@@ -160,9 +160,9 @@ typing names and arrow text in place) is the shared editor engine (`hiero-editor
 - An application or component that holds elements shows its name and description at the top.
 - A database or storage dropped on a component goes inside it, such as the database a service
   keeps its data in; a plain component doesn't.
-- Actors, files, databases, and storage move and snap in half-grid (10 px) steps, as they can't
-  be resized to line up with what's under them. Moved together with other elements, the
-  coarser step applies.
+- Elements move and snap in half-grid (10 px) steps, as in every type, so an actor, a file, a
+  database, or storage, which can't be resized to line up, can sit in the middle of what it's
+  over. Sizes stay in whole grid steps.
 
 ## Export
 

@@ -357,7 +357,7 @@ fn step_out_of_container(eng: &mut PEngine, element: &PLaid, dir: Dir) -> bool {
             c.id() != element.id() && !inside.contains(c.id()) && c.rect.contains_point(middle)
         })
         .cloned();
-    let snapped = snap_to_grid_by(out, MOVE_STEP);
+    let snapped = snap_to_grid_by(out, hiero_core::geometry::MOVE_STEP);
     let placement = Placement {
         position: next
             .as_ref()
@@ -509,20 +509,12 @@ fn new_element(
     }
 }
 
-/// The grid elements are placed and moved on: half a grid step, so a figure can be centred
-/// over two others, such as a load balancer over two servers. Sizes stay in whole steps.
-pub const MOVE_STEP: f64 = GRID / 2.0;
-
 impl DiagramType for Physical {
     const ID: DiagramTypeId = DiagramTypeId::Physical;
     type Kind = PhysicalKind;
     type Props = PhysicalProps;
     type Arrow = PhysicalArrow;
     type Colors = PhysicalColors;
-
-    fn move_step(_child: hiero_core::engine::Child<'_, Self>) -> f64 {
-        MOVE_STEP
-    }
 
     const ARROW_FIELDS: &'static [Field] = &[
         Field {
@@ -888,7 +880,10 @@ impl DiagramType for Physical {
     ) -> Point {
         let size = Self::new_size_of(eng, kind);
         keep_inside(
-            snap_to_grid_by(keep_inside(position, size, parent), MOVE_STEP),
+            snap_to_grid_by(
+                keep_inside(position, size, parent),
+                hiero_core::geometry::MOVE_STEP,
+            ),
             size,
             parent,
         )
@@ -920,7 +915,10 @@ impl DiagramType for Physical {
                     .collect::<Vec<_>>(),
                 default_size.height,
             ),
-            _ => Rect::from_parts(snap_to_grid_by(placement.position, MOVE_STEP), size),
+            _ => Rect::from_parts(
+                snap_to_grid_by(placement.position, hiero_core::geometry::MOVE_STEP),
+                size,
+            ),
         };
         let mut element = new_element(eng, kind.kind, kind.label, placement.parent_id.clone());
         let stored = if template.is_some() {

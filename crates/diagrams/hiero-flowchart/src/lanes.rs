@@ -334,7 +334,7 @@ pub fn step_out_of_lane(eng: &mut FEngine, element: &FLaid, dir: Dir) -> bool {
         .rev()
         .find(|c| c.id() != element.id() && c.rect.contains_point(middle))
         .cloned();
-    let snapped = snap_to_grid_by(out, crate::rules::MOVE_STEP);
+    let snapped = snap_to_grid_by(out, hiero_core::geometry::MOVE_STEP);
     let placement = Placement {
         position: next
             .as_ref()

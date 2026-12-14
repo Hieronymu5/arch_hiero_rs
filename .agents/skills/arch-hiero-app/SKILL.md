@@ -56,7 +56,7 @@ Give each new element a `ref`, such as `"orderEntry"`, and use it as an id in la
 ## 2. Plan the layout before adding anything
 
 1. Call `list_diagram_types`, then `create_diagram`. A new physical diagram already has zones and a network: read their ids from the result.
-2. Sketch the diagram as rows and columns, and work out each element's `x` and `y`. Positions are the element's top-left corner, in pixels, snapped to a 20-pixel grid, or to 10 pixels in physical diagrams and flowcharts, so a figure, connector, or shape can be centred on another element, such as a load balancer over two servers. Sizes stay in 20-pixel steps.
+2. Sketch the diagram as rows and columns, and work out each element's `x` and `y`. Positions are the element's top-left corner, in pixels, snapped to 10 pixels, half the 20-pixel grid, so an element can be centred on another, such as a load balancer over two servers. Sizes snap to the 20-pixel grid.
 3. Line elements up so arrows run straight (see below).
 
 ### How arrows attach

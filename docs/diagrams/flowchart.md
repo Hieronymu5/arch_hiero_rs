@@ -16,7 +16,7 @@ removed, with no change of type or sub type.
 All sizes are in canvas pixels and multiples of the 20 px grid; every default height is a
 multiple of 40, so any two elements can be centred level with each other on the grid and an
 arrow between them runs straight into a diamond's point. Positions snap to half the grid,
-10 px, when an element is placed, dragged, dropped, or moved with the arrow keys, so a
+10 px, as in every type, when an element is placed, dragged, dropped, or moved with the arrow keys, so a
 connector or a shape can also be centred on one an odd number of grid steps wide or high.
 Resizing from either corner still changes the width and height in whole grid steps, even for
 an element on a half step, and a lane's smallest size, round its steps, is rounded up to them. Every element is resizable and has

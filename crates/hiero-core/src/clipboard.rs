@@ -10,7 +10,7 @@ use crate::engine::{Conn, DiagramType, El, Engine, Placement, descendant_ids, li
 use crate::file_check::check_content;
 use crate::geometry::{GRID, MIN_CANVAS, Point, Rect};
 use crate::layout::{
-    child_placement_area, clamp_into, content_area, find_free_position, snap_to_grid,
+    child_placement_area, clamp_into, content_area, find_free_position, snap_to_grid_by,
 };
 use crate::model::{ConnectionId, DiagramTypeId, ElementId};
 use crate::stored::{StoredConnection, StoredElement};
@@ -242,17 +242,21 @@ impl<T: DiagramType> Engine<T> {
                     .filter(|c| !pasted_ids.contains(c.id()))
                     .rev()
                     .find(|c| c.rect.contains_point(root.rect.center()));
+                let step = T::move_step(crate::engine::Child::Element(&root.el));
                 let placement = match parent {
                     Some(parent) => Placement {
-                        position: snap_to_grid(clamp_into(
-                            root.rect.position(),
-                            size,
-                            content_area(&parent.container_rect()),
-                        )),
+                        position: snap_to_grid_by(
+                            clamp_into(
+                                root.rect.position(),
+                                size,
+                                content_area(&parent.container_rect()),
+                            ),
+                            step,
+                        ),
                         parent_id: Some(parent.id().clone()),
                     },
                     None => Placement {
-                        position: snap_to_grid(root.rect.position()),
+                        position: snap_to_grid_by(root.rect.position(), step),
                         parent_id: None,
                     },
                 };

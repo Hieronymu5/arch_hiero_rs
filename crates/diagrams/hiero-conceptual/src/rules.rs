@@ -389,17 +389,6 @@ impl DiagramType for Conceptual {
         .then(|| "A component can hold another component only as a database or storage.".into())
     }
 
-    /// A person, a file, a database, or storage can't be resized to line up with what's under
-    /// it, so each moves in half grid steps, to sit in the middle of what it's over.
-    fn move_step(child: Child<'_, Self>) -> f64 {
-        let kind = child.kind();
-        if matches!(kind, ConceptualKind::Actor | ConceptualKind::File) || typed_component(child) {
-            GRID / 2.0
-        } else {
-            GRID
-        }
-    }
-
     /// A component from the Database or Storage entry starts as that type.
     fn created(
         eng: &mut Engine<Self>,
@@ -734,7 +723,7 @@ mod tests {
     }
 
     #[test]
-    fn figures_move_in_half_grid_steps_and_boxes_in_whole_ones() {
+    fn figures_and_boxes_move_in_half_grid_steps() {
         use hiero_core::engine::Dir;
         let mut e = engine();
         e.palette_drop(ConceptualKind::Actor, Point::new(400.0, 400.0));
@@ -744,13 +733,18 @@ mod tests {
         e.arrow_key(&id("id1"), Dir::Right, false);
         e.arrow_key(&id("id2"), Dir::Right, false);
         assert_eq!(x(&e, "id1") - actor, GRID / 2.0);
-        assert_eq!(x(&e, "id2") - process, GRID);
-        // Moved together, they keep to the coarser grid.
+        assert_eq!(x(&e, "id2") - process, GRID / 2.0);
+        // Moved together, they keep to half steps too: 12 across is one half step.
         e.select(&id("id1"));
         e.toggle_selected(&id("id2"), None);
-        let placements = e.group_placements(Point::new(GRID * 0.75, 0.0));
+        let placements = e.group_placements(Point::new(GRID * 0.6, 0.0));
         let moved: Vec<f64> = placements.iter().map(|(_, p)| p.position.x).collect();
-        assert_eq!(moved, [actor + GRID / 2.0 + GRID, process + GRID + GRID]);
+        let after_key = GRID / 2.0;
+        let step = GRID / 2.0;
+        assert_eq!(
+            moved,
+            [actor + after_key + step, process + after_key + step]
+        );
     }
 
     #[test]
