@@ -404,23 +404,40 @@ fn theme_icon(
             }
         }
         egui::ThemePreference::Dark => {
-            // The crescent's two arcs, from `M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z`:
-            // the outer one around (12.64, 11.36), and the inner one, a half circle whose
-            // radius SVG stretches to reach its ends, around (14.75, 9.25).
-            let arc = |cx: f32, cy: f32, r: f32, start: f32, sweep: f32| {
-                (0..=16).map(move |i| {
-                    #[expect(clippy::cast_precision_loss, reason = "small counts")]
-                    let angle = start + sweep * i as f32 / 16.0;
-                    (cx + r * angle.cos(), cy + r * angle.sin())
-                })
-            };
-            let points = arc(12.6435, 11.3565, 8.0, 0.4038, 3.9048)
-                .chain(arc(14.75, 9.25, 7.4246, -2.3562, -std::f32::consts::PI).skip(1))
-                .map(|(x, y)| at(x, y))
-                .collect();
-            painter.add(egui::Shape::closed_line(points, stroke));
+            // Two arcs and round tips, as the icon's round joins: a closed outline's joins
+            // would spike off the sharp tips.
+            let arcs = crescent(center, scale);
+            for arc in &arcs {
+                painter.add(egui::Shape::line(arc.clone(), stroke));
+            }
+            for tip in [arcs[0][0], arcs[1][0]] {
+                painter.circle_filled(tip, stroke.width / 2.0, color);
+            }
         }
     }
+}
+
+/// The moon's outline, on a 24-point icon drawn `scale` times as large around `center`: the
+/// crescent's two arcs, each from one tip to the other, from `M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z`, the outer one
+/// around (12.64, 11.36), and the inner one, a half circle whose radius SVG stretches to reach
+/// its ends, around (14.75, 9.25).
+fn crescent(center: egui::Pos2, scale: f32) -> [Vec<egui::Pos2>; 2] {
+    let arc = |cx: f32, cy: f32, r: f32, start: f32, sweep: f32| {
+        (0..=16).map(move |i| {
+            #[expect(clippy::cast_precision_loss, reason = "small counts")]
+            let angle = start + sweep * i as f32 / 16.0;
+            (cx + r * angle.cos(), cy + r * angle.sin())
+        })
+    };
+    let place = |(x, y): (f32, f32)| center + egui::vec2(x - 12.0, y - 12.0) * scale;
+    [
+        arc(12.6435, 11.3565, 8.0, 0.4038, 3.9048)
+            .map(place)
+            .collect(),
+        arc(14.75, 9.25, 7.4246, -2.3562, -std::f32::consts::PI)
+            .map(place)
+            .collect(),
+    ]
 }
 
 /// The toolbar's quiet controls on the right: Export SVG and Export draw.io, each shown as the
@@ -3204,6 +3221,39 @@ fn scheme_picker(ui: &mut Ui, colors: &mut std::collections::BTreeMap<String, St
 #[cfg(test)]
 mod tests {
     use egui::{Event, Id, Key, Modifiers, PointerButton, Pos2, RawInput};
+
+    #[test]
+    fn the_moon_stays_inside_its_icon_wherever_it_lands() {
+        // The window's width moves the theme picker by fractions of a pixel; at none of them
+        // may the outline's tessellation spike out of the icon.
+        let scale = 18.0 / 24.0;
+        let stroke = egui::Stroke::new(2.0 * scale, egui::Color32::WHITE);
+        for pixels_per_point in [1.0, 2.0] {
+            for step in 0..64 {
+                #[expect(clippy::cast_precision_loss, reason = "small counts")]
+                let offset = step as f32 / 64.0;
+                let center = egui::pos2(1000.0 + offset * 3.0, 30.0 + offset);
+                let mut tessellator = egui::epaint::Tessellator::new(
+                    pixels_per_point,
+                    egui::epaint::TessellationOptions::default(),
+                    [1, 1],
+                    Vec::new(),
+                );
+                let mut mesh = egui::epaint::Mesh::default();
+                for arc in super::crescent(center, scale) {
+                    tessellator.tessellate_shape(egui::Shape::line(arc, stroke), &mut mesh);
+                }
+                let bounds = egui::Rect::from_center_size(center, egui::vec2(18.0, 18.0));
+                for vertex in &mesh.vertices {
+                    assert!(
+                        bounds.contains(vertex.pos),
+                        "a vertex at {:?} is outside the moon's icon around {center:?}",
+                        vertex.pos
+                    );
+                }
+            }
+        }
+    }
 
     use super::{BrightnessChange, brightness_picker, steps_text};
     use hiero_editor::theme::Brightness;
