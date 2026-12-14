@@ -1387,6 +1387,52 @@ const LIST_BUTTON_RAISE: f32 = 1.0;
 /// The room between a page's table, such as the diagram list, and the scroll bar on its right.
 const TABLE_SCROLL_GAP: f32 = 16.0;
 
+/// How far a page's title is raised, in the header, above where it would sit on its description,
+/// and how far the description is lowered, to leave a gap between them.
+const TITLE_RAISE: f32 = 4.0;
+const DESCRIPTION_DROP: f32 = 2.0;
+
+/// How far a page's title and description, together, are lowered in the header.
+const HEADING_DROP: f32 = 3.0;
+
+/// How far the header's controls on the right, the diagram's type and the theme and brightness
+/// pickers, are raised above the middle of its row.
+const CONTROLS_RAISE: f32 = 10.0;
+
+/// How far the header's logo is drawn below the middle of its row.
+const LOGO_DROP: f32 = 5.0;
+
+/// The room above the header's contents: on macOS, a strip for the window's close, minimise,
+/// and zoom buttons, which sit on the header, as tall as the title bar it stands for.
+#[cfg(target_os = "macos")]
+const HEADER_TOP: i8 = 28;
+#[cfg(not(target_os = "macos"))]
+const HEADER_TOP: i8 = 12;
+
+/// The header's empty parts as the window's title bar: dragging them moves the window, and
+/// double-clicking them zooms it, as macOS's own title bar does.
+#[cfg(target_os = "macos")]
+fn title_bar(ui: &Ui) {
+    // The whole header, its margins too.
+    let rect = ui.max_rect();
+    let rect = egui::Rect::from_min_max(
+        rect.min - egui::vec2(8.0, f32::from(HEADER_TOP)),
+        rect.max + egui::vec2(8.0, 12.0),
+    );
+    let bar = ui.interact(
+        rect,
+        ui.scope_id().with("title-bar"),
+        egui::Sense::click_and_drag(),
+    );
+    if bar.double_clicked() {
+        let zoomed = ui.input(|i| i.viewport().maximized.unwrap_or(false));
+        ui.ctx()
+            .send_viewport_cmd(egui::ViewportCommand::Maximized(!zoomed));
+    } else if bar.drag_started() {
+        ui.ctx().send_viewport_cmd(egui::ViewportCommand::StartDrag);
+    }
+}
+
 /// How far the diagram list's text is inset from its frame's left side.
 const LIST_INSET: f32 = 12.0;
 
@@ -1635,7 +1681,8 @@ impl App {
         header_visuals.weak_text_color = Some(header.text_muted);
         header_visuals.hyperlink_color = header.accent;
         // 12 points above and below the logo, as in the prototype, and the rule's width more
-        // below; the sides as egui has them, which the logo's inset allows for.
+        // below, with the window's buttons above it on macOS; the sides as egui has them, which
+        // the logo's inset allows for.
         #[expect(clippy::cast_possible_truncation, reason = "a few points")]
         let frame = egui::Frame::side_top_panel(ui.style())
             .fill(header.background)
@@ -1643,7 +1690,7 @@ impl App {
             .inner_margin(egui::Margin {
                 left: 8,
                 right: 8,
-                top: 12,
+                top: HEADER_TOP,
                 bottom: 12 + HEADER_RULE_WIDTH as i8,
             });
         let shown = egui::Panel::top("top-bar")
@@ -1651,6 +1698,11 @@ impl App {
             .show_separator_line(false)
             .show(ui, |ui| {
                 *ui.visuals_mut() = header_visuals;
+                // The window's title bar is the header's, on macOS: dragging its empty parts
+                // moves the window, and double-clicking them zooms it. Under everything in it,
+                // which takes clicks first.
+                #[cfg(target_os = "macos")]
+                title_bar(ui);
                 // The faint grid behind what's in it, once that's laid out.
                 let grid = ui.painter().add(egui::Shape::Noop);
                 ui.horizontal(|ui| {
@@ -1659,14 +1711,14 @@ impl App {
                     // Moved in so its lettering, about 1 point into the image, lines up with the
                     // pages' content, CONTENT_INSET in from the edge.
                     ui.add_space(f32::from(CONTENT_INSET) - 1.0);
-                    let logo = ui
-                        .add(
-                            egui::Image::new(egui::include_image!("../assets/logo.png"))
-                                .fit_to_exact_size(egui::vec2(53.0, 35.0))
-                                .tint(tint)
-                                .sense(egui::Sense::click()),
-                        )
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    // Drawn a little lower than its place in the row, which keeps the header's
+                    // height.
+                    let (place, logo) =
+                        ui.allocate_exact_size(egui::vec2(53.0, 35.0), egui::Sense::click());
+                    egui::Image::new(egui::include_image!("../assets/logo.png"))
+                        .tint(tint)
+                        .paint_at(ui, place.translate(egui::vec2(0.0, LOGO_DROP)));
+                    let logo = logo.on_hover_cursor(egui::CursorIcon::PointingHand);
                     logo.widget_info(|| {
                         egui::WidgetInfo::labeled(
                             egui::Role::Link,
@@ -1717,9 +1769,13 @@ impl App {
                                 // No gap between the lines, so both fit beside the logo.
                                 ui.spacing_mut().item_spacing.y = 0.0;
                                 // A title alone is centred on the logo; one with a description sits
-                                // above it.
+                                // above it, the two moved apart.
                                 let description = description.filter(|d| !d.is_empty());
-                                ui.add_space(if description.is_some() { 0.0 } else { 8.0 });
+                                ui.add_space(if description.is_some() {
+                                    HEADING_DROP - TITLE_RAISE
+                                } else {
+                                    8.0
+                                });
                                 let title = RichText::new(title)
                                     .font(fonts::bold(16.0))
                                     .color(ui.visuals().strong_text_color());
@@ -1774,6 +1830,7 @@ impl App {
                                     }
                                 });
                                 if let Some(description) = description {
+                                    ui.add_space(TITLE_RAISE + DESCRIPTION_DROP);
                                     ui.add(
                                         egui::Label::new(
                                             RichText::new(&description).size(13.0).weak(),
@@ -1791,8 +1848,16 @@ impl App {
                         }
                     }
                     // The theme picker, then the brightness picker, at the end of the bar, in
-                    // the header's colours, their menus in the page's.
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    // the header's colours, their menus in the page's; raised above the row's
+                    // middle. The row is taller with a description under the title, so they're
+                    // centred on the logo's place, the same on every page.
+                    let row = ui.available_rect_before_wrap();
+                    let raised = egui::Rect::from_x_y_ranges(row.x_range(), place.y_range())
+                        .translate(egui::vec2(0.0, -CONTROLS_RAISE));
+                    let builder = egui::UiBuilder::new()
+                        .max_rect(raised)
+                        .layout(Layout::right_to_left(Align::Center));
+                    ui.scope_builder(builder, |ui| {
                         let header_visuals = std::mem::replace(ui.visuals_mut(), page_visuals);
                         match brightness_picker(
                             ui,

@@ -237,12 +237,20 @@ fn main() -> eframe::Result {
     // same image, as AppIcon.icns.
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/app-icon.png"))
         .expect("the bundled app icon is a valid PNG");
+    let viewport = egui::ViewportBuilder::default()
+        .with_title("Arch Hiero")
+        .with_icon(icon)
+        .with_inner_size([1400.0, 900.0])
+        .with_min_inner_size([800.0, 520.0]);
+    // On macOS the title bar is see-through and the app draws under it, so the window's buttons
+    // sit on the navy header, with no grey strip above it; the header moves the window.
+    #[cfg(target_os = "macos")]
+    let viewport = viewport
+        .with_titlebar_shown(false)
+        .with_title_shown(false)
+        .with_fullsize_content_view(true);
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_title("Arch Hiero")
-            .with_icon(icon)
-            .with_inner_size([1400.0, 900.0])
-            .with_min_inner_size([800.0, 520.0]),
+        viewport,
         ..Default::default()
     };
     eframe::run_native(
