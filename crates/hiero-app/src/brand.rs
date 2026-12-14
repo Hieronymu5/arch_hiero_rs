@@ -274,14 +274,27 @@ pub struct PillColors {
     pub dot: Color32,
 }
 
-/// A rounded pill naming a diagram's type, with a dot before its text, `padding` points round
-/// it, its text `size` points in `weight`.
+/// A rounded pill naming a diagram's type, or its status, with a dot before its text, `padding`
+/// points round it, its text `size` points in `weight`.
 pub fn type_pill(
     ui: &mut Ui,
     label: &str,
     colors: PillColors,
     padding: egui::Vec2,
     weight: hiero_core::text::Weight,
+) -> egui::Response {
+    type_pill_in_line(ui, label, colors, padding, weight, f32::INFINITY)
+}
+
+/// As [`type_pill`], but taking up no more than `line` points of height, such as beside a title,
+/// so the line isn't made taller: a taller pill is centred on it, reaching past it a little.
+pub fn type_pill_in_line(
+    ui: &mut Ui,
+    label: &str,
+    colors: PillColors,
+    padding: egui::Vec2,
+    weight: hiero_core::text::Weight,
+    line: f32,
 ) -> egui::Response {
     /// The dot, as the prototype's 0.4375rem, and the gap after it.
     const DOT: f32 = 7.0;
@@ -294,8 +307,10 @@ pub fn type_pill(
         DOT + GAP + galley.size().x + 2.0 * padding.x + 2.0,
         galley.size().y + 2.0 * padding.y + 2.0,
     );
-    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
+    let (space, response) =
+        ui.allocate_exact_size(egui::vec2(size.x, size.y.min(line)), egui::Sense::hover());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, label));
+    let rect = egui::Rect::from_center_size(space.center(), size);
     let painter = ui.painter();
     painter.rect(
         rect,

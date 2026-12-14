@@ -19,7 +19,7 @@ use hiero_editor::{DiagramEditor, fonts};
 use hiero_store::Status;
 
 use crate::app::{App, DetailsForm, DetailsTab, Dialog, ExportFormat, Outcome, Page, TagsForm};
-use crate::brand::{HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill};
+use crate::brand::{HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill, type_pill_in_line};
 use crate::format::date;
 use crate::list_sort::{Column, ListSort, tree_rows};
 use crate::trail::{NAME_MAX, abbreviate, trail};
@@ -1503,58 +1503,12 @@ fn ruled_grid_with(
     }
 }
 
-/// A version tag: Release or Draft, with the latest version.
-fn status_badge(ui: &mut Ui, status: Status) {
-    let (fill, border, text) = status_colors(status);
-    egui::Frame::new()
-        .fill(fill)
-        .stroke(egui::Stroke::new(1.0, border))
-        .corner_radius(10.0)
-        .inner_margin(egui::Margin::symmetric(8, 2))
-        .show(ui, |ui| {
-            ui.label(RichText::new(status.label()).color(text).small().strong());
-        });
-}
-
-/// A diagram's status in the list: as [`status_badge`], but as tall as the buttons beside it,
-/// in their font, so it lines up with them.
-fn list_status_badge(ui: &mut Ui, status: Status) {
-    let (fill, border, text) = status_colors(status);
-    let font = fonts::font_id(
-        hiero_editor::theme::PAGE_BUTTON_FONT_SIZE,
-        hiero_core::text::Weight::Regular,
-    );
-    let galley = ui.painter().layout_no_wrap(status.label(), font, text);
-    let height = hiero_editor::theme::page_button_height(ui);
-    let size = egui::vec2(galley.size().x + 20.0, height);
-    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::hover());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, status.label()));
-    let painter = ui.painter();
-    painter.rect(
-        rect,
-        height / 2.0,
-        fill,
-        egui::Stroke::new(1.0, border),
-        egui::StrokeKind::Inside,
-    );
-    painter.galley(rect.center() - galley.size() / 2.0, galley, text);
-}
-
-/// A status's fill, border, and text colours: green for a release, yellow for a draft. The
-/// border is a darker shade of the fill.
-fn status_colors(status: Status) -> (Color32, Color32, Color32) {
+/// A status's colours, as the type pills': green for a release, yellow for a draft.
+const fn status_tone(status: Status) -> TypeTone {
     if status.saved {
-        (
-            Color32::from_rgb(213, 232, 212),
-            Color32::from_rgb(120, 170, 118),
-            Color32::from_rgb(30, 80, 30),
-        )
+        TypeTone::Green
     } else {
-        (
-            Color32::from_rgb(255, 242, 204),
-            Color32::from_rgb(214, 176, 76),
-            Color32::from_rgb(110, 80, 0),
-        )
+        TypeTone::Yellow
     }
 }
 
@@ -1760,7 +1714,19 @@ impl App {
                                         }
                                     });
                                     if let Some(status) = status {
-                                        status_badge(ui, status);
+                                        // Drawn as the type on the right of the header is, but
+                                        // no taller than the title, so the header keeps its
+                                        // height.
+                                        let line = ui.min_rect().height();
+                                        type_pill_in_line(
+                                            ui,
+                                            &status.label(),
+                                            status_tone(status)
+                                                .on_header(dark, self.accent_brightness.of(dark)),
+                                            egui::vec2(10.0, 4.0),
+                                            hiero_core::text::Weight::Bold,
+                                            line,
+                                        );
                                     }
                                 });
                                 if let Some(description) = description {
@@ -1961,11 +1927,14 @@ impl App {
                             hiero_core::text::Weight::SemiBold,
                         );
                         ui.label(date(&row.meta.updated_at));
-                        // Raised as the buttons are, so it's level with them.
-                        ui.vertical(|ui| {
-                            ui.add_space(-LIST_BUTTON_RAISE);
-                            list_status_badge(ui, row.status);
-                        });
+                        // Drawn as the type is, so the two match.
+                        type_pill(
+                            ui,
+                            &row.status.label(),
+                            status_tone(row.status).on_page(dark, self.accent_brightness.of(dark)),
+                            egui::vec2(9.0, 2.0),
+                            hiero_core::text::Weight::SemiBold,
+                        );
                         // Raised a little: centred on the row, they look low beside its text, whose
                         // letters sit high in their line. At the right, as the last column takes the
                         // rest of the width, so the list fills it.
