@@ -1367,6 +1367,9 @@ const LIST_TEXT_GROWTH: f32 = 2.0;
 /// text.
 const LIST_BUTTON_RAISE: f32 = 1.0;
 
+/// The room between a page's table, such as the diagram list, and the scroll bar on its right.
+const TABLE_SCROLL_GAP: f32 = 16.0;
+
 /// A diagram's button in the list, such as Edit: the same as the page's buttons, such as Add
 /// Diagram.
 fn list_button(ui: &mut Ui, text: &str) -> egui::Response {
@@ -1901,87 +1904,92 @@ impl App {
         if let Some(sort) = self.list_sort {
             sort.sort(&mut rows);
         }
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            // The list's text a little larger than the body's, so it reads at a glance.
-            for style in [egui::TextStyle::Body, egui::TextStyle::Small] {
-                if let Some(font) = ui.style_mut().text_styles.get_mut(&style) {
-                    font.size += LIST_TEXT_GROWTH;
-                }
-            }
-            ruled_grid_with(ui, "diagrams", 5, true, |ui, end_row| {
-                for (column, header) in Column::ALL {
-                    if sort_header(ui, header, self.list_sort.filter(|s| s.column == column))
-                        .clicked()
-                    {
-                        self.list_sort = Some(ListSort::clicked(self.list_sort, column));
+        // As wide as the window, its rows reaching across it, clear of the scroll bar.
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                ui.set_max_width(ui.available_width() - TABLE_SCROLL_GAP);
+                // The list's text a little larger than the body's, so it reads at a glance.
+                for style in [egui::TextStyle::Body, egui::TextStyle::Small] {
+                    if let Some(font) = ui.style_mut().text_styles.get_mut(&style) {
+                        font.size += LIST_TEXT_GROWTH;
                     }
                 }
-                column_headers(ui, &[""]);
-                let size = egui::TextStyle::Body.resolve(ui.style()).size;
-                end_row(ui);
-                let tree = tree_rows(&rows, &self.expanded);
-                // Without sub diagrams anywhere, the list is flat: no boxes.
-                let nested = tree.iter().any(|r| r.has_children);
-                for tree_row in tree {
-                    let row = &rows[tree_row.index];
-                    let id = row.meta.id.clone();
-                    let name = RichText::new(&row.meta.name)
-                        .font(fonts::bold(size))
-                        .color(palette(ui).accent);
-                    ui.horizontal(|ui| {
-                        // Sub diagrams are indented under the diagram they belong to.
-                        ui.add_space(tree_row.depth as f32 * TREE_INDENT);
-                        if tree_row.has_children {
-                            if expand_toggle(ui, tree_row.expanded, &row.meta.name).clicked()
-                                && !self.expanded.remove(&id)
-                            {
-                                self.expanded.insert(id.clone());
-                            }
-                        } else if nested {
-                            leaf_marker(ui);
+                ruled_grid_with(ui, "diagrams", 5, true, |ui, end_row| {
+                    for (column, header) in Column::ALL {
+                        if sort_header(ui, header, self.list_sort.filter(|s| s.column == column))
+                            .clicked()
+                        {
+                            self.list_sort = Some(ListSort::clicked(self.list_sort, column));
                         }
-                        if ui.link(name).on_hover_text("View").clicked() {
-                            self.open_diagram(&id, true);
-                        }
-                    });
-                    let dark = ui.visuals().dark_mode;
-                    type_pill(
-                        ui,
-                        &row.type_label(),
-                        TypeTone::of(row.meta.diagram_type)
-                            .on_page(dark, self.accent_brightness.of(dark)),
-                        egui::vec2(9.0, 2.0),
-                        hiero_core::text::Weight::SemiBold,
-                    );
-                    ui.label(date(&row.meta.updated_at));
-                    // Raised as the buttons are, so it's level with them.
-                    ui.vertical(|ui| {
-                        ui.add_space(-LIST_BUTTON_RAISE);
-                        list_status_badge(ui, row.status);
-                    });
-                    // Raised a little: centred on the row, they look low beside its text, whose
-                    // letters sit high in their line.
-                    ui.vertical(|ui| {
-                        ui.add_space(-LIST_BUTTON_RAISE);
+                    }
+                    column_headers(ui, &[""]);
+                    let size = egui::TextStyle::Body.resolve(ui.style()).size;
+                    end_row(ui);
+                    let tree = tree_rows(&rows, &self.expanded);
+                    // Without sub diagrams anywhere, the list is flat: no boxes.
+                    let nested = tree.iter().any(|r| r.has_children);
+                    for tree_row in tree {
+                        let row = &rows[tree_row.index];
+                        let id = row.meta.id.clone();
+                        let name = RichText::new(&row.meta.name)
+                            .font(fonts::bold(size))
+                            .color(palette(ui).accent);
                         ui.horizontal(|ui| {
-                            if list_button(ui, "Edit").clicked() {
-                                self.open_diagram(&id, false);
+                            // Sub diagrams are indented under the diagram they belong to.
+                            ui.add_space(tree_row.depth as f32 * TREE_INDENT);
+                            if tree_row.has_children {
+                                if expand_toggle(ui, tree_row.expanded, &row.meta.name).clicked()
+                                    && !self.expanded.remove(&id)
+                                {
+                                    self.expanded.insert(id.clone());
+                                }
+                            } else if nested {
+                                leaf_marker(ui);
                             }
-                            if list_button(ui, "History").clicked() {
-                                self.go(Page::History(id.clone()));
-                            }
-                            if list_button(ui, "Export").clicked() {
-                                self.export(&id, None, ExportFormat::Zip);
-                            }
-                            if list_button(ui, "Delete").clicked() {
-                                self.ask_delete(&id);
+                            if ui.link(name).on_hover_text("View").clicked() {
+                                self.open_diagram(&id, true);
                             }
                         });
-                    });
-                    end_row(ui);
-                }
+                        let dark = ui.visuals().dark_mode;
+                        type_pill(
+                            ui,
+                            &row.type_label(),
+                            TypeTone::of(row.meta.diagram_type)
+                                .on_page(dark, self.accent_brightness.of(dark)),
+                            egui::vec2(9.0, 2.0),
+                            hiero_core::text::Weight::SemiBold,
+                        );
+                        ui.label(date(&row.meta.updated_at));
+                        // Raised as the buttons are, so it's level with them.
+                        ui.vertical(|ui| {
+                            ui.add_space(-LIST_BUTTON_RAISE);
+                            list_status_badge(ui, row.status);
+                        });
+                        // Raised a little: centred on the row, they look low beside its text, whose
+                        // letters sit high in their line. At the right, as the last column takes the
+                        // rest of the width, so the list fills it.
+                        ui.vertical(|ui| {
+                            ui.add_space(-LIST_BUTTON_RAISE);
+                            ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                                if list_button(ui, "Delete").clicked() {
+                                    self.ask_delete(&id);
+                                }
+                                if list_button(ui, "Export").clicked() {
+                                    self.export(&id, None, ExportFormat::Zip);
+                                }
+                                if list_button(ui, "History").clicked() {
+                                    self.go(Page::History(id.clone()));
+                                }
+                                if list_button(ui, "Edit").clicked() {
+                                    self.open_diagram(&id, false);
+                                }
+                            });
+                        });
+                        end_row(ui);
+                    }
+                });
             });
-        });
     }
 
     /// The database in use, with a menu to switch to a recent one, open or create another, or
@@ -2671,59 +2679,65 @@ impl App {
                 && o.record.meta.diagram_type == hiero_core::model::DiagramTypeId::Sequence
         });
         ui.add_space(6.0);
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            ruled_grid_with(ui, "versions", 4, true, |ui, end_row| {
-                column_headers(ui, &["Version", "Saved", "Description", ""]);
-                end_row(ui);
-                for v in versions {
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new(format!("v{}", v.version)).strong());
-                        if v.matches_current {
-                            ui.label(RichText::new("matches current").italics().weak());
-                        }
-                    });
-                    ui.label(date(&v.saved_at));
-                    ui.label(v.description.clone().unwrap_or_else(|| "–".into()));
-                    ui.horizontal(|ui| {
-                        if !v.matches_current && row_button(ui, "Revert").clicked() {
-                            let next = self.next_version(id);
-                            self.dialog = Some(Dialog::Revert {
-                                id: id.clone(),
-                                version: v.version,
-                                unsaved,
-                                next,
-                                save_description: String::new(),
-                                description: format!("Reverted to v{}", v.version),
-                            });
-                        }
-                        let export = row_button(ui, "Export");
-                        egui::Popup::menu(&export).show(|ui| {
-                            for format in [
-                                ExportFormat::Zip,
-                                ExportFormat::Svg,
-                                ExportFormat::Drawio,
-                                ExportFormat::SequenceDsl,
-                            ]
-                            .into_iter()
-                            .filter(|f| *f != ExportFormat::SequenceDsl || sequence)
-                            {
-                                if ui.button(format.label()).clicked() {
-                                    self.export(id, Some(v.version), format);
-                                    ui.close();
-                                }
+        // As wide as the window, its rows reaching across it, clear of the scroll bar.
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, true])
+            .show(ui, |ui| {
+                ui.set_max_width(ui.available_width() - TABLE_SCROLL_GAP);
+                ruled_grid_with(ui, "versions", 4, true, |ui, end_row| {
+                    column_headers(ui, &["Version", "Saved", "Description", ""]);
+                    end_row(ui);
+                    for v in versions {
+                        ui.horizontal(|ui| {
+                            ui.label(RichText::new(format!("v{}", v.version)).strong());
+                            if v.matches_current {
+                                ui.label(RichText::new("matches current").italics().weak());
                             }
                         });
-                        if row_button(ui, "Delete").clicked() {
-                            self.dialog = Some(Dialog::DeleteVersion {
-                                id: id.clone(),
-                                version: v.version,
+                        ui.label(date(&v.saved_at));
+                        ui.label(v.description.clone().unwrap_or_else(|| "–".into()));
+                        // At the right, as the last column takes the rest of the width, so the
+                        // table fills it; laid out from the right, so last first.
+                        ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
+                            if row_button(ui, "Delete").clicked() {
+                                self.dialog = Some(Dialog::DeleteVersion {
+                                    id: id.clone(),
+                                    version: v.version,
+                                });
+                            }
+                            let export = row_button(ui, "Export");
+                            egui::Popup::menu(&export).show(|ui| {
+                                for format in [
+                                    ExportFormat::Zip,
+                                    ExportFormat::Svg,
+                                    ExportFormat::Drawio,
+                                    ExportFormat::SequenceDsl,
+                                ]
+                                .into_iter()
+                                .filter(|f| *f != ExportFormat::SequenceDsl || sequence)
+                                {
+                                    if ui.button(format.label()).clicked() {
+                                        self.export(id, Some(v.version), format);
+                                        ui.close();
+                                    }
+                                }
                             });
-                        }
-                    });
-                    end_row(ui);
-                }
+                            if !v.matches_current && row_button(ui, "Revert").clicked() {
+                                let next = self.next_version(id);
+                                self.dialog = Some(Dialog::Revert {
+                                    id: id.clone(),
+                                    version: v.version,
+                                    unsaved,
+                                    next,
+                                    save_description: String::new(),
+                                    description: format!("Reverted to v{}", v.version),
+                                });
+                            }
+                        });
+                        end_row(ui);
+                    }
+                });
             });
-        });
     }
 
     // Dialogs
