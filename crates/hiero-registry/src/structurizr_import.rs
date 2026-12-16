@@ -29,7 +29,8 @@ use hiero_core::stored::StoredDiagram;
 use hiero_core::structurizr::index::{ModelEntry, ModelIndex, ModelType, index_model};
 use hiero_core::structurizr::report::ImportReport;
 use hiero_core::structurizr::style::{
-    c4_shape_by_shape, container_type_by_shape, element_style, hex_color, nearest_c4_color,
+    arrow_routing, c4_shape_by_shape, container_type_by_shape, element_style, hex_color,
+    nearest_c4_color, relationship_style,
 };
 use hiero_core::structurizr::workspace::{
     AnimationStep, ColorScheme, DSL_IDENTIFIER_PROPERTY, ENVIRONMENT_PROPERTY, ElementStyle,
@@ -959,11 +960,12 @@ fn static_view_to_diagram(
     }
 
     // A dynamic view's steps, else the view's relationships.
-    let connections = match steps {
+    let mut connections = match steps {
         Some(steps) => dynamic_connections(steps, &grouped, &model_ids, context, view.key()),
         None => c4_connections(view, &grouped, &model_ids, context),
     };
-    let placed = laid_out(view, grouped, &connections, context);
+    let (placed, offset) = laid_out(view, grouped, &connections, context);
+    placed_vertices(&mut connections, offset);
     let (tags, scenes, tagged) = animation_tags(
         view.model.animations.as_deref().unwrap_or_default(),
         &model_ids,
@@ -1234,6 +1236,66 @@ fn relationship_details(
     map
 }
 
+/// A relationship's line on a view: its routing, the view's own, else its style's, and the
+/// corners it passes through, still in Structurizr's units, which `laid_out` places.
+fn route_of(
+    map: &mut Map<String, Value>,
+    shown: &RelationshipView,
+    entry: &hiero_core::structurizr::index::RelationshipEntry,
+    context: &Context<'_, '_>,
+) {
+    let routing = arrow_routing(shown.routing.or_else(|| {
+        relationship_style(
+            context
+                .workspace
+                .views
+                .as_ref()
+                .and_then(|v| v.configuration.as_ref()),
+            &entry.tags,
+            ColorScheme::Light,
+        )
+        .routing
+    }));
+    if !routing.is_straight() {
+        map.insert("routing".into(), json!(routing.key()));
+    }
+    if let Some(vertices) = shown.vertices.as_ref().filter(|v| !v.is_empty()) {
+        let points: Vec<Value> = vertices
+            .iter()
+            .map(|v| json!({"x": v.x, "y": v.y}))
+            .collect();
+        map.insert("vertices".into(), Value::Array(points));
+    }
+}
+
+/// `connections`' corners, in Structurizr's units, placed as `laid_out` placed the elements:
+/// scaled and moved by `offset` when the elements are where the JSON put them, and else left
+/// out, as they'd be nowhere near the elements laid out.
+fn placed_vertices(connections: &mut [Value], placed: Option<Offset>) {
+    for connection in connections {
+        let Value::Object(map) = connection else {
+            continue;
+        };
+        let Some(Value::Array(vertices)) = map.remove("vertices") else {
+            continue;
+        };
+        let Some((dx, dy)) = placed else {
+            continue;
+        };
+        let scaled: Vec<Value> = vertices
+            .iter()
+            .map(|v| {
+                let at = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+                json!({
+                    "x": js_round(at("x") * JSON_SCALE) + dx,
+                    "y": js_round(at("y") * JSON_SCALE) + dy,
+                })
+            })
+            .collect();
+        map.insert("vertices".into(), Value::Array(scaled));
+    }
+}
+
 /// The diagram's element for each model element, the last that stands for it.
 fn element_ids(model_ids: &[(String, String)]) -> HashMap<&str, &str> {
     model_ids
@@ -1321,6 +1383,7 @@ fn c4_connections(
             relationship.technology.as_deref(),
             limits::TECHNOLOGY,
         );
+        route_of(&mut map, shown, &entry, context);
         connections.push(Value::Object(map));
     }
     connections
@@ -1426,20 +1489,25 @@ fn dynamic_connections(
             "order".into(),
             json!(order.map_or_else(|| (n + 1).to_string(), str::to_owned)),
         );
+        route_of(&mut map, step, &entry, context);
         connections.push(Value::Object(map));
     }
     connections
 }
 
+/// How far elements placed where the JSON put them were moved, across and down.
+type Offset = (f64, f64);
+
 /// `elements` placed: where the workspace's JSON put them, scaled, when it put them anywhere
 /// and that's wanted, or else by the automatic layout, the way the view's automatic layout
-/// says. Boundaries are sized to hold what's in them.
+/// says. Boundaries are sized to hold what's in them. With the elements, how far they were moved
+/// from where the JSON put them, scaled, when they're there, and else none.
 fn laid_out(
     view: &ViewIn,
     elements: Vec<Map<String, Value>>,
     connections: &[Value],
     context: &Context<'_, '_>,
-) -> Vec<Map<String, Value>> {
+) -> (Vec<Map<String, Value>>, Option<Offset>) {
     let positions: HashMap<&str, (f64, f64)> = view
         .model
         .elements
@@ -1463,6 +1531,7 @@ fn laid_out(
     let holds_nothing = |id: &str| !elements.iter().any(|e| text(e, "parentId") == Some(id));
 
     let mut rects: HashMap<String, Rect> = HashMap::new();
+    let mut offset = None;
     if placed_in_json {
         // Where the workspace put each, scaled, so a diagram exported from here comes back
         // where it was.
@@ -1555,6 +1624,7 @@ fn laid_out(
                 r.y += dy;
             }
         }
+        offset = Some((dx, dy));
     } else {
         let layout = view.model.automatic_layout.as_ref();
         // People first: where arrows loop, the layout puts first what comes first.
@@ -1629,7 +1699,7 @@ fn laid_out(
         rects = layered_layout(&nodes, &edges, options);
     }
 
-    elements
+    let elements = elements
         .into_iter()
         .map(|mut element| {
             let id = id_of(&element);
@@ -1650,7 +1720,8 @@ fn laid_out(
             }
             element
         })
-        .collect()
+        .collect();
+    (elements, offset)
 }
 
 /// A view's animation as diagram tags and scenes: a tag for each step, "Step 1" and so on,

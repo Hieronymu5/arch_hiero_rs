@@ -10,6 +10,6 @@ pub mod view;
 pub mod widgets;
 
 pub use editor::{
-    ArrowLine, Change, DiagramEditor, DiagramRequest, DiagramView, Editor, PaletteExtra, PropsCx,
-    Slide,
+    ArrowLine, Bend, Change, DiagramEditor, DiagramRequest, DiagramView, Editor, PaletteExtra,
+    PropsCx, Slide,
 };

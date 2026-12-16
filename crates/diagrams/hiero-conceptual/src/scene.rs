@@ -3,6 +3,9 @@
 
 use std::collections::{HashMap, HashSet};
 
+use hiero_core::arrow_path::{
+    AnchorContext, ArrowRoute, BaseRoute, Bendable, End, build_arrow_geometry, entry_into_polyline,
+};
 use hiero_core::color::{border_for, readable_text};
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::export::drawio::{Legend, LegendBeside, LegendLine, Stamp, Swatch};
@@ -16,6 +19,7 @@ use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::routing::{
     CONNECTOR_BOX_FONT_SIZE, ConnectionEnds, ConnectorPlacement, Route, Side, connector_placement,
     entry_into, route_connections_centred, straight_range, transformation_placement,
+    transformation_placement_at,
 };
 use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};
@@ -158,6 +162,8 @@ pub struct DrawnArrow {
     pub target_id: ElementId,
     pub look: ArrowLook,
     pub route: Route,
+    /// Its line, and its ends as routed without corners, for bending it.
+    pub bend: Bendable,
     /// Whether the arrow joins left and right sides, so it slides up and down.
     pub across_y: bool,
     /// Whether it can run straight between its elements.
@@ -214,6 +220,7 @@ fn holder_of<'a>(
 /// corners don't stand off the cloud's curves.
 fn place_connector(
     route: &Route,
+    polyline: &[Point],
     source: Option<&Laid<Conceptual>>,
     target: Option<&Laid<Conceptual>>,
     by_id: &HashMap<&ElementId, &Laid<Conceptual>>,
@@ -231,9 +238,11 @@ fn place_connector(
         }
         _ => None,
     };
-    if let Some((holder, entry)) =
-        holder.and_then(|h| Some((h, entry_into(route.from, route.to, h.rect)?)))
-    {
+    let entry = |rect| match polyline {
+        [_, _, _, ..] => entry_into_polyline(polyline, rect),
+        _ => entry_into(route.from, route.to, rect),
+    };
+    if let Some((holder, entry)) = holder.and_then(|h| Some((h, entry(h.rect)?))) {
         let at = if is_cloud(&holder.el) {
             inward(
                 on_cloud(Some(holder), entry.side, entry.point),
@@ -327,7 +336,9 @@ pub fn drawn_arrows(
             id: c.id.clone(),
             source_id: c.source_id.clone(),
             target_id: c.target_id.clone(),
+            // An arrow bent or shaped otherwise isn't slid along its sides.
             manual_offset: match moving {
+                _ if eng.route_of(c) != ArrowRoute::default() => None,
                 Some((id, offset)) if *id == c.id => Some(offset),
                 _ => c.props.manual_offset,
             },
@@ -353,15 +364,49 @@ pub fn drawn_arrows(
             let end = |element, side, point| {
                 clear_of_name(element, side, on_cloud(element, side, point), measure)
             };
-            let route = Route {
+            let routed = Route {
                 from: end(source, routed.from_side, routed.from),
                 to: end(target, routed.to_side, routed.to),
+                ..routed
+            };
+            let arrow_route = eng.route_of(c);
+            let context = match (source, target) {
+                (Some(s), Some(t)) => {
+                    let (s, t) = ((*s).clone(), (*t).clone());
+                    Some(
+                        AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
+                            let element = if which == End::From { &s } else { &t };
+                            clear_of_name(
+                                Some(element),
+                                side,
+                                on_cloud(Some(element), side, point),
+                                measure,
+                            )
+                        }),
+                    )
+                }
+                _ => None,
+            };
+            let base = BaseRoute {
+                from: routed.from,
+                from_side: routed.from_side,
+                to: routed.to,
+                to_side: routed.to_side,
+                context,
+            };
+            let first = base.geometry(arrow_route.routing, &arrow_route.vertices);
+            let route = Route {
+                from: first.from,
+                to: first.to,
+                from_side: first.from_side,
+                to_side: first.to_side,
                 ..routed
             };
             let props = &c.props;
             let connector = props.connector.as_ref().map(|text| {
                 let width = measure.width(text, CONNECTOR_BOX_FONT_SIZE, Weight::SemiBold);
-                let (placement, along) = place_connector(&route, source, target, &by_id, width);
+                let (placement, along) =
+                    place_connector(&route, &first.polyline, source, target, &by_id, width);
                 (text.clone(), placement, along)
             });
             let along = connector.as_ref().and_then(|(_, _, along)| *along);
@@ -371,17 +416,34 @@ pub fn drawn_arrows(
                 Some((_, p, None)) => p.arrow_end,
                 _ => route.to,
             };
+            let geometry = if to == route.to {
+                first
+            } else {
+                build_arrow_geometry(
+                    route.from,
+                    route.from_side,
+                    to,
+                    route.to_side,
+                    arrow_route.routing,
+                    &arrow_route.vertices,
+                    None,
+                )
+            };
+            let plain = geometry.is_plain();
             let transformation = props.transformation.as_ref().map(|text| {
                 let width = measure.width(text, CONNECTOR_BOX_FONT_SIZE, Weight::SemiBold);
-                (
-                    text.clone(),
-                    transformation_placement(route.from, to, width).0,
-                )
+                let placed = if plain {
+                    transformation_placement(route.from, to, width)
+                } else {
+                    transformation_placement_at(geometry.midpoint, width)
+                };
+                (text.clone(), placed.0)
             });
-            let straightenable = matches!(
-                (rects.get(&c.source_id), rects.get(&c.target_id)),
-                (Some(s), Some(t)) if straight_range(s, t).is_some()
-            );
+            let straightenable = arrow_route == ArrowRoute::default()
+                && matches!(
+                    (rects.get(&c.source_id), rects.get(&c.target_id)),
+                    (Some(s), Some(t)) if straight_range(s, t).is_some()
+                );
             Some(DrawnArrow {
                 id: c.id.clone(),
                 source_id: c.source_id.clone(),
@@ -401,8 +463,11 @@ pub fn drawn_arrows(
                     caption: None,
                     annotation: false,
                     dotted: false,
+                    geometry: (!plain).then(|| geometry.clone()),
+                    stroke_width: None,
                 },
                 route,
+                bend: Bendable { geometry, base },
                 across_y: route.from_side.is_vertical(),
                 straightenable,
             })

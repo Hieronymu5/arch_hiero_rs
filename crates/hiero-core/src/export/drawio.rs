@@ -6,6 +6,7 @@ use base64::Engine as _;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use crate::arrow_path::{Routing, point_along_polyline};
 use crate::color::readable_text;
 use crate::figures::{CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, PhysicalFigure, database};
 use crate::geometry::{Point, Rect, Size, fmt_num, js_round, round2};
@@ -14,7 +15,10 @@ use crate::legend::{
     LEGEND_MUTED, LEGEND_PADDING,
 };
 pub use crate::legend::{Legend, LegendBeside, LegendIcon, LegendLine, Stamp, Swatch};
-use crate::look::{ArrowLook, DiagramColors, LookElement, NameAt, Shape, container_description};
+use crate::look::{
+    ArrowLook, DiagramColors, LookElement, NameAt, PHYSICAL_FIGURE_NAME, Shape,
+    container_description,
+};
 use crate::model::{ArrowPayload, ConnectionId, ElementId, LineWeight};
 use crate::routing::{
     Align, CONNECTOR_BOX_FONT_SIZE, RETURN_ARROW_LENGTH, Vertical, label_placement,
@@ -775,21 +779,29 @@ pub fn diagram_to_drawio(
         .iter()
         .filter(|e| e.parent_id.as_ref().is_none_or(|p| !by_id.contains_key(p)))
         .collect();
-    let min_x = top_level
+    // Arrows' corners count too, as they can reach past the elements.
+    let waypoints: Vec<Rect> = arrows
         .iter()
-        .map(|e| e.rect.x)
-        .fold(f64::INFINITY, f64::min);
-    let max_x = top_level
-        .iter()
-        .map(|e| e.rect.right())
+        .filter_map(|a| a.look.geometry.as_ref())
+        .flat_map(|g| {
+            g.export_waypoints()
+                .iter()
+                .map(|p| Rect::new(p.x, p.y, 0.0, 0.0))
+        })
+        .collect();
+    let bounds = || {
+        top_level
+            .iter()
+            .map(|e| e.rect)
+            .chain(waypoints.iter().copied())
+    };
+    let min_x = bounds().map(|r| r.x).fold(f64::INFINITY, f64::min);
+    let max_x = bounds()
+        .map(|r| r.right())
         .fold(f64::NEG_INFINITY, f64::max);
-    let min_y = top_level
-        .iter()
-        .map(|e| e.rect.y)
-        .fold(f64::INFINITY, f64::min);
-    let bottom = top_level
-        .iter()
-        .map(|e| e.rect.bottom())
+    let min_y = bounds().map(|r| r.y).fold(f64::INFINITY, f64::min);
+    let bottom = bounds()
+        .map(|r| r.bottom())
         .fold(f64::NEG_INFINITY, f64::max);
     let (min_x, max_x, min_y, bottom) = if top_level.is_empty() {
         (0.0, 0.0, 0.0, 0.0)
@@ -853,7 +865,7 @@ pub fn diagram_to_drawio(
                     .num("spacingTop", figure.size().height + FIGURE_NAME_GAP)
                     .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT))
                     .set("fontStyle", 1)
-                    .set("fontSize", 16);
+                    .num("fontSize", PHYSICAL_FIGURE_NAME.size);
                 let mut out = cell(
                     e.id.as_str(),
                     &escape_xml(&e.label),
@@ -944,7 +956,7 @@ pub fn diagram_to_drawio(
                 style = style
                     .set("container", 1)
                     .set("collapsible", 0)
-                    .num("strokeWidth", weight.width());
+                    .num("strokeWidth", look.stroke_width.unwrap_or(weight.width()));
                 if let Some(border) = &look.border_color {
                     style = style.set("strokeColor", border);
                 }
@@ -957,6 +969,11 @@ pub fn diagram_to_drawio(
                 // A name in a corner, such as a network's or a zone's, as in the editor.
                 if matches!(look.name_at, NameAt::TopLeft | NameAt::BottomLeft) {
                     style = style.set("align", "left").set("spacingLeft", 10);
+                }
+                // Centred in its header, past draw.io's own 2 px of spacing.
+                if let (NameAt::TopLeft, Some(band)) = (look.name_at, look.name_band) {
+                    let line = (look.name_size.unwrap_or(20.0) * 1.3).round();
+                    style = style.num("spacingTop", round2(((band - line) / 2.0 - 2.0).max(0.0)));
                 }
                 let usual_size = if look.name_at == NameAt::BottomLeft {
                     16.0
@@ -1064,7 +1081,7 @@ pub fn diagram_to_drawio(
         }
         .set("fillColor", "none")
         .set("strokeColor", &colors.borders)
-        .num("strokeWidth", weight.width())
+        .num("strokeWidth", e.look.stroke_width.unwrap_or(weight.width()))
         .set("pointerEvents", 0);
         cells.push(cell(
             &format!("{}-outline", e.id),
@@ -1084,13 +1101,21 @@ pub fn diagram_to_drawio(
             continue;
         };
         let a = &arrow.look;
-        let mut style = Style::new()
-            .set("html", 1)
-            .set("rounded", 0)
+        let routing = a.geometry.as_ref().map_or(Routing::Straight, |g| g.routing);
+        let mut style = Style::new().set("html", 1);
+        style = match routing {
+            Routing::Elbow => style
+                .set("edgeStyle", "orthogonalEdgeStyle")
+                .set("rounded", 1)
+                .set("arcSize", 12),
+            Routing::Curved => style.set("curved", 1),
+            Routing::Straight => style.set("rounded", 0),
+        };
+        let mut style = style
             .set("endArrow", "block")
             .set("endFill", 1)
             .set("strokeColor", &colors.lines)
-            .set("strokeWidth", 2);
+            .num("strokeWidth", a.stroke_width.unwrap_or(2.0));
         if a.dashed {
             style = style.set("dashed", 1).set("dashPattern", "4 2 4 2");
         }
@@ -1129,9 +1154,32 @@ pub fn diagram_to_drawio(
             .num("entryDy", entry.3)
             .set("entryPerimeter", 0);
         let mut value = String::new();
-        let mut geometry = r#"<mxGeometry relative="1" as="geometry" />"#.to_owned();
+        // The corners it passes through, in the page's coordinates.
+        let points = a
+            .geometry
+            .as_ref()
+            .map(crate::arrow_path::ArrowGeometry::export_waypoints)
+            .filter(|w| !w.is_empty())
+            .map_or_else(String::new, |w| {
+                let points: String = w
+                    .iter()
+                    .map(|p| {
+                        format!(
+                            r#"<mxPoint x="{}" y="{}" />"#,
+                            fmt_num(round2(p.x + offset_x)),
+                            fmt_num(round2(p.y + offset_y))
+                        )
+                    })
+                    .collect();
+                format!(r#"<Array as="points">{points}</Array>"#)
+            });
+        let mut geometry = if points.is_empty() {
+            r#"<mxGeometry relative="1" as="geometry" />"#.to_owned()
+        } else {
+            format!(r#"<mxGeometry relative="1" as="geometry">{points}</mxGeometry>"#)
+        };
         if let Some(label) = a.label.as_ref().filter(|l| !l.is_empty()) {
-            let p = label_placement(a.from, a.to);
+            let p = label_placement(a.from, a.start_toward());
             style = style
                 .set("fontSize", 13)
                 .set("fontColor", TEXT)
@@ -1159,7 +1207,7 @@ pub fn diagram_to_drawio(
             };
             value = format!(r#" value="{}""#, escape_xml(&lines.join("<br>")));
             geometry = format!(
-                r#"<mxGeometry x="-1" relative="1" as="geometry"><mxPoint x="{}" y="{}" as="offset" /></mxGeometry>"#,
+                r#"<mxGeometry x="-1" relative="1" as="geometry">{points}<mxPoint x="{}" y="{}" as="offset" /></mxGeometry>"#,
                 fmt_num(round2(p.anchor.x - a.from.x)),
                 fmt_num(round2(p.anchor.y - a.from.y))
             );
@@ -1203,10 +1251,13 @@ pub fn diagram_to_drawio(
         // moves with it: x runs from -1 at the arrow's start to 1 at its end, and the offset
         // places its top-left corner.
         if let (Some((label, r)), Some(along)) = (&a.connector, a.connector_along) {
-            let at = Point::new(
-                a.from.x + (a.to.x - a.from.x) * along,
-                a.from.y + (a.to.y - a.from.y) * along,
-            );
+            let at = match &a.geometry {
+                Some(g) => point_along_polyline(&g.polyline, along),
+                None => Point::new(
+                    a.from.x + (a.to.x - a.from.x) * along,
+                    a.from.y + (a.to.y - a.from.y) * along,
+                ),
+            };
             cells.push(format!(
                 "        <mxCell id=\"{}\" value=\"{}\" style=\"{box_style};connectable=0\" vertex=\"1\" parent=\"{}\">\n          <mxGeometry x=\"{}\" width=\"{}\" height=\"{}\" relative=\"1\" as=\"geometry\"><mxPoint x=\"{}\" y=\"{}\" as=\"offset\" /></mxGeometry>\n        </mxCell>",
                 escape_xml(&connector_id),
@@ -1219,11 +1270,16 @@ pub fn diagram_to_drawio(
                 fmt_num(round2(r.y - at.y)),
             ));
         }
+        let toward = a.start_toward();
         if a.bidirectional
-            && let Some((from, to)) = return_arrow_placement(a.from, a.to)
+            && let Some((from, to)) = return_arrow_placement(a.from, toward)
         {
             let center = Point::new(f64::midpoint(from.x, to.x), f64::midpoint(from.y, to.y));
-            let rotation = round2((a.to.y - a.from.y).atan2(a.to.x - a.from.x).to_degrees());
+            let rotation = round2(
+                (toward.y - a.from.y)
+                    .atan2(toward.x - a.from.x)
+                    .to_degrees(),
+            );
             let arrow_style = Style::new()
                 .set("shape", format!("stencil({RETURN_ARROW_STENCIL})"))
                 .num("rotation", rotation)
@@ -1245,7 +1301,7 @@ pub fn diagram_to_drawio(
         // message shape, an envelope, for an e-mail, and a page with a folded corner and lines
         // of text, as in the editor, for a file. It's anchored at the connector's source end
         // (x="-1"), offset to where the editor draws it.
-        if let Some(r) = payload_icon_placement(a.from, a.to, a.payload, a.bidirectional) {
+        if let Some(r) = payload_icon_placement(a.from, toward, a.payload, a.bidirectional) {
             let shape = if a.payload == ArrowPayload::Email {
                 Style::new().set("shape", "message")
             } else {
@@ -1301,7 +1357,7 @@ pub fn diagram_to_drawio(
                 .set("fillColor", &tag.fill)
                 .set("fontColor", &tag.text_color)
                 .set("fontStyle", 1)
-                .num("fontSize", CONNECTOR_BOX_FONT_SIZE)
+                .num("fontSize", tag.font_size.unwrap_or(CONNECTOR_BOX_FONT_SIZE))
                 .set("resizable", 0)
                 .set("connectable", 0);
             cells.push(attached(

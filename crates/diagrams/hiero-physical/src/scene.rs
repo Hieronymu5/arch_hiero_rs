@@ -4,27 +4,41 @@
 
 use std::collections::HashMap;
 
+use hiero_core::arrow_path::{
+    AnchorContext, Bendable, End, entry_into_polyline, fraction_along_polyline, polyline_length,
+};
 use hiero_core::color::{black_or_white, border_for, readable_text};
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::figures::{PhysicalFigure, figure_rect};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::{
     ArrowLook, ArrowTag, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram,
-    draw_element, figure_badge_rect, figure_name_bottom,
+    draw_element, figure_badge_rect, figure_name_bottom, physical_figure_bounds,
 };
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::routing::{
-    CONNECTOR_BOX_FONT_SIZE, ConnectionEnds, Route, Side, route_connections,
-    transformation_placement,
+    CONNECTOR_BOX_FONT_SIZE, ConnectionEnds, PHYSICAL_TAG_BOX, Route, Side, box_placement_at,
+    route_connections,
 };
 use hiero_core::scene::Scene;
-use hiero_core::text::Weight;
+use hiero_core::text::{MeasureText, Weight};
 
 use crate::model::{BLUE_ZONE, GENERIC_DATABASE, Physical, PhysicalKind, ZoneColorInfo};
 use crate::rules::{database_of, figure_of, holds_stack, instance_count_of, is_stacked};
 
 /// How far under a figure's name an arrow at its bottom ends, so it almost touches it.
 const NAME_CLEARANCE: f64 = 2.0;
+
+/// The size of a network's name, and a zone's on its own, in their top-left corners.
+const NETWORK_NAME_SIZE: f64 = 16.0;
+/// The size of a zone's name in a network, along its bottom.
+const ZONE_NAME_SIZE: f64 = 14.0;
+
+/// How thick networks' outlines and the lines between their zones are: half a pixel thinner
+/// than the diagram's lines, and at least 1.
+pub fn network_line_width(weight: hiero_core::model::LineWeight) -> f64 {
+    (weight.width() - 0.5).max(1.0)
+}
 
 /// The colours of a zone outside a network, in its own colour or blue. Unset otherwise.
 fn zone_color_of(
@@ -46,6 +60,9 @@ fn zone_color_of(
 pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement {
     let colors = eng.colors();
     let kind = element.el.kind;
+    // Networks' outlines and the lines between their zones are thinner than other lines.
+    let network_line = (holds_stack(eng, &element.el) || is_stacked(eng, &element.el))
+        .then(|| network_line_width(eng.line_weight()));
     let look = if element.is_region {
         if let Some(zone) = zone_color_of(eng, &element.el) {
             // A zone on its own: a rounded box with a dashed border, named top-left.
@@ -56,7 +73,9 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
                 dashed: true,
                 square: false,
                 name_at: NameAt::TopLeft,
+                name_size: Some(NETWORK_NAME_SIZE),
                 outline_on_top: holds_stack(eng, &element.el),
+                stroke_width: network_line,
                 ..Look::new(Shape::Container)
             }
         } else {
@@ -76,7 +95,15 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
                 } else {
                     NameAt::TopLeft
                 },
+                // A network's name in the middle of its header, above its zones.
+                name_band: (kind == PhysicalKind::Network).then_some(element.header),
+                name_size: Some(if kind == PhysicalKind::Zone {
+                    ZONE_NAME_SIZE
+                } else {
+                    NETWORK_NAME_SIZE
+                }),
                 outline_on_top: holds_stack(eng, &element.el),
+                stroke_width: network_line,
                 ..Look::new(Shape::Container)
             }
         }
@@ -100,6 +127,7 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
                     fill: "#000000".into(),
                     text_color: "#ffffff".into(),
                     border: None,
+                    font_size: None,
                 }
             });
         Look {
@@ -125,6 +153,17 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
     }
 }
 
+/// The box a figure is selected and picked in: round it and its name, as drawn, rather than its
+/// whole area. Anything else's area.
+pub fn selection_box(eng: &Engine<Physical>, element: &Laid<Physical>) -> Rect {
+    match figure_of(&element.el) {
+        Some(figure) => {
+            physical_figure_bounds(element.rect, &element.el.label, figure, eng.measure())
+        }
+        None => element.rect,
+    }
+}
+
 /// An arrow as it's drawn.
 #[derive(Debug, Clone)]
 pub struct DrawnArrow {
@@ -135,6 +174,31 @@ pub struct DrawnArrow {
     pub reverse: Option<ConnectionId>,
     pub look: ArrowLook,
     pub route: Route,
+    /// Its line, and its ends as routed without corners, for bending it.
+    pub bend: Bendable,
+}
+
+/// Where an arrow end at `point`, on `side` of `element`, is drawn: on a figure's outline, high
+/// enough to keep clear of an instance count, or just under its name at its bottom.
+fn figure_end(
+    point: Point,
+    side: Side,
+    element: &Laid<Physical>,
+    measure: &dyn MeasureText,
+) -> Point {
+    let Some(figure) = figure_of(&element.el) else {
+        return point;
+    };
+    let rect = figure_rect(element.rect, figure);
+    match side {
+        Side::Bottom => Point::new(
+            point.x,
+            figure_name_bottom(element.rect, &element.el.label, figure, measure) + NAME_CLEARANCE,
+        ),
+        Side::Left => Point::new(rect.x + figure.side_inset(), point.y),
+        Side::Right => Point::new(rect.right() - figure.side_inset(), point.y),
+        Side::Top => point,
+    }
 }
 
 /// For each arrow drawn as part of an earlier one, that one: an arrow back the other way over
@@ -146,7 +210,8 @@ fn reverses(eng: &Engine<Physical>) -> HashMap<ConnectionId, ConnectionId> {
         let earlier = connections[..i].iter().find(|d| {
             d.source_id == c.target_id
                 && d.target_id == c.source_id
-                && d.props == c.props
+                && d.props.protocol == c.props.protocol
+                && d.props.port == c.props.port
                 && !drawn_by.contains_key(&d.id)
         });
         if let Some(d) = earlier {
@@ -198,21 +263,10 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
     let routes = route_connections(&rects, &ends);
     let colors = eng.colors();
     let measure = eng.measure();
-    let end = |point: Point, side: Side, element: &Laid<Physical>| {
-        let Some(figure) = figure_of(&element.el) else {
-            return point;
-        };
-        let rect = figure_rect(element.rect, figure);
-        match side {
-            Side::Bottom => Point::new(
-                point.x,
-                figure_name_bottom(element.rect, &element.el.label, figure, measure)
-                    + NAME_CLEARANCE,
-            ),
-            Side::Left => Point::new(rect.x + figure.side_inset(), point.y),
-            Side::Right => Point::new(rect.right() - figure.side_inset(), point.y),
-            Side::Top => point,
-        }
+    // An arrow with corners meets a figure's outline, or the area arrows meet on an element.
+    let anchor = |element: &Laid<Physical>| match figure_of(&element.el) {
+        Some(figure) => figure_rect(element.rect, figure),
+        None => meet_rect(eng, element),
     };
     let mut arrows: Vec<DrawnArrow> = eng
         .connections()
@@ -221,17 +275,48 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
             let route = *routes.get(&c.id)?;
             let source = by_id.get(&c.source_id)?;
             let target = by_id.get(&c.target_id)?;
-            let from = end(route.from, route.from_side, source);
-            let to = end(route.to, route.to_side, target);
+            let context = {
+                let (s, t) = ((*source).clone(), (*target).clone());
+                AnchorContext::new(anchor(source), anchor(target)).resolving(
+                    move |which, side, point| {
+                        figure_end(
+                            point,
+                            side,
+                            if which == End::From { &s } else { &t },
+                            measure,
+                        )
+                    },
+                )
+            };
+            let bend = Bendable::new(
+                (
+                    figure_end(route.from, route.from_side, source, measure),
+                    route.from_side,
+                ),
+                (
+                    figure_end(route.to, route.to_side, target, measure),
+                    route.to_side,
+                ),
+                Some(context),
+                &eng.route_of(c),
+            );
+            let (from, to) = (bend.geometry.from, bend.geometry.to);
+            let geometry = bend.shown();
             let label = c.props.tag();
             let tag = (!label.is_empty()).then(|| {
-                let width = measure.width(&label, CONNECTOR_BOX_FONT_SIZE, Weight::SemiBold);
+                let metrics = PHYSICAL_TAG_BOX;
+                let width = measure.width(&label, metrics.font_size, Weight::SemiBold);
+                let center = geometry.as_ref().map_or_else(
+                    || Point::new(f64::midpoint(from.x, to.x), f64::midpoint(from.y, to.y)),
+                    |g| g.midpoint,
+                );
                 ArrowTag {
-                    rect: transformation_placement(from, to, width).0,
+                    rect: box_placement_at(center, width, metrics).0,
                     label,
                     fill: colors.protocols.clone(),
                     text_color: black_or_white(&colors.protocols).to_owned(),
                     border: Some(colors.lines.clone()),
+                    font_size: Some(metrics.font_size),
                 }
             });
             let reverse = reverse_of.get(&c.id).map(|r| (*r).clone());
@@ -244,15 +329,38 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
                     to,
                     tag,
                     two_heads: reverse.is_some(),
+                    geometry,
+                    // As thick as the diagram's lines, with smaller heads.
+                    stroke_width: Some(eng.line_weight().width()),
                     ..ArrowLook::default()
                 },
                 reverse,
                 route,
+                bend,
             })
         })
         .collect();
     clear_tags(eng, layout, &mut arrows);
     arrows
+}
+
+/// The point `fraction` of the way along the line through `points`, unrounded, so a straight
+/// line's is where it always was.
+fn point_along_polyline_exact(points: &[Point], fraction: f64) -> Point {
+    let total = polyline_length(points);
+    let mut walked = 0.0;
+    for w in points.windows(2) {
+        let seg = w[0].distance(w[1]);
+        if seg > 0.0 && walked + seg >= total * fraction {
+            let t = (total * fraction - walked) / seg;
+            return Point::new(
+                w[0].x + (w[1].x - w[0].x) * t,
+                w[0].y + (w[1].y - w[0].y) * t,
+            );
+        }
+        walked += seg;
+    }
+    points.last().copied().unwrap_or_default()
 }
 
 /// Whether `id` is `zone` or inside it.
@@ -305,13 +413,21 @@ fn firewall_points(
             let source_in = within(eng, &arrow.source_id, zone_id);
             let target_in = within(eng, &arrow.target_id, zone_id);
             let ends = match (source_in, target_in) {
-                (false, true) => Some((arrow.look.from, arrow.look.to)),
-                (true, false) if arrow.reverse.is_some() => Some((arrow.look.to, arrow.look.from)),
+                (false, true) => Some(false),
+                (true, false) if arrow.reverse.is_some() => Some(true),
                 _ => None,
             };
-            if let Some(at) =
-                ends.and_then(|(outside, inside)| entry_point(zone.rect, outside, inside))
-            {
+            let mut polyline = arrow.look.polyline();
+            let at = ends.and_then(|reversed| {
+                if reversed {
+                    polyline.reverse();
+                }
+                match polyline.as_slice() {
+                    [outside, inside] => entry_point(zone.rect, *outside, *inside),
+                    _ => entry_into_polyline(&polyline, zone.rect).map(|e| e.point),
+                }
+            });
+            if let Some(at) = at {
                 points.push((arrow.id.clone(), at));
             }
         }
@@ -340,7 +456,7 @@ fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [D
             .filter(|(id, _)| *id == arrow.id)
             .map(|(_, p)| *p)
             .collect();
-        let (from, to) = (arrow.look.from, arrow.look.to);
+        let path = arrow.look.polyline();
         let Some(tag) = arrow.look.tag.as_mut() else {
             continue;
         };
@@ -350,11 +466,13 @@ fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [D
         {
             continue;
         }
-        let length = from.distance(to);
-        if length == 0.0 {
+        if polyline_length(&path) == 0.0 {
             continue;
         }
-        let mut stops: Vec<f64> = on_line.iter().map(|p| from.distance(*p) / length).collect();
+        let mut stops: Vec<f64> = on_line
+            .iter()
+            .map(|p| fraction_along_polyline(&path, *p))
+            .collect();
         stops.extend([0.0, 1.0]);
         stops.sort_by(f64::total_cmp);
         let (a, b) = stops
@@ -362,10 +480,10 @@ fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [D
             .map(|w| (w[0], w[1]))
             .max_by(|x, y| (x.1 - x.0).total_cmp(&(y.1 - y.0)))
             .expect("a line has a start and an end");
-        let middle = (a + b) / 2.0;
+        let middle = point_along_polyline_exact(&path, (a + b) / 2.0);
         let center = tag.rect.center();
-        tag.rect.x += from.x + (to.x - from.x) * middle - center.x;
-        tag.rect.y += from.y + (to.y - from.y) * middle - center.y;
+        tag.rect.x += middle.x - center.x;
+        tag.rect.y += middle.y - center.y;
     }
 }
 
@@ -497,8 +615,8 @@ mod tests {
         assert!(svg.contains(
             r##"fill="#dae8fc" stroke="#2d5f9e" stroke-width="2" stroke-dasharray="8 4""##
         ));
-        // The network's outline drawn over its zones.
-        assert!(svg.contains(r##"fill="none" stroke="#333333" stroke-width="2""##));
+        // The network's outline drawn over its zones, half a pixel thinner than other lines.
+        assert!(svg.contains(r##"fill="none" stroke="#333333" stroke-width="1.5""##));
         // The database's abbreviation.
         assert!(svg.contains(">DB</text>"));
     }
@@ -627,7 +745,7 @@ mod tests {
                 "{figure:?}"
             );
             // Neither the line nor the head touches the count, which is level with the foot.
-            let head = Marker::Arrowhead.size();
+            let head = Marker::SmallArrowhead.size();
             let line = Rect::new(look.to.x, look.to.y - 1.0, look.from.x - look.to.x, 2.0);
             let tip = Rect::new(look.to.x, look.to.y - head / 2.0, head, head);
             assert!(!line.overlaps(&badge), "{figure:?}: {line:?} {badge:?}");

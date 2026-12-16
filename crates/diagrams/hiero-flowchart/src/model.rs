@@ -5,8 +5,9 @@
 //! change. A pool divides it into
 //! swimlanes, one for each role, and the steps sit in the lane of whoever does them.
 
+use hiero_core::arrow_path::Routing;
 use hiero_core::flowchart::FlowShape;
-use hiero_core::geometry::Size;
+use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{KindInfo, Resizable};
 use hiero_core::palette::{BLUE, FillColors, GREEN, GREY, ORANGE, RED, YELLOW};
 use serde::{Deserialize, Serialize};
@@ -271,6 +272,12 @@ pub struct FlowchartArrow {
     /// Such as "Yes" or "No" out of a decision, shown near its start.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label: Option<String>,
+    /// How the arrow's line is shaped. Unset means straight.
+    #[serde(default, skip_serializing_if = "Routing::is_straight")]
+    pub routing: Routing,
+    /// The corners the line passes through, set by hand, in canvas pixels, from its start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vertices: Vec<Point>,
 }
 
 /// The longest arrow label.

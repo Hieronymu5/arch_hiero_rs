@@ -7,6 +7,11 @@ use std::borrow::Cow;
 use std::collections::BTreeMap;
 
 use egui::{Align2, Color32, CursorIcon, Id, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
+use hiero_core::arrow_path::{
+    ArrowRoute, BEND_SNAP, BaseRoute, Bendable, Routing, constrain_elbow_vertex,
+    drop_overlapping_vertex, prune_invalid_elbow_vertices, snap_vertex, vertex_insert_index,
+    with_inserted_vertex, with_moved_vertex, without_vertex,
+};
 use hiero_core::clipboard::Clip;
 use hiero_core::engine::{
     Conn, Corner, DiagramType, Dir, El, Engine, Laid, Placement, validate_label,
@@ -36,7 +41,42 @@ pub struct ArrowLine {
     pub to: Point,
     /// Boxes on the arrow, such as its connector, which select it too.
     pub boxes: Vec<Rect>,
+    /// For an arrow that can be bent through corners: its line, to drag them on.
+    pub bend: Option<Bend>,
 }
+
+/// An arrow's line that can be bent through corners, and the arrow whose corners they are,
+/// which for a physical arrow drawn on the line of one back the other way is that one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Bend {
+    pub id: ConnectionId,
+    pub line: Bendable,
+}
+
+impl ArrowLine {
+    /// Points along the line, from its start to its end.
+    pub fn points(&self) -> Vec<Point> {
+        self.bend.as_ref().map_or_else(
+            || vec![self.from, self.to],
+            |b| b.line.geometry.polyline.clone(),
+        )
+    }
+
+    /// Whether the screen point `pos` is on the line or one of its boxes, `world` being where
+    /// it is on the canvas.
+    fn hit(&self, pos: Pos2, world: Point, xf: &Transform) -> bool {
+        self.boxes.iter().any(|b| b.contains_point(world))
+            || self
+                .points()
+                .windows(2)
+                .any(|w| distance_to_segment(pos, xf.pos(w[0]), xf.pos(w[1])) <= 6.0)
+    }
+}
+
+/// How far from a corner's middle, in screen points, a press picks it up.
+const VERTEX_TARGET: f32 = 10.0;
+/// The radius of the dot drawn on each corner of a selected arrow.
+const VERTEX_DOT: f32 = 5.5;
 
 /// An arrow being slid: where the pointer pressed it, where it is now, and the offset
 /// `slide_offset` gave for there.
@@ -100,6 +140,12 @@ pub trait DiagramView: DiagramType {
     /// usually just inside the element's top-right corner.
     fn link_mark_at(_eng: &Engine<Self>, element: &Laid<Self>) -> Point {
         link_mark_corner(element.rect)
+    }
+
+    /// The corner a perspective's badge is centred on: the element's top-right one, or, for an
+    /// element drawn smaller than its area, such as a physical figure, its drawing's.
+    fn badge_corner(_eng: &Engine<Self>, element: &Laid<Self>) -> Point {
+        Point::new(element.rect.right(), element.rect.y)
     }
 
     /// Where the round handle for drawing an arrow from an element is centred, when the type
@@ -216,6 +262,66 @@ pub struct PropsCx<'a, T: DiagramType> {
     pub eng: &'a Engine<T>,
     ops: Vec<(Option<String>, Op<T>)>,
     salt: Id,
+}
+
+impl<T: DiagramView> PropsCx<'_, T> {
+    /// The arrow's line style, Straight, Elbowed, or Curved, with a hint on adding corners,
+    /// and Reset Route while it has any, for a type whose arrows bend.
+    pub fn routing_field(&mut self, ui: &mut Ui, connection: &Conn<T>) {
+        let lines = T::arrow_lines(self.eng, self.eng.layout(), None);
+        let Some(bend) = lines
+            .into_iter()
+            .find(|l| l.id == connection.id)
+            .and_then(|l| l.bend)
+        else {
+            return;
+        };
+        let geometry = &bend.line.geometry;
+        let mut routing = geometry.routing;
+        widgets::label(ui, "Line style", false);
+        let mut changed = false;
+        ui.horizontal(|ui| {
+            for option in Routing::ALL {
+                changed |= ui
+                    .radio_value(&mut routing, option, option.label())
+                    .changed();
+            }
+        });
+        if changed {
+            // Changed to elbowed, it keeps only the corners on its elbowed line.
+            let vertices = if routing == Routing::Elbow {
+                prune_invalid_elbow_vertices(&bend.line.base, &geometry.vertices)
+            } else {
+                geometry.vertices.clone()
+            };
+            let id = bend.id.clone();
+            let what = format!("set to {}", routing.label().to_lowercase());
+            self.apply(None, move |eng| {
+                eng.set_arrow_route(&id, ArrowRoute { routing, vertices }, &what);
+            });
+        }
+        ui.label(
+            RichText::new(
+                "Drag any point on the line to add a corner; double-click a corner to remove it.",
+            )
+            .weak()
+            .small(),
+        );
+        if !geometry.vertices.is_empty() && page_button(ui, "Reset route", false).clicked() {
+            let id = bend.id.clone();
+            let routing = geometry.routing;
+            self.apply(None, move |eng| {
+                eng.set_arrow_route(
+                    &id,
+                    ArrowRoute {
+                        routing,
+                        vertices: Vec::new(),
+                    },
+                    "route reset",
+                );
+            });
+        }
+    }
 }
 
 impl<T: DiagramType> PropsCx<'_, T> {
@@ -375,6 +481,20 @@ enum Drag {
         pointer: Point,
         moved: bool,
         offset: Option<f64>,
+    },
+    /// A corner of an arrow being dragged: one added where the line was pressed (`is_new`), or
+    /// one already there, the `index`th.
+    Bend {
+        id: ConnectionId,
+        index: usize,
+        is_new: bool,
+        start: Point,
+        routing: Routing,
+        base: BaseRoute,
+        /// The corners before the drag.
+        before: Vec<Point>,
+        moved: bool,
+        vertices: Vec<Point>,
     },
 }
 
@@ -908,9 +1028,10 @@ impl<T: DiagramView> Editor<T> {
             hiero_core::text::Weight::Bold,
         ) + 2.0 * badge_padding();
         let height = badge_height();
+        let corner = T::badge_corner(&self.eng, element);
         Some(Rect::new(
-            element.rect.right() - width / 2.0,
-            element.rect.y - height / 2.0,
+            corner.x - width / 2.0,
+            corner.y - height / 2.0,
             width,
             height,
         ))
@@ -2060,6 +2181,43 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
+    /// The corner of the selected arrow under the screen point `pos`, of `lines`, with the
+    /// arrow it bends.
+    fn vertex_at<'a>(
+        &self,
+        lines: &'a [ArrowLine],
+        pos: Pos2,
+        xf: &Transform,
+    ) -> Option<(&'a Bend, usize)> {
+        let selected = self.eng.selected_connection.as_ref()?;
+        let bend = lines.iter().find(|l| l.id == *selected)?.bend.as_ref()?;
+        let index = bend
+            .line
+            .geometry
+            .vertices
+            .iter()
+            .position(|v| (xf.pos(*v) - pos).length() <= VERTEX_TARGET)?;
+        Some((bend, index))
+    }
+
+    /// Takes away the corner of the selected arrow under the screen point `pos`, if there is
+    /// one. Returns whether there was.
+    pub(crate) fn remove_vertex_at(&mut self, pos: Pos2, xf: &Transform) -> bool {
+        let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
+        let Some((bend, index)) = self.vertex_at(&lines, pos, xf) else {
+            return false;
+        };
+        let (id, geometry) = (bend.id.clone(), &bend.line.geometry);
+        let route = ArrowRoute {
+            routing: geometry.routing,
+            vertices: without_vertex(&geometry.vertices, index),
+        };
+        self.act(None, |eng| {
+            eng.set_arrow_route(&id, route, "corner removed");
+        });
+        true
+    }
+
     /// The element under a world point: figures and boxes over the containers they're in.
     fn element_at(eng: &Engine<T>, p: Point) -> Option<&Laid<T>> {
         let layout = eng.layout();
@@ -2243,6 +2401,11 @@ impl<T: DiagramView> Editor<T> {
         }
 
         self.note_zoomed_out();
+        // A corner's drag that ended any way but being let go, such as with Escape, leaves the
+        // arrow as it was.
+        if !matches!(self.drag, Drag::Bend { .. }) {
+            self.eng.set_bend_preview(None);
+        }
 
         // Paint the diagram.
         let xf = self.view.transform(rect);
@@ -2381,10 +2544,19 @@ impl<T: DiagramView> Editor<T> {
         if let Some(selected) = &self.eng.selected_connection
             && let Some(line) = lines.iter().find(|l| l.id == *selected)
         {
-            painter.line_segment(
-                [xf.pos(line.from), xf.pos(line.to)],
+            painter.add(egui::Shape::line(
+                line.points().into_iter().map(|p| xf.pos(p)).collect(),
                 Stroke::new(6.0, selection.gamma_multiply(0.45)),
-            );
+            ));
+            // Its corners, to drag or double-click away.
+            for v in line.bend.iter().flat_map(|b| &b.line.geometry.vertices) {
+                painter.circle(
+                    xf.pos(*v),
+                    VERTEX_DOT,
+                    handle_fill,
+                    Stroke::new(2.0, handle_line),
+                );
+            }
             for b in &line.boxes {
                 painter.rect_stroke(
                     xf.rect(*b).expand(2.0),
@@ -2623,13 +2795,16 @@ impl<T: DiagramView> Editor<T> {
                 // A canvas that can't move shows no hand.
                 Drag::Pan { .. } if !self.view.can_scroll(rect) => CursorIcon::Default,
                 Drag::Pan { .. } => CursorIcon::Grabbing,
-                Drag::Move { .. } => CursorIcon::Move,
+                Drag::Move { .. } | Drag::Bend { .. } => CursorIcon::Move,
                 Drag::Resize { .. } => CursorIcon::ResizeNwSe,
                 Drag::Select { .. } | Drag::Connect { .. } => CursorIcon::Crosshair,
                 Drag::Slide { id, .. } if T::slides_freely(&self.eng, id) => CursorIcon::Move,
                 Drag::Slide { .. } => CursorIcon::ResizeVertical,
                 Drag::None => {
-                    if Self::element_at(&self.eng, world).is_some() {
+                    let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
+                    if self.vertex_at(&lines, pos, &xf).is_some() {
+                        CursorIcon::Move
+                    } else if Self::element_at(&self.eng, world).is_some() {
                         CursorIcon::PointingHand
                     } else {
                         CursorIcon::Default
@@ -2718,10 +2893,7 @@ impl<T: DiagramView> Editor<T> {
         // nothing; where tags hold arrows, as a sequence diagram's messages, the arrow.
         if self.tag.applying.is_some() && T::ID.tags_hold_arrows() {
             let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
-            let hit = lines.iter().rev().find(|l| {
-                l.boxes.iter().any(|b| b.contains_point(world))
-                    || distance_to_segment(pos, xf.pos(l.from), xf.pos(l.to)) <= 6.0
-            });
+            let hit = lines.iter().rev().find(|l| l.hit(pos, world, &xf));
             if let Some(line) = hit {
                 let id = line.id.clone();
                 self.toggle_arrow_in_applying(&id);
@@ -2763,6 +2935,22 @@ impl<T: DiagramView> Editor<T> {
         }
         // Arrows.
         let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
+        // A corner of the selected arrow, to drag it.
+        if let Some((bend, index)) = self.vertex_at(&lines, pos, &xf) {
+            let vertices = bend.line.geometry.vertices.clone();
+            self.drag = Drag::Bend {
+                id: bend.id.clone(),
+                index,
+                is_new: false,
+                start: world,
+                routing: bend.line.geometry.routing,
+                base: bend.line.base.clone(),
+                before: vertices.clone(),
+                moved: false,
+                vertices,
+            };
+            return;
+        }
         // An arrow its tags hide isn't drawn, so can't be picked.
         let hidden = self.tag_hidden();
         let shown = |l: &&ArrowLine| {
@@ -2770,14 +2958,31 @@ impl<T: DiagramView> Editor<T> {
                 .connection(&l.id)
                 .is_some_and(|c| !hidden.contains(&c.source_id) && !hidden.contains(&c.target_id))
         };
-        let hit = lines.iter().rev().filter(shown).find(|l| {
-            l.boxes.iter().any(|b| b.contains_point(world))
-                || distance_to_segment(pos, xf.pos(l.from), xf.pos(l.to)) <= 6.0
-        });
+        let hit = lines
+            .iter()
+            .rev()
+            .filter(shown)
+            .find(|l| l.hit(pos, world, &xf));
         if let Some(line) = hit {
             let id = line.id.clone();
             self.eng.select_connection(&id);
             self.focus = Focus::Canvas;
+            // Dragging an arrow that bends adds a corner where it was pressed, and drags it.
+            if let Some(bend) = &line.bend {
+                let geometry = &bend.line.geometry;
+                self.drag = Drag::Bend {
+                    id: bend.id.clone(),
+                    index: vertex_insert_index(geometry, world),
+                    is_new: true,
+                    start: world,
+                    routing: geometry.routing,
+                    base: bend.line.base.clone(),
+                    before: geometry.vertices.clone(),
+                    moved: false,
+                    vertices: geometry.vertices.clone(),
+                };
+                return;
+            }
             self.drag = Drag::Slide {
                 id,
                 start: world,
@@ -2963,13 +3168,62 @@ impl<T: DiagramView> Editor<T> {
                     *offset = T::slide_offset(&self.eng, id, world);
                 }
             }
+            Drag::Bend {
+                id,
+                index,
+                is_new,
+                start,
+                routing,
+                base,
+                before,
+                moved,
+                vertices,
+            } => {
+                if !*moved && (world.x - start.x).abs() + (world.y - start.y).abs() <= 3.0 {
+                    return;
+                }
+                *moved = true;
+                let mut at = snap_vertex(world, BEND_SNAP);
+                if *routing == Routing::Elbow {
+                    at = constrain_elbow_vertex(base, before, *index, *is_new, at, BEND_SNAP);
+                }
+                *vertices = if *is_new {
+                    with_inserted_vertex(before, *index, at)
+                } else {
+                    with_moved_vertex(before, *index, at)
+                };
+                self.eng
+                    .set_bend_preview(Some((id.clone(), vertices.clone())));
+            }
         }
     }
 
     fn release(&mut self, world: Point) {
         let area = self.select_area();
         let drag = std::mem::replace(&mut self.drag, Drag::None);
+        self.eng.set_bend_preview(None);
         match drag {
+            Drag::Bend {
+                id,
+                index,
+                is_new,
+                routing,
+                moved: true,
+                vertices,
+                ..
+            } => {
+                let (vertices, dropped) = drop_overlapping_vertex(&vertices, index);
+                let what = if dropped {
+                    "corner removed"
+                } else if is_new {
+                    "corner added"
+                } else {
+                    "corner moved"
+                };
+                self.act(None, |eng| {
+                    eng.set_arrow_route(&id, ArrowRoute { routing, vertices }, what);
+                });
+            }
             Drag::Select { base, .. } => {
                 if let Some(area) = area {
                     self.select_inside(area, base);

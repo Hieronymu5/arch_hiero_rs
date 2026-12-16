@@ -8,7 +8,7 @@ use hiero_core::model::ConnectionId;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::widgets::{self, text_field};
-use hiero_editor::{ArrowLine, DiagramView, PropsCx};
+use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
 use crate::model::{
     CONNECTOR_NAME_MAX, FlowColor, Flowchart, FlowchartKind, LABEL_MAX, Orientation,
@@ -83,6 +83,10 @@ impl DiagramView for Flowchart {
         drawn_arrows(eng, layout)
             .into_iter()
             .map(|a| ArrowLine {
+                bend: Some(Bend {
+                    id: a.id.clone(),
+                    line: a.bend,
+                }),
                 id: a.id,
                 from: a.look.from,
                 to: a.look.to,
@@ -193,6 +197,7 @@ impl DiagramView for Flowchart {
                 });
             }
         }
+        cx.routing_field(ui, connection);
     }
 
     fn arrow_title(

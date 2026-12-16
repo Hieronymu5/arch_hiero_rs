@@ -13,12 +13,14 @@
 
 use std::collections::{HashMap, HashSet};
 
+use hiero_core::arrow_path::Routing;
 use hiero_core::count::InstanceCount;
 use hiero_core::file::{diagram_to_json, files_to_zip};
 use hiero_core::palette::{GREEN, ORANGE, RED};
 use hiero_core::structurizr::dsl::write_dsl;
 use hiero_core::structurizr::dsl::writer::fold_accents;
 use hiero_core::structurizr::report::ImportReport;
+use hiero_core::structurizr::style::structurizr_routing;
 use hiero_core::structurizr::workspace::{ENVIRONMENT_PROPERTY, Workspace, built_in_tags};
 use hiero_core::structurizr::write_workspace_json;
 use serde_json::{Map, Value, json};
@@ -506,8 +508,7 @@ impl Exporter {
         if dynamic {
             self.dynamic_view(diagram, &elements, &resolved, &steps);
         } else {
-            let relationships: Vec<usize> = steps.iter().filter_map(|(_, r)| *r).collect();
-            self.view(diagram, &elements, &resolved, &relationships);
+            self.view(diagram, &elements, &resolved, &steps);
         }
     }
 
@@ -922,6 +923,7 @@ impl Exporter {
                 if text(connection, "kind") == Some("return") {
                     m.insert("response".into(), json!(true));
                 }
+                route_fields(&mut m, connection);
                 Value::Object(m)
             })
             .collect();
@@ -1363,7 +1365,7 @@ impl Exporter {
         diagram: &Map<String, Value>,
         elements: &[Map<String, Value>],
         resolved: &HashMap<String, Option<usize>>,
-        relationships: &[usize],
+        steps: &[(Map<String, Value>, Option<usize>)],
     ) {
         let entry_of = |e: &Map<String, Value>| {
             resolved
@@ -1535,13 +1537,19 @@ impl Exporter {
         }
         let mut relationship_views: Vec<Value> = Vec::new();
         let mut added: HashSet<String> = HashSet::new();
-        for &r in relationships {
+        for (connection, r) in steps {
+            let Some(r) = *r else {
+                continue;
+            };
             let rel = &self.relationships[r];
             if ids.contains(&self.entries[rel.source].id)
                 && ids.contains(&self.entries[rel.destination].id)
                 && added.insert(rel.id.clone())
             {
-                relationship_views.push(json!({"id": rel.id}));
+                let mut m = Map::new();
+                m.insert("id".into(), json!(rel.id));
+                route_fields(&mut m, connection);
+                relationship_views.push(Value::Object(m));
             }
         }
         let key = self.key_of(diagram);
@@ -2271,6 +2279,27 @@ fn tags_with(built_in: &[&str], own: &[String]) -> String {
         }
     }
     all.join(",")
+}
+
+/// An arrow's routing, when it isn't straight, and corners, in Structurizr's pixels, as its
+/// relationship's on a view.
+fn route_fields(view: &mut Map<String, Value>, connection: &Map<String, Value>) {
+    let routing = text(connection, "routing")
+        .and_then(Routing::from_key)
+        .and_then(structurizr_routing);
+    if let Some(routing) = routing {
+        view.insert("routing".into(), json!(routing));
+    }
+    let vertices: Vec<Value> = connection
+        .get("vertices")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|v| json!({"x": position(&object(v), "x"), "y": position(&object(v), "y")}))
+        .collect();
+    if !vertices.is_empty() {
+        view.insert("vertices".into(), Value::Array(vertices));
+    }
 }
 
 /// An element's place on the canvas in Structurizr's pixels.

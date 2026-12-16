@@ -1,7 +1,8 @@
 //! The conceptual diagram's kinds, element and arrow properties, and colours.
 
+use hiero_core::arrow_path::Routing;
 use hiero_core::figures::component::FIGURE_SIZE;
-use hiero_core::geometry::Size;
+use hiero_core::geometry::{Point, Size};
 use hiero_core::look::DiagramColors;
 pub use hiero_core::model::ArrowPayload;
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
@@ -135,6 +136,12 @@ pub struct ConceptualArrow {
     /// Set when the arrow was moved by hand so it runs straight.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub manual_offset: Option<f64>,
+    /// How the arrow's line is shaped. Unset means straight.
+    #[serde(default, skip_serializing_if = "Routing::is_straight")]
+    pub routing: Routing,
+    /// The corners the line passes through, set by hand, in canvas pixels, from its start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vertices: Vec<Point>,
 }
 
 impl ConceptualArrow {

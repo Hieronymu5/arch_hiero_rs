@@ -63,6 +63,9 @@ pub enum FieldRule {
         position: fn(&str) -> Option<usize>,
         noun: &'static str,
     },
+    /// A list of points, each with a number `x` and `y` and nothing else, such as an arrow's
+    /// corners.
+    Points,
 }
 
 /// A field of an element or arrow beyond the common ones.
@@ -71,6 +74,21 @@ pub struct Field {
     pub key: &'static str,
     pub rule: FieldRule,
 }
+
+/// An arrow's line style: elbowed or curved, straight being the default, left out.
+pub const ROUTING_FIELD: Field = Field {
+    key: "routing",
+    rule: FieldRule::OneOf {
+        values: &["elbow", "curved"],
+        default: Some("straight"),
+    },
+};
+
+/// The corners an arrow's line passes through, set by hand.
+pub const VERTICES_FIELD: Field = Field {
+    key: "vertices",
+    rule: FieldRule::Points,
+};
 
 /// How long an element's description can be.
 #[derive(Debug, Clone, Copy)]
@@ -341,6 +359,26 @@ fn field(object: &Object, field: &Field) -> Result<(), String> {
                     return Err(format!("“{id}” must come before “{before}”."));
                 }
                 previous = Some((id, at));
+            }
+        }
+        FieldRule::Points => {
+            let points = value
+                .as_array()
+                .ok_or_else(|| must_be(key, "a list of points with x and y"))?;
+            for (i, point) in points.iter().enumerate() {
+                let point = point
+                    .as_object()
+                    .ok_or_else(|| format!("“{key}”[{i}] must be an object with x and y."))?;
+                if let Some(unknown) = point.keys().find(|k| !matches!(k.as_str(), "x" | "y")) {
+                    return Err(format!(
+                        "“{key}”[{i}] has a field “{unknown}” that isn’t known."
+                    ));
+                }
+                for axis in ["x", "y"] {
+                    if !point.get(axis).is_some_and(Value::is_number) {
+                        return Err(format!("“{key}”[{i}].{axis} must be a number."));
+                    }
+                }
             }
         }
     }
@@ -1048,6 +1086,9 @@ fn check_arrow<'a, T: DiagramType>(
             || (T::ID.tags_hold_arrows() && k == "tags")
             || T::ARROW_FIELDS.iter().any(|f| f.key == k)
             || T::ARROW_CHECKED_KEYS.contains(&k)
+            // A line's bend, from a prototype build before its corners (`vertices`), which
+            // hold its shape: ignored.
+            || (k == "bend" && T::ARROW_FIELDS.iter().any(|f| f.key == ROUTING_FIELD.key))
     };
     if let Some(key) = first_unknown(object, allowed) {
         return Err(at(format!(

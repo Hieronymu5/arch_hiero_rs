@@ -3,19 +3,22 @@
 
 use std::collections::HashMap;
 
+use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{
     Created, DiagramType, Dir, El, Engine, Laid, Placement, ResizeLimits, descendant_ids,
     validate_label, validate_length,
 };
 use hiero_core::figures::figure_rect;
-use hiero_core::file_check::{Field, FieldRule};
+use hiero_core::file_check::{Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
 use hiero_core::geometry::{GRID, Point, Rect, Size, max_of, min_of};
 use hiero_core::layout::{
     CONTAINER_HEADER, ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container,
     snap_to_grid_by, stacked_placement,
 };
+use hiero_core::look::figure_name_bottom;
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo};
+use hiero_core::text::MeasureText;
 
 use crate::model::{
     DATABASE_PROTOCOL, DEFAULT_NETWORK_ZONES, GENERIC_DATABASE, MAX_INSTANCE_COUNT, PALETTE,
@@ -105,20 +108,70 @@ pub fn stacked_in<'a>(eng: &'a PEngine, container: &ElementId) -> Vec<&'a PLaid>
     stack
 }
 
-/// The smallest a zone can be: around what it holds, and no smaller than any container.
-fn minimum_of(eng: &PEngine, zone: &PLaid) -> Size {
-    let children: Vec<Rect> = eng
-        .layout()
+/// What `zone` holds, each as big as it counts in it (see [`Physical::fit_height`]).
+fn held_by(eng: &PEngine, zone: &PLaid) -> Vec<Rect> {
+    eng.layout()
         .iter()
         .filter(|c| c.el.parent_id.as_ref() == Some(zone.id()))
-        .map(|c| c.rect)
-        .collect();
-    fit_container(
-        &ContainerRect {
-            rect: zone.rect.with_size(MIN_CONTAINER_SIZE),
-            ..zone.container_rect()
-        },
-        &children,
+        .map(|c| Rect::from_parts(c.rect.position(), eng.fit_size(c)))
+        .collect()
+}
+
+/// `value` rounded up to the grid.
+fn on_grid(value: f64) -> f64 {
+    (value / GRID).ceil() * GRID
+}
+
+/// The smallest a zone can be: room for what it holds, all together, with its header, padding,
+/// and footer, wherever in it they are, as resizing moves them along to fit; and no smaller
+/// than any container.
+fn minimum_of(eng: &PEngine, zone: &PLaid) -> Size {
+    let children = held_by(eng, zone);
+    if children.is_empty() {
+        return MIN_CONTAINER_SIZE;
+    }
+    let span_width = max_of(f64::NEG_INFINITY, children.iter().map(Rect::right))
+        - min_of(f64::INFINITY, children.iter().map(|c| c.x));
+    let span_height = max_of(f64::NEG_INFINITY, children.iter().map(Rect::bottom))
+        - min_of(f64::INFINITY, children.iter().map(|c| c.y));
+    Size::new(
+        MIN_CONTAINER_SIZE
+            .width
+            .max(on_grid(span_width + zone.padding * 2.0)),
+        MIN_CONTAINER_SIZE.height.max(on_grid(
+            zone.header + span_height + zone.padding + zone.footer,
+        )),
+    )
+}
+
+/// How far what `zone` holds moves, all together, when it's resized to `next`: by `base`, then
+/// as little more as keeps it inside `next`'s padding, header, and footer, such as when the
+/// zone shrinks into room it wasn't using.
+fn zone_child_shift(eng: &PEngine, zone: &PLaid, next: Rect, base: Point) -> Point {
+    let children = held_by(eng, zone);
+    if children.is_empty() {
+        return base;
+    }
+    let left = min_of(f64::INFINITY, children.iter().map(|c| c.x)) + base.x;
+    let right = max_of(f64::NEG_INFINITY, children.iter().map(Rect::right)) + base.x;
+    let top = min_of(f64::INFINITY, children.iter().map(|c| c.y)) + base.y;
+    let bottom = max_of(f64::NEG_INFINITY, children.iter().map(Rect::bottom)) + base.y;
+    let allow_left = next.x + zone.padding;
+    let allow_right = next.right() - zone.padding;
+    let allow_top = next.y + zone.header;
+    let allow_bottom = next.bottom() - zone.padding - zone.footer;
+    let nudge = |low: f64, high: f64, allow_low: f64, allow_high: f64| {
+        if high > allow_high {
+            allow_high - high
+        } else if low < allow_low {
+            allow_low - low
+        } else {
+            0.0
+        }
+    };
+    Point::new(
+        base.x + nudge(left, right, allow_left, allow_right),
+        base.y + nudge(top, bottom, allow_top, allow_bottom),
     )
 }
 
@@ -141,7 +194,11 @@ fn keep_inside(position: Point, size: Size, container: &PLaid) -> Point {
 }
 
 /// Stacks the zones in `holder_id` to fill it.
-fn fill_with_stack(elements: Vec<El<Physical>>, holder_id: &ElementId) -> Vec<El<Physical>> {
+fn fill_with_stack(
+    elements: Vec<El<Physical>>,
+    holder_id: &ElementId,
+    measure: &dyn MeasureText,
+) -> Vec<El<Physical>> {
     let Some(holder) = elements.iter().find(|e| e.id == *holder_id).cloned() else {
         return elements;
     };
@@ -166,14 +223,19 @@ fn fill_with_stack(elements: Vec<El<Physical>>, holder_id: &ElementId) -> Vec<El
     if stack.is_empty() {
         return elements;
     }
+    // Each as big as it counts in its container (see `Physical::fit_height`).
     let sized = |e: &El<Physical>| {
         let size = info(e.kind).size();
-        Rect::new(
+        let rect = Rect::new(
             e.x,
             e.y,
             e.width.unwrap_or(size.width),
             e.height.unwrap_or(size.height),
-        )
+        );
+        match Physical::fit_height(e, rect, measure) {
+            Some(h) => Rect::new(rect.x, rect.y, rect.width, rect.height.min(h)),
+            None => rect,
+        }
     };
     let minimums: Vec<Size> = stack
         .iter()
@@ -323,7 +385,8 @@ fn step_out_of_container(eng: &mut PEngine, element: &PLaid, dir: Dir) -> bool {
     };
     let r = element.rect;
     let nudged = Point::new(r.x + dx, r.y + dy);
-    let kept = keep_inside(nudged, r.size(), &parent);
+    let fit = eng.fit_size(element);
+    let kept = keep_inside(nudged, fit, &parent);
     if kept.x != r.x || kept.y != r.y {
         return false;
     }
@@ -361,7 +424,7 @@ fn step_out_of_container(eng: &mut PEngine, element: &PLaid, dir: Dir) -> bool {
     let placement = Placement {
         position: next
             .as_ref()
-            .map_or(snapped, |n| keep_inside(snapped, r.size(), n)),
+            .map_or(snapped, |n| keep_inside(snapped, fit, n)),
         parent_id: next.map(|n| n.id().clone()),
     };
     eng.commit_move(element.id(), placement);
@@ -533,6 +596,8 @@ impl DiagramType for Physical {
                 blank: "Enter a port.",
             },
         },
+        ROUTING_FIELD,
+        VERTICES_FIELD,
     ];
 
     fn file_fields(kind: PhysicalKind) -> &'static [Field] {
@@ -626,7 +691,7 @@ impl DiagramType for Physical {
 
     /// Zones fill their network. An element in a container that can't hold its kind, such as
     /// a firewall saved in a network, is shown on its own.
-    fn arrange(_eng: &PEngine, elements: Vec<El<Physical>>) -> Vec<El<Physical>> {
+    fn arrange(eng: &PEngine, elements: Vec<El<Physical>>) -> Vec<El<Physical>> {
         let kinds: HashMap<ElementId, PhysicalKind> =
             elements.iter().map(|e| (e.id.clone(), e.kind)).collect();
         let held: Vec<El<Physical>> = elements
@@ -645,7 +710,9 @@ impl DiagramType for Physical {
             .filter(|e| e.kind.holds_stack())
             .map(|e| e.id.clone())
             .collect();
-        holders.iter().fold(held, fill_with_stack)
+        holders.iter().fold(held, |elements, holder| {
+            fill_with_stack(elements, holder, eng.measure())
+        })
     }
 
     /// Resizing a network resizes its zones too, in proportion. Resizing a zone in a network
@@ -671,7 +738,31 @@ impl DiagramType for Physical {
                 .cloned()
         };
         let Some(holder) = holder else {
-            return eng.base_resized(elements, id, rect);
+            if !target.el.kind.stacks() {
+                return eng.base_resized(elements, id, rect);
+            }
+            // A zone on its own moves what it holds only as far as keeps it inside.
+            let shift = zone_child_shift(eng, &target, rect, Point::new(0.0, 0.0));
+            let inside = if shift.x != 0.0 || shift.y != 0.0 {
+                descendant_ids(&elements, id)
+            } else {
+                std::collections::HashSet::default()
+            };
+            return elements
+                .into_iter()
+                .map(|mut e| {
+                    if e.id == *id {
+                        e.x = rect.x;
+                        e.y = rect.y;
+                        e.width = Some(rect.width);
+                        e.height = Some(rect.height);
+                    } else if inside.contains(&e.id) {
+                        e.x += shift.x;
+                        e.y += shift.y;
+                    }
+                    e
+                })
+                .collect();
         };
         let stack: Vec<PLaid> = stacked_in(eng, holder.id()).into_iter().cloned().collect();
         let room = |height: f64| height - holder.header - holder.padding - holder.footer;
@@ -707,30 +798,79 @@ impl DiagramType for Physical {
                 heights,
             )
         };
-        let new_heights: HashMap<&ElementId, f64> = stack
-            .iter()
-            .zip(heights)
-            .map(|(z, h)| (z.id(), h))
-            .collect();
+        // The zones stacked in it again, and what each holds moved with it, and as little more
+        // as keeps it inside. A zone resized from its top-left corner keeps what it holds as far
+        // from its top as it was.
+        let zone_x = holder_rect.x + holder.padding;
+        let zone_width = holder_rect.width - holder.padding * 2.0;
+        let mut zone_rects: HashMap<ElementId, Rect> = HashMap::new();
+        let mut shifts: HashMap<ElementId, Point> = HashMap::new();
+        let mut y = holder_rect.y + holder.header;
+        for (zone, height) in stack.iter().zip(heights) {
+            let next = Rect::new(zone_x, y, zone_width, height);
+            let base_dy = if holder.id() != target.id() && zone.id() == id {
+                target.rect.y - rect.y
+            } else {
+                next.y - zone.rect.y
+            };
+            let shift = zone_child_shift(eng, zone, next, Point::new(0.0, base_dy));
+            if shift.x != 0.0 || shift.y != 0.0 {
+                for child in descendant_ids(&elements, zone.id()) {
+                    shifts.insert(child, shift);
+                }
+            }
+            zone_rects.insert(zone.id().clone(), next);
+            y += height;
+        }
         elements
             .into_iter()
             .map(|mut e| {
-                if e.id == *holder.id() {
-                    e.x = holder_rect.x;
-                    e.y = holder_rect.y;
-                    e.width = Some(holder_rect.width);
-                    e.height = Some(holder_rect.height);
-                } else if let Some(h) = new_heights.get(&e.id) {
-                    e.height = Some(*h);
+                let placed = if e.id == *holder.id() {
+                    Some(holder_rect)
+                } else {
+                    zone_rects.get(&e.id).copied()
+                };
+                if let Some(r) = placed {
+                    e.x = r.x;
+                    e.y = r.y;
+                    e.width = Some(r.width);
+                    e.height = Some(r.height);
+                } else if let Some(s) = shifts.get(&e.id) {
+                    e.x += s.x;
+                    e.y += s.y;
                 }
                 e
             })
             .collect()
     }
 
-    /// A network can't shrink past what its zones need, nor past anything else it holds.
+    /// A network can't shrink past what its zones need, nor past anything else it holds. A
+    /// zone can shrink down to room for what it holds, all together, which moves along to fit.
     fn resize_limits(eng: &PEngine, element: &PLaid) -> ResizeLimits {
         if !holds_stack(eng, &element.el) {
+            if let Some(holder) = stack_holder_of(eng, element) {
+                // The network grows and shrinks round it, so its corner can go past it.
+                return ResizeLimits {
+                    min_size: Size::new(
+                        max_of(
+                            MIN_CONTAINER_SIZE.width,
+                            stacked_in(eng, holder.id())
+                                .into_iter()
+                                .map(|z| minimum_of(eng, z).width),
+                        ),
+                        minimum_of(eng, element).height,
+                    ),
+                    children: Vec::new(),
+                    unbounded: true,
+                };
+            }
+            if element.el.kind.stacks() {
+                return ResizeLimits {
+                    min_size: minimum_of(eng, element),
+                    children: Vec::new(),
+                    unbounded: false,
+                };
+            }
             return eng.base_resize_limits(element);
         }
         let minimums: Vec<Size> = stacked_in(eng, element.id())
@@ -756,6 +896,32 @@ impl DiagramType for Physical {
                 .filter(|c| c.el.parent_id.as_ref() == Some(element.id()) && !c.el.kind.stacks())
                 .map(|c| c.rect)
                 .collect(),
+            unbounded: false,
+        }
+    }
+
+    /// A figure counts down to the end of its name, on the grid, rather than its whole area,
+    /// unless it was given a height of its own.
+    fn fit_height(element: &El<Self>, rect: Rect, measure: &dyn MeasureText) -> Option<f64> {
+        let figure = figure_of(element)?;
+        if element.height.is_some() {
+            return None;
+        }
+        let bottom = figure_name_bottom(rect, &element.label, figure, measure);
+        Some(((bottom - rect.y) / 10.0).ceil() * 10.0)
+    }
+
+    /// A zone on its own has its name at its top, so no footer.
+    fn footer_height(
+        element: &El<Self>,
+        info: &'static KindInfo<PhysicalKind>,
+        _width: f64,
+        _measure: &dyn MeasureText,
+    ) -> f64 {
+        if element.kind.stacks() && element.parent_id.is_none() {
+            0.0
+        } else {
+            info.footer()
         }
     }
 
@@ -766,7 +932,7 @@ impl DiagramType for Physical {
             let parent = placement.parent_id.as_ref().and_then(|p| eng.laid(p));
             return match parent {
                 Some(parent) => Placement {
-                    position: keep_inside(placement.position, element.rect.size(), parent),
+                    position: keep_inside(placement.position, eng.fit_size(element), parent),
                     ..placement
                 },
                 None => placement,
@@ -878,7 +1044,29 @@ impl DiagramType for Physical {
         position: Point,
         parent: &PLaid,
     ) -> Point {
-        let size = Self::new_size_of(eng, kind);
+        let full = Self::new_size_of(eng, kind);
+        // A figure dropped in a zone too short for its whole area fits by what's drawn of it.
+        let room = parent.rect.height - parent.header - parent.padding - parent.footer;
+        let size = if room < full.height {
+            let probe = Element {
+                id: ElementId(String::new()),
+                kind: kind.kind,
+                label: kind.label.to_owned(),
+                description: None,
+                parent_id: None,
+                sub_diagram_id: None,
+                tags: Vec::new(),
+                props: PhysicalProps::default(),
+                width: None,
+                height: None,
+                x: position.x,
+                y: position.y,
+            };
+            Self::fit_height(&probe, Rect::from_parts(position, full), eng.measure())
+                .map_or(full, |h| Size::new(full.width, full.height.min(h)))
+        } else {
+            full
+        };
         keep_inside(
             snap_to_grid_by(
                 keep_inside(position, size, parent),
@@ -1024,12 +1212,28 @@ impl DiagramType for Physical {
         parts
     }
 
+    fn arrow_route(arrow: &PhysicalArrow) -> Option<ArrowRoute> {
+        Some(ArrowRoute {
+            routing: arrow.routing,
+            vertices: arrow.vertices.clone(),
+        })
+    }
+
+    fn with_arrow_route(arrow: &PhysicalArrow, route: ArrowRoute) -> PhysicalArrow {
+        PhysicalArrow {
+            routing: route.routing,
+            vertices: route.vertices,
+            ..arrow.clone()
+        }
+    }
+
     /// TCP on its database's port for a database, the kind's own for storage, or HTTPS 443.
     fn new_arrow(eng: &PEngine, _source: &ElementId, target: &ElementId) -> PhysicalArrow {
         let Some(target) = eng.element(target) else {
             return PhysicalArrow {
                 protocol: crate::model::DEFAULT_PROTOCOL.into(),
                 port: crate::model::DEFAULT_PORT.into(),
+                ..PhysicalArrow::default()
             };
         };
         if target.kind.has_database_type() {
@@ -1037,12 +1241,14 @@ impl DiagramType for Physical {
             return PhysicalArrow {
                 protocol: DATABASE_PROTOCOL.into(),
                 port: database.port.into(),
+                ..PhysicalArrow::default()
             };
         }
         let (protocol, port) = target.kind.arrow_defaults();
         PhysicalArrow {
             protocol: protocol.into(),
             port: port.into(),
+            ..PhysicalArrow::default()
         }
     }
 
@@ -1252,6 +1458,46 @@ mod tests {
     }
 
     #[test]
+    fn a_zone_shrinks_by_moving_what_it_holds_along() {
+        let mut e = engine();
+        e.select(&id("id3"));
+        e.add_at_free_position(PhysicalKind::Server);
+        let server = e.selected().unwrap().id().clone();
+        let before = e.laid(&server).unwrap().clone();
+        // Shrunk from its top-left corner, into the room on the server's left and above it,
+        // past where the server is.
+        let zone = e.laid(&id("id3")).unwrap().clone();
+        let limits = Physical::resize_limits(&e, &zone);
+        assert!(limits.unbounded && limits.children.is_empty());
+        let r = e.resize_bounds(
+            &zone,
+            hiero_core::engine::Corner::TopLeft,
+            Point::new(before.rect.right() - zone.rect.x, 0.0),
+        );
+        assert!(r.width < zone.rect.width);
+        e.commit_resize(&id("id3"), r);
+        let zone = e.laid(&id("id3")).unwrap().clone();
+        let after = e.laid(&server).unwrap().clone();
+        assert_eq!(after.el.parent_id, Some(id("id3")));
+        assert!(
+            after.rect.x >= zone.rect.x + zone.padding,
+            "{after:?} in {zone:?}"
+        );
+        assert!(after.rect.right() <= zone.rect.right() - zone.padding);
+        // The network follows it, and its other zones too.
+        let network = e.laid(&id("id2")).unwrap();
+        assert_eq!(network.rect.width, zone.rect.width + network.padding * 2.0);
+        assert_eq!(rect(&e, "id4").width, zone.rect.width);
+    }
+
+    #[test]
+    fn a_zone_on_its_own_has_no_footer() {
+        let e = engine();
+        assert_eq!(e.laid(&id("id1")).unwrap().footer, 0.0);
+        assert!(e.laid(&id("id3")).unwrap().footer > 0.0);
+    }
+
+    #[test]
     fn removing_the_last_zone_removes_the_network() {
         let mut e = engine();
         for zone in ["id3", "id4"] {
@@ -1326,9 +1572,16 @@ mod tests {
         e.add_at_free_position(PhysicalKind::Server);
         let server = e.selected().unwrap().clone();
         assert_eq!(server.el.parent_id, Some(id("id3")));
-        // Perimeter is 600×200 at y=320 with a 20 header, footer, and padding: a server's top
-        // can go from 340 to 380. Four half steps reach the edge; the fifth crosses it.
-        for step in 1..=4 {
+        // Perimeter is 600×200 at y=320 with a 20 header, footer, and padding. A server counts
+        // down to its name's end, not its area's, so its top can go as far down as leaves that
+        // above the footer. Half steps reach the edge; the next crosses it.
+        let zone = e.laid(&id("id3")).unwrap().clone();
+        let bottom = zone.rect.bottom() - zone.padding - zone.footer;
+        let lowest = bottom - e.fit_size(&server).height;
+        assert!(e.fit_size(&server).height < server.rect.height);
+        let steps = ((lowest - server.rect.y) / 10.0).round();
+        assert!(steps >= 4.0, "{steps}");
+        for step in 1..=steps as u32 {
             e.arrow_key(server.id(), Dir::Down, false);
             let moved = e.laid(server.id()).unwrap();
             assert_eq!(moved.el.parent_id, Some(id("id3")));

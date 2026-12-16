@@ -4,6 +4,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use hiero_core::arrow_path::{AnchorContext, Bendable, End};
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect};
@@ -101,6 +102,8 @@ pub struct DrawnArrow {
     pub source_id: ElementId,
     pub target_id: ElementId,
     pub look: ArrowLook,
+    /// Its line, and its ends as routed without corners, for bending it.
+    pub bend: Bendable,
 }
 
 /// Every arrow, between its elements' facing sides, and at a decision's points.
@@ -135,18 +138,40 @@ pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<
             let kinds = [source, target].map(|e| e.map(|e| e.el.kind));
             let annotation = kinds.contains(&Some(FlowchartKind::Note));
             let data = kinds.iter().flatten().any(|k| k.is_data());
+            let context = match (source, target) {
+                (Some(s), Some(t)) => {
+                    let (s, t) = ((*s).clone(), (*t).clone());
+                    Some(
+                        AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
+                            on_outline(Some(if which == End::From { &s } else { &t }), side, point)
+                        }),
+                    )
+                }
+                _ => None,
+            };
+            let bend = Bendable::new(
+                (
+                    on_outline(source, route.from_side, route.from),
+                    route.from_side,
+                ),
+                (on_outline(target, route.to_side, route.to), route.to_side),
+                context,
+                &eng.route_of(c),
+            );
             Some(DrawnArrow {
                 id: c.id.clone(),
                 source_id: c.source_id.clone(),
                 target_id: c.target_id.clone(),
                 look: ArrowLook {
-                    from: on_outline(source, route.from_side, route.from),
-                    to: on_outline(target, route.to_side, route.to),
+                    from: bend.geometry.from,
+                    to: bend.geometry.to,
                     dashed: data && !annotation,
                     annotation,
                     label: c.props.label.clone(),
+                    geometry: bend.shown(),
                     ..ArrowLook::default()
                 },
+                bend,
             })
         })
         .collect()

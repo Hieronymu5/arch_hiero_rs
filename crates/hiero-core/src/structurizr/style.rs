@@ -4,7 +4,11 @@
 //! those for the color scheme after those for both, each overriding what came before. Themes'
 //! styles aren't in a workspace, so aren't applied.
 
-use super::workspace::{ColorScheme, ElementStyle, RelationshipStyle, Shape, ViewConfiguration};
+use super::workspace::{
+    ColorScheme, ElementStyle, RelationshipStyle, Routing as StructurizrRouting, Shape,
+    ViewConfiguration,
+};
+use crate::arrow_path::Routing;
 
 /// An element's or relationship's tags, in order, from Structurizr's comma-separated list.
 pub fn tags_of(tags: Option<&str>) -> Vec<String> {
@@ -104,6 +108,25 @@ pub fn relationship_style(
         }
     }
     result
+}
+
+/// A Structurizr routing as an arrow's: Orthogonal elbowed, Curved curved, and Direct, or none,
+/// straight.
+pub fn arrow_routing(routing: Option<StructurizrRouting>) -> Routing {
+    match routing {
+        Some(StructurizrRouting::Orthogonal) => Routing::Elbow,
+        Some(StructurizrRouting::Curved) => Routing::Curved,
+        Some(StructurizrRouting::Direct) | None => Routing::Straight,
+    }
+}
+
+/// An arrow's routing as Structurizr's: none for a straight one, as that's Structurizr's own.
+pub fn structurizr_routing(routing: Routing) -> Option<StructurizrRouting> {
+    match routing {
+        Routing::Elbow => Some(StructurizrRouting::Orthogonal),
+        Routing::Curved => Some(StructurizrRouting::Curved),
+        Routing::Straight => None,
+    }
 }
 
 /// A color, `#rgb` or `#rrggbb`, as red, green, and blue, each from 0 to 1.

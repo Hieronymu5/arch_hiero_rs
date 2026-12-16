@@ -3,19 +3,21 @@
 use egui::Ui;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
+use hiero_core::geometry::{Point, Rect};
+use hiero_core::look::link_mark_corner;
 use hiero_core::perspectives;
 use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::widgets::{self, checkbox, select, text_field};
-use hiero_editor::{ArrowLine, DiagramView, PropsCx};
+use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
 use crate::model::{
     DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, Physical, PhysicalArrow, PhysicalKind,
     ServerType, ZoneColor,
 };
 use crate::rules::{is_stacked, stack_holder_of};
-use crate::scene::{drawn_arrows, scene_of};
+use crate::scene::{drawn_arrows, scene_of, selection_box};
 
 /// Reads an instance count: empty is one; otherwise a whole number from 1 to 9999.
 /// A count as typed, such as "3", "50+", or "50-100". Empty means one.
@@ -55,11 +57,16 @@ impl DiagramView for Physical {
         drawn_arrows(eng, layout)
             .into_iter()
             .flat_map(|a| {
+                // Either one bends the line through the corners of the first.
                 let line = |id| ArrowLine {
                     id,
                     from: a.look.from,
                     to: a.look.to,
                     boxes: a.look.tag.iter().map(|t| t.rect).collect(),
+                    bend: Some(Bend {
+                        id: a.id.clone(),
+                        line: a.bend.clone(),
+                    }),
                 };
                 std::iter::once(line(a.id.clone())).chain(a.reverse.clone().map(line))
             })
@@ -76,6 +83,24 @@ impl DiagramView for Physical {
 
     /// A network or zone, round what it holds, shows its value from the perspective when it has one, but isn't faded
     /// when it hasn't.
+    fn drawn_rect(eng: &Engine<Self>, element: &Laid<Self>) -> Rect {
+        selection_box(eng, element)
+    }
+
+    fn link_mark_at(eng: &Engine<Self>, element: &Laid<Self>) -> Point {
+        link_mark_corner(selection_box(eng, element))
+    }
+
+    fn connect_handle_at(eng: &Engine<Self>, element: &Laid<Self>) -> Option<Point> {
+        let r = selection_box(eng, element);
+        Some(Point::new(r.right(), r.y + r.height / 2.0))
+    }
+
+    fn badge_corner(eng: &Engine<Self>, element: &Laid<Self>) -> Point {
+        let r = selection_box(eng, element);
+        Point::new(r.right(), r.y)
+    }
+
     fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<Perspective>> {
         let shown = perspectives::shown(&element.el.props.perspectives, name);
         if shown.is_none() && matches!(element.el.kind, PhysicalKind::Network | PhysicalKind::Zone)
@@ -239,6 +264,7 @@ impl DiagramView for Physical {
                 eng.set_connection_props(&id, arrow);
             });
         }
+        cx.routing_field(ui, connection);
     }
 
     fn arrow_title(

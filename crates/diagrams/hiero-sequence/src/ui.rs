@@ -371,6 +371,7 @@ impl DiagramView for Sequence {
                 from: n.rect.center(),
                 to: n.rect.center(),
                 boxes: vec![n.rect],
+                bend: None,
             })
             .collect();
         timeline
@@ -383,6 +384,7 @@ impl DiagramView for Sequence {
                         from: m.from,
                         to: Point::new(m.from.x + SELF_WIDTH, m.from.y),
                         boxes: vec![Rect::new(m.from.x, m.from.y, SELF_WIDTH, SELF_HEIGHT)],
+                        bend: None,
                     }
                 } else {
                     ArrowLine {
@@ -390,6 +392,7 @@ impl DiagramView for Sequence {
                         from: m.from,
                         to: m.to,
                         boxes: Vec::new(),
+                        bend: None,
                     }
                 }
             })

@@ -1,12 +1,13 @@
 //! The conceptual diagram's rules: figures for actors, files, and some components, and what screen
 //! readers hear about arrows.
 
+use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::engine::{
     Child, Conn, Created, DiagramType, El, Engine, Laid, Placement, descendant_ids, validate_label,
     validate_length,
 };
 use hiero_core::figures::component::FIGURE_SIZE;
-use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
+use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
 use hiero_core::geometry::{GRID, Size};
 use hiero_core::layout::{CONTAINER_HEADER, CONTAINER_PADDING};
 use hiero_core::look::{DESCRIPTION_GAP, DiagramColors, container_description};
@@ -238,6 +239,8 @@ impl DiagramType for Conceptual {
             key: "manualOffset",
             rule: FieldRule::Number,
         },
+        ROUTING_FIELD,
+        VERTICES_FIELD,
     ];
     const DESCRIPTION: DescriptionRule = DescriptionRule {
         max: DESCRIPTION_MAX,
@@ -464,6 +467,25 @@ impl DiagramType for Conceptual {
 
     fn manual_offset(arrow: &ConceptualArrow) -> Option<f64> {
         arrow.manual_offset
+    }
+
+    fn arrow_route(arrow: &ConceptualArrow) -> Option<ArrowRoute> {
+        Some(ArrowRoute {
+            routing: arrow.routing,
+            vertices: arrow.vertices.clone(),
+        })
+    }
+
+    /// A line bent or shaped otherwise is no longer slid along its sides; a straight one with
+    /// no corners keeps where it was slid to.
+    fn with_arrow_route(arrow: &ConceptualArrow, route: ArrowRoute) -> ConceptualArrow {
+        let plain = route == ArrowRoute::default();
+        ConceptualArrow {
+            routing: route.routing,
+            vertices: route.vertices,
+            manual_offset: arrow.manual_offset.filter(|_| plain),
+            ..arrow.clone()
+        }
     }
 
     /// A kind `source` connects to, but not a domain it's in, nor what a domain holds, as the

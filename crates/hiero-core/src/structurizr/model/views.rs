@@ -11,11 +11,14 @@ use serde_json::{Map, Value, json};
 
 use super::walk::each_element_mut;
 use super::{from_stored, to_stored};
+use crate::arrow_path::Routing;
 use crate::structurizr::Workspace;
 use crate::structurizr::index::{ModelIndex, ModelType, index_model};
+use crate::structurizr::style::{relationship_style, structurizr_routing};
 use crate::structurizr::workspace::{
-    ComponentView, ContainerView, DeploymentView, ElementView, LandscapeView, ModelView,
-    Properties, RelationshipView, View,
+    ColorScheme, ComponentView, ContainerView, DeploymentView, ElementView, LandscapeView,
+    ModelView, Properties, Relationship, RelationshipView, Routing as StructurizrRouting, Vertex,
+    View,
 };
 
 /// What a tree entry is: an element of the model, or a deployment environment.
@@ -712,10 +715,7 @@ pub fn with_hidden_in_deployment(
                 && visible.contains(r.destination_id.as_str())
                 && !hidden_pairs.contains(&format!("{}->{}", r.source_id, r.destination_id))
         })
-        .map(|r| RelationshipView {
-            id: r.item.id.clone(),
-            ..RelationshipView::default()
-        })
+        .map(|r| kept_line(stored, &r.item.id))
         .collect();
     let mut next = workspace.clone();
     let key = new_view_key(workspace, &choice);
@@ -800,10 +800,7 @@ pub fn with_all_shown_in_deployment(workspace: &Workspace, environment: &str) ->
         .iter()
         .map(|r| &r.relationship)
         .filter(|r| ids.contains(r.source_id.as_str()) && ids.contains(r.destination_id.as_str()))
-        .map(|r| RelationshipView {
-            id: r.item.id.clone(),
-            ..RelationshipView::default()
-        })
+        .map(|r| kept_line(Some(stored), &r.item.id))
         .collect();
     let mut next = workspace.clone();
     if let Some(view) = next
@@ -960,20 +957,35 @@ pub fn with_view_places(
     }
     let hidden = hidden_relationships(stored, choice);
     let ids: HashSet<&str> = places.iter().map(|(id, ..)| id.as_str()).collect();
-    let relationship_views: Vec<RelationshipView> = index_model(workspace)
+    let shown = |r: &Relationship| {
+        ids.contains(r.source_id.as_str())
+            && ids.contains(r.destination_id.as_str())
+            && !hidden.contains(&format!("{}->{}", r.source_id, r.destination_id))
+    };
+    let own = index_model(workspace);
+    let mut relationship_views: Vec<RelationshipView> = own
         .relationships()
         .iter()
         .map(|r| &r.relationship)
-        .filter(|r| {
-            ids.contains(r.source_id.as_str())
-                && ids.contains(r.destination_id.as_str())
-                && !hidden.contains(&format!("{}->{}", r.source_id, r.destination_id))
-        })
-        .map(|r| RelationshipView {
-            id: r.item.id.clone(),
-            ..RelationshipView::default()
-        })
+        .filter(|r| shown(r))
+        .map(|r| kept_line(stored, &r.item.id))
         .collect();
+    // Implied relationships, which the view keeps only for their lines, while they're shown.
+    let full = index_model(&with_implied_relationships(workspace));
+    relationship_views.extend(
+        stored
+            .and_then(|v| v.relationships.as_ref())
+            .into_iter()
+            .flatten()
+            .filter(|kept| {
+                own.relationship(&kept.id).is_none()
+                    && has_line(kept)
+                    && full
+                        .relationship(&kept.id)
+                        .is_some_and(|r| shown(&r.relationship))
+            })
+            .cloned(),
+    );
     let key = new_view_key(workspace, choice);
     let mut next = workspace.clone();
     let views = next.views.get_or_insert_with(Default::default);
@@ -1048,6 +1060,128 @@ pub fn with_view_places(
         }
     }
     next
+}
+
+/// The relationship `id` as `stored` keeps it, with its line, or else as it is.
+fn kept_line(stored: Option<&ModelView>, id: &str) -> RelationshipView {
+    stored
+        .and_then(|v| v.relationships.as_ref())
+        .and_then(|list| list.iter().find(|r| r.id == id))
+        .cloned()
+        .unwrap_or_else(|| RelationshipView {
+            id: id.to_owned(),
+            ..RelationshipView::default()
+        })
+}
+
+/// Whether a relationship on a view is drawn its own way there: routed, or through corners.
+fn has_line(view: &RelationshipView) -> bool {
+    view.routing.is_some() || view.vertices.as_ref().is_some_and(|v| !v.is_empty())
+}
+
+/// A relationship's line edited on a view: its routing and corners, in Structurizr's units.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RouteEdit {
+    pub routing: Routing,
+    pub vertices: Vec<Vertex>,
+}
+
+/// `workspace` with the lines of relationships edited on `choice`'s view, `routes` by
+/// relationship id, kept on it: each routing, left out when it's the relationship style's own,
+/// and corners. As corners are only where they are beside the elements, a view with any places
+/// its elements, at `places` (as `with_view_places` takes them), and stops laying itself out. The same workspace when nothing changed.
+pub fn with_view_relationship_routes(
+    workspace: &Workspace,
+    choice: &ModelViewChoice,
+    places: &[(String, f64, f64)],
+    routes: &HashMap<String, RouteEdit>,
+) -> Workspace {
+    let stored = stored_view(workspace, choice);
+    let full = with_implied_relationships(workspace);
+    let full_index = index_model(&full);
+    let own = index_model(workspace);
+    let hidden = hidden_relationships(stored, choice);
+    let ids: HashSet<&str> = places.iter().map(|(id, ..)| id.as_str()).collect();
+    let configuration = workspace
+        .views
+        .as_ref()
+        .and_then(|v| v.configuration.as_ref());
+    let mut any_vertices = false;
+    let mut relationships: Vec<RelationshipView> = Vec::new();
+    for entry in full_index.relationships() {
+        let r = &entry.relationship;
+        if !ids.contains(r.source_id.as_str())
+            || !ids.contains(r.destination_id.as_str())
+            || hidden.contains(&format!("{}->{}", r.source_id, r.destination_id))
+        {
+            continue;
+        }
+        let mut line = kept_line(stored, &r.item.id);
+        if let Some(edit) = routes.get(&r.item.id) {
+            let style = relationship_style(configuration, &entry.tags, ColorScheme::Light).routing;
+            let wanted = structurizr_routing(edit.routing).unwrap_or(StructurizrRouting::Direct);
+            line.routing =
+                (wanted != style.unwrap_or(StructurizrRouting::Direct)).then_some(wanted);
+            line.vertices = (!edit.vertices.is_empty()).then(|| edit.vertices.clone());
+        }
+        any_vertices |= line.vertices.as_ref().is_some_and(|v| !v.is_empty());
+        // An implied relationship is kept only for its line.
+        if own.relationship(&r.item.id).is_none() && !has_line(&line) {
+            continue;
+        }
+        relationships.push(line);
+    }
+    let laid_out = stored.is_some_and(|v| v.automatic_layout.is_some());
+    if stored.and_then(|v| v.relationships.as_ref()) == Some(&relationships)
+        && !(any_vertices && laid_out)
+    {
+        return workspace.clone();
+    }
+    let mut next = if any_vertices || stored.is_none() {
+        with_view_places(workspace, choice, places)
+    } else {
+        workspace.clone()
+    };
+    if let Some(view) = stored_view_mut(&mut next, choice) {
+        view.relationships = Some(relationships);
+    }
+    next
+}
+
+/// The view of `choice` that `workspace` keeps, to change.
+fn stored_view_mut<'a>(
+    workspace: &'a mut Workspace,
+    choice: &ModelViewChoice,
+) -> Option<&'a mut ModelView> {
+    let views = workspace.views.as_mut()?;
+    match choice.kind {
+        ModelViewKind::Context => views
+            .system_landscape_views
+            .as_mut()?
+            .first_mut()
+            .map(|v| &mut v.view),
+        ModelViewKind::Container => views
+            .container_views
+            .as_mut()?
+            .iter_mut()
+            .find(|v| v.view.software_system_id == choice.scope_id)
+            .map(|v| &mut v.view),
+        ModelViewKind::Component => views
+            .component_views
+            .as_mut()?
+            .iter_mut()
+            .find(|v| Some(&v.container_id) == choice.scope_id.as_ref())
+            .map(|v| &mut v.view),
+        ModelViewKind::Deployment => views
+            .deployment_views
+            .as_mut()?
+            .iter_mut()
+            .find(|v| {
+                Some(&v.environment) == choice.environment.as_ref()
+                    && v.view.software_system_id.is_none()
+            })
+            .map(|v| &mut v.view),
+    }
 }
 
 /// Every view key the workspace has.

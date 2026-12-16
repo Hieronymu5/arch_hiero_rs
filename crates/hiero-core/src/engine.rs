@@ -13,6 +13,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
+use crate::arrow_path::ArrowRoute;
 use crate::file_check::{DescriptionRule, Field};
 use crate::geometry::{GRID, MOVE_STEP, Point, Rect, Size, fmt_num, snap_by};
 use crate::layout::{
@@ -50,6 +51,9 @@ pub struct Created<T: DiagramType> {
 pub struct ResizeLimits {
     pub min_size: Size,
     pub children: Vec<Rect>,
+    /// Lets its top-left corner go past its container's content area, which the type keeps it
+    /// in some other way, such as a zone in a network, which the network grows round.
+    pub unbounded: bool,
 }
 
 /// The corner a resize handle sits on, which moves when it's dragged.
@@ -496,6 +500,13 @@ pub trait DiagramType: Sized + 'static {
         eng.base_resize_limits(element)
     }
 
+    /// How tall an element counts as in the container holding it, when what's drawn of it ends
+    /// above its area's bottom, such as a physical figure and its name: its container fits
+    /// round that, and it's kept inside by that. `None` counts its whole area.
+    fn fit_height(_element: &El<Self>, _rect: Rect, _measure: &dyn MeasureText) -> Option<f64> {
+        None
+    }
+
     /// Where a moved element lands under the type's own rules.
     fn constrain_move(
         _eng: &Engine<Self>,
@@ -584,6 +595,17 @@ pub trait DiagramType: Sized + 'static {
     /// Where an arrow was moved to by hand, if its type supports that.
     fn manual_offset(_arrow: &Self::Arrow) -> Option<f64> {
         None
+    }
+
+    /// An arrow's line style and the corners set on it, for a type whose arrows can be
+    /// elbowed or curved, and bent through corners; `None` for one whose can't.
+    fn arrow_route(_arrow: &Self::Arrow) -> Option<ArrowRoute> {
+        None
+    }
+
+    /// The arrow with its line style and corners set to `route`.
+    fn with_arrow_route(arrow: &Self::Arrow, _route: ArrowRoute) -> Self::Arrow {
+        arrow.clone()
     }
 
     /// The area an arrow meets on an element: the element, or its figure.
@@ -691,6 +713,8 @@ pub struct Engine<T: DiagramType> {
     rehoming: bool,
     /// Whether the editor shows the diagram small (see [`Engine::set_zoomed_out`]).
     zoomed_out: bool,
+    /// The corners of an arrow being bent with the pointer (see [`Engine::set_bend_preview`]).
+    bend_preview: Option<(ConnectionId, Vec<Point>)>,
 }
 
 impl<T: DiagramType> Engine<T> {
@@ -712,6 +736,7 @@ impl<T: DiagramType> Engine<T> {
             undrawn: HashSet::new(),
             rehoming: false,
             zoomed_out: false,
+            bend_preview: None,
         };
         engine.relayout();
         engine
@@ -756,6 +781,7 @@ impl<T: DiagramType> Engine<T> {
             undrawn: HashSet::new(),
             rehoming: self.rehoming,
             zoomed_out: self.zoomed_out,
+            bend_preview: self.bend_preview.clone(),
         }
     }
 
@@ -875,6 +901,38 @@ impl<T: DiagramType> Engine<T> {
     /// Whether the editor shows the diagram small (see [`Engine::set_zoomed_out`]).
     pub fn zoomed_out(&self) -> bool {
         self.zoomed_out
+    }
+
+    /// Draws an arrow through these corners in place of its own while they're dragged with the
+    /// pointer, or as it is again with `None`. Only the editor sets it; it isn't a change.
+    pub fn set_bend_preview(&mut self, preview: Option<(ConnectionId, Vec<Point>)>) {
+        self.bend_preview = preview;
+    }
+
+    /// An arrow's line style and corners as drawn: the corners being dragged, while they are.
+    /// Straight with none for a type whose arrows can't have them.
+    pub fn route_of(&self, connection: &Conn<T>) -> ArrowRoute {
+        let mut route = T::arrow_route(&connection.props).unwrap_or_default();
+        if let Some((id, vertices)) = &self.bend_preview
+            && *id == connection.id
+        {
+            route.vertices.clone_from(vertices);
+        }
+        route
+    }
+
+    /// Sets an arrow's line style and corners, saying `what` happened, such as "corner added".
+    pub fn set_arrow_route(&mut self, id: &ConnectionId, route: ArrowRoute, what: &str) {
+        let Some(connection) = self.connection(id) else {
+            return;
+        };
+        if T::arrow_route(&connection.props).as_ref() == Some(&route) {
+            return;
+        }
+        let props = T::with_arrow_route(&connection.props, route);
+        let name = self.connection_name(connection);
+        self.set_connection_props(id, props);
+        self.announcement = format!("{name} {what}.");
     }
 
     /// Rehoming, the container an element at `rect`, now in `own`, goes into, of `containers`:
@@ -1477,7 +1535,7 @@ impl<T: DiagramType> Engine<T> {
     pub fn move_placement(&self, element: &Laid<T>, desired: Point) -> Placement {
         let step = T::move_step(Child::Element(&element.el));
         let position = snap_to_grid_by(desired, step);
-        let rect = Rect::from_parts(position, element.rect.size());
+        let rect = Rect::from_parts(position, self.fit_size(element));
         let inside = descendant_ids(&self.elements, element.id());
         let containers: Vec<&Laid<T>> = self
             .containers_for(Child::Element(&element.el), &self.layout)
@@ -1501,6 +1559,14 @@ impl<T: DiagramType> Engine<T> {
                 parent_id,
             },
         )
+    }
+
+    /// The size `element` counts as in a container: its area's, or less where its type says
+    /// what's drawn of it ends above its bottom (see [`DiagramType::fit_height`]).
+    pub fn fit_size(&self, element: &Laid<T>) -> Size {
+        let size = element.rect.size();
+        T::fit_height(&element.el, element.rect, self.measure)
+            .map_or(size, |h| Size::new(size.width, size.height.min(h)))
     }
 
     /// The selected elements that move when the group moves: those not inside another selected
@@ -1850,6 +1916,7 @@ impl<T: DiagramType> Engine<T> {
             } else {
                 Vec::new()
             },
+            unbounded: false,
         }
     }
 
@@ -1868,7 +1935,11 @@ impl<T: DiagramType> Engine<T> {
     }
 
     fn resize_bounds_for(&self, element: &Laid<T>, corner: Corner, delta: Point) -> Rect {
-        let ResizeLimits { min_size, children } = T::resize_limits(self, element);
+        let ResizeLimits {
+            min_size,
+            children,
+            unbounded,
+        } = T::resize_limits(self, element);
         let r = element.rect;
         if corner == Corner::BottomRight {
             let desired = Size::new(r.width + delta.x, r.height + delta.y);
@@ -1880,6 +1951,7 @@ impl<T: DiagramType> Engine<T> {
             .parent_id
             .as_ref()
             .and_then(|p| self.laid(p))
+            .filter(|_| !unbounded)
             .map(|p| content_area(&p.container_rect()));
         resize_from_top_left(
             &element.container_rect(),
@@ -2256,6 +2328,8 @@ impl<T: DiagramType> Engine<T> {
             is_container: bool,
             is_region: bool,
             padding: f64,
+            /// How tall it counts as in its container, when less than its area.
+            fit_height: Option<f64>,
         }
         let sized: Vec<Sized<'_, T::Kind, T::Props>> = elements
             .iter()
@@ -2263,15 +2337,17 @@ impl<T: DiagramType> Engine<T> {
                 let info = T::info(el.kind);
                 let size = T::natural_size(el, info);
                 let is_container = T::holds_elements(el, info);
+                let rect = Rect::new(
+                    el.x,
+                    el.y,
+                    el.width.unwrap_or(size.width),
+                    el.height.unwrap_or(size.height),
+                );
                 Sized {
                     el,
                     info,
-                    rect: Rect::new(
-                        el.x,
-                        el.y,
-                        el.width.unwrap_or(size.width),
-                        el.height.unwrap_or(size.height),
-                    ),
+                    rect,
+                    fit_height: T::fit_height(el, rect, self.measure),
                     is_container,
                     is_region: is_container && info.container_look == ContainerLook::Region,
                     padding: info.padding(),
@@ -2318,10 +2394,11 @@ impl<T: DiagramType> Engine<T> {
                 .collect::<Vec<_>>()
                 .into_iter()
                 .map(|c| {
-                    Rect::from_parts(
-                        sized[c].rect.position(),
-                        fit(c, seen, sized, bands, children, fitted),
-                    )
+                    let size = fit(c, seen, sized, bands, children, fitted);
+                    let height = sized[c]
+                        .fit_height
+                        .map_or(size.height, |h| size.height.min(h));
+                    Rect::from_parts(sized[c].rect.position(), Size::new(size.width, height))
                 })
                 .collect();
             seen.pop();

@@ -56,6 +56,17 @@ description) and 20 px of padding around their children.
   those sides. When they don't overlap, or there's no room, it goes direct: arrows that meet the
   same side are spread evenly along it at positions 1/(n+1), and sorted by where their other end
   is, so they don't cross. An arrow from an element to itself isn't drawn.
+- **Line styles (shared code, `hiero_core::arrow_path`):** an arrow's *Line style* is Straight
+  (the default), Elbowed (right angles, rounded with 6 px corners, leaving each side square for
+  20 px), or Curved (a natural cubic spline through its corners). Its corners (`vertices`, as
+  Structurizr's) are kept in canvas pixels. Dragging any point on a selected arrow's line adds a
+  corner there and drags it; a corner's dot drags it; double-clicking one, or dropping it on
+  another, takes it away. Corners snap to the 10 px grid, and an elbowed line's stay on its
+  right angles; switching to Elbowed drops the corners an elbowed line can't pass through.
+  With corners, each end meets the side of its element facing the nearest corner. *Reset route*
+  takes them all away. SVG draws the line as drawn; draw.io gets `orthogonalEdgeStyle` (rounded)
+  or `curved=1`, and the corners as waypoints.
+  An arrow with a line style or corners isn't placed by hand (`manualOffset`), nor slid.
 - **Clouds:** an arrow to or from a cloud hosted application ends on the cloud's outline, not
   its box, each end moved straight in so straight arrows stay straight. A connector box on an
   arrow into a cloud sits 6 px inside it. The exports draw them the same way.

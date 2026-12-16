@@ -14,7 +14,7 @@ use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{self, text_field};
-use hiero_editor::{ArrowLine, DiagramView, PropsCx};
+use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
 use crate::arrows::{self, offset_at, place_automatically, set_manual_offset, straighten};
 use crate::model::{
@@ -92,6 +92,10 @@ impl DiagramView for Conceptual {
         drawn_arrows(eng, layout, slide.map(|s| (s.id, s.offset)))
             .into_iter()
             .map(|a| ArrowLine {
+                bend: Some(Bend {
+                    id: a.id.clone(),
+                    line: a.bend,
+                }),
                 id: a.id,
                 from: a.look.from,
                 to: a.look.to,
@@ -104,7 +108,7 @@ impl DiagramView for Conceptual {
                     .map(|(_, r)| *r)
                     .chain(payload_icon_placement(
                         a.look.from,
-                        a.look.to,
+                        a.look.start_toward(),
                         a.look.payload,
                         a.look.bidirectional,
                     ))
@@ -340,6 +344,7 @@ impl DiagramView for Conceptual {
                 });
             }
         }
+        cx.routing_field(ui, connection);
         ui.add_space(6.0);
         let straightenable = arrows::range_for(cx.eng, &id).is_some();
         ui.horizontal(|ui| {

@@ -113,7 +113,8 @@ purpose so the two can differ (lanes can run either way, for one).
 Arrows are straight lines between the facing sides of what they join, with the shared routing
 (straight across where the sides overlap), and ignore lane lines. A decision's arrows meet it
 at the point of its diamond on that side, wherever the other end is: an arrow that crosses one is
-a handoff from one role to another. Their look follows from what they join, so there's no
+a handoff from one role to another. Arrows take the shared line styles and corners (see the
+conceptual spec's *Line styles*). Their look follows from what they join, so there's no
 style to pick:
 
 | Joins | Look | Meaning |

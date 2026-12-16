@@ -50,7 +50,7 @@ copies. The dialog previews the diagrams, and lists what won't come over as it w
 | Filtered | Scenes on the diagram it filters, with an Everything scene last, or, if you choose, diagrams of their own. |
 | Custom | A C4 diagram of its custom elements. |
 
-Styles come over as colors, borders, opacity, and shapes. Animation steps become scenes. Tags,
+Styles come over as colors, borders, opacity, and shapes. A relationship's routing on a view, or its style's (Direct, Orthogonal, or Curved), becomes its line style (straight, elbowed, or curved), and its vertices its corners, kept where the view's elements are placed; exported, each arrow's line style and corners go back on its view. Animation steps become scenes. Tags,
 links, properties, and perspectives are kept on each element and relationship, and can be
 changed in its properties. While viewing, choose a perspective to see each element's value from
 it. On a deployment view, an instance has the perspectives of the container or system it's an
@@ -62,7 +62,7 @@ exported, it keeps only its own. Icons a workspace holds, as data, come over too
 - Image views, documentation, and decision records.
 - Themes and icons on the web.
 - Health checks, users, visibility, and scope.
-- Relationship styles' thickness, routing, and color, and the routes of relationships.
+- Relationship styles' thickness and color.
 - Text longer than Arch Hiero keeps, which is shortened.
 
 ## Exporting to Structurizr

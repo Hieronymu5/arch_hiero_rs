@@ -1,12 +1,13 @@
 //! The C4 type's rules: what elements and relationships can hold, the shape and type line each
 //! element shows, what screen readers hear about them, and how they're checked.
 
+use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::c4::C4Shape;
 use hiero_core::engine::{
     Created, DiagramSettings, DiagramType, El, Engine, Laid, Placement, list_labels,
     validate_label, validate_length,
 };
-use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
+use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
 use hiero_core::geometry::Size;
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
 
@@ -105,6 +106,8 @@ const ARROW_FIELDS: &[Field] = &[
             max: ARROW_TECHNOLOGY_MAX,
         },
     },
+    ROUTING_FIELD,
+    VERTICES_FIELD,
 ];
 
 /// Text as stored: trimmed, and unset when blank.
@@ -151,6 +154,8 @@ pub fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
         technology: clean(arrow.technology),
         kind: arrow.kind,
         order: clean(arrow.order),
+        routing: arrow.routing,
+        vertices: arrow.vertices,
         details: normalized_details(arrow.details),
     }
 }
@@ -580,6 +585,21 @@ impl DiagramType for C4 {
     /// order.
     fn repeated_arrows(subtype: Option<&str>) -> bool {
         subtype == Some("dynamic")
+    }
+
+    fn arrow_route(arrow: &C4Arrow) -> Option<ArrowRoute> {
+        Some(ArrowRoute {
+            routing: arrow.routing,
+            vertices: arrow.vertices.clone(),
+        })
+    }
+
+    fn with_arrow_route(arrow: &C4Arrow, route: ArrowRoute) -> C4Arrow {
+        C4Arrow {
+            routing: route.routing,
+            vertices: route.vertices,
+            ..arrow.clone()
+        }
     }
 
     fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {

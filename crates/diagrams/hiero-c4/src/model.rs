@@ -13,9 +13,10 @@
 
 use std::collections::BTreeMap;
 
+use hiero_core::arrow_path::Routing;
 use hiero_core::c4::{BOUNDARY_FOOTER, C4Shape};
 use hiero_core::count::InstanceCount;
-use hiero_core::geometry::Size;
+use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
 use hiero_core::palette::{BLUE, FillColors, GREEN, ORANGE, RED};
 use serde::{Deserialize, Serialize};
@@ -436,6 +437,12 @@ pub struct C4Arrow {
     /// its description.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub order: Option<String>,
+    /// How the arrow's line is shaped. Unset means straight.
+    #[serde(default, skip_serializing_if = "Routing::is_straight")]
+    pub routing: Routing,
+    /// The corners the line passes through, set by hand, in canvas pixels, from its start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vertices: Vec<Point>,
     #[serde(flatten)]
     pub details: ModelDetails,
 }

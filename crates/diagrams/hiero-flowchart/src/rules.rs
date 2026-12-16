@@ -4,11 +4,12 @@
 
 use std::collections::HashMap;
 
+use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::engine::{
     Conn, Created, DiagramType, Dir, El, Engine, Laid, Placement, ResizeLimits, validate_label,
     validate_length,
 };
-use hiero_core::file_check::{Field, FieldRule};
+use hiero_core::file_check::{Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::layout::snap_to_grid_by;
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo, NoColors};
@@ -124,13 +125,17 @@ pub fn kept(kind: FlowchartKind, props: FlowchartProps) -> FlowchartProps {
     }
 }
 
-const ARROW_FIELDS: &[Field] = &[Field {
-    key: "label",
-    rule: FieldRule::Text {
-        name: "Label",
-        max: LABEL_MAX,
+const ARROW_FIELDS: &[Field] = &[
+    Field {
+        key: "label",
+        rule: FieldRule::Text {
+            name: "Label",
+            max: LABEL_MAX,
+        },
     },
-}];
+    ROUTING_FIELD,
+    VERTICES_FIELD,
+];
 
 /// Where a new diagram's Start and End go: a grid square and more from the corner, side by
 /// side with room for a step between them.
@@ -147,6 +152,7 @@ pub fn normalized_arrow(arrow: FlowchartArrow) -> FlowchartArrow {
             .label
             .map(|t| t.trim().to_owned())
             .filter(|t| !t.is_empty()),
+        ..arrow
     }
 }
 
@@ -359,6 +365,21 @@ impl DiagramType for Flowchart {
     type Colors = NoColors;
 
     const ARROW_FIELDS: &'static [Field] = ARROW_FIELDS;
+
+    fn arrow_route(arrow: &FlowchartArrow) -> Option<ArrowRoute> {
+        Some(ArrowRoute {
+            routing: arrow.routing,
+            vertices: arrow.vertices.clone(),
+        })
+    }
+
+    fn with_arrow_route(arrow: &FlowchartArrow, route: ArrowRoute) -> FlowchartArrow {
+        FlowchartArrow {
+            routing: route.routing,
+            vertices: route.vertices,
+            ..arrow.clone()
+        }
+    }
 
     fn normalized_arrow(arrow: FlowchartArrow) -> FlowchartArrow {
         normalized_arrow(arrow)
@@ -646,6 +667,7 @@ impl DiagramType for Flowchart {
             .count();
         FlowchartArrow {
             label: DECISION_LABELS.get(out).map(|l| (*l).to_owned()),
+            ..FlowchartArrow::default()
         }
     }
 
@@ -901,18 +923,21 @@ pub(crate) mod tests {
     fn arrows_are_trimmed_and_titled() {
         let arrow = normalized_arrow(FlowchartArrow {
             label: Some(" Yes ".into()),
+            ..FlowchartArrow::default()
         });
         assert_eq!(arrow.label.as_deref(), Some("Yes"));
         assert_eq!(arrow_title(&arrow, true, "Ship"), "To Ship: Yes");
         assert_eq!(
             normalized_arrow(FlowchartArrow {
-                label: Some("  ".into())
+                label: Some("  ".into()),
+                ..FlowchartArrow::default()
             }),
             FlowchartArrow::default()
         );
         assert!(
             Flowchart::validate_arrow(&FlowchartArrow {
-                label: Some("x".repeat(41))
+                label: Some("x".repeat(41)),
+                ..FlowchartArrow::default()
             })
             .is_err()
         );

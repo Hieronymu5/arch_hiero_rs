@@ -65,6 +65,10 @@ While editing:
   back from the workspace's JSON. Elements aren't resized (their styles size them), so no
   resize handles show. A view without places is laid out automatically, and
   elements without one go below those placed. **Auto Arrange** lays it out again.
+- [x] A relationship's line style and corners, edited on a view, are kept in that view's
+  relationship `routing` (left out when it's the relationship style's own) and `vertices`, in
+  Structurizr's units, an implied relationship's too. A view given corners keeps its elements'
+  places and stops laying itself out, so the corners stay beside them.
 - [x] The palette offers what the view can add to the model: on the context, people, software
   systems, and elements, at the model's top; on a container view, containers, in the system the
   view's of (or the system boundary it's dropped in); on a component view, components, in the

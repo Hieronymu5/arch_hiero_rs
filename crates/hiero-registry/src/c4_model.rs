@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use hiero_core::arrow_path::Routing;
 use hiero_core::export::drawio::{DrawioPage, FIRST_PAGE_ID, Stamp, combine_pages};
 use hiero_core::file::{DIAGRAM_FILE_FORMAT, DIAGRAM_FILE_VERSION, SubDiagram, files_to_zip};
 use hiero_core::file_check;
@@ -15,6 +16,7 @@ use hiero_core::stored::{ContentError, StoredContent, StoredDiagram};
 use hiero_core::structurizr::dsl::{parse_dsl, write_dsl};
 use hiero_core::structurizr::index::{ModelType, index_model};
 use hiero_core::structurizr::model::display::display_of;
+use hiero_core::structurizr::model::views::RouteEdit;
 use hiero_core::structurizr::model::views::{
     ModelViewChoice, ModelViewKind, all_views, as_shown, hidden_relationships, shown_elements,
     stored_view, view_key, view_name, with_implied_relationships,
@@ -22,7 +24,7 @@ use hiero_core::structurizr::model::views::{
 use hiero_core::structurizr::model::{
     MAX_WORKSPACE_LENGTH, STARTER_DSL, WORKSPACE_FIELD, from_stored, to_stored,
 };
-use hiero_core::structurizr::workspace::{ElementView, ModelView, RelationshipView, View};
+use hiero_core::structurizr::workspace::{ElementView, ModelView, RelationshipView, Vertex, View};
 use hiero_core::structurizr::{Workspace, write_workspace_json};
 use serde_json::{Map, Value, json};
 
@@ -127,9 +129,19 @@ pub fn model_view(
                 && shown.contains(r.destination_id.as_str())
                 && !hidden.contains(&format!("{}->{}", r.source_id, r.destination_id))
         })
-        .map(|r| RelationshipView {
-            id: r.item.id.clone(),
-            ..RelationshipView::default()
+        .map(|r| {
+            // Its line on this view, as the view keeps it.
+            let kept = stored
+                .and_then(|v| v.relationships.as_ref())
+                .and_then(|list| list.iter().find(|k| k.id == r.item.id));
+            RelationshipView {
+                id: r.item.id.clone(),
+                routing: kept.and_then(|k| k.routing),
+                vertices: kept
+                    .and_then(|k| k.vertices.clone())
+                    .filter(|v| !v.is_empty()),
+                ..RelationshipView::default()
+            }
         })
         .collect();
     let key = view_key(choice);
@@ -382,6 +394,7 @@ pub fn apply_view_edit(
     };
     use hiero_core::structurizr::model::views::{
         relationship_between, with_hidden_in_deployment, with_view_places,
+        with_view_relationship_routes,
     };
     let choice = &drawn.choice;
     let deployment = choice.kind == ModelViewKind::Deployment;
@@ -669,11 +682,49 @@ pub fn apply_view_edit(
     if moved || !new_ids.is_empty() {
         ws = with_view_places(&ws, choice, &places);
     }
+    // Relationships' lines changed: their routing and corners, kept on this view.
+    let routes: HashMap<String, RouteEdit> = after
+        .content
+        .connections
+        .iter()
+        .filter_map(|c| {
+            let old = before.connections.iter().find(|o| o.id == c.id)?;
+            let id = c.id.0.strip_prefix("r-")?;
+            let line = route_edit(&c.props);
+            (line != route_edit(&old.props)).then(|| (id.to_owned(), line))
+        })
+        .collect();
+    if !routes.is_empty() {
+        ws = with_view_relationship_routes(&ws, choice, &places, &routes);
+    }
     ViewEdit {
         workspace: ws,
         notices,
         added,
     }
+}
+
+/// An arrow's line, from its props, as a view keeps it: its corners in Structurizr's units.
+fn route_edit(props: &Map<String, Value>) -> RouteEdit {
+    let routing = props
+        .get("routing")
+        .and_then(Value::as_str)
+        .and_then(Routing::from_key)
+        .unwrap_or_default();
+    let vertices = props
+        .get("vertices")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .map(|v| {
+            let at = |k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
+            Vertex {
+                x: (at("x") / JSON_SCALE).round(),
+                y: (at("y") / JSON_SCALE).round(),
+            }
+        })
+        .collect();
+    RouteEdit { routing, vertices }
 }
 
 /// A snapshot of the C4 model `model_name`, whose workspace is `workspace`: each of its views
@@ -1106,6 +1157,7 @@ pub fn line_weight_of(workspace: &Workspace) -> LineWeight {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hiero_core::structurizr::workspace::Routing as StructurizrRouting;
 
     const NOW: &str = "2026-12-01T09:00:00.000Z";
 
@@ -1168,6 +1220,50 @@ mod tests {
             "{} vs {}",
             x(&again.diagram),
             x(&moved)
+        );
+    }
+
+    #[test]
+    fn keeps_a_relationships_line_on_its_view() {
+        let w = starter_workspace();
+        let choice = ModelViewChoice::context();
+        let drawn = model_view(&w, &choice, NOW).unwrap();
+        // The user's relationship to the system, curved through a corner.
+        let mut after = drawn.diagram.clone();
+        let props = &mut after.content.connections[0].props;
+        props.insert("routing".into(), json!("curved"));
+        props.insert("vertices".into(), json!([{"x": 320, "y": 180}]));
+        let curved = apply_view_edit(&w, &drawn, &after).workspace;
+        let stored = stored_view(&curved, &choice).unwrap();
+        assert!(stored.automatic_layout.is_none());
+        let line = &stored.relationships.as_ref().unwrap()[0];
+        assert_eq!(line.routing, Some(StructurizrRouting::Curved));
+        assert_eq!(
+            line.vertices,
+            Some(vec![Vertex {
+                x: (320.0 / JSON_SCALE).round(),
+                y: (180.0 / JSON_SCALE).round()
+            }])
+        );
+        // Drawn again, where it was.
+        let again = model_view(&curved, &choice, NOW).unwrap();
+        let props = &again.diagram.content.connections[0].props;
+        assert_eq!(props["routing"], json!("curved"));
+        assert_eq!(props["vertices"], json!([{"x": 320.0, "y": 180.0}]));
+        // And straight again, with no corners.
+        let mut straight = again.diagram.clone();
+        let props = &mut straight.content.connections[0].props;
+        props.remove("routing");
+        props.remove("vertices");
+        let back = apply_view_edit(&curved, &again, &straight).workspace;
+        let stored = stored_view(&back, &choice).unwrap();
+        let line = &stored.relationships.as_ref().unwrap()[0];
+        assert_eq!((line.routing, line.vertices.as_ref()), (None, None));
+        let redrawn = model_view(&back, &choice, NOW).unwrap();
+        assert!(
+            !redrawn.diagram.content.connections[0]
+                .props
+                .contains_key("routing")
         );
     }
 

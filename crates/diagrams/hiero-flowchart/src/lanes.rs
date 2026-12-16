@@ -471,6 +471,7 @@ pub fn resize_limits(eng: &FEngine, pool: &FLaid) -> Option<ResizeLimits> {
             min_size.height.max(MIN_CONTAINER_SIZE.height),
         ),
         children: Vec::new(),
+        unbounded: false,
     })
 }
 

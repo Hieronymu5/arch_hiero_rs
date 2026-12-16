@@ -110,6 +110,9 @@ fn write_node(out: &mut String, node: &Node) {
             paint_attrs(out, paint);
             match marker {
                 Some(Marker::Arrowhead) => out.push_str(r#" marker-end="url(#arrowhead)""#),
+                Some(Marker::SmallArrowhead) => {
+                    out.push_str(r#" marker-end="url(#small-arrowhead)""#);
+                }
                 Some(Marker::ReturnArrowhead) => {
                     out.push_str(r#" marker-end="url(#return-arrowhead)""#);
                 }
@@ -218,7 +221,7 @@ pub fn scene_to_svg(title: &str, scene: &Scene) -> String {
     let _ = writeln!(out, "<title>{}</title>", escape_xml(title));
     let _ = writeln!(
         out,
-        r#"<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{lines}"/></marker><marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{lines}"/></marker></defs>"#
+        r#"<defs><marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{lines}"/></marker><marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{lines}"/></marker><marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="{lines}"/></marker></defs>"#
     );
     let _ = writeln!(
         out,

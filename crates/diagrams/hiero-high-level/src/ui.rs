@@ -40,6 +40,7 @@ impl DiagramView for HighLevel {
                 from: a.from,
                 to: a.to,
                 boxes: Vec::new(),
+                bend: None,
             })
             .collect()
     }

@@ -16,6 +16,10 @@ pub const ARROW_STEP: f64 = GRID / 2.0;
 /// arrow to or from an actor, which always meets it in the middle.
 pub fn range_for(eng: &Engine<Conceptual>, id: &ConnectionId) -> Option<StraightRange> {
     let connection = eng.connection(id)?;
+    // An arrow elbowed, curved, or bent through corners doesn't slide along its sides.
+    if !connection.props.routing.is_straight() || !connection.props.vertices.is_empty() {
+        return None;
+    }
     let source = eng.laid(&connection.source_id)?;
     let target = eng.laid(&connection.target_id)?;
     if [source, target]

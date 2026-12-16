@@ -935,10 +935,47 @@ pub fn connector_placement(to: Point, to_side: Side, text_width: f64) -> Connect
 
 /// Where a connector box's text goes, centred in it: its x and its baseline's y.
 pub fn connector_text_position(rect: &Rect) -> Point {
+    box_text_position(rect, CONNECTOR_BOX_FONT_SIZE)
+}
+
+/// Where text `font_size` tall goes, centred in a box: as [`connector_text_position`].
+pub fn box_text_position(rect: &Rect, font_size: f64) -> Point {
     Point::new(
         round2(rect.x + rect.width / 2.0),
-        round2(rect.y + rect.height / 2.0 + CONNECTOR_BOX_FONT_SIZE * 0.35),
+        round2(rect.y + rect.height / 2.0 + font_size * 0.35),
     )
+}
+
+/// A box of text on an arrow: its height, text size, room beside its text, and narrowest.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BoxMetrics {
+    pub height: f64,
+    pub font_size: f64,
+    pub padding_x: f64,
+    pub min_width: f64,
+}
+
+/// A physical arrow's tag, its protocol and port: more compact than a connector box.
+pub const PHYSICAL_TAG_BOX: BoxMetrics = BoxMetrics {
+    height: 16.0,
+    font_size: 10.0,
+    padding_x: 5.0,
+    min_width: 26.0,
+};
+
+/// A box sized by `metrics` for text `text_width` wide, centred on `center`, and where its
+/// text goes.
+pub fn box_placement_at(center: Point, text_width: f64, metrics: BoxMetrics) -> (Rect, Point) {
+    let width = metrics
+        .min_width
+        .max(text_width.ceil() + metrics.padding_x * 2.0);
+    let rect = Rect::new(
+        round2(center.x - width / 2.0),
+        round2(center.y - metrics.height / 2.0),
+        width,
+        metrics.height,
+    );
+    (rect, box_text_position(&rect, metrics.font_size))
 }
 
 /// Where a line enters a box: the point on its border, the side, and how far along the line.
@@ -975,11 +1012,20 @@ pub fn entry_into(from: Point, to: Point, rect: Rect) -> Option<Entry> {
 }
 
 pub fn transformation_placement(from: Point, to: Point, text_width: f64) -> (Rect, Point) {
+    transformation_placement_at(
+        Point::new((from.x + to.x) / 2.0, (from.y + to.y) / 2.0),
+        text_width,
+    )
+}
+
+/// Where an arrow's transformation box goes centred on `center`, such as half way along an
+/// elbowed line, sized as [`transformation_placement`] sizes it.
+pub fn transformation_placement_at(center: Point, text_width: f64) -> (Rect, Point) {
     let height = CONNECTOR_BOX_HEIGHT;
     let width = CONNECTOR_BOX_MIN_WIDTH.max(text_width.ceil() + CONNECTOR_BOX_PADDING_X * 2.0);
     let rect = Rect::new(
-        round2((from.x + to.x) / 2.0 - width / 2.0),
-        round2((from.y + to.y) / 2.0 - height / 2.0),
+        round2(center.x - width / 2.0),
+        round2(center.y - height / 2.0),
         width,
         height,
     );

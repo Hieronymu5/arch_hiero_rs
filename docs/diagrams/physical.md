@@ -25,10 +25,16 @@ networks (`onTop`).
 | `load-balancer` | Load Balancer | Circle with a small circle on its left joined to three on its right | appliances | – | – |
 | `gateway` | Gateway | Box with three small ports on its left | appliances | – | – |
 | `storage` | Storage | Three stacked disks | data | – | – |
-| `network` | Network | Square region, name top-left, border as thick as the line weight | networks | zone | – |
-| `zone` | Zone | Square region, name bottom-left, border as thick as the line weight, 20 px header and footer | zones | user, server, database, load-balancer, gateway, storage | Color (only when outside a network) |
+| `network` | Network | Square region, name top-left (16 px) centred in its 40 px header, outline half a pixel thinner than the line weight (at least 1 px) | networks | zone | – |
+| `zone` | Zone | Square region, name bottom-left (14 px) in a network, with the line between it and the next as thin as the network's outline; on its own, rounded and dashed, its name top-left (16 px) and no footer. 20 px header and footer | zones | user, server, database, load-balancer, gateway, storage | Color (only when outside a network) |
 
-Every figure kind (user through storage) can have arrows to every other figure kind.
+Every figure kind (user through storage) can have arrows to every other figure kind. A figure's
+name is 13 px bold, 16 px a line, on at most two lines under it. A figure is selected and picked
+in a box round it and its name, as drawn (at least 56 px wide, or the figure's width and 16 px,
+or its name's and 14 px, but never wider than its area, and down to 6 px under its name), rather
+than its whole area; its link mark, the perspective badge, and the round handle for drawing an
+arrow go on that box. In a zone, a figure counts only down to its name's end (on a 10 px grid),
+unless it was given a height, so a zone fits round what's drawn of it.
 
 **Instances:** when a server's instance count or a database's node count is more than 1, it's
 shown in a small black box with round ends and white text beside the figure's bottom-right
@@ -81,7 +87,11 @@ These are the type-specific `rules` hooks. They're all UI-free and unit-testable
 4. **Zone dropped on a network:** divides the network, under its other zones.
 5. **Resizing:** resizing a network shares its new height among its zones in proportion,
    snapped to the grid (`distribute`). Resizing a zone inside a network resizes the network to
-   match. A network can't shrink past what its zones need to hold their contents.
+   match, from either corner. A network can't shrink past what its zones need to hold their
+   contents. A zone, in a network or on its own, can shrink from either corner down to room for
+   what it holds, all together, with its header, padding, and footer, wherever in it they were:
+   what it holds moves along, all together, only as far as keeps it inside. A zone resized from
+   its top-left corner keeps what it holds as far from its top as it was.
 6. **Moving zones:** a zone stays inside its network, across its full width, and only moves up
    and down. Dragging it takes the place in the stack where its middle lands, swapping with the
    zones it passes. Up and down arrow keys swap it with its neighbour. Left and right do
@@ -119,14 +129,16 @@ These are the type-specific `rules` hooks. They're all UI-free and unit-testable
 
 - Routing is the shared `route_connections` (facing sides, straight where they overlap, else
   spread evenly). There's no manual straightening.
+- Arrows take the shared line styles and corners (see the conceptual spec's *Line styles*). An
+  arrow and the one back the other way share the first's line.
 - An arrow at a figure's left or right side ends on its drawn outline (a database's cylinder, a
   virtual machine's cube; on a container ship, level with the ends of its hull), not on its box. Figures that can
   show an instance count take side arrows higher up (servers and container ships in the top
   32 px, databases and virtual machines in the top 24 px), so a level arrow and its head pass
   above the count. An end at a figure's bottom moves down to just under its name.
 - Every arrow has a **protocol** and a **port**, both required and at most 20 characters. They
-  appear in a tag on the middle of the line ("HTTPS:443"). The tag is placed so it doesn't cover
-  figure names.
+  appear in a tag on the middle of the line ("HTTPS:443"): 16 px tall, its text 10 px, with 5 px
+  beside it, and at least 26 px wide. The tag is placed so it doesn't cover figure names.
 - A new arrow starts with the target's defaults:
   - a database: `TCP` on the database type's port
   - storage: `TCP 445` (SMB)
@@ -164,8 +176,9 @@ stored as the diagram's `lineWeight`. New diagrams, the samples, and imported fi
 set it start at *Medium*; a diagram from before the setting existed keeps its old look (*Thick*)
 until it's changed, and exports always write it. Every line of its elements (networks, zones,
 figures, and zone firewalls) and of the protocol/port tags on arrows is drawn that thick, the
-same in every diagram type, in the editor and the exports. Arrows' lines and heads keep their
-widths.
+same in every diagram type, in the editor and the exports. A physical diagram's arrows are as
+thick as its lines too, with 10 px heads; networks' outlines and the lines between their zones
+are half a pixel thinner (at least 1 px).
 
 ## Canvas
 

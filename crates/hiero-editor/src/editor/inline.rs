@@ -21,7 +21,7 @@ use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::scene::{Anchor, PlacedText, placed_texts};
 use hiero_core::text::{MeasureText, Weight};
 
-use super::{DiagramView, Editor, Focus, distance_to_segment};
+use super::{DiagramView, Editor, Focus};
 use crate::paint::Transform;
 use crate::theme::palette;
 use crate::widgets;
@@ -340,6 +340,10 @@ impl<T: DiagramView> Editor<T> {
         if self.viewing || self.tag.applying.is_some() {
             return;
         }
+        // A corner of the selected arrow is taken away.
+        if self.remove_vertex_at(pos, &xf) {
+            return;
+        }
         let hidden = self.tag_hidden();
         let shown = |id: &ConnectionId| {
             self.eng
@@ -359,10 +363,7 @@ impl<T: DiagramView> Editor<T> {
             .into_iter()
             .rev()
             .filter(|l| shown(&l.id))
-            .find(|l| {
-                l.boxes.iter().any(|b| b.contains_point(world))
-                    || distance_to_segment(pos, xf.pos(l.from), xf.pos(l.to)) <= 6.0
-            });
+            .find(|l| l.hit(pos, world, &xf));
         if let Some(line) = line {
             if let Some(field) = T::LINE_TEXT {
                 // Over the middle of the line.

@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::arrow_path::ArrowGeometry;
 use crate::c4::{self, C4Shape};
 use crate::color::readable_text;
 use crate::figures::{
@@ -11,13 +12,13 @@ use crate::figures::{
     component, figure_rect,
 };
 use crate::flowchart::{self, FlowShape};
-use crate::geometry::{Point, Rect, fmt_num, round2};
+use crate::geometry::{Point, Rect, fmt_num, js_round, round2};
 use crate::model::{ArrowPayload, ColorScheme, ElementId, LineWeight};
 use crate::name_size::{FittedText, fit_description};
 use crate::routing::{
     Align, CONNECTOR_BOX_FONT_SIZE, CONNECTOR_BOX_HEIGHT, LabelPlacement, Vertical,
-    connector_text_position, label_placement, label_text_position, payload_icon_paths,
-    payload_icon_placement, return_arrow_placement,
+    box_text_position, connector_text_position, label_placement, label_text_position,
+    payload_icon_paths, payload_icon_placement, return_arrow_placement,
 };
 use crate::scene::{Anchor, Marker, Node, Paint, Scene, Tone};
 use crate::text::{MeasureText, TextStyle, Weight, wrap_text};
@@ -91,6 +92,8 @@ pub const PADDING_X: f64 = 10.0;
 pub const NAME: TextStyle = TextStyle::new(16.0, Weight::Bold, 24.0, 2);
 /// The name under a figure sits on a tighter line.
 pub const FIGURE_NAME: TextStyle = NAME.with_line_height(20.0);
+/// A physical figure's name, under it: smaller than a box's.
+pub const PHYSICAL_FIGURE_NAME: TextStyle = TextStyle::new(13.0, Weight::Bold, 16.0, 2);
 pub const CONTAINER_NAME: TextStyle = TextStyle::new(20.0, Weight::Bold, 26.0, 1);
 /// A name in a container's bottom-left corner, such as a zone's, is smaller.
 pub const CORNER_NAME: TextStyle = TextStyle::new(16.0, Weight::Bold, 21.0, 1);
@@ -170,6 +173,12 @@ pub struct Look {
     pub icon: Option<String>,
     /// Draws a container's border again over what it holds.
     pub outline_on_top: bool,
+    /// How thick a container's border, and its outline drawn on top, are. Unset means the
+    /// diagram's line weight.
+    /// For a container named top-left, the header its name is centred in, such as a
+    /// network's above its zones. Unset puts the name just under its top.
+    pub name_band: Option<f64>,
+    pub stroke_width: Option<f64>,
     /// Draws it after everything else, such as a firewall across two networks.
     pub on_top: bool,
     /// Its fill. Unset means white, or the domain colour for a container.
@@ -203,6 +212,8 @@ impl Look {
             opacity: None,
             icon: None,
             outline_on_top: false,
+            stroke_width: None,
+            name_band: None,
             on_top: false,
             fill: None,
             text_color: None,
@@ -234,6 +245,8 @@ pub struct ArrowTag {
     pub fill: String,
     pub text_color: String,
     pub border: Option<String>,
+    /// Its text's size. Unset means a connector box's, 12 px.
+    pub font_size: Option<f64>,
 }
 
 /// An arrow to draw, from one point to another.
@@ -264,6 +277,12 @@ pub struct ArrowLook {
     pub annotation: bool,
     /// A dotted line with its head, such as an asynchronous C4 relationship's.
     pub dotted: bool,
+    /// The line's shape when it isn't straight from `from` to `to`: elbowed, curved, or bent
+    /// through corners.
+    pub geometry: Option<ArrowGeometry>,
+    /// How thick its line is, and its head 10 px rather than 12, such as a physical diagram's
+    /// arrows, as thick as the diagram's lines. Unset means 2 px.
+    pub stroke_width: Option<f64>,
 }
 
 /// An arrow's text that can be typed in place on the canvas.
@@ -313,13 +332,39 @@ pub fn text_box(at: Point, width: f64, size: f64, anchor: Anchor) -> Rect {
 }
 
 impl ArrowLook {
+    /// A point the line heads towards as it leaves `from`, which the text and icons beside
+    /// its start line up with.
+    pub fn start_toward(&self) -> Point {
+        self.geometry.as_ref().map_or(self.to, |g| g.start_toward)
+    }
+
+    /// Half way along the line, where a caption goes.
+    pub fn middle(&self) -> Point {
+        self.geometry.as_ref().map_or_else(
+            || {
+                Point::new(
+                    f64::midpoint(self.from.x, self.to.x),
+                    f64::midpoint(self.from.y, self.to.y),
+                )
+            },
+            |g| g.midpoint,
+        )
+    }
+
+    /// Points along the line, from `from` to `to`: its corners, or points along its curves.
+    pub fn polyline(&self) -> Vec<Point> {
+        self.geometry
+            .as_ref()
+            .map_or_else(|| vec![self.from, self.to], |g| g.polyline.clone())
+    }
+
     /// Where the arrow's texts are drawn, each with the text it shows, so double-clicking one
     /// can type it in place.
     pub fn text_rects(&self, measure: &dyn MeasureText) -> Vec<(ArrowText, Rect)> {
         let mut rects = Vec::new();
         if let Some(label) = self.label.as_ref().filter(|l| !l.is_empty()) {
             let (x, align, lines) = label_text_lines(
-                label_placement(self.from, self.to),
+                label_placement(self.from, self.start_toward()),
                 ARROW_LABEL_SIZE,
                 arrow_label_lines(label, measure),
             );
@@ -351,11 +396,7 @@ impl ArrowLook {
             rects.push((ArrowText::Transformation, *rect));
         }
         if let Some(caption) = &self.caption {
-            let middle = Point::new(
-                f64::midpoint(self.from.x, self.to.x),
-                f64::midpoint(self.from.y, self.to.y),
-            );
-            rects.push((ArrowText::Description, caption.rect(middle, measure)));
+            rects.push((ArrowText::Description, caption.rect(self.middle(), measure)));
         }
         rects
     }
@@ -520,8 +561,52 @@ pub fn figure_name_bottom(
     figure: PhysicalFigure,
     measure: &dyn MeasureText,
 ) -> f64 {
-    let lines = wrap_text(label, area.width - PADDING_X * 2.0, FIGURE_NAME, measure).len();
-    area.y + figure.size().height + FIGURE_NAME_GAP + lines as f64 * FIGURE_NAME.line_height
+    let lines = wrap_text(
+        label,
+        area.width - PADDING_X * 2.0,
+        PHYSICAL_FIGURE_NAME,
+        measure,
+    )
+    .len();
+    area.y
+        + figure.size().height
+        + FIGURE_NAME_GAP
+        + lines as f64 * PHYSICAL_FIGURE_NAME.line_height
+}
+
+/// The box round a physical figure and its name as drawn, centred in its area, for its
+/// selection outline: as wide as the figure or its name with some room, and down to its name's
+/// end, though never wider than the area.
+pub fn physical_figure_bounds(
+    area: Rect,
+    label: &str,
+    figure: PhysicalFigure,
+    measure: &dyn MeasureText,
+) -> Rect {
+    let lines = wrap_text(
+        label,
+        area.width - PADDING_X * 2.0,
+        PHYSICAL_FIGURE_NAME,
+        measure,
+    );
+    let label_width = lines
+        .iter()
+        .map(|l| measure.width(l, PHYSICAL_FIGURE_NAME.size, PHYSICAL_FIGURE_NAME.weight))
+        .fold(0.0, f64::max);
+    let size = figure.size();
+    let width = area.width.min(
+        56_f64
+            .max(size.width + 16.0)
+            .max(label_width.ceil() + PADDING_X * 2.0 + 4.0),
+    );
+    let height =
+        size.height + FIGURE_NAME_GAP + lines.len() as f64 * PHYSICAL_FIGURE_NAME.line_height + 6.0;
+    Rect::new(
+        js_round(area.x + (area.width - width) / 2.0),
+        area.y,
+        width,
+        height,
+    )
 }
 
 /// How far below the top of its area an actor's figure sits: where it's centred with a name on
@@ -904,9 +989,9 @@ fn tag_nodes(tag: &ArrowTag, radius: f64, weight: LineWeight) -> [Node; 2] {
     [
         Node::rect(tag.rect, radius, paint),
         Node::Text {
-            at: connector_text_position(&tag.rect),
+            at: box_text_position(&tag.rect, tag.font_size.unwrap_or(CONNECTOR_BOX_FONT_SIZE)),
             anchor: Anchor::Middle,
-            size: CONNECTOR_BOX_FONT_SIZE,
+            size: tag.font_size.unwrap_or(CONNECTOR_BOX_FONT_SIZE),
             weight: Weight::SemiBold,
             text: tag.label.clone(),
             fill: Some(tag.text_color.clone()),
@@ -1034,7 +1119,12 @@ pub fn draw_element(
             let bottom_top = y + height - 8.0 - name_height - description_height;
             let (text_x, top, anchor) = match look.name_at {
                 NameAt::TopCenter => (center_x, y + 8.0, Anchor::Middle),
-                NameAt::TopLeft => (x + PADDING_X, y + 4.0, Anchor::Start),
+                NameAt::TopLeft => (
+                    x + PADDING_X,
+                    look.name_band
+                        .map_or(y + 4.0, |band| y + ((band - name_height) / 2.0).max(4.0)),
+                    Anchor::Start,
+                ),
                 NameAt::BottomLeft => (x + PADDING_X, bottom_top, Anchor::Start),
                 NameAt::BottomCenter => (center_x, bottom_top, Anchor::Middle),
             };
@@ -1052,7 +1142,7 @@ pub fn draw_element(
                 Paint::fill_stroke(
                     look.fill.clone().unwrap_or_else(|| colors.domains.clone()),
                     border.clone(),
-                    weight.width(),
+                    look.stroke_width.unwrap_or(weight.width()),
                 )
                 .dashed(look.dashed.then_some((8.0, 4.0))),
             )];
@@ -1064,7 +1154,7 @@ pub fn draw_element(
         Shape::Flow(shape) => flowchart::draw(element, shape, measure, &colors.borders, weight),
         Shape::Physical(figure) => {
             let size = figure.size();
-            let name = wrap_text(&element.label, text_width, FIGURE_NAME, measure);
+            let name = wrap_text(&element.label, text_width, PHYSICAL_FIGURE_NAME, measure);
             let name_top = y + size.height + FIGURE_NAME_GAP;
             let detail = look
                 .detail_color
@@ -1085,7 +1175,13 @@ pub fn draw_element(
             )];
             // No background, so whatever is behind the name, such as its zone, shows through.
             nodes.extend(colored(
-                text_lines(&name, center_x, name_top, FIGURE_NAME, Anchor::Middle),
+                text_lines(
+                    &name,
+                    center_x,
+                    name_top,
+                    PHYSICAL_FIGURE_NAME,
+                    Anchor::Middle,
+                ),
                 look.text_color.as_ref(),
             ));
             nodes
@@ -1324,6 +1420,10 @@ pub fn bounds_of(elements: &[LookElement], arrows: &[ArrowLook]) -> Rect {
     for a in arrows {
         xs.extend([a.from.x, a.to.x]);
         ys.extend([a.from.y, a.to.y]);
+        if let Some(g) = &a.geometry {
+            xs.extend([g.bounds.x, g.bounds.right()]);
+            ys.extend([g.bounds.y, g.bounds.bottom()]);
+        }
     }
     if xs.is_empty() {
         return Rect::default();
@@ -1355,7 +1455,7 @@ pub fn draw_diagram(
             Paint {
                 fill: Some("none".into()),
                 stroke: Some(colors.borders.clone()),
-                stroke_width: Some(weight.width()),
+                stroke_width: Some(e.look.stroke_width.unwrap_or(weight.width())),
                 ..Paint::default()
             },
         ));
@@ -1371,6 +1471,38 @@ pub fn draw_diagram(
         marker_color: colors.lines.clone(),
         background: BACKGROUND.into(),
     }
+}
+
+/// An elbowed or curved line, or one bent through corners: a path, with straight pieces at
+/// its ends carrying its heads, a head at its end when `head`, and at its start too with
+/// `both`.
+pub fn routed_line(
+    geometry: &ArrowGeometry,
+    paint: &Paint,
+    head: Option<Marker>,
+    both: bool,
+) -> Vec<Node> {
+    let size = head.map_or(0.0, Marker::size);
+    let pieces = geometry.pieces(size, both);
+    let mut nodes = Vec::new();
+    if !pieces.path.is_empty() {
+        nodes.push(Node::path(
+            pieces.path,
+            Paint {
+                fill: Some("none".into()),
+                ..paint.clone()
+            },
+        ));
+    }
+    for (from, to) in [pieces.end_head, pieces.start_head].into_iter().flatten() {
+        nodes.push(Node::Line {
+            from: Point::new(round2(from.x), round2(from.y)),
+            to: Point::new(round2(to.x), round2(to.y)),
+            paint: paint.clone(),
+            marker: head,
+        });
+    }
+    nodes
 }
 
 /// The arrows' lines, return arrows, figure badges, boxes, tags, and text. The borders of the
@@ -1391,14 +1523,21 @@ pub fn draw_arrows(
         } else {
             a.dashed.then_some((8.0, 4.0))
         };
-        let paint = Paint::stroke(colors.lines.clone(), 2.0).dashed(dash);
+        let paint = Paint::stroke(colors.lines.clone(), a.stroke_width.unwrap_or(2.0)).dashed(dash);
+        let head = (!a.annotation).then_some(if a.stroke_width.is_some() {
+            Marker::SmallArrowhead
+        } else {
+            Marker::Arrowhead
+        });
         let line = |from: Point, to: Point| Node::Line {
             from: Point::new(round2(from.x), round2(from.y)),
             to: Point::new(round2(to.x), round2(to.y)),
             paint: paint.clone(),
-            marker: (!a.annotation).then_some(Marker::Arrowhead),
+            marker: head,
         };
-        if a.two_heads {
+        if let Some(geometry) = &a.geometry {
+            nodes.extend(routed_line(geometry, &paint, head, a.two_heads));
+        } else if a.two_heads {
             // Two halves from the middle, each with its head.
             let middle = Point::new(
                 f64::midpoint(a.from.x, a.to.x),
@@ -1411,7 +1550,7 @@ pub fn draw_arrows(
         }
     }
     for a in arrows.iter().filter(|a| a.bidirectional) {
-        if let Some((from, to)) = return_arrow_placement(a.from, a.to) {
+        if let Some((from, to)) = return_arrow_placement(a.from, a.start_toward()) {
             nodes.push(Node::Line {
                 from,
                 to,
@@ -1422,7 +1561,9 @@ pub fn draw_arrows(
     }
     // Icons of what arrows carry, such as an e-mail's envelope, opposite their text.
     for a in arrows {
-        if let Some(rect) = payload_icon_placement(a.from, a.to, a.payload, a.bidirectional) {
+        if let Some(rect) =
+            payload_icon_placement(a.from, a.start_toward(), a.payload, a.bidirectional)
+        {
             let (outline, details) = payload_icon_paths(a.payload, rect);
             nodes.push(Node::Path {
                 d: outline,
@@ -1472,17 +1613,13 @@ pub fn draw_arrows(
     }
     for a in arrows {
         if let Some(caption) = &a.caption {
-            let middle = Point::new(
-                f64::midpoint(a.from.x, a.to.x),
-                f64::midpoint(a.from.y, a.to.y),
-            );
-            nodes.extend(caption.nodes(middle, BACKGROUND, measure));
+            nodes.extend(caption.nodes(a.middle(), BACKGROUND, measure));
         }
         let Some(label) = a.label.as_ref().filter(|l| !l.is_empty()) else {
             continue;
         };
         let (x, align, lines) = label_text_lines(
-            label_placement(a.from, a.to),
+            label_placement(a.from, a.start_toward()),
             ARROW_LABEL_SIZE,
             arrow_label_lines(label, measure),
         );
@@ -1784,6 +1921,7 @@ mod tests {
                 fill: "#eeeeee".into(),
                 text_color: "#000000".into(),
                 border: Some("#333333".into()),
+                font_size: None,
             }),
             ..ArrowLook::default()
         }];

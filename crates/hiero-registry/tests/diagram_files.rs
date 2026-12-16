@@ -401,6 +401,21 @@ fn canvas_sizes_from_before_are_ignored() {
     assert!(written["diagram"].get("canvasHeight").is_none());
 }
 
+#[test]
+fn a_bend_from_a_prototype_build_before_corners_is_ignored() {
+    let mut bent = physical();
+    let arrow = at(&mut bent, "/diagram/connections/0");
+    arrow.insert("bend".into(), json!({"x": -120, "y": 0}));
+    arrow.insert("routing".into(), json!("curved"));
+    arrow.insert("vertices".into(), json!([{"x": 170, "y": 200}]));
+    let diagram = diagram_from_file(&bent).unwrap_or_else(|e| panic!("{e}"));
+    let written: Value = serde_json::from_str(&diagram_file_json(&diagram)).unwrap();
+    let arrow = &written["diagram"]["connections"][0];
+    assert!(arrow.get("bend").is_none());
+    assert_eq!(arrow["routing"], json!("curved"));
+    assert_eq!(arrow["vertices"], json!([{"x": 170, "y": 200}]));
+}
+
 /// The conceptual file with two tags, the bot in both and the CRM in one, and a scene.
 fn tagged() -> Value {
     let mut file = conceptual();

@@ -1,8 +1,9 @@
 //! The physical diagram's kinds, element and arrow properties, and colours.
 
+use hiero_core::arrow_path::Routing;
 use hiero_core::count::InstanceCount;
 use hiero_core::figures::PhysicalFigure;
-use hiero_core::geometry::Size;
+use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{ColorScheme, KindInfo};
 use hiero_core::palette;
 use hiero_core::perspectives::Perspective;
@@ -186,6 +187,12 @@ pub struct PhysicalArrow {
     pub protocol: String,
     #[serde(default)]
     pub port: String,
+    /// How the arrow's line is shaped. Unset means straight.
+    #[serde(default, skip_serializing_if = "Routing::is_straight")]
+    pub routing: Routing,
+    /// The corners the line passes through, set by hand, in canvas pixels, from its start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vertices: Vec<Point>,
 }
 
 impl PhysicalArrow {

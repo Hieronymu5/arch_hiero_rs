@@ -96,6 +96,8 @@ pub enum Anchor {
 pub enum Marker {
     /// An arrow's head: 12 px.
     Arrowhead,
+    /// A lighter arrow's head, such as a physical diagram's: 10 px.
+    SmallArrowhead,
     /// The small head of a return arrow: 6 px.
     ReturnArrowhead,
 }
@@ -104,6 +106,7 @@ impl Marker {
     pub const fn size(self) -> f64 {
         match self {
             Self::Arrowhead => 12.0,
+            Self::SmallArrowhead => 10.0,
             Self::ReturnArrowhead => 6.0,
         }
     }

@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 
+use hiero_core::arrow_path::{AnchorContext, Bendable, End};
 use hiero_core::c4::{
     C4Shape, curved_edge_point, hexagon_edge_point, person_top_point, pipe_edge_point,
 };
@@ -118,6 +119,8 @@ pub struct DrawnArrow {
     pub source_id: ElementId,
     pub target_id: ElementId,
     pub look: ArrowLook,
+    /// Its line, and its ends as routed without corners, for bending it.
+    pub bend: Bendable,
 }
 
 /// Every relationship as a dashed line between its elements' facing sides, with its
@@ -154,20 +157,41 @@ pub fn drawn_arrows(eng: &Engine<C4>, layout: &[Laid<C4>]) -> Vec<DrawnArrow> {
             };
             let caption =
                 Caption::new(described.as_deref(), c.props.technology.as_deref()).scaled(scale);
-            let end = on_outline;
+            let context = match (source, target) {
+                (Some(s), Some(t)) => {
+                    let (s, t) = ((*s).clone(), (*t).clone());
+                    Some(
+                        AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
+                            on_outline(Some(if which == End::From { &s } else { &t }), side, point)
+                        }),
+                    )
+                }
+                _ => None,
+            };
+            let bend = Bendable::new(
+                (
+                    on_outline(source, route.from_side, route.from),
+                    route.from_side,
+                ),
+                (on_outline(target, route.to_side, route.to), route.to_side),
+                context,
+                &eng.route_of(c),
+            );
             Some(DrawnArrow {
                 id: c.id.clone(),
                 source_id: c.source_id.clone(),
                 target_id: c.target_id.clone(),
                 look: ArrowLook {
-                    from: end(source, route.from_side, route.from),
-                    to: end(target, route.to_side, route.to),
+                    from: bend.geometry.from,
+                    to: bend.geometry.to,
                     // An asynchronous relationship is dotted, the others dashed.
                     dashed: c.props.kind != Some(RelationshipKind::Async),
                     dotted: c.props.kind == Some(RelationshipKind::Async),
                     caption: (!caption.is_empty()).then_some(caption),
+                    geometry: bend.shown(),
                     ..ArrowLook::default()
                 },
+                bend,
             })
         })
         .collect()
