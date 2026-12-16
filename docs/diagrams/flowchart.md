@@ -52,7 +52,7 @@ has, so they're added in pairs: A, A, B, B. Nothing checks that they pair up.
 
 | Kind | Label | Default size | Can contain | Drawn as |
 |---|---|---|---|---|
-| `pool` | Pool | 1200×440 | lane | A square frame with a 40 px band across its top holding its name (top-left, 20 bold), in `#e6e9f0`; its lanes cover the rest |
+| `pool` | Pool | 1200×440 | lane | A square frame with a 40 px band across its top holding its name (left, 20 bold, centred up and down in the band, in exports too), in `#e6e9f0`; its lanes cover the rest |
 | `lane` | Lane | fills its pool: 200 tall as a row, 300 wide as a column | every step, notes, and connectors | A square band of the pool with its name in its top-left corner, over a 40 px header its steps stay below. Lanes alternate between `#ffffff` and `#f3f5f8`. |
 
 Names read across, never turned, so a lane's header runs across its top whichever way the

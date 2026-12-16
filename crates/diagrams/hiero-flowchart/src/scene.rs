@@ -47,6 +47,8 @@ pub fn look_of(element: &Laid<Flowchart>, alternate: bool) -> LookElement {
             }),
             border_color: Some(colors.border.into()),
             name_at: NameAt::TopLeft,
+            // A pool's name in the middle of its header; a lane's just under its top.
+            name_band: (kind == FlowchartKind::Pool).then_some(element.header),
             square: true,
             ..Look::new(Shape::Container)
         },
@@ -291,6 +293,40 @@ mod tests {
         assert!(svg.contains(">Yes</text>"));
         // The note's link is dotted, with no head.
         assert!(svg.contains(r#"stroke-dasharray="2 4""#));
+    }
+
+    #[test]
+    fn a_pools_name_is_centred_in_its_header_and_a_lanes_is_not() {
+        let e = Engine::<Flowchart>::new(
+            serde_json::from_value(serde_json::json!([
+                { "id": "p", "kind": "pool", "label": "Orders", "x": 0, "y": 0,
+                  "width": 800, "height": 300 },
+                { "id": "l", "kind": "lane", "label": "Shop", "parentId": "p", "x": 0, "y": 40,
+                  "width": 800, "height": 260 },
+            ]))
+            .unwrap(),
+            Vec::new(),
+            NoColors {},
+        )
+        .with_measure(&ESTIMATE);
+        let looks = looks(e.layout());
+        let band = |id: &str| {
+            looks
+                .iter()
+                .find(|l| l.id.as_str() == id)
+                .unwrap()
+                .look
+                .name_band
+        };
+        assert_eq!(band("p"), Some(40.0));
+        assert_eq!(band("l"), None);
+        // Its 26 px line sits 7 px down its 40 px header (its baseline at 26), while the lane's
+        // is 4 px under its top (at 40 + 23), in the SVG and in draw.io.
+        let svg = scene_to_svg("Test", &scene(&e));
+        assert!(svg.contains(r#"<text x="10" y="26""#), "{svg}");
+        assert!(svg.contains(r#"<text x="10" y="63""#), "{svg}");
+        let xml = to_drawio(&e, "Test", None);
+        assert!(xml.contains("spacingTop=5"), "{xml}");
     }
 
     #[test]
