@@ -667,6 +667,10 @@ fn tag_choice_id() -> egui::Id {
 const TAG_NAME_PADDING: f32 = 6.0;
 const TAG_NAME_MAX: f32 = 160.0;
 const CHEVRON: f32 = 10.0;
+/// The size of the names in the list of tags, as the current one's in the toolbar, and the
+/// most the list takes across before a name wraps.
+const TAG_MENU_FONT: f32 = 13.0;
+const TAG_MENU_WIDTH: f32 = 240.0;
 
 /// The toolbar's tag buttons, while editing a diagram with tags: the tag icon, which turns
 /// tagging with the current tag on and off, so clicking elements puts them in it or takes them
@@ -735,15 +739,29 @@ fn tag_buttons(
         .align(egui::RectAlign::BOTTOM_END)
         .show(|ui| {
             ui.label(RichText::new("Tag elements with").small().weak());
+            // Long names wrap, their lines closer together than the tags are, in the size of
+            // the tag's name in the toolbar.
+            ui.set_max_width(TAG_MENU_WIDTH);
+            ui.spacing_mut().button_padding = egui::vec2(8.0, 3.0);
             for (tag_id, tag_name) in &tags {
                 let current = tag_id == id;
                 let text = format!("{}  {tag_name}", if current { "✓" } else { "   " });
+                let text = RichText::new(text)
+                    .font(fonts::font_id(
+                        TAG_MENU_FONT,
+                        hiero_core::text::Weight::Regular,
+                    ))
+                    .line_height(Some((TAG_MENU_FONT * 1.2).round()));
                 let text = if current {
-                    RichText::new(text).color(palette(ui).accent).strong()
+                    text.color(palette(ui).accent).strong()
                 } else {
-                    RichText::new(text)
+                    text
                 };
-                if ui.button(text).clicked() {
+                let button = egui::Button::new(text)
+                    .wrap()
+                    .min_size(egui::vec2(0.0, 24.0))
+                    .corner_radius(6.0);
+                if ui.add(button).clicked() {
                     chosen = Some(tag_id.clone());
                 }
             }
