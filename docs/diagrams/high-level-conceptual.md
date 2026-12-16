@@ -14,8 +14,9 @@ block and group a solid or dashed border.
 ## Elements
 
 The palette offers **Actors**, **Block**, and **Group**. A block is whatever the picture needs a box for: an application, a concept, a chapter, a team. It was called an application at first, and `application` is still read as `block`, so older diagrams and files open unchanged. All sizes are in canvas pixels
-and multiples of the 20 px grid. All are resizable and have a name; each
-can also have a description.
+and multiples of the 20 px grid, except a group's, which resizes in 10 px half steps (by its
+handles, the arrow keys, or an agent) to match the half-grid positions of what it holds. All are
+resizable and have a name; each can also have a description.
 
 | Kind | Label | Default size | Can contain | Drawn as |
 |---|---|---|---|---|
@@ -107,6 +108,7 @@ Rust shape: `Element<HighLevelKind, HighLevelProps>` and `Connection<BlockArrow>
 
 - [x] Palette: Actors, Block, Group
 - [x] Groups hold blocks and other groups, and can be empty
+- [x] Groups resize in 10 px half steps; blocks and actors keep whole grid sizes
 - [x] A group's name at its top, or in its middle while it's empty
 - [x] A color on every element: blue, green, red, yellow, or grey
 - [x] A font size on every element, a group's header growing to fit it

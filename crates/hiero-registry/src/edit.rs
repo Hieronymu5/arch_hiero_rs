@@ -67,7 +67,8 @@ pub enum EditOp {
         x: f64,
         y: f64,
     },
-    /// Resizes a resizable element, keeping its top-left corner. Sizes snap to the 20 px grid.
+    /// Resizes a resizable element, keeping its top-left corner. Sizes snap to the 20 px grid, or
+    /// to 10 px for a group on a high level conceptual diagram.
     ResizeElement {
         id: String,
         width: f64,

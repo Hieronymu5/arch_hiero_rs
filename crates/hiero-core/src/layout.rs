@@ -4,7 +4,7 @@
 use crate::geometry::{
     CANVAS_MARGIN, GRID, MIN_CANVAS, Point, Rect, Size, max_of, min_of, snap, snap_by,
 };
-use crate::name_size::on_grid;
+use crate::name_size::on_grid_by;
 
 /// `value` with a negative zero made positive, so it's written as `0`.
 fn unsigned_zero(value: f64) -> f64 {
@@ -138,13 +138,15 @@ pub fn snap_to_grid_by(p: Point, step: f64) -> Point {
     )
 }
 
-/// The size an element can be resized to: snapped to whole grid steps, and no smaller than
-/// `min_size` or than needed to hold its children (for a container).
+/// The size an element can be resized to: snapped to multiples of `step` (usually a whole grid
+/// square), and no smaller than `min_size` or than needed to hold its children (for a
+/// container).
 pub fn resize_element(
     element: &ContainerRect,
     desired: Size,
     min_size: Size,
     children: &[Rect],
+    step: f64,
 ) -> Size {
     let min = fit_container(
         &ContainerRect {
@@ -154,15 +156,16 @@ pub fn resize_element(
         children,
     );
     Size::new(
-        snap(desired.width).max(on_grid(min.width)),
-        snap(desired.height).max(on_grid(min.height)),
+        snap_by(desired.width, step).max(on_grid_by(min.width, step)),
+        snap_by(desired.height, step).max(on_grid_by(min.height, step)),
     )
 }
 
 /// Where an element goes when it's resized by moving its top-left corner to `desired`: its
-/// bottom-right corner stays put. Its width and height change in whole grid steps, so they stay
-/// whole even for an element at a half-grid position, and, when there are `bounds` (such as the
-/// content area of the element's container), the corner stays inside them. It can't come so
+/// bottom-right corner stays put. Its width and height change in multiples of `step` (usually a
+/// whole grid square, so they stay whole even for an element at a half-grid position), and, when
+/// there are `bounds` (such as the content area of the element's container), the corner stays
+/// inside them. It can't come so
 /// close to the bottom-right corner that the element is smaller than `min_size`, and a
 /// container's corner stays clear of its children.
 pub fn resize_from_top_left(
@@ -171,6 +174,7 @@ pub fn resize_from_top_left(
     min_size: Size,
     children: &[Rect],
     bounds: Option<Rect>,
+    step: f64,
 ) -> Rect {
     let r = element.rect;
     let right = r.right();
@@ -179,20 +183,20 @@ pub fn resize_from_top_left(
         right - min_size.width,
         children.iter().map(|c| c.x - element.padding),
     );
-    let max_x = right - on_grid(right - max_x);
+    let max_x = right - on_grid_by(right - max_x, step);
     let max_y = min_of(
         bottom - min_size.height,
         children.iter().map(|c| c.y - element.header),
     );
-    let max_y = bottom - on_grid(bottom - max_y);
-    // The furthest whole grid steps from the far edges that stay inside the bounds.
+    let max_y = bottom - on_grid_by(bottom - max_y, step);
+    // The furthest whole steps from the far edges that stay inside the bounds.
     let (low_x, low_y) = bounds.map_or((f64::NEG_INFINITY, f64::NEG_INFINITY), |b| {
         (
-            right - ((right - b.x) / GRID).floor() * GRID,
-            bottom - ((bottom - b.y) / GRID).floor() * GRID,
+            right - ((right - b.x) / step).floor() * step,
+            bottom - ((bottom - b.y) / step).floor() * step,
         )
     });
-    let snap_from = |origin: f64, value: f64| origin + snap(value - origin);
+    let snap_from = |origin: f64, value: f64| origin + snap_by(value - origin, step);
     let x = unsigned_zero(snap_from(r.x, desired.x).max(low_x).min(max_x));
     let y = unsigned_zero(snap_from(r.y, desired.y).max(low_y).min(max_y));
     Rect::new(x, y, right - x, bottom - y)
@@ -440,6 +444,7 @@ mod tests {
             MIN_CONTAINER_SIZE,
             &[],
             None,
+            GRID,
         );
         assert_eq!(r, Rect::new(60.0, 60.0, 340.0, 240.0));
         // With no container to stay in, it can go past the origin.
@@ -449,6 +454,7 @@ mod tests {
             MIN_CONTAINER_SIZE,
             &[],
             None,
+            GRID,
         );
         assert_eq!(r, Rect::new(-60.0, -40.0, 460.0, 340.0));
     }
@@ -457,7 +463,14 @@ mod tests {
     fn resizing_from_a_half_grid_position_keeps_whole_grid_sizes() {
         let half = ContainerRect::plain(Rect::new(90.0, 90.0, 160.0, 80.0));
         // Grown left and up by a grid step, it stays on its half steps.
-        let r = resize_from_top_left(&half, Point::new(70.0, 70.0), MIN_ELEMENT_SIZE, &[], None);
+        let r = resize_from_top_left(
+            &half,
+            Point::new(70.0, 70.0),
+            MIN_ELEMENT_SIZE,
+            &[],
+            None,
+            GRID,
+        );
         assert_eq!(r, Rect::new(70.0, 70.0, 180.0, 100.0));
         // Kept inside a lane on whole steps, it stops a whole number of steps from its far edges.
         let lane = Rect::new(40.0, 80.0, 400.0, 200.0);
@@ -467,10 +480,17 @@ mod tests {
             MIN_ELEMENT_SIZE,
             &[],
             Some(lane),
+            GRID,
         );
         assert_eq!(r, Rect::new(50.0, 90.0, 200.0, 80.0));
         // Its smallest is rounded up to whole steps too.
-        let s = resize_element(&half, Size::new(10.0, 10.0), Size::new(110.0, 50.0), &[]);
+        let s = resize_element(
+            &half,
+            Size::new(10.0, 10.0),
+            Size::new(110.0, 50.0),
+            &[],
+            GRID,
+        );
         assert_eq!(s, Size::new(120.0, 60.0));
     }
 
@@ -482,8 +502,51 @@ mod tests {
             Size::new(10.0, 10.0),
             MIN_CONTAINER_SIZE,
             &[Rect::new(20.0, 40.0, 240.0, 60.0)],
+            GRID,
         );
         assert_eq!(s, Size::new(280.0, 120.0));
+    }
+
+    #[test]
+    fn resizing_in_half_steps() {
+        let half = ContainerRect::plain(Rect::new(90.0, 90.0, 300.0, 200.0));
+        // From the bottom right, sizes snap to 10 px, and the smallest is rounded up to it.
+        let s = resize_element(
+            &half,
+            Size::new(334.0, 216.0),
+            MIN_CONTAINER_SIZE,
+            &[],
+            GRID / 2.0,
+        );
+        assert_eq!(s, Size::new(330.0, 220.0));
+        let s = resize_element(
+            &half,
+            Size::new(10.0, 10.0),
+            Size::new(115.0, 55.0),
+            &[],
+            GRID / 2.0,
+        );
+        assert_eq!(s, Size::new(120.0, 60.0));
+        // From the top left, it moves by half steps, its bottom right staying put.
+        let r = resize_from_top_left(
+            &half,
+            Point::new(80.0, 80.0),
+            MIN_CONTAINER_SIZE,
+            &[],
+            None,
+            GRID / 2.0,
+        );
+        assert_eq!(r, Rect::new(80.0, 80.0, 310.0, 210.0));
+        // Kept inside its container, it stops a whole number of half steps from its far edges.
+        let r = resize_from_top_left(
+            &half,
+            Point::new(0.0, 0.0),
+            MIN_CONTAINER_SIZE,
+            &[],
+            Some(Rect::new(35.0, 45.0, 500.0, 400.0)),
+            GRID / 2.0,
+        );
+        assert_eq!(r, Rect::new(40.0, 50.0, 350.0, 240.0));
     }
 
     #[test]

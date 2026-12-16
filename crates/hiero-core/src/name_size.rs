@@ -107,7 +107,12 @@ pub fn fit_description_where(
 
 /// `height` rounded up to the grid.
 pub fn on_grid(height: f64) -> f64 {
-    (height / GRID).ceil() * GRID
+    on_grid_by(height, GRID)
+}
+
+/// `height` rounded up to multiples of `step`, such as half a grid square.
+pub fn on_grid_by(height: f64, step: f64) -> f64 {
+    (height / step).ceil() * step
 }
 
 /// Checks a font size: a whole number of pixels, from `FONT_SIZE_MIN` to `FONT_SIZE_MAX`.

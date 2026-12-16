@@ -464,6 +464,13 @@ pub trait DiagramType: Sized + 'static {
         MOVE_STEP
     }
 
+    /// The grid `element`'s width and height snap to when it's resized, by its handles, the
+    /// arrow keys, or an agent: a whole grid square, unless the type gives it another, such as
+    /// half a square for a high level conceptual group.
+    fn resize_step(_element: &El<Self>) -> f64 {
+        GRID
+    }
+
     /// Whether an element holds others.
     fn holds_elements(_element: &El<Self>, info: &'static KindInfo<Self::Kind>) -> bool {
         !info.can_contain.is_empty()
@@ -1941,9 +1948,16 @@ impl<T: DiagramType> Engine<T> {
             unbounded,
         } = T::resize_limits(self, element);
         let r = element.rect;
+        let step = T::resize_step(&element.el);
         if corner == Corner::BottomRight {
             let desired = Size::new(r.width + delta.x, r.height + delta.y);
-            let size = resize_element(&element.container_rect(), desired, min_size, &children);
+            let size = resize_element(
+                &element.container_rect(),
+                desired,
+                min_size,
+                &children,
+                step,
+            );
             return Rect::from_parts(r.position(), size);
         }
         let parent = element
@@ -1959,15 +1973,18 @@ impl<T: DiagramType> Engine<T> {
             min_size,
             &children,
             parent,
+            step,
         )
     }
 
-    /// An arrow key on a resize handle: moves that corner by a grid step.
+    /// An arrow key on a resize handle: moves that corner by the element's resize step, or five
+    /// grid squares with Shift.
     pub fn resize_key(&mut self, id: &ElementId, corner: Corner, dir: Dir, shift: bool) {
         let Some(element) = self.laid(id).cloned() else {
             return;
         };
-        let rect = self.resize_bounds(&element, corner, dir.offset(shift));
+        let step = T::resize_step(&element.el);
+        let rect = self.resize_bounds(&element, corner, dir.offset_by(step, shift));
         self.commit_resize(id, rect);
     }
 

@@ -5,6 +5,7 @@ use hiero_core::engine::{
     DiagramType, El, Engine, Laid, descendant_ids, list_labels, validate_label, validate_length,
 };
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
+use hiero_core::geometry::GRID;
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
 
 use crate::model::{
@@ -199,6 +200,15 @@ impl DiagramType for HighLevel {
         )
     }
 
+    /// Groups resize in half grid squares, as the blocks they hold move, while blocks and actors
+    /// keep whole grid sizes.
+    fn resize_step(element: &El<Self>) -> f64 {
+        match element.kind {
+            HighLevelKind::Group => GRID / 2.0,
+            HighLevelKind::Block | HighLevelKind::Actors => GRID,
+        }
+    }
+
     fn palette() -> &'static [KindInfo<HighLevelKind>] {
         &PALETTE
     }
@@ -294,6 +304,29 @@ mod tests {
         assert_eq!(rect(&e), Rect::new(90.0, 90.0, 160.0 + 20.0, 80.0));
         e.resize_key(&at, Corner::TopLeft, Dir::Left, false);
         assert_eq!(rect(&e), Rect::new(70.0, 90.0, 160.0 + 40.0, 80.0));
+    }
+
+    #[test]
+    fn groups_resize_in_half_grid_steps() {
+        use hiero_core::engine::{Corner, Dir};
+        let mut e = test_engine();
+        e.add_at_free_position(HighLevelKind::Group);
+        let at = id("id1");
+        let before = e.laid(&at).unwrap().rect;
+        let rect = |e: &Engine<_>| e.laid(&at).unwrap().rect;
+        e.resize_key(&at, Corner::BottomRight, Dir::Right, false);
+        assert_eq!(rect(&e).width, before.width + 10.0);
+        e.resize_key(&at, Corner::TopLeft, Dir::Up, false);
+        assert_eq!(rect(&e).y, before.y - 10.0);
+        assert_eq!(rect(&e).height, before.height + 10.0);
+        // Shift still moves the corner by five grid squares.
+        e.resize_key(&at, Corner::BottomRight, Dir::Down, true);
+        assert_eq!(rect(&e).height, before.height + 110.0);
+        // Dragged, its size snaps to 10 px.
+        let laid = e.laid(&at).unwrap().clone();
+        let r = e.resize_bounds(&laid, Corner::BottomRight, Point::new(13.0, -4.0));
+        assert_eq!(r.width, laid.rect.width + 10.0);
+        assert_eq!(r.height, laid.rect.height);
     }
 
     #[test]
