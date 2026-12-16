@@ -286,6 +286,19 @@ pub fn type_pill(
     type_pill_in_line(ui, label, colors, padding, weight, f32::INFINITY)
 }
 
+/// As [`type_pill`], but drawn `raise` points above where it's laid out, leaving the layout as
+/// it was.
+pub fn type_pill_raised(
+    ui: &mut Ui,
+    label: &str,
+    colors: PillColors,
+    padding: egui::Vec2,
+    weight: hiero_core::text::Weight,
+    raise: f32,
+) -> egui::Response {
+    pill(ui, label, colors, padding, weight, f32::INFINITY, raise)
+}
+
 /// As [`type_pill`], but taking up no more than `line` points of height, such as beside a title,
 /// so the line isn't made taller: a taller pill is centred on it, reaching past it a little.
 pub fn type_pill_in_line(
@@ -295,6 +308,18 @@ pub fn type_pill_in_line(
     padding: egui::Vec2,
     weight: hiero_core::text::Weight,
     line: f32,
+) -> egui::Response {
+    pill(ui, label, colors, padding, weight, line, 0.0)
+}
+
+fn pill(
+    ui: &mut Ui,
+    label: &str,
+    colors: PillColors,
+    padding: egui::Vec2,
+    weight: hiero_core::text::Weight,
+    line: f32,
+    raise: f32,
 ) -> egui::Response {
     /// The dot, as the prototype's 0.4375rem, and the gap after it.
     const DOT: f32 = 7.0;
@@ -310,7 +335,7 @@ pub fn type_pill_in_line(
     let (space, response) =
         ui.allocate_exact_size(egui::vec2(size.x, size.y.min(line)), egui::Sense::hover());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, label));
-    let rect = egui::Rect::from_center_size(space.center(), size);
+    let rect = egui::Rect::from_center_size(space.center() - egui::vec2(0.0, raise), size);
     let painter = ui.painter();
     painter.rect(
         rect,

@@ -19,7 +19,9 @@ use hiero_editor::{DiagramEditor, fonts};
 use hiero_store::Status;
 
 use crate::app::{App, DetailsForm, DetailsTab, Dialog, ExportFormat, Outcome, Page, TagsForm};
-use crate::brand::{HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill, type_pill_in_line};
+use crate::brand::{
+    HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill, type_pill_in_line, type_pill_raised,
+};
 use crate::format::date;
 use crate::list_sort::{Column, ListSort, tree_rows};
 use crate::trail::{NAME_MAX, abbreviate, trail};
@@ -1384,6 +1386,10 @@ const LIST_TEXT_GROWTH: f32 = 2.0;
 /// text.
 const LIST_BUTTON_RAISE: f32 = 1.0;
 
+/// How far the list's type and status pills are drawn above the middle of their row, as the
+/// prototype nudges its type badge up 2px.
+const LIST_PILL_RAISE: f32 = 2.0;
+
 /// The room between a page's table, such as the diagram list, and the scroll bar on its right.
 const TABLE_SCROLL_GAP: f32 = 16.0;
 
@@ -2131,12 +2137,13 @@ impl App {
             start(ui);
             ui.horizontal(|ui| {
                 ui.set_min_width(headings[1]);
-                type_pill(
+                type_pill_raised(
                     ui,
                     &row.type_label(),
                     TypeTone::of(row.meta.diagram_type).on_page(dark, brightness),
                     egui::vec2(9.0, 2.0),
                     hiero_core::text::Weight::SemiBold,
+                    LIST_PILL_RAISE,
                 );
             });
             start(ui);
@@ -2148,12 +2155,13 @@ impl App {
             start(ui);
             ui.horizontal(|ui| {
                 ui.set_min_width(headings[3]);
-                type_pill(
+                type_pill_raised(
                     ui,
                     &row.status.label(),
                     status_tone(row.status).on_page(dark, brightness),
                     egui::vec2(9.0, 2.0),
                     hiero_core::text::Weight::SemiBold,
+                    LIST_PILL_RAISE,
                 );
             });
             // Raised a little: centred on the row, they look low beside its text, whose letters
