@@ -2102,12 +2102,13 @@ mod tests {
     #[test]
     fn samples_have_medium_lines() {
         for sample in seed_diagrams() {
-            assert_eq!(
-                sample.line_weight(),
-                LineWeight::Medium,
-                "{}",
-                sample.meta.name
-            );
+            // But the physical sample, drawn thin.
+            let expected = if sample.meta.name == "Website Example - Active - Active" {
+                LineWeight::Thin
+            } else {
+                LineWeight::Medium
+            };
+            assert_eq!(sample.line_weight(), expected, "{}", sample.meta.name);
         }
         assert_eq!(seed_diagrams().len(), 20);
     }

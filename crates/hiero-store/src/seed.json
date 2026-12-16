@@ -1509,99 +1509,99 @@
     "id": "d1a6a000-0000-4000-8000-000000000003",
     "name": "Website Example - Active - Active",
     "type": "physical",
-    "lineWeight": "medium",
+    "lineWeight": "thin",
     "description": "Example of an Active - Active Web Application with a Reverse Proxy Spring Boot Application with Database Relplication.",
     "elements": [
       {
-        "height": 1020,
+        "height": 600,
         "id": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
         "kind": "network",
         "label": "NORTH",
-        "width": 420,
+        "width": 280,
         "x": 20,
-        "y": 420
+        "y": 240
       },
       {
         "firewall": true,
-        "height": 420,
+        "height": 260,
         "id": "5ea8f423-0869-4f4e-b80f-97e327b18a5d",
         "kind": "zone",
         "label": "Perimeter",
         "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
-        "width": 420,
+        "width": 280,
         "x": 20,
-        "y": 460
+        "y": 280
       },
       {
         "firewall": true,
-        "height": 300,
+        "height": 140,
         "id": "f252c303-b37d-4d81-9273-a50f9b2bc83c",
         "kind": "zone",
         "label": "Business",
         "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
-        "width": 420,
+        "width": 280,
         "x": 20,
-        "y": 880
+        "y": 540
       },
       {
         "firewall": true,
-        "height": 260,
+        "height": 160,
         "id": "8aa1db04-43a4-445b-98b5-ba3a1661abdc",
         "kind": "zone",
         "label": "Restricted",
         "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
-        "width": 420,
+        "width": 280,
         "x": 20,
-        "y": 1180
+        "y": 680
       },
       {
-        "height": 1020,
+        "height": 600,
         "id": "0dd51059-a93b-4294-896a-3d132e2c1897",
         "kind": "network",
         "label": "SOUTH",
-        "width": 420,
-        "x": 440,
-        "y": 420
-      },
-      {
-        "firewall": true,
-        "height": 420,
-        "id": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b",
-        "kind": "zone",
-        "label": "Perimeter",
-        "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
-        "width": 420,
-        "x": 440,
-        "y": 460
-      },
-      {
-        "firewall": true,
-        "height": 300,
-        "id": "e47cd309-bfb6-461c-8e4b-309d2100137c",
-        "kind": "zone",
-        "label": "Business",
-        "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
-        "width": 420,
-        "x": 440,
-        "y": 880
+        "width": 280,
+        "x": 300,
+        "y": 240
       },
       {
         "firewall": true,
         "height": 260,
+        "id": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b",
+        "kind": "zone",
+        "label": "Perimeter",
+        "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
+        "width": 280,
+        "x": 300,
+        "y": 280
+      },
+      {
+        "firewall": true,
+        "height": 140,
+        "id": "e47cd309-bfb6-461c-8e4b-309d2100137c",
+        "kind": "zone",
+        "label": "Business",
+        "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
+        "width": 280,
+        "x": 300,
+        "y": 540
+      },
+      {
+        "firewall": true,
+        "height": 160,
         "id": "376efe6d-1ed1-40ec-b66b-0e097814510a",
         "kind": "zone",
         "label": "Restricted",
         "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
-        "width": 420,
-        "x": 440,
-        "y": 1180
+        "width": 280,
+        "x": 300,
+        "y": 680
       },
       {
-        "height": 180,
+        "height": 100,
         "id": "e28f54b3-3164-4e66-8ea6-50cebf43d338",
         "kind": "zone",
         "label": "End User Zone",
-        "width": 840,
+        "width": 560,
         "x": 20,
         "y": 20,
         "zoneColor": "green"
@@ -1610,17 +1610,16 @@
         "id": "ba62f793-549e-4d38-8ae7-917e6f2454b8",
         "kind": "user",
         "label": "User",
-        "parentId": "e28f54b3-3164-4e66-8ea6-50cebf43d338",
-        "x": 380,
-        "y": 60
+        "x": 240,
+        "y": 40,
+        "parentId": "e28f54b3-3164-4e66-8ea6-50cebf43d338"
       },
       {
         "id": "c0c14e3e-06a5-45fd-bf60-91bd32f5682c",
         "kind": "load-balancer",
         "label": "GTM",
-        "parentId": "4d26af39-28f9-45cc-81cc-bdec5133f690",
-        "x": 380,
-        "y": 260,
+        "x": 240,
+        "y": 150,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -1664,16 +1663,17 @@
             "description": "Managed Cloudflare global edge service.",
             "color": "blue"
           }
-        ]
+        ],
+        "parentId": "4d26af39-28f9-45cc-81cc-bdec5133f690"
       },
       {
-        "height": 180,
+        "height": 100,
         "id": "4d26af39-28f9-45cc-81cc-bdec5133f690",
         "kind": "zone",
         "label": "Cloudflare",
-        "width": 840,
+        "width": 560,
         "x": 20,
-        "y": 220,
+        "y": 130,
         "zoneColor": "yellow"
       },
       {
@@ -1681,8 +1681,8 @@
         "instanceCount": 10,
         "kind": "server",
         "label": "HTTP Server",
-        "x": 160,
-        "y": 720,
+        "x": 100,
+        "y": 420,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -1744,15 +1744,16 @@
             "description": "Stateless containerized web servers.",
             "color": "blue"
           }
-        ]
+        ],
+        "parentId": "5ea8f423-0869-4f4e-b80f-97e327b18a5d"
       },
       {
         "id": "00310b73-326a-4d36-97d2-c6216de537d8",
         "instanceCount": 10,
         "kind": "server",
         "label": "HTTP Server",
-        "x": 600,
-        "y": 720,
+        "x": 380,
+        "y": 420,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -1814,15 +1815,15 @@
             "description": "Stateless containerized web servers.",
             "color": "blue"
           }
-        ]
+        ],
+        "parentId": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b"
       },
       {
         "id": "e7a45bda-baaa-48d4-900a-c2119850546c",
         "kind": "load-balancer",
         "label": "Load Balancer",
-        "parentId": "5ea8f423-0869-4f4e-b80f-97e327b18a5d",
-        "x": 160,
-        "y": 500,
+        "x": 100,
+        "y": 310,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -1872,15 +1873,15 @@
             "description": "Dedicated HA virtual appliances in Perimeter zone.",
             "color": "grey"
           }
-        ]
+        ],
+        "parentId": "5ea8f423-0869-4f4e-b80f-97e327b18a5d"
       },
       {
         "id": "d1bea4c3-d38e-4636-a5f3-216f3b63eb16",
         "kind": "load-balancer",
         "label": "Load Balancer",
-        "parentId": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b",
-        "x": 600,
-        "y": 500,
+        "x": 380,
+        "y": 310,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -1930,17 +1931,17 @@
             "description": "Dedicated HA virtual appliances in Perimeter zone.",
             "color": "grey"
           }
-        ]
+        ],
+        "parentId": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b"
       },
       {
         "id": "2f1ebed0-3fed-472a-989b-677601ad33b7",
         "instanceCount": "50+",
         "kind": "server",
         "label": "Spring Boot",
-        "parentId": "f252c303-b37d-4d81-9273-a50f9b2bc83c",
         "serverType": "container",
-        "x": 160,
-        "y": 1000,
+        "x": 100,
+        "y": 580,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -2002,17 +2003,17 @@
             "description": "Containerized Spring Boot pods.",
             "color": "blue"
           }
-        ]
+        ],
+        "parentId": "f252c303-b37d-4d81-9273-a50f9b2bc83c"
       },
       {
         "id": "395bdd2a-5c9f-4a95-9b66-0a0dd009cd3c",
         "instanceCount": "50+",
         "kind": "server",
         "label": "Spring Boot",
-        "parentId": "e47cd309-bfb6-461c-8e4b-309d2100137c",
         "serverType": "container",
-        "x": 600,
-        "y": 1000,
+        "x": 380,
+        "y": 580,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -2074,7 +2075,8 @@
             "description": "Containerized Spring Boot pods.",
             "color": "blue"
           }
-        ]
+        ],
+        "parentId": "e47cd309-bfb6-461c-8e4b-309d2100137c"
       },
       {
         "databaseType": "mysql",
@@ -2082,9 +2084,8 @@
         "instanceCount": 3,
         "kind": "database",
         "label": "MySQL",
-        "parentId": "8aa1db04-43a4-445b-98b5-ba3a1661abdc",
-        "x": 160,
-        "y": 1300,
+        "x": 100,
+        "y": 740,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -2146,7 +2147,8 @@
             "description": "Dedicated bare-metal database servers for predictable IOPS.",
             "color": "grey"
           }
-        ]
+        ],
+        "parentId": "8aa1db04-43a4-445b-98b5-ba3a1661abdc"
       },
       {
         "databaseType": "mysql",
@@ -2154,9 +2156,8 @@
         "instanceCount": 3,
         "kind": "database",
         "label": "MySQL",
-        "parentId": "376efe6d-1ed1-40ec-b66b-0e097814510a",
-        "x": 600,
-        "y": 1300,
+        "x": 380,
+        "y": 740,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -2218,14 +2219,15 @@
             "description": "Dedicated bare-metal database servers for predictable IOPS.",
             "color": "grey"
           }
-        ]
+        ],
+        "parentId": "376efe6d-1ed1-40ec-b66b-0e097814510a"
       },
       {
         "id": "a84eaed8-0f54-495b-aae9-36dd0bd6c6c2",
         "kind": "gateway",
         "label": "Gateway",
-        "x": 380,
-        "y": 1300,
+        "x": 240,
+        "y": 740,
         "perspectives": [
           {
             "name": "DR Pattern",
@@ -2344,14 +2346,14 @@
       },
       {
         "id": "4e308a8a-3afa-469e-9dda-1b72bf6039a6",
-        "port": "443",
+        "port": "8443",
         "protocol": "HTTPS",
         "sourceId": "e40e9438-0eaf-41e4-b49a-4838832f0521",
         "targetId": "2f1ebed0-3fed-472a-989b-677601ad33b7"
       },
       {
         "id": "6685fb06-a501-493b-8019-783c9e41f660",
-        "port": "443",
+        "port": "8443",
         "protocol": "HTTPS",
         "sourceId": "00310b73-326a-4d36-97d2-c6216de537d8",
         "targetId": "395bdd2a-5c9f-4a95-9b66-0a0dd009cd3c"
@@ -2361,18 +2363,32 @@
         "port": "443",
         "protocol": "HTTPS",
         "sourceId": "c0c14e3e-06a5-45fd-bf60-91bd32f5682c",
-        "targetId": "e7a45bda-baaa-48d4-900a-c2119850546c"
+        "targetId": "e7a45bda-baaa-48d4-900a-c2119850546c",
+        "routing": "curved",
+        "vertices": [
+          {
+            "x": 180,
+            "y": 200
+          }
+        ]
       },
       {
         "id": "d1c36e92-77e1-4984-990c-74e2728de550",
         "port": "443",
         "protocol": "HTTPS",
         "sourceId": "c0c14e3e-06a5-45fd-bf60-91bd32f5682c",
-        "targetId": "d1bea4c3-d38e-4636-a5f3-216f3b63eb16"
+        "targetId": "d1bea4c3-d38e-4636-a5f3-216f3b63eb16",
+        "routing": "curved",
+        "vertices": [
+          {
+            "x": 420,
+            "y": 200
+          }
+        ]
       }
     ],
-    "createdAt": "2026-10-01T09:00:00.000Z",
-    "updatedAt": "2026-10-30T22:43:34.358Z"
+    "createdAt": "2026-12-14T21:55:30.471Z",
+    "updatedAt": "2026-12-16T04:01:52.629Z"
   },
   {
     "id": "6edb8f79-4665-4909-a41d-4100ea2645ec",
