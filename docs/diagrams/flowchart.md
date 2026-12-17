@@ -105,6 +105,7 @@ purpose so the two can differ (lanes can run either way, for one).
 | Name | all | Required, at most 100 characters (connector: at most 3) |
 | Color | steps, note, connector | Radio, with a swatch of each: *Blue*, *Green*, *Red*, *Yellow*, *Orange*, *Purple*, *Teal*, *Cream*, *Grey*, or *White*. Stored as `color`, left out at the kind's own (below). |
 | Orientation | pool | Radio: *Horizontal* or *Vertical*. Stored as `orientation`: `"vertical"`, left out for horizontal. |
+| Title alignment | pool, lane | Radio: *Left*, *Center*, or *Right*: where the name sits across its top (a pool's still centred up and down in its header), on the canvas, while typing it in place, and in exports. Stored as `nameAlign`: `"center"` or `"right"`, left out for left. |
 | Lane | steps, note, connector | The lane it's in, or none |
 | Arrows list and Add arrow to | steps | Same as the other types |
 
@@ -185,6 +186,7 @@ lane has it inside its top-right corner, as containers do in the other types.
 ```jsonc
 // element props
 { "orientation": "vertical" }                        // pool; omit for horizontal (steps have none)
+{ "nameAlign": "center" }                            // pool or lane: "center" or "right"; omit for left
 // connection props
 { "label": "Yes" }                                   // omit when blank
 ```
@@ -208,6 +210,7 @@ A lane's position in its pool is its order in the elements, as with zones.
 - [x] Line thickness, a canvas that grows with what's on it, view mode, sub diagrams and links, cut/copy/paste (shared)
 - [x] Positions on half grid steps, sizes on whole ones
 - [x] SVG and draw.io export
+- [x] Title alignment of pools and lanes: left, centre, or right
 - [x] MCP: `list_diagram_types`, the `arch-hiero://types/flowchart` resource, `edit_diagram`
 
 ## Later

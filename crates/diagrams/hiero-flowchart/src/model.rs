@@ -239,6 +239,27 @@ impl Orientation {
     }
 }
 
+/// How a pool's or lane's title is aligned across its top. Unset means left.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum NameAlign {
+    Center,
+    Right,
+}
+
+impl NameAlign {
+    /// Every choice, left first.
+    pub const CHOICES: [Option<Self>; 3] = [None, Some(Self::Center), Some(Self::Right)];
+
+    pub const fn label(align: Option<Self>) -> &'static str {
+        match align {
+            None => "Left",
+            Some(Self::Center) => "Center",
+            Some(Self::Right) => "Right",
+        }
+    }
+}
+
 /// What a flowchart element has beyond the common fields.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -246,6 +267,9 @@ pub struct FlowchartProps {
     /// Which way a pool's lanes run: unset is horizontally.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub orientation: Option<Orientation>,
+    /// How a pool's or lane's title is aligned across its top: unset is left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name_align: Option<NameAlign>,
     /// A step's colour: unset is its kind's own. A pool and a lane have none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub color: Option<FlowColor>,

@@ -37,8 +37,8 @@ struct TextLook {
     /// In canvas pixels.
     size: f64,
     weight: Weight,
-    /// Whether it starts at its left, rather than being centred.
-    start: bool,
+    /// Where it's anchored: at its left, its middle, or its right.
+    anchor: Anchor,
 }
 
 /// Where a field goes, when the text it types over is drawn somewhere.
@@ -78,7 +78,7 @@ fn field_over(
     let look = TextLook {
         size: first.size,
         weight: first.weight,
-        start: first.anchor == Anchor::Start,
+        anchor: first.anchor,
     };
     let (pad_x, pad_y) = if place.multiline { PAD_MULTILINE } else { PAD };
     let one_line = place
@@ -87,10 +87,10 @@ fn field_over(
         .map_or(0.0, |text| measure.width(text, look.size, look.weight));
     let text_width = (right - left).max(one_line) + pad_x * 2.0;
     let mut width = text_width.max(place.min_width);
-    let mut x = if look.start {
-        left - pad_x
-    } else {
-        f64::midpoint(left, right) - width / 2.0
+    let mut x = match look.anchor {
+        Anchor::Start => left - pad_x,
+        Anchor::Middle => f64::midpoint(left, right) - width / 2.0,
+        Anchor::End => right + pad_x - width,
     };
     if let Some((within_x, within_width)) = place.within {
         width = width.min(within_width.max(text_width));
@@ -400,17 +400,23 @@ impl<T: DiagramView> Editor<T> {
             } else {
                 Weight::Bold
             },
-            start: false,
+            anchor: Anchor::Middle,
         });
         #[expect(clippy::cast_possible_truncation, reason = "a font size")]
         let size = ((look.size as f32) * xf.zoom).max(8.0);
         let font = crate::fonts::font_id(size, look.weight);
-        let align = match (look.start, multiline) {
-            (true, true) => egui::Align2::LEFT_TOP,
-            (true, false) => egui::Align2::LEFT_CENTER,
-            (false, true) => egui::Align2::CENTER_TOP,
-            (false, false) => egui::Align2::CENTER_CENTER,
-        };
+        let align = egui::Align2([
+            match look.anchor {
+                Anchor::Start => egui::Align::LEFT,
+                Anchor::Middle => egui::Align::Center,
+                Anchor::End => egui::Align::RIGHT,
+            },
+            if multiline {
+                egui::Align::TOP
+            } else {
+                egui::Align::Center
+            },
+        ]);
         // In a description, Enter saves, as in a one-line field, and Shift+Enter starts a new
         // line.
         let enter = multiline

@@ -970,8 +970,15 @@ pub fn diagram_to_drawio(
                 if matches!(look.name_at, NameAt::TopLeft | NameAt::BottomLeft) {
                     style = style.set("align", "left").set("spacingLeft", 10);
                 }
+                if look.name_at == NameAt::TopRight {
+                    style = style.set("align", "right").set("spacingRight", 10);
+                }
                 // Centred in its header, past draw.io's own 2 px of spacing.
-                if let (NameAt::TopLeft, Some(band)) = (look.name_at, look.name_band) {
+                let across_top = matches!(
+                    look.name_at,
+                    NameAt::TopLeft | NameAt::TopMiddle | NameAt::TopRight
+                );
+                if let (true, Some(band)) = (across_top, look.name_band) {
                     let line = (look.name_size.unwrap_or(20.0) * 1.3).round();
                     style = style.num("spacingTop", round2(((band - line) / 2.0 - 2.0).max(0.0)));
                 }

@@ -14,7 +14,7 @@ use hiero_core::routing::{ConnectionEnds, Side, route_connections_centred};
 use hiero_core::scene::Scene;
 
 use crate::lanes::is_vertical;
-use crate::model::{Flowchart, FlowchartKind, LANE_ALTERNATE};
+use crate::model::{Flowchart, FlowchartKind, LANE_ALTERNATE, NameAlign};
 
 /// The colour of arrows, the same as in every other type.
 pub const LINES: &str = hiero_core::look::ARROWS;
@@ -46,7 +46,11 @@ pub fn look_of(element: &Laid<Flowchart>, alternate: bool) -> LookElement {
                 colors.fill.into()
             }),
             border_color: Some(colors.border.into()),
-            name_at: NameAt::TopLeft,
+            name_at: match element.el.props.name_align {
+                None => NameAt::TopLeft,
+                Some(NameAlign::Center) => NameAt::TopMiddle,
+                Some(NameAlign::Right) => NameAt::TopRight,
+            },
             // A pool's name in the middle of its header; a lane's just under its top.
             name_band: (kind == FlowchartKind::Pool).then_some(element.header),
             square: true,
@@ -327,6 +331,34 @@ mod tests {
         assert!(svg.contains(r#"<text x="10" y="63""#), "{svg}");
         let xml = to_drawio(&e, "Test", None);
         assert!(xml.contains("spacingTop=5"), "{xml}");
+    }
+
+    #[test]
+    fn a_title_can_be_centred_or_right_aligned() {
+        let e = Engine::<Flowchart>::new(
+            serde_json::from_value(serde_json::json!([
+                { "id": "p", "kind": "pool", "label": "Orders", "x": 0, "y": 0,
+                  "width": 800, "height": 300, "nameAlign": "center" },
+                { "id": "l", "kind": "lane", "label": "Shop", "parentId": "p", "x": 0, "y": 40,
+                  "width": 800, "height": 260, "nameAlign": "right" },
+            ]))
+            .unwrap(),
+            Vec::new(),
+            NoColors {},
+        )
+        .with_measure(&ESTIMATE);
+        // The pool's still in the middle of its header, the lane's just under its top.
+        let svg = scene_to_svg("Test", &scene(&e));
+        assert!(
+            svg.contains(r#"<text x="400" y="26" text-anchor="middle""#),
+            "{svg}"
+        );
+        assert!(
+            svg.contains(r#"<text x="790" y="63" text-anchor="end""#),
+            "{svg}"
+        );
+        let xml = to_drawio(&e, "Test", None);
+        assert!(xml.contains("align=right;spacingRight=10"), "{xml}");
     }
 
     #[test]

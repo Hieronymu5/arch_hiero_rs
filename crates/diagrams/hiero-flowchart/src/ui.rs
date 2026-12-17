@@ -11,7 +11,7 @@ use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
 use crate::model::{
-    CONNECTOR_NAME_MAX, FlowColor, Flowchart, FlowchartKind, LABEL_MAX, Orientation,
+    CONNECTOR_NAME_MAX, FlowColor, Flowchart, FlowchartKind, LABEL_MAX, NameAlign, Orientation,
 };
 use crate::rules::{arrow_title, normalized_arrow};
 use crate::scene::{drawn_arrows, scene_of};
@@ -162,6 +162,19 @@ impl DiagramView for Flowchart {
                         .changed()
                     {
                         field = Some("orientation");
+                    }
+                }
+            });
+        }
+        if element.el.kind.is_swimlane() {
+            widgets::label(ui, "Title alignment", false);
+            ui.horizontal_wrapped(|ui| {
+                for value in NameAlign::CHOICES {
+                    if ui
+                        .radio_value(&mut with.props.name_align, value, NameAlign::label(value))
+                        .changed()
+                    {
+                        field = Some("nameAlign");
                     }
                 }
             });

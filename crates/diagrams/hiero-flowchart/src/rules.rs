@@ -20,19 +20,34 @@ use crate::lanes::{
 };
 use crate::model::{
     CONNECTOR_NAME_MAX, FlowColor, Flowchart, FlowchartArrow, FlowchartKind, FlowchartProps,
-    LABEL_MAX, Orientation, PALETTE, TERMINAL_SIZE,
+    LABEL_MAX, NameAlign, Orientation, PALETTE, TERMINAL_SIZE,
 };
 
 type FEngine = Engine<Flowchart>;
 type FLaid = Laid<Flowchart>;
 
-const ORIENTATION_FIELD: &[Field] = &[Field {
-    key: "orientation",
+const NAME_ALIGN: Field = Field {
+    key: "nameAlign",
     rule: FieldRule::OneOf {
-        values: &["vertical"],
-        default: Some("horizontal"),
+        values: &["center", "right"],
+        default: Some("left"),
     },
-}];
+};
+
+/// A pool's fields: which way its lanes run, and how its title is aligned.
+const POOL_FIELDS: &[Field] = &[
+    Field {
+        key: "orientation",
+        rule: FieldRule::OneOf {
+            values: &["vertical"],
+            default: Some("horizontal"),
+        },
+    },
+    NAME_ALIGN,
+];
+
+/// A lane's field: how its title is aligned.
+const LANE_FIELDS: &[Field] = &[NAME_ALIGN];
 
 /// A step's `color` field: any flowchart colour but `default`, its kind's own, which is left
 /// out.
@@ -114,11 +129,13 @@ const fn color_fields(default: FlowColor) -> &'static [Field] {
     }
 }
 
-/// A step's properties as stored: its colour left out at its kind's own, and a pool's
-/// orientation only on a pool, so every look has one spelling.
+/// A step's properties as stored: its colour left out at its kind's own, a pool's orientation
+/// only on a pool, and a title's alignment only on a pool or lane, so every look has one
+/// spelling.
 pub fn kept(kind: FlowchartKind, props: FlowchartProps) -> FlowchartProps {
     FlowchartProps {
         orientation: props.orientation.filter(|_| kind == FlowchartKind::Pool),
+        name_align: props.name_align.filter(|_| kind.is_swimlane()),
         color: props
             .color
             .filter(|c| kind.default_color().is_some_and(|d| d != *c)),
@@ -400,8 +417,8 @@ impl DiagramType for Flowchart {
     fn file_fields(kind: FlowchartKind) -> &'static [Field] {
         match kind.default_color() {
             Some(default) => color_fields(default),
-            None if kind == FlowchartKind::Pool => ORIENTATION_FIELD,
-            None => &[],
+            None if kind == FlowchartKind::Pool => POOL_FIELDS,
+            None => LANE_FIELDS,
         }
     }
 
@@ -593,16 +610,25 @@ impl DiagramType for Flowchart {
             return;
         };
         with.props = kept(before.kind, with.props);
-        let turn = before.kind == FlowchartKind::Pool && before.props != with.props;
+        let turn = before.kind == FlowchartKind::Pool
+            && before.props.orientation != with.props.orientation;
         let label = with.label.clone();
         let orientation = with.props.orientation;
+        let name_align = with.props.name_align;
         if !turn {
             let recoloured = (with.props.color != before.props.color)
                 .then(|| with.props.color_of(before.kind))
                 .flatten();
+            let aligned =
+                (with.props.name_align != before.props.name_align).then_some(with.props.name_align);
             eng.apply_changes(id, with, parent_id);
             if let Some(color) = recoloured {
                 eng.announcement = format!("{label} set to {}.", color.as_str());
+            } else if let Some(align) = aligned {
+                eng.announcement = format!(
+                    "{label}'s title aligned {}.",
+                    NameAlign::label(align).to_lowercase()
+                );
             }
             return;
         }
@@ -613,6 +639,7 @@ impl DiagramType for Flowchart {
                 if e.id == *id {
                     e.label.clone_from(&label);
                     e.props.orientation = orientation;
+                    e.props.name_align = name_align;
                 }
                 e
             })
@@ -776,7 +803,11 @@ pub(crate) mod tests {
             fields[0].rule,
             FieldRule::OneOf { values, default: Some("yellow") } if !values.contains(&"yellow")
         ));
-        assert!(Flowchart::file_fields(FlowchartKind::Lane).is_empty());
+        // A lane has no colour, only its title's alignment.
+        let keys =
+            |kind| -> Vec<&str> { Flowchart::file_fields(kind).iter().map(|f| f.key).collect() };
+        assert_eq!(keys(FlowchartKind::Lane), ["nameAlign"]);
+        assert_eq!(keys(FlowchartKind::Pool), ["orientation", "nameAlign"]);
     }
 
     #[test]
@@ -1073,6 +1104,44 @@ pub(crate) mod tests {
         assert!(e.element(&id(&p)).is_none());
         assert_eq!(e.element(&id(&first)).unwrap().parent_id, None);
         assert_eq!(e.element(&id(&second)).unwrap().parent_id, None);
+    }
+
+    #[test]
+    fn aligning_a_title_leaves_the_lanes_as_they_are() {
+        let mut e = engine();
+        let (p, l1, l2) = pool(&mut e);
+        let before = (rect_of(&e, &l1), rect_of(&e, &l2));
+        let mut with = e.element(&id(&p)).unwrap().clone();
+        with.props.name_align = Some(NameAlign::Center);
+        Flowchart::apply_element(&mut e, &id(&p), with, None);
+        assert_eq!(e.announcement, "Pool's title aligned center.");
+        assert_eq!((rect_of(&e, &l1), rect_of(&e, &l2)), before);
+        assert_eq!(
+            e.element(&id(&p)).unwrap().props.name_align,
+            Some(NameAlign::Center)
+        );
+        let mut with = e.element(&id(&l2)).unwrap().clone();
+        with.props.name_align = Some(NameAlign::Right);
+        let parent = with.parent_id.clone();
+        Flowchart::apply_element(&mut e, &id(&l2), with, parent);
+        assert_eq!(e.announcement, "Lane 2's title aligned right.");
+        // A step has no title to align.
+        let step = kept(
+            FlowchartKind::Process,
+            FlowchartProps {
+                name_align: Some(NameAlign::Right),
+                ..FlowchartProps::default()
+            },
+        );
+        assert_eq!(step.name_align, None);
+        // Turning a pool keeps its title's alignment.
+        let mut with = e.element(&id(&p)).unwrap().clone();
+        with.props.orientation = Some(Orientation::Vertical);
+        Flowchart::apply_element(&mut e, &id(&p), with, None);
+        assert_eq!(
+            e.element(&id(&p)).unwrap().props.name_align,
+            Some(NameAlign::Center)
+        );
     }
 
     #[test]

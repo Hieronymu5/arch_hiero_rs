@@ -138,8 +138,15 @@ pub enum Shape {
 /// Where a container's name sits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NameAt {
+    /// Centred along the top, such as a domain's: 8 px under it.
     TopCenter,
+    /// In the top-left corner, such as a lane's: 4 px under its top, or in the middle of its
+    /// `name_band`.
     TopLeft,
+    /// As `TopLeft`, but centred across, such as a lane's whose title is centred.
+    TopMiddle,
+    /// As `TopLeft`, but in the top-right corner.
+    TopRight,
     BottomLeft,
     /// Centred along the bottom, such as a domain's under what it holds.
     BottomCenter,
@@ -1119,12 +1126,16 @@ pub fn draw_element(
             let bottom_top = y + height - 8.0 - name_height - description_height;
             let (text_x, top, anchor) = match look.name_at {
                 NameAt::TopCenter => (center_x, y + 8.0, Anchor::Middle),
-                NameAt::TopLeft => (
-                    x + PADDING_X,
-                    look.name_band
-                        .map_or(y + 4.0, |band| y + ((band - name_height) / 2.0).max(4.0)),
-                    Anchor::Start,
-                ),
+                NameAt::TopLeft | NameAt::TopMiddle | NameAt::TopRight => {
+                    let top = look
+                        .name_band
+                        .map_or(y + 4.0, |band| y + ((band - name_height) / 2.0).max(4.0));
+                    match look.name_at {
+                        NameAt::TopMiddle => (center_x, top, Anchor::Middle),
+                        NameAt::TopRight => (x + width - PADDING_X, top, Anchor::End),
+                        _ => (x + PADDING_X, top, Anchor::Start),
+                    }
+                }
                 NameAt::BottomLeft => (x + PADDING_X, bottom_top, Anchor::Start),
                 NameAt::BottomCenter => (center_x, bottom_top, Anchor::Middle),
             };
