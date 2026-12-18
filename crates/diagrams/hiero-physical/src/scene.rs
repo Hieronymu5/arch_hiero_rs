@@ -10,7 +10,7 @@ use hiero_core::arrow_path::{
 use hiero_core::color::{black_or_white, border_for, readable_text};
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::figures::{PhysicalFigure, figure_rect};
-use hiero_core::geometry::{Point, Rect};
+use hiero_core::geometry::{Point, Rect, round2};
 use hiero_core::look::{
     ArrowLook, ArrowTag, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram,
     draw_element, figure_badge_rect, figure_name_bottom, physical_figure_bounds,
@@ -128,6 +128,8 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
                     text_color: "#ffffff".into(),
                     border: None,
                     font_size: None,
+                    font_weight: None,
+                    border_width: None,
                 }
             });
         Look {
@@ -305,7 +307,7 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
             let label = c.props.tag();
             let tag = (!label.is_empty()).then(|| {
                 let metrics = PHYSICAL_TAG_BOX;
-                let width = measure.width(&label, metrics.font_size, Weight::SemiBold);
+                let width = measure.width(&label, metrics.font_size, Weight::Regular);
                 let center = geometry.as_ref().map_or_else(
                     || Point::new(f64::midpoint(from.x, to.x), f64::midpoint(from.y, to.y)),
                     |g| g.midpoint,
@@ -317,6 +319,9 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
                     text_color: black_or_white(&colors.protocols).to_owned(),
                     border: Some(colors.lines.clone()),
                     font_size: Some(metrics.font_size),
+                    // Regular text, its border half the diagram's line weight.
+                    font_weight: Some(Weight::Regular),
+                    border_width: Some(round2(eng.line_weight().width() / 2.0)),
                 }
             });
             let reverse = reverse_of.get(&c.id).map(|r| (*r).clone());
@@ -655,6 +660,35 @@ mod tests {
                 .iter()
                 .all(|d| !d.look.two_heads && d.reverse.is_none())
         );
+    }
+
+    #[test]
+    fn a_protocol_and_port_tag_is_small_regular_text_in_a_fine_border() {
+        let mut e =
+            Engine::<Physical>::new_diagram(PhysicalColors::default()).with_measure(&ESTIMATE);
+        let zone = e.elements()[2].id.clone();
+        let mut add = || {
+            e.select(&zone);
+            e.add_at_free_position(PhysicalKind::Server);
+            e.selection[0].clone()
+        };
+        let (a, b) = (add(), add());
+        let arrow = e.add_connection(&a, &b).unwrap();
+        let mut props = e.connection(&arrow).unwrap().props.clone();
+        props.protocol = "HTTPS".into();
+        props.port = "443".into();
+        e.set_connection_props(&arrow, props);
+        let drawn = drawn_arrows(&e, e.layout());
+        let tag = drawn[0].look.tag.clone().unwrap();
+        assert_eq!(tag.rect.height, 14.0);
+        assert_eq!(tag.font_size, Some(8.0));
+        assert_eq!(tag.font_weight, Some(Weight::Regular));
+        // Half the medium line weight's 2 px.
+        assert_eq!(tag.border_width, Some(1.0));
+        let xml = to_drawio(&e, "Infra", None);
+        let cell = xml.lines().find(|l| l.contains("-tag\"")).unwrap();
+        assert!(cell.contains("strokeWidth=1;"), "{cell}");
+        assert!(cell.contains("fontStyle=0;fontSize=8;"), "{cell}");
     }
 
     #[test]

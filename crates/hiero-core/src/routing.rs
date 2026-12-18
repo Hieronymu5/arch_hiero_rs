@@ -957,10 +957,10 @@ pub struct BoxMetrics {
 
 /// A physical arrow's tag, its protocol and port: more compact than a connector box.
 pub const PHYSICAL_TAG_BOX: BoxMetrics = BoxMetrics {
-    height: 16.0,
-    font_size: 10.0,
-    padding_x: 5.0,
-    min_width: 26.0,
+    height: 14.0,
+    font_size: 8.0,
+    padding_x: 4.0,
+    min_width: 22.0,
 };
 
 /// A box sized by `metrics` for text `text_width` wide, centred on `center`, and where its

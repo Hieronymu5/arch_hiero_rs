@@ -1357,13 +1357,15 @@ pub fn diagram_to_drawio(
             style = match &tag.border {
                 Some(b) => style
                     .set("strokeColor", b)
-                    .num("strokeWidth", weight.width()),
+                    .num("strokeWidth", tag.border_width.unwrap_or(weight.width())),
                 None => style.set("strokeColor", "none"),
             };
+            // Bold unless its text is lighter than semibold, as a physical arrow's tag is.
+            let bold = tag.font_weight.is_none_or(|w| w.css() >= 600);
             let style = style
                 .set("fillColor", &tag.fill)
                 .set("fontColor", &tag.text_color)
-                .set("fontStyle", 1)
+                .set("fontStyle", u8::from(bold))
                 .num("fontSize", tag.font_size.unwrap_or(CONNECTOR_BOX_FONT_SIZE))
                 .set("resizable", 0)
                 .set("connectable", 0);

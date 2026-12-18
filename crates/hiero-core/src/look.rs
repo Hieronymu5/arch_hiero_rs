@@ -254,6 +254,10 @@ pub struct ArrowTag {
     pub border: Option<String>,
     /// Its text's size. Unset means a connector box's, 12 px.
     pub font_size: Option<f64>,
+    /// Its text's weight. Unset means semibold.
+    pub font_weight: Option<Weight>,
+    /// How thick its border is. Unset means the diagram's line weight.
+    pub border_width: Option<f64>,
 }
 
 /// An arrow to draw, from one point to another.
@@ -990,7 +994,11 @@ pub fn figure_badge_rect(area: Rect, figure: PhysicalFigure, text_width: f64) ->
 /// border as thick as `weight`.
 fn tag_nodes(tag: &ArrowTag, radius: f64, weight: LineWeight) -> [Node; 2] {
     let paint = match &tag.border {
-        Some(border) => Paint::fill_stroke(tag.fill.clone(), border.clone(), weight.width()),
+        Some(border) => Paint::fill_stroke(
+            tag.fill.clone(),
+            border.clone(),
+            tag.border_width.unwrap_or(weight.width()),
+        ),
         None => Paint::fill(tag.fill.clone()),
     };
     [
@@ -999,7 +1007,7 @@ fn tag_nodes(tag: &ArrowTag, radius: f64, weight: LineWeight) -> [Node; 2] {
             at: box_text_position(&tag.rect, tag.font_size.unwrap_or(CONNECTOR_BOX_FONT_SIZE)),
             anchor: Anchor::Middle,
             size: tag.font_size.unwrap_or(CONNECTOR_BOX_FONT_SIZE),
-            weight: Weight::SemiBold,
+            weight: tag.font_weight.unwrap_or(Weight::SemiBold),
             text: tag.label.clone(),
             fill: Some(tag.text_color.clone()),
             halo: None,
@@ -1933,6 +1941,8 @@ mod tests {
                 text_color: "#000000".into(),
                 border: Some("#333333".into()),
                 font_size: None,
+                font_weight: None,
+                border_width: None,
             }),
             ..ArrowLook::default()
         }];
