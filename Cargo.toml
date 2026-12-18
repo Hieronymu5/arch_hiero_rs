@@ -58,6 +58,11 @@ schemars = "1.2"
 env_logger = "0.11"
 insta = "1.49"
 tempfile = "3"
+# macOS only: the app's window, to centre its close, minimise, and zoom buttons in the header.
+# The versions already in the build, through rfd and wgpu.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSResponder", "NSToolbar", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator"] }
 # Not used in code: hiero-app asks for the features rmcp turns on (see its Cargo.toml).
 indexmap = { version = "2", features = ["serde"] }
 tracing = "0.1"

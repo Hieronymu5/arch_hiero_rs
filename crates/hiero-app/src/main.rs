@@ -17,6 +17,7 @@ mod structurizr_import;
 mod structurizr_tab;
 mod tags_tab;
 mod trail;
+mod window_buttons;
 mod worker;
 mod zoom_memory;
 
@@ -257,6 +258,9 @@ fn main() -> eframe::Result {
     eframe::run_native(
         APP_ID,
         options,
-        Box::new(|cc| Ok(Box::new(Shell::start(cc)))),
+        Box::new(|cc| {
+            window_buttons::centre_in_header();
+            Ok(Box::new(Shell::start(cc)))
+        }),
     )
 }

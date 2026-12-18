@@ -1467,10 +1467,11 @@ const HEADER_CONTROL: f32 = 28.0;
 const HEADER_ICON: f32 = 15.0;
 
 /// On macOS, where the logo starts: past the window's close, minimise, and zoom buttons, which
-/// the system keeps in the window's top-left corner, centred 14 points down, so they sit level
-/// with the title. Full screen, they're hidden, and the logo starts where the pages' content does.
+/// the system centres down the header (see `window_buttons`), their right edge 77 points in,
+/// with room after them. Full screen, they're hidden, and the logo starts where the pages'
+/// content does.
 #[cfg(target_os = "macos")]
-const WINDOW_BUTTONS_ROOM: f32 = 80.0;
+const WINDOW_BUTTONS_ROOM: f32 = 94.0;
 
 /// The header's empty parts as the window's title bar: dragging them moves the window, and
 /// double-clicking them zooms it, as macOS's own title bar does.
