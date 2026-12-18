@@ -8161,8 +8161,8 @@
       }
     ],
     "id": "f7bce1b1-2033-4aaf-88c0-29a8cecb1ee6",
-    "createdAt": "2026-12-16T16:34:45.695Z",
-    "updatedAt": "2026-12-16T17:27:53.661Z",
+    "createdAt": "2026-12-18T03:56:20.271Z",
+    "updatedAt": "2026-12-18T18:40:22.002Z",
     "lineWeight": "medium",
     "elements": [
       {
@@ -8521,62 +8521,68 @@
       {
         "id": "f65144a1-41fb-4e1e-9340-ae66eaaa14eb",
         "kind": "lane",
-        "label": "1 - Policy and Denial Check",
+        "label": "Policy and Denial Check",
         "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
         "x": 20,
         "y": 60,
         "width": 1220,
-        "height": 260
+        "height": 260,
+        "nameAlign": "right"
       },
       {
         "id": "6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4",
         "kind": "lane",
-        "label": "5 - Principal Permissions Boundary Check",
+        "label": "Principal Permissions Boundary Check",
         "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
         "x": 20,
         "y": 1320,
         "width": 1220,
-        "height": 280
+        "height": 280,
+        "nameAlign": "right"
       },
       {
         "id": "05b01913-0d6e-49e9-b407-5bbb604ce2ed",
         "kind": "lane",
-        "label": "6 - Session Principal Check",
+        "label": "Session Principal Check",
         "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
         "x": 20,
         "y": 1600,
         "width": 1220,
-        "height": 440
+        "height": 440,
+        "nameAlign": "right"
       },
       {
         "id": "dedfc2be-688c-413f-9dd3-84b2de441af5",
         "kind": "lane",
-        "label": "2 - Organization with an Service Control Policy (SCP) Check",
+        "label": "Organization with an Service Control Policy (SCP) Check",
         "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
         "x": 20,
         "y": 320,
         "width": 1220,
-        "height": 280
+        "height": 280,
+        "nameAlign": "right"
       },
       {
         "id": "7be870f7-9383-4e3e-b518-8d1fcf96f9b7",
         "kind": "lane",
-        "label": "3 - Destination Resource Policy Check",
+        "label": "Destination Resource Policy Check",
         "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
         "x": 20,
         "y": 600,
         "width": 1220,
-        "height": 280
+        "height": 280,
+        "nameAlign": "right"
       },
       {
         "id": "169d62f3-ff77-4606-b378-c030bf73e965",
         "kind": "lane",
-        "label": "4 - Identity Based Policy Check",
+        "label": "Identity Based Policy Check",
         "parentId": "4266d2d4-b12a-48a9-8aae-12a6cbd20f3e",
         "x": 20,
         "y": 880,
         "width": 1220,
-        "height": 440
+        "height": 440,
+        "nameAlign": "right"
       },
       {
         "id": "4ced133a-f9b3-4b6e-b4f6-956abcc720fc",
