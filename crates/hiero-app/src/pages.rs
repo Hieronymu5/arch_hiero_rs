@@ -10,8 +10,8 @@ use hiero_core::model::{
 };
 use hiero_editor::editor::{GridMode, grid_mode, set_grid_mode};
 use hiero_editor::theme::{
-    BRIGHTNESS_STEPS, Brightness, CONTENT_INSET, DOWNLOAD_ICON, choice_button, danger_button,
-    download_icon, field_label, form_style, page_button, palette, row_button,
+    BRIGHTNESS_STEPS, Brightness, CONTENT_INSET, DOWNLOAD_ICON, accent_button, choice_button,
+    danger_button, download_icon, field_label, form_style, page_button, palette, row_button,
     set_accent_brightness, set_background_brightness,
 };
 use hiero_editor::widgets::{color_swatch, shown_color};
@@ -20,7 +20,7 @@ use hiero_store::Status;
 
 use crate::app::{App, DetailsForm, DetailsTab, Dialog, ExportFormat, Outcome, Page, TagsForm};
 use crate::brand::{
-    HEADER_RULE_WIDTH, HeaderColors, TypeTone, type_pill, type_pill_in_line, type_pill_raised,
+    HEADER_RULE_WIDTH, HeaderColors, TypeTone, list_pill, type_pill, type_pill_in_line,
 };
 use crate::format::date;
 use crate::list_sort::{Column, ListSort, tree_rows};
@@ -1398,16 +1398,18 @@ fn sort_header(ui: &mut Ui, header: &str, sort: Option<ListSort>) -> egui::Respo
     .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// How much larger the diagram list's text is than the body's, in points.
-const LIST_TEXT_GROWTH: f32 = 2.0;
+/// How much larger the diagram list's text is than the body's, in points: a little, as the
+/// prototype's list is 0.875 of its page's text.
+const LIST_TEXT_GROWTH: f32 = 0.5;
+
+/// The diagram list's gap between rows, and under its headings, tighter than other tables', as
+/// the prototype's 0.375rem and 0.4375rem cell padding.
+const LIST_ROW_GAP: f32 = 12.0;
+const LIST_HEADING_GAP: f32 = 14.0;
 
 /// How far the list's buttons are raised from the middle of their row, to look level with its
 /// text.
 const LIST_BUTTON_RAISE: f32 = 1.0;
-
-/// How far the list's type and status pills are drawn above the middle of their row, as the
-/// prototype nudges its type badge up 2px.
-const LIST_PILL_RAISE: f32 = 2.0;
 
 /// The room between a page's table, such as the diagram list, and the scroll bar on its right.
 const TABLE_SCROLL_GAP: f32 = 16.0;
@@ -1482,10 +1484,11 @@ const LIST_FRAME_GAP: f32 = 4.0;
 /// The least the diagram list's frame is high, as the prototype's 12rem.
 const LIST_FRAME_MIN_HEIGHT: f32 = 192.0;
 
-/// A diagram's button in the list, such as Edit: the same as the page's buttons, such as Add
-/// Diagram.
+/// A diagram's button in the list, such as Edit: smaller than the page's buttons, such as Add
+/// Diagram, so each row stays close to the height of its text, as the prototype's 0.75rem text
+/// in 0.1875rem by 0.5rem padding.
 fn list_button(ui: &mut Ui, text: &str) -> egui::Response {
-    page_button(ui, text, false)
+    accent_button(ui, text, false, egui::vec2(8.0, 3.0), 12.0)
 }
 
 /// The vertical gap between a table's rows, with a rule drawn across its middle.
@@ -1562,6 +1565,8 @@ struct GridLook {
     headless: bool,
     /// How far across its shading and rules reach, if not just the grid's width.
     across: Option<egui::Rangef>,
+    /// The gap between its rows, if not [`ROW_GAP`].
+    row_gap: Option<f32>,
 }
 
 /// A [`ruled_grid`] whose rows under its first, the headings, are shaded when `shaded`, as the
@@ -1576,19 +1581,20 @@ fn ruled_grid_with(
 ) {
     // The shading goes under the rows, once they're laid out.
     let shading = ui.painter().add(egui::Shape::Noop);
+    let gap = look.row_gap.unwrap_or(ROW_GAP);
     // Without headings, the first row starts at the top.
     let mut rules = if look.headless {
-        vec![ui.cursor().min.y - ROW_GAP / 2.0]
+        vec![ui.cursor().min.y - gap / 2.0]
     } else {
         Vec::new()
     };
     let grid = egui::Grid::new(id)
         .num_columns(columns)
-        .spacing([24.0, ROW_GAP])
+        .spacing([24.0, gap])
         .show(ui, |ui| {
             rows(ui, &mut |ui: &mut Ui| {
                 ui.end_row();
-                rules.push(ui.cursor().min.y - ROW_GAP / 2.0);
+                rules.push(ui.cursor().min.y - gap / 2.0);
             });
         });
     let x = look.across.unwrap_or_else(|| grid.response.rect.x_range());
@@ -2059,7 +2065,7 @@ impl App {
                 // The headings, where the columns under them were last drawn.
                 let inner = ui.max_rect();
                 let left = inner.left() + LIST_INSET;
-                let heading_height = size + ROW_GAP;
+                let heading_height = size + LIST_HEADING_GAP;
                 let (bar, _) = ui.allocate_exact_size(
                     egui::vec2(inner.width(), heading_height),
                     egui::Sense::hover(),
@@ -2095,7 +2101,7 @@ impl App {
                         // The rows' shading reaches the frame's sides; their text is inset,
                         // clear of the scroll bar on the right.
                         let across = ui.max_rect().x_range();
-                        ui.add_space(ROW_GAP / 2.0);
+                        ui.add_space(LIST_ROW_GAP / 2.0);
                         egui::Frame::new()
                             .inner_margin(egui::Margin {
                                 left: LIST_INSET as i8,
@@ -2108,6 +2114,7 @@ impl App {
                                     shaded: true,
                                     headless: true,
                                     across: Some(across),
+                                    row_gap: Some(LIST_ROW_GAP),
                                 };
                                 ruled_grid_with(ui, "diagrams", 5, look, |ui, end_row| {
                                     self.list_rows(
@@ -2121,7 +2128,7 @@ impl App {
                                     );
                                 });
                             });
-                        ui.add_space(ROW_GAP / 2.0);
+                        ui.add_space(LIST_ROW_GAP / 2.0);
                     });
             });
         if columns != Some(placed) {
@@ -2155,8 +2162,9 @@ impl App {
                 }
                 column += 1;
             };
+            // In regular type, as the prototype's 400 weight.
             let name = RichText::new(&row.meta.name)
-                .font(fonts::bold(size))
+                .font(fonts::font_id(size, hiero_core::text::Weight::Regular))
                 .color(palette(ui).accent);
             start(ui);
             ui.horizontal(|ui| {
@@ -2181,13 +2189,11 @@ impl App {
             start(ui);
             ui.horizontal(|ui| {
                 ui.set_min_width(headings[1]);
-                type_pill_raised(
+                list_pill(
                     ui,
                     &row.type_label(),
                     TypeTone::of(row.meta.diagram_type).on_page(dark, brightness),
-                    egui::vec2(9.0, 2.0),
                     hiero_core::text::Weight::SemiBold,
-                    LIST_PILL_RAISE,
                 );
             });
             start(ui);
@@ -2199,13 +2205,11 @@ impl App {
             start(ui);
             ui.horizontal(|ui| {
                 ui.set_min_width(headings[3]);
-                type_pill_raised(
+                list_pill(
                     ui,
                     &row.status.label(),
                     status_tone(row.status).on_page(dark, brightness),
-                    egui::vec2(9.0, 2.0),
                     hiero_core::text::Weight::SemiBold,
-                    LIST_PILL_RAISE,
                 );
             });
             // Raised a little: centred on the row, they look low beside its text, whose letters

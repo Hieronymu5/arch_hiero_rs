@@ -286,17 +286,26 @@ pub fn type_pill(
     type_pill_in_line(ui, label, colors, padding, weight, f32::INFINITY)
 }
 
-/// As [`type_pill`], but drawn `raise` points above where it's laid out, leaving the layout as
-/// it was.
-pub fn type_pill_raised(
+/// A smaller [`type_pill`], for a row of the diagram list: 12 point text and a 6 point dot in
+/// 8 by 1 points of padding, as the prototype's 0.75rem badge.
+pub fn list_pill(
     ui: &mut Ui,
     label: &str,
     colors: PillColors,
-    padding: egui::Vec2,
     weight: hiero_core::text::Weight,
-    raise: f32,
 ) -> egui::Response {
-    pill(ui, label, colors, padding, weight, f32::INFINITY, raise)
+    pill(
+        ui,
+        label,
+        colors,
+        egui::vec2(8.0, 1.0),
+        weight,
+        f32::INFINITY,
+        PillSize {
+            text: 12.0,
+            dot: 6.0,
+        },
+    )
 }
 
 /// As [`type_pill`], but taking up no more than `line` points of height, such as beside a title,
@@ -309,7 +318,22 @@ pub fn type_pill_in_line(
     weight: hiero_core::text::Weight,
     line: f32,
 ) -> egui::Response {
-    pill(ui, label, colors, padding, weight, line, 0.0)
+    pill(ui, label, colors, padding, weight, line, PillSize::REGULAR)
+}
+
+/// The size of a pill's text and of its dot.
+#[derive(Clone, Copy)]
+struct PillSize {
+    text: f32,
+    dot: f32,
+}
+
+impl PillSize {
+    /// As the prototype's 0.8125rem text and 0.4375rem dot.
+    const REGULAR: Self = Self {
+        text: 13.0,
+        dot: 7.0,
+    };
 }
 
 fn pill(
@@ -319,23 +343,23 @@ fn pill(
     padding: egui::Vec2,
     weight: hiero_core::text::Weight,
     line: f32,
-    raise: f32,
+    sized: PillSize,
 ) -> egui::Response {
-    /// The dot, as the prototype's 0.4375rem, and the gap after it.
-    const DOT: f32 = 7.0;
+    /// The gap after the dot.
     const GAP: f32 = 6.0;
-    let font = fonts::font_id(13.0, weight);
+    let dot_size = sized.dot;
+    let font = fonts::font_id(sized.text, weight);
     let galley = ui
         .painter()
         .layout_no_wrap(label.to_owned(), font, colors.text);
     let size = egui::vec2(
-        DOT + GAP + galley.size().x + 2.0 * padding.x + 2.0,
+        dot_size + GAP + galley.size().x + 2.0 * padding.x + 2.0,
         galley.size().y + 2.0 * padding.y + 2.0,
     );
     let (space, response) =
         ui.allocate_exact_size(egui::vec2(size.x, size.y.min(line)), egui::Sense::hover());
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, label));
-    let rect = egui::Rect::from_center_size(space.center() - egui::vec2(0.0, raise), size);
+    let rect = egui::Rect::from_center_size(space.center(), size);
     let painter = ui.painter();
     painter.rect(
         rect,
@@ -344,10 +368,13 @@ fn pill(
         egui::Stroke::new(1.0, colors.border),
         egui::StrokeKind::Inside,
     );
-    let dot = egui::pos2(rect.left() + 1.0 + padding.x + DOT / 2.0, rect.center().y);
-    painter.circle_filled(dot, DOT / 2.0, colors.dot);
+    let dot = egui::pos2(
+        rect.left() + 1.0 + padding.x + dot_size / 2.0,
+        rect.center().y,
+    );
+    painter.circle_filled(dot, dot_size / 2.0, colors.dot);
     let at = egui::pos2(
-        dot.x + DOT / 2.0 + GAP,
+        dot.x + dot_size / 2.0 + GAP,
         rect.center().y - galley.size().y / 2.0,
     );
     painter.galley(at, galley, colors.text);
