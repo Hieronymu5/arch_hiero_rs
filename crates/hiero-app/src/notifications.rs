@@ -34,6 +34,9 @@ impl Kind {
 const MAX: usize = 5;
 /// How wide a toast is, at most.
 const WIDTH: f32 = 360.0;
+/// How big a toast's close button is, and the room kept for it right of the text.
+const CLOSE_SIZE: f32 = 22.0;
+const CLOSE_ROOM: f32 = 20.0;
 
 /// A toast showing.
 #[derive(Debug, Clone)]
@@ -106,7 +109,8 @@ impl Notifications {
         self.items.retain(|t| t.left.is_none_or(|left| left > 0.0));
     }
 
-    /// Draws the toasts in the window's top-right corner, below the header.
+    /// Draws the toasts in the window's top-right corner, below the header, each with a close
+    /// button in its own top-right corner.
     pub fn ui(&mut self, ctx: &egui::Context) {
         if self.items.is_empty() {
             return;
@@ -115,7 +119,7 @@ impl Notifications {
         let mut close = None;
         let mut paused = Vec::new();
         egui::Area::new(egui::Id::unique("hiero-app.notifications"))
-            .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 112.0))
+            .anchor(egui::Align2::RIGHT_TOP, egui::vec2(-16.0, 86.0))
             .order(egui::Order::Foreground)
             .show(ctx, |ui| {
                 ui.set_max_width(WIDTH);
@@ -134,9 +138,10 @@ impl Notifications {
                             spread: 0,
                             color: Color32::from_black_alpha(50),
                         });
-                    let response = frame.show(ui, |ui| {
+                    let shown = frame.show(ui, |ui| {
                         ui.set_width(WIDTH - 24.0);
-                        ui.horizontal_top(|ui| {
+                        // The text, leaving room on its right for the close button.
+                        ui.allocate_ui(egui::vec2(WIDTH - 24.0 - CLOSE_ROOM, 0.0), |ui| {
                             let text = ui.add(
                                 egui::Label::new(RichText::new(&toast.message).color(colors.text))
                                     .wrap(),
@@ -149,32 +154,33 @@ impl Notifications {
                                     egui::accesskit::Live::Polite
                                 });
                             });
-                            ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-                                let x = ui
-                                    .add(
-                                        egui::Button::new(RichText::new("×").size(18.0))
-                                            .frame(false),
-                                    )
-                                    .on_hover_text("Close");
-                                x.widget_info(|| {
-                                    egui::WidgetInfo::labeled(
-                                        egui::Role::Button,
-                                        true,
-                                        "Close the notification",
-                                    )
-                                });
-                                let escape =
-                                    x.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape));
-                                if x.clicked() || escape {
-                                    close = Some(toast.id);
-                                }
-                                x.has_focus()
-                            })
-                            .inner
-                        })
-                        .inner
+                        });
                     });
-                    if response.inner || response.response.contains_pointer() {
+                    // The close button, in the toast's top-right corner.
+                    let corner = shown.response.rect.right_top();
+                    let place = egui::Rect::from_min_size(
+                        corner + egui::vec2(-CLOSE_SIZE - 4.0, 4.0),
+                        egui::vec2(CLOSE_SIZE, CLOSE_SIZE),
+                    );
+                    let x = ui
+                        .put(
+                            place,
+                            egui::Button::new(RichText::new("×").size(18.0)).frame(false),
+                        )
+                        .on_hover_text("Close");
+                    x.widget_info(|| {
+                        egui::WidgetInfo::labeled(
+                            egui::Role::Button,
+                            true,
+                            "Close the notification",
+                        )
+                    });
+                    let escape = x.has_focus() && ui.input(|i| i.key_pressed(egui::Key::Escape));
+                    if x.clicked() || escape {
+                        close = Some(toast.id);
+                    }
+                    let (focused, rect) = (x.has_focus(), shown.response);
+                    if focused || rect.contains_pointer() {
                         paused.push(toast.id);
                     }
                 }
