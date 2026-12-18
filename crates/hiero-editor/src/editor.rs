@@ -9,12 +9,12 @@ use std::collections::BTreeMap;
 use egui::{Align2, Color32, CursorIcon, Id, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 use hiero_core::arrow_path::{
     ArrowRoute, BEND_SNAP, BaseRoute, Bendable, Routing, constrain_elbow_vertex,
-    drop_overlapping_vertex, prune_invalid_elbow_vertices, snap_vertex, vertex_insert_index,
-    with_inserted_vertex, with_moved_vertex, without_vertex,
+    drop_overlapping_vertex, position_along_polyline, prune_invalid_elbow_vertices, snap_vertex,
+    vertex_insert_index, with_inserted_vertex, with_moved_vertex, without_vertex,
 };
 use hiero_core::clipboard::Clip;
 use hiero_core::engine::{
-    Conn, Corner, DiagramType, Dir, El, Engine, Laid, Placement, validate_label,
+    Conn, Corner, DiagramType, Dir, El, Engine, LabelPart, Laid, Placement, validate_label,
 };
 use hiero_core::geometry::{GRID, Point, Rect, Size};
 use hiero_core::layout::viewed_area;
@@ -41,6 +41,9 @@ pub struct ArrowLine {
     pub to: Point,
     /// Boxes on the arrow, such as its connector, which select it too.
     pub boxes: Vec<Rect>,
+    /// Its labels that can be dragged along it, such as a C4 relationship's caption, each by
+    /// which it is.
+    pub labels: Vec<(LabelPart, Rect)>,
     /// For an arrow that can be bent through corners: its line, to drag them on.
     pub bend: Option<Bend>,
 }
@@ -266,7 +269,8 @@ pub struct PropsCx<'a, T: DiagramType> {
 
 impl<T: DiagramView> PropsCx<'_, T> {
     /// The arrow's line style, Straight, Elbowed, or Curved, with a hint on adding corners,
-    /// and Reset Route while it has any, for a type whose arrows bend.
+    /// and Reset Route while it has any, for a type whose arrows bend; then where its labels
+    /// are along it, for those that can be moved.
     pub fn routing_field(&mut self, ui: &mut Ui, connection: &Conn<T>) {
         let lines = T::arrow_lines(self.eng, self.eng.layout(), None);
         let Some(bend) = lines
@@ -320,6 +324,52 @@ impl<T: DiagramView> PropsCx<'_, T> {
                     "route reset",
                 );
             });
+        }
+        self.label_position_fields(ui, connection);
+    }
+
+    /// For each of the arrow's labels that can be moved along it, such as its caption, a slider
+    /// from its start, 0%, to its end, 100%, with Reset while it's been moved.
+    pub fn label_position_fields(&mut self, ui: &mut Ui, connection: &Conn<T>) {
+        for label in T::movable_labels(&connection.props) {
+            let current = T::label_position(&connection.props, label.part);
+            let shown = current.map_or_else(
+                || {
+                    label
+                        .default
+                        .map_or_else(|| "Start".to_owned(), |d| format!("{d}%"))
+                },
+                |p| format!("{p}%"),
+            );
+            ui.horizontal(|ui| {
+                widgets::label(ui, label.name, false);
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    ui.label(RichText::new(&shown).weak());
+                });
+            });
+            let mut value = current.or(label.default).unwrap_or(0);
+            let mut reset = false;
+            ui.horizontal(|ui| {
+                let slider = ui.add(
+                    egui::Slider::new(&mut value, 0..=100)
+                        .show_value(false)
+                        .step_by(1.0),
+                );
+                slider.widget_info(|| egui::WidgetInfo::slider(true, f64::from(value), label.name));
+                if slider.changed() {
+                    let id = connection.id.clone();
+                    let part = label.part;
+                    self.apply(Some(format!("{id}:{}", label.name)), move |eng| {
+                        eng.set_label_position(&id, part, Some(value));
+                    });
+                }
+                reset = current.is_some() && page_button(ui, "Reset", false).clicked();
+            });
+            if reset {
+                let id = connection.id.clone();
+                let part = label.part;
+                self.apply(None, move |eng| eng.set_label_position(&id, part, None));
+            }
         }
     }
 }
@@ -495,6 +545,15 @@ enum Drag {
         before: Vec<Point>,
         moved: bool,
         vertices: Vec<Point>,
+    },
+    /// An arrow's label, such as a C4 relationship's caption, being dragged along its line, now
+    /// `position` percent along it.
+    Label {
+        id: ConnectionId,
+        part: LabelPart,
+        start: Point,
+        moved: bool,
+        position: Option<u8>,
     },
 }
 
@@ -2819,7 +2878,7 @@ impl<T: DiagramView> Editor<T> {
                 // A canvas that can't move shows no hand.
                 Drag::Pan { .. } if !self.view.can_scroll(rect) => CursorIcon::Default,
                 Drag::Pan { .. } => CursorIcon::Grabbing,
-                Drag::Move { .. } | Drag::Bend { .. } => CursorIcon::Move,
+                Drag::Move { .. } | Drag::Bend { .. } | Drag::Label { .. } => CursorIcon::Move,
                 Drag::Resize { .. } => CursorIcon::ResizeNwSe,
                 Drag::Select { .. } | Drag::Connect { .. } => CursorIcon::Crosshair,
                 Drag::Slide { id, .. } if T::slides_freely(&self.eng, id) => CursorIcon::Move,
@@ -2828,6 +2887,12 @@ impl<T: DiagramView> Editor<T> {
                     let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
                     if self.vertex_at(&lines, pos, &xf).is_some() {
                         CursorIcon::Move
+                    } else if lines
+                        .iter()
+                        .any(|l| l.labels.iter().any(|(_, r)| r.contains_point(world)))
+                    {
+                        // A label that can be dragged along its arrow.
+                        CursorIcon::Grab
                     } else if Self::element_at(&self.eng, world).is_some() {
                         CursorIcon::PointingHand
                     } else {
@@ -2982,6 +3047,28 @@ impl<T: DiagramView> Editor<T> {
                 .connection(&l.id)
                 .is_some_and(|c| !hidden.contains(&c.source_id) && !hidden.contains(&c.target_id))
         };
+        // A label of an arrow, such as its caption, selects the arrow, and dragging it moves it
+        // along the line.
+        let label = lines.iter().rev().filter(shown).find_map(|l| {
+            l.labels
+                .iter()
+                .find(|(_, r)| r.contains_point(world))
+                .map(|(part, _)| (l.id.clone(), *part))
+        });
+        if !self.viewing
+            && let Some((id, part)) = label
+        {
+            self.eng.select_connection(&id);
+            self.focus = Focus::Canvas;
+            self.drag = Drag::Label {
+                id,
+                part,
+                start: world,
+                moved: false,
+                position: None,
+            };
+            return;
+        }
         let hit = lines
             .iter()
             .rev()
@@ -3219,6 +3306,27 @@ impl<T: DiagramView> Editor<T> {
                 self.eng
                     .set_bend_preview(Some((id.clone(), vertices.clone())));
             }
+            Drag::Label {
+                id,
+                part,
+                start,
+                moved,
+                position,
+            } => {
+                if !*moved && (world.x - start.x).abs() + (world.y - start.y).abs() <= 3.0 {
+                    return;
+                }
+                *moved = true;
+                // Along the line as it's drawn without the label's own preview, which doesn't
+                // move it.
+                let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
+                let Some(line) = lines.iter().find(|l| l.id == *id) else {
+                    return;
+                };
+                let at = position_along_polyline(&line.points(), world);
+                *position = Some(at);
+                self.eng.set_label_preview(Some((id.clone(), *part, at)));
+            }
         }
     }
 
@@ -3226,7 +3334,19 @@ impl<T: DiagramView> Editor<T> {
         let area = self.select_area();
         let drag = std::mem::replace(&mut self.drag, Drag::None);
         self.eng.set_bend_preview(None);
+        self.eng.set_label_preview(None);
         match drag {
+            Drag::Label {
+                id,
+                part,
+                moved: true,
+                position: Some(position),
+                ..
+            } => {
+                self.act(None, |eng| {
+                    eng.set_label_position(&id, part, Some(position));
+                });
+            }
             Drag::Bend {
                 id,
                 index,

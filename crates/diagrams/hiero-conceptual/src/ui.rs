@@ -113,6 +113,8 @@ impl DiagramView for Conceptual {
                         a.look.bidirectional,
                     ))
                     .collect(),
+                // Its text and transformation, to drag along it.
+                labels: a.look.label_rects(eng.measure()),
             })
             .collect()
     }

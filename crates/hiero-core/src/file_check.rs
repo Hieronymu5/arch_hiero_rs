@@ -42,6 +42,9 @@ pub enum FieldRule {
     CountOrRange { max: u32 },
     /// A finite number.
     Number,
+    /// A whole percentage, from 0 to 100, such as how far along its arrow a label has been
+    /// moved. The default, if there is one, is left out.
+    Percent { default: Option<u8> },
     /// Non-blank text of at most `max` characters, called `name` in messages.
     Text { name: &'static str, max: usize },
     /// Text that must be there and not blank, or else `blank` is the message.
@@ -82,6 +85,13 @@ pub const ROUTING_FIELD: Field = Field {
         values: &["elbow", "curved"],
         default: Some("straight"),
     },
+};
+
+/// How far along its arrow a C4 relationship's caption, or a physical arrow's protocol and
+/// port, has been moved: the middle, 50, is left out.
+pub const LABEL_POSITION_FIELD: Field = Field {
+    key: "labelPosition",
+    rule: FieldRule::Percent { default: Some(50) },
 };
 
 /// The corners an arrow's line passes through, set by hand.
@@ -319,6 +329,17 @@ fn field(object: &Object, field: &Field) -> Result<(), String> {
         FieldRule::Number => {
             if !value.is_number() {
                 return Err(must_be(key, "a number"));
+            }
+        }
+        FieldRule::Percent { default } => {
+            let whole = value
+                .as_f64()
+                .filter(|n| n.fract() == 0.0 && (0.0..=100.0).contains(n));
+            let Some(n) = whole else {
+                return Err(format!("“{key}” must be a whole number from 0 to 100."));
+            };
+            if default.is_some_and(|d| (n - f64::from(d)).abs() < f64::EPSILON) {
+                return Err(left_out(key));
             }
         }
         FieldRule::Text { name, max } => {

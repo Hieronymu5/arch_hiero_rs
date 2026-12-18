@@ -91,6 +91,7 @@ impl DiagramView for Flowchart {
                 from: a.look.from,
                 to: a.look.to,
                 boxes: Vec::new(),
+                labels: Vec::new(),
             })
             .collect()
     }

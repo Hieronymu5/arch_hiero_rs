@@ -30,7 +30,7 @@ use hiero_core::structurizr::index::{ModelEntry, ModelIndex, ModelType, index_mo
 use hiero_core::structurizr::report::ImportReport;
 use hiero_core::structurizr::style::{
     arrow_routing, c4_shape_by_shape, container_type_by_shape, element_style, hex_color,
-    nearest_c4_color, relationship_style,
+    label_position, nearest_c4_color, relationship_style,
 };
 use hiero_core::structurizr::workspace::{
     AnimationStep, ColorScheme, DSL_IDENTIFIER_PROPERTY, ENVIRONMENT_PROPERTY, ElementStyle,
@@ -1236,28 +1236,31 @@ fn relationship_details(
     map
 }
 
-/// A relationship's line on a view: its routing, the view's own, else its style's, and the
-/// corners it passes through, still in Structurizr's units, which `laid_out` places.
+/// A relationship's line on a view: its routing and where its caption sits, each the view's own,
+/// else its style's, and the corners it passes through, still in Structurizr's units, which
+/// `laid_out` places.
 fn route_of(
     map: &mut Map<String, Value>,
     shown: &RelationshipView,
     entry: &hiero_core::structurizr::index::RelationshipEntry,
     context: &Context<'_, '_>,
 ) {
-    let routing = arrow_routing(shown.routing.or_else(|| {
-        relationship_style(
-            context
-                .workspace
-                .views
-                .as_ref()
-                .and_then(|v| v.configuration.as_ref()),
-            &entry.tags,
-            ColorScheme::Light,
-        )
-        .routing
-    }));
+    let style = relationship_style(
+        context
+            .workspace
+            .views
+            .as_ref()
+            .and_then(|v| v.configuration.as_ref()),
+        &entry.tags,
+        ColorScheme::Light,
+    );
+    let routing = arrow_routing(shown.routing.or(style.routing));
     if !routing.is_straight() {
         map.insert("routing".into(), json!(routing.key()));
+    }
+    // Where its caption sits along the line: the view's own, else its style's.
+    if let Some(position) = label_position(shown.position.or(style.position)) {
+        map.insert("labelPosition".into(), json!(position));
     }
     if let Some(vertices) = shown.vertices.as_ref().filter(|v| !v.is_empty()) {
         let points: Vec<Value> = vertices

@@ -371,6 +371,7 @@ impl DiagramView for Sequence {
                 from: n.rect.center(),
                 to: n.rect.center(),
                 boxes: vec![n.rect],
+                labels: Vec::new(),
                 bend: None,
             })
             .collect();
@@ -384,6 +385,7 @@ impl DiagramView for Sequence {
                         from: m.from,
                         to: Point::new(m.from.x + SELF_WIDTH, m.from.y),
                         boxes: vec![Rect::new(m.from.x, m.from.y, SELF_WIDTH, SELF_HEIGHT)],
+                        labels: Vec::new(),
                         bend: None,
                     }
                 } else {
@@ -392,6 +394,7 @@ impl DiagramView for Sequence {
                         from: m.from,
                         to: m.to,
                         boxes: Vec::new(),
+                        labels: Vec::new(),
                         bend: None,
                     }
                 }

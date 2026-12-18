@@ -21,6 +21,7 @@ use crate::layout::{
     clamp_into, content_area, find_free_position, fit_container, placement_area, resize_element,
     resize_from_top_left, snap_to_grid_by,
 };
+pub use crate::look::LabelPart;
 use crate::model::{
     ColorScheme, Connection, ConnectionId, ContainerLook, DiagramTypeId, Element, ElementId,
     KindInfo, LineWeight, Resizable,
@@ -615,6 +616,27 @@ pub trait DiagramType: Sized + 'static {
         arrow.clone()
     }
 
+    /// The labels an arrow has that can be moved along its line, such as a C4 relationship's
+    /// caption: none for a type whose can't.
+    fn movable_labels(_arrow: &Self::Arrow) -> Vec<MovableLabel> {
+        Vec::new()
+    }
+
+    /// How far along its line an arrow's label has been moved, from 0 at its start to 100 at
+    /// its end; `None` where the type puts it.
+    fn label_position(_arrow: &Self::Arrow, _part: LabelPart) -> Option<u8> {
+        None
+    }
+
+    /// The arrow with its label moved to `position`, or put back where the type puts it.
+    fn with_label_position(
+        arrow: &Self::Arrow,
+        _part: LabelPart,
+        _position: Option<u8>,
+    ) -> Self::Arrow {
+        arrow.clone()
+    }
+
     /// The area an arrow meets on an element: the element, or its figure.
     fn arrow_rect(_eng: &Engine<Self>, element: &Laid<Self>) -> Rect {
         element.rect
@@ -722,6 +744,19 @@ pub struct Engine<T: DiagramType> {
     zoomed_out: bool,
     /// The corners of an arrow being bent with the pointer (see [`Engine::set_bend_preview`]).
     bend_preview: Option<(ConnectionId, Vec<Point>)>,
+    /// Where a label being dragged along its arrow is (see [`Engine::set_label_preview`]).
+    label_preview: Option<(ConnectionId, LabelPart, u8)>,
+}
+
+/// A label of an arrow that can be moved along its line: which it is, what its position is
+/// called, such as "Label position", what it's called in announcements, such as "tag", and where
+/// the type puts it, as a position, or `None` for beside the start.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MovableLabel {
+    pub part: LabelPart,
+    pub name: &'static str,
+    pub noun: &'static str,
+    pub default: Option<u8>,
 }
 
 impl<T: DiagramType> Engine<T> {
@@ -744,6 +779,7 @@ impl<T: DiagramType> Engine<T> {
             rehoming: false,
             zoomed_out: false,
             bend_preview: None,
+            label_preview: None,
         };
         engine.relayout();
         engine
@@ -789,6 +825,7 @@ impl<T: DiagramType> Engine<T> {
             rehoming: self.rehoming,
             zoomed_out: self.zoomed_out,
             bend_preview: self.bend_preview.clone(),
+            label_preview: self.label_preview.clone(),
         }
     }
 
@@ -926,6 +963,50 @@ impl<T: DiagramType> Engine<T> {
             route.vertices.clone_from(vertices);
         }
         route
+    }
+
+    /// Shows a label of an arrow being dragged along it where it is, until it's dropped, without
+    /// changing the arrow; `None` when it's dropped.
+    pub fn set_label_preview(&mut self, preview: Option<(ConnectionId, LabelPart, u8)>) {
+        self.label_preview = preview;
+    }
+
+    /// How far along its line an arrow's label is drawn: where it's being dragged, while it is.
+    pub fn label_position_of(&self, connection: &Conn<T>, part: LabelPart) -> Option<u8> {
+        match &self.label_preview {
+            Some((id, dragged, at)) if *id == connection.id && *dragged == part => Some(*at),
+            _ => T::label_position(&connection.props, part),
+        }
+    }
+
+    /// Moves an arrow's label to `position` along its line, from 0 to 100, or puts it back where
+    /// the type puts it: a position the same as that is left out.
+    pub fn set_label_position(&mut self, id: &ConnectionId, part: LabelPart, position: Option<u8>) {
+        let Some(connection) = self.connection(id) else {
+            return;
+        };
+        let Some(label) = T::movable_labels(&connection.props)
+            .into_iter()
+            .find(|l| l.part == part)
+        else {
+            return;
+        };
+        let position = position
+            .map(|p| p.min(100))
+            .filter(|p| Some(*p) != label.default);
+        if T::label_position(&connection.props, part) == position {
+            return;
+        }
+        let props = T::with_label_position(&connection.props, part, position);
+        let name = self.connection_name(connection);
+        self.set_connection_props(id, props);
+        self.announcement = match position {
+            Some(p) => format!("{name}: {} moved to {p}%.", label.noun),
+            None if label.default.is_some() => {
+                format!("{name}: {} put back on the middle.", label.noun)
+            }
+            None => format!("{name}: {} put back beside the start.", label.noun),
+        };
     }
 
     /// Sets an arrow's line style and corners, saying `what` happened, such as "corner added".

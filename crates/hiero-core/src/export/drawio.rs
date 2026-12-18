@@ -21,8 +21,8 @@ use crate::look::{
 };
 use crate::model::{ArrowPayload, ConnectionId, ElementId, LineWeight};
 use crate::routing::{
-    Align, CONNECTOR_BOX_FONT_SIZE, RETURN_ARROW_LENGTH, Vertical, label_placement,
-    payload_icon_placement, return_arrow_placement,
+    Align, CONNECTOR_BOX_FONT_SIZE, RETURN_ARROW_LENGTH, Vertical, payload_icon_placement,
+    return_arrow_placement,
 };
 use crate::text::font_metrics;
 
@@ -1186,17 +1186,21 @@ pub fn diagram_to_drawio(
             format!(r#"<mxGeometry relative="1" as="geometry">{points}</mxGeometry>"#)
         };
         if let Some(label) = a.label.as_ref().filter(|l| !l.is_empty()) {
-            let p = label_placement(a.from, a.start_toward());
+            // Beside the start (x="-1"), or along the line where it's been moved to.
+            let p = a.label_place();
+            let (origin, along) = a
+                .label_position
+                .map_or((a.from, -1.0), |at| (a.point_at(at), drawio_along(at)));
             style = style
                 .set("fontSize", 13)
                 .set("fontColor", TEXT)
                 .set("labelBackgroundColor", "none")
                 .set(
                     "align",
-                    if p.align == Align::Start {
-                        "left"
-                    } else {
-                        "right"
+                    match p.align {
+                        Align::Start => "left",
+                        Align::Middle => "center",
+                        Align::End => "right",
                     },
                 )
                 .set(
@@ -1214,9 +1218,10 @@ pub fn diagram_to_drawio(
             };
             value = format!(r#" value="{}""#, escape_xml(&lines.join("<br>")));
             geometry = format!(
-                r#"<mxGeometry x="-1" relative="1" as="geometry">{points}<mxPoint x="{}" y="{}" as="offset" /></mxGeometry>"#,
-                fmt_num(round2(p.anchor.x - a.from.x)),
-                fmt_num(round2(p.anchor.y - a.from.y))
+                r#"<mxGeometry x="{}" relative="1" as="geometry">{points}<mxPoint x="{}" y="{}" as="offset" /></mxGeometry>"#,
+                fmt_num(along),
+                fmt_num(round2(p.anchor.x - origin.x)),
+                fmt_num(round2(p.anchor.y - origin.y))
             );
         }
         if let Some(caption) = a.caption.as_ref().filter(|c| !c.is_empty()) {
@@ -1232,6 +1237,18 @@ pub fn diagram_to_drawio(
                 .set("fontColor", TEXT)
                 .set("labelBackgroundColor", BACKGROUND);
             value = format!(r#" value="{}""#, escape_xml(&html.join("<br>")));
+            // On the middle of the line, where draw.io puts an edge's label, or where it's been
+            // moved to.
+            if let Some(at) = a.label_position.filter(|p| *p != 50) {
+                let along = fmt_num(drawio_along(at));
+                geometry = if points.is_empty() {
+                    format!(r#"<mxGeometry x="{along}" relative="1" as="geometry" />"#)
+                } else {
+                    format!(
+                        r#"<mxGeometry x="{along}" relative="1" as="geometry">{points}</mxGeometry>"#
+                    )
+                };
+            }
         }
         if let Some((label, r)) = at_target {
             cells.push(cell(
@@ -1330,11 +1347,13 @@ pub fn diagram_to_drawio(
                 fmt_num(round2(r.y - a.from.y))
             ));
         }
-        let attached = |id: String, label: &str, style: &str, r: &Rect| {
+        // On the middle of the line (x="0"), or where it's been moved to.
+        let attached = |id: String, label: &str, style: &str, r: &Rect, at: Option<u8>| {
             format!(
-                "        <mxCell id=\"{id}\" value=\"{}\" style=\"{style}\" vertex=\"1\" parent=\"{}\">\n          <mxGeometry x=\"0\" width=\"{}\" height=\"{}\" relative=\"1\" as=\"geometry\"><mxPoint x=\"{}\" y=\"{}\" as=\"offset\" /></mxGeometry>\n        </mxCell>",
+                "        <mxCell id=\"{id}\" value=\"{}\" style=\"{style}\" vertex=\"1\" parent=\"{}\">\n          <mxGeometry x=\"{}\" width=\"{}\" height=\"{}\" relative=\"1\" as=\"geometry\"><mxPoint x=\"{}\" y=\"{}\" as=\"offset\" /></mxGeometry>\n        </mxCell>",
                 escape_xml(&escape_xml(label)),
                 escape_xml(arrow.id.as_str()),
+                fmt_num(at.map_or(0.0, drawio_along)),
                 fmt_num(r.width),
                 fmt_num(r.height),
                 fmt_num(round2(-r.width / 2.0)),
@@ -1347,6 +1366,7 @@ pub fn diagram_to_drawio(
                 label,
                 &format!("{box_style};connectable=0"),
                 r,
+                a.transformation_position,
             ));
         }
         if let Some(tag) = &a.tag {
@@ -1374,6 +1394,7 @@ pub fn diagram_to_drawio(
                 &tag.label,
                 &style.build(),
                 &tag.rect,
+                a.label_position,
             ));
         }
     }
@@ -1433,6 +1454,12 @@ pub fn diagram_to_drawio(
         page.height = page.height.max(at.y + legend.height() - ORIGIN);
     }
     wrap(title, page, &cells)
+}
+
+/// Where `position` percent along an edge is in draw.io, whose edges run from -1 at their start
+/// to 1 at their end.
+fn drawio_along(position: u8) -> f64 {
+    js_round((f64::from(position) / 100.0 * 2.0 - 1.0) * 10_000.0) / 10_000.0
 }
 
 #[cfg(test)]
@@ -1571,6 +1598,98 @@ mod tests {
                 || xml.contains(r#"id="d" value="d &amp; co""#)
         );
         assert!(xml.contains(r#"x="40" y="108" width="480" height="180""#));
+    }
+
+    #[test]
+    fn labels_moved_along_an_arrow_stay_there() {
+        use crate::look::{ArrowTag, Caption};
+        let elements = [
+            element("a", None, Shape::Box, Rect::new(0.0, 0.0, 200.0, 100.0)),
+            element("b", None, Shape::Box, Rect::new(600.0, 0.0, 200.0, 100.0)),
+        ];
+        let arrow = |id: &str, look: ArrowLook| DrawioArrow {
+            id: id.into(),
+            source_id: "a".into(),
+            target_id: "b".into(),
+            label_lines: Vec::new(),
+            look: ArrowLook {
+                from: Point::new(200.0, 50.0),
+                to: Point::new(600.0, 50.0),
+                ..look
+            },
+        };
+        let tag = ArrowTag {
+            rect: Rect::new(290.0, 43.0, 20.0, 14.0),
+            label: "TCP:1".into(),
+            fill: "#ffffff".into(),
+            text_color: "#000000".into(),
+            border: None,
+            font_size: None,
+            font_weight: None,
+            border_width: None,
+        };
+        let arrows = vec![
+            arrow(
+                "text",
+                ArrowLook {
+                    label: Some("Sends".into()),
+                    label_position: Some(75),
+                    ..ArrowLook::default()
+                },
+            ),
+            arrow(
+                "caption",
+                ArrowLook {
+                    caption: Some(Caption::new(Some("Reads"), None)),
+                    label_position: Some(25),
+                    ..ArrowLook::default()
+                },
+            ),
+            arrow(
+                "boxes",
+                ArrowLook {
+                    transformation: Some(("Map".into(), Rect::new(0.0, 0.0, 40.0, 20.0))),
+                    transformation_position: Some(10),
+                    tag: Some(tag),
+                    label_position: Some(90),
+                    ..ArrowLook::default()
+                },
+            ),
+        ];
+        let xml = diagram_to_drawio(
+            "T",
+            &elements,
+            &arrows,
+            None,
+            None,
+            &DiagramColors::default(),
+            LineWeight::Thin,
+        );
+        let cell = |id: &str| {
+            let start = xml.find(&format!(r#"<mxCell id="{id}""#)).unwrap();
+            xml[start..start + xml[start..].find("</mxCell>").unwrap()].to_owned()
+        };
+        // Text three quarters along, x 0.5, centred 6 above the line.
+        let text = cell("text");
+        assert!(text.contains("align=center"), "{text}");
+        assert!(
+            text.contains(r#"<mxGeometry x="0.5" relative="1" as="geometry"><mxPoint x="0" y="-6" as="offset" />"#),
+            "{text}"
+        );
+        // A caption a quarter along, where draw.io puts the edge's label.
+        assert!(
+            cell("caption").contains(r#"<mxGeometry x="-0.5" relative="1" as="geometry" />"#),
+            "{xml}"
+        );
+        // A box and a tag, each where it was moved to.
+        assert!(
+            cell("boxes-transformation").contains(r#"<mxGeometry x="-0.8" "#),
+            "{xml}"
+        );
+        assert!(
+            cell("boxes-tag").contains(r#"<mxGeometry x="0.8" "#),
+            "{xml}"
+        );
     }
 
     #[test]

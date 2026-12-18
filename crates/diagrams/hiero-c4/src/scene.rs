@@ -8,7 +8,7 @@ use hiero_core::arrow_path::{AnchorContext, Bendable, End};
 use hiero_core::c4::{
     C4Shape, curved_edge_point, hexagon_edge_point, person_top_point, pipe_edge_point,
 };
-use hiero_core::engine::{Engine, Laid};
+use hiero_core::engine::{Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::{ArrowLook, Caption, DiagramColors, Look, LookElement, Shape, draw_diagram};
@@ -189,6 +189,7 @@ pub fn drawn_arrows(eng: &Engine<C4>, layout: &[Laid<C4>]) -> Vec<DrawnArrow> {
                     dotted: c.props.kind == Some(RelationshipKind::Async),
                     caption: (!caption.is_empty()).then_some(caption),
                     geometry: bend.shown(),
+                    label_position: eng.label_position_of(c, LabelPart::Label),
                     ..ArrowLook::default()
                 },
                 bend,
@@ -262,6 +263,46 @@ mod tests {
             NoColors {},
         )
         .with_measure(&ESTIMATE)
+    }
+
+    #[test]
+    fn a_relationships_caption_moves_along_its_line() {
+        let mut e = engine(
+            serde_json::json!([
+                { "id": "a", "kind": "system", "label": "A", "x": 0, "y": 0 },
+                { "id": "b", "kind": "system", "label": "B", "x": 600, "y": 0 },
+                { "id": "c", "kind": "system", "label": "C", "x": 0, "y": 400 },
+            ]),
+            serde_json::json!([
+                { "id": "r1", "sourceId": "a", "targetId": "b", "description": "Calls" },
+                { "id": "r2", "sourceId": "a", "targetId": "c" },
+            ]),
+        );
+        let caption = |e: &Engine<C4>| {
+            let a = &drawn_arrows(e, e.layout())[0];
+            (a.look.caption_at(), a.look.from, a.look.to)
+        };
+        let (middle, from, to) = caption(&e);
+        assert_eq!(middle.x, f64::midpoint(from.x, to.x));
+        let r1 = ConnectionId::from("r1");
+        e.set_label_position(&r1, LabelPart::Label, Some(25));
+        assert!(
+            e.announcement.ends_with(": label moved to 25%."),
+            "{}",
+            e.announcement
+        );
+        let (at, ..) = caption(&e);
+        assert_eq!(at.x, from.x + (to.x - from.x) / 4.0);
+        // Put back on the middle, it's left out; while dragged, it's drawn where it's dragged.
+        e.set_label_position(&r1, LabelPart::Label, Some(50));
+        assert_eq!(e.connection(&r1).unwrap().props.label_position, None);
+        e.set_label_preview(Some((r1.clone(), LabelPart::Label, 75)));
+        assert_eq!(caption(&e).0.x, from.x + (to.x - from.x) * 0.75);
+        assert_eq!(e.connection(&r1).unwrap().props.label_position, None);
+        // One with no caption has nothing to move.
+        let r2 = ConnectionId::from("r2");
+        e.set_label_position(&r2, LabelPart::Label, Some(25));
+        assert_eq!(e.connection(&r2).unwrap().props.label_position, None);
     }
 
     #[test]

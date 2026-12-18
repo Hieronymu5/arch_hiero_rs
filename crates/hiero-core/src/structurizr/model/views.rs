@@ -1074,21 +1074,26 @@ fn kept_line(stored: Option<&ModelView>, id: &str) -> RelationshipView {
         })
 }
 
-/// Whether a relationship on a view is drawn its own way there: routed, or through corners.
+/// Whether a relationship on a view is drawn its own way there: routed, through corners, or
+/// with its text moved along it.
 fn has_line(view: &RelationshipView) -> bool {
-    view.routing.is_some() || view.vertices.as_ref().is_some_and(|v| !v.is_empty())
+    view.routing.is_some()
+        || view.vertices.as_ref().is_some_and(|v| !v.is_empty())
+        || view.position.is_some()
 }
 
-/// A relationship's line edited on a view: its routing and corners, in Structurizr's units.
+/// A relationship's line edited on a view: its routing, its corners, in Structurizr's units,
+/// and how far along it its text has been moved, unset on the middle.
 #[derive(Debug, Clone, PartialEq)]
 pub struct RouteEdit {
     pub routing: Routing,
     pub vertices: Vec<Vertex>,
+    pub label_position: Option<u8>,
 }
 
 /// `workspace` with the lines of relationships edited on `choice`'s view, `routes` by
-/// relationship id, kept on it: each routing, left out when it's the relationship style's own,
-/// and corners. As corners are only where they are beside the elements, a view with any places
+/// relationship id, kept on it: each routing and text position, left out when it's the
+/// relationship style's own, and corners. As corners are only where they are beside the elements, a view with any places
 /// its elements, at `places` (as `with_view_places` takes them), and stops laying itself out. The same workspace when nothing changed.
 pub fn with_view_relationship_routes(
     workspace: &Workspace,
@@ -1118,11 +1123,16 @@ pub fn with_view_relationship_routes(
         }
         let mut line = kept_line(stored, &r.item.id);
         if let Some(edit) = routes.get(&r.item.id) {
-            let style = relationship_style(configuration, &entry.tags, ColorScheme::Light).routing;
+            let style = relationship_style(configuration, &entry.tags, ColorScheme::Light);
             let wanted = structurizr_routing(edit.routing).unwrap_or(StructurizrRouting::Direct);
             line.routing =
-                (wanted != style.unwrap_or(StructurizrRouting::Direct)).then_some(wanted);
+                (wanted != style.routing.unwrap_or(StructurizrRouting::Direct)).then_some(wanted);
             line.vertices = (!edit.vertices.is_empty()).then(|| edit.vertices.clone());
+            // Where its text sits, left out when that's where its style puts it, which is the
+            // middle unless the style says.
+            let wanted = f64::from(edit.label_position.unwrap_or(50).min(100));
+            line.position =
+                ((wanted - style.position.unwrap_or(50.0)).abs() > f64::EPSILON).then_some(wanted);
         }
         any_vertices |= line.vertices.as_ref().is_some_and(|v| !v.is_empty());
         // An implied relationship is kept only for its line.

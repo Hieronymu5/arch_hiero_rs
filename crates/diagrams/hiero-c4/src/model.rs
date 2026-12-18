@@ -443,6 +443,10 @@ pub struct C4Arrow {
     /// The corners the line passes through, set by hand, in canvas pixels, from its start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vertices: Vec<Point>,
+    /// How far along the line its caption has been moved, from 0 at its start to 100 at its
+    /// end. Unset means the middle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label_position: Option<u8>,
     #[serde(flatten)]
     pub details: ModelDetails,
 }

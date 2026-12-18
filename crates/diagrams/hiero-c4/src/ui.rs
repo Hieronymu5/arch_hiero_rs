@@ -104,6 +104,8 @@ impl DiagramView for C4 {
                 from: a.look.from,
                 to: a.look.to,
                 boxes: Vec::new(),
+                // Its caption, to drag along it.
+                labels: a.look.label_rects(eng.measure()),
             })
             .collect()
     }

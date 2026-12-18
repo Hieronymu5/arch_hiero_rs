@@ -1591,6 +1591,46 @@ pub fn point_along_polyline(points: &[Point], fraction: f64) -> Point {
     }
 }
 
+/// Which way the line through `points` runs `fraction` of the way along it, as a vector one
+/// long: level to the right for a line with no length.
+pub fn tangent_along_polyline(points: &[Point], fraction: f64) -> Point {
+    let level = Point::new(1.0, 0.0);
+    let total = polyline_length(points);
+    if points.len() < 2 || total == 0.0 {
+        return level;
+    }
+    let target = total * fraction.clamp(0.0, 1.0);
+    let mut walked = 0.0;
+    let mut last = level;
+    for w in points.windows(2) {
+        let seg = w[0].distance(w[1]);
+        if seg > 0.0 {
+            last = Point::new((w[1].x - w[0].x) / seg, (w[1].y - w[0].y) / seg);
+            if walked + seg >= target {
+                return last;
+            }
+            walked += seg;
+        }
+    }
+    last
+}
+
+/// How far a label dragged to `target` is along the line through `points`, as a whole
+/// percentage, kept from 5 to 95 so it stays clear of the arrow's ends.
+pub fn position_along_polyline(points: &[Point], target: Point) -> u8 {
+    let percent = (fraction_along_polyline(points, target) * 100.0)
+        .round()
+        .clamp(5.0, 95.0);
+    // From 5 to 95, so it fits.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "5 to 95"
+    )]
+    let percent = percent as u8;
+    percent
+}
+
 /// Where the line through `points` first crosses into `rect`; nothing when it starts inside or
 /// never reaches it. `along` is how far along the whole line.
 pub fn entry_into_polyline(points: &[Point], rect: Rect) -> Option<Entry> {

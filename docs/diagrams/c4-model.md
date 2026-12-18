@@ -65,6 +65,9 @@ While editing:
   back from the workspace's JSON. Elements aren't resized (their styles size them), so no
   resize handles show. A view without places is laid out automatically, and
   elements without one go below those placed. **Auto Arrange** lays it out again.
+- [x] Where a relationship's caption sits along its line, dragged or set on a view, is kept in
+  that view's relationship `position`, left out when it's the relationship style's own (the
+  middle unless the style says).
 - [x] A relationship's line style and corners, edited on a view, are kept in that view's
   relationship `routing` (left out when it's the relationship style's own) and `vertices`, in
   Structurizr's units, an implied relationship's too. A view given corners keeps its elements'

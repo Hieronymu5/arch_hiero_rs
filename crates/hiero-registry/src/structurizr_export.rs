@@ -2281,8 +2281,8 @@ fn tags_with(built_in: &[&str], own: &[String]) -> String {
     all.join(",")
 }
 
-/// An arrow's routing, when it isn't straight, and corners, in Structurizr's pixels, as its
-/// relationship's on a view.
+/// An arrow's routing, when it isn't straight, corners, in Structurizr's pixels, and where its
+/// caption sits, as its relationship's on a view.
 fn route_fields(view: &mut Map<String, Value>, connection: &Map<String, Value>) {
     let routing = text(connection, "routing")
         .and_then(Routing::from_key)
@@ -2299,6 +2299,14 @@ fn route_fields(view: &mut Map<String, Value>, connection: &Map<String, Value>) 
         .collect();
     if !vertices.is_empty() {
         view.insert("vertices".into(), Value::Array(vertices));
+    }
+    // Where its caption sits along the line, when it's been moved off the middle.
+    if let Some(at) = connection
+        .get("labelPosition")
+        .and_then(Value::as_u64)
+        .filter(|p| *p != 50)
+    {
+        view.insert("position".into(), json!(at));
     }
 }
 

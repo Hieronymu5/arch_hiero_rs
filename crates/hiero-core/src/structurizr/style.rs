@@ -110,6 +110,23 @@ pub fn relationship_style(
     result
 }
 
+/// A Structurizr relationship's `position`, where its text sits along the line, as an arrow's
+/// label position: a whole percentage, left out on the middle, which is Structurizr's own.
+pub fn label_position(position: Option<f64>) -> Option<u8> {
+    let position = position
+        .filter(|p| p.is_finite())?
+        .round()
+        .clamp(0.0, 100.0);
+    // From 0 to 100, so it fits.
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "0 to 100"
+    )]
+    let position = position as u8;
+    (position != 50).then_some(position)
+}
+
 /// A Structurizr routing as an arrow's: Orthogonal elbowed, Curved curved, and Direct, or none,
 /// straight.
 pub fn arrow_routing(routing: Option<StructurizrRouting>) -> Routing {

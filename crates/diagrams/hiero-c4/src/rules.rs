@@ -4,10 +4,12 @@
 use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::c4::C4Shape;
 use hiero_core::engine::{
-    Created, DiagramSettings, DiagramType, El, Engine, Laid, Placement, list_labels,
-    validate_label, validate_length,
+    Created, DiagramSettings, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, Placement,
+    list_labels, validate_label, validate_length,
 };
-use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
+use hiero_core::file_check::{
+    DescriptionRule, Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, VERTICES_FIELD,
+};
 use hiero_core::geometry::Size;
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
 
@@ -108,6 +110,7 @@ const ARROW_FIELDS: &[Field] = &[
     },
     ROUTING_FIELD,
     VERTICES_FIELD,
+    LABEL_POSITION_FIELD,
 ];
 
 /// Text as stored: trimmed, and unset when blank.
@@ -156,6 +159,11 @@ pub fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
         order: clean(arrow.order),
         routing: arrow.routing,
         vertices: arrow.vertices,
+        // The middle is left out.
+        label_position: arrow
+            .label_position
+            .map(|p| p.min(100))
+            .filter(|p| *p != 50),
         details: normalized_details(arrow.details),
     }
 }
@@ -599,6 +607,37 @@ impl DiagramType for C4 {
             routing: route.routing,
             vertices: route.vertices,
             ..arrow.clone()
+        }
+    }
+
+    /// Its caption, when it has a description or technology.
+    fn movable_labels(arrow: &C4Arrow) -> Vec<MovableLabel> {
+        let shown = [&arrow.description, &arrow.technology]
+            .into_iter()
+            .any(|t| t.as_deref().is_some_and(|t| !t.trim().is_empty()));
+        if shown {
+            vec![MovableLabel {
+                part: LabelPart::Label,
+                name: "Label position",
+                noun: "label",
+                default: Some(50),
+            }]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn label_position(arrow: &C4Arrow, part: LabelPart) -> Option<u8> {
+        (part == LabelPart::Label).then_some(arrow.label_position)?
+    }
+
+    fn with_label_position(arrow: &C4Arrow, part: LabelPart, position: Option<u8>) -> C4Arrow {
+        match part {
+            LabelPart::Label => C4Arrow {
+                label_position: position,
+                ..arrow.clone()
+            },
+            LabelPart::Transformation => arrow.clone(),
         }
     }
 

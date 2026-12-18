@@ -4,7 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::arrow_path::ArrowGeometry;
+use crate::arrow_path::{ArrowGeometry, point_along_polyline};
 use crate::c4::{self, C4Shape};
 use crate::color::readable_text;
 use crate::figures::{
@@ -17,8 +17,8 @@ use crate::model::{ArrowPayload, ColorScheme, ElementId, LineWeight};
 use crate::name_size::{FittedText, fit_description};
 use crate::routing::{
     Align, CONNECTOR_BOX_FONT_SIZE, CONNECTOR_BOX_HEIGHT, LabelPlacement, Vertical,
-    box_text_position, connector_text_position, label_placement, label_text_position,
-    payload_icon_paths, payload_icon_placement, return_arrow_placement,
+    box_text_position, connector_text_position, label_placement, label_placement_along,
+    label_text_position, payload_icon_paths, payload_icon_placement, return_arrow_placement,
 };
 use crate::scene::{Anchor, Marker, Node, Paint, Scene, Tone};
 use crate::text::{MeasureText, TextStyle, Weight, wrap_text};
@@ -294,6 +294,20 @@ pub struct ArrowLook {
     /// How thick its line is, and its head 10 px rather than 12, such as a physical diagram's
     /// arrows, as thick as the diagram's lines. Unset means 2 px.
     pub stroke_width: Option<f64>,
+    /// How far along the line, from 0 at its start to 100 at its end, its text, caption, or tag
+    /// has been moved, as Structurizr's relationship `position`. Unset, it's where the type puts
+    /// it: text beside the start, a caption or tag on the middle.
+    pub label_position: Option<u8>,
+    /// How far along the line its transformation box has been moved; unset, the middle.
+    pub transformation_position: Option<u8>,
+}
+
+/// An arrow's label that can be moved along its line: its text, caption, or tag, or a
+/// conceptual arrow's transformation box.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum LabelPart {
+    Label,
+    Transformation,
 }
 
 /// An arrow's text that can be typed in place on the canvas.
@@ -369,20 +383,52 @@ impl ArrowLook {
             .map_or_else(|| vec![self.from, self.to], |g| g.polyline.clone())
     }
 
+    /// The point `position` percent of the way along the line.
+    pub fn point_at(&self, position: u8) -> Point {
+        point_along_polyline(&self.polyline(), f64::from(position) / 100.0)
+    }
+
+    /// Where its caption is centred: where it's been moved to, or the middle.
+    pub fn caption_at(&self) -> Point {
+        self.label_position
+            .map_or_else(|| self.middle(), |p| self.point_at(p))
+    }
+
+    /// Where its text goes: along the line where it's been moved to, or beside the start.
+    pub fn label_place(&self) -> LabelPlacement {
+        match self.label_position {
+            Some(p) => label_placement_along(&self.polyline(), f64::from(p)),
+            None => label_placement(self.from, self.start_toward()),
+        }
+    }
+
+    /// The boxes of its labels that can be moved along it, by which they are: its text,
+    /// caption, or tag, and its transformation box.
+    pub fn label_rects(&self, measure: &dyn MeasureText) -> Vec<(LabelPart, Rect)> {
+        let mut rects: Vec<(LabelPart, Rect)> = self
+            .text_rects(measure)
+            .into_iter()
+            .filter_map(|(text, rect)| match text {
+                ArrowText::Label | ArrowText::Description => Some((LabelPart::Label, rect)),
+                ArrowText::Transformation => Some((LabelPart::Transformation, rect)),
+                ArrowText::Connector => None,
+            })
+            .collect();
+        rects.extend(self.tag.iter().map(|t| (LabelPart::Label, t.rect)));
+        rects
+    }
+
     /// Where the arrow's texts are drawn, each with the text it shows, so double-clicking one
     /// can type it in place.
     pub fn text_rects(&self, measure: &dyn MeasureText) -> Vec<(ArrowText, Rect)> {
         let mut rects = Vec::new();
         if let Some(label) = self.label.as_ref().filter(|l| !l.is_empty()) {
             let (x, align, lines) = label_text_lines(
-                label_placement(self.from, self.start_toward()),
+                self.label_place(),
                 ARROW_LABEL_SIZE,
                 arrow_label_lines(label, measure),
             );
-            let anchor = match align {
-                Align::Start => Anchor::Start,
-                Align::End => Anchor::End,
-            };
+            let anchor = anchor_of(align);
             let boxes: Vec<Rect> = lines
                 .iter()
                 .map(|(line, y)| {
@@ -407,7 +453,10 @@ impl ArrowLook {
             rects.push((ArrowText::Transformation, *rect));
         }
         if let Some(caption) = &self.caption {
-            rects.push((ArrowText::Description, caption.rect(self.middle(), measure)));
+            rects.push((
+                ArrowText::Description,
+                caption.rect(self.caption_at(), measure),
+            ));
         }
         rects
     }
@@ -1632,23 +1681,20 @@ pub fn draw_arrows(
     }
     for a in arrows {
         if let Some(caption) = &a.caption {
-            nodes.extend(caption.nodes(a.middle(), BACKGROUND, measure));
+            nodes.extend(caption.nodes(a.caption_at(), BACKGROUND, measure));
         }
         let Some(label) = a.label.as_ref().filter(|l| !l.is_empty()) else {
             continue;
         };
         let (x, align, lines) = label_text_lines(
-            label_placement(a.from, a.start_toward()),
+            a.label_place(),
             ARROW_LABEL_SIZE,
             arrow_label_lines(label, measure),
         );
         for (text, y) in lines {
             nodes.push(Node::Text {
                 at: Point::new(round2(x), round2(y)),
-                anchor: match align {
-                    Align::Start => Anchor::Start,
-                    Align::End => Anchor::End,
-                },
+                anchor: anchor_of(align),
                 size: ARROW_LABEL_SIZE,
                 weight: Weight::Regular,
                 text,
@@ -1658,6 +1704,15 @@ pub fn draw_arrows(
         }
     }
     nodes
+}
+
+/// How text aligned `align` to its anchor is written from it.
+const fn anchor_of(align: Align) -> Anchor {
+    match align {
+        Align::Start => Anchor::Start,
+        Align::Middle => Anchor::Middle,
+        Align::End => Anchor::End,
+    }
 }
 
 /// How wide an arrow's text runs before it wraps onto another line, and its lines' spacing.
@@ -1773,6 +1828,54 @@ mod tests {
         assert!(label.bottom() <= 0.0);
         // The caption is centred on the middle.
         assert!(rects[2].1.contains_point(Point::new(150.0, 0.0)));
+    }
+
+    #[test]
+    fn moved_text_and_captions_sit_along_the_line() {
+        use crate::arrow_path::{position_along_polyline, tangent_along_polyline};
+        use crate::routing::label_placement_along;
+        let p = Point::new;
+        let look = ArrowLook {
+            from: p(0.0, 0.0),
+            to: p(300.0, 0.0),
+            label: Some("Build".into()),
+            caption: Some(Caption::new(Some("Reads"), None)),
+            label_position: Some(25),
+            ..ArrowLook::default()
+        };
+        // A quarter of the way along: the caption centred there, the text centred above it.
+        assert_eq!(look.caption_at(), p(75.0, 0.0));
+        let place = look.label_place();
+        assert_eq!(
+            (place.anchor, place.align, place.vertical),
+            (p(75.0, -6.0), Align::Middle, Vertical::Bottom)
+        );
+        let rects = look.label_rects(&EstimateText);
+        assert!(rects.iter().all(|(part, _)| *part == LabelPart::Label));
+        assert!(rects[0].1.contains_point(p(75.0, -10.0)), "{rects:?}");
+        assert!(rects[1].1.contains_point(p(75.0, 0.0)), "{rects:?}");
+        // Unmoved, the text is beside the start and the caption on the middle.
+        let unmoved = ArrowLook {
+            label_position: None,
+            ..look
+        };
+        assert_eq!(unmoved.caption_at(), p(150.0, 0.0));
+        assert_eq!(unmoved.label_place().align, Align::Start);
+        // Below a line going left; right of one going down; left of one going up.
+        let left = label_placement_along(&[p(300.0, 0.0), p(0.0, 0.0)], 50.0);
+        assert_eq!((left.anchor, left.vertical), (p(150.0, 6.0), Vertical::Top));
+        let down = label_placement_along(&[p(0.0, 0.0), p(0.0, 200.0)], 50.0);
+        assert_eq!((down.anchor, down.align), (p(6.0, 100.0), Align::Start));
+        let up = label_placement_along(&[p(0.0, 200.0), p(0.0, 0.0)], 50.0);
+        assert_eq!((up.anchor, up.align), (p(-6.0, 100.0), Align::End));
+        // Along a bent line, it turns with it.
+        let bent = [p(0.0, 0.0), p(100.0, 0.0), p(100.0, 100.0)];
+        assert_eq!(tangent_along_polyline(&bent, 0.25), p(1.0, 0.0));
+        assert_eq!(tangent_along_polyline(&bent, 0.75), p(0.0, 1.0));
+        // Dragged, a label goes to the nearest point on the line, kept off its ends.
+        assert_eq!(position_along_polyline(&bent, p(100.0, 40.0)), 70);
+        assert_eq!(position_along_polyline(&bent, p(-50.0, 0.0)), 5);
+        assert_eq!(position_along_polyline(&bent, p(100.0, 400.0)), 95);
     }
 
     #[test]

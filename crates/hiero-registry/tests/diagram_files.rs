@@ -921,6 +921,59 @@ fn arrows() {
 }
 
 #[test]
+fn arrow_labels_moved_along_their_lines() {
+    let k1 = "/diagram/connections/0";
+    let q1 = "/diagram/connections/0";
+    // Kept as written: a conceptual arrow's text anywhere, even on the middle, as it otherwise
+    // sits beside the start; its transformation, and a physical arrow's tag, off the middle.
+    let moved = |mut base: Value, pointer: &str, fields: &[(&str, u8)]| {
+        for (key, value) in fields {
+            at(&mut base, pointer).insert((*key).to_owned(), json!(value));
+        }
+        let diagram = diagram_from_file(&base).unwrap_or_else(|e| panic!("{e}"));
+        let written: Value = serde_json::from_str(&diagram_file_json(&diagram)).unwrap();
+        for (key, value) in fields {
+            assert_eq!(
+                written[D.trim_start_matches('/')]["connections"][0][key],
+                json!(value)
+            );
+        }
+    };
+    moved(
+        conceptual(),
+        k1,
+        &[("labelPosition", 50), ("transformationPosition", 0)],
+    );
+    moved(physical(), q1, &[("labelPosition", 100)]);
+    let message = |arrow: &str, rest: &str| format!("The arrow from {arrow}: {rest}");
+    let bot_crm = "“Bot” to “CRM”";
+    let web_main = "“Web” to “Main”";
+    assert_eq!(
+        refused(conceptual(), set(k1, "transformationPosition", json!(50))),
+        message(
+            bot_crm,
+            "“transformationPosition” must be left out when it’s empty or the default."
+        )
+    );
+    assert_eq!(
+        refused(physical(), set(q1, "labelPosition", json!(50))),
+        message(
+            web_main,
+            "“labelPosition” must be left out when it’s empty or the default."
+        )
+    );
+    for wrong in [json!(101), json!(-1), json!(12.5), json!("30")] {
+        assert_eq!(
+            refused(conceptual(), set(k1, "labelPosition", wrong)),
+            message(
+                bot_crm,
+                "“labelPosition” must be a whole number from 0 to 100."
+            )
+        );
+    }
+}
+
+#[test]
 fn seeds_are_valid_files() {
     let seeds: Value =
         serde_json::from_str(include_str!("../../hiero-store/src/seed.json")).unwrap();

@@ -3,8 +3,8 @@
 
 use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::engine::{
-    Child, Conn, Created, DiagramType, El, Engine, Laid, Placement, descendant_ids, validate_label,
-    validate_length,
+    Child, Conn, Created, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, Placement,
+    descendant_ids, validate_label, validate_length,
 };
 use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
@@ -241,6 +241,15 @@ impl DiagramType for Conceptual {
         },
         ROUTING_FIELD,
         VERTICES_FIELD,
+        // Its text has no position of its own, beside the start, so any can be kept.
+        Field {
+            key: "labelPosition",
+            rule: FieldRule::Percent { default: None },
+        },
+        Field {
+            key: "transformationPosition",
+            rule: FieldRule::Percent { default: Some(50) },
+        },
     ];
     const DESCRIPTION: DescriptionRule = DescriptionRule {
         max: DESCRIPTION_MAX,
@@ -488,6 +497,49 @@ impl DiagramType for Conceptual {
         }
     }
 
+    /// Its text, which starts beside the start, and its transformation, on the middle.
+    fn movable_labels(arrow: &ConceptualArrow) -> Vec<MovableLabel> {
+        let has = |t: &Option<String>| t.as_deref().is_some_and(|t| !t.trim().is_empty());
+        let mut labels = Vec::new();
+        if has(&arrow.label) {
+            labels.push(MovableLabel {
+                part: LabelPart::Label,
+                name: "Label position",
+                noun: "label",
+                default: None,
+            });
+        }
+        if has(&arrow.transformation) {
+            labels.push(MovableLabel {
+                part: LabelPart::Transformation,
+                name: "Transformation position",
+                noun: "transformation",
+                default: Some(50),
+            });
+        }
+        labels
+    }
+
+    fn label_position(arrow: &ConceptualArrow, part: LabelPart) -> Option<u8> {
+        match part {
+            LabelPart::Label => arrow.label_position,
+            LabelPart::Transformation => arrow.transformation_position,
+        }
+    }
+
+    fn with_label_position(
+        arrow: &ConceptualArrow,
+        part: LabelPart,
+        position: Option<u8>,
+    ) -> ConceptualArrow {
+        let mut arrow = arrow.clone();
+        match part {
+            LabelPart::Label => arrow.label_position = position,
+            LabelPart::Transformation => arrow.transformation_position = position,
+        }
+        arrow
+    }
+
     /// A kind `source` connects to, but not a domain it's in, nor what a domain holds, as the
     /// arrow would run inside the domain.
     fn can_connect(eng: &Engine<Self>, source: &Laid<Self>, target: &Laid<Self>) -> bool {
@@ -674,6 +726,12 @@ pub fn normalized_arrow(arrow: ConceptualArrow) -> ConceptualArrow {
         label: clean(arrow.label),
         connector: clean(arrow.connector),
         transformation: clean(arrow.transformation),
+        label_position: arrow.label_position.map(|p| p.min(100)),
+        // The middle is left out.
+        transformation_position: arrow
+            .transformation_position
+            .map(|p| p.min(100))
+            .filter(|p| *p != 50),
         ..arrow
     }
 }

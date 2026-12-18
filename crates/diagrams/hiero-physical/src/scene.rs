@@ -5,10 +5,11 @@
 use std::collections::HashMap;
 
 use hiero_core::arrow_path::{
-    AnchorContext, Bendable, End, entry_into_polyline, fraction_along_polyline, polyline_length,
+    AnchorContext, Bendable, End, entry_into_polyline, fraction_along_polyline,
+    point_along_polyline, polyline_length,
 };
 use hiero_core::color::{black_or_white, border_for, readable_text};
-use hiero_core::engine::{Engine, Laid};
+use hiero_core::engine::{Engine, LabelPart, Laid};
 use hiero_core::figures::{PhysicalFigure, figure_rect};
 use hiero_core::geometry::{Point, Rect, round2};
 use hiero_core::look::{
@@ -305,13 +306,21 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
             let (from, to) = (bend.geometry.from, bend.geometry.to);
             let geometry = bend.shown();
             let label = c.props.tag();
+            let label_position = eng.label_position_of(c, LabelPart::Label);
             let tag = (!label.is_empty()).then(|| {
                 let metrics = PHYSICAL_TAG_BOX;
                 let width = measure.width(&label, metrics.font_size, Weight::Regular);
-                let center = geometry.as_ref().map_or_else(
-                    || Point::new(f64::midpoint(from.x, to.x), f64::midpoint(from.y, to.y)),
-                    |g| g.midpoint,
-                );
+                // On the middle, or where it's been moved to along the line.
+                let path = geometry
+                    .as_ref()
+                    .map_or_else(|| vec![from, to], |g| g.polyline.clone());
+                let center = match label_position {
+                    Some(p) => point_along_polyline(&path, f64::from(p) / 100.0),
+                    None => geometry.as_ref().map_or_else(
+                        || Point::new(f64::midpoint(from.x, to.x), f64::midpoint(from.y, to.y)),
+                        |g| g.midpoint,
+                    ),
+                };
                 ArrowTag {
                     rect: box_placement_at(center, width, metrics).0,
                     label,
@@ -337,6 +346,7 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
                     geometry,
                     // As thick as the diagram's lines, with smaller heads.
                     stroke_width: Some(eng.line_weight().width()),
+                    label_position,
                     ..ArrowLook::default()
                 },
                 reverse,
@@ -452,7 +462,8 @@ fn firewall_rect(at: Point) -> Rect {
 }
 
 /// Moves an arrow's protocol and port off a zone's firewall that would hide them, to the middle
-/// of the longest stretch of the line between its ends and its firewalls.
+/// of the longest stretch of the line between its ends and its firewalls, unless they've been
+/// moved along the line by hand.
 fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [DrawnArrow]) {
     let points = firewall_points(eng, layout, arrows);
     for arrow in arrows.iter_mut() {
@@ -462,6 +473,10 @@ fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [D
             .map(|(_, p)| *p)
             .collect();
         let path = arrow.look.polyline();
+        // One moved by hand stays where it was put.
+        if arrow.look.label_position.is_some() {
+            continue;
+        }
         let Some(tag) = arrow.look.tag.as_mut() else {
             continue;
         };
@@ -880,5 +895,23 @@ mod tests {
         for tag in drawn.iter().filter_map(|a| a.look.tag.as_ref()) {
             assert!(walls.iter().all(|w| !w.rect.overlaps(&tag.rect)), "{tag:?}");
         }
+
+        // Unless it's been moved there by hand: one moved along its line stays where it's put.
+        let wall = &walls[0];
+        let arrow = drawn
+            .iter()
+            .find(|a| wall.id.to_string().starts_with(&a.id.to_string()))
+            .unwrap();
+        let at = hiero_core::arrow_path::position_along_polyline(
+            &arrow.look.polyline(),
+            wall.rect.center(),
+        );
+        assert_ne!(at, 50);
+        e.set_label_position(&arrow.id, LabelPart::Label, Some(at));
+        let (walls, drawn) = firewalls(&e);
+        let moved = drawn.iter().find(|a| a.id == arrow.id).unwrap();
+        let tag = moved.look.tag.as_ref().unwrap();
+        assert_eq!(tag.rect.center(), moved.look.point_at(at));
+        assert!(walls.iter().any(|w| w.rect.overlaps(&tag.rect)), "{tag:?}");
     }
 }

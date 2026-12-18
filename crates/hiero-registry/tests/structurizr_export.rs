@@ -548,6 +548,34 @@ fn brings_elements_back_exactly_where_they_were_through_the_workspaces_json() {
 }
 
 #[test]
+fn keeps_where_a_relationships_caption_was_moved_through_the_view() {
+    let mut calls = arrow("a", "b", "Calls");
+    calls["labelPosition"] = json!(25);
+    let placed = diagram(
+        "pos",
+        "Moved",
+        json!({
+            "elements": [
+                element("a", "system", "A", json!({"x": 0, "y": 0})),
+                element("b", "system", "B", json!({"x": 400, "y": 0})),
+            ],
+            "connections": [calls],
+        }),
+    );
+    let workspace = diagrams_to_workspace(&files(placed, vec![]), false).workspace;
+    let written = as_written(&workspace);
+    assert_eq!(
+        written["views"]["systemLandscapeViews"][0]["relationships"][0]["position"],
+        json!(25)
+    );
+    let back = import(&workspace, true).unwrap();
+    assert_eq!(
+        back.diagram.content.connections[0].props["labelPosition"],
+        json!(25)
+    );
+}
+
+#[test]
 fn writes_icons_and_async_relationships_and_shapes_and_reads_them_back() {
     let icon = "data:image/png;base64,iVBORw0KGgo=";
     let with_icons = diagram(

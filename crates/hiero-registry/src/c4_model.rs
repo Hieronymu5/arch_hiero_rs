@@ -130,7 +130,7 @@ pub fn model_view(
                 && !hidden.contains(&format!("{}->{}", r.source_id, r.destination_id))
         })
         .map(|r| {
-            // Its line on this view, as the view keeps it.
+            // Its line on this view, and where its caption sits, as the view keeps them.
             let kept = stored
                 .and_then(|v| v.relationships.as_ref())
                 .and_then(|list| list.iter().find(|k| k.id == r.item.id));
@@ -140,6 +140,7 @@ pub fn model_view(
                 vertices: kept
                     .and_then(|k| k.vertices.clone())
                     .filter(|v| !v.is_empty()),
+                position: kept.and_then(|k| k.position),
                 ..RelationshipView::default()
             }
         })
@@ -682,7 +683,7 @@ pub fn apply_view_edit(
     if moved || !new_ids.is_empty() {
         ws = with_view_places(&ws, choice, &places);
     }
-    // Relationships' lines changed: their routing and corners, kept on this view.
+    // Relationships' lines changed: their routing, corners, and caption position, kept on this view.
     let routes: HashMap<String, RouteEdit> = after
         .content
         .connections
@@ -704,7 +705,8 @@ pub fn apply_view_edit(
     }
 }
 
-/// An arrow's line, from its props, as a view keeps it: its corners in Structurizr's units.
+/// An arrow's line, from its props, as a view keeps it: its corners in Structurizr's units, and
+/// where its caption sits.
 fn route_edit(props: &Map<String, Value>) -> RouteEdit {
     let routing = props
         .get("routing")
@@ -724,7 +726,15 @@ fn route_edit(props: &Map<String, Value>) -> RouteEdit {
             }
         })
         .collect();
-    RouteEdit { routing, vertices }
+    let label_position = props
+        .get("labelPosition")
+        .and_then(Value::as_u64)
+        .and_then(|p| u8::try_from(p).ok());
+    RouteEdit {
+        routing,
+        vertices,
+        label_position,
+    }
 }
 
 /// A snapshot of the C4 model `model_name`, whose workspace is `workspace`: each of its views
@@ -1264,6 +1274,62 @@ mod tests {
             !redrawn.diagram.content.connections[0]
                 .props
                 .contains_key("routing")
+        );
+    }
+
+    #[test]
+    fn keeps_where_a_relationships_caption_was_moved_on_its_view() {
+        let dsl = r#"workspace {
+            model {
+                a = softwareSystem "A"
+                b = softwareSystem "B"
+                a -> b "Calls"
+            }
+            views {
+                systemLandscape "Land" {
+                    include *
+                    autoLayout
+                }
+                styles {
+                    relationship "Relationship" {
+                        position 30
+                    }
+                }
+            }
+        }"#;
+        let w = parse_dsl(dsl, None, &BTreeMap::new()).unwrap().workspace;
+        let choice = ModelViewChoice::context();
+        let drawn = model_view(&w, &choice, NOW).unwrap();
+        let caption =
+            |d: &StoredDiagram| d.content.connections[0].props.get("labelPosition").cloned();
+        // Its style's position, drawn there.
+        assert_eq!(caption(&drawn.diagram), Some(json!(30)));
+        // Moved to 75 on the view, which keeps laying itself out, as no corners were added.
+        let mut after = drawn.diagram.clone();
+        after.content.connections[0]
+            .props
+            .insert("labelPosition".into(), json!(75));
+        let moved = apply_view_edit(&w, &drawn, &after).workspace;
+        let stored = stored_view(&moved, &choice).unwrap();
+        assert_eq!(
+            stored.relationships.as_ref().unwrap()[0].position,
+            Some(75.0)
+        );
+        assert!(stored.automatic_layout.is_some());
+        let again = model_view(&moved, &choice, NOW).unwrap();
+        assert_eq!(caption(&again.diagram), Some(json!(75)));
+        // Put back on the middle, which its style doesn't, so the view says so.
+        let mut middle = again.diagram.clone();
+        middle.content.connections[0].props.remove("labelPosition");
+        let back = apply_view_edit(&moved, &again, &middle).workspace;
+        let stored = stored_view(&back, &choice).unwrap();
+        assert_eq!(
+            stored.relationships.as_ref().unwrap()[0].position,
+            Some(50.0)
+        );
+        assert_eq!(
+            caption(&model_view(&back, &choice, NOW).unwrap().diagram),
+            None
         );
     }
 

@@ -6,11 +6,13 @@ use std::collections::HashMap;
 use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{
-    Created, DiagramType, Dir, El, Engine, Laid, Placement, ResizeLimits, descendant_ids,
-    validate_label, validate_length,
+    Created, DiagramType, Dir, El, Engine, LabelPart, Laid, MovableLabel, Placement, ResizeLimits,
+    descendant_ids, validate_label, validate_length,
 };
 use hiero_core::figures::figure_rect;
-use hiero_core::file_check::{Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
+use hiero_core::file_check::{
+    Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, VERTICES_FIELD,
+};
 use hiero_core::geometry::{GRID, Point, Rect, Size, max_of, min_of};
 use hiero_core::layout::{
     CONTAINER_HEADER, ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container,
@@ -598,6 +600,7 @@ impl DiagramType for Physical {
         },
         ROUTING_FIELD,
         VERTICES_FIELD,
+        LABEL_POSITION_FIELD,
     ];
 
     fn file_fields(kind: PhysicalKind) -> &'static [Field] {
@@ -1224,6 +1227,34 @@ impl DiagramType for Physical {
             routing: route.routing,
             vertices: route.vertices,
             ..arrow.clone()
+        }
+    }
+
+    /// Its protocol and port.
+    fn movable_labels(_arrow: &PhysicalArrow) -> Vec<MovableLabel> {
+        vec![MovableLabel {
+            part: LabelPart::Label,
+            name: "Tag position",
+            noun: "tag",
+            default: Some(50),
+        }]
+    }
+
+    fn label_position(arrow: &PhysicalArrow, part: LabelPart) -> Option<u8> {
+        (part == LabelPart::Label).then_some(arrow.label_position)?
+    }
+
+    fn with_label_position(
+        arrow: &PhysicalArrow,
+        part: LabelPart,
+        position: Option<u8>,
+    ) -> PhysicalArrow {
+        match part {
+            LabelPart::Label => PhysicalArrow {
+                label_position: position,
+                ..arrow.clone()
+            },
+            LabelPart::Transformation => arrow.clone(),
         }
     }
 

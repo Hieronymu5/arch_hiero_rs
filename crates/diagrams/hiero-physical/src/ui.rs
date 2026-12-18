@@ -58,7 +58,15 @@ impl DiagramView for Physical {
             .into_iter()
             .flat_map(|a| {
                 // Either one bends the line through the corners of the first.
-                let line = |id| ArrowLine {
+                // Its protocol and port, dragged along it, belong to the arrow drawn, not the
+                // one back on its line.
+                let labels = a.look.label_rects(eng.measure());
+                let line = |id: hiero_core::model::ConnectionId| ArrowLine {
+                    labels: if id == a.id {
+                        labels.clone()
+                    } else {
+                        Vec::new()
+                    },
                     id,
                     from: a.look.from,
                     to: a.look.to,

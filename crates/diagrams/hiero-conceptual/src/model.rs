@@ -142,6 +142,13 @@ pub struct ConceptualArrow {
     /// The corners the line passes through, set by hand, in canvas pixels, from its start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vertices: Vec<Point>,
+    /// How far along the line its text has been moved, from 0 at its start to 100 at its end.
+    /// Unset means beside the start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label_position: Option<u8>,
+    /// How far along the line its transformation has been moved. Unset means the middle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transformation_position: Option<u8>,
 }
 
 impl ConceptualArrow {

@@ -698,6 +698,8 @@ pub const LABEL_ACROSS: f64 = 6.0;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Align {
     Start,
+    /// Centred on the anchor, such as text moved along a level line.
+    Middle,
     End,
 }
 
@@ -746,6 +748,44 @@ pub fn label_placement(from: Point, to: Point) -> LabelPlacement {
         LabelPlacement {
             anchor: Point::new(from.x - LABEL_ALONG, from.y + LABEL_ACROSS),
             align: Align::End,
+            vertical: Vertical::Top,
+        }
+    }
+}
+
+/// Where an arrow's text goes when it's been moved `position` percent of the way along the line
+/// through `points`: centred over the point on a mostly level stretch, above a line going right
+/// and below one going left; on a mostly upright stretch, to the right of a line going down and
+/// to the left of one going up.
+pub fn label_placement_along(points: &[Point], position: f64) -> LabelPlacement {
+    let fraction = position.clamp(0.0, 100.0) / 100.0;
+    let point = crate::arrow_path::point_along_polyline(points, fraction);
+    let dir = crate::arrow_path::tangent_along_polyline(points, fraction);
+    if dir.y.abs() > dir.x.abs() {
+        return if dir.y > 0.0 {
+            LabelPlacement {
+                anchor: Point::new(round2(point.x + LABEL_ACROSS), point.y),
+                align: Align::Start,
+                vertical: Vertical::Top,
+            }
+        } else {
+            LabelPlacement {
+                anchor: Point::new(round2(point.x - LABEL_ACROSS), point.y),
+                align: Align::End,
+                vertical: Vertical::Bottom,
+            }
+        };
+    }
+    if dir.x >= 0.0 {
+        LabelPlacement {
+            anchor: Point::new(point.x, round2(point.y - LABEL_ACROSS)),
+            align: Align::Middle,
+            vertical: Vertical::Bottom,
+        }
+    } else {
+        LabelPlacement {
+            anchor: Point::new(point.x, round2(point.y + LABEL_ACROSS)),
+            align: Align::Middle,
             vertical: Vertical::Top,
         }
     }

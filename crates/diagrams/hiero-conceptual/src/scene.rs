@@ -5,9 +5,10 @@ use std::collections::{HashMap, HashSet};
 
 use hiero_core::arrow_path::{
     AnchorContext, ArrowRoute, BaseRoute, Bendable, End, build_arrow_geometry, entry_into_polyline,
+    point_along_polyline,
 };
 use hiero_core::color::{border_for, readable_text};
-use hiero_core::engine::{Engine, Laid};
+use hiero_core::engine::{Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{Legend, LegendBeside, LegendLine, Stamp, Swatch};
 use hiero_core::figures::cloud_edge_point;
 use hiero_core::figures::component::{DataFigure, figure_edge_point, figure_rect};
@@ -462,12 +463,17 @@ pub fn drawn_arrows(
                 )
             };
             let plain = geometry.is_plain();
+            let transformation_position = eng.label_position_of(c, LabelPart::Transformation);
             let transformation = props.transformation.as_ref().map(|text| {
                 let width = measure.width(text, CONNECTOR_BOX_FONT_SIZE, Weight::SemiBold);
-                let placed = if plain {
-                    transformation_placement(route.from, to, width)
-                } else {
-                    transformation_placement_at(geometry.midpoint, width)
+                // On the middle, or where it's been moved to along the line.
+                let placed = match transformation_position {
+                    Some(p) => transformation_placement_at(
+                        point_along_polyline(&geometry.polyline, f64::from(p) / 100.0),
+                        width,
+                    ),
+                    None if plain => transformation_placement(route.from, to, width),
+                    None => transformation_placement_at(geometry.midpoint, width),
                 };
                 (text.clone(), placed.0)
             });
@@ -497,6 +503,8 @@ pub fn drawn_arrows(
                     dotted: false,
                     geometry: (!plain).then(|| geometry.clone()),
                     stroke_width: None,
+                    label_position: eng.label_position_of(c, LabelPart::Label),
+                    transformation_position,
                 },
                 route,
                 bend: Bendable { geometry, base },
@@ -660,6 +668,45 @@ mod tests {
         // The connector box in the connectors colour.
         assert!(svg.contains(r##"rx="3" fill="#cfd4da""##));
         assert!(svg.contains(">API</text>"));
+    }
+
+    #[test]
+    fn an_arrows_text_and_transformation_move_along_its_line() {
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "j1", "kind": "job", "label": "Sync", "x": 0, "y": 0 },
+            { "id": "j2", "kind": "job", "label": "Load", "x": 600, "y": 0 },
+        ]))
+        .unwrap();
+        let connections = serde_json::from_value(serde_json::json!([
+            { "id": "k1", "sourceId": "j1", "targetId": "j2", "label": "Sends",
+              "transformation": "Map" },
+        ]))
+        .unwrap();
+        let mut e = Engine::<Conceptual>::new(elements, connections, DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let look = |e: &Engine<Conceptual>| drawn_arrows(e, e.layout(), None)[0].look.clone();
+        let before = look(&e);
+        let k1 = hiero_core::model::ConnectionId::from("k1");
+        // Its text starts beside the start, and stays moved even to the middle.
+        e.set_label_position(&k1, LabelPart::Label, Some(50));
+        e.set_label_position(&k1, LabelPart::Transformation, Some(20));
+        let after = look(&e);
+        assert_eq!(after.label_position, Some(50));
+        let middle = after.point_at(50);
+        assert_eq!(
+            after.label_place().anchor,
+            Point::new(middle.x, middle.y - 6.0)
+        );
+        let (_, rect) = after.transformation.clone().unwrap();
+        assert_eq!(rect.center(), after.point_at(20));
+        assert_ne!(rect, before.transformation.unwrap().1);
+        // Its transformation put back on the middle is left out.
+        e.set_label_position(&k1, LabelPart::Transformation, Some(50));
+        let props = &e.connection(&k1).unwrap().props;
+        assert_eq!(
+            (props.label_position, props.transformation_position),
+            (Some(50), None)
+        );
     }
 
     #[test]
