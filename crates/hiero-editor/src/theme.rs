@@ -552,6 +552,10 @@ pub fn palette(ui: &Ui) -> Palette {
 /// Gives labels, headings, and buttons the prototype's text colours in each theme, in place of
 /// egui's greys, which are too faint in the dark theme. Weak text, such as descriptions, gets the
 /// prototype's muted colour. Both are at the accent's brightness.
+///
+/// Light text is drawn as heavily as dark, its glyphs' edges filled more than their coverage, as
+/// browsers on macOS thicken text: egui's own light setting fills them only as much as they're
+/// covered, which looks thin beside the prototype.
 pub fn install_text_colors(ctx: &egui::Context) {
     let (light, dark) = foregrounds(ctx);
     for (theme, colors) in [(egui::Theme::Dark, dark), (egui::Theme::Light, light)] {
@@ -560,6 +564,8 @@ pub fn install_text_colors(ctx: &egui::Context) {
             visuals.weak_text_color = Some(colors.text_muted);
             visuals.widgets.noninteractive.fg_stroke.color = colors.text;
             visuals.widgets.inactive.fg_stroke.color = colors.text;
+            visuals.text_options.color_transfer_function =
+                egui::epaint::FontColorTransferFunction::DARK_MODE_DEFAULT;
         });
     }
 }
