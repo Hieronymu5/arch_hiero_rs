@@ -7,6 +7,7 @@ use hiero_core::look::ArrowText;
 use hiero_core::model::ConnectionId;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
+use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format, TextAlign};
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
@@ -17,6 +18,64 @@ use crate::rules::{arrow_title, normalized_arrow};
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for Flowchart {
+    fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        let props = &element.el.props;
+        // A pool's or lane's title alignment; a step's colour.
+        if element.el.kind.is_swimlane() {
+            let align = match props.name_align {
+                None => TextAlign::Left,
+                Some(NameAlign::Center) => TextAlign::Center,
+                Some(NameAlign::Right) => TextAlign::Right,
+            };
+            return ElementFormatting {
+                align: Some(align),
+                ..ElementFormatting::default()
+            };
+        }
+        let Some(current) = props.color_of(element.el.kind) else {
+            return ElementFormatting::default();
+        };
+        let choices = FlowColor::CHOICES
+            .into_iter()
+            .map(|c| ColorChoice {
+                value: c.label().to_owned(),
+                label: c.label().to_owned(),
+                fill: c.colors().fill.to_owned(),
+                border: c.colors().border.to_owned(),
+            })
+            .collect();
+        ElementFormatting {
+            color: Some((current.label().to_owned(), choices)),
+            ..ElementFormatting::default()
+        }
+    }
+
+    fn with_format(
+        _eng: &Engine<Self>,
+        element: &Laid<Self>,
+        format: &Format,
+    ) -> Option<hiero_core::engine::El<Self>> {
+        let mut with = element.el.clone();
+        match format {
+            Format::Align(align) if element.el.kind.is_swimlane() => {
+                with.props.name_align = match align {
+                    TextAlign::Left => None,
+                    TextAlign::Center => Some(NameAlign::Center),
+                    TextAlign::Right => Some(NameAlign::Right),
+                };
+            }
+            Format::Color(value) if element.el.props.color_of(element.el.kind).is_some() => {
+                with.props.color = Some(
+                    FlowColor::CHOICES
+                        .into_iter()
+                        .find(|c| c.label() == value)?,
+                );
+            }
+            _ => return None,
+        }
+        Some(with)
+    }
+
     /// Its border, or a yellow fill itself, which would otherwise read as brown.
     fn palette_color(
         _eng: &Engine<Self>,
@@ -233,5 +292,50 @@ mod tests {
         assert_eq!(Flowchart::HELP.lines().count(), 9);
         assert!(Flowchart::HELP.contains("Pool"));
         assert!(Flowchart::HELP.contains("Yes"));
+    }
+
+    #[test]
+    fn the_toolbar_aligns_a_lanes_title_and_colours_a_step() {
+        let eng = Engine::<Flowchart>::new(
+            serde_json::from_value(serde_json::json!([
+                { "id": "p", "kind": "pool", "label": "Orders", "x": 0, "y": 0,
+                  "width": 800, "height": 300 },
+                { "id": "s", "kind": "process", "label": "Ship", "x": 900, "y": 0 },
+            ]))
+            .unwrap(),
+            Vec::new(),
+            hiero_core::model::NoColors {},
+        );
+        let laid = |id: &str| {
+            eng.layout()
+                .iter()
+                .find(|l| l.id().as_str() == id)
+                .unwrap()
+                .clone()
+        };
+        let (pool, step) = (laid("p"), laid("s"));
+        // A pool's title, left until aligned; no colour.
+        let offered = Flowchart::element_formatting(&eng, &pool);
+        assert_eq!(
+            (offered.align, offered.color.is_none()),
+            (Some(TextAlign::Left), true)
+        );
+        let right = Flowchart::with_format(&eng, &pool, &Format::Align(TextAlign::Right)).unwrap();
+        assert_eq!(right.props.name_align, Some(NameAlign::Right));
+        let left = Flowchart::with_format(&eng, &pool, &Format::Align(TextAlign::Left)).unwrap();
+        assert_eq!(left.props.name_align, None);
+        assert!(Flowchart::with_format(&eng, &pool, &Format::Color("Red".into())).is_none());
+        // A step's colour, from the ten.
+        let offered = Flowchart::element_formatting(&eng, &step);
+        let (current, choices) = offered.color.unwrap();
+        assert_eq!(choices.len(), FlowColor::CHOICES.len());
+        assert!(choices.iter().any(|c| c.value == current));
+        let red = FlowColor::CHOICES
+            .into_iter()
+            .find(|c| c.label() != current)
+            .unwrap();
+        let with = Flowchart::with_format(&eng, &step, &Format::Color(red.label().into())).unwrap();
+        assert_eq!(with.props.color, Some(red));
+        assert!(offered.align.is_none());
     }
 }

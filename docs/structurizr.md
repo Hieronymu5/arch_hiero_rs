@@ -67,7 +67,7 @@ exported, it keeps only its own. Icons a workspace holds, as data, come over too
 
 ## Exporting to Structurizr
 
-On a C4 diagram or a C4 model, choose the **DSL** or **JSON** download: its Structurizr `.dsl`
+On a C4 diagram or a C4 model, choose **DSL** or **JSON** in the toolbar's Download menu: its Structurizr `.dsl`
 file, or its `.json` workspace, which holds where each element is. Structurizr Lite and
 on-premises read either. A C4 diagram's DSL lays every view out automatically, as it holds no
 positions. What wasn't exported as drawn is counted in the message the download shows.

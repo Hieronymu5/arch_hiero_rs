@@ -8,6 +8,7 @@ use hiero_core::model::ConnectionId;
 use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
+use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
@@ -39,6 +40,41 @@ const ORDER_MAX: usize = 20;
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for C4 {
+    fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        let choices = Color::CHOICES
+            .into_iter()
+            .map(|c| {
+                let colors = Color::colors(c);
+                ColorChoice {
+                    value: Color::label(c).to_owned(),
+                    label: Color::label(c).to_owned(),
+                    fill: colors.fill.to_owned(),
+                    border: colors.border.to_owned(),
+                }
+            })
+            .collect();
+        ElementFormatting {
+            color: Some((Color::label(element.el.props.color).to_owned(), choices)),
+            ..ElementFormatting::default()
+        }
+    }
+
+    fn with_format(
+        _eng: &Engine<Self>,
+        element: &Laid<Self>,
+        format: &Format,
+    ) -> Option<hiero_core::engine::El<Self>> {
+        let Format::Color(value) = format else {
+            return None;
+        };
+        let color = Color::CHOICES
+            .into_iter()
+            .find(|c| Color::label(*c) == value)?;
+        let mut with = element.el.clone();
+        with.props.color = color;
+        Some(with)
+    }
+
     /// The blue border every element starts with. A C4 model's views set their own, from its
     /// styles (see `Editor::set_palette_colors`).
     fn palette_color(

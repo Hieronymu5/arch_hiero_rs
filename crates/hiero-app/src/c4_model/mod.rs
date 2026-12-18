@@ -34,6 +34,7 @@ use hiero_core::structurizr::model::views::{
 };
 use hiero_core::structurizr::model::{from_stored, to_stored};
 use hiero_editor::editor::{Change, DiagramEditor, DiagramRequest, Editor};
+use hiero_editor::formatting::{Format, Formatting};
 use hiero_editor::theme::{bar_tab, page_button, palette};
 use hiero_registry::c4_model::{DrawnModelView, apply_view_edit, model_view};
 use serde_json::Value;
@@ -1167,6 +1168,24 @@ impl DiagramEditor for ModelEditor {
 
     fn toolbar_ui(&mut self, ui: &mut Ui) {
         self.model_toolbar(ui);
+    }
+
+    /// Only an arrow's line style: a view's elements take their colours from the workspace's
+    /// styles.
+    fn formatting(&self) -> Formatting {
+        if self.viewing || self.tab != Tab::Views || self.drawn.is_none() {
+            return Formatting::default();
+        }
+        Formatting {
+            routing: self.canvas.formatting().routing,
+            ..Formatting::default()
+        }
+    }
+
+    fn apply_format(&mut self, format: &Format) {
+        if matches!(format, Format::Routing(_)) && !self.formatting().is_empty() {
+            self.canvas.apply_format(format);
+        }
     }
 
     fn link_diagram(&mut self, _: &ElementId, _: Option<DiagramId>) -> bool {

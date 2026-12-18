@@ -8,6 +8,7 @@ use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::ArrowText;
 use hiero_core::model::{ConnectionId, ElementId, KindInfo};
 use hiero_core::scene::Scene;
+use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
 use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{self, select, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PaletteExtra, PropsCx, Slide};
@@ -307,6 +308,40 @@ fn message_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Sequence>, connection: &
 }
 
 impl DiagramView for Sequence {
+    fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        let choices = ParticipantColor::CHOICES
+            .into_iter()
+            .map(|c| ColorChoice {
+                value: ParticipantColor::label(c).to_owned(),
+                label: ParticipantColor::label(c).to_owned(),
+                fill: ParticipantColor::colors(c).fill.to_owned(),
+                border: ParticipantColor::colors(c).border.to_owned(),
+            })
+            .collect();
+        ElementFormatting {
+            color: Some((
+                ParticipantColor::label(element.el.props.color).to_owned(),
+                choices,
+            )),
+            ..ElementFormatting::default()
+        }
+    }
+
+    fn with_format(
+        _eng: &Engine<Self>,
+        element: &Laid<Self>,
+        format: &Format,
+    ) -> Option<hiero_core::engine::El<Self>> {
+        let Format::Color(value) = format else {
+            return None;
+        };
+        let mut with = element.el.clone();
+        with.props.color = ParticipantColor::CHOICES
+            .into_iter()
+            .find(|c| ParticipantColor::label(*c) == value)?;
+        Some(with)
+    }
+
     const HELP: &'static str = crate::HELP;
 
     fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], slide: Option<Slide<'_>>) -> Scene {

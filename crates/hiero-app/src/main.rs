@@ -8,6 +8,7 @@ mod c4_model;
 mod devtools;
 mod editors;
 mod format;
+mod format_bar;
 mod list_sort;
 mod notifications;
 mod pages;

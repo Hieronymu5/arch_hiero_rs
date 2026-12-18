@@ -4,6 +4,7 @@
 
 pub mod editor;
 pub mod fonts;
+pub mod formatting;
 pub mod paint;
 pub mod theme;
 pub mod view;

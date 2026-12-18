@@ -25,6 +25,7 @@ use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene, first_text_color, outlines};
 use hiero_core::stored::{ContentError, StoredContent};
 
+use crate::formatting::{ElementFormatting, Format, Formatting};
 use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
 use crate::theme::{page_button, palette, palette_button, selection_color};
 use crate::view::{View, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP};
@@ -254,10 +255,42 @@ pub trait DiagramView: DiagramType {
     fn legend(_eng: &Engine<Self>, _stamp: Stamp) -> Option<LegendBeside> {
         None
     }
+
+    /// The formatting the toolbar offers for `element` while it's selected alone: its text
+    /// alignment, font size, or colour, each for a type and kind that has it.
+    fn element_formatting(_eng: &Engine<Self>, _element: &Laid<Self>) -> ElementFormatting {
+        ElementFormatting::default()
+    }
+
+    /// `element` with `format` used from the toolbar, or None when it doesn't apply.
+    fn with_format(
+        _eng: &Engine<Self>,
+        _element: &Laid<Self>,
+        _format: &Format,
+    ) -> Option<El<Self>> {
+        None
+    }
 }
 
 /// A change to apply from a properties panel.
 type Op<T> = Box<dyn FnOnce(&mut Engine<T>)>;
+
+/// The change that gives the arrow `bend` the line style `routing`: changed to elbowed, it keeps
+/// only the corners on its elbowed line.
+fn routing_change<T: DiagramType>(
+    bend: &Bend,
+    routing: Routing,
+) -> impl FnOnce(&mut Engine<T>) + 'static {
+    let geometry = &bend.line.geometry;
+    let vertices = if routing == Routing::Elbow {
+        prune_invalid_elbow_vertices(&bend.line.base, &geometry.vertices)
+    } else {
+        geometry.vertices.clone()
+    };
+    let id = bend.id.clone();
+    let what = format!("set to {}", routing.label().to_lowercase());
+    move |eng| eng.set_arrow_route(&id, ArrowRoute { routing, vertices }, &what)
+}
 
 /// What a properties panel works with: the engine to read, and changes to apply after it's
 /// drawn, each grouped with the field it came from so typing is undone in one step.
@@ -292,17 +325,7 @@ impl<T: DiagramView> PropsCx<'_, T> {
             }
         });
         if changed {
-            // Changed to elbowed, it keeps only the corners on its elbowed line.
-            let vertices = if routing == Routing::Elbow {
-                prune_invalid_elbow_vertices(&bend.line.base, &geometry.vertices)
-            } else {
-                geometry.vertices.clone()
-            };
-            let id = bend.id.clone();
-            let what = format!("set to {}", routing.label().to_lowercase());
-            self.apply(None, move |eng| {
-                eng.set_arrow_route(&id, ArrowRoute { routing, vertices }, &what);
-            });
+            self.apply(None, routing_change(&bend, routing));
         }
         ui.label(
             RichText::new(
@@ -1349,6 +1372,61 @@ impl<T: DiagramView> Editor<T> {
         for (group, op) in ops {
             self.act(group, op);
         }
+    }
+
+    /// The selected arrow's bend, for one whose type's arrows bend.
+    fn selected_bend(&self) -> Option<Bend> {
+        let id = self.eng.selected_connection.as_ref()?;
+        T::arrow_lines(&self.eng, self.eng.layout(), None)
+            .into_iter()
+            .find(|l| &l.id == id)
+            .and_then(|l| l.bend)
+    }
+
+    /// The formatting controls for what's selected, while editing: a bending arrow's line style,
+    /// or what the type offers for an element selected alone.
+    pub fn formatting(&self) -> Formatting {
+        if self.viewing {
+            return Formatting::default();
+        }
+        if self.eng.selected_connection.is_some() {
+            return Formatting {
+                routing: self.selected_bend().map(|b| b.line.geometry.routing),
+                ..Formatting::default()
+            };
+        }
+        self.eng
+            .selected()
+            .map(|element| Formatting {
+                element: T::element_formatting(&self.eng, element),
+                routing: None,
+            })
+            .unwrap_or_default()
+    }
+
+    /// Uses a formatting control on what's selected, as one undo step.
+    pub fn apply_format(&mut self, format: &Format) {
+        if self.viewing {
+            return;
+        }
+        if let Format::Routing(routing) = *format {
+            if let Some(bend) = self.selected_bend() {
+                self.act(None, routing_change(&bend, routing));
+            }
+            return;
+        }
+        let Some(element) = self.eng.selected().cloned() else {
+            return;
+        };
+        let Some(with) = T::with_format(&self.eng, &element, format) else {
+            return;
+        };
+        if T::validate_element(&with).is_err() {
+            return;
+        }
+        let id = element.id().clone();
+        let parent = element.el.parent_id.clone();
+        self.act(None, move |eng| T::apply_element(eng, &id, with, parent));
     }
 
     /// Selects the element `id`, alone, if it's there.
@@ -3854,6 +3932,12 @@ pub trait DiagramEditor {
     /// The editor's own buttons, after the page's in the toolbar, such as a C4 model's Add
     /// Person while its model is edited.
     fn toolbar_ui(&mut self, _ui: &mut Ui) {}
+    /// The formatting controls the toolbar shows for what's selected, while editing.
+    fn formatting(&self) -> Formatting {
+        Formatting::default()
+    }
+    /// Uses one of the toolbar's formatting controls.
+    fn apply_format(&mut self, _format: &Format) {}
     /// The editor itself, for the app to reach what only its own type does.
     fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
         None
@@ -3861,6 +3945,14 @@ pub trait DiagramEditor {
 }
 
 impl<T: DiagramView> DiagramEditor for Editor<T> {
+    fn formatting(&self) -> Formatting {
+        Editor::formatting(self)
+    }
+
+    fn apply_format(&mut self, format: &Format) {
+        Editor::apply_format(self, format);
+    }
+
     fn ui(&mut self, ui: &mut Ui) {
         Editor::ui(self, ui);
     }

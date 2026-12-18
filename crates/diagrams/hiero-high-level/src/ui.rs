@@ -7,6 +7,7 @@ use hiero_core::perspectives;
 use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
+use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
@@ -14,6 +15,41 @@ use crate::model::{BlockArrow, Color, DESCRIPTION_MAX, HighLevel, HighLevelKind}
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for HighLevel {
+    fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        let kind = element.el.kind;
+        let current = element.el.props.font_size_of(kind);
+        let choices = Color::CHOICES
+            .into_iter()
+            .map(|c| ColorChoice {
+                value: c.label().to_owned(),
+                label: c.label().to_owned(),
+                fill: c.colors().fill.to_owned(),
+                border: c.colors().border.to_owned(),
+            })
+            .collect();
+        ElementFormatting {
+            align: None,
+            font_size: Some((current, font_sizes(current))),
+            color: Some((element.el.props.color_of(kind).label().to_owned(), choices)),
+        }
+    }
+
+    fn with_format(
+        _eng: &Engine<Self>,
+        element: &Laid<Self>,
+        format: &Format,
+    ) -> Option<hiero_core::engine::El<Self>> {
+        let mut with = element.el.clone();
+        match format {
+            Format::FontSize(size) => with.props.font_size = Some(*size),
+            Format::Color(value) => {
+                with.props.color = Some(Color::CHOICES.into_iter().find(|c| c.label() == value)?);
+            }
+            _ => return None,
+        }
+        Some(with)
+    }
+
     /// The border of the colour it starts in.
     fn palette_color(
         _eng: &Engine<Self>,
@@ -169,6 +205,14 @@ impl DiagramView for HighLevel {
             format!("From {other}")
         }
     }
+}
+
+/// The font sizes offered for an element whose size is `current`, each named as "16 px".
+fn font_sizes(current: u32) -> Vec<(u32, String)> {
+    font_size_choices(current)
+        .into_iter()
+        .map(|s| (s, format!("{s} px")))
+        .collect()
 }
 
 #[cfg(test)]

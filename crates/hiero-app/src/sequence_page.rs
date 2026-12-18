@@ -11,6 +11,7 @@ use hiero_core::model::{DiagramId, ElementId, LineWeight};
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent};
 use hiero_core::structurizr::model::MAX_WORKSPACE_LENGTH;
+use hiero_editor::formatting::{Format, Formatting};
 use hiero_editor::theme::{bar_tab, copy_button, page_button, palette};
 use hiero_editor::{Change, DiagramEditor, DiagramRequest, Editor};
 use hiero_registry::sequence_dsl::{
@@ -290,6 +291,20 @@ impl DiagramEditor for SequencePage {
 
     /// While the DSL is edited: Undo Changes to what's typed, and Upload File to replace the
     /// diagram with a file's.
+    fn formatting(&self) -> Formatting {
+        if self.tab == Tab::Diagram {
+            self.editor.formatting()
+        } else {
+            Formatting::default()
+        }
+    }
+
+    fn apply_format(&mut self, format: &Format) {
+        if self.tab == Tab::Diagram {
+            self.editor.apply_format(format);
+        }
+    }
+
     fn toolbar_ui(&mut self, ui: &mut Ui) {
         if self.editor.viewing() || self.tab != Tab::Dsl {
             return;

@@ -212,6 +212,7 @@ A lane's position in its pool is its order in the elements, as with zones.
 - [x] SVG and draw.io export
 - [x] Title alignment of pools and lanes: left, centre, or right
 - [x] MCP: `list_diagram_types`, the `arch-hiero://types/flowchart` resource, `edit_diagram`
+- [x] While editing, the toolbar's formatting controls, before Download: a selected pool's or lane's title alignment (left, centre, right), a step's Color, or an arrow's line style (Straight, Elbowed, Curved), each one undo step. Downloads are one menu
 
 ## Later
 

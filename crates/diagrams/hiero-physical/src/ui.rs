@@ -9,6 +9,7 @@ use hiero_core::perspectives;
 use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
+use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
 use hiero_editor::widgets::{self, checkbox, select, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
@@ -29,6 +30,49 @@ fn parse_count(text: &str) -> Result<Option<InstanceCount>, String> {
 }
 
 impl DiagramView for Physical {
+    fn element_formatting(eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        // A zone's colour, unless it's stacked and takes its colour from below, as in its
+        // properties.
+        if !element.el.kind.has_zone_color() || is_stacked(eng, &element.el) {
+            return ElementFormatting::default();
+        }
+        let blue = crate::model::BLUE_ZONE;
+        let choices = std::iter::once(blue)
+            .chain(ZoneColor::ALL.iter().map(|c| c.info()))
+            .map(|c| ColorChoice {
+                value: c.label.to_owned(),
+                label: c.label.to_owned(),
+                fill: c.fill.to_owned(),
+                border: c.border.to_owned(),
+            })
+            .collect();
+        let current = element.el.props.zone_color.map_or(blue, ZoneColor::info);
+        ElementFormatting {
+            color: Some((current.label.to_owned(), choices)),
+            ..ElementFormatting::default()
+        }
+    }
+
+    fn with_format(
+        eng: &Engine<Self>,
+        element: &Laid<Self>,
+        format: &Format,
+    ) -> Option<hiero_core::engine::El<Self>> {
+        let Format::Color(value) = format else {
+            return None;
+        };
+        if !element.el.kind.has_zone_color() || is_stacked(eng, &element.el) {
+            return None;
+        }
+        let mut with = element.el.clone();
+        with.props.zone_color = if *value == crate::model::BLUE_ZONE.label {
+            None
+        } else {
+            Some(*ZoneColor::ALL.iter().find(|c| c.info().label == value)?)
+        };
+        Some(with)
+    }
+
     /// Its border, or a yellow fill itself, which would otherwise read as brown.
     fn palette_color(
         eng: &Engine<Self>,
@@ -293,3 +337,31 @@ impl DiagramView for Physical {
 
 /// The arrow type, for callers that build arrows by hand.
 pub type Arrow = PhysicalArrow;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::PhysicalColors;
+
+    #[test]
+    fn the_toolbar_colours_a_zone_blue_by_leaving_its_colour_out() {
+        let eng = Engine::<Physical>::new_diagram(PhysicalColors::default());
+        let zone = eng
+            .layout()
+            .iter()
+            .find(|l| l.el.kind.has_zone_color() && !is_stacked(&eng, &l.el))
+            .unwrap()
+            .clone();
+        let (current, choices) = Physical::element_formatting(&eng, &zone).color.unwrap();
+        let labels: Vec<&str> = choices.iter().map(|c| c.label.as_str()).collect();
+        assert_eq!(labels, ["Blue", "Red", "Yellow", "Green"]);
+        let red = Physical::with_format(&eng, &zone, &Format::Color("Red".into())).unwrap();
+        assert_eq!(red.props.zone_color, Some(ZoneColor::Red));
+        let blue = Physical::with_format(&eng, &zone, &Format::Color("Blue".into())).unwrap();
+        assert_eq!(blue.props.zone_color, None);
+        assert_eq!(
+            current,
+            zone.el.props.zone_color.map_or("Blue", |c| c.info().label)
+        );
+    }
+}

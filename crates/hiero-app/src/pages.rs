@@ -443,8 +443,10 @@ fn crescent(center: egui::Pos2, scale: f32) -> [Vec<egui::Pos2>; 2] {
     ]
 }
 
-/// The toolbar's quiet controls on the right: Export SVG and Export draw.io, each shown as the
-/// format and a download icon; then how the canvas is shown: while editing, Grid, which draws
+/// The toolbar's quiet controls on the right: while editing, the formatting controls for
+/// what's selected (see `format_bar`); Download, a download icon and a chevron listing the
+/// formats to download, SVG and draw.io, and for a C4 diagram or model, or a sequence diagram,
+/// DSL (and for C4, JSON); then how the canvas is shown: while editing, Grid, which draws
 /// the grid for every diagram as dots, then lines, then not at all; while editing a diagram with tags, the tag buttons;
 /// when its elements have perspectives, the perspective button; Help, which shows or hides the editor's instructions;
 /// then Zoom out, the zoom, which resets it to 100%, and Zoom in. Zooming says the new zoom to
@@ -462,12 +464,18 @@ fn view_controls(
     const LEVEL: egui::Vec2 = egui::vec2(48.0, 24.0);
     const GAP: f32 = 2.0;
     const GROUP_GAP: f32 = 6.0;
-    const EXPORT_FONT: f32 = 13.0;
-    const EXPORT_PADDING: f32 = 8.0;
-    const EXPORT_ICON_GAP: f32 = 4.0;
+    /// The room either side of the download button's icon and chevron, and between them.
+    const DOWNLOAD_PADDING: f32 = 6.0;
+    const DOWNLOAD_GAP: f32 = 4.0;
+    const DOWNLOAD_WIDTH: f32 = 2.0 * DOWNLOAD_PADDING + DOWNLOAD_ICON + DOWNLOAD_GAP + CHEVRON;
     let viewing = editor.viewing();
     let has_content = editor.has_content();
-    let font = egui::FontId::proportional(EXPORT_FONT);
+    let formatting = if viewing {
+        hiero_editor::formatting::Formatting::default()
+    } else {
+        editor.formatting()
+    };
+    let formatting_width = crate::format_bar::width(ui, &formatting);
     let mut formats = vec![
         ("SVG", "Export SVG", "svg"),
         ("draw.io", "Export draw.io", "drawio"),
@@ -483,19 +491,7 @@ fn view_controls(
         }
         _ => {}
     }
-    let exports: Vec<_> = formats
-        .into_iter()
-        .map(|(format, name, action)| {
-            let text = ui
-                .painter()
-                .layout_no_wrap(format.to_owned(), font.clone(), Color32::PLACEHOLDER)
-                .size()
-                .x;
-            let width = 2.0 * EXPORT_PADDING + text + EXPORT_ICON_GAP + DOWNLOAD_ICON;
-            (format, name, action, width)
-        })
-        .collect();
-    let exports_width: f32 = exports.iter().map(|e| e.3).sum::<f32>() + GAP;
+    let exports_width = formatting_width + DOWNLOAD_WIDTH + GAP;
     let zoom_width = 2.0 * BUTTON.x + LEVEL.x + 2.0 * GAP;
     let grid_width = if viewing { 0.0 } else { BUTTON.x + GAP };
     // While editing a diagram with tags, the tag button and the current tag's name.
@@ -560,24 +556,39 @@ fn view_controls(
         Layout::left_to_right(Align::Center),
         |ui| {
             ui.spacing_mut().item_spacing.x = GAP;
-            for (format, name, export, width) in exports {
-                let size = egui::vec2(width, BUTTON.y);
-                let button = quiet_button(ui, size, name, has_content, None, |p, c, col| {
-                    let left = c.x - width / 2.0 + EXPORT_PADDING;
-                    let text = p.text(
-                        egui::pos2(left, c.y),
-                        egui::Align2::LEFT_CENTER,
-                        format,
-                        font.clone(),
+            crate::format_bar::show(ui, editor, &formatting);
+            // One button listing the formats to download.
+            let menu_id = egui::Id::unique("hiero-app.download-menu");
+            let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
+            let button = quiet_button(
+                ui,
+                egui::vec2(DOWNLOAD_WIDTH, BUTTON.y),
+                "Download",
+                has_content,
+                Some(open),
+                |p, c, col| {
+                    let left = c.x - DOWNLOAD_WIDTH / 2.0 + DOWNLOAD_PADDING;
+                    download_icon(p, egui::pos2(left + DOWNLOAD_ICON / 2.0, c.y), col);
+                    chevron(
+                        p,
+                        egui::pos2(left + DOWNLOAD_ICON + DOWNLOAD_GAP + CHEVRON / 2.0, c.y),
                         col,
                     );
-                    let icon =
-                        egui::pos2(text.right() + EXPORT_ICON_GAP + DOWNLOAD_ICON / 2.0, c.y);
-                    download_icon(p, icon, col);
-                });
-                if button.on_hover_text(name).clicked() && has_content {
-                    action = Some(export);
-                }
+                },
+            )
+            .on_hover_text("Download");
+            if has_content {
+                egui::Popup::menu(&button)
+                    .id(menu_id)
+                    .align(egui::RectAlign::BOTTOM_END)
+                    .show(|ui| {
+                        ui.label(RichText::new("Download").small().weak());
+                        for (format, name, export) in &formats {
+                            if ui.button(*format).on_hover_text(*name).clicked() {
+                                action = Some(*export);
+                            }
+                        }
+                    });
             }
             ui.add_space(GROUP_GAP);
             // Viewing never shows the grid. Each click draws it the next way.
@@ -667,7 +678,19 @@ fn tag_choice_id() -> egui::Id {
 /// cut short, and its chevron's size.
 const TAG_NAME_PADDING: f32 = 6.0;
 const TAG_NAME_MAX: f32 = 160.0;
-const CHEVRON: f32 = 10.0;
+pub(crate) const CHEVRON: f32 = 10.0;
+
+/// Paints a chevron pointing down, centred on `at`, as after a dropdown's contents.
+pub(crate) fn chevron(painter: &egui::Painter, at: egui::Pos2, color: Color32) {
+    painter.line(
+        vec![
+            at + egui::vec2(-3.0, -1.5),
+            at + egui::vec2(0.0, 1.5),
+            at + egui::vec2(3.0, -1.5),
+        ],
+        egui::Stroke::new(1.5, color),
+    );
+}
 /// The size of the names in the list of tags, as the current one's in the toolbar, and the
 /// most the list takes across before a name wraps.
 const TAG_MENU_FONT: f32 = 13.0;
@@ -1237,7 +1260,7 @@ fn about_logo(ui: &mut Ui, angle: f64, shadow_x: f64) {
 /// icon in the muted text colour, shaded in the accent while hovered, or while `pressed` is
 /// `Some(true)` for a toggle. One that can't be used is faded but stays focusable, so focus
 /// stays put at the least and the most zoom; its clicks are for the caller to ignore.
-fn quiet_button(
+pub(crate) fn quiet_button(
     ui: &mut Ui,
     size: egui::Vec2,
     label: &str,

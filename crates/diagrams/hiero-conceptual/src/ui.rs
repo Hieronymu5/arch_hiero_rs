@@ -12,6 +12,7 @@ use hiero_core::perspectives::Perspective;
 use hiero_core::routing::payload_icon_placement;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
+use hiero_editor::formatting::{ElementFormatting, Format};
 use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
@@ -25,6 +26,35 @@ use crate::rules::{arrow_title, figure_of, normalized_arrow};
 use crate::scene::{drawn_arrows, drawn_rect, scene_of};
 
 impl DiagramView for Conceptual {
+    fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        let kind = element.el.kind;
+        // A figure's name keeps its usual size, as in its properties.
+        if !kind.has_font_size() || figure_of(&element.el).is_some() {
+            return ElementFormatting::default();
+        }
+        let current = element.el.props.font_size_of(kind);
+        ElementFormatting {
+            font_size: Some((current, font_sizes(current))),
+            ..ElementFormatting::default()
+        }
+    }
+
+    fn with_format(
+        _eng: &Engine<Self>,
+        element: &Laid<Self>,
+        format: &Format,
+    ) -> Option<hiero_core::engine::El<Self>> {
+        let Format::FontSize(size) = *format else {
+            return None;
+        };
+        if !element.el.kind.has_font_size() || figure_of(&element.el).is_some() {
+            return None;
+        }
+        let mut with = element.el.clone();
+        with.props.font_size = Some(size);
+        Some(with)
+    }
+
     fn palette_color(
         eng: &Engine<Self>,
         entry: &'static hiero_core::model::KindInfo<ConceptualKind>,
@@ -387,6 +417,14 @@ impl DiagramView for Conceptual {
 
 /// Keeps the arrow type in scope for callers that build arrows by hand.
 pub type Arrow = ConceptualArrow;
+
+/// The font sizes offered for an element whose size is `current`, each named as "16 px".
+fn font_sizes(current: u32) -> Vec<(u32, String)> {
+    font_size_choices(current)
+        .into_iter()
+        .map(|s| (s, format!("{s} px")))
+        .collect()
+}
 
 #[cfg(test)]
 mod tests {

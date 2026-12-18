@@ -142,7 +142,7 @@ leading keyword, a trailing ` as x`, or a name another has), or that shows a des
 declared as `participant "Name\nDescription as Alias"`.
 
 - **Viewing**: a Diagram / DSL tab bar under the toolbar. The DSL tab shows the DSL with line
-  numbers and colours, and a copy button. Its DSL download, beside SVG and draw.io, saves it as
+  numbers and colours, and a copy button. DSL in the toolbar's Download menu, beside SVG and draw.io, saves it as
   a `.txt` file; History's Export offers it for a version too, and MCP's `export_diagram` as
   format `dsl`.
 - **Editing on the DSL tab**: the DSL can be typed; Save (or Cmd+S) puts it in the diagram's
@@ -173,3 +173,4 @@ declared as `participant "Name\nDescription as Alias"`.
       dragged and stepped with the arrow keys, in SVG, draw.io, the DSL, and MCP
 - [ ] Fragments (`alt`, `loop`, `opt`)
 - [ ] Creating and destroying participants partway down
+- [x] While editing, the toolbar's formatting controls, before Download: a selected participant's Color, one undo step. Downloads are one menu
