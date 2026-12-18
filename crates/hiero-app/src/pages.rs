@@ -59,7 +59,7 @@ fn theme_picker(
     current: egui::ThemePreference,
     header: &HeaderColors,
 ) -> Option<egui::ThemePreference> {
-    const CELL: f32 = 28.0;
+    const CELL: f32 = HEADER_CONTROL - 6.0;
     const GAP: f32 = 2.0;
     let themes = [
         (egui::ThemePreference::System, "System theme"),
@@ -73,7 +73,7 @@ fn theme_picker(
     let painter = ui.painter();
     painter.rect(
         group,
-        egui::CornerRadius::same(12),
+        egui::CornerRadius::same(9),
         header.control_face,
         egui::Stroke::new(1.0, header.control_border),
         egui::StrokeKind::Inside,
@@ -96,7 +96,7 @@ fn theme_picker(
         });
         let painter = ui.painter();
         let color = if selected {
-            painter.rect_filled(cell, egui::CornerRadius::same(9), header.accent);
+            painter.rect_filled(cell, egui::CornerRadius::same(7), header.accent);
             header.on_accent
         } else if response.hovered() {
             header.text
@@ -106,7 +106,7 @@ fn theme_picker(
         if response.has_focus() {
             painter.rect_stroke(
                 cell.expand(2.0),
-                egui::CornerRadius::same(11),
+                egui::CornerRadius::same(9),
                 egui::Stroke::new(2.0, header.accent),
                 egui::StrokeKind::Outside,
             );
@@ -137,7 +137,8 @@ fn brightness_picker(
     let label = "Brightness";
     // 7px of padding, the icon, 4px, the arrow, and 7px, inside a 1px border; as tall as the
     // theme picker.
-    let (rect, toggle) = ui.allocate_exact_size(egui::vec2(48.0, 34.0), egui::Sense::click());
+    let (rect, toggle) =
+        ui.allocate_exact_size(egui::vec2(42.0, HEADER_CONTROL), egui::Sense::click());
     let toggle = toggle
         .on_hover_text(label)
         .on_hover_cursor(egui::CursorIcon::PointingHand);
@@ -148,7 +149,7 @@ fn brightness_picker(
     let painter = ui.painter();
     painter.rect(
         rect,
-        egui::CornerRadius::same(12),
+        egui::CornerRadius::same(9),
         header.control_face,
         egui::Stroke::new(1.0, header.control_border),
         egui::StrokeKind::Inside,
@@ -158,9 +159,9 @@ fn brightness_picker(
     } else {
         header.text_muted
     };
-    // A circle with its right half filled, 18 points across, drawn on a 24-unit grid.
-    let scale = 18.0 / 24.0;
-    let center = egui::pos2(rect.left() + 8.0 + 9.0, rect.center().y);
+    // A circle with its right half filled, HEADER_ICON points across, drawn on a 24-unit grid.
+    let scale = HEADER_ICON / 24.0;
+    let center = egui::pos2(rect.left() + 8.0 + HEADER_ICON / 2.0, rect.center().y);
     let radius = 8.0 * scale;
     painter.circle_stroke(center, radius, egui::Stroke::new(2.0 * scale, ink));
     let half: Vec<egui::Pos2> = (0..=16)
@@ -171,7 +172,7 @@ fn brightness_picker(
         })
         .collect();
     painter.add(egui::Shape::convex_polygon(half, ink, egui::Stroke::NONE));
-    let corner = egui::pos2(rect.right() - 18.0, rect.center().y - 3.0);
+    let corner = egui::pos2(rect.right() - 17.0, rect.center().y - 3.0);
     painter.add(egui::Shape::line(
         vec![
             corner + egui::vec2(1.0, 1.0),
@@ -183,7 +184,7 @@ fn brightness_picker(
     if toggle.has_focus() {
         painter.rect_stroke(
             rect.expand(2.0),
-            egui::CornerRadius::same(14),
+            egui::CornerRadius::same(11),
             egui::Stroke::new(2.0, header.accent),
             egui::StrokeKind::Outside,
         );
@@ -373,7 +374,7 @@ fn theme_icon(
     theme: egui::ThemePreference,
     color: Color32,
 ) {
-    let scale = 18.0 / 24.0;
+    let scale = HEADER_ICON / 24.0;
     let at = |x: f32, y: f32| center + egui::vec2(x - 12.0, y - 12.0) * scale;
     let stroke = egui::Stroke::new(2.0 * scale, color);
     let line = |from: (f32, f32), to: (f32, f32)| {
@@ -1411,27 +1412,36 @@ const LIST_PILL_RAISE: f32 = 2.0;
 /// The room between a page's table, such as the diagram list, and the scroll bar on its right.
 const TABLE_SCROLL_GAP: f32 = 16.0;
 
-/// How far a page's title is raised, in the header, above where it would sit on its description,
-/// and how far the description is lowered, to leave a gap between them.
-const TITLE_RAISE: f32 = 4.0;
-const DESCRIPTION_DROP: f32 = 2.0;
+/// The header is one row, centred in it: the logo, a divider, the page's title over its
+/// description, and the controls on the right. How tall the header is, its rule aside, and how
+/// tall the row is.
+const HEADER_HEIGHT: f32 = 52.0;
+const HEADER_ROW: f32 = 34.0;
+/// The room above and below the row.
+#[expect(clippy::cast_possible_truncation, reason = "a few points")]
+const HEADER_MARGIN: i8 = ((HEADER_HEIGHT - HEADER_ROW) / 2.0) as i8;
 
-/// How far a page's title and description, together, are lowered in the header.
-const HEADING_DROP: f32 = 3.0;
+/// How big the logo is drawn: 0.86 of its image's 53 × 35.
+const LOGO_SIZE: egui::Vec2 = egui::vec2(46.0, 30.0);
+/// The gap either side of the divider after the logo, and how tall the divider is.
+const DIVIDER_GAP: f32 = 14.0;
+const DIVIDER_HEIGHT: f32 = 28.0;
 
-/// How far the header's controls on the right, the diagram's type and the theme and brightness
-/// pickers, are raised above the middle of its row.
-const CONTROLS_RAISE: f32 = 10.0;
+/// The size of the page's title, and of its description under it.
+const TITLE_SIZE: f32 = 15.0;
+const DESCRIPTION_SIZE: f32 = 12.0;
+/// How far a title with no description under it is lowered, to the row's middle.
+const TITLE_ALONE_DROP: f32 = 7.0;
 
-/// How far the header's logo is drawn below the middle of its row.
-const LOGO_DROP: f32 = 5.0;
+/// How tall the theme and brightness pickers on the right are, and how big their icons are.
+const HEADER_CONTROL: f32 = 28.0;
+const HEADER_ICON: f32 = 15.0;
 
-/// The room above the header's contents: on macOS, a strip for the window's close, minimise,
-/// and zoom buttons, which sit on the header, as tall as the title bar it stands for.
+/// On macOS, where the logo starts: past the window's close, minimise, and zoom buttons, which
+/// the system keeps in the window's top-left corner, centred 14 points down, so they sit level
+/// with the title. Full screen, they're hidden, and the logo starts where the pages' content does.
 #[cfg(target_os = "macos")]
-const HEADER_TOP: i8 = 28;
-#[cfg(not(target_os = "macos"))]
-const HEADER_TOP: i8 = 12;
+const WINDOW_BUTTONS_ROOM: f32 = 80.0;
 
 /// The header's empty parts as the window's title bar: dragging them moves the window, and
 /// double-clicking them zooms it, as macOS's own title bar does.
@@ -1439,9 +1449,10 @@ const HEADER_TOP: i8 = 12;
 fn title_bar(ui: &Ui) {
     // The whole header, its margins too.
     let rect = ui.max_rect();
+    let margin = f32::from(HEADER_MARGIN);
     let rect = egui::Rect::from_min_max(
-        rect.min - egui::vec2(8.0, f32::from(HEADER_TOP)),
-        rect.max + egui::vec2(8.0, 12.0),
+        rect.min - egui::vec2(8.0, margin),
+        rect.max + egui::vec2(8.0, margin),
     );
     let bar = ui.interact(
         rect,
@@ -1704,9 +1715,8 @@ impl App {
         header_visuals.widgets.active.fg_stroke.color = header.text;
         header_visuals.weak_text_color = Some(header.text_muted);
         header_visuals.hyperlink_color = header.accent;
-        // 12 points above and below the logo, as in the prototype, and the rule's width more
-        // below, with the window's buttons above it on macOS; the sides as egui has them, which
-        // the logo's inset allows for.
+        // The row centred in the header, and the rule's width more below; the sides as egui has
+        // them, which the logo's inset allows for.
         #[expect(clippy::cast_possible_truncation, reason = "a few points")]
         let frame = egui::Frame::side_top_panel(ui.style())
             .fill(header.background)
@@ -1714,8 +1724,8 @@ impl App {
             .inner_margin(egui::Margin {
                 left: 8,
                 right: 8,
-                top: HEADER_TOP,
-                bottom: 12 + HEADER_RULE_WIDTH as i8,
+                top: HEADER_MARGIN,
+                bottom: HEADER_MARGIN + HEADER_RULE_WIDTH as i8,
             });
         let shown = egui::Panel::top("top-bar")
             .frame(frame)
@@ -1730,18 +1740,24 @@ impl App {
                 // The faint grid behind what's in it, once that's laid out.
                 let grid = ui.painter().add(egui::Shape::Noop);
                 ui.horizontal(|ui| {
+                    ui.set_min_height(HEADER_ROW);
                     // White on transparent, light on the navy in either theme.
                     let tint = Color32::WHITE;
                     // Moved in so its lettering, about 1 point into the image, lines up with the
-                    // pages' content, CONTENT_INSET in from the edge.
-                    ui.add_space(f32::from(CONTENT_INSET) - 1.0);
-                    // Drawn a little lower than its place in the row, which keeps the header's
-                    // height.
-                    let (place, logo) =
-                        ui.allocate_exact_size(egui::vec2(53.0, 35.0), egui::Sense::click());
+                    // pages' content, CONTENT_INSET in from the edge; on macOS, past the window's
+                    // buttons, unless they're hidden in full screen.
+                    let inset = f32::from(CONTENT_INSET) - 1.0;
+                    #[cfg(target_os = "macos")]
+                    let inset = if ui.input(|i| i.viewport().fullscreen.unwrap_or(false)) {
+                        inset
+                    } else {
+                        WINDOW_BUTTONS_ROOM - 8.0
+                    };
+                    ui.add_space(inset);
+                    let (place, logo) = ui.allocate_exact_size(LOGO_SIZE, egui::Sense::click());
                     egui::Image::new(egui::include_image!("../assets/logo.png"))
                         .tint(tint)
-                        .paint_at(ui, place.translate(egui::vec2(0.0, LOGO_DROP)));
+                        .paint_at(ui, place);
                     let logo = logo.on_hover_cursor(egui::CursorIcon::PointingHand);
                     logo.widget_info(|| {
                         egui::WidgetInfo::labeled(
@@ -1760,7 +1776,14 @@ impl App {
                             Page::Editor(id) | Page::History(id) => self.status_of(id),
                             _ => None,
                         };
-                        ui.add_space(8.0);
+                        // A divider between the logo and the title.
+                        ui.add_space(DIVIDER_GAP - ui.spacing().item_spacing.x);
+                        let (line, _) = ui.allocate_exact_size(
+                            egui::vec2(1.0, DIVIDER_HEIGHT),
+                            egui::Sense::hover(),
+                        );
+                        ui.painter().rect_filled(line, 0.0, header.control_border);
+                        ui.add_space(DIVIDER_GAP - ui.spacing().item_spacing.x);
                         // The title on one line with the description under it, each cut short when
                         // there isn't room. The description's full text shows on hover.
                         let room = (ui.available_width() - 260.0).max(120.0);
@@ -1788,20 +1811,18 @@ impl App {
                             _ => None,
                         };
                         let mut jump: Option<Option<usize>> = None;
-                        ui.allocate_ui(egui::vec2(room, 35.0), |ui| {
+                        ui.allocate_ui(egui::vec2(room, HEADER_ROW), |ui| {
                             ui.vertical(|ui| {
-                                // No gap between the lines, so both fit beside the logo.
+                                // No gap between the lines, so both fit in the row.
                                 ui.spacing_mut().item_spacing.y = 0.0;
-                                // A title alone is centred on the logo; one with a description sits
-                                // above it, the two moved apart.
+                                // A title alone is centred in the row; one with a description
+                                // fills it, the description under the title.
                                 let description = description.filter(|d| !d.is_empty());
-                                ui.add_space(if description.is_some() {
-                                    HEADING_DROP - TITLE_RAISE
-                                } else {
-                                    8.0
-                                });
+                                if description.is_none() {
+                                    ui.add_space(TITLE_ALONE_DROP);
+                                }
                                 let title = RichText::new(title)
-                                    .font(fonts::bold(16.0))
+                                    .font(fonts::bold(TITLE_SIZE))
                                     .color(ui.visuals().strong_text_color());
                                 ui.horizontal(|ui| {
                                     // Leave room for the badge, about 90 points wide.
@@ -1812,7 +1833,7 @@ impl App {
                                         for (at, name) in &path {
                                             let short = abbreviate(name, NAME_MAX);
                                             let link = ui.add(egui::Link::new(
-                                                RichText::new(&short).font(fonts::bold(16.0)),
+                                                RichText::new(&short).font(fonts::bold(TITLE_SIZE)),
                                             ));
                                             let link = if short == *name {
                                                 link
@@ -1822,15 +1843,15 @@ impl App {
                                             if link.clicked() {
                                                 jump = Some(*at);
                                             }
-                                            ui.label(RichText::new("/").size(16.0).weak());
+                                            ui.label(RichText::new("/").size(TITLE_SIZE).weak());
                                         }
                                         ui.add(egui::Label::new(title).truncate());
                                         if let Some(section) = &section {
-                                            ui.label(RichText::new("/").size(16.0).weak());
+                                            ui.label(RichText::new("/").size(TITLE_SIZE).weak());
                                             ui.add(
                                                 egui::Label::new(
                                                     RichText::new(section)
-                                                        .font(fonts::bold(16.0))
+                                                        .font(fonts::bold(TITLE_SIZE))
                                                         .color(ui.visuals().strong_text_color()),
                                                 )
                                                 .truncate(),
@@ -1847,17 +1868,18 @@ impl App {
                                             &status.label(),
                                             status_tone(status)
                                                 .on_header(dark, self.accent_brightness.of(dark)),
-                                            egui::vec2(10.0, 4.0),
+                                            egui::vec2(9.0, 2.0),
                                             hiero_core::text::Weight::Bold,
                                             line,
                                         );
                                     }
                                 });
                                 if let Some(description) = description {
-                                    ui.add_space(TITLE_RAISE + DESCRIPTION_DROP);
                                     ui.add(
                                         egui::Label::new(
-                                            RichText::new(&description).size(13.0).weak(),
+                                            RichText::new(&description)
+                                                .size(DESCRIPTION_SIZE)
+                                                .weak(),
                                         )
                                         .truncate(),
                                     )
@@ -1872,14 +1894,11 @@ impl App {
                         }
                     }
                     // The theme picker, then the brightness picker, at the end of the bar, in
-                    // the header's colours, their menus in the page's; raised above the row's
-                    // middle. The row is taller with a description under the title, so they're
-                    // centred on the logo's place, the same on every page.
+                    // the header's colours, their menus in the page's; centred on the logo, in
+                    // the row's middle.
                     let row = ui.available_rect_before_wrap();
-                    let raised = egui::Rect::from_x_y_ranges(row.x_range(), place.y_range())
-                        .translate(egui::vec2(0.0, -CONTROLS_RAISE));
                     let builder = egui::UiBuilder::new()
-                        .max_rect(raised)
+                        .max_rect(egui::Rect::from_x_y_ranges(row.x_range(), place.y_range()))
                         .layout(Layout::right_to_left(Align::Center));
                     ui.scope_builder(builder, |ui| {
                         let header_visuals = std::mem::replace(ui.visuals_mut(), page_visuals);
@@ -1911,7 +1930,7 @@ impl App {
                                 ui,
                                 &label,
                                 tone.on_header(dark, self.accent_brightness.of(dark)),
-                                egui::vec2(10.0, 4.0),
+                                egui::vec2(9.0, 3.0),
                                 hiero_core::text::Weight::Bold,
                             );
                         }
