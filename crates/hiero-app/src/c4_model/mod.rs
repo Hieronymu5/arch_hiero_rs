@@ -614,7 +614,13 @@ impl ModelEditor {
             return;
         }
         let edit = match selected {
-            Selected::Relationship(id) => self.relationship_form(ui, &id, false),
+            Selected::Relationship(id) => {
+                let edit = self.relationship_form(ui, &id, false);
+                // How its line is drawn on this view: kept on the view, under the arrow's own
+                // id, which on a deployment view is the relationship copied onto instances.
+                self.canvas.routing_ui(ui);
+                edit
+            }
             Selected::Element(id) => self.element_form(ui, &id, false),
         };
         // Beside the view, what's chosen in the tree, and the view, stay as they are.

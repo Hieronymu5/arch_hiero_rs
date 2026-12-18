@@ -1268,6 +1268,30 @@ impl<T: DiagramView> Editor<T> {
         self.eng.selected_connection.as_ref()
     }
 
+    /// The selected arrow's line style and Reset Route, as its properties show them, for a page
+    /// that draws its own properties panel: what's changed is applied, as an undoable step.
+    pub fn routing_ui(&mut self, ui: &mut Ui) {
+        let Some(connection) = self
+            .eng
+            .selected_connection
+            .as_ref()
+            .and_then(|id| self.eng.connection(id))
+            .cloned()
+        else {
+            return;
+        };
+        let mut cx = PropsCx {
+            eng: &self.eng,
+            ops: Vec::new(),
+            salt: self.salt.with("fields"),
+        };
+        cx.routing_field(ui, &connection);
+        let ops = std::mem::take(&mut cx.ops);
+        for (group, op) in ops {
+            self.act(group, op);
+        }
+    }
+
     /// Selects the element `id`, alone, if it's there.
     pub fn select_element(&mut self, id: &ElementId) {
         if self.eng.element(id).is_some() {

@@ -69,6 +69,9 @@ While editing:
   relationship `routing` (left out when it's the relationship style's own) and `vertices`, in
   Structurizr's units, an implied relationship's too. A view given corners keeps its elements'
   places and stops laying itself out, so the corners stay beside them.
+- [x] A relationship selected on a view being edited, a deployment view's too, shows its Line
+  style (Straight, Elbowed, or Curved) under its properties, with Reset route while it has
+  corners; on a deployment view, a relationship copied onto instances keeps its own.
 - [x] The palette offers what the view can add to the model: on the context, people, software
   systems, and elements, at the model's top; on a container view, containers, in the system the
   view's of (or the system boundary it's dropped in); on a component view, components, in the
