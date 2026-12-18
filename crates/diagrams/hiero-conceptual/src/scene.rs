@@ -10,6 +10,7 @@ use hiero_core::color::{border_for, readable_text};
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::export::drawio::{Legend, LegendBeside, LegendLine, Stamp, Swatch};
 use hiero_core::figures::cloud_edge_point;
+use hiero_core::figures::component::{DataFigure, figure_edge_point, figure_rect};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LEGEND_GAP, LEGEND_WIDTH};
 use hiero_core::look::{
@@ -302,10 +303,28 @@ fn on_cloud(element: Option<&Laid<Conceptual>>, side: Side, point: Point) -> Poi
     }
 }
 
-/// Where an arrow end at `point`, on `side` of `element`, is drawn: at a figure's bottom, just
-/// under its name when the name reaches below the area, such as on two lines, so the line is
-/// shortened rather than crossing the name.
-fn clear_of_name(
+/// The data figure an element is drawn as, if any: a database, storage, or file, which arrows
+/// meet on its outline.
+fn data_figure_of(element: &Laid<Conceptual>) -> Option<DataFigure> {
+    match figure_shape(element)? {
+        Shape::Database => Some(DataFigure::Database),
+        Shape::Storage => Some(DataFigure::Storage),
+        Shape::File => Some(DataFigure::File),
+        _ => None,
+    }
+}
+
+/// What arrows to an element are routed against: what's drawn of a database, storage, or file,
+/// so they meet it on its top, left, and right; otherwise its area.
+pub fn meet_rect(element: &Laid<Conceptual>) -> Rect {
+    data_figure_of(element).map_or(element.rect, |figure| figure_rect(element.rect, figure))
+}
+
+/// Where an arrow end at `point`, on `side` of `element`, is drawn: at a figure's bottom, below
+/// its area and just under its name when the name reaches below it, such as on two lines, so the
+/// line is shortened rather than crossing the name; on the top, left, or right of a database,
+/// storage, or file, on its outline.
+fn figure_end(
     element: Option<&Laid<Conceptual>>,
     side: Side,
     point: Point,
@@ -314,9 +333,18 @@ fn clear_of_name(
     match element.and_then(|e| figure_shape(e).map(|shape| (e, shape))) {
         Some((e, shape)) if side == Side::Bottom => {
             let name_bottom = component_name_bottom(e.rect, &e.el.label, shape, measure);
-            Point::new(point.x, point.y.max(name_bottom + NAME_CLEARANCE))
+            Point::new(
+                point.x,
+                point
+                    .y
+                    .max(e.rect.bottom())
+                    .max(name_bottom + NAME_CLEARANCE),
+            )
         }
-        _ => point,
+        Some((e, _)) => data_figure_of(e).map_or(point, |figure| {
+            figure_edge_point(e.rect, figure, side, point)
+        }),
+        None => point,
     }
 }
 
@@ -328,7 +356,10 @@ pub fn drawn_arrows(
     layout: &[Laid<Conceptual>],
     moving: Option<(&ConnectionId, f64)>,
 ) -> Vec<DrawnArrow> {
-    let rects: HashMap<ElementId, _> = layout.iter().map(|e| (e.el.id.clone(), e.rect)).collect();
+    let rects: HashMap<ElementId, _> = layout
+        .iter()
+        .map(|e| (e.el.id.clone(), meet_rect(e)))
+        .collect();
     let ends: Vec<ConnectionEnds> = eng
         .connections()
         .iter()
@@ -360,9 +391,10 @@ pub fn drawn_arrows(
             let routed = *routes.get(&c.id)?;
             let source = by_id.get(&c.source_id).copied();
             let target = by_id.get(&c.target_id).copied();
-            // One at a figure's bottom ends under its name, which may reach below the area.
+            // One at a figure's bottom ends under its name, which may reach below the area, and
+            // one on a database, storage, or file on its outline.
             let end = |element, side, point| {
-                clear_of_name(element, side, on_cloud(element, side, point), measure)
+                figure_end(element, side, on_cloud(element, side, point), measure)
             };
             let routed = Route {
                 from: end(source, routed.from_side, routed.from),
@@ -373,17 +405,17 @@ pub fn drawn_arrows(
             let context = match (source, target) {
                 (Some(s), Some(t)) => {
                     let (s, t) = ((*s).clone(), (*t).clone());
-                    Some(
-                        AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
+                    Some(AnchorContext::new(meet_rect(&s), meet_rect(&t)).resolving(
+                        move |which, side, point| {
                             let element = if which == End::From { &s } else { &t };
-                            clear_of_name(
+                            figure_end(
                                 Some(element),
                                 side,
                                 on_cloud(Some(element), side, point),
                                 measure,
                             )
-                        }),
-                    )
+                        },
+                    ))
                 }
                 _ => None,
             };
@@ -941,6 +973,54 @@ mod tests {
         );
         assert!(name_bottom > long.y + long.height);
         assert_eq!(arrow("c2").from.y, name_bottom + NAME_CLEARANCE);
+    }
+
+    #[test]
+    fn arrows_touch_a_database_storage_or_file_but_stay_under_its_name() {
+        // The database's figure is 342 to 378 across and 201 to 245 down, its middle at 360, 223;
+        // the storage's 340 to 380 and 501 to 545; the file's 343 to 377 and 801 to 845.
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "db", "kind": "component", "label": "Orders DB", "componentType": "database", "x": 300, "y": 200 },
+            { "id": "left-db", "kind": "application", "label": "API", "x": 40, "y": 200 },
+            { "id": "right-db", "kind": "application", "label": "Sync", "x": 520, "y": 200 },
+            { "id": "top-db", "kind": "application", "label": "Ingest", "x": 260, "y": 40 },
+            { "id": "bot-db", "kind": "application", "label": "Reports", "x": 260, "y": 360 },
+            { "id": "st", "kind": "component", "label": "Archive", "componentType": "storage", "x": 300, "y": 500 },
+            { "id": "left-st", "kind": "application", "label": "Backup", "x": 40, "y": 500 },
+            { "id": "fl", "kind": "file", "label": "Export", "x": 300, "y": 800 },
+            { "id": "right-fl", "kind": "application", "label": "Batch", "x": 520, "y": 800 },
+            { "id": "bot-fl", "kind": "application", "label": "Reader", "x": 260, "y": 960 },
+        ]))
+        .unwrap();
+        let connections = serde_json::from_value(serde_json::json!([
+            { "id": "db-left", "sourceId": "left-db", "targetId": "db" },
+            { "id": "db-right", "sourceId": "right-db", "targetId": "db" },
+            { "id": "db-top", "sourceId": "top-db", "targetId": "db" },
+            { "id": "db-bot", "sourceId": "bot-db", "targetId": "db" },
+            { "id": "st-left", "sourceId": "left-st", "targetId": "st" },
+            { "id": "fl-right", "sourceId": "right-fl", "targetId": "fl" },
+            { "id": "fl-bot", "sourceId": "bot-fl", "targetId": "fl" },
+        ]))
+        .unwrap();
+        let e = Engine::<Conceptual>::new(elements, connections, DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let arrows = drawn_arrows(&e, e.layout(), None);
+        let to = |id: &str| arrows.iter().find(|a| a.id == id.into()).unwrap().look.to;
+        // The cylinder's left, right, and top, in the figure's middle.
+        assert_eq!(to("db-left"), Point::new(342.0, 223.0));
+        assert_eq!(to("db-right"), Point::new(378.0, 223.0));
+        assert_eq!(to("db-top"), Point::new(360.0, 201.0));
+        // From below, at the bottom of its 80 px area, under its name.
+        assert_eq!(to("db-bot"), Point::new(360.0, 280.0));
+        assert_eq!(to("st-left"), Point::new(340.0, 523.0));
+        assert_eq!(to("fl-right"), Point::new(377.0, 823.0));
+        assert_eq!(to("fl-bot"), Point::new(360.0, 880.0));
+        // draw.io attaches the arrow inside the database's cell, on the cylinder's edge.
+        let xml = to_drawio(&e, "Conceptual", None, None);
+        assert!(
+            xml.contains("entryX=0;entryY=0;entryDx=42;entryDy=23;"),
+            "{xml}"
+        );
     }
 
     #[test]

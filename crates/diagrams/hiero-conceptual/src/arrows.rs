@@ -7,7 +7,7 @@ use hiero_core::model::ConnectionId;
 use hiero_core::routing::{StraightRange, straight_range};
 
 use crate::model::{Conceptual, ConceptualKind};
-use crate::scene::drawn_arrows;
+use crate::scene::{drawn_arrows, meet_rect};
 
 /// Straight arrows snap to half a grid step.
 pub const ARROW_STEP: f64 = GRID / 2.0;
@@ -28,7 +28,8 @@ pub fn range_for(eng: &Engine<Conceptual>, id: &ConnectionId) -> Option<Straight
     {
         return None;
     }
-    straight_range(&source.rect, &target.rect)
+    // Against what's drawn of a database, storage, or file, as its arrows are routed.
+    straight_range(&meet_rect(source), &meet_rect(target))
 }
 
 /// A position along the sides, kept inside the range, as an offset from the source.

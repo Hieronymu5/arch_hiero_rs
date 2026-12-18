@@ -72,6 +72,112 @@ pub mod component {
     ];
     /// The size of a component drawn as a figure, with its name underneath.
     pub const FIGURE_SIZE: Size = Size::new(120.0, 80.0);
+
+    /// A figure arrows meet on its drawn outline, rather than its area.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    pub enum DataFigure {
+        Database,
+        Storage,
+        File,
+    }
+
+    impl DataFigure {
+        /// What's drawn of it, in the 48 × 46 box.
+        const fn bounds(self) -> Rect {
+            match self {
+                Self::Database => Rect::new(6.0, 1.0, 36.0, 44.0),
+                Self::Storage => Rect::new(4.0, 1.0, 40.0, 44.0),
+                Self::File => Rect::new(7.0, 1.0, 34.0, 44.0),
+            }
+        }
+    }
+
+    /// The figure's box's top-left corner in `area`: centred across its top.
+    fn origin(area: Rect) -> Point {
+        Point::new(area.x + (area.width - super::actor::WIDTH) / 2.0, area.y)
+    }
+
+    /// What's drawn of `figure` at the top of `area`, as tight as its outline: what arrows to
+    /// it are routed against.
+    pub fn figure_rect(area: Rect, figure: DataFigure) -> Rect {
+        let at = origin(area);
+        let b = figure.bounds();
+        Rect::new(at.x + b.x, at.y + b.y, b.width, b.height)
+    }
+
+    /// Where an arrow meeting `side` of `figure`, drawn at the top of `area`, at `point` touches
+    /// the figure's outline: along a database's curved top and bottom, and a file's folded
+    /// corner. One at the bottom is left where it is, for the caller to keep clear of the name
+    /// under the figure.
+    pub fn figure_edge_point(
+        area: Rect,
+        figure: DataFigure,
+        side: super::Side,
+        point: Point,
+    ) -> Point {
+        use super::Side;
+        use crate::geometry::round2;
+        if side == Side::Bottom {
+            return point;
+        }
+        let Point { x: fx, y: fy } = origin(area);
+        let b = figure.bounds();
+        match figure {
+            DataFigure::Storage => match side {
+                Side::Top => Point::new(point.x, fy + b.y),
+                Side::Left => Point::new(fx + b.x, point.y),
+                _ => Point::new(fx + b.right(), point.y),
+            },
+            DataFigure::Database => {
+                let (cx, cy) = (CYLINDER_TOP_CENTER.x, CYLINDER_TOP_CENTER.y);
+                let (rx, ry) = (CYLINDER_TOP_RX, CYLINDER_TOP_RY);
+                // Where the side's rounded bottom is centred.
+                let bottom_cy = 39.0;
+                if side == Side::Top {
+                    let dx = ((point.x - (fx + cx)) / rx).clamp(-1.0, 1.0);
+                    return Point::new(point.x, round2(fy + cy - ry * (1.0 - dx * dx).sqrt()));
+                }
+                let local_y = (point.y - fy).clamp(b.y, b.bottom());
+                let dy = if local_y < cy {
+                    (cy - local_y) / ry
+                } else if local_y > bottom_cy {
+                    (local_y - bottom_cy) / ry
+                } else {
+                    0.0
+                };
+                let half = rx * (1.0 - dy * dy).max(0.0).sqrt();
+                let x = if side == Side::Left {
+                    fx + cx - half
+                } else {
+                    fx + cx + half
+                };
+                Point::new(round2(x), point.y)
+            }
+            // A flat top from 17 to 41, a flat right side at 41, a flat left side from 11 down,
+            // and the fold's 45° cut from (17, 1) to (7, 11).
+            DataFigure::File => match side {
+                Side::Top => {
+                    let local_x = (point.x - fx).clamp(b.x, b.right());
+                    let y = if local_x < 17.0 {
+                        fy + 1.0 + (17.0 - local_x)
+                    } else {
+                        fy + 1.0
+                    };
+                    Point::new(point.x, round2(y))
+                }
+                Side::Left => {
+                    let local_y = (point.y - fy).clamp(b.y, b.bottom());
+                    let x = if local_y < 11.0 {
+                        fx + 7.0 + (11.0 - local_y)
+                    } else {
+                        fx + 7.0
+                    };
+                    Point::new(round2(x), point.y)
+                }
+                _ => Point::new(fx + b.right(), point.y),
+            },
+        }
+    }
 }
 
 /// How far the cloud outline is moved down, as a fraction of its box's height.
@@ -441,6 +547,85 @@ pub fn figure_rect(area: Rect, figure: PhysicalFigure) -> Rect {
 
 #[cfg(test)]
 mod tests {
+
+    use super::component::{DataFigure, figure_edge_point, figure_rect};
+
+    #[test]
+    fn data_figures_are_routed_against_what_is_drawn_and_met_on_their_outline() {
+        let area = Rect::new(100.0, 200.0, 120.0, 80.0);
+        // The 48 × 46 box is centred across the area's top, at x 136.
+        assert_eq!(
+            figure_rect(area, DataFigure::Database),
+            Rect::new(142.0, 201.0, 36.0, 44.0)
+        );
+        assert_eq!(
+            figure_rect(area, DataFigure::Storage),
+            Rect::new(140.0, 201.0, 40.0, 44.0)
+        );
+        assert_eq!(
+            figure_rect(area, DataFigure::File),
+            Rect::new(143.0, 201.0, 34.0, 44.0)
+        );
+        let at = |figure, side, x, y| figure_edge_point(area, figure, side, Point::new(x, y));
+        let p = Point::new;
+        // A database's top curves down from its middle to its sides.
+        assert_eq!(
+            at(DataFigure::Database, Side::Top, 160.0, 201.0),
+            p(160.0, 201.0)
+        );
+        assert_eq!(
+            at(DataFigure::Database, Side::Top, 142.0, 201.0),
+            p(142.0, 207.0)
+        );
+        assert_eq!(
+            at(DataFigure::Database, Side::Left, 142.0, 223.0),
+            p(142.0, 223.0)
+        );
+        assert_eq!(
+            at(DataFigure::Database, Side::Right, 178.0, 223.0),
+            p(178.0, 223.0)
+        );
+        // Near its bottom, the sides curve in.
+        assert!(at(DataFigure::Database, Side::Left, 142.0, 244.0).x > 142.0);
+        assert_eq!(
+            at(DataFigure::Database, Side::Bottom, 160.0, 245.0),
+            p(160.0, 245.0)
+        );
+        // Storage is flat all round.
+        assert_eq!(
+            at(DataFigure::Storage, Side::Left, 130.0, 223.0),
+            p(140.0, 223.0)
+        );
+        assert_eq!(
+            at(DataFigure::Storage, Side::Right, 190.0, 223.0),
+            p(180.0, 223.0)
+        );
+        assert_eq!(
+            at(DataFigure::Storage, Side::Top, 160.0, 190.0),
+            p(160.0, 201.0)
+        );
+        // A file's fold cuts its top-left corner.
+        assert_eq!(
+            at(DataFigure::File, Side::Top, 160.0, 201.0),
+            p(160.0, 201.0)
+        );
+        assert_eq!(
+            at(DataFigure::File, Side::Top, 148.0, 201.0),
+            p(148.0, 206.0)
+        );
+        assert_eq!(
+            at(DataFigure::File, Side::Left, 143.0, 206.0),
+            p(148.0, 206.0)
+        );
+        assert_eq!(
+            at(DataFigure::File, Side::Left, 143.0, 223.0),
+            p(143.0, 223.0)
+        );
+        assert_eq!(
+            at(DataFigure::File, Side::Right, 177.0, 223.0),
+            p(177.0, 223.0)
+        );
+    }
     use super::*;
 
     #[test]
