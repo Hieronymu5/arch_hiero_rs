@@ -1432,6 +1432,10 @@ const TITLE_SIZE: f32 = 15.0;
 const DESCRIPTION_SIZE: f32 = 12.0;
 /// How far a title with no description under it is lowered, to the row's middle.
 const TITLE_ALONE_DROP: f32 = 7.0;
+/// How far a title with a description under it is raised, and the gap left between them, so the
+/// status beside the title clears the description.
+const TITLE_RAISE: f32 = 3.0;
+const DESCRIPTION_GAP: f32 = 3.0;
 
 /// How tall the theme and brightness pickers on the right are, and how big their icons are.
 const HEADER_CONTROL: f32 = 28.0;
@@ -1818,9 +1822,11 @@ impl App {
                                 // A title alone is centred in the row; one with a description
                                 // fills it, the description under the title.
                                 let description = description.filter(|d| !d.is_empty());
-                                if description.is_none() {
-                                    ui.add_space(TITLE_ALONE_DROP);
-                                }
+                                ui.add_space(if description.is_none() {
+                                    TITLE_ALONE_DROP
+                                } else {
+                                    -TITLE_RAISE
+                                });
                                 let title = RichText::new(title)
                                     .font(fonts::bold(TITLE_SIZE))
                                     .color(ui.visuals().strong_text_color());
@@ -1875,6 +1881,7 @@ impl App {
                                     }
                                 });
                                 if let Some(description) = description {
+                                    ui.add_space(DESCRIPTION_GAP);
                                     ui.add(
                                         egui::Label::new(
                                             RichText::new(&description)
