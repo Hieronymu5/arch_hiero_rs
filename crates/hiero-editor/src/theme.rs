@@ -776,7 +776,7 @@ fn outlined_button_with(
 
     let shade = |color: Color32, t: f32| color.lerp_to_gamma(Color32::BLACK, t);
     // The face, its top and side border, its bottom edge, its text, and its top highlight. The
-    // main action lightens on hover; another's border darkens.
+    // main action lightens on hover; another's face tints and its border darkens.
     let (face, side, bottom, text_color, highlight) = if main {
         let face = if hovered {
             accent.lerp_to_gamma(Color32::WHITE, 0.06)
@@ -811,7 +811,34 @@ fn outlined_button_with(
             (side, shade(colors.input_border, 0.10))
         };
         let highlight = Color32::from_white_alpha(if dark { 23 } else { 255 });
-        (colors.raised, side, bottom, accent, highlight)
+        if hovered && accent == colors.accent {
+            // Under the pointer its face tints, its text strengthens, and its border takes the
+            // accent's hover shade, darker in the light theme and lighter in the dark, so the
+            // hover reads clearly.
+            let accent_hover = if dark {
+                accent.lerp_to_gamma(Color32::WHITE, 0.5)
+            } else {
+                shade(accent, 0.33)
+            };
+            let (tint, side, bottom) = if dark {
+                (
+                    0.20,
+                    accent_hover.lerp_to_gamma(Color32::WHITE, 0.15),
+                    accent,
+                )
+            } else {
+                (0.16, accent_hover, shade(accent_hover, 0.20))
+            };
+            (
+                colors.raised.lerp_to_gamma(accent, tint),
+                side,
+                bottom,
+                colors.text,
+                highlight,
+            )
+        } else {
+            (colors.raised, side, bottom, accent, highlight)
+        }
     };
 
     // Pressing moves the face down and right onto a thinner edge, keeping the button's bottom
