@@ -8,8 +8,9 @@ use hiero_core::perspectives::{Perspective, PerspectiveColor};
 
 use crate::theme::{field_label, page_button, palette};
 
-/// The space above each field, between it and the one before.
-pub const FIELD_GAP: f32 = 10.0;
+/// The space above each field, between it and the one before: compact, as properties panels
+/// are.
+pub const FIELD_GAP: f32 = 7.0;
 
 /// The colour of error messages.
 pub fn error_color(ui: &Ui) -> egui::Color32 {
@@ -106,7 +107,7 @@ pub fn select<T: Clone + PartialEq>(
 /// A section heading in a panel.
 /// The size of a section's name in a panel, such as Tags or Arrows in an element's properties:
 /// bigger than its fields' labels, which are the body text's size.
-pub const SECTION_HEADING_SIZE: f32 = 18.0;
+pub const SECTION_HEADING_SIZE: f32 = 15.0;
 /// The size of a panel's title, such as Elements or Properties: bigger than its sections'.
 pub const PANEL_TITLE_SIZE: f32 = 20.0;
 
