@@ -14,7 +14,8 @@ use hiero_core::arrow_path::{
 };
 use hiero_core::clipboard::Clip;
 use hiero_core::engine::{
-    Conn, Corner, DiagramType, Dir, El, Engine, LabelPart, Laid, Placement, validate_label,
+    ArrowEnd, Conn, Corner, DiagramType, Dir, El, Engine, LabelPart, Laid, Placement,
+    validate_label,
 };
 use hiero_core::geometry::{GRID, Point, Rect, Size};
 use hiero_core::layout::viewed_area;
@@ -81,6 +82,10 @@ impl ArrowLine {
 const VERTEX_TARGET: f32 = 10.0;
 /// The radius of the dot drawn on each corner of a selected arrow.
 const VERTEX_DOT: f32 = 5.5;
+/// How far from an end of the selected arrow, in screen points, a press picks it up to move it
+/// onto another element, and the radius of the dot drawn there.
+const END_TARGET: f32 = 10.0;
+const END_DOT: f32 = 5.5;
 
 /// An arrow being slid: where the pointer pressed it, where it is now, and the offset
 /// `slide_offset` gave for there.
@@ -244,6 +249,13 @@ pub trait DiagramView: DiagramType {
     /// Adds the palette's extra entry `index`: at `at`, where it was dropped or the pointer was
     /// when its key was pressed, or else where it goes by itself.
     fn add_palette_extra(_eng: &mut Engine<Self>, _index: usize, _at: Option<Point>) {}
+
+    /// Where the moving end of an arrow being dragged onto another element is drawn, for the
+    /// pointer at `pointer` and its other end at `anchor`: at the pointer, unless the type's
+    /// arrows run one way, as a sequence diagram's messages run across.
+    fn reconnect_point(_eng: &Engine<Self>, _anchor: Point, pointer: Point) -> Point {
+        pointer
+    }
 
     /// An arrow key while an arrow is selected. Returns whether it was used.
     fn connection_key(_eng: &mut Engine<Self>, _dir: Dir, _shift: bool) -> bool {
@@ -548,6 +560,14 @@ enum Drag {
         source: ElementId,
         pointer: Point,
     },
+    /// An end of the selected arrow being dragged onto another element, its other end at
+    /// `anchor`.
+    Reconnect {
+        id: ConnectionId,
+        end: ArrowEnd,
+        anchor: Point,
+        pointer: Point,
+    },
     Slide {
         id: ConnectionId,
         start: Point,
@@ -586,6 +606,8 @@ enum Focus {
     Canvas,
     Element(ElementId),
     Handle(ElementId, Corner),
+    /// An end of the selected arrow, which arrow keys move onto other elements.
+    End(ConnectionId, ArrowEnd),
 }
 
 /// A palette item being dragged onto the canvas.
@@ -2361,6 +2383,48 @@ impl<T: DiagramView> Editor<T> {
         Some((bend, index))
     }
 
+    /// The selected arrow's ends, while editing, where they can be dragged onto other
+    /// elements: each, and where it's drawn. An arrow drawn on the line of one back the other
+    /// way, as a physical diagram's are, starts where that one ends.
+    fn arrow_ends(&self, lines: &[ArrowLine]) -> Vec<(ArrowEnd, Point)> {
+        if self.viewing {
+            return Vec::new();
+        }
+        let Some(id) = self.eng.selected_connection.as_ref() else {
+            return Vec::new();
+        };
+        let (Some(line), Some(connection)) =
+            (lines.iter().find(|l| l.id == *id), self.eng.connection(id))
+        else {
+            return Vec::new();
+        };
+        if !T::reconnectable(&self.eng, connection) {
+            return Vec::new();
+        }
+        let reversed = line.bend.as_ref().is_some_and(|b| b.id != line.id);
+        let (start, end) = if reversed {
+            (line.to, line.from)
+        } else {
+            (line.from, line.to)
+        };
+        vec![(ArrowEnd::Source, start), (ArrowEnd::Target, end)]
+    }
+
+    /// The end of the selected arrow under the screen point `pos`, and where its other end is.
+    fn arrow_end_at(
+        &self,
+        lines: &[ArrowLine],
+        pos: Pos2,
+        xf: &Transform,
+    ) -> Option<(ArrowEnd, Point)> {
+        let ends = self.arrow_ends(lines);
+        let (end, _) = ends
+            .iter()
+            .find(|(_, p)| (xf.pos(*p) - pos).length() <= END_TARGET)?;
+        let anchor = ends.iter().find(|(e, _)| *e == end.other())?.1;
+        Some((*end, anchor))
+    }
+
     /// Takes away the corner of the selected arrow under the screen point `pos`, if there is
     /// one. Returns whether there was.
     pub(crate) fn remove_vertex_at(&mut self, pos: Pos2, xf: &Transform) -> bool {
@@ -2726,6 +2790,19 @@ impl<T: DiagramView> Editor<T> {
                     egui::StrokeKind::Outside,
                 );
             }
+            // Its ends, filled, to drag onto other elements: darker when focused or pointed at.
+            let hovered = ui.input(|i| i.pointer.hover_pos());
+            for (end, at) in self.arrow_ends(&lines) {
+                let c = xf.pos(at);
+                let lit = (focused && self.focus == Focus::End(selected.clone(), end))
+                    || hovered.is_some_and(|h| (h - c).length() <= END_TARGET);
+                let (fill, width) = if lit {
+                    (theme.text, 2.5)
+                } else {
+                    (handle_line, 2.0)
+                };
+                painter.circle(c, END_DOT, fill, Stroke::new(width, handle_fill));
+            }
         }
         for element in layout {
             let selected = self.eng.is_selected(element.id());
@@ -2809,6 +2886,30 @@ impl<T: DiagramView> Editor<T> {
                 true,
             );
             if let Some(target) = self.eng.connect_target_at(source, *pointer)
+                && let Some(t) = layout.iter().find(|l| *l.id() == target)
+            {
+                painter.rect_stroke(
+                    xf.rect(t.rect).expand(3.0),
+                    4.0,
+                    Stroke::new(2.0, selection),
+                    egui::StrokeKind::Outside,
+                );
+            }
+        }
+        if let Drag::Reconnect {
+            id,
+            end,
+            anchor,
+            pointer,
+        } = &self.drag
+        {
+            let free = T::reconnect_point(&self.eng, *anchor, *pointer);
+            let points = match end {
+                ArrowEnd::Source => [free, *anchor],
+                ArrowEnd::Target => [*anchor, free],
+            };
+            world_line(painter, xf, &points, Stroke::new(2.0, selection), true);
+            if let Some(target) = self.eng.reconnect_target_at(id, *end, *pointer)
                 && let Some(t) = layout.iter().find(|l| *l.id() == target)
             {
                 painter.rect_stroke(
@@ -2955,7 +3056,7 @@ impl<T: DiagramView> Editor<T> {
             let cursor = match &self.drag {
                 // A canvas that can't move shows no hand.
                 Drag::Pan { .. } if !self.view.can_scroll(rect) => CursorIcon::Default,
-                Drag::Pan { .. } => CursorIcon::Grabbing,
+                Drag::Pan { .. } | Drag::Reconnect { .. } => CursorIcon::Grabbing,
                 Drag::Move { .. } | Drag::Bend { .. } | Drag::Label { .. } => CursorIcon::Move,
                 Drag::Resize { .. } => CursorIcon::ResizeNwSe,
                 Drag::Select { .. } | Drag::Connect { .. } => CursorIcon::Crosshair,
@@ -2963,7 +3064,9 @@ impl<T: DiagramView> Editor<T> {
                 Drag::Slide { .. } => CursorIcon::ResizeVertical,
                 Drag::None => {
                     let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
-                    if self.vertex_at(&lines, pos, &xf).is_some() {
+                    if self.arrow_end_at(&lines, pos, &xf).is_some() {
+                        CursorIcon::Grab
+                    } else if self.vertex_at(&lines, pos, &xf).is_some() {
                         CursorIcon::Move
                     } else if lines
                         .iter()
@@ -3102,6 +3205,18 @@ impl<T: DiagramView> Editor<T> {
         }
         // Arrows.
         let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
+        // An end of the selected arrow, to move it onto another element.
+        if let Some((end, anchor)) = self.arrow_end_at(&lines, pos, &xf)
+            && let Some(id) = self.eng.selected_connection.clone()
+        {
+            self.drag = Drag::Reconnect {
+                id,
+                end,
+                anchor,
+                pointer: world,
+            };
+            return;
+        }
         // A corner of the selected arrow, to drag it.
         if let Some((bend, index)) = self.vertex_at(&lines, pos, &xf) {
             let vertices = bend.line.geometry.vertices.clone();
@@ -3260,7 +3375,11 @@ impl<T: DiagramView> Editor<T> {
     fn dragging_on_canvas(&self) -> bool {
         matches!(
             self.drag,
-            Drag::Move { .. } | Drag::Resize { .. } | Drag::Connect { .. } | Drag::Select { .. }
+            Drag::Move { .. }
+                | Drag::Resize { .. }
+                | Drag::Connect { .. }
+                | Drag::Reconnect { .. }
+                | Drag::Select { .. }
         )
     }
 
@@ -3341,7 +3460,7 @@ impl<T: DiagramView> Editor<T> {
                     );
                 }
             }
-            Drag::Connect { pointer, .. } => *pointer = world,
+            Drag::Connect { pointer, .. } | Drag::Reconnect { pointer, .. } => *pointer = world,
             Drag::Slide {
                 id,
                 start,
@@ -3487,6 +3606,13 @@ impl<T: DiagramView> Editor<T> {
                     }
                 }
             }
+            Drag::Reconnect { id, end, .. } => {
+                if let Some(target) = self.eng.reconnect_target_at(&id, end, world) {
+                    self.act(None, |eng| {
+                        eng.reconnect(&id, end, &target);
+                    });
+                }
+            }
             Drag::Slide {
                 id,
                 start,
@@ -3511,6 +3637,13 @@ impl<T: DiagramView> Editor<T> {
     /// Everything Tab moves through: each element, and the handles of the selected one.
     fn focus_order(&self) -> Vec<Focus> {
         let mut order = Vec::new();
+        // The selected arrow's ends first, to move onto other elements with arrow keys.
+        if let Some(id) = &self.eng.selected_connection {
+            let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
+            for (end, _) in self.arrow_ends(&lines) {
+                order.push(Focus::End(id.clone(), end));
+            }
+        }
         for element in self.eng.layout() {
             order.push(Focus::Element(element.id().clone()));
             if self.eng.selected_id() == Some(element.id()) {
@@ -3559,6 +3692,21 @@ impl<T: DiagramView> Editor<T> {
             if let Some(dir) = dir {
                 if self.viewing {
                     self.scroll_key(dir, shift, rect);
+                    continue;
+                }
+                if let Focus::End(id, end) = self.focus.clone()
+                    && self.eng.selected_connection.as_ref() == Some(&id)
+                {
+                    let step = if matches!(dir, Dir::Right | Dir::Down) {
+                        1
+                    } else {
+                        -1
+                    };
+                    if let Some(next) = self.eng.next_reconnect_target(&id, end, step) {
+                        self.act(None, |eng| {
+                            eng.reconnect(&id, end, &next);
+                        });
+                    }
                     continue;
                 }
                 if self.eng.selected_connection.is_some() {
@@ -3610,6 +3758,18 @@ impl<T: DiagramView> Editor<T> {
                     if let Some(element) = self.focused_element() {
                         self.eng.announcement = self.eng.accessible_label(&element);
                         self.reveal(element.rect, rect);
+                    }
+                    if let Focus::End(id, end) = &self.focus
+                        && let Some(connection) = self.eng.connection(id)
+                    {
+                        self.eng.announcement = format!(
+                            "{} of {}. Press arrow keys to move it onto another element.",
+                            match end {
+                                ArrowEnd::Source => "Start",
+                                ArrowEnd::Target => "End",
+                            },
+                            self.eng.connection_name(connection)
+                        );
                     }
                 }
                 Key::Space if shift || modifiers.command || modifiers.ctrl => {
@@ -3783,7 +3943,7 @@ impl<T: DiagramView> Editor<T> {
     fn focused_element(&self) -> Option<Laid<T>> {
         match &self.focus {
             Focus::Element(id) | Focus::Handle(id, _) => self.eng.laid(id).cloned(),
-            Focus::Canvas => None,
+            Focus::End(..) | Focus::Canvas => None,
         }
     }
 
@@ -3820,6 +3980,7 @@ impl<T: DiagramType> FocusExists for Engine<T> {
     fn element_exists_focus(&self, focus: &Focus) -> bool {
         match focus {
             Focus::Element(id) | Focus::Handle(id, _) => self.element(id).is_some(),
+            Focus::End(id, _) => self.connection(id).is_some(),
             Focus::Canvas => true,
         }
     }

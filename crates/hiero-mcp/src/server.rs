@@ -217,6 +217,9 @@ pub struct EditParams {
     /// deployed component layer's components, which go with it), add_connection {ref?, source_id, target_id, props?, tags?}, update_connection {id, props?, tags?}
     /// (tags? only on a sequence diagram: the tags its message is in, by id or name, replacing
     /// them; [] takes it out of them all; a message shows while any of its tags does),
+    /// reconnect_connection {id, source_id?, target_id?} (moves an arrow's start or end, or both,
+    /// onto other elements the type allows it between, keeping its props but not corners drawn
+    /// for its old ends; not a sequence diagram's notes),
     /// remove_connection {id}, move_connection {id, index} (moves an arrow to that place, from 0,
     /// in the diagram's order of arrows: a sequence diagram's messages are in time order, top to
     /// bottom), lay_out {} (C4 only: arranges every element again, as the app's Auto Arrange
@@ -304,7 +307,10 @@ pub struct ModelEditParams {
     /// technology?, interaction_style? ("Synchronous" | "Asynchronous")}: one between elements
     /// inside systems or containers implies one between those too, and is copied onto their
     /// deployed instances; update_relationship {id, description?, technology?,
-    /// interaction_style?, tags?}; delete {ids} (elements, with what they hold and their
+    /// interaction_style?, tags?}; reconnect_relationship {id, source_id?, destination_id?}
+    /// (moves its ends onto other elements, keeping its description, technology, tags, and each
+    /// view's line style and caption place; not one implied or copied from another, whose
+    /// own is reconnected instead); delete {ids} (elements, with what they hold and their
     /// relationships, and relationships, with those implied from them); add_environment
     /// {ref? (names its first deployment node), name?}; rename_environment {from, to};
     /// duplicate_environment {name, copy_name?}; delete_environment {name};

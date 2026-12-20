@@ -100,6 +100,15 @@ pub enum EditOp {
         #[serde(default)]
         tags: Option<Vec<String>>,
     },
+    /// Moves an arrow's start onto `source_id`, or its end onto `target_id`, or both, keeping
+    /// what it is and its line style, but not corners drawn for its old ends.
+    ReconnectConnection {
+        id: String,
+        #[serde(default)]
+        source_id: Option<String>,
+        #[serde(default)]
+        target_id: Option<String>,
+    },
     RemoveConnection {
         id: String,
     },
@@ -501,6 +510,35 @@ impl<T: DiagramType> Batch<'_, T> {
                 }
                 Ok(format!("{} updated.", T::ID.arrow_noun().one_capitalized()))
             }
+            EditOp::ReconnectConnection {
+                id,
+                source_id,
+                target_id,
+            } => {
+                use hiero_core::engine::ArrowEnd;
+                let id = self.connection_id(id)?;
+                if source_id.is_none() && target_id.is_none() {
+                    return Err("give a source_id or target_id to move it onto".into());
+                }
+                for (end, onto) in [(ArrowEnd::Source, source_id), (ArrowEnd::Target, target_id)] {
+                    let Some(onto) = onto else {
+                        continue;
+                    };
+                    let element = self.element_id(onto)?;
+                    let connection = self.eng.connection(&id).ok_or("the arrow is gone")?;
+                    if *end.of(connection) == element {
+                        continue;
+                    }
+                    let name = self.eng.connection_name(connection);
+                    if !self.eng.reconnect(&id, end, &element) {
+                        return Err(format!(
+                            "{name} can't be moved onto “{}”",
+                            self.eng.label_of(&element).unwrap_or_default()
+                        ));
+                    }
+                }
+                Ok(self.eng.announcement.clone())
+            }
             EditOp::RemoveConnection { id } => {
                 let id = self.connection_id(id)?;
                 self.eng.remove_connection(&id);
@@ -732,6 +770,57 @@ mod tests {
             )
             .unwrap_err();
         assert_eq!(refused.index, 2);
+    }
+
+    #[test]
+    fn agents_move_an_arrows_ends_onto_other_elements() {
+        let mut diagram = new_diagram(DiagramTypeId::C4, "Shop", None);
+        let c4 = ops(DiagramTypeId::C4);
+        let outcome = c4
+            .apply(
+                &diagram,
+                &parse(json!([
+                    {"op": "add_element", "ref": "web", "kind": "container", "label": "Web"},
+                    {"op": "add_element", "ref": "api", "kind": "container", "label": "API"},
+                    {"op": "add_element", "ref": "db", "kind": "container", "label": "Orders"},
+                    {"op": "add_connection", "ref": "r", "source_id": "web", "target_id": "api",
+                     "props": {"description": "Calls"}},
+                    {"op": "reconnect_connection", "id": "r", "target_id": "db"}
+                ])),
+            )
+            .unwrap();
+        let ids: HashMap<&str, &str> = outcome
+            .content
+            .elements
+            .iter()
+            .map(|e| (e.label.as_str(), e.id.0.as_str()))
+            .collect();
+        let arrow = &outcome.content.connections[0];
+        assert_eq!(arrow.target_id.0, ids["Orders"]);
+        assert_eq!(arrow.props["description"], json!("Calls"));
+        assert!(outcome.messages.last().unwrap().ends_with("reconnected."));
+        diagram.content = outcome.content.clone();
+        let refused = c4
+            .apply(
+                &diagram,
+                &parse(json!([{"op": "reconnect_connection", "id": arrow.id.0,
+                    "source_id": ids["Orders"]}])),
+            )
+            .unwrap_err();
+        assert!(
+            refused.message.contains("can't be moved onto “Orders”"),
+            "{refused}"
+        );
+        let refused = c4
+            .apply(
+                &diagram,
+                &parse(json!([{"op": "reconnect_connection", "id": arrow.id.0}])),
+            )
+            .unwrap_err();
+        assert!(
+            refused.message.contains("give a source_id or target_id"),
+            "{refused}"
+        );
     }
 
     #[test]

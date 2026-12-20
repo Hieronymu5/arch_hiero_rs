@@ -391,6 +391,11 @@ impl DiagramView for Sequence {
         arrow
     }
 
+    /// A message runs across, so its moving end follows the pointer along its line.
+    fn reconnect_point(_eng: &Engine<Self>, anchor: Point, pointer: Point) -> Point {
+        Point::new(pointer.x, anchor.y)
+    }
+
     fn arrow_lines(
         eng: &Engine<Self>,
         layout: &[Laid<Self>],

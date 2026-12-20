@@ -174,3 +174,4 @@ declared as `participant "Name\nDescription as Alias"`.
 - [ ] Fragments (`alt`, `loop`, `opt`)
 - [ ] Creating and destroying participants partway down
 - [x] While editing, the toolbar's formatting controls, before Download: a selected participant's Color, one undo step. Downloads are one menu
+- [x] Move either end of a selected message onto another participant: drag the dot at its start or end along the message to another lifeline, or Tab to the dot and press arrow keys. It keeps its text, kind, and place in time; not a note's, which sits over participants. MCP: `reconnect_connection`

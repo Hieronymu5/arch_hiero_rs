@@ -235,6 +235,43 @@ pub fn descendant_ids<K, P>(elements: &[Element<K, P>], id: &ElementId) -> HashS
     found
 }
 
+/// An end of an arrow: where it starts, or where it points.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ArrowEnd {
+    Source,
+    Target,
+}
+
+impl ArrowEnd {
+    /// The element `connection` has at this end.
+    pub fn of<A>(self, connection: &Connection<A>) -> &ElementId {
+        match self {
+            Self::Source => &connection.source_id,
+            Self::Target => &connection.target_id,
+        }
+    }
+
+    /// `connection`'s source and target with this end on `element`.
+    pub fn moved<'a, A>(
+        self,
+        connection: &'a Connection<A>,
+        element: &'a ElementId,
+    ) -> (&'a ElementId, &'a ElementId) {
+        match self {
+            Self::Source => (element, &connection.target_id),
+            Self::Target => (&connection.source_id, element),
+        }
+    }
+
+    /// The other end.
+    pub fn other(self) -> Self {
+        match self {
+            Self::Source => Self::Target,
+            Self::Target => Self::Source,
+        }
+    }
+}
+
 /// A diagram type's rules. Every hook has a default; a type overrides what it needs, calling
 /// the engine's `base_*` methods for the usual behaviour.
 pub trait DiagramType: Sized + 'static {
@@ -578,6 +615,28 @@ pub trait DiagramType: Sized + 'static {
     /// Whether `source` can draw an arrow to `target`.
     fn can_connect(_eng: &Engine<Self>, source: &Laid<Self>, target: &Laid<Self>) -> bool {
         source.id() != target.id() && source.info.connects_to.contains(&target.el.kind)
+    }
+
+    /// Whether an arrow's ends can be moved onto other elements: a sequence diagram's notes,
+    /// which sit over participants rather than join them, can't.
+    fn reconnectable(_eng: &Engine<Self>, _connection: &Conn<Self>) -> bool {
+        true
+    }
+
+    /// An arrow's properties once an end is moved onto another element: its corners, set by
+    /// hand for its old ends, are dropped, keeping its line style. A type whose arrows keep
+    /// another place on their line, such as how far one was slid, drops that too.
+    fn reconnected_arrow(arrow: &Self::Arrow) -> Self::Arrow {
+        match Self::arrow_route(arrow) {
+            Some(route) if !route.vertices.is_empty() => Self::with_arrow_route(
+                arrow,
+                ArrowRoute {
+                    routing: route.routing,
+                    vertices: Vec::new(),
+                },
+            ),
+            _ => arrow.clone(),
+        }
     }
 
     /// A new arrow's properties.
@@ -2349,6 +2408,117 @@ impl<T: DiagramType> Engine<T> {
                 T::can_connect(self, source, e) && T::connect_area(self, e).contains_point(point)
             })
             .map(|e| e.id().clone())
+    }
+
+    /// Whether the arrow `id`'s `end` can be moved onto `element`: the type allows an arrow
+    /// between its new ends, and, unless it allows several, there isn't another one between
+    /// them already. Its own element counts, as leaving it where it is.
+    pub fn can_reconnect(&self, id: &ConnectionId, end: ArrowEnd, element: &ElementId) -> bool {
+        let Some(connection) = self.connection(id) else {
+            return false;
+        };
+        if !T::reconnectable(self, connection) {
+            return false;
+        }
+        let (source, target) = end.moved(connection, element);
+        if (source, target) == (&connection.source_id, &connection.target_id) {
+            return true;
+        }
+        let repeated = T::repeated_arrows(self.settings.subtype.as_deref());
+        self.can_connect(source, target)
+            && (source != target || T::SELF_ARROWS)
+            && (repeated
+                || !self
+                    .connections
+                    .iter()
+                    .any(|c| c.id != *id && c.source_id == *source && c.target_id == *target))
+    }
+
+    /// The topmost element at `point` that the arrow `id`'s `end` can be moved onto.
+    pub fn reconnect_target_at(
+        &self,
+        id: &ConnectionId,
+        end: ArrowEnd,
+        point: Point,
+    ) -> Option<ElementId> {
+        self.layout
+            .iter()
+            .rev()
+            .find(|e| {
+                self.can_reconnect(id, end, e.id())
+                    && T::connect_area(self, e).contains_point(point)
+            })
+            .map(|e| e.id().clone())
+    }
+
+    /// The element `step` places on from the one the arrow `id`'s `end` is on, among those it
+    /// can be moved onto, in reading order: top to bottom, then left to right, round from the
+    /// last to the first. None when there's nowhere else for it.
+    pub fn next_reconnect_target(
+        &self,
+        id: &ConnectionId,
+        end: ArrowEnd,
+        step: isize,
+    ) -> Option<ElementId> {
+        let connection = self.connection(id)?;
+        let current = end.of(connection).clone();
+        let mut candidates: Vec<&Laid<T>> = self
+            .layout
+            .iter()
+            .filter(|e| self.can_reconnect(id, end, e.id()))
+            .collect();
+        if candidates.len() <= 1 {
+            return None;
+        }
+        candidates.sort_by(|a, b| {
+            a.rect
+                .y
+                .total_cmp(&b.rect.y)
+                .then(a.rect.x.total_cmp(&b.rect.x))
+                .then_with(|| a.id().0.cmp(&b.id().0))
+        });
+        let count = candidates.len().cast_signed();
+        let at = candidates
+            .iter()
+            .position(|e| *e.id() == current)
+            .map_or(if step > 0 { -1 } else { 0 }, usize::cast_signed);
+        let next = candidates[(at + step).rem_euclid(count).cast_unsigned()].id();
+        (*next != current).then(|| next.clone())
+    }
+
+    /// Moves the arrow `id`'s `end` onto `element`, keeping what it is, but not its corners,
+    /// drawn for its old ends. Returns whether it moved.
+    pub fn reconnect(&mut self, id: &ConnectionId, end: ArrowEnd, element: &ElementId) -> bool {
+        let Some(connection) = self.connection(id).cloned() else {
+            return false;
+        };
+        let (source, target) = end.moved(&connection, element);
+        if (source, target) == (&connection.source_id, &connection.target_id)
+            || !self.can_reconnect(id, end, element)
+        {
+            return false;
+        }
+        let moved = Connection {
+            source_id: source.clone(),
+            target_id: target.clone(),
+            props: T::normalized_arrow(T::reconnected_arrow(&connection.props)),
+            ..connection
+        };
+        self.announcement = format!("{} reconnected.", T::connection_name(self, &moved));
+        let connections = self
+            .connections
+            .iter()
+            .map(|c| {
+                if c.id == *id {
+                    moved.clone()
+                } else {
+                    c.clone()
+                }
+            })
+            .collect();
+        self.set_connections(connections);
+        self.selected_connection = Some(id.clone());
+        true
     }
 
     /// Each selected element's arrows: id, whether it leaves the element, and the other end.

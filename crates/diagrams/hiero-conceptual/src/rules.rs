@@ -497,6 +497,16 @@ impl DiagramType for Conceptual {
         }
     }
 
+    /// Moved onto another element, it's no longer slid along its sides, nor bent through
+    /// corners drawn for its old ends.
+    fn reconnected_arrow(arrow: &ConceptualArrow) -> ConceptualArrow {
+        ConceptualArrow {
+            vertices: Vec::new(),
+            manual_offset: None,
+            ..arrow.clone()
+        }
+    }
+
     /// Its text, which starts beside the start, and its transformation, on the middle.
     fn movable_labels(arrow: &ConceptualArrow) -> Vec<MovableLabel> {
         let has = |t: &Option<String>| t.as_deref().is_some_and(|t| !t.trim().is_empty());
@@ -906,6 +916,67 @@ mod tests {
         let from_app = e.add_connection(&id("id2"), &id("id1")).unwrap();
         assert!(!e.connection(&from_app).unwrap().props.is_manual());
         assert_eq!(e.announcement, "Arrow from Application to Actor added.");
+    }
+
+    #[test]
+    fn an_arrow_moved_onto_another_element_keeps_what_it_is_but_not_its_corners() {
+        use hiero_core::arrow_path::Routing;
+        use hiero_core::engine::ArrowEnd;
+        let mut e = engine();
+        for _ in 0..3 {
+            e.add_at_free_position(ConceptualKind::Application);
+        }
+        let arrow = e.add_connection(&id("id1"), &id("id2")).unwrap();
+        let mut props = e.connection(&arrow).unwrap().props.clone();
+        props.label = Some("Reads".into());
+        props.routing = Routing::Curved;
+        props.vertices = vec![Point::new(100.0, 300.0)];
+        props.manual_offset = Some(10.0);
+        e.set_connection_props(&arrow, props);
+
+        // Its end onto the third, which it keeps its text and line style for.
+        assert!(e.reconnect(&arrow, ArrowEnd::Target, &id("id3")));
+        let moved = e.connection(&arrow).unwrap();
+        assert_eq!(
+            (moved.source_id.0.as_str(), moved.target_id.0.as_str()),
+            ("id1", "id3")
+        );
+        assert_eq!(moved.props.label.as_deref(), Some("Reads"));
+        assert_eq!(moved.props.routing, Routing::Curved);
+        assert!(moved.props.vertices.is_empty());
+        assert_eq!(moved.props.manual_offset, None);
+        assert_eq!(
+            e.announcement,
+            "Arrow from Application to Application reconnected."
+        );
+        assert_eq!(e.selected_connection, Some(arrow.clone()));
+
+        // Not onto its own start, nor where there's one like it already.
+        e.add_connection(&id("id1"), &id("id2")).unwrap();
+        assert!(!e.can_reconnect(&arrow, ArrowEnd::Target, &id("id1")));
+        assert!(!e.can_reconnect(&arrow, ArrowEnd::Target, &id("id2")));
+        assert!(!e.reconnect(&arrow, ArrowEnd::Target, &id("id2")));
+        // Its start can go onto the second, as nothing goes from there to the third.
+        assert_eq!(
+            e.next_reconnect_target(&arrow, ArrowEnd::Source, 1),
+            Some(id("id2"))
+        );
+        assert_eq!(
+            e.reconnect_target_at(
+                &arrow,
+                ArrowEnd::Source,
+                e.laid(&id("id2")).unwrap().rect.center()
+            ),
+            Some(id("id2"))
+        );
+        assert_eq!(
+            e.reconnect_target_at(
+                &arrow,
+                ArrowEnd::Target,
+                e.laid(&id("id2")).unwrap().rect.center()
+            ),
+            None
+        );
     }
 
     #[test]

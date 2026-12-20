@@ -458,6 +458,12 @@ impl DiagramType for Sequence {
     }
 
     /// Such as "Message from User to Application", or "Note over User" for a note.
+    /// A note sits over its participants rather than joining them, so it isn't moved by its
+    /// ends.
+    fn reconnectable(_eng: &Engine<Self>, connection: &Conn<Self>) -> bool {
+        !connection.props.is_note()
+    }
+
     fn connection_name(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
         entry_name(eng, connection)
     }
@@ -528,6 +534,31 @@ mod tests {
         assert!(laid.iter().all(|e| e.rect.y == TOP));
         assert_eq!(laid[0].rect.x, LEFT);
         assert_eq!(laid[1].rect.x, LEFT + laid[0].rect.width + GAP);
+    }
+
+    #[test]
+    fn a_message_moves_onto_another_participant_in_its_place_but_a_note_doesnt() {
+        use hiero_core::engine::ArrowEnd;
+        let mut eng = engine();
+        eng.add_at_free_position(SequenceKind::Component);
+        let ids: Vec<ElementId> = eng.elements().iter().map(|e| e.id.clone()).collect();
+        let first = eng.add_connection(&ids[0], &ids[1]).unwrap();
+        let second = eng.add_connection(&ids[1], &ids[0]).unwrap();
+        assert!(eng.reconnect(&first, ArrowEnd::Target, &ids[2]));
+        let order: Vec<&hiero_core::model::ConnectionId> =
+            eng.connections().iter().map(|c| &c.id).collect();
+        assert_eq!(order, [&first, &second]);
+        assert_eq!(eng.connection(&first).unwrap().target_id, ids[2]);
+        // To itself, as a message can be.
+        assert!(eng.reconnect(&first, ArrowEnd::Target, &ids[0]));
+        let mut note = eng.connection(&second).unwrap().props.clone();
+        note.kind = Some(MessageKind::Note);
+        eng.set_connection_props(&second, note);
+        assert!(!eng.can_reconnect(&second, ArrowEnd::Target, &ids[2]));
+        assert_eq!(
+            eng.next_reconnect_target(&second, ArrowEnd::Source, 1),
+            None
+        );
     }
 
     #[test]

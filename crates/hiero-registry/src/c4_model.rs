@@ -391,7 +391,7 @@ pub fn apply_view_edit(
         AddableType, ElementFields, NodePlace, RelationshipFields, element_in, first_deployable,
         relationship_in, with_element_fields, with_moved_deployment, with_new_deployment_node,
         with_new_element, with_new_infrastructure_node, with_new_instance, with_new_relationship,
-        with_relationship_fields, without_items,
+        with_reconnected_relationship, with_relationship_fields, without_items,
     };
     use hiero_core::structurizr::model::views::{
         relationship_between, with_hidden_in_deployment, with_view_places,
@@ -631,6 +631,19 @@ pub fn apply_view_edit(
                 }
             }
             Some(old) => {
+                // Moved onto other elements: the relationship itself is, keeping what it is.
+                if (&old.source_id, &old.target_id) != (&c.source_id, &c.target_id)
+                    && let Some(shown) = c.id.0.strip_prefix("r-")
+                {
+                    let end = |id: &str| model_of(id).or_else(|| new_ids.get(id).cloned());
+                    if let (Some(source), Some(target)) = (end(&c.source_id.0), end(&c.target_id.0))
+                    {
+                        match with_reconnected_relationship(&ws, shown, &source, &target) {
+                            Ok(next) => ws = next,
+                            Err(problem) => notices.push(problem),
+                        }
+                    }
+                }
                 let changed = text(old, "description") != text(c, "description")
                     || text(old, "technology") != text(c, "technology");
                 let Some(shown) = c.id.0.strip_prefix("r-") else {
@@ -1167,6 +1180,7 @@ pub fn line_weight_of(workspace: &Workspace) -> LineWeight {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hiero_core::structurizr::model::edits::relationship_in;
     use hiero_core::structurizr::workspace::Routing as StructurizrRouting;
 
     const NOW: &str = "2026-12-01T09:00:00.000Z";
@@ -1331,6 +1345,56 @@ mod tests {
             caption(&model_view(&back, &choice, NOW).unwrap().diagram),
             None
         );
+    }
+
+    #[test]
+    fn moves_a_relationship_dragged_onto_another_element_on_its_view() {
+        let dsl = r#"workspace {
+            model {
+                a = softwareSystem "A"
+                b = softwareSystem "B"
+                c = softwareSystem "C"
+                a -> b "Calls" "HTTPS"
+            }
+            views {
+                systemLandscape "Land" {
+                    include *
+                    autoLayout
+                }
+            }
+        }"#;
+        let w = parse_dsl(dsl, None, &BTreeMap::new()).unwrap().workspace;
+        let choice = ModelViewChoice::context();
+        let drawn = model_view(&w, &choice, NOW).unwrap();
+        let id_of = |name: &str| {
+            drawn
+                .diagram
+                .content
+                .elements
+                .iter()
+                .find(|e| e.label == name)
+                .unwrap()
+                .id
+                .clone()
+        };
+        let shown = drawn.diagram.content.connections[0].id.0.clone();
+        let mut after = drawn.diagram.clone();
+        after.content.connections[0].target_id = id_of("C");
+        let edit = apply_view_edit(&w, &drawn, &after);
+        assert!(edit.notices.is_empty(), "{:?}", edit.notices);
+        let r = relationship_in(&edit.workspace, shown.trim_start_matches("r-")).unwrap();
+        assert_eq!(r.destination_name, "C");
+        assert_eq!(r.fields.description.as_deref(), Some("Calls"));
+        assert_eq!(r.fields.technology.as_deref(), Some("HTTPS"));
+        // Onto its own start, which can't be: the model is left as it was.
+        let mut onto_itself = drawn.diagram.clone();
+        onto_itself.content.connections[0].target_id = id_of("A");
+        let edit = apply_view_edit(&w, &drawn, &onto_itself);
+        assert_eq!(
+            edit.notices,
+            ["An element can’t have a relationship with itself."]
+        );
+        assert_eq!(edit.workspace, w);
     }
 
     #[test]

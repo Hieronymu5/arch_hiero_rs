@@ -14,7 +14,8 @@ use hiero_core::structurizr::model::edits::{
     relationship_in, with_details, with_duplicated_environment, with_element_fields,
     with_environment_name, with_instance_of, with_moved_deployment, with_new_deployment_node,
     with_new_element, with_new_environment, with_new_infrastructure_node, with_new_instance,
-    with_new_relationship, with_relationship_fields, without_environment, without_items,
+    with_new_relationship, with_reconnected_relationship, with_relationship_fields,
+    without_environment, without_items,
 };
 use hiero_core::structurizr::model::styles::{
     StyleKey, with_default_element_styles, with_element_style, with_relationship_style,
@@ -96,6 +97,14 @@ pub enum ModelOp {
         technology: Option<String>,
         #[serde(default)]
         interaction_style: Option<InteractionStyle>,
+    },
+    /// Moves a relationship's start or end, or both, onto other elements, keeping what it is.
+    ReconnectRelationship {
+        id: String,
+        #[serde(default)]
+        source_id: Option<String>,
+        #[serde(default)]
+        destination_id: Option<String>,
     },
     UpdateRelationship {
         id: String,
@@ -384,6 +393,28 @@ pub fn apply_model_ops(
                 }
                 messages.push(format!("Added relationship {id}."));
                 named = Some((name_ref, id));
+            }
+            ModelOp::ReconnectRelationship {
+                id,
+                source_id,
+                destination_id,
+            } => {
+                let id = resolve(id)?;
+                let current = relationship_in(&ws, &id)
+                    .ok_or_else(|| fail(format!("There's no relationship “{id}” in the model.")))?;
+                let source = source_id
+                    .as_ref()
+                    .map(|s| resolve(s))
+                    .transpose()?
+                    .unwrap_or(current.source_id);
+                let destination = destination_id
+                    .as_ref()
+                    .map(|s| resolve(s))
+                    .transpose()?
+                    .unwrap_or(current.destination_id);
+                ws =
+                    with_reconnected_relationship(&ws, &id, &source, &destination).map_err(fail)?;
+                messages.push(format!("Reconnected relationship {id}."));
             }
             ModelOp::UpdateRelationship {
                 id,
@@ -718,5 +749,30 @@ mod tests {
         ]));
         let err = apply_model_ops(&w, &bad).unwrap_err();
         assert_eq!(err.index, 2);
+    }
+
+    #[test]
+    fn reconnects_a_relationship_by_its_ends() {
+        let batch = ops(json!([
+            {"op": "add_element", "ref": "a", "type": "softwareSystem", "name": "A"},
+            {"op": "add_element", "ref": "b", "type": "softwareSystem", "name": "B"},
+            {"op": "add_element", "ref": "c", "type": "softwareSystem", "name": "C"},
+            {"op": "add_relationship", "ref": "r", "source_id": "$a", "destination_id": "$b",
+             "description": "Calls", "technology": "HTTPS"},
+            {"op": "reconnect_relationship", "id": "$r", "destination_id": "$c"},
+        ]));
+        let outcome = apply_model_ops(&Workspace::default(), &batch).unwrap();
+        let r = relationship_in(&outcome.workspace, &outcome.created["r"]).unwrap();
+        assert_eq!(
+            (r.source_name.as_str(), r.destination_name.as_str()),
+            ("A", "C")
+        );
+        assert_eq!(r.fields.technology.as_deref(), Some("HTTPS"));
+        let onto_itself = ops(json!([
+            {"op": "reconnect_relationship", "id": outcome.created["r"],
+             "source_id": outcome.created["c"]},
+        ]));
+        let err = apply_model_ops(&outcome.workspace, &onto_itself).unwrap_err();
+        assert!(err.to_string().contains("itself"), "{err}");
     }
 }

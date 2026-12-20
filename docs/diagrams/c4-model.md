@@ -75,6 +75,12 @@ While editing:
 - [x] A relationship selected on a view being edited, a deployment view's too, shows its Line
   style (Straight, Elbowed, or Curved) under its properties, with Reset route while it has
   corners; on a deployment view, a relationship copied onto instances keeps its own.
+- [x] A relationship's start or end dragged onto another element on a view being edited (or
+  stepped there with arrow keys) moves it in the model, keeping its id, description,
+  technology, tags, properties, and each view's line style and caption place, but not corners
+  drawn for its old ends; what it implies, and its copies on instances, are made again for its
+  new ends. One implied or copied from another is refused, with why. MCP:
+  `reconnect_relationship`.
 - [x] The palette offers what the view can add to the model: on the context, people, software
   systems, and elements, at the model's top; on a container view, containers, in the system the
   view's of (or the system boundary it's dropped in); on a component view, components, in the
