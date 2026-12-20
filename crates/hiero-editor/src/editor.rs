@@ -506,6 +506,57 @@ pub struct Change {
     pub fields: Option<BTreeMap<String, serde_json::Value>>,
 }
 
+/// The diagram's name and description typed in its properties, with nothing selected: what
+/// they are now, and the field typed in, so typing in one is undone in one step.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DetailsEdit {
+    pub name: String,
+    pub description: Option<String>,
+    pub group: String,
+}
+
+/// The diagram's Name and Description, shown in its properties while editing with nothing
+/// selected, typed into at once as Settings' are; what's typed while it isn't valid stays in
+/// the field, saying why, and isn't used. `salt` keeps the fields apart from others.
+pub fn diagram_details_form(
+    ui: &mut Ui,
+    salt: Id,
+    name: &str,
+    description: Option<&str>,
+) -> Option<DetailsEdit> {
+    use hiero_core::model::{validate_description, validate_name};
+    ui.label(RichText::new("Diagram").weak());
+    let name_id = salt.with("diagram-name");
+    let description_id = salt.with("diagram-description");
+    // A field not being typed in shows the diagram as it is, such as after an undo.
+    for id in [name_id, description_id] {
+        if !ui.memory(|m| m.has_focus(id.with("edit"))) {
+            widgets::reset_field(ui, id);
+        }
+    }
+    let mut edit = None;
+    if let Some(typed) = text_field(ui, name_id, "Name", name, false, |t| {
+        validate_name(t).map_err(str::to_owned)
+    }) {
+        edit = Some(DetailsEdit {
+            name: typed.trim().to_owned(),
+            description: description.map(str::to_owned),
+            group: "diagram-name".into(),
+        });
+    }
+    let current = description.unwrap_or_default();
+    if let Some(typed) = text_field(ui, description_id, "Description", current, true, |t| {
+        validate_description(t).map_err(str::to_owned)
+    }) {
+        edit = Some(DetailsEdit {
+            name: name.to_owned(),
+            description: Some(typed.trim().to_owned()).filter(|d| !d.is_empty()),
+            group: "diagram-description".into(),
+        });
+    }
+    edit.filter(|e| e.name != name || e.description.as_deref() != description)
+}
+
 /// What's on the editing sidebar, kept in from its right edge as from its left, where the
 /// sidebar itself has no margin, so a scroll bar runs in that gap rather than over the fields.
 /// A page drawing the properties in the slot [`Editor::ui_beside`] gives it uses this too.
@@ -885,6 +936,10 @@ pub struct Editor<T: DiagramView> {
     notice: Option<String>,
     /// The names of the diagrams there are, for the elements that open one.
     diagram_names: BTreeMap<DiagramId, String>,
+    /// The diagram's name and description, as the app gave them, and as typed in its
+    /// properties since the app last took them.
+    meta: (String, Option<String>),
+    details_typed: Option<DetailsEdit>,
     /// What the app is asked to do about the diagrams elements open.
     request: Option<DiagramRequest>,
     /// The canvas's area on screen last frame, to notice the properties panel taking or giving
@@ -999,6 +1054,8 @@ impl<T: DiagramView> Editor<T> {
             inline: None,
             notice: None,
             diagram_names: BTreeMap::new(),
+            meta: (String::new(), None),
+            details_typed: None,
             request: None,
             viewport: None,
             panel_shift: 0.0,
@@ -1775,6 +1832,18 @@ impl<T: DiagramView> Editor<T> {
                                         crate::theme::form_style(ui);
                                         if self.properties_target().is_some() {
                                             self.properties_body(ui);
+                                        } else if !self.viewing {
+                                            let (name, description) = &self.meta;
+                                            if let Some(edit) = diagram_details_form(
+                                                ui,
+                                                self.salt,
+                                                name,
+                                                description.as_deref(),
+                                            ) {
+                                                self.meta =
+                                                    (edit.name.clone(), edit.description.clone());
+                                                self.details_typed = Some(edit);
+                                            }
                                         } else {
                                             ui.label(
                                                 RichText::new(
@@ -4065,6 +4134,11 @@ pub trait DiagramEditor {
     fn set_fields(&mut self, _fields: &BTreeMap<String, serde_json::Value>) {}
     /// Sets the diagram's name and description, which an editor may show.
     fn set_meta(&mut self, _name: &str, _description: Option<&str>) {}
+    /// The diagram's name and description typed in its properties, with nothing selected.
+    /// Taken once, with the changes.
+    fn take_details(&mut self) -> Option<DetailsEdit> {
+        None
+    }
     /// A new name for the diagram, from a change made in the editor, such as a sequence
     /// diagram's DSL's title. Taken once, with the changes.
     fn take_name(&mut self) -> Option<String> {
@@ -4099,6 +4173,11 @@ pub trait DiagramEditor {
     }
     /// Uses one of the toolbar's formatting controls.
     fn apply_format(&mut self, _format: &Format) {}
+    /// Whether anything is selected on the canvas, or None while no canvas is shown, such as
+    /// on a sequence diagram's DSL tab.
+    fn canvas_selection(&self) -> Option<bool> {
+        None
+    }
     /// The editor itself, for the app to reach what only its own type does.
     fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {
         None
@@ -4112,6 +4191,18 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
 
     fn apply_format(&mut self, format: &Format) {
         Editor::apply_format(self, format);
+    }
+
+    fn canvas_selection(&self) -> Option<bool> {
+        Some(!self.eng.selection.is_empty() || self.eng.selected_connection.is_some())
+    }
+
+    fn set_meta(&mut self, name: &str, description: Option<&str>) {
+        self.meta = (name.to_owned(), description.map(str::to_owned));
+    }
+
+    fn take_details(&mut self) -> Option<DetailsEdit> {
+        self.details_typed.take()
     }
 
     fn ui(&mut self, ui: &mut Ui) {

@@ -291,6 +291,12 @@ impl DiagramEditor for SequencePage {
 
     /// While the DSL is edited: Undo Changes to what's typed, and Upload File to replace the
     /// diagram with a file's.
+    fn canvas_selection(&self) -> Option<bool> {
+        (self.tab == Tab::Diagram)
+            .then(|| self.editor.canvas_selection())
+            .flatten()
+    }
+
     fn formatting(&self) -> Formatting {
         if self.tab == Tab::Diagram {
             self.editor.formatting()
@@ -353,8 +359,13 @@ impl DiagramEditor for SequencePage {
         self.renamed.take()
     }
 
-    fn set_meta(&mut self, name: &str, _description: Option<&str>) {
+    fn set_meta(&mut self, name: &str, description: Option<&str>) {
         name.clone_into(&mut self.name);
+        DiagramEditor::set_meta(&mut self.editor, name, description);
+    }
+
+    fn take_details(&mut self) -> Option<hiero_editor::editor::DetailsEdit> {
+        DiagramEditor::take_details(&mut self.editor)
     }
 
     fn take_changes(&mut self) -> Vec<Change> {

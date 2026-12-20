@@ -458,6 +458,8 @@ fn view_controls(
     ui: &mut Ui,
     editor: &mut dyn DiagramEditor,
     diagram_type: hiero_core::model::DiagramTypeId,
+    look: &dyn Fn() -> crate::format_bar::DiagramLook,
+    restyle: &mut Option<crate::format_bar::Restyle>,
 ) -> Option<&'static str> {
     use hiero_core::model::DiagramTypeId;
     const BUTTON: egui::Vec2 = egui::vec2(28.0, 24.0);
@@ -475,7 +477,11 @@ fn view_controls(
     } else {
         editor.formatting()
     };
-    let formatting_width = crate::format_bar::width(ui, &formatting);
+    // With nothing selected on the canvas being edited, the diagram's own look in its place.
+    let look =
+        (!viewing && formatting.is_empty() && editor.canvas_selection() == Some(false)).then(look);
+    let formatting_width = crate::format_bar::width(ui, &formatting)
+        + look.as_ref().map_or(0.0, crate::format_bar::look_width);
     let mut formats = vec![
         ("SVG", "Export SVG", "svg"),
         ("draw.io", "Export draw.io", "drawio"),
@@ -557,6 +563,9 @@ fn view_controls(
         |ui| {
             ui.spacing_mut().item_spacing.x = GAP;
             crate::format_bar::show(ui, editor, &formatting);
+            if let Some(look) = &look {
+                *restyle = crate::format_bar::show_look(ui, look);
+            }
             // One button listing the formats to download.
             let menu_id = egui::Id::unique("hiero-app.download-menu");
             let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
@@ -2700,6 +2709,7 @@ impl App {
         }
         let (can_undo, can_redo) = (self.can_undo(), self.can_redo());
         let mut action: Option<&'static str> = None;
+        let mut restyle = None;
         if let Some(open) = &mut self.open {
             // The diagram opens at the zoom it was last drawn at.
             // A diagram with no zoom of its own yet is zoomed out to fit, if it's viewed.
@@ -2782,8 +2792,15 @@ impl App {
                     // editing, the help, and the zoom; and the diagram's type between.
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let diagram_type = open.record.meta.diagram_type;
-                        if let Some(export) = view_controls(ui, open.editor.as_mut(), diagram_type)
-                        {
+                        let record = &open.record;
+                        let look = || crate::app::diagram_look(record);
+                        if let Some(export) = view_controls(
+                            ui,
+                            open.editor.as_mut(),
+                            diagram_type,
+                            &look,
+                            &mut restyle,
+                        ) {
                             action = Some(export);
                         }
                     });
@@ -2820,6 +2837,9 @@ impl App {
             {
                 zoom_memory::remember(ui.ctx(), id, percent);
             }
+        }
+        if let Some(restyle) = restyle {
+            self.restyle(restyle);
         }
         match action {
             // Back a step within the diagram first, such as to the view a link was followed

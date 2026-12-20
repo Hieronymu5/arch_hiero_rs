@@ -122,3 +122,4 @@ Rust shape: `Element<HighLevelKind, HighLevelProps>` and `Connection<BlockArrow>
 - [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`
 - [x] While editing, the toolbar's formatting controls, before Download: a selected element's Font size and Color, each one undo step. Downloads are one menu
 - [x] Move either end of a selected arrow onto another block or group: drag the dot at its start or end (the target is outlined), or Tab to the dot and press arrow keys to step through those it can go to. It keeps its text and look; one undo step. MCP: `reconnect_connection`
+- [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step

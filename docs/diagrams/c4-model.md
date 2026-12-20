@@ -81,6 +81,7 @@ While editing:
   drawn for its old ends; what it implies, and its copies on instances, are made again for its
   new ends. One implied or copied from another is refused, with why. MCP:
   `reconnect_relationship`.
+- [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, kept in the workspace as Settings' is, each one undo step; and a view's Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
 - [x] The palette offers what the view can add to the model: on the context, people, software
   systems, and elements, at the model's top; on a container view, containers, in the system the
   view's of (or the system boundary it's dropped in); on a component view, components, in the

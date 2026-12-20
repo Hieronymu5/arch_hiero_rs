@@ -97,7 +97,7 @@ const TREE_TYPE_SIZE: f32 = 12.0;
 
 const DRAWN_AT: &str = "2026-01-01T00:00:00.000Z";
 
-const HELP: &str = "• A C4 model keeps a whole Structurizr workspace. Its model is the tree on the left: choose an element to see the views of it, or its properties; choose it again to see the whole model.\n• Views: each is drawn from the model, with everything at its level. Click a system or container that opens a view to see it, or, on a deployment view, an instance of one. While editing, the tree is left out, so the view has the room; drag elements to arrange a view, add elements from the palette, draw relationships, and type names: each changes the model. What's selected shows its properties, with its look, on the sidebar's Properties tab. Deleting an element deletes it from the model; on a deployment view, deleting a relationship copied onto instances hides it there.\n• Properties: while editing, change what's chosen in the tree, add to it, or delete it; add people, systems, and environments from the toolbar.\n• DSL and JSON: the model as Structurizr writes it. While editing, type a workspace and Apply it, or upload one, to replace the model; where elements are in the views is kept.\n• Styles: how the views are drawn, by tag. Compact and the line thickness are in Settings, under Appearance.\n• Snapshots: the C4 diagrams Snapshot made of the model's views.";
+const HELP: &str = "• A C4 model keeps a whole Structurizr workspace. Its model is the tree on the left: choose an element to see the views of it, or its properties; choose it again to see the whole model.\n• Views: each is drawn from the model, with everything at its level. Click a system or container that opens a view to see it, or, on a deployment view, an instance of one. While editing, the tree is left out, so the view has the room; drag elements to arrange a view, add elements from the palette, draw relationships, and type names: each changes the model. What's selected shows its properties, with its look, on the sidebar's Properties tab. Deleting an element deletes it from the model; on a deployment view, deleting a relationship copied onto instances hides it there.\n• Properties: while editing, change what's chosen in the tree, add to it, or delete it; add people, systems, and environments from the toolbar.\n• DSL and JSON: the model as Structurizr writes it. While editing, type a workspace and Apply it, or upload one, to replace the model; where elements are in the views is kept.\n• Styles: how the views are drawn, by tag. Compact is in Settings, under Appearance, with the line thickness, which the toolbar offers too while nothing is selected.\n• Snapshots: the C4 diagrams Snapshot made of the model's views.";
 
 /// A C4 model's page, as the app's editor of it.
 pub struct ModelEditor {
@@ -105,6 +105,9 @@ pub struct ModelEditor {
     /// The diagram's name and description, which the workspace's DSL takes when it has none.
     name: String,
     description: Option<String>,
+    /// The name and description typed in a view's properties with nothing selected, until the
+    /// app takes them.
+    details_typed: Option<hiero_editor::editor::DetailsEdit>,
     viewing: bool,
     tab: Tab,
     /// What's chosen in the tree: an element of the model, by id, or an environment (see
@@ -152,6 +155,7 @@ impl ModelEditor {
             workspace: from_stored(diagram.fields.get(WORKSPACE_FIELD)),
             name: diagram.meta.name.clone(),
             description: diagram.meta.description.clone(),
+            details_typed: None,
             viewing: true,
             tab: Tab::Views,
             selected: None,
@@ -590,9 +594,24 @@ impl ModelEditor {
     /// element's properties, with its look, or a relationship's.
     fn side_ui(&mut self, ui: &mut Ui) {
         let Some(selected) = self.selected_in_view() else {
-            ui.label(
-                RichText::new("Select an element or relationship to edit its properties.").weak(),
-            );
+            if self.viewing {
+                ui.label(
+                    RichText::new("Select an element or relationship to edit its properties.")
+                        .weak(),
+                );
+            } else {
+                hiero_editor::theme::form_style(ui);
+                if let Some(edit) = hiero_editor::editor::diagram_details_form(
+                    ui,
+                    self.salt,
+                    &self.name,
+                    self.description.as_deref(),
+                ) {
+                    self.name.clone_from(&edit.name);
+                    self.description.clone_from(&edit.description);
+                    self.details_typed = Some(edit);
+                }
+            }
             return;
         };
         hiero_editor::theme::form_style(ui);
@@ -1182,6 +1201,14 @@ impl DiagramEditor for ModelEditor {
         }
     }
 
+    /// A view's canvas, the only one the model shows.
+    fn canvas_selection(&self) -> Option<bool> {
+        if self.tab != Tab::Views || self.drawn.is_none() {
+            return None;
+        }
+        self.canvas.canvas_selection()
+    }
+
     fn apply_format(&mut self, format: &Format) {
         if matches!(format, Format::Routing(_)) && !self.formatting().is_empty() {
             self.canvas.apply_format(format);
@@ -1226,6 +1253,10 @@ impl DiagramEditor for ModelEditor {
     fn set_meta(&mut self, name: &str, description: Option<&str>) {
         self.name = name.to_owned();
         self.description = description.map(str::to_owned);
+    }
+
+    fn take_details(&mut self) -> Option<hiero_editor::editor::DetailsEdit> {
+        self.details_typed.take()
     }
 
     fn as_any_mut(&mut self) -> Option<&mut dyn std::any::Any> {

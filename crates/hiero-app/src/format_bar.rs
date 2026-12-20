@@ -2,8 +2,11 @@
 //! downloads: an element's text alignment, font size, and colour, as its type offers them, and
 //! an arrow's line style. Each is used at once, as one undo step.
 
+use std::collections::BTreeMap;
+
 use egui::{Color32, RichText, Ui};
 use hiero_core::arrow_path::Routing;
+use hiero_core::model::LineWeight;
 use hiero_editor::DiagramEditor;
 use hiero_editor::formatting::{ColorChoice, Format, Formatting, TextAlign};
 use hiero_editor::theme::palette;
@@ -125,7 +128,65 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
         }
         ui.add_space(GROUP_GAP);
     }
-    // A divider between the controls and the downloads.
+    divider(ui);
+    if let Some(format) = used {
+        editor.apply_format(&format);
+    }
+}
+
+/// The diagram's own look, offered while editing with nothing selected: its line thickness,
+/// and a conceptual diagram's colours, every one by key, to switch between its schemes.
+#[derive(Debug, Clone, PartialEq)]
+pub struct DiagramLook {
+    pub line_weight: LineWeight,
+    pub colors: Option<BTreeMap<String, String>>,
+}
+
+/// A change to the diagram's look from the toolbar.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Restyle {
+    LineWeight(LineWeight),
+    /// Every colour, as a scheme sets them.
+    Colors(BTreeMap<String, String>),
+}
+
+/// A colour scheme dot's size, and how far along each next one is, overlapping the last.
+const DOT: f32 = 14.0;
+const DOT_STEP: f32 = 10.0;
+const DOTS_WIDTH: f32 = DOT + 3.0 * DOT_STEP;
+const SCHEME_WIDTH: f32 = 2.0 * DROPDOWN_PADDING + DOTS_WIDTH + DROPDOWN_GAP + CHEVRON;
+const WEIGHT_WIDTH: f32 = 2.0 * DROPDOWN_PADDING + ICON + DROPDOWN_GAP + CHEVRON;
+
+/// How wide the controls for `look` are, with the divider after them.
+pub fn look_width(look: &DiagramLook) -> f32 {
+    let scheme = if look.colors.is_some() {
+        SCHEME_WIDTH + GROUP_GAP + GAP
+    } else {
+        0.0
+    };
+    scheme + WEIGHT_WIDTH + GROUP_GAP + GAP + 1.0 + 2.0 * DIVIDER_MARGIN + GAP
+}
+
+/// Shows the controls for `look`, a conceptual diagram's colour scheme, then the line
+/// thickness, with a divider after them, returning what was chosen.
+pub fn show_look(ui: &mut Ui, look: &DiagramLook) -> Option<Restyle> {
+    let mut chosen = None;
+    if let Some(colors) = &look.colors {
+        if let Some(scheme) = scheme_menu(ui, colors) {
+            chosen = Some(Restyle::Colors(scheme));
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some(weight) = line_weight_menu(ui, look.line_weight) {
+        chosen = Some(Restyle::LineWeight(weight));
+    }
+    ui.add_space(GROUP_GAP);
+    divider(ui);
+    chosen
+}
+
+/// A divider between a group of controls and the downloads.
+fn divider(ui: &mut Ui) {
     let (rect, _) = ui.allocate_exact_size(
         egui::vec2(1.0 + 2.0 * DIVIDER_MARGIN, BUTTON.y),
         egui::Sense::hover(),
@@ -135,9 +196,142 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
         egui::Rangef::new(rect.center().y - 10.0, rect.center().y + 10.0),
         egui::Stroke::new(1.0, palette(ui).border),
     );
-    if let Some(format) = used {
-        editor.apply_format(&format);
+}
+
+/// A scheme's four key colours, each a dot overlapping the last, ringed in `ring`, from `left`.
+fn scheme_dots(painter: &egui::Painter, left: f32, y: f32, colors: &[Color32], ring: Color32) {
+    for (i, color) in colors.iter().enumerate() {
+        #[expect(clippy::cast_precision_loss, reason = "four dots")]
+        let center = egui::pos2(left + DOT / 2.0 + i as f32 * DOT_STEP, y);
+        painter.circle(center, DOT / 2.0, *color, egui::Stroke::new(1.5, ring));
+        painter.circle_stroke(
+            center,
+            DOT / 2.0 - 0.75,
+            egui::Stroke::new(1.0, Color32::from_black_alpha(51)),
+        );
     }
+}
+
+/// The colour scheme dropdown: the four key colours of the scheme the diagram is, and a
+/// chevron, listing the schemes, each with its name and colours. Every colour of the one
+/// chosen, unless it's the one already.
+fn scheme_menu(ui: &mut Ui, colors: &BTreeMap<String, String>) -> Option<BTreeMap<String, String>> {
+    use hiero_core::color_schemes::{DIAGRAM_COLOR_SCHEMES, SCHEME_KEY_COLORS, scheme_of};
+    let menu_id = egui::Id::unique("hiero-app.color-scheme-menu");
+    let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
+    let current = scheme_of(colors);
+    let name = current.map_or("Custom", |s| s.name);
+    let dots: Vec<Color32> = SCHEME_KEY_COLORS
+        .iter()
+        .map(|key| shown_color(ui, colors.get(*key).map_or("", String::as_str)))
+        .collect();
+    let ring = ui.visuals().panel_fill;
+    let button = quiet_button(
+        ui,
+        egui::vec2(SCHEME_WIDTH, BUTTON.y),
+        &format!("Color scheme: {name}. Choose another"),
+        true,
+        Some(open),
+        |p, c, col| {
+            let left = c.x - SCHEME_WIDTH / 2.0 + DROPDOWN_PADDING;
+            scheme_dots(p, left, c.y, &dots, ring);
+            chevron(
+                p,
+                egui::pos2(left + DOTS_WIDTH + DROPDOWN_GAP + CHEVRON / 2.0, c.y),
+                col,
+            );
+        },
+    )
+    .on_hover_text(format!("Color scheme: {name}"));
+    let mut chosen = None;
+    egui::Popup::menu(&button)
+        .id(menu_id)
+        .align(egui::RectAlign::BOTTOM_END)
+        .show(|ui| {
+            // As wide as the prototype's 17rem, so long names wrap less.
+            ui.set_min_width(272.0);
+            ui.label(RichText::new("Color scheme").small().weak());
+            let ring = ui.visuals().window_fill;
+            for scheme in &DIAGRAM_COLOR_SCHEMES {
+                let is_current = current.is_some_and(|c| c.id == scheme.id);
+                let button = ui.button(menu_text(ui, is_current, scheme.name));
+                let keys: Vec<Color32> = scheme
+                    .key_colors()
+                    .iter()
+                    .map(|c| shown_color(ui, c))
+                    .collect();
+                let left = button.rect.right() - DROPDOWN_PADDING - DOTS_WIDTH;
+                scheme_dots(ui.painter(), left, button.rect.center().y, &keys, ring);
+                if button.clicked() && !is_current {
+                    chosen = Some(scheme.colors());
+                }
+            }
+        });
+    chosen
+}
+
+/// Three lines, thin to thick, down the icon.
+fn line_weight_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
+    let scale = ICON / 20.0;
+    for (y, width) in [(5.0, 1.0), (10.0, 2.0), (15.0, 3.0)] {
+        let at = |x: f32| center + egui::vec2(x - 10.0, y - 10.0) * scale;
+        painter.line_segment([at(3.0), at(17.0)], egui::Stroke::new(width * scale, color));
+    }
+}
+
+/// The line thickness dropdown: its icon and a chevron, listing Thin, Medium, and Thick, each
+/// with a line that thick.
+fn line_weight_menu(ui: &mut Ui, current: LineWeight) -> Option<LineWeight> {
+    let menu_id = egui::Id::unique("hiero-app.line-weight-menu");
+    let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
+    let button = quiet_button(
+        ui,
+        egui::vec2(WEIGHT_WIDTH, BUTTON.y),
+        &format!("Line thickness: {}. Choose another", current.label()),
+        true,
+        Some(open),
+        |p, c, col| {
+            let left = c.x - WEIGHT_WIDTH / 2.0 + DROPDOWN_PADDING;
+            line_weight_icon(p, egui::pos2(left + ICON / 2.0, c.y), col);
+            chevron(
+                p,
+                egui::pos2(left + ICON + DROPDOWN_GAP + CHEVRON / 2.0, c.y),
+                col,
+            );
+        },
+    )
+    .on_hover_text(format!("Line thickness: {}", current.label()));
+    let mut chosen = None;
+    egui::Popup::menu(&button)
+        .id(menu_id)
+        .align(egui::RectAlign::BOTTOM_END)
+        .show(|ui| {
+            ui.set_min_width(152.0);
+            ui.label(RichText::new("Line thickness").small().weak());
+            for weight in LineWeight::ALL {
+                let is_current = weight == current;
+                let text = menu_text(ui, is_current, &format!("       {}", weight.label()));
+                let button = ui.button(text);
+                // A line that thick over the room left for it, after the tick.
+                let color = if is_current {
+                    palette(ui).accent
+                } else {
+                    ui.visuals().text_color()
+                };
+                let y = button.rect.center().y;
+                let left = button.rect.left() + 22.0;
+                #[expect(clippy::cast_possible_truncation, reason = "1 to 2 points")]
+                let width = weight.width() as f32;
+                ui.painter().line_segment(
+                    [egui::pos2(left, y), egui::pos2(left + 16.0, y)],
+                    egui::Stroke::new(width, color),
+                );
+                if button.clicked() && !is_current {
+                    chosen = Some(weight);
+                }
+            }
+        });
+    chosen
 }
 
 /// The font size dropdown: the size and a chevron, listing the sizes to choose from.

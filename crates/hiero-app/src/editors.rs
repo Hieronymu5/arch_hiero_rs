@@ -45,6 +45,7 @@ pub fn editor_for(diagram: &StoredDiagram) -> Result<Box<dyn DiagramEditor>, Con
         }
     };
     editor.set_line_weight(diagram.line_weight());
+    editor.set_meta(&diagram.meta.name, diagram.meta.description.as_deref());
     editor.set_settings(diagram.settings());
     editor.set_tags(&diagram.tags, &diagram.scenes);
     Ok(editor)

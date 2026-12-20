@@ -619,15 +619,24 @@ impl App {
             open.notice = Some((Kind::Warning, notice));
         }
         let renamed = open.editor.take_name();
+        let details = open.editor.take_details();
         let changes = open.editor.take_changes();
-        if changes.is_empty() && renamed.is_none() {
+        if changes.is_empty() && renamed.is_none() && details.is_none() {
             return;
         }
         let id = open.record.meta.id.clone();
         let mut typing = false;
         let mut befores = Vec::new();
+        // The name and description typed in the properties: typing in either is one step.
+        if let Some(details) = &details {
+            typing = true;
+            befores.push((
+                DiagramSnapshot::of(&open.record),
+                Some(details.group.clone()),
+            ));
+        }
         // A new name alone is a step of its own.
-        if changes.is_empty() {
+        if changes.is_empty() && details.is_none() {
             befores.push((DiagramSnapshot::of(&open.record), None));
         }
         for change in changes {
@@ -644,8 +653,16 @@ impl App {
         if let Some(fields) = open.editor.fields() {
             open.record.fields = fields;
         }
+        if let Some(details) = details {
+            open.record.meta.name = details.name;
+            open.record.meta.description = details.description;
+        }
         if let Some(name) = renamed {
             open.record.meta.name = name;
+            open.editor.set_meta(
+                &open.record.meta.name,
+                open.record.meta.description.as_deref(),
+            );
         }
         open.notice = None;
         let stack = self.undo.entry(id).or_default();
@@ -1192,6 +1209,10 @@ impl App {
             open.editor.set_colors(&open.record.colors);
             open.editor.set_line_weight(open.record.line_weight());
             open.editor.set_fields(&open.record.fields);
+            open.editor.set_meta(
+                &open.record.meta.name,
+                open.record.meta.description.as_deref(),
+            );
             if content_changed && let Err(e) = open.editor.replace_content(&open.record.content) {
                 open.save_failed = Some(e.to_string());
             }
@@ -1202,6 +1223,55 @@ impl App {
             self.save_due = Some(Instant::now());
         }
         self.go_back();
+    }
+
+    /// Changes the open diagram's look from the toolbar, as its Settings would, as one undo
+    /// step: its line thickness, kept in a C4 model's workspace, or its colours.
+    pub fn restyle(&mut self, restyle: crate::format_bar::Restyle) {
+        use crate::format_bar::Restyle;
+        let Some(open) = &self.open else {
+            return;
+        };
+        let id = open.record.meta.id.clone();
+        let before = DiagramSnapshot::of(&open.record);
+        let mut record = open.record.clone();
+        match restyle {
+            Restyle::LineWeight(weight) if record.meta.diagram_type == DiagramTypeId::C4Model => {
+                use hiero_core::structurizr::model::display::{display_of, with_display};
+                use hiero_core::structurizr::model::{WORKSPACE_FIELD, to_stored};
+                let workspace = hiero_registry::c4_model::workspace_of(&record);
+                let display = display_of(&workspace);
+                let next = with_display(
+                    &workspace,
+                    hiero_core::structurizr::model::display::ModelDisplay {
+                        line_weight: weight,
+                        ..display
+                    },
+                );
+                record
+                    .fields
+                    .insert(WORKSPACE_FIELD.to_owned(), to_stored(&next));
+            }
+            Restyle::LineWeight(weight) => record.set_line_weight(weight),
+            Restyle::Colors(colors) => {
+                record.colors =
+                    hiero_registry::ops(record.meta.diagram_type).normalize_colors(&colors);
+            }
+        }
+        if DiagramSnapshot::of(&record) == before {
+            return;
+        }
+        let Some(open) = &mut self.open else {
+            return;
+        };
+        open.record = record;
+        open.editor.set_colors(&open.record.colors);
+        open.editor.set_line_weight(open.record.line_weight());
+        open.editor.set_fields(&open.record.fields);
+        let stack = self.undo_stack(&id);
+        stack.break_group();
+        stack.push(before);
+        self.save_due = Some(Instant::now());
     }
 
     /// Deletes the sub diagrams removed in the open diagram's Settings, as its changes are
@@ -2035,6 +2105,22 @@ impl ExportFormat {
     }
 }
 
+/// What the toolbar offers of `record`'s own look while nothing is selected: its line
+/// thickness, a C4 model's from its workspace, and a conceptual diagram's every colour.
+pub fn diagram_look(record: &StoredDiagram) -> crate::format_bar::DiagramLook {
+    let line_weight = if record.meta.diagram_type == DiagramTypeId::C4Model {
+        let workspace = hiero_registry::c4_model::workspace_of(record);
+        hiero_core::structurizr::model::display::display_of(&workspace).line_weight
+    } else {
+        record.line_weight()
+    };
+    crate::format_bar::DiagramLook {
+        line_weight,
+        colors: (record.meta.diagram_type == DiagramTypeId::Conceptual)
+            .then(|| hiero_core::color_schemes::colors_with(&record.colors)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2157,6 +2243,30 @@ mod tests {
         app.save_editing();
         assert!(app.open.as_ref().unwrap().editor.viewing());
         assert!(app.store.get(&child).unwrap().is_none());
+    }
+
+    #[test]
+    fn the_toolbar_restyles_the_diagram_as_one_undo_step() {
+        use crate::format_bar::Restyle;
+        use hiero_core::model::LineWeight;
+        let (mut app, _dir) = app_viewing();
+        app.start_editing();
+        let before = app.open.as_ref().unwrap().record.line_weight();
+        assert_ne!(before, LineWeight::Thick);
+        app.restyle(Restyle::LineWeight(LineWeight::Thick));
+        assert_eq!(
+            app.open.as_ref().unwrap().record.line_weight(),
+            LineWeight::Thick
+        );
+        assert_eq!(
+            diagram_look(&app.open.as_ref().unwrap().record).line_weight,
+            LineWeight::Thick
+        );
+        // The same again changes nothing, so isn't a step.
+        app.restyle(Restyle::LineWeight(LineWeight::Thick));
+        app.undo();
+        assert_eq!(app.open.as_ref().unwrap().record.line_weight(), before);
+        assert!(!app.can_undo());
     }
 
     #[test]
