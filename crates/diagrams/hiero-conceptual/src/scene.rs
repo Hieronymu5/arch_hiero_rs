@@ -753,6 +753,26 @@ mod tests {
 
     /// An actor and an external application left of an application holding a process, and a
     /// component holding another, and a process in nothing, with `connections`.
+    #[test]
+    fn an_arrow_hops_over_another_it_crosses_on_the_canvas_and_in_svg() {
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "l", "kind": "application", "label": "Left", "x": 0, "y": 120 },
+            { "id": "r", "kind": "application", "label": "Right", "x": 400, "y": 120 },
+            { "id": "t", "kind": "application", "label": "Top", "x": 200, "y": 0 },
+            { "id": "b", "kind": "application", "label": "Bottom", "x": 200, "y": 260 },
+        ]))
+        .unwrap();
+        let connections = serde_json::from_value(serde_json::json!([
+            { "id": "h", "sourceId": "l", "targetId": "r" },
+            { "id": "v", "sourceId": "t", "targetId": "b" },
+        ]))
+        .unwrap();
+        let e = Engine::<Conceptual>::new(elements, connections, DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let svg = scene_to_svg("Crossings", &scene(&e));
+        assert_eq!(svg.matches("A6 6 0 0 1").count(), 1, "{svg}");
+    }
+
     fn connectors_on_the_way_in(connections: serde_json::Value) -> Engine<Conceptual> {
         let elements = serde_json::from_value(serde_json::json!([
             { "id": "u1", "kind": "actor", "label": "Rep", "x": 0, "y": 200 },

@@ -1122,7 +1122,9 @@ pub fn diagram_to_drawio(
             .set("endArrow", "block")
             .set("endFill", 1)
             .set("strokeColor", &colors.lines)
-            .num("strokeWidth", a.stroke_width.unwrap_or(2.0));
+            .num("strokeWidth", a.stroke_width.unwrap_or(2.0))
+            .set("jumpStyle", "arc")
+            .num("jumpSize", crate::arrow_jumps::JUMP_RADIUS);
         if a.dashed {
             style = style.set("dashed", 1).set("dashPattern", "4 2 4 2");
         }

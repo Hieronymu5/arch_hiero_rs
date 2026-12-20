@@ -2,9 +2,12 @@
 //! clouds, regions, sections, and figures with their names, and arrows with their text and
 //! boxes. Builds a [`Scene`]. A port of the prototype's `utils/diagram-svg.ts`.
 
+use std::borrow::Cow;
+
 use serde::{Deserialize, Serialize};
 
-use crate::arrow_path::{ArrowGeometry, point_along_polyline};
+use crate::arrow_jumps;
+use crate::arrow_path::{ArrowGeometry, LinePieces, point_along_polyline, straight_line};
 use crate::c4::{self, C4Shape};
 use crate::color::readable_text;
 use crate::figures::{
@@ -1551,7 +1554,11 @@ pub fn routed_line(
     both: bool,
 ) -> Vec<Node> {
     let size = head.map_or(0.0, Marker::size);
-    let pieces = geometry.pieces(size, both);
+    line_pieces(geometry.pieces(size, both), paint, head)
+}
+
+/// A line split as [`ArrowGeometry::pieces`] splits it, drawn: its path, then its heads.
+fn line_pieces(pieces: LinePieces, paint: &Paint, head: Option<Marker>) -> Vec<Node> {
     let mut nodes = Vec::new();
     if !pieces.path.is_empty() {
         nodes.push(Node::path(
@@ -1583,7 +1590,17 @@ pub fn draw_arrows(
     weight: LineWeight,
 ) -> Vec<Node> {
     let mut nodes: Vec<Node> = Vec::new();
-    for a in arrows {
+    // Where lines cross, one jumps over the other. A plain line is taken as straight.
+    let lines: Vec<Cow<ArrowGeometry>> = arrows
+        .iter()
+        .map(|a| match &a.geometry {
+            Some(g) => Cow::Borrowed(g),
+            None => Cow::Owned(straight_line(a.from, a.to)),
+        })
+        .collect();
+    let geometries: Vec<&ArrowGeometry> = lines.iter().map(AsRef::as_ref).collect();
+    let jumps = arrow_jumps::crossings(&geometries);
+    for ((a, geometry_line), jumps) in arrows.iter().zip(&geometries).zip(&jumps) {
         let dash = if a.annotation {
             Some(ANNOTATION_DASH)
         } else if a.dotted {
@@ -1603,7 +1620,10 @@ pub fn draw_arrows(
             paint: paint.clone(),
             marker: head,
         };
-        if let Some(geometry) = &a.geometry {
+        let size = head.map_or(0.0, Marker::size);
+        if let Some(pieces) = arrow_jumps::jumped_pieces(geometry_line, jumps, size, a.two_heads) {
+            nodes.extend(line_pieces(pieces, &paint, head));
+        } else if let Some(geometry) = &a.geometry {
             nodes.extend(routed_line(geometry, &paint, head, a.two_heads));
         } else if a.two_heads {
             // Two halves from the middle, each with its head.

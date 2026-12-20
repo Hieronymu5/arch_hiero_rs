@@ -582,6 +582,11 @@ fn ray_ends(
     }
 }
 
+/// A plain straight line from `from` to `to`, for an arrow drawn without its geometry.
+pub fn straight_line(from: Point, to: Point) -> ArrowGeometry {
+    plain_line(Routing::Straight, from, Side::Right, to, Side::Left)
+}
+
 /// A straight line from `from` to `to`.
 fn plain_line(
     routing: Routing,
