@@ -2131,6 +2131,7 @@ impl<T: DiagramView> Editor<T> {
                     ui.add_space(6.0);
                 }
                 heading(ui, text);
+                ui.add_space(5.0);
             }
             let id = self.salt.with(("palette", index));
             // The button's and the drag's response together, so a drag let go is seen too.

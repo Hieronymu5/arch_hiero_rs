@@ -1447,7 +1447,8 @@ impl<T: DiagramView> Editor<T> {
                 self.set_all_tags(!all_shown);
             }
         });
-        ui.add_space(4.0);
+        // 5 pixels under the heading, as the palette's headings have.
+        ui.add_space(9.0);
         let mut toggle = None;
         for tag in &self.tag.tags {
             let hidden = self.tag.hidden.contains(&tag.id);
