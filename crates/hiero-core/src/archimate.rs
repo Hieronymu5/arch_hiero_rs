@@ -928,6 +928,16 @@ impl RelationEnd {
         }
     }
 
+    /// draw.io's size for it, where it's drawn larger than draw.io's own: realization's and
+    /// specialization's open triangles, and serving's open arrowhead.
+    pub const fn drawio_size(self) -> Option<u8> {
+        match self {
+            Self::TriangleOpen => Some(12),
+            Self::OpenArrow => Some(10),
+            _ => None,
+        }
+    }
+
     /// The end's shape at `tip`, pointing along `dir` (a unit vector pointing out of the line),
     /// in `color` over `background`.
     pub fn nodes(self, tip: Point, dir: Point, color: &str, background: &str) -> Vec<Node> {
@@ -937,8 +947,10 @@ impl RelationEnd {
             Self::DiamondFilled | Self::DiamondOpen => (1.0, (14.0, 5.0)),
             Self::Dot => (0.8, (8.0, 5.0)),
             Self::TriangleFilled => (1.1, (10.0, 5.0)),
-            Self::TriangleOpen => (1.0, (11.0, 6.0)),
-            Self::OpenArrow | Self::HalfArrow => (1.1, (9.0, 5.0)),
+            // Larger, to read at a glance.
+            Self::TriangleOpen => (17.0 / 18.0, (16.5, 9.0)),
+            Self::OpenArrow => (1.0, (13.5, 7.5)),
+            Self::HalfArrow => (1.1, (9.0, 5.0)),
         };
         let at = |x: f64, y: f64| {
             let (a, b) = ((x - refer.0) * scale, (y - refer.1) * scale);
@@ -980,14 +992,14 @@ impl RelationEnd {
                 Paint::fill(color.to_owned()),
             )],
             Self::TriangleOpen => vec![Node::path(
-                path(&[(1.0, 1.5), (10.5, 6.0), (1.0, 10.5)], true),
-                Paint::fill_stroke(background.to_owned(), color.to_owned(), 1.5),
+                path(&[(1.5, 2.0), (16.0, 9.0), (1.5, 16.0)], true),
+                Paint::fill_stroke(background.to_owned(), color.to_owned(), 1.6),
             )],
             Self::OpenArrow => vec![Node::path(
-                path(&[(1.0, 1.5), (9.0, 5.0), (1.0, 8.5)], false),
+                path(&[(1.5, 2.0), (13.0, 7.5), (1.5, 13.0)], false),
                 Paint {
                     fill: Some("none".into()),
-                    ..stroke(1.5)
+                    ..stroke(1.6)
                 },
             )],
             Self::HalfArrow => vec![Node::path(

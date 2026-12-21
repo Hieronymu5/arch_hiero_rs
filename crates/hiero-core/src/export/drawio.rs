@@ -1156,12 +1156,16 @@ pub fn diagram_to_drawio(
             let arrow = |end: Option<crate::archimate::RelationEnd>| {
                 end.map_or(("none", false), crate::archimate::RelationEnd::drawio)
             };
+            let size = end.and_then(crate::archimate::RelationEnd::drawio_size);
             let ((start, start_fill), (end, end_fill)) = (arrow(start), arrow(end));
             style = style
                 .set("startArrow", start)
                 .set("startFill", u8::from(start_fill))
                 .set("endArrow", end)
                 .set("endFill", u8::from(end_fill));
+            if let Some(size) = size {
+                style = style.set("endSize", size);
+            }
         }
         // An arrow with a connector at its target ends at its box; one with a connector on the
         // line runs on through it to the target.
