@@ -2150,13 +2150,13 @@ mod tests {
             };
             assert_eq!(sample.line_weight(), expected, "{}", sample.meta.name);
         }
-        assert_eq!(seed_diagrams().len(), 20);
+        assert_eq!(seed_diagrams().len(), 21);
     }
 
     #[test]
     fn samples_load_once() {
         let mut store = Store::open_in_memory().unwrap();
-        assert_eq!(store.load_samples().unwrap(), 20);
+        assert_eq!(store.load_samples().unwrap(), 21);
         assert_eq!(store.load_samples().unwrap(), 0);
         let names: Vec<String> = store
             .list()
@@ -2171,6 +2171,7 @@ mod tests {
                 "Arch Hiero - MCP Capabilities",
                 "Arch Hiero - MCP Server Components",
                 "Arch Hiero - System Context",
+                "ArchiMate - Bakery & Coffee Shop",
                 "AWS - Cost Optimization",
                 "AWS - Operational Excellence",
                 "AWS - Performance Efficiency",
