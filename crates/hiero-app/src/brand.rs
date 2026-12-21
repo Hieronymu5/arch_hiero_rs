@@ -162,7 +162,8 @@ impl TypeTone {
             DiagramTypeId::C4
             | DiagramTypeId::C4Model
             | DiagramTypeId::Conceptual
-            | DiagramTypeId::HighLevelConceptual => Self::Blue,
+            | DiagramTypeId::HighLevelConceptual
+            | DiagramTypeId::Archimate => Self::Blue,
             DiagramTypeId::Flowchart | DiagramTypeId::Sequence => Self::Yellow,
             DiagramTypeId::Physical | DiagramTypeId::DeployedComponent => Self::Green,
         }
@@ -393,6 +394,7 @@ mod tests {
             (D::C4Model, TypeTone::Blue),
             (D::Conceptual, TypeTone::Blue),
             (D::HighLevelConceptual, TypeTone::Blue),
+            (D::Archimate, TypeTone::Blue),
             (D::Flowchart, TypeTone::Yellow),
             (D::Sequence, TypeTone::Yellow),
             (D::Physical, TypeTone::Green),

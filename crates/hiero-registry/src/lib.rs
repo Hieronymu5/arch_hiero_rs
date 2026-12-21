@@ -12,6 +12,7 @@ pub mod structurizr_import;
 use std::collections::{BTreeMap, BTreeSet};
 use std::marker::PhantomData;
 
+use hiero_archimate::Archimate;
 use hiero_c4::C4;
 use hiero_conceptual::Conceptual;
 use hiero_core::engine::{DiagramType, Engine};
@@ -477,6 +478,15 @@ impl<T: Drawn> TypeOps for Entry<T> {
     }
 }
 
+impl Drawn for Archimate {
+    fn drawio(eng: &Engine<Self>, title: &str, heading: &Heading, _: Option<&Stamp>) -> String {
+        hiero_archimate::scene::to_drawio(eng, title, Some(heading))
+    }
+    fn scene(eng: &Engine<Self>) -> Scene {
+        hiero_archimate::scene::scene(eng)
+    }
+    const PROPS_DOC: &'static str = "An ArchiMate 4 diagram shows an enterprise architecture in ArchiMate 4's notation. Elements (160 × 80; a grouping 280 × 180, a junction 20 × 20) are coloured by their domain and drawn in their aspect's outline (square for structure, rounded for behaviour, cut corners for motivation), with their type's symbol in the top-right corner. Kinds, by domain: common: role, collaboration, path, process, function, service, event, grouping (a dashed frame), location, junction; business: business-actor, business-interface, business-object, product; application: application-component, application-interface, data-object; technology: node, technology-interface, device, system-software, equipment, facility, communication-network, distribution-network, artifact, material; implementation & migration: work-package, deliverable, plateau; motivation: stakeholder, driver, assessment, goal, outcome, principle, requirement, meaning, value; strategy: resource, capability, value-stream, course-of-action. Nest an element inside another with parent_id to show it's part of it, such as system-software in a node: the outer one grows to hold it, lightens, and its name moves to its top. A grouping, a location, or a plateau holds any element but a grouping; any other element holds any but a grouping or a junction; a junction holds nothing and shows no name. Junction props: {junctionType: \"or\" (an open dot; omit for And, a filled one)}. Relationships join any two elements. Arrow props: {relationType: \"composition\" | \"aggregation\" | \"assignment\" | \"realization\" | \"serving\" | \"access\" | \"influence\" | \"triggering\" | \"flow\" | \"specialization\" (omit for association); a new one starts as the one ArchiMate most often means between its kinds, such as serving from a node to an application component, assignment from an active element to behaviour, access from behaviour to a passive element, realization into motivation, and influence between motivation elements, accessType (access only): \"read\" | \"read-write\" | \"none\" (omit for write), influenceStrength (influence only, ≤ 12, such as \"+\" or \"--\", shown before the label), directed: true (association only: a half arrowhead at the target), label (≤ 60), labelPosition (0–100 along the line; omit for the middle), routing: \"elbow\" | \"curved\" (omit for straight), vertices: [{x, y}] (corners the line passes through, in canvas pixels, from its start)}. Each kind is drawn as ArchiMate draws it: composition a filled diamond at the source, aggregation an open one, assignment a dot at the source and a filled head, realization dashed with an open triangle, serving an open arrowhead, access dotted with open arrowheads in the data's direction, influence dashed with an open arrowhead, triggering a filled head, flow dashed with a filled head, specialization an open triangle.";
+}
 static CONCEPTUAL: Entry<Conceptual> = Entry(PhantomData);
 static PHYSICAL: Entry<Physical> = Entry(PhantomData);
 static DEPLOYED: Entry<DeployedComponent> = Entry(PhantomData);
@@ -484,9 +494,10 @@ static C4_TYPE: Entry<C4> = Entry(PhantomData);
 static FLOWCHART: Entry<Flowchart> = Entry(PhantomData);
 static SEQUENCE: Entry<Sequence> = Entry(PhantomData);
 static HIGH_LEVEL: Entry<HighLevel> = Entry(PhantomData);
+static ARCHIMATE: Entry<Archimate> = Entry(PhantomData);
 
 /// Every diagram type, in menu order.
-pub fn types() -> [&'static dyn TypeOps; 8] {
+pub fn types() -> [&'static dyn TypeOps; 9] {
     DiagramTypeId::ALL.map(ops)
 }
 
@@ -501,6 +512,7 @@ pub fn ops(id: DiagramTypeId) -> &'static dyn TypeOps {
         DiagramTypeId::Sequence => &SEQUENCE,
         DiagramTypeId::HighLevelConceptual => &HIGH_LEVEL,
         DiagramTypeId::C4Model => &c4_model::C4_MODEL,
+        DiagramTypeId::Archimate => &ARCHIMATE,
     }
 }
 

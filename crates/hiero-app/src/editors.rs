@@ -1,5 +1,6 @@
 //! The one place the app names every diagram type's editor.
 
+use hiero_archimate::Archimate;
 use hiero_c4::C4;
 use hiero_conceptual::Conceptual;
 use hiero_core::model::DiagramTypeId;
@@ -36,6 +37,9 @@ pub fn editor_for(diagram: &StoredDiagram) -> Result<Box<dyn DiagramEditor>, Con
         )),
         DiagramTypeId::HighLevelConceptual => {
             Box::new(Editor::<HighLevel>::from_stored(content, colors, salt)?)
+        }
+        DiagramTypeId::Archimate => {
+            Box::new(Editor::<Archimate>::from_stored(content, colors, salt)?)
         }
         // A C4 model's page is its own: a tree of its model, and the views drawn from it.
         DiagramTypeId::C4Model => {

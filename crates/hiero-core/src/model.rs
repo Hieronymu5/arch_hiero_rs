@@ -81,6 +81,9 @@ pub enum DiagramTypeId {
     /// A whole Structurizr workspace, kept as its `workspace` field: its model, as a tree, and
     /// the views drawn from it, rather than elements of its own.
     C4Model,
+    /// An enterprise architecture in ArchiMate 4's notation: elements of its seven domains,
+    /// nested to show what's part of what, and its eleven kinds of relationship.
+    Archimate,
 }
 
 /// A kind of diagram within a type, such as a C4 diagram's level: it names the diagram, and
@@ -123,7 +126,7 @@ const C4_SUBTYPES: &[Subtype] = &[
 
 impl DiagramTypeId {
     /// Every diagram type, in menu order.
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Conceptual,
         Self::DeployedComponent,
         Self::Physical,
@@ -132,10 +135,11 @@ impl DiagramTypeId {
         Self::Sequence,
         Self::HighLevelConceptual,
         Self::C4Model,
+        Self::Archimate,
     ];
 
     /// Every diagram type in the order they're offered to choose from: alphabetically by name.
-    pub fn by_label() -> [Self; 8] {
+    pub fn by_label() -> [Self; 9] {
         let mut types = Self::ALL;
         types.sort_by_key(|t| t.label());
         types
@@ -176,6 +180,7 @@ impl DiagramTypeId {
             Self::Sequence => "sequence",
             Self::HighLevelConceptual => "high-level-conceptual",
             Self::C4Model => "c4-model",
+            Self::Archimate => "archimate",
         }
     }
 
@@ -189,6 +194,7 @@ impl DiagramTypeId {
             Self::Sequence => "Sequence",
             Self::HighLevelConceptual => "Conceptual - High Level",
             Self::C4Model => "C4 Model",
+            Self::Archimate => "ArchiMate 4",
         }
     }
 
@@ -225,7 +231,9 @@ impl DiagramTypeId {
     /// messages.
     pub const fn arrow_noun(self) -> Noun {
         match self {
-            Self::C4 | Self::C4Model => Noun::new("relationship", "relationships"),
+            Self::C4 | Self::C4Model | Self::Archimate => {
+                Noun::new("relationship", "relationships")
+            }
             Self::Sequence => Noun::new("message", "messages"),
             _ => Noun::new("arrow", "arrows"),
         }
@@ -242,7 +250,8 @@ impl DiagramTypeId {
             | Self::Flowchart
             | Self::Sequence
             | Self::HighLevelConceptual
-            | Self::C4Model => LineWeight::Medium,
+            | Self::C4Model
+            | Self::Archimate => LineWeight::Medium,
         }
     }
 
@@ -707,6 +716,7 @@ mod tests {
         assert_eq!(
             labels,
             [
+                "ArchiMate 4",
                 "C4",
                 "C4 Model",
                 "Conceptual",

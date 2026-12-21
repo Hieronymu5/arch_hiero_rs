@@ -3383,7 +3383,7 @@
         "updatedAt": "2026-10-02T10:30:00.000Z"
       }
     },
-    "message": "The diagram: “type” must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model."
+    "message": "The diagram: “type” must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate."
   },
   {
     "name": "diagram description: empty",
@@ -37447,7 +37447,7 @@
         "updatedAt": "2026-11-02T10:30:00.000Z"
       }
     },
-    "message": "The diagram: “type” must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model."
+    "message": "The diagram: “type” must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate."
   },
   {
     "name": "sub type: on a type without them",

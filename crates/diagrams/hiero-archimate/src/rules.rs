@@ -1,0 +1,421 @@
+//! ArchiMate 4's rules: what each element can hold, the relationship drawn between two
+//! kinds by default, how relationships are stored, and how they're checked and read out.
+
+use hiero_core::arrow_path::ArrowRoute;
+use hiero_core::engine::{
+    Conn, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, validate_label, validate_length,
+};
+use hiero_core::file_check::{
+    Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, VERTICES_FIELD,
+};
+use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
+
+use crate::model::{
+    AccessType, Archimate, ArchimateArrow, ArchimateKind, ArchimateProps, INFLUENCE_MAX,
+    JunctionType, LABEL_MAX, MULTIPLICITY_MAX, PALETTE, Relation, default_relation,
+};
+
+const ARROW_FIELDS: &[Field] = &[
+    Field {
+        key: "label",
+        rule: FieldRule::Text {
+            name: "Label",
+            max: LABEL_MAX,
+        },
+    },
+    ROUTING_FIELD,
+    VERTICES_FIELD,
+    LABEL_POSITION_FIELD,
+    Field {
+        key: "relationType",
+        rule: FieldRule::OneOf {
+            values: &[
+                "composition",
+                "aggregation",
+                "assignment",
+                "realization",
+                "serving",
+                "access",
+                "influence",
+                "triggering",
+                "flow",
+                "specialization",
+            ],
+            default: Some("association"),
+        },
+    },
+    Field {
+        key: "accessType",
+        rule: FieldRule::OneOf {
+            values: &["read", "read-write", "none"],
+            default: Some("write"),
+        },
+    },
+    Field {
+        key: "influenceStrength",
+        rule: FieldRule::Text {
+            name: "Influence strength",
+            max: INFLUENCE_MAX,
+        },
+    },
+    Field {
+        key: "directed",
+        rule: FieldRule::True,
+    },
+    Field {
+        key: "sourceMultiplicity",
+        rule: FieldRule::Text {
+            name: "Source multiplicity",
+            max: MULTIPLICITY_MAX,
+        },
+    },
+    Field {
+        key: "targetMultiplicity",
+        rule: FieldRule::Text {
+            name: "Target multiplicity",
+            max: MULTIPLICITY_MAX,
+        },
+    },
+];
+
+const JUNCTION_FIELDS: &[Field] = &[Field {
+    key: "junctionType",
+    rule: FieldRule::OneOf {
+        values: &["or"],
+        default: Some("and"),
+    },
+}];
+
+fn trimmed(text: Option<String>) -> Option<String> {
+    text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())
+}
+
+/// A relationship as stored: its text trimmed and left out when blank, and the fields only
+/// its kind has (an access's direction, an influence's strength, an association's
+/// direction) left out on the others, so every relationship has one spelling.
+pub fn normalized_arrow(arrow: ArchimateArrow) -> ArchimateArrow {
+    let relation = arrow.relation_type;
+    ArchimateArrow {
+        label: trimmed(arrow.label),
+        access_type: if relation == Relation::Access {
+            arrow.access_type
+        } else {
+            AccessType::Write
+        },
+        influence_strength: trimmed(arrow.influence_strength)
+            .filter(|_| relation == Relation::Influence),
+        directed: arrow.directed && relation == Relation::Association,
+        source_multiplicity: trimmed(arrow.source_multiplicity),
+        target_multiplicity: trimmed(arrow.target_multiplicity),
+        ..arrow
+    }
+}
+
+/// An element's properties as stored: a junction's type only on a junction.
+pub fn kept(kind: ArchimateKind, props: ArchimateProps) -> ArchimateProps {
+    ArchimateProps {
+        junction_type: props
+            .junction_type
+            .filter(|_| kind == ArchimateKind::Junction),
+    }
+}
+
+/// Such as "Serving to Customer portal: shows", for the list of an element's relationships.
+pub fn arrow_title(arrow: &ArchimateArrow, outgoing: bool, other: &str) -> String {
+    let mut out = format!(
+        "{} {} {other}",
+        arrow.relation_type.label(),
+        if outgoing { "to" } else { "from" }
+    );
+    if let Some(label) = arrow.shown_label() {
+        out.push_str(&format!(": {label}"));
+    }
+    out
+}
+
+/// Such as "serving relationship to Portal", for screen readers.
+fn relationship_details(eng: &Engine<Archimate>, element: &Laid<Archimate>) -> Vec<String> {
+    let label = |id: &ElementId| eng.label_of(id).unwrap_or_default().to_owned();
+    let kind = |c: &Conn<Archimate>| c.props.relation_type.label().to_lowercase();
+    eng.connections()
+        .iter()
+        .filter_map(|c| {
+            if c.source_id == *element.id() {
+                Some(format!(
+                    "{} relationship to {}",
+                    kind(c),
+                    label(&c.target_id)
+                ))
+            } else if c.target_id == *element.id() {
+                Some(format!(
+                    "{} relationship from {}",
+                    kind(c),
+                    label(&c.source_id)
+                ))
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
+impl DiagramType for Archimate {
+    const ID: DiagramTypeId = DiagramTypeId::Archimate;
+    type Kind = ArchimateKind;
+    type Props = ArchimateProps;
+    type Arrow = ArchimateArrow;
+    type Colors = NoColors;
+
+    const ARROW_FIELDS: &'static [Field] = ARROW_FIELDS;
+
+    fn arrow_route(arrow: &ArchimateArrow) -> Option<ArrowRoute> {
+        Some(ArrowRoute {
+            routing: arrow.routing,
+            vertices: arrow.vertices.clone(),
+        })
+    }
+
+    fn with_arrow_route(arrow: &ArchimateArrow, route: ArrowRoute) -> ArchimateArrow {
+        ArchimateArrow {
+            routing: route.routing,
+            vertices: route.vertices,
+            ..arrow.clone()
+        }
+    }
+
+    fn movable_labels(arrow: &ArchimateArrow) -> Vec<MovableLabel> {
+        if arrow.shown_label().is_some() {
+            vec![MovableLabel {
+                part: LabelPart::Label,
+                name: "Label position",
+                noun: "label",
+                default: Some(50),
+            }]
+        } else {
+            Vec::new()
+        }
+    }
+
+    fn label_position(arrow: &ArchimateArrow, part: LabelPart) -> Option<u8> {
+        (part == LabelPart::Label).then_some(arrow.label_position)?
+    }
+
+    fn with_label_position(
+        arrow: &ArchimateArrow,
+        part: LabelPart,
+        position: Option<u8>,
+    ) -> ArchimateArrow {
+        match part {
+            LabelPart::Label => ArchimateArrow {
+                label_position: position,
+                ..arrow.clone()
+            },
+            LabelPart::Transformation => arrow.clone(),
+        }
+    }
+
+    fn normalized_arrow(arrow: ArchimateArrow) -> ArchimateArrow {
+        normalized_arrow(arrow)
+    }
+
+    fn palette() -> &'static [KindInfo<ArchimateKind>] {
+        &PALETTE
+    }
+
+    fn file_fields(kind: ArchimateKind) -> &'static [Field] {
+        if kind == ArchimateKind::Junction {
+            JUNCTION_FIELDS
+        } else {
+            &[]
+        }
+    }
+
+    /// An element in one that can't hold it, such as a grouping saved inside a node, is
+    /// shown on its own.
+    fn arrange(_eng: &Engine<Self>, elements: Vec<El<Self>>) -> Vec<El<Self>> {
+        let kinds: std::collections::BTreeMap<ElementId, ArchimateKind> =
+            elements.iter().map(|e| (e.id.clone(), e.kind)).collect();
+        elements
+            .into_iter()
+            .map(|e| {
+                let can_hold = e
+                    .parent_id
+                    .as_ref()
+                    .and_then(|p| kinds.get(p))
+                    .is_none_or(|parent| Self::info(*parent).can_contain.contains(&e.kind));
+                if can_hold { e } else { e.with_parent(None) }
+            })
+            .collect()
+    }
+
+    /// Such as "Junction (or)".
+    fn kind_description(_eng: &Engine<Self>, element: &Laid<Self>) -> String {
+        if element.el.kind == ArchimateKind::Junction {
+            format!(
+                "Junction ({})",
+                JunctionType::label(element.el.props.junction_type).to_lowercase()
+            )
+        } else {
+            format!(
+                "{} ({})",
+                element.info.label,
+                element.el.kind.domain().label().to_lowercase()
+            )
+        }
+    }
+
+    fn extra_details(eng: &Engine<Self>, element: &Laid<Self>) -> Vec<String> {
+        relationship_details(eng, element)
+    }
+
+    /// The relationship ArchiMate 4 most often means between the two kinds, such as serving
+    /// from a node to an application component.
+    fn new_arrow(eng: &Engine<Self>, source: &ElementId, target: &ElementId) -> ArchimateArrow {
+        match (eng.element(source), eng.element(target)) {
+            (Some(s), Some(t)) => ArchimateArrow {
+                relation_type: default_relation(s.kind, t.kind),
+                ..ArchimateArrow::default()
+            },
+            _ => ArchimateArrow::default(),
+        }
+    }
+
+    /// Such as "Serving relationship from Server to Portal".
+    fn connection_name(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
+        let label = |id: &ElementId| eng.label_of(id).unwrap_or_default().to_owned();
+        format!(
+            "{} relationship from {} to {}",
+            connection.props.relation_type.label(),
+            label(&connection.source_id),
+            label(&connection.target_id)
+        )
+    }
+
+    fn arrow_added(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
+        format!("{} added.", Self::connection_name(eng, connection))
+    }
+
+    fn apply_element(
+        eng: &mut Engine<Self>,
+        id: &ElementId,
+        with: El<Self>,
+        parent_id: Option<ElementId>,
+    ) {
+        let props = kept(with.kind, with.props.clone());
+        eng.apply_changes(id, El::<Self> { props, ..with }, parent_id);
+    }
+
+    fn validate_element(element: &El<Self>) -> Result<(), String> {
+        validate_label(&element.label)
+    }
+
+    fn validate_arrow(arrow: &ArchimateArrow) -> Result<(), String> {
+        validate_length(
+            "Label",
+            arrow.label.as_deref().unwrap_or_default(),
+            LABEL_MAX,
+        )?;
+        validate_length(
+            "Influence strength",
+            arrow.influence_strength.as_deref().unwrap_or_default(),
+            INFLUENCE_MAX,
+        )?;
+        for (name, text) in [
+            ("Source multiplicity", &arrow.source_multiplicity),
+            ("Target multiplicity", &arrow.target_multiplicity),
+        ] {
+            validate_length(name, text.as_deref().unwrap_or_default(), MULTIPLICITY_MAX)?;
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+pub(crate) mod tests {
+    use super::*;
+    use hiero_core::geometry::Point;
+    use hiero_core::model::Element;
+    use hiero_core::text::EstimateText;
+
+    static ESTIMATE: EstimateText = EstimateText;
+
+    pub(crate) fn engine() -> Engine<Archimate> {
+        let mut n = 0;
+        Engine::new(Vec::new(), Vec::new(), NoColors {})
+            .with_measure(&ESTIMATE)
+            .with_ids(move || {
+                n += 1;
+                format!("id{n}")
+            })
+    }
+
+    pub(crate) fn add(e: &mut Engine<Archimate>, kind: ArchimateKind, at: (f64, f64)) -> ElementId {
+        e.add_at_free_position(kind);
+        let id = e.elements().last().unwrap().id.clone();
+        e.replace(&id, |el| Element {
+            x: at.0,
+            y: at.1,
+            ..el
+        });
+        id
+    }
+
+    #[test]
+    fn a_new_relationship_is_the_one_archimate_means_between_its_kinds() {
+        let mut e = engine();
+        let node = add(&mut e, ArchimateKind::Node, (40.0, 40.0));
+        let app = add(&mut e, ArchimateKind::ApplicationComponent, (400.0, 40.0));
+        assert!(e.add_connection(&node, &app).is_some());
+        let made = e.connections().last().unwrap();
+        assert_eq!(made.props.relation_type, Relation::Serving);
+        assert_eq!(
+            Archimate::connection_name(&e, made),
+            "Serving relationship from Node to Application Component"
+        );
+    }
+
+    #[test]
+    fn an_element_holds_others_but_not_a_grouping() {
+        let mut e = engine();
+        let node = add(&mut e, ArchimateKind::Node, (40.0, 40.0));
+        let grouping = add(&mut e, ArchimateKind::Grouping, (600.0, 40.0));
+        let software = add(&mut e, ArchimateKind::SystemSoftware, (900.0, 40.0));
+        for (child, parent) in [(&software, &node), (&grouping, &node)] {
+            e.replace(child, |el| el.with_parent(Some(parent.clone())));
+        }
+        assert_eq!(
+            e.element(&software).unwrap().parent_id.as_ref(),
+            Some(&node)
+        );
+        assert_eq!(e.element(&grouping).unwrap().parent_id, None);
+        // The node's grown to hold it, below its name.
+        let node_rect = e.laid(&node).unwrap().rect;
+        let soft_rect = e.laid(&software).unwrap().rect;
+        assert!(
+            node_rect.contains_rect(&soft_rect),
+            "{node_rect:?} {soft_rect:?}"
+        );
+        let _ = Point::default();
+    }
+
+    #[test]
+    fn a_relationship_keeps_only_the_fields_its_kind_has() {
+        let stored = normalized_arrow(ArchimateArrow {
+            relation_type: Relation::Serving,
+            access_type: AccessType::Read,
+            influence_strength: Some("+".into()),
+            directed: true,
+            label: Some("  ".into()),
+            source_multiplicity: Some(" 1 ".into()),
+            ..ArchimateArrow::default()
+        });
+        assert_eq!(
+            stored,
+            ArchimateArrow {
+                relation_type: Relation::Serving,
+                source_multiplicity: Some("1".into()),
+                ..ArchimateArrow::default()
+            }
+        );
+    }
+}

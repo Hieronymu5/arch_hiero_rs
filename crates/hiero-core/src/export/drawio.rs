@@ -920,6 +920,14 @@ pub fn diagram_to_drawio(
                 &colors.borders,
                 weight,
             ),
+            Shape::Archimate(figure) => crate::archimate::drawio_cell(
+                e,
+                figure,
+                (left, top),
+                &parent,
+                &colors.borders,
+                weight,
+            ),
             Shape::Section => {
                 let mut style = base_style(colors, weight);
                 if let Some(border) = &look.border_color {
@@ -1139,6 +1147,18 @@ pub fn diagram_to_drawio(
         }
         if a.two_heads {
             style = style.set("startArrow", "block").set("startFill", 1);
+        }
+        // Shapes of its own at its ends, such as an ArchiMate composition's diamond.
+        if let Some((start, end)) = a.ends {
+            let arrow = |end: Option<crate::archimate::RelationEnd>| {
+                end.map_or(("none", false), crate::archimate::RelationEnd::drawio)
+            };
+            let ((start, start_fill), (end, end_fill)) = (arrow(start), arrow(end));
+            style = style
+                .set("startArrow", start)
+                .set("startFill", u8::from(start_fill))
+                .set("endArrow", end)
+                .set("endFill", u8::from(end_fill));
         }
         let exit = constraint(a.from, source.rect);
         // An arrow with a connector at its target ends at its box; one with a connector on the

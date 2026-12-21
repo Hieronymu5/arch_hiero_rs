@@ -1,0 +1,113 @@
+# ArchiMate 4 diagram
+
+**Type id:** `archimate` · **Has arrows:** yes (relationships) · **Custom colors:** no (each domain its own) · **Line weight:** medium by default
+**Rust crate:** `crates/diagrams/hiero-archimate`; its shapes are in `hiero-core`'s `archimate.rs`
+**Reference:** the prototype's `model/archimate-diagram.ts` and `utils/archimate-shapes.ts`
+
+An enterprise architecture in [ArchiMate 4](https://www.opengroup.org/archimate-forum)'s
+notation: elements of its seven domains, nested to show what's part of what, and joined by
+its eleven kinds of relationship.
+
+## Elements
+
+Every element is 160×80 (at least 120×60), a grouping 280×180, and a junction 20×20 (not
+resizable). Each is coloured by its domain and drawn in its aspect's outline, with its
+type's 16 px symbol in its top-right corner, 6 px in: **square** for structure (active and
+passive elements, and composites), **rounded** (radius 10) for behaviour, and **cut corners**
+(8 px) for motivation, whose symbol sits 4 px further in. A grouping is a dashed frame
+(`6 4`) with no fill, drawn behind what it's over; a junction a dot, filled for And and open
+for Or, drawn in front, with no name.
+
+| Domain | Fill | Fill holding others | Kinds (palette order) |
+|---|---|---|---|
+| Common | `#e4dfd4` | `#f3f0eb` | role, collaboration, path, process, function, service, event, grouping, location, junction |
+| Business | `#e9d886` | `#f4e6aa` | business-actor, business-interface, business-object, product |
+| Application | `#b6cfd8` | `#dde9ed` | application-component, application-interface, data-object |
+| Technology | `#c1d8b2` | `#e2eddc` | node, technology-interface, device, system-software, equipment, facility, communication-network, distribution-network, artifact, material |
+| Implementation & Migration | `#e9bdb8` | `#f5e1de` | work-package, deliverable, plateau |
+| Motivation | `#cdbbd9` | `#e8ddef` | stakeholder, driver, assessment, goal, outcome, principle, requirement, meaning, value |
+| Strategy | `#e7bf6c` | `#faebce` | resource, capability, value-stream, course-of-action |
+
+Borders, symbols, and relationships are black. The palette lists the kinds under their
+domains' headings, in the order above.
+
+A name is 13 px regular, wrapped to four lines and centred, below a strip kept clear for the
+symbol (14 px on an element at least 72 px tall, else 6). Any element but a junction can hold
+others: nested inside it, with 20 px of padding and a 36 px header, it lightens to its
+domain's lighter fill and its name moves to one line across its top. A grouping, a location,
+or a plateau holds any element but a grouping; any other element holds any but a grouping or
+a junction.
+
+## Relationships
+
+A relationship joins any two elements, straight, elbowed, or curved, through corners set by
+hand. A new one starts as the one ArchiMate most often means between the two kinds:
+
+1. From a grouping: aggregation. To or from a junction: triggering.
+2. Motivation to motivation: influence; into motivation: realization; out of it: influence.
+3. From implementation & migration to another domain, or a work package to a deliverable:
+   realization.
+4. Up the core domains (technology, application, business, strategy): realization between
+   two passive elements, else serving.
+5. Active to behaviour: assignment; behaviour to passive: access; behaviour to behaviour:
+   serving if either is a service, else triggering.
+6. Between two of the same kind: composition; otherwise serving.
+
+| Kind | Line | Start | End |
+|---|---|---|---|
+| Composition | solid | filled diamond | – |
+| Aggregation | solid | open diamond | – |
+| Assignment | solid | dot | filled triangle |
+| Realization | dashed | – | open triangle |
+| Serving | solid | – | open arrowhead |
+| Access | dotted | open arrowhead when it reads | open arrowhead when it writes |
+| Influence | dashed | – | open arrowhead |
+| Triggering | solid | – | filled triangle |
+| Flow | dashed | – | filled triangle |
+| Specialization | solid | – | open triangle |
+| Association | solid | – | half arrowhead when directed |
+
+Its label (at most 60 characters) sits on the middle of its line and can be moved along it;
+an influence's strength (at most 12, such as `+` or `--`) comes before it. Its properties
+offer its kind, then an access's direction (Write, Read, Read / Write, or Unspecified), an
+influence's strength, or whether an association is directed, then its label and line.
+
+## Export
+
+- **SVG:** the scene; each relationship's ends are drawn as shapes of their own, not markers.
+- **draw.io:** elements are draw.io's ArchiMate 3 shapes (`mxgraph.archimate3.application`
+  with its `appType` and `archiType`), a junction an ellipse; relationships edges with
+  draw.io's arrows for their ends (`diamondThin`, `oval`, `block`, `open`, `openAsync`).
+
+## Stored data
+
+```jsonc
+// element props
+{ "junctionType": "or" }      // junctions only; omit for And
+// connection props
+{
+  "relationType": "access",   // omit for association
+  "accessType": "read",       // access only: "read" | "read-write" | "none"; omit for write
+  "influenceStrength": "+",   // influence only
+  "directed": true,           // association only
+  "label": "reads", "labelPosition": 30, "routing": "elbow", "vertices": [{ "x": 0, "y": 0 }]
+}
+```
+
+Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateArrow>`.
+
+## Checklist
+
+- [x] Palette: the 43 kinds under their domains' headings, in their domains' colours
+- [x] Square, rounded, and cut-corner outlines, a dashed grouping, And and Or junctions
+- [x] Each kind's symbol in its top-right corner
+- [x] Nesting: an element grows to hold others, lightens, and moves its name to its top
+- [x] The eleven relationships, each with its line and ends, and the default between two kinds
+- [x] An access's direction, an influence's strength, and a directed association
+- [x] Straight, elbowed, and curved relationships, with corners, crossing with jumps
+- [x] SVG and draw.io (ArchiMate 3 shapes) export
+- [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`
+- [ ] Relationships to and from relationships (such as an association to a flow)
+- [ ] Multiplicity at either end of a relationship
+- [ ] Domain letters (M, S, C, B, A, T, I) in elements' corners, turned on for the diagram
+- [ ] The relationship menu grouped into Structural, Dependency, Dynamic, and Other

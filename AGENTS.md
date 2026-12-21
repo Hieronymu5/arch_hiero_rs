@@ -36,6 +36,8 @@ crates/
                            message places), scene.rs (UI-free, with draw.io) + ui.rs
     hiero-high-level/      the Conceptual - High Level type: model.rs, rules.rs, scene.rs
                            (UI-free, with draw.io) + ui.rs
+    hiero-archimate/       the ArchiMate 4 type: model.rs, rules.rs, scene.rs (UI-free, with
+                           draw.io) + ui.rs; its shapes are in hiero-core's archimate.rs
   hiero-registry/          UI-free table of types (`TypeOps`) and agent edits (`EditOp`); the
                            C4 Model type (`c4_model.rs`, `c4_model_edit.rs`), which has no crate
                            of its own: its views are drawn by the C4 type, so it lives here, its
@@ -64,6 +66,8 @@ SQLite. Read this before working on diagrams:
   messages in time order.
 - `docs/diagrams/high-level-conceptual.md`: the Conceptual - High Level type, also new:
   blocks in groups (which nest), and wide arrows between them.
+- `docs/diagrams/archimate.md`: the ArchiMate 4 type, ported from the prototype: elements of
+  its seven domains, nested, and its eleven kinds of relationship.
 - `docs/diagrams/c4-model.md`: the C4 Model type, also new: a whole Structurizr workspace kept in
   its `workspace` field, its views drawn from its model.
 - `docs/structurizr.md`: importing Structurizr workspaces and exporting to them.

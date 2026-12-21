@@ -1,6 +1,7 @@
 //! UI-free core of Arch Hiero: the diagram model, layout and routing rules, the drawing scene,
 //! the SVG and draw.io exports, the diagram file format, and version history.
 
+pub mod archimate;
 pub mod arrow_jumps;
 pub mod arrow_path;
 pub mod auto_layout;

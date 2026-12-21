@@ -1,0 +1,246 @@
+//! The ArchiMate 4 properties panels and its place in the shared editor.
+
+use egui::Ui;
+use hiero_core::engine::{Conn, DiagramType, Engine, Laid, validate_length};
+use hiero_core::geometry::Rect;
+use hiero_core::look::ArrowText;
+use hiero_core::model::{ConnectionId, KindInfo};
+use hiero_core::scene::Scene;
+use hiero_editor::Slide;
+use hiero_editor::widgets::{self, text_field};
+use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
+
+use crate::model::{
+    AccessType, Archimate, ArchimateArrow, ArchimateKind, INFLUENCE_MAX, JunctionType, LABEL_MAX,
+    Relation,
+};
+use crate::rules::{arrow_title, normalized_arrow};
+use crate::scene::{drawn_arrows, scene_of};
+
+/// Stores `arrow` on the relationship `id`, once it's checked, as one undo step per `field`.
+fn change_arrow(
+    cx: &mut PropsCx<'_, Archimate>,
+    id: &ConnectionId,
+    current: &ArchimateArrow,
+    arrow: ArchimateArrow,
+    field: &str,
+) {
+    let arrow = normalized_arrow(arrow);
+    if Archimate::validate_arrow(&arrow).is_ok() && arrow != *current {
+        let target = id.clone();
+        cx.apply(Some(format!("{id}:{field}")), move |eng| {
+            eng.set_connection_props(&target, arrow);
+        });
+    }
+}
+
+impl DiagramView for Archimate {
+    const HELP: &'static str = crate::HELP;
+
+    /// Its domain's fill: their borders are all black.
+    fn palette_color(
+        _eng: &Engine<Self>,
+        entry: &'static KindInfo<ArchimateKind>,
+    ) -> Option<String> {
+        let colors = entry.kind.domain().colors();
+        Some(colors.fill.to_owned())
+    }
+
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {
+        scene_of(eng, layout)
+    }
+
+    fn arrow_texts(
+        eng: &Engine<Self>,
+        layout: &[Laid<Self>],
+    ) -> Vec<(ConnectionId, ArrowText, Rect)> {
+        drawn_arrows(eng, layout)
+            .into_iter()
+            .flat_map(|a| {
+                a.look
+                    .text_rects(eng.measure())
+                    .into_iter()
+                    .map(move |(field, rect)| (a.id.clone(), field, rect))
+            })
+            .collect()
+    }
+
+    const ARROW_TEXT_WRAPS: bool = true;
+
+    const LINE_TEXT: Option<ArrowText> = Some(ArrowText::Label);
+
+    fn arrow_text(arrow: &Self::Arrow, field: ArrowText) -> String {
+        if field == ArrowText::Label {
+            arrow.label.clone().unwrap_or_default()
+        } else {
+            String::new()
+        }
+    }
+
+    fn with_arrow_text(arrow: &Self::Arrow, field: ArrowText, text: &str) -> Self::Arrow {
+        let mut arrow = arrow.clone();
+        if field == ArrowText::Label {
+            arrow.label = (!text.trim().is_empty()).then(|| text.trim().to_owned());
+        }
+        arrow
+    }
+
+    fn arrow_lines(
+        eng: &Engine<Self>,
+        layout: &[Laid<Self>],
+        _slide: Option<Slide<'_>>,
+    ) -> Vec<ArrowLine> {
+        drawn_arrows(eng, layout)
+            .into_iter()
+            .map(|a| ArrowLine {
+                bend: Some(Bend {
+                    id: a.id.clone(),
+                    line: a.bend,
+                }),
+                id: a.id,
+                from: a.look.from,
+                to: a.look.to,
+                boxes: Vec::new(),
+                labels: Vec::new(),
+            })
+            .collect()
+    }
+
+    fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {
+        let mut with = element.el.clone();
+        let mut field = None;
+        if element.el.kind == ArchimateKind::Junction {
+            widgets::label(ui, "Junction type", false);
+            ui.horizontal_wrapped(|ui| {
+                for value in JunctionType::CHOICES {
+                    if ui
+                        .radio_value(
+                            &mut with.props.junction_type,
+                            value,
+                            JunctionType::label(value),
+                        )
+                        .changed()
+                    {
+                        field = Some("junctionType");
+                    }
+                }
+            });
+        } else if cx.name_field(ui, element, &mut with) {
+            field = Some("label");
+        }
+        let parent = cx.parent_field(ui, element, false);
+        if parent.is_some() {
+            field = Some("parent");
+        }
+        if let Some(field) = field {
+            cx.commit(element, with, parent, field);
+        }
+    }
+
+    fn arrow_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, connection: &Conn<Self>) {
+        let id = connection.id.clone();
+        let current = connection.props.clone();
+        let options: Vec<(Relation, String)> = Relation::ALL
+            .into_iter()
+            .map(|r| (r, r.label().to_owned()))
+            .collect();
+        if let Some(Some(relation)) = widgets::select(
+            ui,
+            cx.arrow_field_id(&id, "relationType"),
+            "Relationship",
+            &Some(current.relation_type),
+            None,
+            &options,
+        ) {
+            let arrow = ArchimateArrow {
+                relation_type: relation,
+                ..current.clone()
+            };
+            change_arrow(cx, &id, &current, arrow, "relationType");
+        }
+        match current.relation_type {
+            Relation::Access => {
+                let options: Vec<(AccessType, String)> = AccessType::ALL
+                    .into_iter()
+                    .map(|a| (a, a.label().to_owned()))
+                    .collect();
+                if let Some(Some(access)) = widgets::select(
+                    ui,
+                    cx.arrow_field_id(&id, "accessType"),
+                    "Access",
+                    &Some(current.access_type),
+                    None,
+                    &options,
+                ) {
+                    let arrow = ArchimateArrow {
+                        access_type: access,
+                        ..current.clone()
+                    };
+                    change_arrow(cx, &id, &current, arrow, "accessType");
+                }
+            }
+            Relation::Influence => {
+                if let Some(v) = text_field(
+                    ui,
+                    cx.arrow_field_id(&id, "influenceStrength"),
+                    "Strength, such as + or --",
+                    current.influence_strength.as_deref().unwrap_or_default(),
+                    false,
+                    |t| validate_length("Influence strength", t, INFLUENCE_MAX),
+                ) {
+                    let arrow = ArchimateArrow {
+                        influence_strength: Some(v),
+                        ..current.clone()
+                    };
+                    change_arrow(cx, &id, &current, arrow, "influenceStrength");
+                }
+            }
+            Relation::Association => {
+                let mut directed = current.directed;
+                if widgets::checkbox(ui, &mut directed, "Directed").changed() {
+                    let arrow = ArchimateArrow {
+                        directed,
+                        ..current.clone()
+                    };
+                    change_arrow(cx, &id, &current, arrow, "directed");
+                }
+            }
+            _ => {}
+        }
+        if let Some(v) = text_field(
+            ui,
+            cx.arrow_field_id(&id, "label"),
+            "Label",
+            current.label.as_deref().unwrap_or_default(),
+            true,
+            |t| validate_length("Label", t, LABEL_MAX),
+        ) {
+            let arrow = ArchimateArrow {
+                label: Some(v),
+                ..current.clone()
+            };
+            change_arrow(cx, &id, &current, arrow, "label");
+        }
+        cx.routing_field(ui, connection);
+    }
+
+    fn arrow_title(
+        _eng: &Engine<Self>,
+        connection: &Conn<Self>,
+        outgoing: bool,
+        other: &str,
+    ) -> String {
+        arrow_title(&connection.props, outgoing, other)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_help_says_how_to_nest_and_relate_elements() {
+        assert!(Archimate::HELP.contains("inside"));
+        assert!(Archimate::HELP.contains("relationship"));
+    }
+}

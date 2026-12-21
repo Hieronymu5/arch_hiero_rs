@@ -14,6 +14,7 @@ hiero-physical.workspace = true
 hiero-deployed.workspace = true
 hiero-c4.workspace = true
 hiero-flowchart.workspace = true
+hiero-archimate.workspace = true
 hiero-sequence.workspace = true
 hiero-high-level.workspace = true
 serde.workspace = true

@@ -1831,6 +1831,7 @@ dependencies = [
  "egui",
  "egui_extras",
  "env_logger",
+ "hiero-archimate",
  "hiero-c4",
  "hiero-conceptual",
  "hiero-core",
@@ -1852,6 +1853,17 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tracing",
+]
+
+[[package]]
+name = "hiero-archimate"
+version = "1.11.7"
+dependencies = [
+ "egui",
+ "hiero-core",
+ "hiero-editor",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1970,6 +1982,7 @@ dependencies = [
 name = "hiero-registry"
 version = "1.11.7"
 dependencies = [
+ "hiero-archimate",
  "hiero-c4",
  "hiero-conceptual",
  "hiero-core",

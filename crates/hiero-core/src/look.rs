@@ -6,6 +6,7 @@ use std::borrow::Cow;
 
 use serde::{Deserialize, Serialize};
 
+use crate::archimate::{ArchimateFigure, RelationEnd, end_nodes};
 use crate::arrow_jumps;
 use crate::arrow_path::{ArrowGeometry, LinePieces, point_along_polyline, straight_line};
 use crate::c4::{self, C4Shape};
@@ -136,6 +137,8 @@ pub enum Shape {
     C4(C4Shape),
     /// One of the flowchart's shapes, with its name inside.
     Flow(FlowShape),
+    /// An ArchiMate 4 element, with its symbol in its corner and its name inside.
+    Archimate(ArchimateFigure),
 }
 
 /// Where a container's name sits.
@@ -303,6 +306,9 @@ pub struct ArrowLook {
     pub label_position: Option<u8>,
     /// How far along the line its transformation box has been moved; unset, the middle.
     pub transformation_position: Option<u8>,
+    /// The shapes at its start and end in place of an arrowhead, such as an ArchiMate
+    /// composition's diamond at its start. Unset, it has the usual head.
+    pub ends: Option<(Option<RelationEnd>, Option<RelationEnd>)>,
 }
 
 /// An arrow's label that can be moved along its line: its text, caption, or tag, or a
@@ -1223,6 +1229,9 @@ pub fn draw_element(
         Shape::Section => draw_section(element, measure, colors, weight),
         Shape::C4(shape) => c4::draw(element, shape, measure, &colors.borders, weight),
         Shape::Flow(shape) => flowchart::draw(element, shape, measure, &colors.borders, weight),
+        Shape::Archimate(figure) => {
+            crate::archimate::draw(element, figure, measure, &colors.borders, weight)
+        }
         Shape::Physical(figure) => {
             let size = figure.size();
             let name = wrap_text(&element.label, text_width, PHYSICAL_FIGURE_NAME, measure);
@@ -1609,7 +1618,7 @@ pub fn draw_arrows(
             a.dashed.then_some((8.0, 4.0))
         };
         let paint = Paint::stroke(colors.lines.clone(), a.stroke_width.unwrap_or(2.0)).dashed(dash);
-        let head = (!a.annotation).then_some(if a.stroke_width.is_some() {
+        let head = (!a.annotation && a.ends.is_none()).then_some(if a.stroke_width.is_some() {
             Marker::SmallArrowhead
         } else {
             Marker::Arrowhead
@@ -1635,6 +1644,16 @@ pub fn draw_arrows(
             nodes.push(line(middle, a.from));
         } else {
             nodes.push(line(a.from, a.to));
+        }
+        // Shapes of its own at its ends, pointing out along the line where it ends.
+        if let Some((start, end)) = a.ends {
+            let points = &geometry_line.polyline;
+            if let (Some(end), [.., toward, _]) = (end, points.as_slice()) {
+                nodes.extend(end_nodes(end, a.to, *toward, &colors.lines));
+            }
+            if let (Some(start), [_, toward, ..]) = (start, points.as_slice()) {
+                nodes.extend(end_nodes(start, a.from, *toward, &colors.lines));
+            }
         }
     }
     for a in arrows.iter().filter(|a| a.bidirectional) {

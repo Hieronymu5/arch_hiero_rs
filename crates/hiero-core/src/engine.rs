@@ -1485,10 +1485,15 @@ impl<T: DiagramType> Engine<T> {
             .collect()
     }
 
-    /// Such as "Domain" or "Application or Component".
+    /// Such as "Domain" or "Application or Component"; "Inside" when it can be in more than
+    /// three kinds, as an ArchiMate element can, which would make a paragraph of a label.
     pub fn parent_field_label(&self) -> Option<String> {
         let labels: Vec<&str> = self.parent_kinds().iter().map(|k| k.label).collect();
-        (!labels.is_empty()).then(|| labels.join(" or "))
+        match labels.len() {
+            0 => None,
+            1..=3 => Some(labels.join(" or ")),
+            _ => Some("Inside".to_owned()),
+        }
     }
 
     /// Applies changes from the properties panel. A new container it's already drawn inside
