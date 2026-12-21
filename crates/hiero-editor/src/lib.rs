@@ -6,6 +6,7 @@ pub mod editor;
 pub mod fonts;
 pub mod formatting;
 pub mod paint;
+pub mod palette_groups;
 pub mod theme;
 pub mod view;
 pub mod widgets;

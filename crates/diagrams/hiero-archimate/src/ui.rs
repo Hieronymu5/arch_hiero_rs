@@ -37,6 +37,9 @@ fn change_arrow(
 impl DiagramView for Archimate {
     const HELP: &'static str = crate::HELP;
 
+    /// Its seven domains, and the elements common to them, in groups that start closed.
+    const PALETTE_COLLAPSIBLE: bool = true;
+
     /// Its symbol, in its domain's colour, outlined in black.
     fn palette_icon(
         _eng: &Engine<Self>,

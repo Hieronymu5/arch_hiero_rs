@@ -29,7 +29,11 @@ for Or, drawn in front, with no name.
 | Strategy | `#e7bf6c` | `#faebce` | resource, capability, value-stream, course-of-action |
 
 Borders, symbols, and relationships are black. The palette lists the kinds under their
-domains' headings, in the order above.
+domains' headings, in the order above. Each heading opens and closes its domain, with a
+chevron, and a stripe in the domain's colour where its kinds share one; all start closed, and
+stay as they were left while the app runs, for every ArchiMate diagram. Filter elements, above
+them, shows only the kinds whose names, or whose domain's names, hold what's typed (any case),
+with their domains open, or "No matching elements.".
 
 A name is 13 px regular, wrapped to four lines and centred, below a strip kept clear for the
 symbol (14 px on an element at least 72 px tall, else 6). Any element but a junction can hold
@@ -137,3 +141,5 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
   from the toolbar (with nothing selected) or Settings' Appearance
 - [x] The relationship menu grouped into Structural, Dependency, Dynamic, and Other
 - [x] Each kind's symbol, in its domain's colour, in the palette
+- [x] Domains in the palette open and close, all closed at first, with Filter elements above
+  them

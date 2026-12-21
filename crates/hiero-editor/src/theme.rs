@@ -925,6 +925,107 @@ pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui
     button_with_stripe(ui, text, height, chosen, None, 0.0)
 }
 
+/// A palette group's heading, as wide as `ui`, that opens and closes the group: its name,
+/// semibold, after a chevron pointing right while it's closed and down while it's open, with a
+/// stripe of `stripe` down its left side, such as the colour its elements share. Outlined, and
+/// in the accent while the pointer is over it.
+pub fn palette_group_button(
+    ui: &mut Ui,
+    text: &str,
+    open: bool,
+    stripe: Option<Color32>,
+) -> egui::Response {
+    const HEIGHT: f32 = 30.0;
+    const STRIPE: f32 = 6.0;
+    const CHEVRON: f32 = 10.0;
+    let colors = palette(ui);
+    let width = ui.available_width();
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, HEIGHT), egui::Sense::click());
+    response.widget_info(|| {
+        egui::WidgetInfo::selected(egui::Role::Button, true, open, format!("{text} elements"))
+    });
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    if ui.is_rect_visible(rect) {
+        let hovered = ui.rect_contains_pointer(rect);
+        let (border, color) = if hovered {
+            (colors.accent, colors.accent)
+        } else {
+            (colors.border, colors.text)
+        };
+        let painter = ui.painter();
+        let radius = egui::CornerRadius::same(6);
+        painter.rect_filled(rect, radius, ui.visuals().panel_fill);
+        let mut left = rect.left() + 8.0;
+        if let Some(stripe) = stripe {
+            let band =
+                egui::Rect::from_min_max(rect.min, egui::pos2(rect.left() + STRIPE, rect.bottom()));
+            painter.rect_filled(
+                band,
+                egui::CornerRadius {
+                    nw: 6,
+                    sw: 6,
+                    ne: 0,
+                    se: 0,
+                },
+                stripe,
+            );
+            painter.vline(
+                band.right() + 0.5,
+                band.y_range(),
+                egui::Stroke::new(1.0, colors.border.gamma_multiply(0.65)),
+            );
+            left += STRIPE;
+        }
+        painter.rect_stroke(
+            rect,
+            radius,
+            egui::Stroke::new(1.0, border),
+            egui::StrokeKind::Inside,
+        );
+        // The chevron: right while closed, down while open.
+        let c = egui::pos2(left + CHEVRON / 2.0, rect.center().y);
+        let h = CHEVRON * 0.25;
+        let points = if open {
+            [
+                egui::pos2(c.x - 2.0 * h, c.y - h),
+                egui::pos2(c.x, c.y + h),
+                egui::pos2(c.x + 2.0 * h, c.y - h),
+            ]
+        } else {
+            [
+                egui::pos2(c.x - h, c.y - 2.0 * h),
+                egui::pos2(c.x + h, c.y),
+                egui::pos2(c.x - h, c.y + 2.0 * h),
+            ]
+        };
+        let chevron = if hovered {
+            colors.accent
+        } else {
+            colors.text_muted
+        };
+        painter.add(egui::Shape::line(
+            points.to_vec(),
+            egui::Stroke::new(1.6, chevron),
+        ));
+        painter.text(
+            egui::pos2(left + CHEVRON + 6.0, rect.center().y),
+            egui::Align2::LEFT_CENTER,
+            text,
+            crate::fonts::font_id(14.0, Weight::SemiBold),
+            color,
+        );
+        if response.has_focus() {
+            painter.rect_stroke(
+                rect.expand(2.0),
+                egui::CornerRadius::same(8),
+                egui::Stroke::new(2.0, colors.accent),
+                egui::StrokeKind::Outside,
+            );
+        }
+    }
+    response
+}
+
 fn button_with_stripe(
     ui: &mut Ui,
     text: &str,
