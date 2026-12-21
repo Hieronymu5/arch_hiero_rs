@@ -106,8 +106,8 @@ pub struct GetDiagramParams {
 pub struct CreateParams {
     /// The diagram's name, at most 100 characters.
     pub name: String,
-    /// "conceptual", "physical", "deployed-component", "c4", "flowchart", "sequence", or
-    /// "high-level-conceptual". It can't be changed later.
+    /// "conceptual", "physical", "deployed-component", "c4", "flowchart", "sequence",
+    /// "high-level-conceptual", "archimate", or "c4-model". It can't be changed later.
     #[serde(rename = "type")]
     pub diagram_type: String,
     /// The kind of diagram within its type, from list_diagram_types' subtypes: for "c4",
