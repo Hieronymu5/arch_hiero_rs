@@ -479,6 +479,85 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn corners_move_with_relationships_whose_ends_move_together() {
+        use hiero_core::arrow_path::{ArrowRoute, Routing};
+        let mut e = engine();
+        let a = add(&mut e, ArchimateKind::Process, (40.0, 40.0));
+        let b = add(&mut e, ArchimateKind::Process, (400.0, 40.0));
+        let data = add(&mut e, ArchimateKind::BusinessObject, (220.0, 300.0));
+        let flow = e.add_connection(&a, &b).unwrap();
+        let on_flow = e.add_connection(&data, &ElementId(flow.0.clone())).unwrap();
+        let bend = |e: &mut Engine<Archimate>, id: &ConnectionId, at: (f64, f64)| {
+            let route = ArrowRoute {
+                routing: Routing::Elbow,
+                vertices: vec![Point::new(at.0, at.1)],
+            };
+            e.set_arrow_route(id, route, "bend");
+        };
+        bend(&mut e, &flow, (300.0, 10.0));
+        bend(&mut e, &on_flow, (260.0, 200.0));
+        let corner = |e: &Engine<Archimate>, id: &ConnectionId| {
+            e.route_of(e.connection(id).unwrap()).vertices[0]
+        };
+        // All three moved together: both relationships' corners go with them, the one on the
+        // flow too.
+        e.select(&a);
+        e.toggle_selected(&b, None);
+        e.toggle_selected(&data, None);
+        let placements = e.group_placements(Point::new(40.0, 60.0));
+        // While dragged, as drawn.
+        let after = e.preview_placements(&placements);
+        let shifts = e.moved_arrow_shifts(e.layout(), &after);
+        assert_eq!(shifts.get(&flow), Some(&Point::new(40.0, 60.0)));
+        assert_eq!(shifts.get(&on_flow), Some(&Point::new(40.0, 60.0)));
+        e.commit_group_move(&placements);
+        assert_eq!(corner(&e, &flow), Point::new(340.0, 70.0));
+        assert_eq!(corner(&e, &on_flow), Point::new(300.0, 260.0));
+        // One end alone: the corners stay where they were set.
+        e.clear_selection();
+        e.replace(&a, |el| Element {
+            x: el.x + 100.0,
+            ..el
+        });
+        assert_eq!(corner(&e, &flow), Point::new(340.0, 70.0));
+        assert_eq!(corner(&e, &on_flow), Point::new(300.0, 260.0));
+    }
+
+    #[test]
+    fn corners_move_with_a_relationship_inside_a_moved_grouping() {
+        use hiero_core::arrow_path::{ArrowRoute, Routing};
+        let mut e = engine();
+        let group = add(&mut e, ArchimateKind::Grouping, (0.0, 0.0));
+        e.commit_resize(
+            &group,
+            hiero_core::geometry::Rect::new(0.0, 0.0, 600.0, 300.0),
+        );
+        let a = add(&mut e, ArchimateKind::Process, (40.0, 60.0));
+        let b = add(&mut e, ArchimateKind::Process, (400.0, 60.0));
+        for id in [&a, &b] {
+            e.replace(id, |el| Element {
+                parent_id: Some(group.clone()),
+                ..el
+            });
+        }
+        let flow = e.add_connection(&a, &b).unwrap();
+        let route = ArrowRoute {
+            routing: Routing::Elbow,
+            vertices: vec![Point::new(300.0, 200.0)],
+        };
+        e.set_arrow_route(&flow, route, "bend");
+        let laid = e.laid(&group).unwrap().clone();
+        let placement = e.move_placement(&laid, Point::new(100.0, 40.0));
+        e.commit_move(&group, placement);
+        assert_eq!(
+            e.laid(&a).unwrap().rect.position(),
+            Point::new(140.0, 100.0)
+        );
+        let corner = e.route_of(e.connection(&flow).unwrap()).vertices[0];
+        assert_eq!(corner, Point::new(400.0, 240.0));
+    }
+
+    #[test]
     fn removing_an_element_removes_what_is_on_its_relationships() {
         let mut e = engine();
         let a = add(&mut e, ArchimateKind::Process, (40.0, 40.0));

@@ -846,6 +846,9 @@ pub struct Engine<T: DiagramType> {
     bend_preview: Option<(ConnectionId, Vec<Point>)>,
     /// Where a label being dragged along its arrow is (see [`Engine::set_label_preview`]).
     label_preview: Option<(ConnectionId, LabelPart, u8)>,
+    /// How far the corners of arrows whose ends are being moved together go with them (see
+    /// [`Engine::set_shift_preview`]).
+    shift_preview: HashMap<ConnectionId, Point>,
 }
 
 /// A label of an arrow that can be moved along its line: which it is, what its position is
@@ -880,6 +883,7 @@ impl<T: DiagramType> Engine<T> {
             zoomed_out: false,
             bend_preview: None,
             label_preview: None,
+            shift_preview: HashMap::new(),
         };
         engine.relayout();
         engine
@@ -933,6 +937,7 @@ impl<T: DiagramType> Engine<T> {
             zoomed_out: self.zoomed_out,
             bend_preview: self.bend_preview.clone(),
             label_preview: self.label_preview.clone(),
+            shift_preview: self.shift_preview.clone(),
         }
     }
 
@@ -1060,16 +1065,74 @@ impl<T: DiagramType> Engine<T> {
         self.bend_preview = preview;
     }
 
-    /// An arrow's line style and corners as drawn: the corners being dragged, while they are.
-    /// Straight with none for a type whose arrows can't have them.
+    /// Moves the corners of arrows by these amounts while they're drawn, as the editor does for
+    /// arrows whose ends are being dragged together, or none with an empty map. Only the editor
+    /// sets it; it isn't a change.
+    pub fn set_shift_preview(&mut self, shifts: HashMap<ConnectionId, Point>) {
+        self.shift_preview = shifts;
+    }
+
+    /// An arrow's line style and corners as drawn: the corners being dragged, while they are,
+    /// or moved with its ends while those are. Straight with none for a type whose arrows can't
+    /// have them.
     pub fn route_of(&self, connection: &Conn<T>) -> ArrowRoute {
         let mut route = T::arrow_route(&connection.props).unwrap_or_default();
         if let Some((id, vertices)) = &self.bend_preview
             && *id == connection.id
         {
             route.vertices.clone_from(vertices);
+        } else if let Some(by) = self.shift_preview.get(&connection.id) {
+            for v in &mut route.vertices {
+                *v = Point::new(v.x + by.x, v.y + by.y);
+            }
         }
         route
+    }
+
+    /// The arrows whose two ends are drawn moved by the same amount in `after` as in `before`,
+    /// such as when they're moved together or their container is, each with that amount: their
+    /// corners go with them. An arrow ending on another arrow counts as moved when that one is.
+    pub fn moved_arrow_shifts(
+        &self,
+        before: &[Laid<T>],
+        after: &[Laid<T>],
+    ) -> HashMap<ConnectionId, Point> {
+        let was: HashMap<&str, Point> = before
+            .iter()
+            .map(|e| (e.id().0.as_str(), e.rect.position()))
+            .collect();
+        let mut moved: HashMap<&str, Point> = after
+            .iter()
+            .filter_map(|e| {
+                let from = was.get(e.id().0.as_str())?;
+                let by = Point::new(e.rect.x - from.x, e.rect.y - from.y);
+                (by.x.abs() > 0.001 || by.y.abs() > 0.001).then_some((e.id().0.as_str(), by))
+            })
+            .collect();
+        let mut shifts = HashMap::new();
+        if moved.is_empty() {
+            return shifts;
+        }
+        // Again while one is found, for arrows on arrows found in an earlier pass.
+        loop {
+            let found: Vec<(&Conn<T>, Point)> = self
+                .connections
+                .iter()
+                .filter(|c| !shifts.contains_key(&c.id))
+                .filter_map(|c| {
+                    let a = moved.get(c.source_id.0.as_str())?;
+                    let b = moved.get(c.target_id.0.as_str())?;
+                    ((a.x - b.x).abs() < 0.001 && (a.y - b.y).abs() < 0.001).then_some((c, *a))
+                })
+                .collect();
+            if found.is_empty() {
+                return shifts;
+            }
+            for (c, by) in found {
+                moved.insert(c.id.0.as_str(), by);
+                shifts.insert(c.id.clone(), by);
+            }
+        }
     }
 
     /// Shows a label of an arrow being dragged along it where it is, until it's dropped, without
@@ -1218,11 +1281,37 @@ impl<T: DiagramType> Engine<T> {
     }
 
     /// Stores a new element list, arranged by the type's rules.
+    /// An arrow's corners, set by hand, move with its ends when both move by the same amount.
     pub fn set_elements(&mut self, elements: Vec<El<T>>) {
+        let before = self.layout.clone();
         self.elements = T::arrange(self, elements);
         self.relayout();
         self.keep_children_below_headers();
+        self.shift_corners(&before);
         self.changes += 1;
+    }
+
+    /// Moves the corners of each arrow whose ends both moved by the same amount since `before`.
+    fn shift_corners(&mut self, before: &[Laid<T>]) {
+        let shifts = self.moved_arrow_shifts(before, &self.layout);
+        if shifts.is_empty() {
+            return;
+        }
+        for c in &mut self.connections {
+            let Some(by) = shifts.get(&c.id) else {
+                continue;
+            };
+            let Some(mut route) = T::arrow_route(&c.props) else {
+                continue;
+            };
+            if route.vertices.is_empty() {
+                continue;
+            }
+            for v in &mut route.vertices {
+                *v = Point::new((v.x + by.x).round(), (v.y + by.y).round());
+            }
+            c.props = T::with_arrow_route(&c.props, route);
+        }
     }
 
     /// Moves what a container holds down, with everything inside it, when its header has grown

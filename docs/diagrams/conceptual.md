@@ -63,7 +63,10 @@ description) and 20 px of padding around their children.
   corner there and drags it; a corner's dot drags it; double-clicking one, or dropping it on
   another, takes it away. Corners snap to the 10 px grid, and an elbowed line's stay on its
   right angles; switching to Elbowed drops the corners an elbowed line can't pass through.
-  With corners, each end meets the side of its element facing the nearest corner. *Reset route*
+  With corners, each end meets the side of its element facing the nearest corner. When both
+  ends move by the same amount, such as when they're moved together, their container is, or a
+  type's rules shift them (a lane or zone moved), the corners go with them, while dragging too;
+  an arrow ending on another one counts as moved when that one does. *Reset route*
   takes them all away. SVG draws the line as drawn; draw.io gets `orthogonalEdgeStyle` (rounded)
   or `curved=1`, and the corners as waypoints.
   An arrow with a line style or corners isn't placed by hand (`manualOffset`), nor slid.

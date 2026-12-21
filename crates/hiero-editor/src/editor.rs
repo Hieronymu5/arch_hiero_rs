@@ -2740,6 +2740,15 @@ impl<T: DiagramView> Editor<T> {
         if !matches!(self.drag, Drag::Bend { .. }) {
             self.eng.set_bend_preview(None);
         }
+        // While elements are dragged, the corners of arrows whose ends all move go with them.
+        let shifts = match &self.drag {
+            Drag::Move { moved: true, .. } => {
+                let displayed = self.displayed();
+                self.eng.moved_arrow_shifts(self.eng.layout(), &displayed)
+            }
+            _ => std::collections::HashMap::new(),
+        };
+        self.eng.set_shift_preview(shifts);
 
         // Paint the diagram.
         let xf = self.view.transform(rect);
