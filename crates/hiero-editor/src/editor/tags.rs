@@ -41,7 +41,6 @@ use super::{DiagramRequest, DiagramView, Editor};
 use crate::paint::{Transform, paint_scene_hiding};
 use crate::theme::{choice_button, icon_button, palette};
 use crate::view::View;
-use crate::widgets::panel_title;
 
 /// How faint an element its tags hide is drawn while editing, and while viewing a scene that
 /// doesn't show it.
@@ -1398,13 +1397,15 @@ impl<T: DiagramView> Editor<T> {
         let none_shown = hidden_count == self.tag.tags.len();
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
+            // As big as a field's label.
+            let text = RichText::new("Tags").font(crate::fonts::font_id(
+                crate::widgets::PROPERTIES_HEADING_SIZE,
+                hiero_core::text::Weight::SemiBold,
+            ));
             if self.viewing {
-                panel_title(ui, "Tags");
+                ui.label(text);
             } else {
                 // The heading opens where tags are added, renamed, and deleted.
-                ui.add_space(4.0);
-                let text = RichText::new("Tags")
-                    .font(crate::fonts::bold(crate::widgets::PANEL_TITLE_SIZE));
                 let response = ui
                     .add(egui::Label::new(text).sense(Sense::click()))
                     .on_hover_text("Add, rename, and delete tags")
