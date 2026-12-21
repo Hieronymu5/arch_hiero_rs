@@ -5,9 +5,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use hiero_core::archimate::{ArchimateFigure, edge_point};
-use hiero_core::arrow_path::{
-    AnchorContext, Bendable, End, fraction_along_polyline, point_along_polyline,
-};
+use hiero_core::arrow_path::{AnchorContext, Bendable, End, point_along_polyline};
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect, round2};
@@ -100,8 +98,7 @@ pub struct DrawnArrow {
 }
 
 /// Every relationship: between its elements' facing sides, or, for one on another
-/// relationship, from its element to the nearest point on that one's line, at least a fifth of
-/// the way from either end, so the two meet in a T.
+/// relationship, from its element to the middle of that one's line, so the two meet in a T.
 pub fn drawn_arrows(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<DrawnArrow> {
     let rects: std::collections::HashMap<ElementId, Rect> =
         layout.iter().map(|e| (e.el.id.clone(), e.rect)).collect();
@@ -153,13 +150,13 @@ pub fn drawn_arrows(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<
         let (source, target) = (by_id.get(&c.source_id), by_id.get(&c.target_id));
         let bend = match (source, target, line(&c.source_id), line(&c.target_id)) {
             (Some(element), None, None, Some(on)) => {
-                let at = anchor_on_line(&on, element.rect.center());
+                let at = anchor_on_line(&on);
                 let (from, from_side) = element_anchor(element, at);
                 let to_side = side_toward(at, from);
                 Bendable::new((from, from_side), (at, to_side), None, &eng.route_of(c))
             }
             (None, Some(element), Some(on), None) => {
-                let at = anchor_on_line(&on, element.rect.center());
+                let at = anchor_on_line(&on);
                 let (to, to_side) = element_anchor(element, at);
                 let from_side = side_toward(at, to);
                 Bendable::new((at, from_side), (to, to_side), None, &eng.route_of(c))
@@ -200,11 +197,10 @@ fn drawn_arrow(eng: &Engine<Archimate>, c: &Conn<Archimate>, bend: Bendable) -> 
     }
 }
 
-/// Where a relationship ends on the line through `points`: its point nearest `toward`, kept
-/// from a fifth of the way along to four fifths, clear of the line's ends.
-pub fn anchor_on_line(points: &[Point], toward: Point) -> Point {
-    let along = fraction_along_polyline(points, toward).clamp(0.2, 0.8);
-    let p = point_along_polyline(points, along);
+/// Where a relationship ends on the line through `points`: halfway along it, wherever the
+/// relationship's element is.
+pub fn anchor_on_line(points: &[Point]) -> Point {
+    let p = point_along_polyline(points, 0.5);
     Point::new(round2(p.x), round2(p.y))
 }
 
@@ -355,21 +351,24 @@ mod tests {
 
     #[test]
     fn a_relationship_on_another_meets_its_line_in_a_t() {
-        let e = Engine::<Archimate>::new(
-            serde_json::from_value(serde_json::json!([
-                { "id": "a", "kind": "process", "label": "A", "x": 0, "y": 0 },
-                { "id": "b", "kind": "process", "label": "B", "x": 400, "y": 0 },
-                { "id": "d", "kind": "business-object", "label": "D", "x": 200, "y": 200 },
-            ]))
-            .unwrap(),
-            serde_json::from_value(serde_json::json!([
-                { "id": "f", "sourceId": "a", "targetId": "b", "relationType": "flow" },
-                { "id": "x", "sourceId": "d", "targetId": "f" },
-            ]))
-            .unwrap(),
-            NoColors {},
-        )
-        .with_measure(&ESTIMATE);
+        let engine = |dx: f64| {
+            Engine::<Archimate>::new(
+                serde_json::from_value(serde_json::json!([
+                    { "id": "a", "kind": "process", "label": "A", "x": 0, "y": 0 },
+                    { "id": "b", "kind": "process", "label": "B", "x": 400, "y": 0 },
+                    { "id": "d", "kind": "business-object", "label": "D", "x": dx, "y": 200 },
+                ]))
+                .unwrap(),
+                serde_json::from_value(serde_json::json!([
+                    { "id": "f", "sourceId": "a", "targetId": "b", "relationType": "flow" },
+                    { "id": "x", "sourceId": "d", "targetId": "f" },
+                ]))
+                .unwrap(),
+                NoColors {},
+            )
+            .with_measure(&ESTIMATE)
+        };
+        let e = engine(200.0);
         let arrows = drawn_arrows(&e, e.layout());
         let x = &arrows.iter().find(|a| a.id.as_str() == "x").unwrap().look;
         // Straight up from D's top to the flow's line, at y 40.
@@ -377,6 +376,11 @@ mod tests {
             (x.from, x.to),
             (Point::new(280.0, 200.0), Point::new(280.0, 40.0))
         );
+        // D off to one side still meets the flow halfway along it.
+        let e = engine(400.0);
+        let arrows = drawn_arrows(&e, e.layout());
+        let x = &arrows.iter().find(|a| a.id.as_str() == "x").unwrap().look;
+        assert_eq!(x.to, Point::new(280.0, 40.0));
         let drawio = to_drawio(&e, "Test", None);
         assert!(drawio.contains(r#"as="targetPoint""#), "{drawio}");
         assert!(drawio.contains(r#"edge="1" parent="1" source="d">"#));

@@ -68,9 +68,8 @@ hand. A new one starts as the one ArchiMate most often means between the two kin
 | Association | solid | – | half arrowhead when directed |
 
 A relationship can also start or end on another one between two elements, such as an
-association from a business object to the flow it's carried on. Its end meets that line, at
-the point nearest its element, kept a fifth of the way clear of the line's ends, and they meet
-in a T, with no jump. Removing the relationship, or an element at its ends, removes those on
+association from a business object to the flow it's carried on. Its end meets that line in
+the middle, halfway along it wherever its element is, and they meet in a T, with no jump. Removing the relationship, or an element at its ends, removes those on
 it. In a file, the end holds the other relationship's id.
 
 Each end can have a multiplicity (at most 12 characters, such as `1` or `0..*`): 20 px along
