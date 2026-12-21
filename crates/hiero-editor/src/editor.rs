@@ -2391,6 +2391,8 @@ impl<T: DiagramView> Editor<T> {
                             target = choice;
                         }
                         ui.data_mut(|d| d.insert_temp(target_id, target.clone()));
+                        // As far under the list as Add diagram is under its list.
+                        ui.add_space(6.0);
                         let add = ui.add_enabled_ui(target.is_some(), |ui| {
                             page_button(ui, &format!("Add {}", T::ID.arrow_noun().one), false)
                         });

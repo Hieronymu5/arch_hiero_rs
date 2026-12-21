@@ -153,7 +153,7 @@ pub const SECTION_HEADING_SIZE: f32 = 15.0;
 pub const PANEL_TITLE_SIZE: f32 = 20.0;
 
 /// The top of a properties panel, as every editor's: what's selected, such as its kind, on the
-/// left, and what removes it on the right, level with its top. Returns whether that was
+/// left, level with the text of what removes it, on the right. Returns whether that was
 /// clicked.
 pub fn properties_header(
     ui: &mut Ui,
@@ -167,7 +167,13 @@ pub fn properties_header(
             .on_hover_text(hint)
             .clicked();
         ui.add_space(8.0);
-        ui.with_layout(egui::Layout::top_down(egui::Align::Min), what);
+        // Its first line level with the button's text: centred on the button's height.
+        let button = crate::theme::page_button_height(ui);
+        let line = ui.text_style_height(&egui::TextStyle::Body);
+        ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+            ui.add_space(((button - line) / 2.0).max(0.0));
+            what(ui);
+        });
     });
     ui.add_space(4.0);
     clicked
@@ -198,9 +204,9 @@ pub fn properties_heading_bar(dark: bool) -> egui::Color32 {
 }
 
 /// A section's name in a properties panel, with a 3-pixel bar in the header's orange down its
-/// left, and 5 pixels under it.
+/// left, set apart from what's above and below it.
 pub fn properties_heading(ui: &mut Ui, text: &str) {
-    ui.add_space(4.0);
+    ui.add_space(12.0);
     let bar = properties_heading_bar(ui.visuals().dark_mode);
     let row = ui
         .horizontal(|ui| {
@@ -214,7 +220,7 @@ pub fn properties_heading(ui: &mut Ui, text: &str) {
         0.0,
         bar,
     );
-    ui.add_space(5.0);
+    ui.add_space(8.0);
 }
 
 /// A panel's title, such as Elements, Properties, or Tags.
