@@ -189,6 +189,24 @@ impl<T: DiagramType> Batch<'_, T> {
         Ok(id)
     }
 
+    /// An arrow's end: an element, or, where the type allows it, another arrow, by id or ref.
+    fn end_id(&self, text: &str) -> Result<ElementId, String> {
+        let id = ElementId(
+            self.refs
+                .get(text)
+                .cloned()
+                .unwrap_or_else(|| text.to_owned()),
+        );
+        if self.eng.element(&id).is_none() && self.eng.arrow_end(&id).is_none() {
+            return Err(if T::ARROWS_ON_ARROWS {
+                format!("there's no element or {} “{text}”", T::ID.arrow_noun().one)
+            } else {
+                format!("there's no element “{text}”")
+            });
+        }
+        Ok(id)
+    }
+
     /// The ids of the diagram's tags named in `given`, by id or name (ignoring case), each once,
     /// in the order of the diagram's tags.
     fn tag_ids(&self, given: &[String]) -> Result<Vec<String>, String> {
@@ -469,14 +487,14 @@ impl<T: DiagramType> Batch<'_, T> {
                         T::ID.arrow_noun().many
                     ));
                 }
-                let source = self.element_id(source_id)?;
-                let target = self.element_id(target_id)?;
+                let source = self.end_id(source_id)?;
+                let target = self.end_id(target_id)?;
                 if !self.eng.can_connect(&source, &target) {
                     return Err(format!(
                         "{} can't go from “{}” to “{}”",
                         T::ID.arrow_noun().with_article(),
-                        self.eng.label_of(&source).unwrap_or_default(),
-                        self.eng.label_of(&target).unwrap_or_default()
+                        self.eng.end_label(&source),
+                        self.eng.end_label(&target)
                     ));
                 }
                 let id = self.eng.add_connection(&source, &target).ok_or_else(|| {
@@ -819,6 +837,41 @@ mod tests {
             .unwrap_err();
         assert!(
             refused.message.contains("give a source_id or target_id"),
+            "{refused}"
+        );
+    }
+
+    #[test]
+    fn agents_draw_an_archimate_relationship_onto_another() {
+        let diagram = new_diagram(DiagramTypeId::Archimate, "Orders", None);
+        let archimate = ops(DiagramTypeId::Archimate);
+        let outcome = archimate
+            .apply(
+                &diagram,
+                &parse(json!([
+                    {"op": "add_element", "ref": "a", "kind": "process", "label": "Take"},
+                    {"op": "add_element", "ref": "b", "kind": "process", "label": "Ship"},
+                    {"op": "add_element", "ref": "d", "kind": "business-object", "label": "Order"},
+                    {"op": "add_connection", "ref": "f", "source_id": "a", "target_id": "b",
+                     "props": {"relationType": "flow"}},
+                    {"op": "add_connection", "source_id": "d", "target_id": "f",
+                     "props": {"targetMultiplicity": "1"}}
+                ])),
+            )
+            .unwrap();
+        let [flow, on] = &outcome.content.connections[..] else {
+            panic!("{:?}", outcome.content.connections)
+        };
+        assert_eq!(on.target_id.0, flow.id.0);
+        assert_eq!(on.props["targetMultiplicity"], json!("1"));
+        let refused = archimate
+            .apply(
+                &diagram,
+                &parse(json!([{"op": "add_connection", "source_id": "x", "target_id": "y"}])),
+            )
+            .unwrap_err();
+        assert!(
+            refused.message.contains("no element or relationship"),
             "{refused}"
         );
     }

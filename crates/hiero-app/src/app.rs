@@ -232,6 +232,9 @@ pub struct RemovedSubDiagram {
     pub sub_diagrams: usize,
 }
 
+/// An ArchiMate diagram's field saying it shows its elements' domain letters.
+pub const DOMAIN_LETTERS: &str = "showDomainLetters";
+
 /// The fields of the Add diagram and Settings forms.
 #[derive(Debug, Clone, Default)]
 pub struct DetailsForm {
@@ -259,6 +262,8 @@ pub struct DetailsForm {
     pub tags: TagsForm,
     /// A C4 diagram's own settings: Compact, and its Structurizr view.
     pub c4: crate::structurizr_tab::C4Form,
+    /// Whether an ArchiMate diagram shows each element's domain letter.
+    pub domain_letters: bool,
     /// The sub diagrams removed, deleted when the diagram's changes are saved.
     pub removed: Vec<RemovedSubDiagram>,
     /// Whether Settings was opened while viewing, to go back to viewing when nothing's changed.
@@ -1116,6 +1121,15 @@ impl App {
             let fields = form.c4.fields(record.subtype(), &ids);
             record.fields = fields;
         }
+        if record.meta.diagram_type == DiagramTypeId::Archimate {
+            if form.domain_letters {
+                record
+                    .fields
+                    .insert(DOMAIN_LETTERS.into(), serde_json::Value::Bool(true));
+            } else {
+                record.fields.remove(DOMAIN_LETTERS);
+            }
+        }
         for gone in open
             .record
             .tags
@@ -1257,6 +1271,15 @@ impl App {
                 record.colors =
                     hiero_registry::ops(record.meta.diagram_type).normalize_colors(&colors);
             }
+            Restyle::DomainLetters(shown) => {
+                if shown {
+                    record
+                        .fields
+                        .insert(DOMAIN_LETTERS.into(), serde_json::Value::Bool(true));
+                } else {
+                    record.fields.remove(DOMAIN_LETTERS);
+                }
+            }
         }
         if DiagramSnapshot::of(&record) == before {
             return;
@@ -1268,6 +1291,7 @@ impl App {
         open.editor.set_colors(&open.record.colors);
         open.editor.set_line_weight(open.record.line_weight());
         open.editor.set_fields(&open.record.fields);
+        open.editor.set_settings(open.record.settings());
         let stack = self.undo_stack(&id);
         stack.break_group();
         stack.push(before);
@@ -2118,6 +2142,8 @@ pub fn diagram_look(record: &StoredDiagram) -> crate::format_bar::DiagramLook {
         line_weight,
         colors: (record.meta.diagram_type == DiagramTypeId::Conceptual)
             .then(|| hiero_core::color_schemes::colors_with(&record.colors)),
+        domain_letters: (record.meta.diagram_type == DiagramTypeId::Archimate)
+            .then(|| record.fields.get(DOMAIN_LETTERS) == Some(&serde_json::Value::Bool(true))),
     }
 }
 

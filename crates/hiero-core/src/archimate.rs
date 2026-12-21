@@ -771,6 +771,130 @@ pub fn drawio_cell(
     out
 }
 
+/// A kind's symbol as the palette shows it, in a 16 px square: its closed parts filled with
+/// `fill` and its lines in `stroke`, a few drawn whole, as a node with its box filled in, so
+/// they read at a glance. A junction is its dot.
+pub fn palette_icon(
+    shape: ArchimateShape,
+    icon: Option<ArchimateIcon>,
+    fill: &str,
+    stroke: &str,
+) -> Vec<Node> {
+    let part = |d: &str, fill: Option<&str>, width: f64, dashed: bool| {
+        let mut paint = match fill {
+            Some(fill) => Paint::fill_stroke(fill.to_owned(), stroke.to_owned(), width),
+            None => Paint {
+                fill: Some("none".into()),
+                ..Paint::stroke(stroke.to_owned(), width)
+            },
+        };
+        if dashed {
+            paint.dash = Some((2.5, 2.0));
+        }
+        Node::path(d.to_owned(), paint)
+    };
+    let fill_only = |d: &str| Node::path(d.to_owned(), Paint::fill(fill.to_owned()));
+    const LINE: f64 = 1.35;
+    let Some(icon) = icon else {
+        return match shape {
+            ArchimateShape::JunctionAnd | ArchimateShape::JunctionOr => vec![part(
+                "M8 3 A5 5 0 1 0 8 13 A5 5 0 1 0 8 3 Z",
+                (shape == ArchimateShape::JunctionAnd).then_some(stroke),
+                1.6,
+                false,
+            )],
+            _ => Vec::new(),
+        };
+    };
+    match icon {
+        ArchimateIcon::Collaboration => {
+            let parts = icon.parts();
+            parts
+                .iter()
+                .map(|p| fill_only(p.d))
+                .chain(parts.iter().map(|p| part(p.d, None, LINE, false)))
+                .collect()
+        }
+        ArchimateIcon::ApplicationComponent => vec![
+            part("M4.5 2 H14 V14 H4.5 Z", Some(fill), LINE, false),
+            part(
+                "M2 4.5 H7 V7.5 H2 Z M2 8.5 H7 V11.5 H2 Z",
+                Some(fill),
+                LINE,
+                false,
+            ),
+        ],
+        ArchimateIcon::Node => std::iter::once(fill_only("M2 5.5 L5.5 2 H14 V10.5 L10.5 14 H2 Z"))
+            .chain(icon.parts().iter().map(|p| part(p.d, None, LINE, false)))
+            .collect(),
+        ArchimateIcon::Device => vec![
+            part("M2 2.5 H14 V10.5 H2 Z", Some(fill), LINE, false),
+            part("M5 10.5 L3.5 14 H12.5 L11 10.5 Z", Some(fill), LINE, false),
+        ],
+        ArchimateIcon::SystemSoftware => vec![
+            part(
+                "M9.2 2.4 A4.2 4.2 0 1 0 9.2 10.8 A4.2 4.2 0 1 0 9.2 2.4 Z",
+                Some(fill),
+                LINE,
+                false,
+            ),
+            part(
+                "M6.8 4.8 A4.2 4.2 0 1 0 6.8 13.2 A4.2 4.2 0 1 0 6.8 4.8 Z",
+                Some(fill),
+                LINE,
+                false,
+            ),
+        ],
+        _ => icon
+            .parts()
+            .iter()
+            .map(|p| {
+                let filled = match p.fill {
+                    PartFill::Solid => Some(stroke),
+                    _ if p.d.trim_end().ends_with('Z') => Some(fill),
+                    _ => None,
+                };
+                part(p.d, filled, p.stroke_width.unwrap_or(LINE), p.dashed)
+            })
+            .collect(),
+    }
+}
+
+/// Where text beside one end of a line goes, such as a multiplicity, and how it's anchored:
+/// 20 px along from the end (or a third of a short first piece), below a level piece and
+/// centred, or right of an upright one, as ArchiMate 4's Example 5-16 has it. `start` picks
+/// the line's start, else its end.
+pub fn end_text_at(polyline: &[Point], start: bool) -> Option<(Point, Anchor)> {
+    let [first, second, ..] = polyline else {
+        return None;
+    };
+    let (p, q) = if start {
+        (*first, *second)
+    } else {
+        let n = polyline.len();
+        (polyline[n - 1], polyline[n - 2])
+    };
+    let (dx, dy) = (q.x - p.x, q.y - p.y);
+    let length = dx.hypot(dy);
+    if length < 1e-3 {
+        return Some((
+            Point::new(round2(p.x + 8.0), round2(p.y + 14.0)),
+            Anchor::Start,
+        ));
+    }
+    let (ux, uy) = (dx / length, dy / length);
+    let along = 20f64.min(length * 0.35);
+    let (mx, my) = (p.x + ux * along, p.y + uy * along);
+    Some(if ux.abs() >= uy.abs() {
+        (Point::new(round2(mx), round2(my + 16.0)), Anchor::Middle)
+    } else {
+        (
+            Point::new(round2(mx + 10.0), round2(my + 4.0)),
+            Anchor::Start,
+        )
+    })
+}
+
 /// What a relationship's line has at one end, as ArchiMate 4 draws it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RelationEnd {
@@ -987,6 +1111,25 @@ mod tests {
                 .0
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn end_text_sits_below_a_level_line_and_right_of_an_upright_one() {
+        let level = [Point::new(0.0, 0.0), Point::new(200.0, 0.0)];
+        assert_eq!(
+            end_text_at(&level, true),
+            Some((Point::new(20.0, 16.0), Anchor::Middle))
+        );
+        assert_eq!(
+            end_text_at(&level, false),
+            Some((Point::new(180.0, 16.0), Anchor::Middle))
+        );
+        let upright = [Point::new(0.0, 0.0), Point::new(0.0, 40.0)];
+        assert_eq!(
+            end_text_at(&upright, true),
+            Some((Point::new(10.0, 18.0), Anchor::Start))
+        );
+        assert_eq!(end_text_at(&level[..1], true), None);
     }
 
     #[test]

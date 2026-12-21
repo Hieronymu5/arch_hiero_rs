@@ -909,14 +909,20 @@ pub fn palette_button(
     height: f32,
     stripe: Option<Color32>,
 ) -> egui::Response {
-    button_with_stripe(ui, text, height, false, stripe)
+    button_with_stripe(ui, text, height, false, stripe, 0.0)
+}
+
+/// A [`palette_button`] with room on its left, before its text, for a symbol `room` wide,
+/// which the caller paints, in place of a stripe.
+pub fn palette_button_with_room(ui: &mut Ui, text: &str, height: f32, room: f32) -> egui::Response {
+    button_with_stripe(ui, text, height, false, None, room)
 }
 
 /// An [`element_button`] that can be the one chosen, such as the scene showing: its border then
 /// thicker and in the accent, and its text bold in the accent. A name too long for one line
 /// wraps, and the button grows to fit it, at least `height` tall.
 pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui::Response {
-    button_with_stripe(ui, text, height, chosen, None)
+    button_with_stripe(ui, text, height, chosen, None, 0.0)
 }
 
 fn button_with_stripe(
@@ -925,12 +931,13 @@ fn button_with_stripe(
     height: f32,
     chosen: bool,
     stripe: Option<Color32>,
+    room: f32,
 ) -> egui::Response {
     /// The space round the text: as the prototype's 0.5rem by 0.625rem.
     const PAD: egui::Vec2 = egui::vec2(10.0, 8.0);
     /// How wide a stripe is, as the prototype's.
     const STRIPE: f32 = 6.0;
-    let inset = if stripe.is_some() { STRIPE } else { 0.0 };
+    let inset = if stripe.is_some() { STRIPE } else { room };
     let colors = palette(ui);
     let width = ui.available_width();
     let font = egui::TextStyle::Button.resolve(ui.style());

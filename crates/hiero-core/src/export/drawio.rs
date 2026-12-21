@@ -1110,11 +1110,14 @@ pub fn diagram_to_drawio(
 
     let box_style = box_on_arrow_style(colors, weight);
     for arrow in arrows {
-        let (Some(source), Some(target)) =
-            (by_id.get(&arrow.source_id), by_id.get(&arrow.target_id))
-        else {
+        // An end on another arrow, where a type allows it, is a point on that one's line.
+        let on_arrow = |id: &ElementId| arrows.iter().any(|other| other.id.0 == id.0);
+        let (source, target) = (by_id.get(&arrow.source_id), by_id.get(&arrow.target_id));
+        if (source.is_none() && !on_arrow(&arrow.source_id))
+            || (target.is_none() && !on_arrow(&arrow.target_id))
+        {
             continue;
-        };
+        }
         let a = &arrow.look;
         let routing = a.geometry.as_ref().map_or(Routing::Straight, |g| g.routing);
         let mut style = Style::new().set("html", 1);
@@ -1160,28 +1163,52 @@ pub fn diagram_to_drawio(
                 .set("endArrow", end)
                 .set("endFill", u8::from(end_fill));
         }
-        let exit = constraint(a.from, source.rect);
         // An arrow with a connector at its target ends at its box; one with a connector on the
         // line runs on through it to the target.
-        let at_target = a.connector.as_ref().filter(|_| a.connector_along.is_none());
-        let entry = constraint(a.to, at_target.map_or(target.rect, |(_, r)| *r));
+        let at_target = target.and_then(|t| {
+            a.connector
+                .as_ref()
+                .filter(|_| a.connector_along.is_none())
+                .map(|c| (c, *t))
+        });
         let connector_id = format!("{}-connector", arrow.id);
-        let target_id = if at_target.is_some() {
-            connector_id.clone()
-        } else {
-            target.id.0.clone()
+        if let Some(source) = source {
+            let exit = constraint(a.from, source.rect);
+            style = style
+                .num("exitX", exit.0)
+                .num("exitY", exit.1)
+                .num("exitDx", exit.2)
+                .num("exitDy", exit.3)
+                .set("exitPerimeter", 0);
+        }
+        if let Some(target) = target {
+            let entry = constraint(a.to, at_target.map_or(target.rect, |((_, r), _)| *r));
+            style = style
+                .num("entryX", entry.0)
+                .num("entryY", entry.1)
+                .num("entryDx", entry.2)
+                .num("entryDy", entry.3)
+                .set("entryPerimeter", 0);
+        }
+        let target_id = match (at_target, target) {
+            (Some(_), _) => Some(connector_id.clone()),
+            (None, Some(target)) => Some(target.id.0.clone()),
+            (None, None) => None,
         };
-        style = style
-            .num("exitX", exit.0)
-            .num("exitY", exit.1)
-            .num("exitDx", exit.2)
-            .num("exitDy", exit.3)
-            .set("exitPerimeter", 0)
-            .num("entryX", entry.0)
-            .num("entryY", entry.1)
-            .num("entryDx", entry.2)
-            .num("entryDy", entry.3)
-            .set("entryPerimeter", 0);
+        let end_point = |p: Point, role: &str| {
+            format!(
+                r#"<mxPoint x="{}" y="{}" as="{role}" />"#,
+                fmt_num(round2(p.x + offset_x)),
+                fmt_num(round2(p.y + offset_y))
+            )
+        };
+        let mut end_points = String::new();
+        if source.is_none() {
+            end_points.push_str(&end_point(a.from, "sourcePoint"));
+        }
+        if target.is_none() {
+            end_points.push_str(&end_point(a.to, "targetPoint"));
+        }
         let mut value = String::new();
         // The corners it passes through, in the page's coordinates.
         let points = a
@@ -1202,6 +1229,7 @@ pub fn diagram_to_drawio(
                     .collect();
                 format!(r#"<Array as="points">{points}</Array>"#)
             });
+        let points = end_points + &points;
         let mut geometry = if points.is_empty() {
             r#"<mxGeometry relative="1" as="geometry" />"#.to_owned()
         } else {
@@ -1272,7 +1300,7 @@ pub fn diagram_to_drawio(
                 };
             }
         }
-        if let Some((label, r)) = at_target {
+        if let Some(((label, r), target)) = at_target {
             cells.push(cell(
                 &connector_id,
                 &escape_xml(&escape_xml(label)),
@@ -1286,13 +1314,45 @@ pub fn diagram_to_drawio(
                 )),
             ));
         }
+        let end_attribute = |name: &str, id: Option<&str>| {
+            id.map_or_else(String::new, |id| format!(" {name}=\"{}\"", escape_xml(id)))
+        };
         cells.push(format!(
-            "        <mxCell id=\"{}\"{value} style=\"{}\" edge=\"1\" parent=\"1\" source=\"{}\" target=\"{}\">\n          {geometry}\n        </mxCell>",
+            "        <mxCell id=\"{}\"{value} style=\"{}\" edge=\"1\" parent=\"1\"{}{}>\n          {geometry}\n        </mxCell>",
             escape_xml(arrow.id.as_str()),
             style.build(),
-            escape_xml(source.id.as_str()),
-            escape_xml(&target_id)
+            end_attribute("source", source.map(|s| s.id.as_str())),
+            end_attribute("target", target_id.as_deref()),
         ));
+        // Text beside its ends, such as multiplicities: its children, near each end.
+        let level = (a.to.x - a.from.x).abs() >= (a.to.y - a.from.y).abs();
+        let ends = [
+            (&a.end_texts.0, "source", -0.75),
+            (&a.end_texts.1, "target", 0.75),
+        ];
+        for (text, end, along) in ends {
+            let Some(text) = text.as_ref().filter(|t| !t.is_empty()) else {
+                continue;
+            };
+            let style = Style::new()
+                .set("edgeLabel", 1)
+                .set("html", 1)
+                .set("align", "center")
+                .set("verticalAlign", "middle")
+                .set("resizable", 0)
+                .set("points", "[]")
+                .set("fontSize", 12)
+                .set("fontColor", TEXT)
+                .set("labelBackgroundColor", BACKGROUND);
+            let (dx, dy) = if level { (0, 14) } else { (12, 0) };
+            cells.push(format!(
+                "        <mxCell id=\"{}-mult-{end}\" value=\"{}\" style=\"{}\" vertex=\"1\" connectable=\"0\" parent=\"{}\">\n          <mxGeometry x=\"{along}\" relative=\"1\" as=\"geometry\"><mxPoint x=\"{dx}\" y=\"{dy}\" as=\"offset\" /></mxGeometry>\n        </mxCell>",
+                escape_xml(arrow.id.as_str()),
+                escape_xml(&escape_xml(text)),
+                style.build(),
+                escape_xml(arrow.id.as_str()),
+            ));
+        }
         // A box on the line is the arrow's child, after it, so it's drawn over the line and
         // moves with it: x runs from -1 at the arrow's start to 1 at its end, and the offset
         // places its top-left corner.

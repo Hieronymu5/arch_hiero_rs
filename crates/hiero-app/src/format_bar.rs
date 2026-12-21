@@ -140,6 +140,8 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
 pub struct DiagramLook {
     pub line_weight: LineWeight,
     pub colors: Option<BTreeMap<String, String>>,
+    /// Whether an ArchiMate diagram shows its elements' domain letters; None for another type.
+    pub domain_letters: Option<bool>,
 }
 
 /// A change to the diagram's look from the toolbar.
@@ -148,6 +150,8 @@ pub enum Restyle {
     LineWeight(LineWeight),
     /// Every colour, as a scheme sets them.
     Colors(BTreeMap<String, String>),
+    /// An ArchiMate diagram's domain letters shown or hidden.
+    DomainLetters(bool),
 }
 
 /// A colour scheme dot's size, and how far along each next one is, overlapping the last.
@@ -164,7 +168,12 @@ pub fn look_width(look: &DiagramLook) -> f32 {
     } else {
         0.0
     };
-    scheme + WEIGHT_WIDTH + GROUP_GAP + GAP + 1.0 + 2.0 * DIVIDER_MARGIN + GAP
+    let letters = if look.domain_letters.is_some() {
+        BUTTON.x + GROUP_GAP + GAP
+    } else {
+        0.0
+    };
+    scheme + letters + WEIGHT_WIDTH + GROUP_GAP + GAP + 1.0 + 2.0 * DIVIDER_MARGIN + GAP
 }
 
 /// Shows the controls for `look`, a conceptual diagram's colour scheme, then the line
@@ -174,6 +183,39 @@ pub fn show_look(ui: &mut Ui, look: &DiagramLook) -> Option<Restyle> {
     if let Some(colors) = &look.colors {
         if let Some(scheme) = scheme_menu(ui, colors) {
             chosen = Some(Restyle::Colors(scheme));
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some(shown) = look.domain_letters {
+        let button = quiet_button(
+            ui,
+            BUTTON,
+            "Domain letters",
+            true,
+            Some(shown),
+            |p, c, col| {
+                // A letter in a box's corner, as on an element.
+                let r = egui::Rect::from_center_size(c, egui::vec2(16.0, 13.0));
+                p.rect_stroke(
+                    r,
+                    1.0,
+                    egui::Stroke::new(1.2, col),
+                    egui::StrokeKind::Middle,
+                );
+                p.text(
+                    r.left_top() + egui::vec2(2.0, 0.5),
+                    egui::Align2::LEFT_TOP,
+                    "B",
+                    egui::FontId::proportional(8.5),
+                    col,
+                );
+            },
+        );
+        if button
+            .on_hover_text("Domain letters (M, S, C, B, A, T, I) in elements' corners")
+            .clicked()
+        {
+            chosen = Some(Restyle::DomainLetters(!shown));
         }
         ui.add_space(GROUP_GAP);
     }

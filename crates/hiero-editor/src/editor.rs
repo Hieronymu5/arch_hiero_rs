@@ -28,7 +28,9 @@ use hiero_core::stored::{ContentError, StoredContent};
 
 use crate::formatting::{ElementFormatting, Format, Formatting};
 use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
-use crate::theme::{page_button, palette, palette_button, selection_color};
+use crate::theme::{
+    page_button, palette, palette_button, palette_button_with_room, selection_color,
+};
 use crate::view::{View, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP};
 use crate::widgets::{self, heading, select, text_field};
 
@@ -236,6 +238,15 @@ pub trait DiagramView: DiagramType {
     /// The colour of the stripe down the left side of `entry`'s palette button, as on the light
     /// canvas: the border its elements are drawn with, or for a yellow one, its fill. None
     /// leaves the button plain.
+    /// A symbol to show at the left of `entry`'s palette button in place of its colour's
+    /// stripe, as nodes in a 16 px square, such as an ArchiMate element's.
+    fn palette_icon(
+        _eng: &Engine<Self>,
+        _entry: &'static KindInfo<Self::Kind>,
+    ) -> Option<Vec<Node>> {
+        None
+    }
+
     fn palette_color(_eng: &Engine<Self>, _entry: &'static KindInfo<Self::Kind>) -> Option<String> {
         None
     }
@@ -790,6 +801,9 @@ type PerspectiveMarks<'a, T> = (Vec<&'a Laid<T>>, Vec<(&'a Laid<T>, Perspective,
 pub const ZOOMED_OUT_PERCENT: u32 = 50;
 
 /// Whether the canvas is dark: it follows the app's theme. Exports stay light.
+/// How big a palette entry's symbol is, square.
+const PALETTE_ICON: f32 = 16.0;
+
 fn dark_canvas(ctx: &egui::Context) -> bool {
     ctx.theme() == egui::Theme::Dark
 }
@@ -2056,6 +2070,27 @@ impl<T: DiagramView> Editor<T> {
         Some(Color32::from_rgb(r, g, b))
     }
 
+    /// Paints a palette entry's symbol at the left of its button `rect`.
+    fn paint_palette_icon(&mut self, ui: &Ui, rect: egui::Rect, icon: &[Node]) {
+        let origin = egui::pos2(rect.left() + 10.0, rect.center().y - PALETTE_ICON / 2.0);
+        let scene = Scene {
+            nodes: Vec::new(),
+            bounds: hiero_core::geometry::Rect::default(),
+            text_color: hiero_core::look::TEXT.into(),
+            marker_color: hiero_core::look::TEXT.into(),
+            background: hiero_core::look::BACKGROUND.into(),
+        };
+        let dark = dark_canvas(ui.ctx());
+        paint_nodes(
+            ui.painter(),
+            &scene,
+            icon,
+            Transform { origin, zoom: 1.0 },
+            &mut self.cache,
+            dark,
+        );
+    }
+
     fn palette_ui(&mut self, ui: &mut Ui) {
         // An entry pressed and let go where it was pressed: a click, which adds it.
         let (released, at) = ui.input(|i| (i.pointer.any_released(), i.pointer.interact_pos()));
@@ -2103,12 +2138,17 @@ impl<T: DiagramView> Editor<T> {
                 Some(colors) => colors.get(&index).cloned(),
                 None => T::palette_color(&self.eng, kind),
             };
+            let icon = T::palette_icon(&self.eng, kind);
             let stripe = self.palette_stripe(ui, color.as_deref());
             let response = ui
-                .dnd_drag_source(id, PaletteDrag(index), |ui| {
-                    palette_button(ui, label, 28.0, stripe)
+                .dnd_drag_source(id, PaletteDrag(index), |ui| match &icon {
+                    Some(_) => palette_button_with_room(ui, label, 28.0, PALETTE_ICON + 8.0),
+                    None => palette_button(ui, label, 28.0, stripe),
                 })
                 .response;
+            if let Some(icon) = icon {
+                self.paint_palette_icon(ui, response.rect, &icon);
+            }
             // The key that adds it where the pointer is, small, at the button's right end.
             if let Some(key) = palette_shortcut(index) {
                 let rect = response.rect;

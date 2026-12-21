@@ -5,16 +5,19 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use hiero_core::archimate::{ArchimateFigure, edge_point};
-use hiero_core::arrow_path::{AnchorContext, Bendable, End};
-use hiero_core::engine::{Engine, LabelPart, Laid};
+use hiero_core::arrow_path::{
+    AnchorContext, Bendable, End, fraction_along_polyline, point_along_polyline,
+};
+use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
-use hiero_core::geometry::{Point, Rect};
+use hiero_core::geometry::{Point, Rect, round2};
 use hiero_core::look::{ArrowLook, DiagramColors, Look, LookElement, Shape, draw_diagram};
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::routing::{ConnectionEnds, Side, route_connections_centred};
 use hiero_core::scene::Scene;
 
-use crate::model::{Archimate, LINES, LineStyle};
+use crate::model::{Archimate, ArchimateKind, LINES, LineStyle};
+use crate::rules::DOMAIN_LETTERS;
 
 /// The colours the shared drawing code takes: black lines, as ArchiMate draws them.
 pub fn colors() -> DiagramColors {
@@ -25,14 +28,15 @@ pub fn colors() -> DiagramColors {
     }
 }
 
-/// How an element looks: lighter while it holds others.
-pub fn look_of(element: &Laid<Archimate>, holds: bool) -> LookElement {
+/// How an element looks: lighter while it holds others, and with its domain's letter in its
+/// corner when `letters`. A junction has none.
+pub fn look_of(element: &Laid<Archimate>, holds: bool, letters: bool) -> LookElement {
     let kind = element.el.kind;
     let colors = kind.colors();
     let figure = ArchimateFigure {
         shape: kind.shape(element.el.props.junction_type),
         icon: kind.icon(),
-        letter: None,
+        letter: (letters && kind != ArchimateKind::Junction).then(|| kind.domain().letter()),
         holds,
         app_type: kind.drawio_app_type(),
     };
@@ -58,14 +62,15 @@ pub fn look_of(element: &Laid<Archimate>, holds: bool) -> LookElement {
 }
 
 /// Every element's look.
-pub fn looks(layout: &[Laid<Archimate>]) -> Vec<LookElement> {
+pub fn looks(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<LookElement> {
+    let letters = eng.settings().flag(DOMAIN_LETTERS);
     let parents: BTreeSet<&ElementId> = layout
         .iter()
         .filter_map(|e| e.el.parent_id.as_ref())
         .collect();
     layout
         .iter()
-        .map(|e| look_of(e, parents.contains(e.id())))
+        .map(|e| look_of(e, parents.contains(e.id()), letters))
         .collect()
 }
 
@@ -94,13 +99,20 @@ pub struct DrawnArrow {
     pub bend: Bendable,
 }
 
-/// Every relationship, between its elements' facing sides.
+/// Every relationship: between its elements' facing sides, or, for one on another
+/// relationship, from its element to the nearest point on that one's line, at least a fifth of
+/// the way from either end, so the two meet in a T.
 pub fn drawn_arrows(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<DrawnArrow> {
     let rects: std::collections::HashMap<ElementId, Rect> =
         layout.iter().map(|e| (e.el.id.clone(), e.rect)).collect();
+    let by_id: BTreeMap<&ElementId, &Laid<Archimate>> =
+        layout.iter().map(|e| (&e.el.id, e)).collect();
+    let between_elements =
+        |c: &&Conn<Archimate>| by_id.contains_key(&c.source_id) && by_id.contains_key(&c.target_id);
     let ends: Vec<ConnectionEnds> = eng
         .connections()
         .iter()
+        .filter(between_elements)
         .map(|c| ConnectionEnds {
             id: c.id.clone(),
             source_id: c.source_id.clone(),
@@ -109,59 +121,138 @@ pub fn drawn_arrows(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<
         })
         .collect();
     let routes = route_connections_centred(&rects, &ends, &std::collections::HashSet::new());
-    let by_id: BTreeMap<&ElementId, &Laid<Archimate>> =
-        layout.iter().map(|e| (&e.el.id, e)).collect();
+    let mut drawn: BTreeMap<String, DrawnArrow> = BTreeMap::new();
+    for c in eng.connections().iter().filter(between_elements) {
+        let Some(route) = routes.get(&c.id) else {
+            continue;
+        };
+        let (s, t) = (by_id[&c.source_id], by_id[&c.target_id]);
+        let context = {
+            let (s, t) = (s.clone(), t.clone());
+            AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
+                on_outline(Some(if which == End::From { &s } else { &t }), side, point)
+            })
+        };
+        let bend = Bendable::new(
+            (
+                on_outline(Some(s), route.from_side, route.from),
+                route.from_side,
+            ),
+            (on_outline(Some(t), route.to_side, route.to), route.to_side),
+            Some(context),
+            &eng.route_of(c),
+        );
+        drawn.insert(c.id.0.clone(), drawn_arrow(eng, c, bend));
+    }
+    // Then those on another relationship, which has its line by now.
+    for c in eng.connections() {
+        if drawn.contains_key(&c.id.0) {
+            continue;
+        }
+        let line = |id: &ElementId| drawn.get(&id.0).map(|d| d.bend.geometry.polyline.clone());
+        let (source, target) = (by_id.get(&c.source_id), by_id.get(&c.target_id));
+        let bend = match (source, target, line(&c.source_id), line(&c.target_id)) {
+            (Some(element), None, None, Some(on)) => {
+                let at = anchor_on_line(&on, element.rect.center());
+                let (from, from_side) = element_anchor(element, at);
+                let to_side = side_toward(at, from);
+                Bendable::new((from, from_side), (at, to_side), None, &eng.route_of(c))
+            }
+            (None, Some(element), Some(on), None) => {
+                let at = anchor_on_line(&on, element.rect.center());
+                let (to, to_side) = element_anchor(element, at);
+                let from_side = side_toward(at, to);
+                Bendable::new((at, from_side), (to, to_side), None, &eng.route_of(c))
+            }
+            _ => continue,
+        };
+        drawn.insert(c.id.0.clone(), drawn_arrow(eng, c, bend));
+    }
     eng.connections()
         .iter()
-        .filter_map(|c| {
-            let route = routes.get(&c.id)?;
-            let source = by_id.get(&c.source_id).copied();
-            let target = by_id.get(&c.target_id).copied();
-            let context = match (source, target) {
-                (Some(s), Some(t)) => {
-                    let (s, t) = ((*s).clone(), (*t).clone());
-                    Some(
-                        AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
-                            on_outline(Some(if which == End::From { &s } else { &t }), side, point)
-                        }),
-                    )
-                }
-                _ => None,
-            };
-            let bend = Bendable::new(
-                (
-                    on_outline(source, route.from_side, route.from),
-                    route.from_side,
-                ),
-                (on_outline(target, route.to_side, route.to), route.to_side),
-                context,
-                &eng.route_of(c),
-            );
-            let (style, start, end) = c.props.visual();
-            Some(DrawnArrow {
-                id: c.id.clone(),
-                source_id: c.source_id.clone(),
-                target_id: c.target_id.clone(),
-                look: ArrowLook {
-                    from: bend.geometry.from,
-                    to: bend.geometry.to,
-                    dashed: style == LineStyle::Dashed,
-                    dotted: style == LineStyle::Dotted,
-                    label: c.props.shown_label(),
-                    label_position: Some(eng.label_position_of(c, LabelPart::Label).unwrap_or(50)),
-                    geometry: bend.shown(),
-                    ends: Some((start, end)),
-                    ..ArrowLook::default()
-                },
-                bend,
-            })
-        })
+        .filter_map(|c| drawn.remove(&c.id.0))
         .collect()
+}
+
+/// A relationship as drawn along `bend`.
+fn drawn_arrow(eng: &Engine<Archimate>, c: &Conn<Archimate>, bend: Bendable) -> DrawnArrow {
+    let (style, start, end) = c.props.visual();
+    DrawnArrow {
+        id: c.id.clone(),
+        source_id: c.source_id.clone(),
+        target_id: c.target_id.clone(),
+        look: ArrowLook {
+            from: bend.geometry.from,
+            to: bend.geometry.to,
+            dashed: style == LineStyle::Dashed,
+            dotted: style == LineStyle::Dotted,
+            label: c.props.shown_label(),
+            label_position: Some(eng.label_position_of(c, LabelPart::Label).unwrap_or(50)),
+            geometry: bend.shown(),
+            ends: Some((start, end)),
+            end_texts: (
+                c.props.source_multiplicity.clone(),
+                c.props.target_multiplicity.clone(),
+            ),
+            ..ArrowLook::default()
+        },
+        bend,
+    }
+}
+
+/// Where a relationship ends on the line through `points`: its point nearest `toward`, kept
+/// from a fifth of the way along to four fifths, clear of the line's ends.
+pub fn anchor_on_line(points: &[Point], toward: Point) -> Point {
+    let along = fraction_along_polyline(points, toward).clamp(0.2, 0.8);
+    let p = point_along_polyline(points, along);
+    Point::new(round2(p.x), round2(p.y))
+}
+
+/// The side of a point on a line that faces `toward`.
+fn side_toward(at: Point, toward: Point) -> Side {
+    let (dx, dy) = (toward.x - at.x, toward.y - at.y);
+    if dx.abs() >= dy.abs() {
+        if dx >= 0.0 { Side::Right } else { Side::Left }
+    } else if dy >= 0.0 {
+        Side::Bottom
+    } else {
+        Side::Top
+    }
+}
+
+/// Where a line from `element`'s centre toward `toward` leaves its outline, and the side.
+fn element_anchor(element: &Laid<Archimate>, toward: Point) -> (Point, Side) {
+    let r = element.rect;
+    let c = r.center();
+    let (dx, dy) = (toward.x - c.x, toward.y - c.y);
+    if dx.hypot(dy) < 0.5 {
+        return (Point::new(r.right(), c.y), Side::Right);
+    }
+    let tx = if dx.abs() > 1e-6 {
+        r.width / 2.0 / dx.abs()
+    } else {
+        f64::INFINITY
+    };
+    let ty = if dy.abs() > 1e-6 {
+        r.height / 2.0 / dy.abs()
+    } else {
+        f64::INFINITY
+    };
+    let t = tx.min(ty);
+    let side = if tx <= ty {
+        if dx >= 0.0 { Side::Right } else { Side::Left }
+    } else if dy >= 0.0 {
+        Side::Bottom
+    } else {
+        Side::Top
+    };
+    let raw = Point::new(round2(c.x + dx * t), round2(c.y + dy * t));
+    (on_outline(Some(element), side, raw), side)
 }
 
 /// The diagram drawn from `layout`, such as the engine's, or one being dragged.
 pub fn scene_of(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Scene {
-    let elements = looks(layout);
+    let elements = looks(eng, layout);
     let arrows: Vec<ArrowLook> = drawn_arrows(eng, layout)
         .into_iter()
         .filter(|a| eng.draws_arrow(&a.id))
@@ -182,7 +273,7 @@ pub fn scene(eng: &Engine<Archimate>) -> Scene {
 
 /// The diagram as a draw.io file, in draw.io's own ArchiMate 3 shapes.
 pub fn to_drawio(eng: &Engine<Archimate>, title: &str, heading: Option<&Heading>) -> String {
-    let elements = looks(eng.layout());
+    let elements = looks(eng, eng.layout());
     let arrows: Vec<DrawioArrow> = drawn_arrows(eng, eng.layout())
         .into_iter()
         .map(|a| DrawioArrow {
@@ -233,7 +324,8 @@ mod tests {
             ]))
             .unwrap(),
             serde_json::from_value(serde_json::json!([
-                { "id": "r1", "sourceId": "n", "targetId": "a", "relationType": "serving" },
+                { "id": "r1", "sourceId": "n", "targetId": "a", "relationType": "serving",
+                  "sourceMultiplicity": "1", "targetMultiplicity": "0..*" },
                 { "id": "r2", "sourceId": "a", "targetId": "g", "relationType": "realization",
                   "label": "helps" },
                 { "id": "r3", "sourceId": "a", "targetId": "j", "relationType": "composition" },
@@ -262,6 +354,52 @@ mod tests {
     }
 
     #[test]
+    fn a_relationship_on_another_meets_its_line_in_a_t() {
+        let e = Engine::<Archimate>::new(
+            serde_json::from_value(serde_json::json!([
+                { "id": "a", "kind": "process", "label": "A", "x": 0, "y": 0 },
+                { "id": "b", "kind": "process", "label": "B", "x": 400, "y": 0 },
+                { "id": "d", "kind": "business-object", "label": "D", "x": 200, "y": 200 },
+            ]))
+            .unwrap(),
+            serde_json::from_value(serde_json::json!([
+                { "id": "f", "sourceId": "a", "targetId": "b", "relationType": "flow" },
+                { "id": "x", "sourceId": "d", "targetId": "f" },
+            ]))
+            .unwrap(),
+            NoColors {},
+        )
+        .with_measure(&ESTIMATE);
+        let arrows = drawn_arrows(&e, e.layout());
+        let x = &arrows.iter().find(|a| a.id.as_str() == "x").unwrap().look;
+        // Straight up from D's top to the flow's line, at y 40.
+        assert_eq!(
+            (x.from, x.to),
+            (Point::new(280.0, 200.0), Point::new(280.0, 40.0))
+        );
+        let drawio = to_drawio(&e, "Test", None);
+        assert!(drawio.contains(r#"as="targetPoint""#), "{drawio}");
+        assert!(drawio.contains(r#"edge="1" parent="1" source="d">"#));
+    }
+
+    #[test]
+    fn domain_letters_show_only_when_the_diagram_asks() {
+        let mut e = engine();
+        let letter = |e: &Engine<Archimate>| scene_to_svg("Test", &scene(e)).contains(">T</text>");
+        assert!(!letter(&e));
+        let mut fields = std::collections::BTreeMap::new();
+        fields.insert(DOMAIN_LETTERS.to_owned(), serde_json::Value::Bool(true));
+        e.set_settings(hiero_core::engine::DiagramSettings {
+            subtype: None,
+            fields,
+        });
+        let svg = scene_to_svg("Test", &scene(&e));
+        assert!(letter(&e), "{svg}");
+        assert!(svg.contains(">M</text>") && svg.contains(">A</text>"));
+        assert!(to_drawio(&e, "Test", None).contains(r#"id="n-domain-letter" value="T""#));
+    }
+
+    #[test]
     fn relationships_have_the_ends_and_lines_of_their_kind() {
         let e = engine();
         let arrows = drawn_arrows(&e, e.layout());
@@ -281,5 +419,12 @@ mod tests {
             drawio.contains("shape=mxgraph.archimate3.application;appType=node;archiType=square")
         );
         assert!(drawio.contains("appType=goal;archiType=oct"));
+        // Multiplicities beside each end, below the level line.
+        assert!(svg.contains(">0..*</text>"));
+        assert!(
+            drawio.contains(r#"id="r1-mult-source" value="1""#),
+            "{drawio}"
+        );
+        assert!(drawio.contains(r#"id="r1-mult-target" value="0..*""#));
     }
 }

@@ -457,6 +457,30 @@ impl Relation {
         }
     }
 
+    /// The groups the kinds are listed in, each with its kinds in ArchiMate 4's order.
+    pub const GROUPS: [(&'static str, &'static [Self]); 4] = [
+        (
+            "Structural",
+            &[
+                Self::Aggregation,
+                Self::Composition,
+                Self::Assignment,
+                Self::Realization,
+            ],
+        ),
+        (
+            "Dependency",
+            &[
+                Self::Serving,
+                Self::Access,
+                Self::Influence,
+                Self::Association,
+            ],
+        ),
+        ("Dynamic", &[Self::Triggering, Self::Flow]),
+        ("Other", &[Self::Specialization]),
+    ];
+
     pub const fn is_association(&self) -> bool {
         matches!(self, Self::Association)
     }
@@ -975,6 +999,18 @@ mod tests {
             ..ArchimateArrow::default()
         };
         assert_eq!(directed.visual().2, Some(RelationEnd::HalfArrow));
+    }
+
+    #[test]
+    fn the_menus_groups_list_every_relationship_once_in_order() {
+        let grouped: Vec<Relation> = Relation::GROUPS
+            .iter()
+            .flat_map(|(_, kinds)| kinds.iter().copied())
+            .collect();
+        assert_eq!(grouped, Relation::ALL);
+        for (heading, kinds) in Relation::GROUPS {
+            assert!(kinds.iter().all(|k| k.category() == heading));
+        }
     }
 
     #[test]

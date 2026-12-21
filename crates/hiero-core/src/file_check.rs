@@ -846,8 +846,16 @@ pub fn check_content_of<T: DiagramType>(
 
     // 26 to 32. Each arrow.
     let mut pairs = BTreeSet::new();
+    // Each arrow's ends, for one that ends on another.
+    let arrows: BTreeMap<&str, (&str, &str)> = connections
+        .iter()
+        .filter_map(|c| {
+            let text = |key: &str| c.get(key).and_then(Value::as_str);
+            Some((text("id")?, (text("sourceId")?, text("targetId")?)))
+        })
+        .collect();
     for value in connections {
-        check_arrow::<T>(value, &by_id, &mut ids, &mut pairs, subtype)?;
+        check_arrow::<T>(value, &by_id, &arrows, &mut ids, &mut pairs, subtype)?;
     }
     Ok(())
 }
@@ -1024,6 +1032,7 @@ fn check_parent<T: DiagramType>(
 fn check_arrow<'a, T: DiagramType>(
     value: &'a Value,
     by_id: &BTreeMap<&str, &Checked<T::Kind>>,
+    arrows: &BTreeMap<&str, (&str, &str)>,
     ids: &mut BTreeSet<&'a str>,
     pairs: &mut BTreeSet<(&'a str, &'a str)>,
     subtype: Option<&str>,
@@ -1056,6 +1065,25 @@ fn check_arrow<'a, T: DiagramType>(
     }
     let source_id = required_text(object, "sourceId").map_err(at)?;
     let target_id = required_text(object, "targetId").map_err(at)?;
+    // An end on another arrow, where the type allows it: one between two elements, and not
+    // to or from the element at its other end.
+    let on_arrow = |end: &str, other: &str| {
+        T::ARROWS_ON_ARROWS
+            && !by_id.contains_key(end)
+            && by_id.contains_key(other)
+            && arrows.get(end).is_some_and(|(s, t)| {
+                by_id.contains_key(s) && by_id.contains_key(t) && *s != other && *t != other
+            })
+    };
+    if on_arrow(source_id, target_id) || on_arrow(target_id, source_id) {
+        if !pairs.insert((source_id, target_id)) && !T::repeated_arrows(subtype) {
+            return Err(at(format!(
+                "There’s already {} from {source_id} to {target_id}.",
+                noun.with_article()
+            )));
+        }
+        return check_arrow_fields::<T>(object, subtype, &prefix, at);
+    }
     // 27.
     for end in [source_id, target_id] {
         if !by_id.contains_key(end) {
@@ -1101,6 +1129,18 @@ fn check_arrow<'a, T: DiagramType>(
             return Err(at(must_be("tags", "a list of text")));
         }
     }
+    check_arrow_fields::<T>(object, subtype, &prefix, at)
+}
+
+/// Checks an arrow's fields: only those it has (31), the type's own checks, and each field's
+/// rule (32).
+fn check_arrow_fields<T: DiagramType>(
+    object: &Object,
+    subtype: Option<&str>,
+    prefix: &str,
+    at: impl Fn(String) -> String,
+) -> Result<(), String> {
+    let noun = T::ID.arrow_noun();
     // 31.
     let allowed = |k: &str| {
         matches!(k, "id" | "sourceId" | "targetId")
@@ -1118,10 +1158,10 @@ fn check_arrow<'a, T: DiagramType>(
         )));
     }
     // The type's own, such as a C4 relationship's Structurizr details and order.
-    T::check_file_arrow(object, subtype, &prefix)?;
+    T::check_file_arrow(object, subtype, prefix)?;
     // 32.
     for f in T::ARROW_FIELDS {
-        field(object, f).map_err(at)?;
+        field(object, f).map_err(&at)?;
     }
     Ok(())
 }

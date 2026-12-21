@@ -104,6 +104,42 @@ pub fn select<T: Clone + PartialEq>(
     changed
 }
 
+/// A labelled select whose options are in groups, each under its heading, as an HTML
+/// `<optgroup>` is. Returns the new value when it changed.
+pub fn select_grouped<T: Clone + PartialEq>(
+    ui: &mut Ui,
+    id: Id,
+    label: &str,
+    current: &T,
+    groups: &[(&str, Vec<(T, String)>)],
+) -> Option<T> {
+    self::label(ui, label, true);
+    let selected_text = groups
+        .iter()
+        .flat_map(|(_, options)| options)
+        .find(|(v, _)| v == current)
+        .map_or_else(String::new, |(_, l)| l.clone());
+    let mut changed = None;
+    egui::ComboBox::from_id_salt(id)
+        .selected_text(selected_text)
+        .width(ui.available_width())
+        .show_ui(ui, |ui| {
+            for (i, (heading, options)) in groups.iter().enumerate() {
+                if i > 0 {
+                    ui.add_space(4.0);
+                }
+                ui.label(egui::RichText::new(*heading).strong().weak());
+                for (value, text) in options {
+                    let is = value == current;
+                    if ui.selectable_label(is, format!("   {text}")).clicked() && !is {
+                        changed = Some(value.clone());
+                    }
+                }
+            }
+        });
+    changed
+}
+
 /// A section heading in a panel.
 /// The size of a section's name in a panel, such as Tags or Arrows in an element's properties:
 /// bigger than its fields' labels, which are the body text's size.

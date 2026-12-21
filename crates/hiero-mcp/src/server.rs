@@ -171,6 +171,10 @@ pub struct DetailsParams {
     /// text larger. A diagram's JSON has it in "compact", left out when false.
     #[serde(default)]
     pub compact: Option<bool>,
+    /// An ArchiMate diagram showing each element's domain letter (M, S, C, B, A, T, or I) in
+    /// its top-left corner. A diagram's JSON has it in "showDomainLetters", left out when false.
+    #[serde(default)]
+    pub show_domain_letters: Option<bool>,
     /// How a C4 diagram is exported as a Structurizr view, replacing what it has: {key?
     /// (letters, digits, hyphens, underscores), environment? (a deployment diagram's, such as
     /// "Live"), scopeId? (the id of the system, or for a component diagram the container, it's
@@ -768,7 +772,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), or a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr). Its type can't be changed."
+        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr), or whether an ArchiMate diagram shows domain letters. Its type can't be changed."
     )]
     pub async fn update_diagram_details(
         &self,
@@ -813,6 +817,19 @@ impl HieroServer {
                     d.fields.insert("compact".into(), Value::Bool(true));
                 } else {
                     d.fields.remove("compact");
+                }
+            }
+            if let Some(show) = p.show_domain_letters {
+                if d.meta.diagram_type != DiagramTypeId::Archimate {
+                    return Err(StoreError::Corrupt(
+                        "Only an ArchiMate diagram has domain letters.".into(),
+                    ));
+                }
+                if show {
+                    d.fields
+                        .insert("showDomainLetters".into(), Value::Bool(true));
+                } else {
+                    d.fields.remove("showDomainLetters");
                 }
             }
             if let Some(view) = &p.structurizr_view {

@@ -305,6 +305,15 @@ pub trait DiagramType: Sized + 'static {
     /// Whether an element can have an arrow to itself, such as a message a participant sends
     /// itself.
     const SELF_ARROWS: bool = false;
+    /// Whether an arrow can start or end on another arrow joining two elements, as an
+    /// ArchiMate association can on a flow. Such an end holds that arrow's id; removing the
+    /// arrow removes those on it.
+    const ARROWS_ON_ARROWS: bool = false;
+    /// The arrow whose line runs through `point` on the canvas, for dropping an arrow being
+    /// drawn onto it, where the type has `ARROWS_ON_ARROWS`.
+    fn arrow_at(_eng: &Engine<Self>, _point: Point) -> Option<ConnectionId> {
+        None
+    }
     /// Whether the arrows have a say in where the elements go, such as a sequence diagram's
     /// messages spacing its participants apart to fit their text, so the elements are
     /// arranged again whenever the arrows change.
@@ -729,6 +738,38 @@ pub trait DiagramType: Sized + 'static {
     }
 }
 
+/// `connections` without those `gone` picks, and without every arrow on one of those, and on
+/// those, as an arrow can end on another (see `DiagramType::ARROWS_ON_ARROWS`).
+fn without_arrows_on<A: Clone>(
+    connections: &[Connection<A>],
+    gone: impl Fn(&Connection<A>) -> bool,
+) -> Vec<Connection<A>> {
+    let mut removed: HashSet<&str> = connections
+        .iter()
+        .filter(|c| gone(c))
+        .map(|c| c.id.0.as_str())
+        .collect();
+    loop {
+        let more: Vec<&str> = connections
+            .iter()
+            .filter(|c| !removed.contains(c.id.0.as_str()))
+            .filter(|c| {
+                removed.contains(c.source_id.0.as_str()) || removed.contains(c.target_id.0.as_str())
+            })
+            .map(|c| c.id.0.as_str())
+            .collect();
+        if more.is_empty() {
+            break;
+        }
+        removed.extend(more);
+    }
+    connections
+        .iter()
+        .filter(|c| !removed.contains(c.id.0.as_str()))
+        .cloned()
+        .collect()
+}
+
 /// The longest element name.
 pub const LABEL_MAX: usize = 100;
 
@@ -857,9 +898,16 @@ impl<T: DiagramType> Engine<T> {
                 .cloned()
                 .collect(),
             connections: if arrows {
-                self.connections
+                // Those between two it keeps, and those on one of those.
+                let between: Vec<&Conn<T>> = self
+                    .connections
                     .iter()
                     .filter(|c| keep(&c.source_id) && keep(&c.target_id))
+                    .collect();
+                let kept = |id: &ElementId| keep(id) || between.iter().any(|c| c.id.0 == id.0);
+                self.connections
+                    .iter()
+                    .filter(|c| kept(&c.source_id) && kept(&c.target_id))
                     .cloned()
                     .collect()
             } else {
@@ -2212,17 +2260,58 @@ impl<T: DiagramType> Engine<T> {
         self.announcement = format!("{} removed.", element.label);
     }
 
-    /// Removes the arrows to and from an element.
+    /// Removes the arrows to and from an element, and the arrows on those.
     pub fn remove_connections_of(&mut self, id: &ElementId) {
         let before = self.connections.len();
-        let remaining: Vec<Conn<T>> = self
-            .connections
-            .iter()
-            .filter(|c| c.source_id != *id && c.target_id != *id)
-            .cloned()
-            .collect();
+        let remaining = without_arrows_on(&self.connections, |c| {
+            c.source_id == *id || c.target_id == *id
+        });
         if remaining.len() != before {
             self.set_connections(remaining);
+        }
+    }
+
+    /// The arrow an end that isn't an element is on, where the type has `ARROWS_ON_ARROWS`.
+    pub fn arrow_end(&self, id: &ElementId) -> Option<&Conn<T>> {
+        if !T::ARROWS_ON_ARROWS || self.element(id).is_some() {
+            return None;
+        }
+        self.connections.iter().find(|c| c.id.0 == id.0)
+    }
+
+    /// What an arrow's end is called: its element's name, or, for an arrow on another, such as
+    /// "Relationship: Server → Portal".
+    pub fn end_label(&self, id: &ElementId) -> String {
+        if let Some(label) = self.label_of(id) {
+            return label.to_owned();
+        }
+        match self.arrow_end(id) {
+            Some(c) => format!(
+                "{}: {} → {}",
+                T::ID.arrow_noun().one_capitalized(),
+                self.label_of(&c.source_id).unwrap_or("?"),
+                self.label_of(&c.target_id).unwrap_or("?")
+            ),
+            None => "?".to_owned(),
+        }
+    }
+
+    /// Whether an arrow from `source` to `target` could end on an arrow: one of them an
+    /// element, the other an arrow between two elements that isn't to or from it.
+    fn can_connect_to_arrow(&self, source: &ElementId, target: &ElementId) -> bool {
+        let joins_elements = |c: &Conn<T>| {
+            self.element(&c.source_id).is_some() && self.element(&c.target_id).is_some()
+        };
+        let clear_of =
+            |c: &Conn<T>, element: &ElementId| c.source_id != *element && c.target_id != *element;
+        match (self.arrow_end(source), self.arrow_end(target)) {
+            (None, Some(c)) => {
+                self.element(source).is_some() && joins_elements(c) && clear_of(c, source)
+            }
+            (Some(c), None) => {
+                self.element(target).is_some() && joins_elements(c) && clear_of(c, target)
+            }
+            _ => false,
         }
     }
 
@@ -2235,7 +2324,7 @@ impl<T: DiagramType> Engine<T> {
     pub fn can_connect(&self, source: &ElementId, target: &ElementId) -> bool {
         match (self.laid(source), self.laid(target)) {
             (Some(s), Some(t)) => T::can_connect(self, s, t),
-            _ => false,
+            _ => self.can_connect_to_arrow(source, target),
         }
     }
 
@@ -2251,11 +2340,9 @@ impl<T: DiagramType> Engine<T> {
                 .connections
                 .iter()
                 .any(|c| c.source_id == *source && c.target_id == *target);
-        if duplicate
-            || (source == target && !T::SELF_ARROWS)
-            || self.element(source).is_none()
-            || self.element(target).is_none()
-        {
+        let ends_exist = (self.element(source).is_some() && self.element(target).is_some())
+            || self.can_connect_to_arrow(source, target);
+        if duplicate || (source == target && !T::SELF_ARROWS) || !ends_exist {
             return None;
         }
         let props = T::new_arrow(self, source, target);
@@ -2278,12 +2365,7 @@ impl<T: DiagramType> Engine<T> {
         let Some(connection) = self.connection(id).cloned() else {
             return;
         };
-        let remaining = self
-            .connections
-            .iter()
-            .filter(|c| c.id != *id)
-            .cloned()
-            .collect();
+        let remaining = without_arrows_on(&self.connections, |c| c.id == *id);
         self.set_connections(remaining);
         if self.selected_connection.as_ref() == Some(id) {
             self.selected_connection = None;
@@ -2363,8 +2445,8 @@ impl<T: DiagramType> Engine<T> {
         format!(
             "{} from {} to {}",
             T::ID.arrow_noun().one_capitalized(),
-            self.label_of(source).unwrap_or("?"),
-            self.label_of(target).unwrap_or("?")
+            self.end_label(source),
+            self.end_label(target)
         )
     }
 
@@ -2400,19 +2482,39 @@ impl<T: DiagramType> Engine<T> {
             })
             .collect();
         options.sort_by_key(|o| o.1.to_lowercase());
+        // Then the arrows it could end on, after the elements.
+        if T::ARROWS_ON_ARROWS {
+            let id = selected.id();
+            options.extend(
+                self.connections
+                    .iter()
+                    .map(|c| ElementId(c.id.0.clone()))
+                    .filter(|end| !existing.contains(end) && self.can_connect_to_arrow(id, end))
+                    .map(|end| {
+                        let label = self.end_label(&end);
+                        (end, label)
+                    }),
+            );
+        }
         options
     }
 
     /// The topmost element at `point` that `source` can point to.
     pub fn connect_target_at(&self, source: &ElementId, point: Point) -> Option<ElementId> {
-        let source = self.laid(source)?;
-        self.layout
+        let laid = self.laid(source)?;
+        let element = self
+            .layout
             .iter()
             .rev()
             .find(|e| {
-                T::can_connect(self, source, e) && T::connect_area(self, e).contains_point(point)
+                T::can_connect(self, laid, e) && T::connect_area(self, e).contains_point(point)
             })
-            .map(|e| e.id().clone())
+            .map(|e| e.id().clone());
+        // Off any element, an arrow's line it can end on.
+        element.or_else(|| {
+            let line = ElementId(T::arrow_at(self, point)?.0);
+            self.can_connect_to_arrow(source, &line).then_some(line)
+        })
     }
 
     /// Whether the arrow `id`'s `end` can be moved onto `element`: the type allows an arrow
@@ -2533,10 +2635,7 @@ impl<T: DiagramType> Engine<T> {
             .filter(|c| c.source_id == *id || c.target_id == *id)
             .map(|c| {
                 let outgoing = c.source_id == *id;
-                let other = self
-                    .label_of(if outgoing { &c.target_id } else { &c.source_id })
-                    .unwrap_or_default()
-                    .to_owned();
+                let other = self.end_label(if outgoing { &c.target_id } else { &c.source_id });
                 (c, outgoing, other)
             })
             .collect()

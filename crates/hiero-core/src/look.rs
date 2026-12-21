@@ -309,6 +309,9 @@ pub struct ArrowLook {
     /// The shapes at its start and end in place of an arrowhead, such as an ArchiMate
     /// composition's diamond at its start. Unset, it has the usual head.
     pub ends: Option<(Option<RelationEnd>, Option<RelationEnd>)>,
+    /// Text beside its start and end, such as an ArchiMate relationship's multiplicities,
+    /// `1` and `0..*`.
+    pub end_texts: (Option<String>, Option<String>),
 }
 
 /// An arrow's label that can be moved along its line: its text, caption, or tag, or a
@@ -1719,6 +1722,27 @@ pub fn draw_arrows(
         nodes.extend(tag_nodes(tag, 3.0, weight));
     }
     for a in arrows {
+        let ends = [(&a.end_texts.0, true), (&a.end_texts.1, false)];
+        for (text, start) in ends {
+            let Some(text) = text.as_ref().filter(|t| !t.is_empty()) else {
+                continue;
+            };
+            let polyline = a
+                .geometry
+                .as_ref()
+                .map_or_else(|| vec![a.from, a.to], |g| g.polyline.clone());
+            if let Some((at, anchor)) = crate::archimate::end_text_at(&polyline, start) {
+                nodes.push(Node::Text {
+                    at,
+                    anchor,
+                    size: ARROW_LABEL_SIZE,
+                    weight: Weight::Regular,
+                    text: text.clone(),
+                    fill: None,
+                    halo: Some((BACKGROUND.into(), 3.0)),
+                });
+            }
+        }
         if let Some(caption) = &a.caption {
             nodes.extend(caption.nodes(a.caption_at(), BACKGROUND, measure));
         }

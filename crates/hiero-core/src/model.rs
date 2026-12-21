@@ -217,6 +217,7 @@ impl DiagramTypeId {
         match self {
             Self::C4 => &["compact", "structurizrView"],
             Self::C4Model => &["workspace"],
+            Self::Archimate => &["showDomainLetters"],
             _ => &[],
         }
     }

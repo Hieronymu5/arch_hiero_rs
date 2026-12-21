@@ -506,6 +506,7 @@ pub fn drawn_arrows(
                     label_position: eng.label_position_of(c, LabelPart::Label),
                     transformation_position,
                     ends: None,
+                    end_texts: (None, None),
                 },
                 route,
                 bend: Bendable { geometry, base },

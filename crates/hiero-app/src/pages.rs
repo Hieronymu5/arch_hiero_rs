@@ -2571,6 +2571,17 @@ impl App {
         ) {
             self.compact_field(ui);
         }
+        if meta.diagram_type == hiero_core::model::DiagramTypeId::Archimate {
+            ui.add_space(14.0);
+            field_label(ui, "Domain letters", false);
+            ui.label(
+                RichText::new(
+                    "Shows each element's domain in its top-left corner: M, S, C, B, A, T, or I.",
+                )
+                .weak(),
+            );
+            ui.checkbox(&mut self.form.domain_letters, "Show domain letters");
+        }
         if !ops.color_fields().is_empty() {
             ui.add_space(14.0);
             field_label(ui, "Colors", false);
@@ -2902,6 +2913,8 @@ impl App {
                 ..TagsForm::default()
             },
             c4: crate::structurizr_tab::C4Form::of(&open.record),
+            domain_letters: open.record.fields.get(crate::app::DOMAIN_LETTERS)
+                == Some(&serde_json::Value::Bool(true)),
             removed: open.removals.clone(),
             from_viewing,
         };

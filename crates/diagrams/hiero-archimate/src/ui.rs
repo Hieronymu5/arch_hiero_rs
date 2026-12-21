@@ -12,7 +12,7 @@ use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
 use crate::model::{
     AccessType, Archimate, ArchimateArrow, ArchimateKind, INFLUENCE_MAX, JunctionType, LABEL_MAX,
-    Relation,
+    MULTIPLICITY_MAX, Relation,
 };
 use crate::rules::{arrow_title, normalized_arrow};
 use crate::scene::{drawn_arrows, scene_of};
@@ -36,6 +36,21 @@ fn change_arrow(
 
 impl DiagramView for Archimate {
     const HELP: &'static str = crate::HELP;
+
+    /// Its symbol, in its domain's colour, outlined in black.
+    fn palette_icon(
+        _eng: &Engine<Self>,
+        entry: &'static KindInfo<ArchimateKind>,
+    ) -> Option<Vec<hiero_core::scene::Node>> {
+        let kind = entry.kind;
+        let colors = kind.colors();
+        Some(hiero_core::archimate::palette_icon(
+            kind.shape(None),
+            kind.icon(),
+            colors.fill,
+            colors.border,
+        ))
+    }
 
     /// Its domain's fill: their borders are all black.
     fn palette_color(
@@ -140,17 +155,19 @@ impl DiagramView for Archimate {
     fn arrow_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, connection: &Conn<Self>) {
         let id = connection.id.clone();
         let current = connection.props.clone();
-        let options: Vec<(Relation, String)> = Relation::ALL
-            .into_iter()
-            .map(|r| (r, r.label().to_owned()))
+        let groups: Vec<(&str, Vec<(Relation, String)>)> = Relation::GROUPS
+            .iter()
+            .map(|(heading, kinds)| {
+                let options = kinds.iter().map(|r| (*r, r.label().to_owned())).collect();
+                (*heading, options)
+            })
             .collect();
-        if let Some(Some(relation)) = widgets::select(
+        if let Some(relation) = widgets::select_grouped(
             ui,
             cx.arrow_field_id(&id, "relationType"),
             "Relationship",
-            &Some(current.relation_type),
-            None,
-            &options,
+            &current.relation_type,
+            &groups,
         ) {
             let arrow = ArchimateArrow {
                 relation_type: relation,
@@ -220,6 +237,35 @@ impl DiagramView for Archimate {
                 ..current.clone()
             };
             change_arrow(cx, &id, &current, arrow, "label");
+        }
+        for (key, name, text) in [
+            (
+                "sourceMultiplicity",
+                "Source multiplicity",
+                &current.source_multiplicity,
+            ),
+            (
+                "targetMultiplicity",
+                "Target multiplicity",
+                &current.target_multiplicity,
+            ),
+        ] {
+            if let Some(v) = text_field(
+                ui,
+                cx.arrow_field_id(&id, key),
+                name,
+                text.as_deref().unwrap_or_default(),
+                false,
+                |t| validate_length(name, t, MULTIPLICITY_MAX),
+            ) {
+                let mut arrow = current.clone();
+                if key == "sourceMultiplicity" {
+                    arrow.source_multiplicity = Some(v);
+                } else {
+                    arrow.target_multiplicity = Some(v);
+                }
+                change_arrow(cx, &id, &current, arrow, key);
+            }
         }
         cx.routing_field(ui, connection);
     }

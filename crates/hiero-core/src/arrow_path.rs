@@ -1510,6 +1510,11 @@ fn closest_on_segment(a: Point, b: Point, target: Point) -> (Point, f64) {
     (Point::new(a.x + dx * t, a.y + dy * t), t)
 }
 
+/// How far `target` is from the line through `points`.
+pub fn distance_from_polyline(points: &[Point], target: Point) -> f64 {
+    distance_to_polyline(points, target).2
+}
+
 /// The point on `points` nearest `target`, the piece it's on, and how far it is.
 fn distance_to_polyline(points: &[Point], target: Point) -> (Point, usize, f64) {
     match points {

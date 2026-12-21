@@ -67,17 +67,38 @@ hand. A new one starts as the one ArchiMate most often means between the two kin
 | Specialization | solid | – | open triangle |
 | Association | solid | – | half arrowhead when directed |
 
+A relationship can also start or end on another one between two elements, such as an
+association from a business object to the flow it's carried on. Its end meets that line, at
+the point nearest its element, kept a fifth of the way clear of the line's ends, and they meet
+in a T, with no jump. Removing the relationship, or an element at its ends, removes those on
+it. In a file, the end holds the other relationship's id.
+
+Each end can have a multiplicity (at most 12 characters, such as `1` or `0..*`): 20 px along
+from the end, below a level line or to the right of an upright one.
+
 Its label (at most 60 characters) sits on the middle of its line and can be moved along it;
 an influence's strength (at most 12, such as `+` or `--`) comes before it. Its properties
-offer its kind, then an access's direction (Write, Read, Read / Write, or Unspecified), an
-influence's strength, or whether an association is directed, then its label and line.
+offer its kind, from a menu grouped into Structural, Dependency, Dynamic, and Other, then an
+access's direction (Write, Read, Read / Write, or Unspecified), an influence's strength, or
+whether an association is directed, then its label, its Source multiplicity and Target
+multiplicity, and its line.
+
+## Domain letters
+
+A diagram can show each element's domain letter in its top-left corner (11 px, semibold, in
+its border's colour): M for motivation, S strategy, C common, B business, A application, T
+technology, and I implementation & migration. Junctions have none. It's turned on and off with
+the toolbar's Domain letters button while nothing is selected, or Settings' Appearance; in a
+file it's the diagram's `showDomainLetters: true`, left out when off.
 
 ## Export
 
 - **SVG:** the scene; each relationship's ends are drawn as shapes of their own, not markers.
 - **draw.io:** elements are draw.io's ArchiMate 3 shapes (`mxgraph.archimate3.application`
   with its `appType` and `archiType`), a junction an ellipse; relationships edges with
-  draw.io's arrows for their ends (`diamondThin`, `oval`, `block`, `open`, `openAsync`).
+  draw.io's arrows for their ends (`diamondThin`, `oval`, `block`, `open`, `openAsync`);
+  multiplicities are labels on their edge near each end, a domain letter a text cell in its
+  element, and a relationship on another ends at a point on its line.
 
 ## Stored data
 
@@ -90,8 +111,11 @@ influence's strength, or whether an association is directed, then its label and 
   "accessType": "read",       // access only: "read" | "read-write" | "none"; omit for write
   "influenceStrength": "+",   // influence only
   "directed": true,           // association only
+  "sourceMultiplicity": "1", "targetMultiplicity": "0..*",
   "label": "reads", "labelPosition": 30, "routing": "elbow", "vertices": [{ "x": 0, "y": 0 }]
 }
+// diagram
+{ "showDomainLetters": true }  // omit when off
 ```
 
 Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateArrow>`.
@@ -107,7 +131,10 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
 - [x] Straight, elbowed, and curved relationships, with corners, crossing with jumps
 - [x] SVG and draw.io (ArchiMate 3 shapes) export
 - [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`
-- [ ] Relationships to and from relationships (such as an association to a flow)
-- [ ] Multiplicity at either end of a relationship
-- [ ] Domain letters (M, S, C, B, A, T, I) in elements' corners, turned on for the diagram
-- [ ] The relationship menu grouped into Structural, Dependency, Dynamic, and Other
+- [x] Relationships to and from relationships (such as an association to a flow): drawn
+  onto its line, offered under Add relationship to and when dropped on a line, removed with it
+- [x] Multiplicity at either end of a relationship
+- [x] Domain letters (M, S, C, B, A, T, I) in elements' corners, turned on for the diagram
+  from the toolbar (with nothing selected) or Settings' Appearance
+- [x] The relationship menu grouped into Structural, Dependency, Dynamic, and Other
+- [x] Each kind's symbol, in its domain's colour, in the palette
