@@ -1992,6 +1992,7 @@ dependencies = [
  "hiero-physical",
  "hiero-sequence",
  "hiero-store",
+ "roxmltree 0.21.2",
  "serde",
  "serde_json",
  "zip",

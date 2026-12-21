@@ -1,5 +1,6 @@
 //! What an import was given, read, following the prototype's `import-files.ts`: one of the
-//! app's diagram zips, or a Structurizr workspace, from a `workspace.dsl` or `workspace.json`,
+//! app's diagram zips, an Open Group ArchiMate Model Exchange `.xml` (alone or in a zip), read
+//! as diagrams, or a Structurizr workspace, from a `workspace.dsl` or `workspace.json`,
 //! picked alone or with the files it includes, or in a zip. A DSL with a `workspace.json`
 //! beside it takes its layout from that, as Structurizr does.
 
@@ -10,6 +11,7 @@ use hiero_core::structurizr::dsl::{DslFile, parse_dsl, text::to_base64};
 use hiero_core::structurizr::layout::merge_layout;
 use hiero_core::structurizr::{Workspace, read_workspace_json};
 
+use crate::archimate_xml::{is_archimate_xml, read_archimate_xml};
 use crate::{DiagramFile, read_diagram_files};
 
 /// A Structurizr workspace, read from the files picked.
@@ -27,10 +29,11 @@ pub struct WorkspaceSource {
     pub has_layout: bool,
 }
 
-/// What the picked files hold.
+/// What the picked files hold: diagrams, with what wasn't imported as it was, a sentence each,
+/// or a workspace.
 #[derive(Debug, Clone, PartialEq)]
 pub enum ImportSource {
-    Diagram(Box<DiagramFile>),
+    Diagram(Box<DiagramFile>, Vec<String>),
     Workspace(Box<WorkspaceSource>),
 }
 
@@ -49,14 +52,24 @@ pub fn read_import_files(files: &[(String, Vec<u8>)]) -> Result<ImportSource, St
     let Some((first, bytes)) = files.first() else {
         return Err("No file was chosen.".into());
     };
+    if files.len() == 1 && is(first, "xml") {
+        return read_archimate_xml_file(first, bytes);
+    }
     // A file that's neither a workspace's DSL nor its JSON is read as a zip, which says if it
     // isn't one.
     if zips > 0 || (files.len() == 1 && !is(first, "dsl") && !is(first, "json")) {
         let entries = zip_entries(bytes).map_err(|e| e.0)?;
         if entries.iter().any(|(n, _)| n == DIAGRAM_FILE_ENTRY) {
             return read_diagram_files(bytes)
-                .map(|d| ImportSource::Diagram(Box::new(d)))
+                .map(|d| ImportSource::Diagram(Box::new(d), Vec::new()))
                 .map_err(|e| e.0);
+        }
+        // A zip of one ArchiMate model exchange file.
+        let mut xml = entries.iter().filter(|(n, _)| is(n, "xml"));
+        if let (Some((path, bytes)), None) = (xml.next(), xml.next())
+            && std::str::from_utf8(bytes).is_ok_and(is_archimate_xml)
+        {
+            return read_archimate_xml_file(path.rsplit('/').next().unwrap_or(path), bytes);
         }
         return read_workspace(
             &entries,
@@ -67,6 +80,13 @@ pub fn read_import_files(files: &[(String, Vec<u8>)]) -> Result<ImportSource, St
         files,
         "The files hold no Structurizr .dsl or .json workspace.",
     )
+}
+
+/// The ArchiMate model exchange file `name`, holding `bytes`, read as diagrams.
+fn read_archimate_xml_file(name: &str, bytes: &[u8]) -> Result<ImportSource, String> {
+    let text = std::str::from_utf8(bytes).map_err(|_| format!("{name} isn’t UTF-8 text."))?;
+    let read = read_archimate_xml(text, &hiero_core::model::now_rfc3339())?;
+    Ok(ImportSource::Diagram(Box::new(read.file), read.warnings))
 }
 
 /// The workspace among `files`: `workspace.dsl`, nearest the top, else the only `.dsl`, else

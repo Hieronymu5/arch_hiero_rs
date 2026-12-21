@@ -66,6 +66,7 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator"] }
 # Not used in code: hiero-app asks for the features rmcp turns on (see its Cargo.toml).
 indexmap = { version = "2", features = ["serde"] }
+roxmltree = "0.21"
 tracing = "0.1"
 
 [workspace.lints.rust]

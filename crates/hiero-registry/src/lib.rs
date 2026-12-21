@@ -2,6 +2,7 @@
 //! UI: new content, validation, layout, scenes and exports, and the edits agents make. The app
 //! and the MCP server both use it, so a new diagram type is added in one place.
 
+pub mod archimate_xml;
 pub mod c4_model;
 pub mod c4_model_edit;
 pub mod edit;
@@ -653,10 +654,17 @@ pub struct DiagramFile {
 /// diagram before it.
 pub fn read_diagram_files(bytes: &[u8]) -> Result<DiagramFile, DiagramFileError> {
     let (top, subs) = read_zip_files(bytes)?;
-    let diagram = diagram_from_file(&top)?;
+    diagram_files_from(&top, &subs)
+}
+
+/// The diagram file `top`, and the files of its sub diagrams, `subs`, each checked as
+/// `diagram_from_file` checks it. Each sub diagram must be one of the diagram's, or of a sub
+/// diagram before it.
+pub fn diagram_files_from(top: &Value, subs: &[Value]) -> Result<DiagramFile, DiagramFileError> {
+    let diagram = diagram_from_file(top)?;
     let mut ids: BTreeSet<DiagramId> = BTreeSet::from([diagram.meta.id.clone()]);
     let mut sub_diagrams = Vec::with_capacity(subs.len());
-    for file in &subs {
+    for file in subs {
         let name = file["diagram"]["name"].as_str().unwrap_or("?");
         let at = |message: &str| DiagramFileError(format!("The sub diagram “{name}”: {message}"));
         let sub = diagram_from_file(file).map_err(|e| at(&e.0))?;

@@ -1430,12 +1430,16 @@ impl App {
         self.refresh_list();
     }
 
-    /// Imports a diagram's zip, or a Structurizr workspace, asking how to import it first. A
+    /// Imports a diagram's zip, an Open Group ArchiMate model exchange file (`.xml`), whose views
+    /// become diagrams, or a Structurizr workspace, asking how to import it first. A
     /// workspace's DSL can be picked with the files it includes, and the `workspace.json`
     /// that holds its layout.
     pub fn import(&mut self) {
         let Some(paths) = rfd::FileDialog::new()
-            .add_filter("Diagram or Structurizr workspace", &["zip", "json", "dsl"])
+            .add_filter(
+                "Diagram, ArchiMate XML, or Structurizr workspace",
+                &["zip", "xml", "json", "dsl"],
+            )
             .add_filter("All files", &["*"])
             .set_title("Import diagram")
             .pick_files()
@@ -1473,8 +1477,22 @@ impl App {
         let result =
             files.and_then(|files| hiero_registry::import_files::read_import_files(&files));
         match result {
-            Ok(hiero_registry::import_files::ImportSource::Diagram(read)) => {
+            Ok(hiero_registry::import_files::ImportSource::Diagram(read, warnings)) => {
                 self.import_files(*read, &file, &[]);
+                // What wasn't imported as it was, such as an ArchiMate XML's unknown types.
+                if let Some(Outcome {
+                    message,
+                    error: false,
+                }) = self.outcome.as_mut()
+                    && let Some(first) = warnings.first()
+                {
+                    message.push_str(&match warnings.len() {
+                        1 => format!(" 1 thing wasn’t imported as it was: {first}"),
+                        n => {
+                            format!(" {n} things weren’t imported as they were, the first: {first}")
+                        }
+                    });
+                }
             }
             Ok(hiero_registry::import_files::ImportSource::Workspace(source)) => {
                 self.dialog = Some(Dialog::StructurizrImport(Box::new(

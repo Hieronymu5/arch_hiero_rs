@@ -101,7 +101,32 @@ file it's the diagram's `showDomainLetters: true`, left out when off.
   with its `appType` and `archiType`), a junction an ellipse; relationships edges with
   draw.io's arrows for their ends (`diamondThin`, `oval`, `block`, `open`, `openAsync`);
   multiplicities are labels on their edge near each end, a domain letter a text cell in its
-  element, and a relationship on another ends at a point on its line.
+  element, and a relationship on another ends at a point on its line. Realization,
+  specialization, and serving heads are a little larger than draw.io's own (`endSize` 12, 12,
+  and 10).
+
+## Import from ArchiMate XML
+
+Import Diagram (and the MCP server's `import_diagram`) also reads an Open Group ArchiMate 3
+Model Exchange file (`.xml`, as Archi and other tools export it), or a `.zip` holding one and
+no `diagram.json` (`hiero-registry`'s `archimate_xml.rs`, after the prototype's
+`archimate-xml-import.ts`):
+
+- A model with one view becomes an ArchiMate diagram; a model with more becomes a Conceptual -
+  High Level overview named after the model, with a block for each view, which opens the
+  view's diagram, a sub diagram of the overview. Blocks are grouped by the view's folder under
+  the model's Views, or by the domain at least 60% of its elements are in (Cross-Layer &
+  Overview otherwise), the groups in two columns.
+- Elements keep their places and sizes, 1.2 times larger (at least 120 × 60), and their
+  nesting where ArchiMate 4 allows it. Types ArchiMate 4 merged become the common kinds (an
+  application service a service, a business interaction a process), a constraint a
+  requirement, a contract or representation a business object, a gap an assessment; notes,
+  groups, and unknown types become groupings.
+- Relationships keep their type, name, access, influence strength, direction, and bendpoints
+  (as elbowed corners). Self references and a second relationship between the same two
+  elements are left out.
+- What wasn't imported as it was is listed after the import. Diagram ids come from the model's
+  and view's identifiers, so importing the file again updates the diagrams it made.
 
 ## Stored data
 
@@ -143,3 +168,5 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
 - [x] Each kind's symbol, in its domain's colour, in the palette
 - [x] Domains in the palette open and close, all closed at first, with Filter elements above
   them
+- [x] Larger realization, specialization, and serving heads
+- [x] Import an Open Group ArchiMate XML file: one view a diagram, several under an overview
