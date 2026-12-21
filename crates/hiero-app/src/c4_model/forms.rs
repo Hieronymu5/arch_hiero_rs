@@ -20,7 +20,7 @@ use hiero_core::structurizr::model::views::{
 };
 use hiero_core::structurizr::workspace::InteractionStyle;
 use hiero_editor::theme::page_button;
-use hiero_editor::widgets::{heading, properties_header, select, text_field};
+use hiero_editor::widgets::{properties_header, properties_heading, select, text_field};
 
 use super::{ModelEditor, is_instance};
 
@@ -526,7 +526,7 @@ impl ModelEditor {
             .filter(|r| r.source_id == id || r.destination_id == id)
             .collect();
         ui.add_space(12.0);
-        heading(ui, "Relationships");
+        properties_heading(ui, "Relationships");
         if own.is_empty() {
             ui.label(RichText::new("None yet.").weak());
         }
@@ -668,7 +668,7 @@ impl ModelEditor {
         ui.add_space(6.0);
         ui.separator();
         ui.add_space(2.0);
-        heading(ui, "Look");
+        properties_heading(ui, "Look and Feel");
         let tags = index_model(ws)
             .element(id)
             .map(|e| e.tags.clone())

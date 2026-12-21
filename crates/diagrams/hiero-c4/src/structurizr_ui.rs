@@ -6,7 +6,7 @@ use egui::{Id, RichText, Ui};
 use hiero_core::color::contrast_ratio;
 use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{
-    self, color_swatch, heading, perspectives_field, text_field, validate_url,
+    self, color_swatch, perspectives_field, properties_heading, text_field, validate_url,
 };
 
 use crate::model::{BorderStyle, C4Props, Color, ExtraShape, ModelDetails};
@@ -16,7 +16,7 @@ const READABLE_CONTRAST: f64 = 4.5;
 /// The text an element's text is drawn in when it sets none.
 const DARK_TEXT: &str = "#1b1f24";
 
-/// The Look section of an element's properties: its shape, unless it's a boundary, which has
+/// The Look and Feel section of an element's properties: its shape, unless it's a boundary, which has
 /// none of its own; its own fill, border, and text colours, warning when the text would be hard
 /// to read; its border; its opacity; and its icon. `kind_shape` names the shape its kind gives
 /// it. Changes `props` and returns whether anything changed.
@@ -29,7 +29,7 @@ pub fn look_section(
 ) -> bool {
     let mut changed = false;
     ui.add_space(5.0);
-    heading(ui, "Look");
+    properties_heading(ui, "Look and Feel");
     if can_change_shape {
         let options: Vec<(ExtraShape, String)> = ExtraShape::ALL
             .iter()
@@ -150,7 +150,7 @@ pub fn look_section(
 /// each a name, description, value, and link. Returns the details changed, if they are.
 pub fn details_section(ui: &mut Ui, id: Id, details: &ModelDetails) -> Option<ModelDetails> {
     ui.add_space(5.0);
-    heading(ui, "Structurizr");
+    properties_heading(ui, "Structurizr");
     details_fields(ui, id, details, "Structurizr tags")
 }
 

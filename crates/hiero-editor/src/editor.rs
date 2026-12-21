@@ -32,7 +32,7 @@ use crate::theme::{
     page_button, palette, palette_button, palette_button_with_room, selection_color,
 };
 use crate::view::{View, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP};
-use crate::widgets::{self, heading, select, text_field};
+use crate::widgets::{self, PROPERTIES_ITEM_SIZE, heading, properties_heading, select, text_field};
 
 mod inline;
 mod tags;
@@ -2260,7 +2260,7 @@ impl<T: DiagramView> Editor<T> {
             // the diagram's tags, ticked for those it's in.
             if T::ID.tags_hold_arrows() && !self.tag.tags.is_empty() {
                 ui.add_space(5.0);
-                heading(ui, "Tags");
+                properties_heading(ui, "Tags");
                 for tag in &self.tag.tags {
                     let mut on = connection.tags.contains(&tag.id);
                     if ui.checkbox(&mut on, &tag.name).changed() {
@@ -2282,30 +2282,57 @@ impl<T: DiagramView> Editor<T> {
             T::element_properties(ui, &mut cx, &element);
             focus_name_id = Some(cx.field_id(element.id(), "label").with("edit"));
             ui.add_space(5.0);
-            heading(ui, "Diagram");
+            properties_heading(ui, "Link to Diagram");
             // A link to a diagram that's gone counts as none.
             match self.opens(&element.el) {
                 Some((id, name)) => {
-                    ui.label(RichText::new(name).strong());
-                    ui.horizontal_wrapped(|ui| {
-                        if page_button(ui, "Edit diagram", false)
-                            .on_hover_text("Open it to change it")
-                            .clicked()
-                        {
-                            request = Some(DiagramRequest::Open {
-                                diagram: id.clone(),
-                                viewing: false,
-                            });
-                        }
-                        if page_button(ui, "Remove link", false)
-                            .on_hover_text("Stop this element opening it. The diagram is kept.")
-                            .clicked()
-                        {
-                            link = Some((element.id().clone(), None));
-                        }
+                    // The diagram's name, which opens it, with Unlink on its right.
+                    ui.horizontal(|ui| {
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if page_button(ui, "Unlink", false)
+                                .on_hover_text("Stop this element opening it. The diagram is kept.")
+                                .clicked()
+                            {
+                                link = Some((element.id().clone(), None));
+                            }
+                            ui.with_layout(
+                                egui::Layout::left_to_right(egui::Align::Center),
+                                |ui| {
+                                    if ui
+                                        .link(RichText::new(name).size(PROPERTIES_ITEM_SIZE))
+                                        .on_hover_text("Open it to change it")
+                                        .clicked()
+                                    {
+                                        request = Some(DiagramRequest::Open {
+                                            diagram: id.clone(),
+                                            viewing: false,
+                                        });
+                                    }
+                                },
+                            );
+                        });
                     });
                 }
                 None => {
+                    let mut options: Vec<(DiagramId, String)> = self
+                        .diagram_names
+                        .iter()
+                        .map(|(id, name)| (id.clone(), name.clone()))
+                        .collect();
+                    options.sort_by_cached_key(|(id, name)| (name.to_lowercase(), id.clone()));
+                    if !options.is_empty() {
+                        if let Some(Some(chosen)) = select(
+                            ui,
+                            cx.field_id(element.id(), "link-diagram"),
+                            "",
+                            &None,
+                            Some("Select a diagram"),
+                            &options,
+                        ) {
+                            link = Some((element.id().clone(), Some(chosen)));
+                        }
+                        ui.add_space(6.0);
+                    }
                     if page_button(ui, "Add diagram", false)
                         .on_hover_text("Create a sub diagram that opens from this element")
                         .clicked()
@@ -2315,32 +2342,13 @@ impl<T: DiagramView> Editor<T> {
                             name: element.el.label.clone(),
                         });
                     }
-                    let mut options: Vec<(DiagramId, String)> = self
-                        .diagram_names
-                        .iter()
-                        .map(|(id, name)| (id.clone(), name.clone()))
-                        .collect();
-                    options.sort_by_cached_key(|(id, name)| (name.to_lowercase(), id.clone()));
-                    if !options.is_empty() {
-                        ui.add_space(4.0);
-                        if let Some(Some(chosen)) = select(
-                            ui,
-                            cx.field_id(element.id(), "link-diagram"),
-                            "Link to a diagram",
-                            &None,
-                            Some("Select a diagram"),
-                            &options,
-                        ) {
-                            link = Some((element.id().clone(), Some(chosen)));
-                        }
-                    }
                 }
             }
             // A checkbox for each of the diagram's tags, ticked for those it's in, unless its
             // tags hold its arrows.
             if !self.tag.tags.is_empty() && !T::ID.tags_hold_arrows() {
                 ui.add_space(5.0);
-                heading(ui, "Tags");
+                properties_heading(ui, "Tags");
                 for tag in &self.tag.tags {
                     let mut on = element.el.tags.contains(&tag.id);
                     if ui.checkbox(&mut on, &tag.name).changed() {
@@ -2353,13 +2361,18 @@ impl<T: DiagramView> Editor<T> {
                 let can_draw = Engine::<T>::can_connect_from(&element);
                 if !arrows.is_empty() || can_draw {
                     ui.add_space(5.0);
-                    heading(ui, &T::ID.arrow_noun().many_capitalized());
+                    properties_heading(ui, &T::ID.arrow_noun().many_capitalized());
                 }
                 for (connection, outgoing, other) in arrows {
                     let title = T::arrow_title(cx.eng, connection, outgoing, &other);
-                    if ui.link(title).clicked() {
+                    if ui
+                        .link(RichText::new(title).size(PROPERTIES_ITEM_SIZE))
+                        .clicked()
+                    {
                         select_arrow = Some(connection.id.clone());
                     }
+                    // 6 pixels between them, with egui's spacing.
+                    ui.add_space(3.0);
                 }
                 if can_draw {
                     let options = cx.eng.arrow_target_options();

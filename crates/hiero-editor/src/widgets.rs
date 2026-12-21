@@ -66,7 +66,8 @@ pub fn reset_field(ui: &Ui, id: Id) {
 }
 
 /// A labelled select. `options` pairs each value with its label; `none` is the label of the
-/// empty choice, when there is one. Returns the new value when it changed.
+/// empty choice, when there is one. An empty `label` shows none, for a select its section's
+/// heading names. Returns the new value when it changed.
 pub fn select<T: Clone + PartialEq>(
     ui: &mut Ui,
     id: Id,
@@ -75,7 +76,11 @@ pub fn select<T: Clone + PartialEq>(
     none: Option<&str>,
     options: &[(T, String)],
 ) -> Option<Option<T>> {
-    self::label(ui, label, none.is_none());
+    if label.is_empty() {
+        ui.add_space(FIELD_GAP);
+    } else {
+        self::label(ui, label, none.is_none());
+    }
     let selected_text = match current {
         Some(value) => options
             .iter()
@@ -172,6 +177,44 @@ pub fn properties_header(
 pub fn heading(ui: &mut Ui, text: &str) {
     ui.add_space(4.0);
     ui.label(RichText::new(text).font(crate::fonts::bold(SECTION_HEADING_SIZE)));
+}
+
+/// The size of a section's name in a properties panel, such as Tags or Link to Diagram: the
+/// size of the relationships listed under it.
+pub const PROPERTIES_HEADING_SIZE: f32 = 13.0;
+
+/// The size of what's listed in a properties section, such as an element's relationships or
+/// the diagram it links to.
+pub const PROPERTIES_ITEM_SIZE: f32 = 13.0;
+
+/// The bar down the left of a properties section's name: the header's orange, darker in the
+/// light theme to stand out on white.
+pub fn properties_heading_bar(dark: bool) -> egui::Color32 {
+    if dark {
+        egui::Color32::from_rgb(0xe8, 0x83, 0x3a)
+    } else {
+        egui::Color32::from_rgb(0xc2, 0x65, 0x20)
+    }
+}
+
+/// A section's name in a properties panel, with a 3-pixel bar in the header's orange down its
+/// left, and 5 pixels under it.
+pub fn properties_heading(ui: &mut Ui, text: &str) {
+    ui.add_space(4.0);
+    let bar = properties_heading_bar(ui.visuals().dark_mode);
+    let row = ui
+        .horizontal(|ui| {
+            ui.add_space(9.0);
+            ui.label(RichText::new(text).font(crate::fonts::bold(PROPERTIES_HEADING_SIZE)));
+        })
+        .response
+        .rect;
+    ui.painter().rect_filled(
+        egui::Rect::from_min_size(row.min, egui::vec2(3.0, row.height())),
+        0.0,
+        bar,
+    );
+    ui.add_space(5.0);
 }
 
 /// A panel's title, such as Elements, Properties, or Tags.
@@ -417,7 +460,13 @@ pub fn perspectives_field(
     structurizr: bool,
 ) -> Option<Vec<Perspective>> {
     let mut result = None;
-    label(ui, "Perspectives", false);
+    // A section of its own, except in a C4 element's Structurizr section.
+    if structurizr {
+        label(ui, "Perspectives", false);
+    } else {
+        ui.add_space(5.0);
+        properties_heading(ui, "Perspectives");
+    }
     let mut perspectives = current.to_vec();
     let mut remove = None;
     for (i, perspective) in current.iter().enumerate() {

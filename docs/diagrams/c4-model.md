@@ -91,7 +91,7 @@ While editing:
   in its Look.
 - [x] While editing, the canvas's sidebar has two tabs, **Elements** (the palette) and
   **Properties**, as every editor's has; selecting something in the view turns it to the
-  Properties: an element's (the model's form, as on the Properties tab) with its **Look** under
+  Properties: an element's (the model's form, as on the Properties tab) with its **Look and Feel** under
   them, the shape style and the colour style it takes, from the workspace's styles, each by the
   tag it's given (shown only when the workspace has such styles); or a relationship's. The view's
   name follows the diagram's in the header, rather than above the view.
