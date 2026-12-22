@@ -42,6 +42,24 @@ domain's lighter fill and its name moves to one line across its top. A grouping,
 or a plateau holds any element but a grouping; any other element holds any but a grouping or
 a junction.
 
+### Symbol notation
+
+Twenty-five kinds can be drawn as their ArchiMate symbol in place of a box with a corner
+symbol (the element's `notation: "symbol"`), set by **Display as symbol** in Properties or the
+toolbar's button showing the kind's symbol: a role's cylinder, a process's arrow, a function's
+chevron, a service's stadium, an event's notched box, a value stream's chevron, an object's
+banded box (business and data objects), a product's tabbed box, a component's tabbed box, a
+node's 3D box, a device's screen on a stand, a facility's factory, an artifact's folded page, a
+deliverable's wavy page, a meaning's cloud, a value's oval, and a grouping's dashed frame with
+its name in a tab. These hold their name inside, clear of the symbol's edges, and arrows meet
+the oval, the stadium's flat sides, a component's body, a process's shaft, and a grouping's
+frame beside its tab. An actor's stick figure, an interface's lollipop, a location's pin, a
+collaboration's two circles, and system software's two circles are small figures with the name
+under them (12.5 px, two lines); while one holds other elements it's drawn as a box, and its
+button and checkbox are hidden. The palette always shows boxes. In draw.io, symbols are
+draw.io's own ArchiMate 3 shapes (`mxgraph.archimate3.process` and the like; `cloud`, `note`,
+`document`, an ellipse, or a stadium where it has none).
+
 ## Relationships
 
 A relationship joins any two elements, straight, elbowed, or curved, through corners set by
@@ -133,6 +151,7 @@ no `diagram.json` (`hiero-registry`'s `archimate_xml.rs`, after the prototype's
 ```jsonc
 // element props
 { "junctionType": "or" }      // junctions only; omit for And
+{ "notation": "symbol" }     // kinds with a symbol; omit for a box
 // connection props
 {
   "relationType": "access",   // omit for association
@@ -170,3 +189,7 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
   them
 - [x] Larger realization, specialization, and serving heads
 - [x] Import an Open Group ArchiMate XML file: one view a diagram, several under an overview
+- [x] Collapsed containers in an XML view (as BiZZdesign exports them) open a sub diagram of
+  what they hold
+- [x] Symbol notation: 25 kinds can be drawn as their symbol (Display as symbol in Properties,
+  or the toolbar's symbol button), in the editor, SVG, and draw.io

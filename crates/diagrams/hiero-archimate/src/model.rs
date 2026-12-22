@@ -1,7 +1,7 @@
 //! The ArchiMate 4 type: its kinds of element, in seven domains, and its eleven kinds of
 //! relationship. A port of the prototype's `model/archimate-diagram.ts`.
 
-use hiero_core::archimate::{ArchimateIcon, ArchimateShape, RelationEnd};
+use hiero_core::archimate::{ArchimateIcon, ArchimateShape, RelationEnd, Symbol};
 use hiero_core::arrow_path::Routing;
 use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
@@ -234,6 +234,55 @@ impl ArchimateKind {
         }
     }
 
+    /// The symbol it can be drawn as, in place of its box, as ArchiMate allows: none for most
+    /// motivation, strategy, and implementation kinds.
+    pub const fn symbol(self) -> Option<Symbol> {
+        Some(match self {
+            K::Role => Symbol::Role,
+            K::Collaboration => Symbol::Collaboration,
+            K::Process => Symbol::Process,
+            K::Function => Symbol::Function,
+            K::Service => Symbol::Service,
+            K::Event => Symbol::Event,
+            K::Grouping => Symbol::Grouping,
+            K::Location => Symbol::Location,
+            K::BusinessActor => Symbol::Actor,
+            K::BusinessInterface | K::ApplicationInterface | K::TechnologyInterface => {
+                Symbol::Interface
+            }
+            K::BusinessObject | K::DataObject => Symbol::Object,
+            K::Product => Symbol::Product,
+            K::ApplicationComponent => Symbol::Component,
+            K::Node => Symbol::Node,
+            K::Device => Symbol::Device,
+            K::SystemSoftware => Symbol::SystemSoftware,
+            K::Facility => Symbol::Facility,
+            K::Artifact => Symbol::Artifact,
+            K::Deliverable => Symbol::Deliverable,
+            K::Meaning => Symbol::Cloud,
+            K::Value => Symbol::Oval,
+            K::ValueStream => Symbol::ValueStream,
+            _ => return None,
+        })
+    }
+
+    /// Whether an element of this kind can be drawn as its symbol: one that's a small figure
+    /// with its name under it can't while it `holds` others.
+    pub fn can_be_symbol(self, holds: bool) -> bool {
+        self.symbol().is_some_and(|s| !(holds && s.label_below()))
+    }
+
+    /// The outline an element is drawn with: its symbol when `props` ask for it and it can
+    /// be, else its box.
+    pub fn drawn_shape(self, props: &ArchimateProps, holds: bool) -> ArchimateShape {
+        match self.symbol() {
+            Some(symbol) if props.notation.is_some() && self.can_be_symbol(holds) => {
+                ArchimateShape::Symbol(symbol)
+            }
+            _ => self.shape(props.junction_type),
+        }
+    }
+
     /// The symbol in its top-right corner: none for a junction.
     pub const fn icon(self) -> Option<ArchimateIcon> {
         use ArchimateIcon as I;
@@ -361,6 +410,13 @@ impl JunctionType {
     }
 }
 
+/// Whether an element is drawn as its kind's symbol rather than a box. Unset is a box.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Notation {
+    Symbol,
+}
+
 /// What an ArchiMate element has beyond the common fields.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -368,6 +424,9 @@ pub struct ArchimateProps {
     /// A junction's type: unset is And.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub junction_type: Option<JunctionType>,
+    /// Drawn as its kind's symbol, for a kind that has one: unset is a box.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub notation: Option<Notation>,
 }
 
 /// One of ArchiMate 4's eleven kinds of relationship.

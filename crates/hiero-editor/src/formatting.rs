@@ -1,6 +1,8 @@
 //! The formatting controls the toolbar shows while editing, for what's selected: an element's
-//! text alignment, font size, and colour, as its type offers them, and an arrow's line style.
+//! text alignment, font size, colour, and an ArchiMate element's symbol notation, as its type
+//! offers them, and an arrow's line style.
 
+use hiero_core::archimate::ArchimateIcon;
 use hiero_core::arrow_path::Routing;
 
 /// Where an element's name sits across it.
@@ -44,6 +46,9 @@ pub struct ElementFormatting {
     pub font_size: Option<(u32, Vec<(u32, String)>)>,
     /// Its colour, and the colours to choose from.
     pub color: Option<(String, Vec<ColorChoice>)>,
+    /// Whether an ArchiMate element is drawn as its symbol, for one that can be, and its
+    /// kind's corner symbol, for the button.
+    pub symbol: Option<(bool, ArchimateIcon)>,
 }
 
 /// The formatting controls for what's selected: an element's, or an arrow's line style.
@@ -60,6 +65,7 @@ impl Formatting {
         self.element.align.is_none()
             && self.element.font_size.is_none()
             && self.element.color.is_none()
+            && self.element.symbol.is_none()
             && self.routing.is_none()
     }
 }
@@ -70,5 +76,7 @@ pub enum Format {
     Align(TextAlign),
     FontSize(u32),
     Color(String),
+    /// Drawn as its symbol, or as a box.
+    Symbol(bool),
     Routing(Routing),
 }

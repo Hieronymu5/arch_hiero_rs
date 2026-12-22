@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use hiero_core::archimate::{ArchimateFigure, edge_point};
+use hiero_core::archimate::{ArchimateFigure, ArchimateShape, edge_point};
 use hiero_core::arrow_path::{AnchorContext, Bendable, End, point_along_polyline};
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
@@ -31,9 +31,12 @@ pub fn colors() -> DiagramColors {
 pub fn look_of(element: &Laid<Archimate>, holds: bool, letters: bool) -> LookElement {
     let kind = element.el.kind;
     let colors = kind.colors();
+    let shape = kind.drawn_shape(&element.el.props, holds);
     let figure = ArchimateFigure {
-        shape: kind.shape(element.el.props.junction_type),
-        icon: kind.icon(),
+        shape,
+        icon: kind
+            .icon()
+            .filter(|_| !matches!(shape, ArchimateShape::Symbol(_))),
         letter: (letters && kind != ArchimateKind::Junction).then(|| kind.domain().letter()),
         holds,
         app_type: kind.drawio_app_type(),
@@ -76,8 +79,10 @@ pub fn looks(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<LookEle
 /// circle, or clear of a motivation element's cut corners.
 fn on_outline(element: Option<&Laid<Archimate>>, side: Side, point: Point) -> Point {
     match element {
+        // A symbol whose name is under it isn't drawn as one while holding others, but its
+        // ends then meet its box as they would the symbol's.
         Some(e) => edge_point(
-            e.el.kind.shape(e.el.props.junction_type),
+            e.el.kind.drawn_shape(&e.el.props, false),
             e.rect,
             side,
             point,
@@ -384,6 +389,47 @@ mod tests {
         let drawio = to_drawio(&e, "Test", None);
         assert!(drawio.contains(r#"as="targetPoint""#), "{drawio}");
         assert!(drawio.contains(r#"edge="1" parent="1" source="d">"#));
+    }
+
+    #[test]
+    fn an_element_is_drawn_as_its_symbol_when_asked_and_able() {
+        let shape_of = |kind: &str, holds: bool| {
+            let e = Engine::<Archimate>::new(
+                serde_json::from_value(serde_json::json!([
+                    { "id": "x", "kind": kind, "notation": "symbol", "label": "X",
+                      "x": 0, "y": 0, "width": 300, "height": 200 },
+                    { "id": "in", "kind": "artifact", "label": "In",
+                      "parentId": if holds { "x" } else { "" }, "x": 40, "y": 80 },
+                ]))
+                .unwrap(),
+                Vec::new(),
+                NoColors {},
+            )
+            .with_measure(&ESTIMATE);
+            let x = e.layout().iter().find(|l| l.id().as_str() == "x").unwrap();
+            let look = look_of(x, holds, false);
+            let Shape::Archimate(figure) = look.look.shape else {
+                panic!("not ArchiMate");
+            };
+            (figure.shape, figure.icon)
+        };
+        assert_eq!(
+            shape_of("node", true),
+            (
+                ArchimateShape::Symbol(hiero_core::archimate::Symbol::Node),
+                None
+            )
+        );
+        // An actor's stick figure can't hold anything: holding, it's a box with its symbol.
+        assert_eq!(
+            shape_of("business-actor", false).0,
+            ArchimateShape::Symbol(hiero_core::archimate::Symbol::Actor)
+        );
+        let (shape, icon) = shape_of("business-actor", true);
+        assert_eq!(shape, ArchimateShape::Square);
+        assert!(icon.is_some());
+        // A kind without a symbol keeps its box.
+        assert_eq!(shape_of("goal", false).0, ArchimateShape::Chamfered);
     }
 
     #[test]

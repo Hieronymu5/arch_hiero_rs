@@ -30,11 +30,604 @@ pub enum ArchimateShape {
     JunctionAnd,
     /// An open dot: an Or junction.
     JunctionOr,
+    /// The element's own symbol, drawn whole in place of a box, as ArchiMate allows for some
+    /// kinds.
+    Symbol(Symbol),
 }
 
 impl ArchimateShape {
     pub const fn is_junction(self) -> bool {
         matches!(self, Self::JunctionAnd | Self::JunctionOr)
+    }
+}
+
+/// A kind's symbol drawn whole: most hold the element's name, but a few (`label_below`) are a
+/// small figure with the name under it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Symbol {
+    /// A dashed frame with its name in a tab at its top left.
+    Grouping,
+    /// An ellipse: a value.
+    Oval,
+    /// A thought cloud: a meaning.
+    Cloud,
+    /// A stadium: a service.
+    Service,
+    /// A notched box with a round end: an event.
+    Event,
+    /// A chevron: a value stream.
+    ValueStream,
+    /// A fat arrow: a process.
+    Process,
+    /// A chevron pointing up: a function.
+    Function,
+    /// A cylinder on its side: a role.
+    Role,
+    /// A box with a band across its top: an object.
+    Object,
+    /// A box with a tab at its top left: a product.
+    Product,
+    /// A box with two tabs on its left: a component.
+    Component,
+    /// A 3D box: a node.
+    Node,
+    /// A screen on a stand: a device.
+    Device,
+    /// A factory: a facility.
+    Facility,
+    /// A page with a folded corner: an artifact.
+    Artifact,
+    /// A page with a wavy bottom: a deliverable.
+    Deliverable,
+    /// A stick figure: an actor.
+    Actor,
+    /// A lollipop: an interface.
+    Interface,
+    /// A pin: a location.
+    Location,
+    /// Two overlapping circles: a collaboration.
+    Collaboration,
+    /// Two circles, one behind the other: system software.
+    SystemSoftware,
+}
+
+impl Symbol {
+    /// Whether its name goes under it, as the symbol's a small figure.
+    pub const fn label_below(self) -> bool {
+        matches!(
+            self,
+            Self::Actor
+                | Self::Interface
+                | Self::Location
+                | Self::Collaboration
+                | Self::SystemSoftware
+        )
+    }
+}
+
+/// A path of an element's outline: filled with the element's fill, its line colour, or
+/// nothing, and maybe dashed.
+#[derive(Debug, Clone, PartialEq)]
+pub struct OutlinePart {
+    pub d: String,
+    pub fill: PartFill,
+    pub dashed: bool,
+}
+
+/// How tall the symbol is above a name under it, in an element `height` tall.
+fn symbol_height(height: f64) -> f64 {
+    24f64.max(if height >= 72.0 {
+        height - 34.0
+    } else {
+        (height * 0.54).round()
+    })
+}
+
+/// A grouping symbol's tab, in an element `width` by `height`.
+fn grouping_tab(width: f64, height: f64) -> (f64, f64) {
+    (
+        (width - 20.0).max(40.0).min(96f64.max(width * 0.45)),
+        26f64.min(20f64.max(height * 0.22)),
+    )
+}
+
+/// A circle as a path.
+fn circle(cx: f64, cy: f64, r: f64) -> String {
+    format!(
+        "M{} {} A{r} {r} 0 1 0 {} {} A{r} {r} 0 1 0 {} {} Z",
+        n(cx - r),
+        n(cy),
+        n(cx + r),
+        n(cy),
+        n(cx - r),
+        n(cy),
+        r = n(r),
+    )
+}
+
+/// The parts of a symbol `width` by `height`, from its top-left corner, inset by half its line.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one arm a symbol, as the prototype's"
+)]
+fn symbol_parts(symbol: Symbol, width: f64, height: f64, line: f64) -> Vec<OutlinePart> {
+    let half = line / 2.0;
+    let (x0, y0) = (half, half);
+    let x1 = (x0 + 1.0).max(width - half);
+    let y1 = (y0 + 1.0).max(height - half);
+    let (w, h) = (x1 - x0, y1 - y0);
+    let part = |d: String| OutlinePart {
+        d,
+        fill: PartFill::Fill,
+        dashed: false,
+    };
+    let stroke = |d: String| OutlinePart {
+        d,
+        fill: PartFill::None,
+        dashed: false,
+    };
+    let rect = |top: f64| format!("M{} {} H{} V{} H{} Z", n(x0), n(top), n(x1), n(y1), n(x0));
+    match symbol {
+        Symbol::Grouping => {
+            let (tw, th) = grouping_tab(w, h);
+            let dashed = |d: String| OutlinePart {
+                d,
+                fill: PartFill::None,
+                dashed: true,
+            };
+            vec![
+                dashed(format!(
+                    "M{} {} V{} H{} V{} H{} V{} H{} Z",
+                    n(x0),
+                    n(y0 + th),
+                    n(y0),
+                    n(x0 + tw),
+                    n(y0 + th),
+                    n(x1),
+                    n(y1),
+                    n(x0)
+                )),
+                dashed(format!("M{} {} H{}", n(x0), n(y0 + th), n(x0 + tw))),
+            ]
+        }
+        Symbol::Oval => {
+            let (cx, cy, rx, ry) = (x0 + w / 2.0, y0 + h / 2.0, w / 2.0, h / 2.0);
+            vec![part(format!(
+                "M{} {} A{rx} {ry} 0 1 0 {} {} A{rx} {ry} 0 1 0 {} {} Z",
+                n(cx - rx),
+                n(cy),
+                n(cx + rx),
+                n(cy),
+                n(cx - rx),
+                n(cy),
+                rx = n(rx),
+                ry = n(ry),
+            ))]
+        }
+        Symbol::Cloud => {
+            // A cloud over the top right, with two bubbles trailing to the bottom left.
+            let (bx, bw, by, bh) = (x0 + w * 0.14, w * 0.86, y0, h * 0.86);
+            let p = |tx: f64, ty: f64| format!("{} {}", n(bx + bw * tx), n(by + bh * ty));
+            let r1 = 6f64.min(w * 0.04).min(h * 0.08);
+            let r2 = 4f64.min(w * 0.028).min(h * 0.055);
+            vec![
+                part(format!(
+                    "M{} C{} {} {} C{} {} {} C{} {} {} C{} {} {} C{} {} {} C{} {} {} C{} {} {} Z",
+                    p(0.16, 0.84),
+                    p(0.02, 0.84),
+                    p(0.0, 0.56),
+                    p(0.11, 0.46),
+                    p(0.04, 0.24),
+                    p(0.22, 0.04),
+                    p(0.38, 0.12),
+                    p(0.48, 0.0),
+                    p(0.72, 0.0),
+                    p(0.8, 0.14),
+                    p(0.98, 0.14),
+                    p(1.02, 0.42),
+                    p(0.92, 0.54),
+                    p(1.0, 0.72),
+                    p(0.88, 0.94),
+                    p(0.72, 0.88),
+                    p(0.58, 1.0),
+                    p(0.36, 0.98),
+                    p(0.28, 0.88),
+                    p(0.22, 0.9),
+                    p(0.19, 0.86),
+                    p(0.16, 0.84),
+                )),
+                part(circle(x0 + w * 0.13, y0 + h * 0.84, r1)),
+                part(circle(x0 + w * 0.055, y0 + h * 0.93, r2)),
+            ]
+        }
+        Symbol::Service | Symbol::Role => {
+            let ry = h / 2.0;
+            let rx = if symbol == Symbol::Service {
+                ry.min(w / 2.0)
+            } else {
+                14f64.min(w * 0.14)
+            };
+            let mut parts = vec![part(format!(
+                "M{} {} H{} A{rx} {ry} 0 0 1 {} {} H{} A{rx} {ry} 0 0 1 {} {} Z",
+                n(x0 + rx),
+                n(y0),
+                n(x1 - rx),
+                n(x1 - rx),
+                n(y1),
+                n(x0 + rx),
+                n(x0 + rx),
+                n(y0),
+                rx = n(rx),
+                ry = n(ry),
+            ))];
+            if symbol == Symbol::Role {
+                parts.push(stroke(format!(
+                    "M{} {} A{rx} {ry} 0 0 1 {} {}",
+                    n(x0 + rx),
+                    n(y0),
+                    n(x0 + rx),
+                    n(y1),
+                    rx = n(rx),
+                    ry = n(ry),
+                )));
+            }
+            parts
+        }
+        Symbol::Event => {
+            let (cy, ry) = (y0 + h / 2.0, h / 2.0);
+            let notch = 18f64.min(w * 0.16);
+            let cap = ry.min(w * 0.25);
+            vec![part(format!(
+                "M{} {} H{} A{} {} 0 0 1 {} {} H{} L{} {} Z",
+                n(x0),
+                n(y0),
+                n(x1 - cap),
+                n(cap),
+                n(ry),
+                n(x1 - cap),
+                n(y1),
+                n(x0),
+                n(x0 + notch),
+                n(cy)
+            ))]
+        }
+        Symbol::ValueStream => {
+            let cy = y0 + h / 2.0;
+            let tip = 22f64.min(w * 0.16).min(h * 0.45);
+            vec![part(format!(
+                "M{} {} H{} L{} {} L{} {} H{} L{} {} Z",
+                n(x0),
+                n(y0),
+                n(x1 - tip),
+                n(x1),
+                n(cy),
+                n(x1 - tip),
+                n(y1),
+                n(x0),
+                n(x0 + tip),
+                n(cy)
+            ))]
+        }
+        Symbol::Process => {
+            let cy = y0 + h / 2.0;
+            let step = 14f64.min(h * 0.2);
+            let head = 34f64.min(w * 0.28);
+            vec![part(format!(
+                "M{} {} H{} V{} L{} {} L{} {} V{} H{} Z",
+                n(x0),
+                n(y0 + step),
+                n(x1 - head),
+                n(y0),
+                n(x1),
+                n(cy),
+                n(x1 - head),
+                n(y1),
+                n(y1 - step),
+                n(x0)
+            ))]
+        }
+        Symbol::Function => {
+            let cx = x0 + w / 2.0;
+            let apex = 18f64.min(h * 0.26);
+            let indent = 12f64.min(h * 0.16);
+            vec![part(format!(
+                "M{} {} V{} L{} {} L{} {} V{} L{} {} Z",
+                n(x0),
+                n(y1),
+                n(y0 + apex),
+                n(cx),
+                n(y0),
+                n(x1),
+                n(y0 + apex),
+                n(y1),
+                n(cx),
+                n(y1 - indent)
+            ))]
+        }
+        Symbol::Object => {
+            let bar = 15f64.min(h * 0.22);
+            vec![
+                part(rect(y0)),
+                stroke(format!("M{} {} H{}", n(x0), n(y0 + bar), n(x1))),
+            ]
+        }
+        Symbol::Product => {
+            let bar = 15f64.min(h * 0.22);
+            let split = x0 + w * 0.55;
+            vec![
+                part(rect(y0)),
+                stroke(format!(
+                    "M{} {} H{} V{}",
+                    n(x0),
+                    n(y0 + bar),
+                    n(split),
+                    n(y0)
+                )),
+            ]
+        }
+        Symbol::Component => {
+            let tab_w = 16.0;
+            let tab_h = 13f64.min(h * 0.18);
+            let bx = x0 + tab_w / 2.0;
+            let t1 = y0 + 10f64.max(h * 0.18);
+            let t2 = (y1 - tab_h - 8.0).min(t1 + tab_h + 8f64.max(h * 0.12));
+            let tab = |t: f64| {
+                format!(
+                    "M{} {} H{} V{} H{} Z",
+                    n(x0),
+                    n(t),
+                    n(x0 + tab_w),
+                    n(t + tab_h),
+                    n(x0)
+                )
+            };
+            vec![
+                part(format!(
+                    "M{} {} H{} V{} H{} Z",
+                    n(bx),
+                    n(y0),
+                    n(x1),
+                    n(y1),
+                    n(bx)
+                )),
+                part(format!("{} {}", tab(t1), tab(t2))),
+            ]
+        }
+        Symbol::Node => {
+            let d = 14f64.min(w * 0.12).min(h * 0.22);
+            vec![
+                part(format!(
+                    "M{} {} L{} {} H{} V{} L{} {} H{} Z",
+                    n(x0),
+                    n(y0 + d),
+                    n(x0 + d),
+                    n(y0),
+                    n(x1),
+                    n(y1 - d),
+                    n(x1 - d),
+                    n(y1),
+                    n(x0)
+                )),
+                stroke(format!(
+                    "M{} {} H{} V{} M{} {} L{} {}",
+                    n(x0),
+                    n(y0 + d),
+                    n(x1 - d),
+                    n(y1),
+                    n(x1 - d),
+                    n(y0 + d),
+                    n(x1),
+                    n(y0)
+                )),
+            ]
+        }
+        Symbol::Device => {
+            let stand = 15f64.min(h * 0.2);
+            let screen = y1 - stand;
+            let cx = x0 + w / 2.0;
+            let top = 28f64.min(w * 0.22);
+            let bottom = 40f64.min(w * 0.32);
+            vec![
+                part(format!(
+                    "M{} {} L{} {} H{} L{} {} Z",
+                    n(cx - top),
+                    n(screen),
+                    n(cx - bottom),
+                    n(y1),
+                    n(cx + bottom),
+                    n(cx + top),
+                    n(screen)
+                )),
+                part(format!(
+                    "M{} {} H{} V{} H{} Z",
+                    n(x0),
+                    n(y0),
+                    n(x1),
+                    n(screen),
+                    n(x0)
+                )),
+            ]
+        }
+        Symbol::Facility => {
+            let roof = y0 + 20f64.min(h * 0.26);
+            let chimney = 18f64.min(w * 0.12);
+            let tooth = (w - chimney) / 3.0;
+            let peak = y0 + 8f64.min(h * 0.1);
+            vec![part(format!(
+                "M{} {} V{} H{} V{} L{} {} V{} L{} {} V{} L{} {} V{} Z",
+                n(x0),
+                n(y1),
+                n(y0),
+                n(x0 + chimney),
+                n(roof),
+                n(x0 + chimney + tooth),
+                n(peak),
+                n(roof),
+                n(x0 + chimney + tooth * 2.0),
+                n(peak),
+                n(roof),
+                n(x1),
+                n(peak),
+                n(y1)
+            ))]
+        }
+        Symbol::Artifact => {
+            let fold = 18f64.min(w * 0.16).min(h * 0.26);
+            vec![
+                part(format!(
+                    "M{} {} H{} L{} {} V{} H{} Z",
+                    n(x0),
+                    n(y0),
+                    n(x1 - fold),
+                    n(x1),
+                    n(y0 + fold),
+                    n(y1),
+                    n(x0)
+                )),
+                stroke(format!(
+                    "M{} {} V{} H{}",
+                    n(x1 - fold),
+                    n(y0),
+                    n(y0 + fold),
+                    n(x1)
+                )),
+            ]
+        }
+        Symbol::Deliverable => {
+            let wave = 11f64.min(h * 0.16);
+            vec![part(format!(
+                "M{} {} H{} V{} C{} {} {} {} {} {} Z",
+                n(x0),
+                n(y0),
+                n(x1),
+                n(y1 - wave),
+                n(x0 + w * 0.72),
+                n(y1 - wave * 2.1),
+                n(x0 + w * 0.35),
+                n(y1 + wave * 0.6),
+                n(x0),
+                n(y1 - wave * 0.5)
+            ))]
+        }
+        Symbol::Actor => {
+            let sym = symbol_height(height) - 2.0;
+            let cx = width / 2.0;
+            let top = y0 + 2.0;
+            let head = 8.5f64.min(sym * 0.2);
+            let head_cy = top + head;
+            let neck = head_cy + head;
+            let arms = neck + sym * 0.16;
+            let hip = neck + sym * 0.4;
+            let foot = top + sym;
+            let arm = 16f64.min(sym * 0.36);
+            let leg = 12f64.min(sym * 0.28);
+            vec![
+                part(circle(cx, head_cy, head)),
+                stroke(format!(
+                    "M{} {} V{} M{} {} H{} M{} {} L{} {} M{} {} L{} {}",
+                    n(cx),
+                    n(neck),
+                    n(hip),
+                    n(cx - arm),
+                    n(arms),
+                    n(cx + arm),
+                    n(cx),
+                    n(hip),
+                    n(cx - leg),
+                    n(foot),
+                    n(cx),
+                    n(hip),
+                    n(cx + leg),
+                    n(foot)
+                )),
+            ]
+        }
+        Symbol::Interface => {
+            let sym = symbol_height(height);
+            let cy = y0 + sym / 2.0;
+            let r = 14f64.min(sym * 0.36).min(w * 0.16);
+            let stem = 26f64.min(r * 1.7);
+            let start = width / 2.0 - (stem + r * 2.0) / 2.0;
+            let cx = start + stem + r;
+            vec![
+                stroke(format!("M{} {} H{}", n(start), n(cy), n(cx - r))),
+                part(circle(cx, cy, r)),
+            ]
+        }
+        Symbol::Location => {
+            let sym = symbol_height(height) - 2.0;
+            let cx = width / 2.0;
+            let top = y0 + 2.0;
+            let r = 13f64.min(sym * 0.33).min(w * 0.16);
+            let cy = top + r;
+            let tip = top + sym;
+            let dot = 3f64.max(r * 0.34);
+            vec![
+                part(format!(
+                    "M{} {} C{} {} {} {} {} {} A{r} {r} 0 1 1 {} {} C{} {} {} {} {} {} Z",
+                    n(cx),
+                    n(tip),
+                    n(cx - r * 1.15),
+                    n(cy + r * 0.9),
+                    n(cx - r),
+                    n(cy + r * 0.2),
+                    n(cx - r),
+                    n(cy),
+                    n(cx + r),
+                    n(cy),
+                    n(cx + r),
+                    n(cy + r * 0.2),
+                    n(cx + r * 1.15),
+                    n(cy + r * 0.9),
+                    n(cx),
+                    n(tip),
+                    r = n(r),
+                )),
+                OutlinePart {
+                    d: circle(cx, cy, dot),
+                    fill: PartFill::Solid,
+                    dashed: false,
+                },
+            ]
+        }
+        Symbol::Collaboration => {
+            let sym = symbol_height(height);
+            let cy = y0 + sym / 2.0;
+            let r = 15f64.min(sym * 0.38).min(w * 0.18);
+            let dx = r * 0.55;
+            let (c1, c2) = (width / 2.0 - dx, width / 2.0 + dx);
+            vec![
+                part(circle(c1, cy, r)),
+                part(circle(c2, cy, r)),
+                stroke(circle(c1, cy, r)),
+            ]
+        }
+        Symbol::SystemSoftware => {
+            let sym = symbol_height(height);
+            let r = 14f64.min(sym * 0.34).min(w * 0.16);
+            vec![
+                part(circle(width / 2.0 + r * 0.38, y0 + sym / 2.0 - r * 0.26, r)),
+                part(circle(width / 2.0 - r * 0.32, y0 + sym / 2.0 + r * 0.26, r)),
+            ]
+        }
+    }
+}
+
+/// The paths of an element's outline `width` by `height`, from its top-left corner, inset by
+/// half its line: one for a box, a dashed frame, or a junction, and a few for a symbol.
+pub fn outline_parts(
+    shape: ArchimateShape,
+    width: f64,
+    height: f64,
+    line: f64,
+) -> Vec<OutlinePart> {
+    match shape {
+        ArchimateShape::Symbol(symbol) => symbol_parts(symbol, width, height, line),
+        _ => vec![OutlinePart {
+            d: outline(shape, width, height, line),
+            fill: PartFill::Fill,
+            dashed: shape == ArchimateShape::Grouping,
+        }],
     }
 }
 
@@ -420,6 +1013,9 @@ fn n(v: f64) -> String {
 /// The outline of an element `width` by `height`, from its top-left corner, inset by half
 /// its line so the line stays inside it.
 pub fn outline(shape: ArchimateShape, width: f64, height: f64, line: f64) -> String {
+    if let ArchimateShape::Symbol(symbol) = shape {
+        return symbol_parts(symbol, width, height, line).swap_remove(0).d;
+    }
     let half = line / 2.0;
     let (x0, y0) = (half, half);
     let x1 = (x0 + 1.0).max(width - half);
@@ -482,6 +1078,7 @@ pub fn outline(shape: ArchimateShape, width: f64, height: f64, line: f64) -> Str
                 r = n(r),
             )
         }
+        ArchimateShape::Symbol(_) => unreachable!("drawn by symbol_parts"),
     }
 }
 
@@ -496,11 +1093,24 @@ pub fn icon_origin(shape: ArchimateShape, width: f64) -> Point {
 
 /// Where a domain letter's baseline starts, from the element's top-left corner.
 pub fn letter_origin(shape: ArchimateShape) -> Point {
-    if shape == ArchimateShape::Chamfered {
-        Point::new(10.0, 16.0)
-    } else {
-        Point::new(7.0, 15.0)
-    }
+    let (x, y) = match shape {
+        ArchimateShape::Chamfered => (10.0, 16.0),
+        ArchimateShape::Symbol(symbol) => match symbol {
+            Symbol::Component | Symbol::Event | Symbol::ValueStream => (14.0, 15.0),
+            Symbol::Node => (7.0, 27.0),
+            Symbol::Object | Symbol::Product | Symbol::Process => (7.0, 28.0),
+            Symbol::Facility => (7.0, 31.0),
+            Symbol::Service => (20.0, 16.0),
+            Symbol::Role => (34.0, 16.0),
+            Symbol::Oval => (28.0, 22.0),
+            Symbol::Cloud => (46.0, 20.0),
+            Symbol::Function => (10.0, 28.0),
+            Symbol::Grouping => (7.0, 41.0),
+            _ => (7.0, 15.0),
+        },
+        _ => (7.0, 15.0),
+    };
+    Point::new(x, y)
 }
 
 /// Where an arrow end at `point` on `side` of an element at `rect` is drawn: on a junction's
@@ -533,48 +1143,228 @@ pub fn edge_point(shape: ArchimateShape, rect: Rect, side: Side, point: Point) -
                 )
             }
         }
+        ArchimateShape::Symbol(symbol) => symbol_edge_point(symbol, rect, side, point),
         _ => point,
     }
 }
 
-/// The name's lines and where its first one's top is, from the element's top-left corner:
-/// across the top of one holding others, else centred, clear of the corner symbol. A junction
-/// shows none.
+/// Where an arrow end at `point` on `side` of a symbol at `rect` is drawn: on an oval, clear of
+/// a service's round ends, on a component's body past its tabs, on a cloud past its bubbles, on
+/// a process's shaft, or on a grouping's frame beside its tab.
+fn symbol_edge_point(symbol: Symbol, rect: Rect, side: Side, point: Point) -> Point {
+    let vertical = matches!(side, Side::Top | Side::Bottom);
+    match symbol {
+        Symbol::Oval => {
+            let c = rect.center();
+            let (rx, ry) = (rect.width / 2.0, rect.height / 2.0);
+            let (dx, dy) = (point.x - c.x, point.y - c.y);
+            let scale = (dx / rx).hypot(dy / ry);
+            if scale > 1e-3 {
+                Point::new(round2(c.x + dx / scale), round2(c.y + dy / scale))
+            } else {
+                point
+            }
+        }
+        Symbol::Service if vertical => {
+            let rx = (rect.height / 2.0).min(rect.width / 2.0);
+            Point::new(
+                round2(point.x.clamp(rect.x + rx, rect.right() - rx)),
+                point.y,
+            )
+        }
+        Symbol::Component if side == Side::Left => Point::new(round2(rect.x + 8.0), point.y),
+        Symbol::Cloud if side == Side::Left => {
+            Point::new(round2(rect.x + rect.width * 0.17), point.y)
+        }
+        Symbol::Process => {
+            let step = 14f64.min(rect.height * 0.2);
+            let head = 34f64.min(rect.width * 0.28);
+            if side == Side::Left {
+                Point::new(
+                    point.x,
+                    round2(point.y.clamp(rect.y + step, rect.bottom() - step)),
+                )
+            } else if vertical && point.x < rect.right() - head {
+                let y = if side == Side::Top {
+                    rect.y + step
+                } else {
+                    rect.bottom() - step
+                };
+                Point::new(point.x, round2(y))
+            } else {
+                point
+            }
+        }
+        Symbol::Grouping if side == Side::Top => {
+            let (tw, th) = grouping_tab(rect.width, rect.height);
+            if point.x > rect.x + tw {
+                Point::new(point.x, round2(rect.y + th))
+            } else {
+                point
+            }
+        }
+        _ => point,
+    }
+}
+
+/// A name under a symbol: a little smaller, on at most two lines.
+pub const BELOW_NAME: TextStyle = TextStyle::new(12.5, Weight::Regular, 15.0, 2);
+
+/// Where a line's top is for its baseline to be at `baseline`, as the prototype places it.
+fn top_for_baseline(baseline: f64, style: TextStyle) -> f64 {
+    baseline - (style.line_height - style.size) / 2.0 - style.size * 0.8
+}
+
+/// An element's name laid out: its lines, their style, where the first one's top is, and
+/// the middle they're centred on, from the element's top-left corner.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NameLayout {
+    pub lines: Vec<String>,
+    pub style: TextStyle,
+    pub top: f64,
+    pub center: f64,
+}
+
+/// The name's lines and where they go: across the top of one holding others, under a small
+/// symbol, in a grouping symbol's tab, else centred, clear of the corner symbol or inside the
+/// symbol. A junction shows none.
 pub fn name_lines(
     figure: ArchimateFigure,
     width: f64,
     height: f64,
     label: &str,
     measure: &dyn MeasureText,
-) -> (Vec<String>, TextStyle, f64) {
+) -> NameLayout {
+    let none = NameLayout {
+        lines: Vec::new(),
+        style: NAME,
+        top: 0.0,
+        center: width / 2.0,
+    };
     if figure.shape.is_junction() || label.trim().is_empty() {
-        return (Vec::new(), NAME, 0.0);
+        return none;
+    }
+    let symbol = match figure.shape {
+        ArchimateShape::Symbol(symbol) => Some(symbol),
+        _ => None,
+    };
+    if symbol.is_some_and(Symbol::label_below) {
+        let style = BELOW_NAME;
+        let sym = symbol_height(height);
+        let room = style.line_height.max(height - sym - 2.0);
+        let fits = ((room / style.line_height).floor() as usize).clamp(1, 2);
+        let lines = wrap_text(
+            label,
+            40f64.max(width - 8.0),
+            style.with_max_lines(fits),
+            measure,
+        );
+        let block = lines.len() as f64 * style.line_height;
+        return NameLayout {
+            lines,
+            style,
+            top: sym + (room - block) / 2.0,
+            center: width / 2.0,
+        };
+    }
+    if symbol == Some(Symbol::Grouping) {
+        let (tw, th) = grouping_tab(width, height);
+        let lines = wrap_text(label, 24f64.max(tw - 14.0), HEADER_NAME, measure);
+        return NameLayout {
+            lines,
+            style: HEADER_NAME,
+            top: top_for_baseline(th / 2.0 + HEADER_NAME.size * 0.35, HEADER_NAME),
+            center: tw / 2.0,
+        };
     }
     if figure.holds {
-        let side = ICON_SIZE + ICON_INSET + 10.0;
+        let baseline = match symbol {
+            Some(Symbol::Node) => 30.0,
+            Some(Symbol::Object | Symbol::Product) => 32.0,
+            Some(Symbol::Process) => 14f64.min(height * 0.2) + 18.0,
+            Some(Symbol::Facility) => 36.0,
+            _ => 21.0,
+        };
+        let side = if matches!(symbol, Some(Symbol::Component | Symbol::Node)) {
+            26.0
+        } else {
+            ICON_SIZE + ICON_INSET + 10.0
+        };
         let lines = wrap_text(label, 40f64.max(width - side * 2.0), HEADER_NAME, measure);
-        // The prototype's baseline is 21 px down.
-        let top =
-            21.0 - (HEADER_NAME.line_height - HEADER_NAME.size) / 2.0 - HEADER_NAME.size * 0.8;
-        return (lines, HEADER_NAME, top);
+        return NameLayout {
+            lines,
+            style: HEADER_NAME,
+            top: top_for_baseline(baseline, HEADER_NAME),
+            center: width / 2.0,
+        };
     }
-    let pad = if figure.shape == ArchimateShape::Chamfered {
-        20.0
-    } else {
-        14.0
-    };
-    // A strip along the top keeps several lines clear of the corner symbol.
-    let clear = if height >= 72.0 { 14.0 } else { 6.0 };
-    let room = NAME.line_height.max(height - clear - 6.0);
+    // Room either side, and clear of the top and the bottom: a strip along the top keeps
+    // several lines clear of the corner symbol.
+    let (mut left, mut right) = (14.0, 14.0);
+    let mut clear = if height >= 72.0 { 14.0 } else { 6.0 };
+    let mut bottom = 6.0;
+    match figure.shape {
+        ArchimateShape::Chamfered => (left, right) = (20.0, 20.0),
+        ArchimateShape::Symbol(symbol) => match symbol {
+            Symbol::Oval => (left, right, clear, bottom) = (24.0, 24.0, 10.0, 10.0),
+            Symbol::Cloud => {
+                (left, right, clear, bottom) =
+                    ((width * 0.25).round(), 16.0, 10.0, (height * 0.22).round());
+            }
+            Symbol::Service => (left, right, clear, bottom) = (22.0, 22.0, 8.0, 8.0),
+            Symbol::Role => {
+                (left, right, clear, bottom) = (
+                    34f64.min((width * 0.22).round()),
+                    18f64.min((width * 0.12).round()),
+                    8.0,
+                    8.0,
+                );
+            }
+            Symbol::Event => (left, right, clear, bottom) = (24.0, 22.0, 8.0, 8.0),
+            Symbol::ValueStream => (left, right, clear, bottom) = (28.0, 22.0, 8.0, 8.0),
+            Symbol::Process => {
+                let step = 14f64.min(height * 0.2);
+                (left, right, clear, bottom) = (
+                    10.0,
+                    36f64.min((width * 0.26).round()),
+                    step + 2.0,
+                    step + 2.0,
+                );
+            }
+            Symbol::Function => {
+                (left, right, clear, bottom) = (
+                    12.0,
+                    12.0,
+                    20f64.min(height * 0.28),
+                    14f64.min(height * 0.18),
+                );
+            }
+            Symbol::Object | Symbol::Product => (clear, bottom) = (18f64.min(height * 0.24), 6.0),
+            Symbol::Component => (left, right, clear) = (22.0, 10.0, 8.0),
+            Symbol::Node => (left, right, clear) = (10.0, 20.0, 18f64.min(height * 0.24)),
+            Symbol::Device => (clear, bottom) = (6.0, 18f64.min(height * 0.24)),
+            Symbol::Facility => (clear, bottom) = (22f64.min(height * 0.28), 6.0),
+            Symbol::Artifact => (left, right, clear) = (10.0, 22.0, 10.0),
+            Symbol::Deliverable => (clear, bottom) = (8.0, 16f64.min(height * 0.2)),
+            _ => {}
+        },
+        _ => {}
+    }
+    let room = NAME.line_height.max(height - clear - bottom);
     let fits = ((room / NAME.line_height).floor() as usize).clamp(1, 4);
     let lines = wrap_text(
         label,
-        40f64.max(width - pad * 2.0),
+        40f64.max(width - left - right),
         NAME.with_max_lines(fits),
         measure,
     );
     let block = lines.len() as f64 * NAME.line_height;
-    (lines, NAME, clear + (room - block) / 2.0)
+    NameLayout {
+        lines,
+        style: NAME,
+        top: clear + (room - block) / 2.0,
+        center: left + (width - left - right) / 2.0,
+    }
 }
 
 /// An element drawn: its outline in its fill, its domain letter, its symbol, and its name.
@@ -599,13 +1389,23 @@ pub fn draw(
         ArchimateShape::JunctionOr => "#ffffff".to_owned(),
         _ => fill,
     };
-    let mut nodes = vec![Node::path(
-        outline(figure.shape, rect.width, rect.height, width),
-        Paint {
-            dash: (figure.shape == ArchimateShape::Grouping).then_some((6.0, 4.0)),
-            ..Paint::fill_stroke(outline_fill, border.clone(), width)
-        },
-    )];
+    let mut nodes: Vec<Node> = outline_parts(figure.shape, rect.width, rect.height, width)
+        .into_iter()
+        .map(|part| {
+            let fill = match part.fill {
+                PartFill::Fill => outline_fill.clone(),
+                PartFill::Solid => border.clone(),
+                PartFill::None => "none".to_owned(),
+            };
+            Node::path(
+                part.d,
+                Paint {
+                    dash: part.dashed.then_some((6.0, 4.0)),
+                    ..Paint::fill_stroke(fill, border.clone(), width)
+                },
+            )
+        })
+        .collect();
     if let Some(letter) = figure.letter {
         let at = letter_origin(figure.shape);
         nodes.push(Node::Text {
@@ -646,9 +1446,15 @@ pub fn draw(
             parts,
         ));
     }
-    let (lines, style, top) = name_lines(figure, rect.width, rect.height, &element.label, measure);
-    if !lines.is_empty() {
-        let text = text_lines(&lines, rect.width / 2.0, top, style, Anchor::Middle);
+    let name = name_lines(figure, rect.width, rect.height, &element.label, measure);
+    if !name.lines.is_empty() {
+        let text = text_lines(
+            &name.lines,
+            name.center,
+            name.top,
+            name.style,
+            Anchor::Middle,
+        );
         nodes.push(Node::group(
             None,
             look.text_color
@@ -696,6 +1502,9 @@ pub fn drawio_cell(
             .num("strokeWidth", width);
         return cell(element.id.as_str(), "", &style.build(), parent, &geometry);
     }
+    if let ArchimateShape::Symbol(symbol) = figure.shape {
+        return drawio_symbol_cell(element, figure, symbol, &geometry, parent, stroke, width);
+    }
     let grouping = figure.shape == ArchimateShape::Grouping;
     let mut style = Style::new()
         .set("html", 1)
@@ -740,6 +1549,98 @@ pub fn drawio_cell(
         parent,
         &geometry,
     );
+    out.push_str(&letter_cell(element, figure, stroke));
+    out
+}
+
+/// A symbol's draw.io cell: draw.io's own ArchiMate 3 symbol where it has one, with its name
+/// under the small ones.
+fn drawio_symbol_cell(
+    element: &LookElement,
+    figure: ArchimateFigure,
+    symbol: Symbol,
+    geometry: &str,
+    parent: &str,
+    stroke: &str,
+    width: f64,
+) -> String {
+    let look = &element.look;
+    let mut style = Style::new()
+        .set("html", 1)
+        .set("outlineConnect", 0)
+        .set("whiteSpace", "wrap");
+    let archimate = |name: &str| format!("mxgraph.archimate3.{name}");
+    style = match symbol {
+        Symbol::Grouping => style
+            .set("shape", archimate("grouping"))
+            .set("dashed", 1)
+            .set("dashPattern", "6 4")
+            .set("verticalAlign", "top")
+            .set("align", "left")
+            .set("spacingTop", 4)
+            .set("spacingLeft", 8),
+        Symbol::Oval => style.set("ellipse", 1),
+        Symbol::Cloud => style.set("shape", "cloud"),
+        Symbol::Service => style.set("rounded", 1).set("arcSize", 50),
+        Symbol::Artifact => style.set("shape", "note").set("size", 16),
+        Symbol::Deliverable => style.set("shape", "document"),
+        _ => {
+            let name = match symbol {
+                Symbol::Event => "event",
+                Symbol::ValueStream => "valueStream",
+                Symbol::Process => "process",
+                Symbol::Function => "function",
+                Symbol::Role => "role",
+                Symbol::Object => "businessObject",
+                Symbol::Product => "product",
+                Symbol::Component => "component",
+                Symbol::Node => "node",
+                Symbol::Device => "device",
+                Symbol::Facility => "facility",
+                Symbol::Actor => "actor",
+                Symbol::Interface => "interface",
+                Symbol::Location => "location",
+                Symbol::Collaboration => "collaboration",
+                _ => "systemSoftware",
+            };
+            style.set("shape", archimate(name))
+        }
+    };
+    if symbol.label_below() {
+        style = style
+            .set("verticalLabelPosition", "bottom")
+            .set("verticalAlign", "top");
+    }
+    let style = style
+        .set("fillColor", look.fill.as_deref().unwrap_or("#ffffff"))
+        .set("strokeColor", stroke)
+        .num("strokeWidth", width)
+        .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT))
+        .set("fontSize", 13);
+    let style = match (figure.holds, symbol) {
+        (false, _) => style,
+        (true, Symbol::Grouping) => style.set("container", 1).set("collapsible", 0),
+        (true, _) => style
+            .set("container", 1)
+            .set("collapsible", 0)
+            .set("verticalAlign", "top")
+            .set("align", "center")
+            .set("spacingTop", 4),
+    };
+    let mut out = cell(
+        element.id.as_str(),
+        &escape_xml(&escape_xml(&element.label)),
+        &style.build(),
+        parent,
+        geometry,
+    );
+    out.push_str(&letter_cell(element, figure, stroke));
+    out
+}
+
+/// The cell of an element's domain letter, inside it, after a line break; nothing without one.
+fn letter_cell(element: &LookElement, figure: ArchimateFigure, stroke: &str) -> String {
+    let mut out = String::new();
     if let Some(letter) = figure.letter {
         let style = Style::new()
             .set("text", 1)
@@ -1047,6 +1948,122 @@ mod tests {
         );
     }
 
+    const SYMBOLS: [Symbol; 22] = [
+        Symbol::Grouping,
+        Symbol::Oval,
+        Symbol::Cloud,
+        Symbol::Service,
+        Symbol::Event,
+        Symbol::ValueStream,
+        Symbol::Process,
+        Symbol::Function,
+        Symbol::Role,
+        Symbol::Object,
+        Symbol::Product,
+        Symbol::Component,
+        Symbol::Node,
+        Symbol::Device,
+        Symbol::Facility,
+        Symbol::Artifact,
+        Symbol::Deliverable,
+        Symbol::Actor,
+        Symbol::Interface,
+        Symbol::Location,
+        Symbol::Collaboration,
+        Symbol::SystemSoftware,
+    ];
+
+    #[test]
+    fn symbols_are_drawn_inside_their_box() {
+        for symbol in SYMBOLS {
+            let parts = outline_parts(ArchimateShape::Symbol(symbol), 160.0, 80.0, 2.0);
+            assert!(!parts.is_empty(), "{symbol:?}");
+            for part in &parts {
+                // Every number in the path is within the box (arc radii included), but for
+                // the cloud's curves, whose control points reach a little past it.
+                for v in part
+                    .d
+                    .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+                    .filter_map(|t| t.parse::<f64>().ok())
+                {
+                    assert!((-1.0..=164.0).contains(&v), "{symbol:?}: {}", part.d);
+                }
+            }
+        }
+        // A grouping symbol is a dashed frame with a tab, filled with nothing.
+        let grouping = outline_parts(ArchimateShape::Symbol(Symbol::Grouping), 280.0, 180.0, 2.0);
+        assert!(
+            grouping
+                .iter()
+                .all(|p| p.dashed && p.fill == PartFill::None)
+        );
+        // A location's pin has a solid dot.
+        let pin = outline_parts(ArchimateShape::Symbol(Symbol::Location), 160.0, 80.0, 2.0);
+        assert_eq!(pin[1].fill, PartFill::Solid);
+    }
+
+    #[test]
+    fn a_name_goes_under_a_small_symbol_and_in_a_groupings_tab() {
+        let figure = |symbol: Symbol, holds: bool| ArchimateFigure {
+            shape: ArchimateShape::Symbol(symbol),
+            icon: None,
+            letter: None,
+            holds,
+            app_type: "actor",
+        };
+        let actor = name_lines(
+            figure(Symbol::Actor, false),
+            160.0,
+            80.0,
+            "Customer",
+            &EstimateText,
+        );
+        assert_eq!(actor.style, BELOW_NAME);
+        assert!(actor.top >= symbol_height(80.0), "{actor:?}");
+        let grouping = name_lines(
+            figure(Symbol::Grouping, true),
+            280.0,
+            180.0,
+            "Sales",
+            &EstimateText,
+        );
+        let (tab, _) = grouping_tab(280.0, 180.0);
+        assert_eq!(grouping.center, tab / 2.0);
+        // A role's name is centred right of its round end.
+        let role = name_lines(
+            figure(Symbol::Role, false),
+            160.0,
+            80.0,
+            "Clerk",
+            &EstimateText,
+        );
+        assert!(role.center > 80.0, "{role:?}");
+    }
+
+    #[test]
+    fn ends_meet_an_oval_and_a_process_shaft() {
+        let rect = Rect::new(0.0, 0.0, 200.0, 100.0);
+        // Towards the oval's top right, on its edge rather than its box's corner.
+        let on_oval = edge_point(
+            ArchimateShape::Symbol(Symbol::Oval),
+            rect,
+            Side::Right,
+            Point::new(200.0, 0.0),
+        );
+        let (dx, dy) = ((on_oval.x - 100.0) / 100.0, (on_oval.y - 50.0) / 50.0);
+        assert!((dx.hypot(dy) - 1.0).abs() < 0.01, "{on_oval:?}");
+        // From above, onto a process's shaft, below its arrowhead's top.
+        assert_eq!(
+            edge_point(
+                ArchimateShape::Symbol(Symbol::Process),
+                rect,
+                Side::Top,
+                Point::new(50.0, 0.0),
+            ),
+            Point::new(50.0, 14.0)
+        );
+    }
+
     #[test]
     fn ends_meet_a_junctions_circle_and_clear_a_cut_corner() {
         let rect = Rect::new(0.0, 0.0, 20.0, 20.0);
@@ -1103,7 +2120,8 @@ mod tests {
             holds: false,
             app_type: "node",
         };
-        let (lines, _, top) = name_lines(figure, 160.0, 80.0, "Server", &EstimateText);
+        let NameLayout { lines, top, .. } =
+            name_lines(figure, 160.0, 80.0, "Server", &EstimateText);
         assert_eq!(lines, ["Server"]);
         // Centred below the strip kept clear for the symbol.
         assert!((top - (14.0 + (60.0 - 17.0) / 2.0)).abs() < 1e-9);
@@ -1111,7 +2129,9 @@ mod tests {
             holds: true,
             ..figure
         };
-        let (lines, style, top) = name_lines(holding, 300.0, 200.0, "Server", &EstimateText);
+        let NameLayout {
+            lines, style, top, ..
+        } = name_lines(holding, 300.0, 200.0, "Server", &EstimateText);
         assert_eq!((lines.len(), style.max_lines), (1, 1));
         assert!(top < 14.0);
         let junction = ArchimateFigure {
@@ -1120,7 +2140,7 @@ mod tests {
         };
         assert!(
             name_lines(junction, 20.0, 20.0, "J", &EstimateText)
-                .0
+                .lines
                 .is_empty()
         );
     }

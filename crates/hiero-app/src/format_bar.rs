@@ -65,6 +65,7 @@ pub fn width(ui: &Ui, formatting: &Formatting) -> f32 {
             .as_ref()
             .map(|(size, _)| font_size_width(ui, *size)),
         element.color.as_ref().map(|_| COLOR_WIDTH),
+        element.symbol.map(|_| BUTTON.x),
     ];
     let shown: Vec<f32> = groups.into_iter().flatten().collect();
     // Each group, a gap after each (item spacing), the divider and its margins.
@@ -125,6 +126,20 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
     if let Some((current, options)) = &element.color {
         if let Some(color) = color_menu(ui, current, options) {
             used = Some(Format::Color(color));
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some((on, icon)) = element.symbol {
+        let button = quiet_button(
+            ui,
+            BUTTON,
+            "Display as symbol",
+            true,
+            Some(on),
+            |p, c, col| symbol_icon(p, c, col, icon),
+        );
+        if button.on_hover_text("Display as symbol").clicked() {
+            used = Some(Format::Symbol(!on));
         }
         ui.add_space(GROUP_GAP);
     }
@@ -190,7 +205,7 @@ pub fn show_look(ui: &mut Ui, look: &DiagramLook) -> Option<Restyle> {
         let button = quiet_button(
             ui,
             BUTTON,
-            "Domain letters",
+            "Domain Letters",
             true,
             Some(shown),
             |p, c, col| {
@@ -212,7 +227,7 @@ pub fn show_look(ui: &mut Ui, look: &DiagramLook) -> Option<Restyle> {
             },
         );
         if button
-            .on_hover_text("Domain letters (M, S, C, B, A, T, I) in elements' corners")
+            .on_hover_text("Domain Letters: M, S, C, B, A, T, I in elements' corners")
             .clicked()
         {
             chosen = Some(Restyle::DomainLetters(!shown));
@@ -521,6 +536,25 @@ fn lines(painter: &egui::Painter, center: egui::Pos2, color: Color32, paths: &[&
             .collect();
         painter.add(egui::Shape::line(points, stroke));
     }
+}
+
+/// An ArchiMate kind's corner symbol, in the button's colour.
+fn symbol_icon(
+    painter: &egui::Painter,
+    center: egui::Pos2,
+    color: Color32,
+    icon: hiero_core::archimate::ArchimateIcon,
+) {
+    let [r, g, b, _] = color.to_srgba_unmultiplied();
+    let stroke = format!("#{r:02x}{g:02x}{b:02x}");
+    let nodes = hiero_core::archimate::palette_icon(
+        hiero_core::archimate::ArchimateShape::Square,
+        Some(icon),
+        "none",
+        &stroke,
+    );
+    let zoom = ICON / 16.0;
+    hiero_editor::paint::paint_icon(painter, center - egui::vec2(8.0, 8.0) * zoom, zoom, &nodes);
 }
 
 /// Three lines, lined up on the left, the middle, or the right.

@@ -91,6 +91,14 @@ const JUNCTION_FIELDS: &[Field] = &[Field {
     },
 }];
 
+const NOTATION_FIELDS: &[Field] = &[Field {
+    key: "notation",
+    rule: FieldRule::OneOf {
+        values: &["symbol"],
+        default: Some("box"),
+    },
+}];
+
 fn trimmed(text: Option<String>) -> Option<String> {
     text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())
 }
@@ -116,12 +124,14 @@ pub fn normalized_arrow(arrow: ArchimateArrow) -> ArchimateArrow {
     }
 }
 
-/// An element's properties as stored: a junction's type only on a junction.
+/// An element's properties as stored: a junction's type only on a junction, and the symbol
+/// notation only on a kind with a symbol.
 pub fn kept(kind: ArchimateKind, props: ArchimateProps) -> ArchimateProps {
     ArchimateProps {
         junction_type: props
             .junction_type
             .filter(|_| kind == ArchimateKind::Junction),
+        notation: props.notation.filter(|_| kind.symbol().is_some()),
     }
 }
 
@@ -269,6 +279,8 @@ impl DiagramType for Archimate {
     fn file_fields(kind: ArchimateKind) -> &'static [Field] {
         if kind == ArchimateKind::Junction {
             JUNCTION_FIELDS
+        } else if kind.symbol().is_some() {
+            NOTATION_FIELDS
         } else {
             &[]
         }

@@ -31,6 +31,7 @@ impl DiagramView for HighLevel {
             align: None,
             font_size: Some((current, font_sizes(current))),
             color: Some((element.el.props.color_of(kind).label().to_owned(), choices)),
+            ..ElementFormatting::default()
         }
     }
 

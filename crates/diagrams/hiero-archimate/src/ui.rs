@@ -7,12 +7,13 @@ use hiero_core::look::ArrowText;
 use hiero_core::model::{ConnectionId, KindInfo};
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
+use hiero_editor::formatting::{ElementFormatting, Format};
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
 use crate::model::{
     AccessType, Archimate, ArchimateArrow, ArchimateKind, INFLUENCE_MAX, JunctionType, LABEL_MAX,
-    MULTIPLICITY_MAX, Relation,
+    MULTIPLICITY_MAX, Notation, Relation,
 };
 use crate::rules::{arrow_title, normalized_arrow};
 use crate::scene::{drawn_arrows, scene_of};
@@ -34,6 +35,13 @@ fn change_arrow(
     }
 }
 
+/// Whether `element` holds any other element.
+fn holds_any(eng: &Engine<Archimate>, element: &Laid<Archimate>) -> bool {
+    eng.layout()
+        .iter()
+        .any(|e| e.el.parent_id.as_ref() == Some(element.id()))
+}
+
 impl DiagramView for Archimate {
     const HELP: &'static str = crate::HELP;
 
@@ -53,6 +61,33 @@ impl DiagramView for Archimate {
             colors.fill,
             colors.border,
         ))
+    }
+
+    /// The symbol notation, for an element that can be drawn as its symbol.
+    fn element_formatting(eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        let kind = element.el.kind;
+        ElementFormatting {
+            symbol: kind
+                .icon()
+                .filter(|_| kind.can_be_symbol(holds_any(eng, element)))
+                .map(|icon| (element.el.props.notation.is_some(), icon)),
+            ..ElementFormatting::default()
+        }
+    }
+
+    fn with_format(
+        eng: &Engine<Self>,
+        element: &Laid<Self>,
+        format: &Format,
+    ) -> Option<hiero_core::engine::El<Self>> {
+        match format {
+            Format::Symbol(on) if element.el.kind.can_be_symbol(holds_any(eng, element)) => {
+                let mut with = element.el.clone();
+                with.props.notation = on.then_some(Notation::Symbol);
+                Some(with)
+            }
+            _ => None,
+        }
     }
 
     /// Its domain's fill: their borders are all black.
@@ -149,6 +184,13 @@ impl DiagramView for Archimate {
         let parent = cx.parent_field(ui, element, false);
         if parent.is_some() {
             field = Some("parent");
+        }
+        if element.el.kind.can_be_symbol(holds_any(cx.eng, element)) {
+            let mut symbol = with.props.notation.is_some();
+            if ui.checkbox(&mut symbol, "Display as symbol").changed() {
+                with.props.notation = symbol.then_some(Notation::Symbol);
+                field = Some("notation");
+            }
         }
         if let Some(field) = field {
             cx.commit(element, with, parent, field);

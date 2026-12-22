@@ -396,6 +396,29 @@ pub fn paint_scene_hiding(
     }
 }
 
+/// Paints a small icon's nodes, such as a toolbar button's, from `top_left`, `zoom` times its
+/// size, in the colours they give.
+pub fn paint_icon(painter: &egui::Painter, top_left: egui::Pos2, zoom: f32, nodes: &[Node]) {
+    let scene = Scene {
+        nodes: Vec::new(),
+        bounds: hiero_core::geometry::Rect::default(),
+        text_color: hiero_core::look::TEXT.into(),
+        marker_color: hiero_core::look::TEXT.into(),
+        background: hiero_core::look::BACKGROUND.into(),
+    };
+    paint_nodes(
+        painter,
+        &scene,
+        nodes,
+        Transform {
+            origin: top_left,
+            zoom,
+        },
+        &mut PaintCache::default(),
+        false,
+    );
+}
+
 /// Paints nodes, such as an editor's overlay, in `scene`'s colours, dark ones when `dark`.
 pub fn paint_nodes(
     painter: &egui::Painter,
