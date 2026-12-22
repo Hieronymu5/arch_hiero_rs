@@ -419,6 +419,22 @@ pub fn paint_icon(painter: &egui::Painter, top_left: egui::Pos2, zoom: f32, node
     );
 }
 
+/// Paints a relationship's line drawn small, `zoom` times its 44 by 14, its left end's middle at
+/// `left_center`, in `color`.
+pub fn paint_line_preview(
+    painter: &egui::Painter,
+    left_center: egui::Pos2,
+    zoom: f32,
+    preview: &hiero_core::archimate::LinePreview,
+    color: egui::Color32,
+) {
+    let [r, g, b, _] = color.to_srgba_unmultiplied();
+    let nodes = preview.nodes(&format!("#{r:02x}{g:02x}{b:02x}"), 1.5);
+    #[expect(clippy::cast_possible_truncation, reason = "14 px")]
+    let half = (hiero_core::archimate::LinePreview::HEIGHT / 2.0) as f32 * zoom;
+    paint_icon(painter, left_center - egui::vec2(0.0, half), zoom, &nodes);
+}
+
 /// Paints nodes, such as an editor's overlay, in `scene`'s colours, dark ones when `dark`.
 pub fn paint_nodes(
     painter: &egui::Painter,

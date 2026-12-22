@@ -2,10 +2,12 @@
 //! the reason shown under it, and selects.
 
 use egui::{Id, RichText, Ui};
+use hiero_core::archimate::LinePreview;
 
 use hiero_core::file_check::is_web_address;
 use hiero_core::perspectives::{Perspective, PerspectiveColor};
 
+use crate::paint::paint_line_preview;
 use crate::theme::{field_label, page_button, palette};
 
 /// The space above each field, between it and the one before: compact, as properties panels
@@ -109,39 +111,154 @@ pub fn select<T: Clone + PartialEq>(
     changed
 }
 
-/// A labelled select whose options are in groups, each under its heading, as an HTML
-/// `<optgroup>` is. Returns the new value when it changed.
-pub fn select_grouped<T: Clone + PartialEq>(
+/// A heading, if any, and the choices under it in a dropdown of lines drawn small: each one's
+/// value, name, and line.
+pub type PreviewGroup<'a, T> = (Option<&'a str>, Vec<(T, String, LinePreview)>);
+
+/// How wide a line drawn small is in a dropdown, and the room after it.
+const PREVIEW_WIDTH: f32 = 44.0;
+const PREVIEW_GAP: f32 = 8.0;
+
+/// A dropdown whose choices are each drawn as a line with its ends, such as an ArchiMate
+/// relationship's kinds, under their headings, if any: the current one's name after `shown`,
+/// the arrow as it's drawn. Returns the choice made, if it's another.
+pub fn preview_select<T: Clone + PartialEq>(
     ui: &mut Ui,
     id: Id,
     label: &str,
     current: &T,
-    groups: &[(&str, Vec<(T, String)>)],
+    shown: &LinePreview,
+    groups: &[PreviewGroup<'_, T>],
 ) -> Option<T> {
     self::label(ui, label, true);
-    let selected_text = groups
+    let name = groups
         .iter()
         .flat_map(|(_, options)| options)
-        .find(|(v, _)| v == current)
-        .map_or_else(String::new, |(_, l)| l.clone());
+        .find(|(v, ..)| v == current)
+        .map_or("", |(_, l, _)| l.as_str());
+    let padding = ui.spacing().button_padding;
+    let height = ui.text_style_height(&egui::TextStyle::Body) + 2.0 * padding.y;
+    let (rect, response) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width(), height),
+        egui::Sense::click(),
+    );
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    let visuals = ui.style().interact(&response);
+    let painter = ui.painter();
+    painter.rect(
+        rect,
+        visuals.corner_radius,
+        visuals.weak_bg_fill,
+        visuals.bg_stroke,
+        egui::StrokeKind::Inside,
+    );
+    let color = visuals.text_color();
+    let left = rect.left() + padding.x;
+    paint_line_preview(
+        painter,
+        egui::pos2(left, rect.center().y),
+        1.0,
+        shown,
+        color,
+    );
+    painter.text(
+        egui::pos2(left + PREVIEW_WIDTH + PREVIEW_GAP, rect.center().y),
+        egui::Align2::LEFT_CENTER,
+        name,
+        egui::TextStyle::Body.resolve(ui.style()),
+        color,
+    );
+    let caret = egui::pos2(rect.right() - padding.x - 4.0, rect.center().y);
+    painter.line(
+        vec![
+            caret + egui::vec2(-4.0, -2.0),
+            caret + egui::vec2(0.0, 2.0),
+            caret + egui::vec2(4.0, -2.0),
+        ],
+        egui::Stroke::new(1.5, color),
+    );
     let mut changed = None;
-    egui::ComboBox::from_id_salt(id)
-        .selected_text(selected_text)
-        .width(ui.available_width())
-        .show_ui(ui, |ui| {
-            for (i, (heading, options)) in groups.iter().enumerate() {
-                if i > 0 {
-                    ui.add_space(4.0);
-                }
-                ui.label(egui::RichText::new(*heading).strong().weak());
-                for (value, text) in options {
-                    let is = value == current;
-                    if ui.selectable_label(is, format!("   {text}")).clicked() && !is {
-                        changed = Some(value.clone());
-                    }
-                }
+    egui::Popup::menu(&response)
+        .id(id.with("menu"))
+        .width(rect.width())
+        .show(|ui| {
+            if let Some(choice) = preview_options(ui, current, groups) {
+                changed = Some(choice);
             }
         });
+    changed
+}
+
+/// The choices of a dropdown of lines drawn small, under their headings, the current one
+/// ticked. Returns the one clicked, if it's another.
+pub fn preview_options<T: Clone + PartialEq>(
+    ui: &mut Ui,
+    current: &T,
+    groups: &[PreviewGroup<'_, T>],
+) -> Option<T> {
+    let mut changed = None;
+    for (i, (heading, options)) in groups.iter().enumerate() {
+        if i > 0 {
+            ui.separator();
+        }
+        if let Some(heading) = heading {
+            ui.label(egui::RichText::new(*heading).small().strong().weak());
+        }
+        for (value, text, preview) in options {
+            let is = value == current;
+            let (rect, response) = ui.allocate_exact_size(
+                egui::vec2(ui.available_width().max(200.0), 24.0),
+                egui::Sense::click(),
+            );
+            let accent = ui.visuals().selection.stroke.color;
+            if response.hovered() {
+                ui.painter()
+                    .rect_filled(rect, 4.0, ui.visuals().widgets.hovered.weak_bg_fill);
+            }
+            let color = if response.hovered() {
+                accent
+            } else {
+                ui.visuals().text_color()
+            };
+            let mut left = rect.left() + 6.0;
+            if is {
+                ui.painter().text(
+                    egui::pos2(left, rect.center().y),
+                    egui::Align2::LEFT_CENTER,
+                    "✓",
+                    egui::FontId::proportional(12.0),
+                    accent,
+                );
+            }
+            left += 16.0;
+            paint_line_preview(
+                ui.painter(),
+                egui::pos2(left, rect.center().y),
+                1.0,
+                preview,
+                color,
+            );
+            let font = if is {
+                crate::fonts::font_id(14.0, hiero_core::text::Weight::SemiBold)
+            } else {
+                egui::FontId::proportional(14.0)
+            };
+            ui.painter().text(
+                egui::pos2(left + PREVIEW_WIDTH + PREVIEW_GAP, rect.center().y),
+                egui::Align2::LEFT_CENTER,
+                text,
+                font,
+                color,
+            );
+            if response
+                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .clicked()
+                && !is
+            {
+                changed = Some(value.clone());
+            }
+        }
+    }
     changed
 }
 

@@ -1,7 +1,7 @@
 //! The ArchiMate 4 type: its kinds of element, in seven domains, and its eleven kinds of
 //! relationship. A port of the prototype's `model/archimate-diagram.ts`.
 
-use hiero_core::archimate::{ArchimateIcon, ArchimateShape, RelationEnd, Symbol};
+use hiero_core::archimate::{ArchimateIcon, ArchimateShape, LinePreview, RelationEnd, Symbol};
 use hiero_core::arrow_path::Routing;
 use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
@@ -637,6 +637,17 @@ impl ArchimateArrow {
             Relation::Specialization => (Solid, None, Some(E::TriangleOpen)),
             Relation::Association => (Solid, None, self.directed.then_some(E::HalfArrow)),
         }
+    }
+
+    /// Its line and ends drawn small, for a dropdown.
+    pub fn preview(&self) -> LinePreview {
+        let (line, start, end) = self.visual();
+        let dash = match line {
+            LineStyle::Solid => None,
+            LineStyle::Dashed => Some((4.0, 2.5)),
+            LineStyle::Dotted => Some((1.5, 2.5)),
+        };
+        LinePreview::new(dash, start, end)
     }
 
     /// The text on its line: an influence's strength before its label.

@@ -26,7 +26,7 @@ use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene, first_text_color, outlines};
 use hiero_core::stored::{ContentError, StoredContent};
 
-use crate::formatting::{ElementFormatting, Format, Formatting};
+use crate::formatting::{ArrowMenu, ElementFormatting, Format, Formatting};
 use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
 use crate::theme::{
     page_button, palette, palette_button, palette_button_with_room, selection_color,
@@ -296,6 +296,23 @@ pub trait DiagramView: DiagramType {
         _element: &Laid<Self>,
         _format: &Format,
     ) -> Option<El<Self>> {
+        None
+    }
+
+    /// The dropdowns the toolbar shows for the selected arrow `connection`, such as an
+    /// ArchiMate relationship's kind.
+    fn arrow_menus(_eng: &Engine<Self>, _connection: &Conn<Self>) -> Vec<ArrowMenu> {
+        Vec::new()
+    }
+
+    /// `connection`'s properties with `value` chosen in its dropdown `menu`, or None when it
+    /// doesn't apply.
+    fn with_arrow_choice(
+        _eng: &Engine<Self>,
+        _connection: &Conn<Self>,
+        _menu: &str,
+        _value: &str,
+    ) -> Option<Self::Arrow> {
         None
     }
 }
@@ -1490,9 +1507,14 @@ impl<T: DiagramView> Editor<T> {
         if self.viewing {
             return Formatting::default();
         }
-        if self.eng.selected_connection.is_some() {
+        if let Some(id) = &self.eng.selected_connection {
             return Formatting {
                 routing: self.selected_bend().map(|b| b.line.geometry.routing),
+                arrow_menus: self
+                    .eng
+                    .connection(id)
+                    .map(|c| T::arrow_menus(&self.eng, c))
+                    .unwrap_or_default(),
                 ..Formatting::default()
             };
         }
@@ -1500,7 +1522,7 @@ impl<T: DiagramView> Editor<T> {
             .selected()
             .map(|element| Formatting {
                 element: T::element_formatting(&self.eng, element),
-                routing: None,
+                ..Formatting::default()
             })
             .unwrap_or_default()
     }
@@ -1514,6 +1536,25 @@ impl<T: DiagramView> Editor<T> {
             if let Some(bend) = self.selected_bend() {
                 self.act(None, routing_change(&bend, routing));
             }
+            return;
+        }
+        if let Format::ArrowMenu(menu, value) = format {
+            let Some(connection) = self
+                .eng
+                .selected_connection
+                .as_ref()
+                .and_then(|id| self.eng.connection(id))
+            else {
+                return;
+            };
+            let Some(props) = T::with_arrow_choice(&self.eng, connection, menu, value) else {
+                return;
+            };
+            if props == connection.props || T::validate_arrow(&props).is_err() {
+                return;
+            }
+            let id = connection.id.clone();
+            self.act(None, move |eng| eng.set_connection_props(&id, props));
             return;
         }
         let Some(element) = self.eng.selected().cloned() else {

@@ -1672,6 +1672,100 @@ fn letter_cell(element: &LookElement, figure: ArchimateFigure, stroke: &str) -> 
     out
 }
 
+/// A relationship's line and ends drawn small, 44 by 14, as dropdowns show each kind of
+/// relationship: its line from end to end, dashed or dotted, and each end's shape, filled with
+/// the line's colour or with nothing.
+#[derive(Debug, Clone, PartialEq)]
+pub struct LinePreview {
+    pub line: String,
+    pub dash: Option<(f64, f64)>,
+    pub marks: Vec<(&'static str, bool)>,
+}
+
+impl LinePreview {
+    /// Its size.
+    pub const WIDTH: f64 = 44.0;
+    pub const HEIGHT: f64 = 14.0;
+
+    /// The relationship with the line `dash` (unset for solid) and the shapes `start` and
+    /// `end` at its ends, as the prototype's `archimateRelationPreview`.
+    pub fn new(
+        dash: Option<(f64, f64)>,
+        start: Option<RelationEnd>,
+        end: Option<RelationEnd>,
+    ) -> Self {
+        let mut marks = Vec::new();
+        let mut x1 = 2.0;
+        let mut x2 = 42.0;
+        match start {
+            Some(RelationEnd::DiamondOpen | RelationEnd::DiamondFilled) => {
+                marks.push((
+                    "M1.5 7 L6.75 3.5 L12 7 L6.75 10.5 Z",
+                    start == Some(RelationEnd::DiamondFilled),
+                ));
+                x1 = 12.0;
+            }
+            Some(RelationEnd::Dot) => {
+                marks.push(("M1.9 7 A2.6 2.6 0 1 0 7.1 7 A2.6 2.6 0 1 0 1.9 7 Z", true));
+                x1 = 7.0;
+            }
+            Some(RelationEnd::OpenArrow) => {
+                marks.push(("M9 3.2 L2.5 7 L9 10.8", false));
+                x1 = 3.0;
+            }
+            _ => {}
+        }
+        match end {
+            Some(RelationEnd::TriangleFilled) => {
+                marks.push(("M33.5 3.2 L42.5 7 L33.5 10.8 Z", true));
+                x2 = 33.5;
+            }
+            Some(RelationEnd::TriangleOpen) => {
+                marks.push(("M33 2.8 L42.5 7 L33 11.2 Z", false));
+                x2 = 33.0;
+            }
+            Some(RelationEnd::OpenArrow) => {
+                marks.push(("M35 3.2 L42 7 L35 10.8", false));
+                x2 = 41.5;
+            }
+            Some(RelationEnd::HalfArrow) => marks.push(("M35 3.2 L42 7", false)),
+            _ => {}
+        }
+        Self {
+            line: format!("M{} 7 H{}", fmt_num(x1), fmt_num(x2)),
+            dash,
+            marks,
+        }
+    }
+
+    /// It drawn in `color`, its lines `width` wide, from its top-left corner.
+    pub fn nodes(&self, color: &str, width: f64) -> Vec<Node> {
+        let mut nodes = vec![Node::path(
+            self.line.clone(),
+            Paint {
+                fill: Some("none".into()),
+                dash: self.dash,
+                ..Paint::stroke(color.to_owned(), width)
+            },
+        )];
+        nodes.extend(self.marks.iter().map(|&(d, solid)| {
+            Node::path(
+                d,
+                Paint::fill_stroke(
+                    if solid {
+                        color.to_owned()
+                    } else {
+                        "none".into()
+                    },
+                    color.to_owned(),
+                    width,
+                ),
+            )
+        }));
+        nodes
+    }
+}
+
 /// A kind's symbol as the palette shows it, in a 16 px square: its closed parts filled with
 /// `fill` and its lines in `stroke`, a few drawn whole, as a node with its box filled in, so
 /// they read at a glance. A junction is its dot.
@@ -2038,6 +2132,23 @@ mod tests {
             &EstimateText,
         );
         assert!(role.center > 80.0, "{role:?}");
+    }
+
+    #[test]
+    fn a_line_preview_stops_short_of_its_ends() {
+        let assignment = LinePreview::new(
+            None,
+            Some(RelationEnd::Dot),
+            Some(RelationEnd::TriangleFilled),
+        );
+        assert_eq!(assignment.line, "M7 7 H33.5");
+        assert_eq!(
+            assignment.marks.iter().map(|m| m.1).collect::<Vec<_>>(),
+            [true, true]
+        );
+        let read = LinePreview::new(Some((1.5, 2.5)), Some(RelationEnd::OpenArrow), None);
+        assert_eq!(read.line, "M3 7 H42");
+        assert_eq!(read.nodes("#000000", 1.5).len(), 2);
     }
 
     #[test]

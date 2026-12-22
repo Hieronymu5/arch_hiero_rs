@@ -8,8 +8,9 @@ use egui::{Color32, RichText, Ui};
 use hiero_core::arrow_path::Routing;
 use hiero_core::model::LineWeight;
 use hiero_editor::DiagramEditor;
-use hiero_editor::formatting::{ColorChoice, Format, Formatting, TextAlign};
+use hiero_editor::formatting::{ArrowMenu, ColorChoice, Format, Formatting, TextAlign};
 use hiero_editor::theme::palette;
+use hiero_editor::widgets::PreviewGroup;
 use hiero_editor::widgets::shown_color;
 
 use crate::pages::{CHEVRON, chevron, quiet_button};
@@ -67,7 +68,11 @@ pub fn width(ui: &Ui, formatting: &Formatting) -> f32 {
         element.color.as_ref().map(|_| COLOR_WIDTH),
         element.symbol.map(|_| BUTTON.x),
     ];
-    let shown: Vec<f32> = groups.into_iter().flatten().collect();
+    let shown: Vec<f32> = groups
+        .into_iter()
+        .flatten()
+        .chain(formatting.arrow_menus.iter().map(|_| ARROW_MENU_WIDTH))
+        .collect();
     // Each group, a gap after each (item spacing), the divider and its margins.
     shown.iter().sum::<f32>()
         + shown.len() as f32 * (GROUP_GAP + GAP)
@@ -129,6 +134,12 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
         }
         ui.add_space(GROUP_GAP);
     }
+    for menu in &formatting.arrow_menus {
+        if let Some(value) = arrow_menu(ui, menu) {
+            used = Some(Format::ArrowMenu(menu.id, value));
+        }
+        ui.add_space(GROUP_GAP);
+    }
     if let Some((on, icon)) = element.symbol {
         let button = quiet_button(
             ui,
@@ -147,6 +158,71 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
     if let Some(format) = used {
         editor.apply_format(&format);
     }
+}
+
+/// How wide an arrow's line is drawn on its dropdown, and the dropdown.
+const ARROW_PREVIEW: f32 = 36.0;
+const ARROW_MENU_WIDTH: f32 = 2.0 * DROPDOWN_PADDING + ARROW_PREVIEW + DROPDOWN_GAP + CHEVRON;
+
+/// An arrow's dropdown, such as an ArchiMate relationship's kind: the arrow as it's drawn and
+/// a chevron, listing the choices, each drawn small, under their headings. Returns the value
+/// of the one chosen.
+fn arrow_menu(ui: &mut Ui, menu: &ArrowMenu) -> Option<String> {
+    let menu_id = egui::Id::unique("hiero-app.arrow-menu").with(menu.id);
+    let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
+    let current = menu
+        .options
+        .iter()
+        .find(|o| o.value == menu.value)
+        .map_or(menu.value.as_str(), |o| o.label.as_str());
+    let title = format!("{}: {current}", menu.title);
+    let button = quiet_button(
+        ui,
+        egui::vec2(ARROW_MENU_WIDTH, BUTTON.y),
+        &format!("{title}. Choose another"),
+        true,
+        Some(open),
+        |p, c, col| {
+            let left = c.x - ARROW_MENU_WIDTH / 2.0 + DROPDOWN_PADDING;
+            hiero_editor::paint::paint_line_preview(
+                p,
+                egui::pos2(left, c.y),
+                ARROW_PREVIEW / 44.0,
+                &menu.preview,
+                col,
+            );
+            chevron(
+                p,
+                egui::pos2(left + ARROW_PREVIEW + DROPDOWN_GAP + CHEVRON / 2.0, c.y),
+                col,
+            );
+        },
+    )
+    .on_hover_text(&title);
+    // The choices under their headings, in order.
+    let mut groups: Vec<PreviewGroup<'_, String>> = Vec::new();
+    for option in &menu.options {
+        let entry = (
+            option.value.clone(),
+            option.label.clone(),
+            option.preview.clone(),
+        );
+        match groups.last_mut() {
+            Some((group, entries)) if *group == option.group => entries.push(entry),
+            _ => groups.push((option.group, vec![entry])),
+        }
+    }
+    let mut chosen = None;
+    egui::Popup::menu(&button)
+        .id(menu_id)
+        .align(egui::RectAlign::BOTTOM_START)
+        .show(|ui| {
+            if groups.len() == 1 {
+                ui.label(RichText::new(menu.title).small().weak());
+            }
+            chosen = hiero_editor::widgets::preview_options(ui, &menu.value, &groups);
+        });
+    chosen
 }
 
 /// The diagram's own look, offered while editing with nothing selected: its line thickness,

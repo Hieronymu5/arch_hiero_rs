@@ -1,13 +1,14 @@
 //! The ArchiMate 4 properties panels and its place in the shared editor.
 
 use egui::Ui;
+use hiero_core::archimate::LinePreview;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid, validate_length};
 use hiero_core::geometry::Rect;
 use hiero_core::look::ArrowText;
 use hiero_core::model::{ConnectionId, KindInfo};
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
-use hiero_editor::formatting::{ElementFormatting, Format};
+use hiero_editor::formatting::{ArrowChoice, ArrowMenu, ElementFormatting, Format};
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
@@ -33,6 +34,25 @@ fn change_arrow(
             eng.set_connection_props(&target, arrow);
         });
     }
+}
+
+/// A relationship of kind `relation` drawn small, as its dropdown shows it.
+fn relation_preview(relation: Relation) -> LinePreview {
+    ArchimateArrow {
+        relation_type: relation,
+        ..ArchimateArrow::default()
+    }
+    .preview()
+}
+
+/// An access in the direction `access` drawn small.
+fn access_preview(access: AccessType) -> LinePreview {
+    ArchimateArrow {
+        relation_type: Relation::Access,
+        access_type: access,
+        ..ArchimateArrow::default()
+    }
+    .preview()
 }
 
 /// Whether `element` holds any other element.
@@ -88,6 +108,67 @@ impl DiagramView for Archimate {
             }
             _ => None,
         }
+    }
+
+    /// The relationship's kind, and an access's direction, each choice drawn small.
+    fn arrow_menus(_eng: &Engine<Self>, connection: &Conn<Self>) -> Vec<ArrowMenu> {
+        let arrow = &connection.props;
+        let mut menus = vec![ArrowMenu {
+            id: "relation",
+            title: "Relationship",
+            value: arrow.relation_type.label().to_owned(),
+            preview: arrow.preview(),
+            options: Relation::GROUPS
+                .iter()
+                .flat_map(|(heading, kinds)| {
+                    kinds.iter().map(|r| ArrowChoice {
+                        value: r.label().to_owned(),
+                        label: r.label().to_owned(),
+                        group: Some(*heading),
+                        preview: relation_preview(*r),
+                    })
+                })
+                .collect(),
+        }];
+        if arrow.relation_type == Relation::Access {
+            menus.push(ArrowMenu {
+                id: "access",
+                title: "Access",
+                value: arrow.access_type.label().to_owned(),
+                preview: access_preview(arrow.access_type),
+                options: AccessType::ALL
+                    .into_iter()
+                    .map(|a| ArrowChoice {
+                        value: a.label().to_owned(),
+                        label: a.label().to_owned(),
+                        group: None,
+                        preview: access_preview(a),
+                    })
+                    .collect(),
+            });
+        }
+        menus
+    }
+
+    fn with_arrow_choice(
+        _eng: &Engine<Self>,
+        connection: &Conn<Self>,
+        menu: &str,
+        value: &str,
+    ) -> Option<ArchimateArrow> {
+        let current = connection.props.clone();
+        let arrow = match menu {
+            "relation" => ArchimateArrow {
+                relation_type: Relation::ALL.into_iter().find(|r| r.label() == value)?,
+                ..current
+            },
+            "access" => ArchimateArrow {
+                access_type: AccessType::ALL.into_iter().find(|a| a.label() == value)?,
+                ..current
+            },
+            _ => return None,
+        };
+        Some(normalized_arrow(arrow))
     }
 
     /// Its domain's fill: their borders are all black.
@@ -200,18 +281,22 @@ impl DiagramView for Archimate {
     fn arrow_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, connection: &Conn<Self>) {
         let id = connection.id.clone();
         let current = connection.props.clone();
-        let groups: Vec<(&str, Vec<(Relation, String)>)> = Relation::GROUPS
+        let groups: Vec<_> = Relation::GROUPS
             .iter()
             .map(|(heading, kinds)| {
-                let options = kinds.iter().map(|r| (*r, r.label().to_owned())).collect();
-                (*heading, options)
+                let options = kinds
+                    .iter()
+                    .map(|r| (*r, r.label().to_owned(), relation_preview(*r)))
+                    .collect();
+                (Some(*heading), options)
             })
             .collect();
-        if let Some(relation) = widgets::select_grouped(
+        if let Some(relation) = widgets::preview_select(
             ui,
             cx.arrow_field_id(&id, "relationType"),
             "Relationship",
             &current.relation_type,
+            &current.preview(),
             &groups,
         ) {
             let arrow = ArchimateArrow {
@@ -222,17 +307,17 @@ impl DiagramView for Archimate {
         }
         match current.relation_type {
             Relation::Access => {
-                let options: Vec<(AccessType, String)> = AccessType::ALL
+                let options: Vec<_> = AccessType::ALL
                     .into_iter()
-                    .map(|a| (a, a.label().to_owned()))
+                    .map(|a| (a, a.label().to_owned(), access_preview(a)))
                     .collect();
-                if let Some(Some(access)) = widgets::select(
+                if let Some(access) = widgets::preview_select(
                     ui,
                     cx.arrow_field_id(&id, "accessType"),
                     "Access",
-                    &Some(current.access_type),
-                    None,
-                    &options,
+                    &current.access_type,
+                    &access_preview(current.access_type),
+                    &[(None, options)],
                 ) {
                     let arrow = ArchimateArrow {
                         access_type: access,

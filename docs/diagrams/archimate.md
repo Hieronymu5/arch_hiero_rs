@@ -183,7 +183,10 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
 - [x] Multiplicity at either end of a relationship
 - [x] Domain letters (M, S, C, B, A, T, I) in elements' corners, turned on for the diagram
   from the toolbar (with nothing selected) or Settings' Appearance
-- [x] The relationship menu grouped into Structural, Dependency, Dynamic, and Other
+- [x] The relationship menu grouped into Structural, Dependency, Dynamic, and Other, each kind drawn
+  beside its name (44 × 14: its line, dashed `4 2.5` or dotted `1.5 2.5`, and its ends), the
+  field showing the relationship as it's drawn; Access likewise. While a relationship is
+  selected, the toolbar has the same two dropdowns, each showing only the line
 - [x] Each kind's symbol, in its domain's colour, in the palette
 - [x] Domains in the palette open and close, all closed at first, with Filter elements above
   them
@@ -191,5 +194,7 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
 - [x] Import an Open Group ArchiMate XML file: one view a diagram, several under an overview
 - [x] Collapsed containers in an XML view (as BiZZdesign exports them) open a sub diagram of
   what they hold
+- [x] Relationship and Access dropdowns (in Properties, and the toolbar's while one's selected)
+  drawing each choice's line and ends
 - [x] Symbol notation: 25 kinds can be drawn as their symbol (Display as symbol in Properties,
   or the toolbar's symbol button), in the editor, SVG, and draw.io

@@ -2,7 +2,7 @@
 //! text alignment, font size, colour, and an ArchiMate element's symbol notation, as its type
 //! offers them, and an arrow's line style.
 
-use hiero_core::archimate::ArchimateIcon;
+use hiero_core::archimate::{ArchimateIcon, LinePreview};
 use hiero_core::arrow_path::Routing;
 
 /// Where an element's name sits across it.
@@ -51,11 +51,34 @@ pub struct ElementFormatting {
     pub symbol: Option<(bool, ArchimateIcon)>,
 }
 
-/// The formatting controls for what's selected: an element's, or an arrow's line style.
+/// One choice in an arrow's dropdown, such as a kind of relationship: its value as the type
+/// keeps it, its name, the heading it's under, and its line drawn small.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ArrowChoice {
+    pub value: String,
+    pub label: String,
+    pub group: Option<&'static str>,
+    pub preview: LinePreview,
+}
+
+/// A dropdown for the selected arrow, such as an ArchiMate relationship's kind: what it's
+/// called, the current choice, the arrow as it's drawn, and the choices.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ArrowMenu {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub value: String,
+    pub preview: LinePreview,
+    pub options: Vec<ArrowChoice>,
+}
+
+/// The formatting controls for what's selected: an element's, or an arrow's line style and its
+/// type's dropdowns.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Formatting {
     pub element: ElementFormatting,
     pub routing: Option<Routing>,
+    pub arrow_menus: Vec<ArrowMenu>,
 }
 
 impl Formatting {
@@ -67,6 +90,7 @@ impl Formatting {
             && self.element.color.is_none()
             && self.element.symbol.is_none()
             && self.routing.is_none()
+            && self.arrow_menus.is_empty()
     }
 }
 
@@ -79,4 +103,6 @@ pub enum Format {
     /// Drawn as its symbol, or as a box.
     Symbol(bool),
     Routing(Routing),
+    /// A choice in the arrow dropdown with this id.
+    ArrowMenu(&'static str, String),
 }
