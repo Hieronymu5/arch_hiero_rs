@@ -68,21 +68,16 @@ pub fn read_archimate_xml(text: &str, now: &str) -> Result<XmlImport, String> {
     if views.is_empty() {
         return Err("The ArchiMate XML file has no diagram views in it.".into());
     }
+    let model = Model {
+        elements: &elements,
+        relationships: &relationships,
+        now,
+    };
     let mut warnings = Vec::new();
     let converted: Vec<View> = views
         .iter()
         .enumerate()
-        .map(|(index, view)| {
-            convert_view(
-                *view,
-                index,
-                model_id,
-                &elements,
-                &relationships,
-                now,
-                &mut warnings,
-            )
-        })
+        .map(|(index, view)| convert_view(*view, index, model_id, &model, &mut warnings))
         .collect();
     let wrap = |diagram: Value, parent: Option<&str>| {
         let mut file = json!({
@@ -95,15 +90,19 @@ pub fn read_archimate_xml(text: &str, now: &str) -> Result<XmlImport, String> {
         }
         file
     };
-    let file = if let [only] = converted.as_slice() {
-        crate::diagram_files_from(&wrap(only.diagram.clone(), None), &[])
+    let containers = |view: View| view.subs.into_iter().map(|(p, d)| wrap(d, Some(&p)));
+    let file = if converted.len() == 1 {
+        let only = converted.into_iter().next().expect("one view");
+        let top = wrap(only.diagram.clone(), None);
+        crate::diagram_files_from(&top, &containers(only).collect::<Vec<_>>())
     } else {
         let overview = overview(model_id, &model_name, &converted, &folders, now);
         let parent = overview["id"].as_str().unwrap_or_default().to_owned();
-        let subs: Vec<Value> = converted
-            .into_iter()
-            .map(|v| wrap(v.diagram, Some(&parent)))
-            .collect();
+        let mut subs = Vec::new();
+        for view in converted {
+            subs.push(wrap(view.diagram.clone(), Some(&parent)));
+            subs.extend(containers(view));
+        }
         crate::diagram_files_from(&wrap(overview, None), &subs)
     }
     .map_err(|e| e.0)?;
@@ -125,10 +124,19 @@ struct ModelRelationship {
     directed: bool,
 }
 
-/// A view as a diagram, with the view's id.
+/// A view as a diagram, with the view's id, and the diagrams of its collapsed containers, each
+/// with the id of the diagram it's under.
 struct View {
-    view_id: String,
+    id: String,
     diagram: Value,
+    subs: Vec<(String, Value)>,
+}
+
+/// The model's elements and relationships, and the time the diagrams are made at.
+struct Model<'m> {
+    elements: &'m BTreeMap<String, ModelElement>,
+    relationships: &'m BTreeMap<String, ModelRelationship>,
+    now: &'m str,
 }
 
 /// The ArchiMate 4 kind an exchange file's element type is drawn as, and a junction's type.
@@ -208,6 +216,7 @@ fn relation_of(xsi_type: &str) -> &'static str {
 }
 
 /// How much bigger than in the file a view is drawn, so its usual 120 × 55 boxes read well.
+/// Boxes are at least 40 × 32, so slim stacked ones keep their spacing.
 const SCALE: f64 = 1.2;
 
 fn model_elements(root: Node) -> BTreeMap<String, ModelElement> {
@@ -302,36 +311,52 @@ struct RawNode<'a> {
     h: f64,
     element_ref: Option<&'a str>,
     label: String,
-    parent: Option<String>,
+    children: Vec<RawNode<'a>>,
 }
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "one view, step by step, as the prototype's"
-)]
-fn convert_view(
-    view: Node,
-    index: usize,
-    model_id: &str,
-    model_elements: &BTreeMap<String, ModelElement>,
-    model_relationships: &BTreeMap<String, ModelRelationship>,
-    now: &str,
-    warnings: &mut Vec<String>,
-) -> View {
-    fn walk<'a>(parent: Node<'a, '_>, parent_id: Option<&str>, nodes: &mut Vec<RawNode<'a>>) {
-        for n in children(parent, "node") {
+/// How far (in the file's pixels) a node can reach outside its container before the container
+/// is taken as collapsed.
+const COLLAPSED_OVERFLOW: f64 = 8.0;
+
+impl RawNode<'_> {
+    /// Whether the node is a collapsed container, as BiZZdesign exports them: a small box whose
+    /// children are still in the file, where they'd be with the box open, outside it.
+    fn collapsed(&self) -> bool {
+        let t = COLLAPSED_OVERFLOW;
+        self.children.iter().any(|c| {
+            c.x < self.x - t
+                || c.y < self.y - t
+                || c.x + c.w > self.x + self.w + t
+                || c.y + c.h > self.y + self.h + t
+                || c.w >= self.w
+                || c.h >= self.h
+        })
+    }
+}
+
+/// The nodes in `parent`, each with those inside it. Nodes without an identifier are numbered
+/// with `unnamed`.
+fn read_nodes<'a>(parent: Node<'a, '_>, unnamed: &mut usize) -> Vec<RawNode<'a>> {
+    children(parent, "node")
+        .map(|n| {
             let id = n
                 .attribute("identifier")
                 .filter(|i| !i.is_empty())
-                .map_or_else(|| format!("node-{}", nodes.len() + 1), str::to_owned);
+                .map_or_else(
+                    || {
+                        *unnamed += 1;
+                        format!("node-{unnamed}")
+                    },
+                    str::to_owned,
+                );
             let number = |name: &str, default: f64| {
                 n.attribute(name)
                     .and_then(|v| v.trim().parse::<f64>().ok())
                     .filter(|v| v.is_finite())
                     .unwrap_or(default)
             };
-            nodes.push(RawNode {
-                id: id.clone(),
+            RawNode {
+                id,
                 xsi_type: Some(xsi_type(n))
                     .filter(|t| !t.is_empty())
                     .unwrap_or_else(|| "Element".into()),
@@ -341,11 +366,19 @@ fn convert_view(
                 h: number("h", 55.0),
                 element_ref: n.attribute("elementRef"),
                 label: child_text(n, "label"),
-                parent: parent_id.map(str::to_owned),
-            });
-            walk(n, Some(&id), nodes);
-        }
-    }
+                children: read_nodes(n, unnamed),
+            }
+        })
+        .collect()
+}
+
+fn convert_view(
+    view: Node,
+    index: usize,
+    model_id: &str,
+    model: &Model,
+    warnings: &mut Vec<String>,
+) -> View {
     let view_id = view
         .attribute("identifier")
         .filter(|i| !i.is_empty())
@@ -354,10 +387,63 @@ fn convert_view(
         .filter(|n| !n.is_empty())
         .unwrap_or_else(|| view_id.clone());
     let documentation = child_text(view, "documentation");
+    let nodes = read_nodes(view, &mut 0);
+    let connections: Vec<Node> = children(view, "connection").collect();
+    let id = format!("archimate-xml-{}-{}", slug(model_id), slug(&view_id));
+    let (diagram, subs) = build_diagram(
+        model,
+        &id,
+        &name,
+        &documentation,
+        &nodes,
+        &connections,
+        warnings,
+    );
+    View {
+        id: view_id,
+        diagram,
+        subs,
+    }
+}
+
+/// The ArchiMate diagram `id` of the nodes `roots`, and those inside them, with the
+/// `xml_connections` between them; and the diagrams of the collapsed containers among them, which
+/// their boxes open, each with the id of the diagram it's under.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one view, step by step, as the prototype's"
+)]
+fn build_diagram(
+    model: &Model,
+    id: &str,
+    name: &str,
+    documentation: &str,
+    roots: &[RawNode],
+    xml_connections: &[Node],
+    warnings: &mut Vec<String>,
+) -> (Value, Vec<(String, Value)>) {
+    // Each node with its container's id, and whether it's collapsed: a collapsed container's
+    // nodes go in a diagram of their own, which it opens.
+    fn flatten<'n, 'a>(
+        nodes: &'n [RawNode<'a>],
+        parent: Option<&'n str>,
+        out: &mut Vec<(&'n RawNode<'a>, Option<&'n str>, bool)>,
+    ) {
+        for n in nodes {
+            let collapsed = n.collapsed();
+            out.push((n, parent, collapsed));
+            if !collapsed {
+                flatten(&n.children, Some(&n.id), out);
+            }
+        }
+    }
+    let model_elements = model.elements;
+    let model_relationships = model.relationships;
+    let now = model.now;
     let mut nodes = Vec::new();
-    walk(view, None, &mut nodes);
+    flatten(roots, None, &mut nodes);
     let min = |f: fn(&RawNode) -> f64| {
-        let m = nodes.iter().map(f).fold(f64::INFINITY, f64::min);
+        let m = nodes.iter().map(|n| f(n.0)).fold(f64::INFINITY, f64::min);
         if m.is_finite() { m } else { 0.0 }
     };
     let (min_x, min_y) = (min(|n| n.x), min(|n| n.y));
@@ -368,7 +454,8 @@ fn convert_view(
     let mut kinds: BTreeMap<String, &'static str> = BTreeMap::new();
     let mut labels: BTreeMap<String, String> = BTreeMap::new();
     let mut elements: Vec<Value> = Vec::new();
-    for n in &nodes {
+    let mut subs: Vec<(String, Value)> = Vec::new();
+    for &(n, parent_id, collapsed) in &nodes {
         let (kind, junction, label) = if n.xsi_type == "Label" || n.xsi_type == "Container" {
             let fallback = if n.xsi_type == "Label" {
                 "Note"
@@ -404,7 +491,7 @@ fn convert_view(
             (kind, junction, label)
         };
         let junction_kind = kind == "junction";
-        let parent = n.parent.as_ref().filter(|p| {
+        let parent = parent_id.filter(|p| {
             kinds
                 .get(*p)
                 .is_some_and(|parent| can_contain(parent, kind))
@@ -420,9 +507,24 @@ fn convert_view(
             "label": clamp(&label, hiero_core::engine::LABEL_MAX),
             "x": map_x(n.x),
             "y": map_y(n.y),
-            "width": if junction_kind { 20.0 } else { size(n.w, 120.0) },
-            "height": if junction_kind { 20.0 } else { size(n.h, 60.0) },
+            "width": if junction_kind { 20.0 } else { size(n.w, 40.0) },
+            "height": if junction_kind { 20.0 } else { size(n.h, 32.0) },
         });
+        if collapsed {
+            let sub_id = format!("{id}-{}", slug(&n.id));
+            let (sub, deeper) = build_diagram(
+                model,
+                &sub_id,
+                &label,
+                &format!("Contents of {label} from {name}."),
+                &n.children,
+                xml_connections,
+                warnings,
+            );
+            element["subDiagramId"] = json!(sub_id);
+            subs.push((id.to_owned(), sub));
+            subs.extend(deeper);
+        }
         if let Some(parent) = parent {
             element["parentId"] = json!(parent);
         }
@@ -437,7 +539,7 @@ fn convert_view(
     let mut connections: Vec<Value> = Vec::new();
     let mut pairs: BTreeSet<(String, String)> = BTreeSet::new();
     let mut ids: BTreeSet<String> = kinds.keys().cloned().collect();
-    for c in children(view, "connection") {
+    for &c in xml_connections {
         let mut id = c
             .attribute("identifier")
             .filter(|i| !i.is_empty())
@@ -522,8 +624,8 @@ fn convert_view(
     }
 
     let mut diagram = json!({
-        "id": format!("archimate-xml-{}-{}", slug(model_id), slug(&view_id)),
-        "name": clamp(&name, hiero_core::model::NAME_MAX),
+        "id": id,
+        "name": clamp(name, hiero_core::model::NAME_MAX),
         "type": "archimate",
         "lineWeight": "medium",
         "showDomainLetters": true,
@@ -533,16 +635,16 @@ fn convert_view(
         "connections": connections,
     });
     if !documentation.is_empty() {
-        diagram["description"] = json!(clamp(&documentation, hiero_core::model::DESCRIPTION_MAX));
+        diagram["description"] = json!(clamp(documentation, hiero_core::model::DESCRIPTION_MAX));
     }
-    View { view_id, diagram }
+    (diagram, subs)
 }
 
 /// The overview's group a view goes in: its folder, else the domain at least 60% of its
 /// elements (other than groupings, junctions, and the common ones) are in; its order among the
 /// groups, and the colour of its blocks.
 fn group_of(view: &View, folders: &BTreeMap<String, String>) -> (String, u8, &'static str) {
-    if let Some(folder) = folders.get(&view.view_id) {
+    if let Some(folder) = folders.get(&view.id) {
         return (folder.clone(), 0, "blue");
     }
     let overview = || ("Cross-Layer & Overview".to_owned(), 1, "blue");
@@ -654,7 +756,7 @@ fn overview(
                 format!("{n} {}", if n == 1 { one } else { many })
             };
             let mut block = json!({
-                "id": format!("hl-view-{}-{}", slug(&view.view_id), i + 1),
+                "id": format!("hl-view-{}-{}", slug(&view.id), i + 1),
                 "kind": "block",
                 "label": view.diagram["name"],
                 "description": format!(

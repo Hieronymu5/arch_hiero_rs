@@ -245,3 +245,85 @@ fn slugs_and_clamps_as_the_prototype() {
     assert_eq!(clamp("  abc  ", 5), "abc");
     assert_eq!(clamp("abcdefgh", 5), "abcd…");
 }
+
+#[test]
+fn collapsed_containers_open_diagrams_of_what_they_hold() {
+    // As BiZZdesign exports a collapsed box: its children still in the file, outside it.
+    let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<model xmlns="http://www.opengroup.org/xsd/archimate/3.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="id-bian">
+  <name xml:lang="en">BIAN</name>
+  <elements>
+    <element identifier="e-sd" xsi:type="Capability"><name>Service Domain</name></element>
+    <element identifier="e-fp" xsi:type="BusinessInteraction"><name>Functional Pattern</name></element>
+    <element identifier="e-grp" xsi:type="BusinessInteraction"><name>A. CREATE</name></element>
+    <element identifier="e-op" xsi:type="BusinessInteraction"><name>Operate</name></element>
+    <element identifier="e-ga" xsi:type="BusinessObject"><name>Generic Artifact</name></element>
+    <element identifier="e-log" xsi:type="BusinessObject"><name>Log Record</name></element>
+  </elements>
+  <relationships>
+    <relationship identifier="r-1" source="e-sd" target="e-fp" xsi:type="Association" />
+  </relationships>
+  <views>
+    <diagrams>
+      <view identifier="v-sdc" xsi:type="Diagram">
+        <name>Service Domain Components</name>
+        <node identifier="n-sd" elementRef="e-sd" xsi:type="Element" x="200" y="135" w="133" h="53" />
+        <node identifier="n-fp" elementRef="e-fp" xsi:type="Element" x="413" y="135" w="133" h="53">
+          <node identifier="n-grp" elementRef="e-grp" xsi:type="Element" x="427" y="161" w="187" h="227">
+            <node identifier="n-op" elementRef="e-op" xsi:type="Element" x="433" y="181" w="173" h="33" />
+          </node>
+        </node>
+        <node identifier="n-ga" elementRef="e-ga" xsi:type="Element" x="413" y="26" w="133" h="53">
+          <node identifier="n-log" elementRef="e-log" xsi:type="Element" x="423" y="36" w="133" h="53" />
+        </node>
+        <connection identifier="c-1" relationshipRef="r-1" xsi:type="Relationship" source="n-sd" target="n-fp" />
+      </view>
+    </diagrams>
+  </views>
+</model>"#;
+    let read = read_archimate_xml(xml, NOW).unwrap();
+    let top = diagram_json(&read.file);
+    let labels = |d: &Value| -> Vec<String> {
+        d["elements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["label"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(
+        labels(&top),
+        ["Service Domain", "Functional Pattern", "Generic Artifact"]
+    );
+    assert_eq!(top["connections"].as_array().unwrap().len(), 1);
+    assert_eq!(read.file.sub_diagrams.len(), 2);
+    let sub = |label: &str| {
+        let element = top["elements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|e| e["label"] == label)
+            .unwrap();
+        let id = element["subDiagramId"].as_str().unwrap();
+        let sub = read
+            .file
+            .sub_diagrams
+            .iter()
+            .find(|s| s.diagram.meta.id.as_str() == id)
+            .unwrap();
+        assert_eq!(sub.parent, read.file.diagram.meta.id);
+        hiero_core::file::diagram_to_json(&sub.diagram)
+    };
+    let pattern = sub("Functional Pattern");
+    assert_eq!(pattern["name"], "Functional Pattern");
+    assert_eq!(
+        pattern["description"],
+        "Contents of Functional Pattern from Service Domain Components."
+    );
+    // A. CREATE holds Operate within its bounds, so it isn't collapsed: Operate stays inside.
+    assert_eq!(labels(&pattern), ["A. CREATE", "Operate"]);
+    assert_eq!(pattern["elements"][1]["parentId"], "n-grp");
+    // A slim box keeps its height, down to 32.
+    assert_eq!(pattern["elements"][1]["height"], 40.0);
+    assert_eq!(labels(&sub("Generic Artifact")), ["Log Record"]);
+}
