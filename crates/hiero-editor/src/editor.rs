@@ -26,7 +26,7 @@ use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene, first_text_color, outlines};
 use hiero_core::stored::{ContentError, StoredContent};
 
-use crate::formatting::{ArrowMenu, ElementFormatting, Format, Formatting};
+use crate::formatting::{ArrowFormatting, ElementFormatting, Format, Formatting};
 use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
 use crate::theme::{
     page_button, palette, palette_button, palette_button_with_room, selection_color,
@@ -299,19 +299,18 @@ pub trait DiagramView: DiagramType {
         None
     }
 
-    /// The dropdowns the toolbar shows for the selected arrow `connection`, such as an
-    /// ArchiMate relationship's kind.
-    fn arrow_menus(_eng: &Engine<Self>, _connection: &Conn<Self>) -> Vec<ArrowMenu> {
-        Vec::new()
+    /// The controls the toolbar shows for the selected arrow `connection`, such as an
+    /// ArchiMate relationship's kind, beside its line style.
+    fn arrow_formatting(_eng: &Engine<Self>, _connection: &Conn<Self>) -> ArrowFormatting {
+        ArrowFormatting::default()
     }
 
-    /// `connection`'s properties with `value` chosen in its dropdown `menu`, or None when it
-    /// doesn't apply.
-    fn with_arrow_choice(
+    /// `connection`'s properties with the arrow control `format` used, such as a choice in
+    /// one of its dropdowns, or None when it doesn't apply.
+    fn with_arrow_format(
         _eng: &Engine<Self>,
         _connection: &Conn<Self>,
-        _menu: &str,
-        _value: &str,
+        _format: &Format,
     ) -> Option<Self::Arrow> {
         None
     }
@@ -1644,10 +1643,10 @@ impl<T: DiagramView> Editor<T> {
         if let Some(id) = &self.eng.selected_connection {
             return Formatting {
                 routing: self.selected_bend().map(|b| b.line.geometry.routing),
-                arrow_menus: self
+                arrow: self
                     .eng
                     .connection(id)
-                    .map(|c| T::arrow_menus(&self.eng, c))
+                    .map(|c| T::arrow_formatting(&self.eng, c))
                     .unwrap_or_default(),
                 ..Formatting::default()
             };
@@ -1672,7 +1671,7 @@ impl<T: DiagramView> Editor<T> {
             }
             return;
         }
-        if let Format::ArrowMenu(menu, value) = format {
+        if format.is_arrow() {
             let Some(connection) = self
                 .eng
                 .selected_connection
@@ -1681,7 +1680,7 @@ impl<T: DiagramView> Editor<T> {
             else {
                 return;
             };
-            let Some(props) = T::with_arrow_choice(&self.eng, connection, menu, value) else {
+            let Some(props) = T::with_arrow_format(&self.eng, connection, format) else {
                 return;
             };
             if props == connection.props || T::validate_arrow(&props).is_err() {

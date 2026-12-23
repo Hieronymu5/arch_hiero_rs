@@ -1,12 +1,13 @@
 //! The toolbar's formatting controls, shown while editing for what's selected, before the
 //! downloads: an element's text alignment, font size, and colour, as its type offers them, and
-//! an arrow's line style. Each is used at once, as one undo step.
+//! an arrow's line style, with its type's dropdowns and toggles. Each is used at once, as one
+//! undo step.
 
 use std::collections::BTreeMap;
 
 use egui::{Color32, RichText, Ui};
 use hiero_core::arrow_path::Routing;
-use hiero_core::model::LineWeight;
+use hiero_core::model::{ArrowPayload, LineWeight};
 use hiero_editor::DiagramEditor;
 use hiero_editor::formatting::{ArrowMenu, ColorChoice, Format, Formatting, TextAlign};
 use hiero_editor::theme::palette;
@@ -67,11 +68,13 @@ pub fn width(ui: &Ui, formatting: &Formatting) -> f32 {
             .map(|(size, _)| font_size_width(ui, *size)),
         element.color.as_ref().map(|_| COLOR_WIDTH),
         element.symbol.map(|_| BUTTON.x),
+        formatting.arrow.bidirectional.map(|_| BUTTON.x),
+        formatting.arrow.payload.map(|_| PAYLOAD_WIDTH),
     ];
     let shown: Vec<f32> = groups
         .into_iter()
         .flatten()
-        .chain(formatting.arrow_menus.iter().map(|_| ARROW_MENU_WIDTH))
+        .chain(formatting.arrow.menus.iter().map(|_| ARROW_MENU_WIDTH))
         .collect();
     // Each group, a gap after each (item spacing), the divider and its margins.
     shown.iter().sum::<f32>()
@@ -105,10 +108,35 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
         }
         ui.add_space(GROUP_GAP);
     }
-    // An arrow's own dropdowns, such as an ArchiMate relationship's kind, before how it runs.
-    for menu in &formatting.arrow_menus {
+    // An arrow's own dropdowns and toggles, such as an ArchiMate relationship's kind or a
+    // conceptual arrow's payload, before how it runs.
+    for menu in &formatting.arrow.menus {
         if let Some(value) = arrow_menu(ui, menu) {
             used = Some(Format::ArrowMenu(menu.id, value));
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some(on) = formatting.arrow.bidirectional {
+        let button = quiet_button(ui, BUTTON, "Bi-directional", true, Some(on), |p, c, col| {
+            lines(
+                p,
+                c,
+                col,
+                &[
+                    &[(4.0, 10.0), (16.0, 10.0)],
+                    &[(7.5, 6.5), (4.0, 10.0), (7.5, 13.5)],
+                    &[(12.5, 6.5), (16.0, 10.0), (12.5, 13.5)],
+                ],
+            );
+        });
+        if button.on_hover_text("Bi-directional").clicked() {
+            used = Some(Format::Bidirectional(!on));
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some(current) = formatting.arrow.payload {
+        if let Some(payload) = payload_menu(ui, current) {
+            used = Some(Format::Payload(payload));
         }
         ui.add_space(GROUP_GAP);
     }
@@ -228,6 +256,114 @@ fn arrow_menu(ui: &mut Ui, menu: &ArrowMenu) -> Option<String> {
             }
             // At least as wide as the prototype's 14rem.
             chosen = hiero_editor::widgets::preview_options(ui, &menu.value, &groups, 224.0);
+        });
+    chosen
+}
+
+const PAYLOAD_WIDTH: f32 = 2.0 * DROPDOWN_PADDING + ICON + DROPDOWN_GAP + CHEVRON;
+
+/// A payload's icon on the prototype's 20-unit grid, `size` across, its top left at
+/// `top_left`: an envelope, a page with its corner folded, or, for none, a paperclip on the
+/// button and a crossed-out circle in the menu.
+fn payload_icon(
+    painter: &egui::Painter,
+    top_left: egui::Pos2,
+    size: f32,
+    color: Color32,
+    payload: ArrowPayload,
+    in_menu: bool,
+) {
+    use hiero_core::geometry::{Point, Rect};
+    use hiero_core::scene::{Node, Paint};
+    let [r, g, b, _] = color.to_srgba_unmultiplied();
+    let paint = Paint::stroke(format!("#{r:02x}{g:02x}{b:02x}"), 1.6);
+    let path = |d: &str| Node::Path {
+        d: d.to_owned(),
+        paint: paint.clone(),
+    };
+    let nodes = match payload {
+        ArrowPayload::Email => vec![
+            Node::Rect {
+                rect: Rect::new(2.5, 4.5, 15.0, 11.0),
+                rx: 1.5,
+                paint: paint.clone(),
+            },
+            path("M3 5.5 L10 10.75 L17 5.5"),
+        ],
+        ArrowPayload::File => vec![
+            path("M5 2.5 H11.5 L15.5 6.5 V17.5 H5 Z"),
+            path("M11.5 2.5 V6.5 H15.5"),
+        ],
+        ArrowPayload::None if in_menu => vec![
+            Node::Circle {
+                center: Point::new(10.0, 10.0),
+                r: 6.5,
+                paint: paint.clone(),
+            },
+            path("M5.5 14.5 L14.5 5.5"),
+        ],
+        ArrowPayload::None => vec![path(
+            "M13.5 6.2 L7.8 11.9 A1.8 1.8 0 0 0 10.35 14.45 L16.45 8.35 \
+             A3.2 3.2 0 0 0 11.95 3.85 L5.65 10.15 A4.6 4.6 0 0 0 12.15 16.65 L17.55 11.25",
+        )],
+    };
+    hiero_editor::paint::paint_icon(painter, top_left, size / 20.0, &nodes);
+}
+
+/// The payload dropdown: what the arrow carries, shaded when it carries something, and a
+/// chevron, listing None, E-mail, and File, each with its icon. The one chosen, if it's
+/// another.
+fn payload_menu(ui: &mut Ui, current: ArrowPayload) -> Option<ArrowPayload> {
+    let menu_id = egui::Id::unique("hiero-app.payload-menu");
+    let open = egui::Popup::is_id_open(ui.ctx(), menu_id);
+    let title = format!("Payload: {}", current.label());
+    let button = quiet_button(
+        ui,
+        egui::vec2(PAYLOAD_WIDTH, BUTTON.y),
+        &format!("{title}. Choose another"),
+        true,
+        Some(open || !current.is_none()),
+        |p, c, col| {
+            let left = c.x - PAYLOAD_WIDTH / 2.0 + DROPDOWN_PADDING;
+            payload_icon(
+                p,
+                egui::pos2(left, c.y - ICON / 2.0),
+                ICON,
+                col,
+                current,
+                false,
+            );
+            chevron(
+                p,
+                egui::pos2(left + ICON + DROPDOWN_GAP + CHEVRON / 2.0, c.y),
+                col,
+            );
+        },
+    )
+    .on_hover_text(&title);
+    let mut chosen = None;
+    egui::Popup::menu(&button)
+        .id(menu_id)
+        .align(egui::RectAlign::BOTTOM_START)
+        .show(|ui| {
+            ui.set_min_width(152.0);
+            hiero_editor::widgets::menu_heading(ui, "Payload");
+            for payload in ArrowPayload::ALL {
+                let is_current = payload == current;
+                let text = menu_text(ui, is_current, &format!("      {}", payload.label()));
+                let button = ui.button(text);
+                // Its icon over the room left for it, after the tick.
+                let color = if is_current {
+                    palette(ui).accent
+                } else {
+                    ui.visuals().text_color()
+                };
+                let top_left = egui::pos2(button.rect.left() + 22.0, button.rect.center().y - 8.0);
+                payload_icon(ui.painter(), top_left, 16.0, color, payload, true);
+                if button.clicked() && !is_current {
+                    chosen = Some(payload);
+                }
+            }
         });
     chosen
 }

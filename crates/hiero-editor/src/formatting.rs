@@ -1,9 +1,10 @@
 //! The formatting controls the toolbar shows while editing, for what's selected: an element's
 //! text alignment, font size, colour, and an ArchiMate element's symbol notation, as its type
-//! offers them, and an arrow's line style.
+//! offers them, and an arrow's line style, and its type's dropdowns and toggles.
 
 use hiero_core::archimate::{ArchimateIcon, LinePreview};
 use hiero_core::arrow_path::Routing;
+use hiero_core::model::ArrowPayload;
 
 /// Where an element's name sits across it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -72,13 +73,32 @@ pub struct ArrowMenu {
     pub options: Vec<ArrowChoice>,
 }
 
+/// The controls an arrow's type offers for it, each left out when it has none.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct ArrowFormatting {
+    /// Its dropdowns, such as an ArchiMate relationship's kind or a conceptual arrow's type.
+    pub menus: Vec<ArrowMenu>,
+    /// Whether it goes both ways, such as a conceptual arrow's.
+    pub bidirectional: Option<bool>,
+    /// What it carries, such as a conceptual arrow's e-mail or file.
+    pub payload: Option<ArrowPayload>,
+}
+
+impl ArrowFormatting {
+    /// Whether there's any control to show.
+    #[must_use]
+    pub const fn is_empty(&self) -> bool {
+        self.menus.is_empty() && self.bidirectional.is_none() && self.payload.is_none()
+    }
+}
+
 /// The formatting controls for what's selected: an element's, or an arrow's line style and its
-/// type's dropdowns.
+/// type's own controls.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Formatting {
     pub element: ElementFormatting,
     pub routing: Option<Routing>,
-    pub arrow_menus: Vec<ArrowMenu>,
+    pub arrow: ArrowFormatting,
 }
 
 impl Formatting {
@@ -90,7 +110,7 @@ impl Formatting {
             && self.element.color.is_none()
             && self.element.symbol.is_none()
             && self.routing.is_none()
-            && self.arrow_menus.is_empty()
+            && self.arrow.is_empty()
     }
 }
 
@@ -105,4 +125,19 @@ pub enum Format {
     Routing(Routing),
     /// A choice in the arrow dropdown with this id.
     ArrowMenu(&'static str, String),
+    /// The arrow made to go both ways, or one.
+    Bidirectional(bool),
+    /// What the arrow carries.
+    Payload(ArrowPayload),
+}
+
+impl Format {
+    /// Whether it's for an arrow's type to apply, rather than an element's or the line style.
+    #[must_use]
+    pub const fn is_arrow(&self) -> bool {
+        matches!(
+            self,
+            Self::ArrowMenu(..) | Self::Bidirectional(_) | Self::Payload(_)
+        )
+    }
 }

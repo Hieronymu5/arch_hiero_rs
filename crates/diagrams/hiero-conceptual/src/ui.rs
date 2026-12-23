@@ -1,6 +1,7 @@
 //! The conceptual diagram's properties panel and its place in the shared editor.
 
 use egui::Ui;
+use hiero_core::archimate::LinePreview;
 use hiero_core::engine::{Conn, DiagramType, Dir, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LegendBeside, Stamp};
@@ -12,7 +13,9 @@ use hiero_core::perspectives::Perspective;
 use hiero_core::routing::payload_icon_placement;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
-use hiero_editor::formatting::{ElementFormatting, Format};
+use hiero_editor::formatting::{
+    ArrowChoice, ArrowFormatting, ArrowMenu, ElementFormatting, Format,
+};
 use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
@@ -24,6 +27,33 @@ use crate::model::{
 };
 use crate::rules::{arrow_title, figure_of, normalized_arrow};
 use crate::scene::{drawn_arrows, drawn_rect, scene_of};
+
+/// An arrow's type: unset means automated.
+fn mode_of(arrow: &ConceptualArrow) -> ArrowMode {
+    if arrow.is_manual() {
+        ArrowMode::Manual
+    } else {
+        ArrowMode::Automated
+    }
+}
+
+fn mode_label(mode: ArrowMode) -> &'static str {
+    match mode {
+        ArrowMode::Automated => "Automated",
+        ArrowMode::Manual => "Manual",
+    }
+}
+
+/// An arrow of type `mode` drawn small, as the prototype's: a filled head, on a solid line
+/// when automated or a dashed one when manual.
+fn mode_preview(mode: ArrowMode) -> LinePreview {
+    LinePreview {
+        span: (2.0, 33.5),
+        dash: (mode == ArrowMode::Manual).then_some((4.0, 2.5)),
+        marks: vec![("M33.5 3.2 L42.5 7 L33.5 10.8 Z", true)],
+        start_marks: 0,
+    }
+}
 
 impl DiagramView for Conceptual {
     fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
@@ -53,6 +83,52 @@ impl DiagramView for Conceptual {
         let mut with = element.el.clone();
         with.props.font_size = Some(size);
         Some(with)
+    }
+
+    /// Its type, automated or manual, whether it goes both ways, and what it carries, as in
+    /// its properties.
+    fn arrow_formatting(_eng: &Engine<Self>, connection: &Conn<Self>) -> ArrowFormatting {
+        let arrow = &connection.props;
+        let mode = mode_of(arrow);
+        ArrowFormatting {
+            menus: vec![ArrowMenu {
+                id: "mode",
+                title: "Type",
+                value: mode_label(mode).to_owned(),
+                preview: mode_preview(mode),
+                options: [ArrowMode::Automated, ArrowMode::Manual]
+                    .into_iter()
+                    .map(|m| ArrowChoice {
+                        value: mode_label(m).to_owned(),
+                        label: mode_label(m).to_owned(),
+                        group: None,
+                        preview: mode_preview(m),
+                    })
+                    .collect(),
+            }],
+            bidirectional: Some(arrow.bidirectional),
+            payload: Some(arrow.payload),
+        }
+    }
+
+    fn with_arrow_format(
+        _eng: &Engine<Self>,
+        connection: &Conn<Self>,
+        format: &Format,
+    ) -> Option<ConceptualArrow> {
+        let mut arrow = connection.props.clone();
+        match format {
+            Format::ArrowMenu("mode", value) => {
+                let mode = [ArrowMode::Automated, ArrowMode::Manual]
+                    .into_iter()
+                    .find(|m| mode_label(*m) == value)?;
+                arrow.mode = (mode == ArrowMode::Manual).then_some(ArrowMode::Manual);
+            }
+            Format::Bidirectional(on) => arrow.bidirectional = *on,
+            Format::Payload(payload) => arrow.payload = *payload,
+            _ => return None,
+        }
+        Some(normalized_arrow(arrow))
     }
 
     fn palette_color(
@@ -1443,5 +1519,43 @@ mod tests {
         w.type_text("Sales CRM");
         w.key(egui::Key::Enter);
         assert_eq!(w.label("a1"), "Sales CRM");
+    }
+
+    #[test]
+    fn the_toolbar_sets_a_selected_arrows_type_direction_and_payload() {
+        use hiero_core::model::ArrowPayload;
+        use hiero_editor::formatting::Format;
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "u1", "kind": "actor", "label": "Rep", "x": 40, "y": 40 },
+            { "id": "a1", "kind": "application", "label": "CRM", "x": 40, "y": 300 },
+        ]))
+        .unwrap();
+        let arrows = serde_json::from_value(serde_json::json!([
+            { "id": "c1", "sourceId": "u1", "targetId": "a1" },
+        ]))
+        .unwrap();
+        let eng = Engine::<Conceptual>::new(elements, arrows, DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let mut editor = Editor::new(eng, Id::unique("test"));
+        editor.eng.selected_connection = Some("c1".into());
+        let arrow = editor.formatting().arrow;
+        assert_eq!(arrow.menus.len(), 1);
+        assert_eq!(arrow.menus[0].value, "Automated");
+        assert_eq!(arrow.menus[0].preview.dash, None);
+        assert_eq!(arrow.menus[0].options[1].preview.dash, Some((4.0, 2.5)));
+        assert_eq!(arrow.bidirectional, Some(false));
+        assert_eq!(arrow.payload, Some(ArrowPayload::None));
+
+        editor.apply_format(&Format::ArrowMenu("mode", "Manual".to_owned()));
+        editor.apply_format(&Format::Bidirectional(true));
+        editor.apply_format(&Format::Payload(ArrowPayload::File));
+        let props = &editor.eng.connection(&"c1".into()).unwrap().props;
+        assert!(props.is_manual());
+        assert!(props.bidirectional);
+        assert_eq!(props.payload, ArrowPayload::File);
+
+        editor.apply_format(&Format::ArrowMenu("mode", "Automated".to_owned()));
+        let props = &editor.eng.connection(&"c1".into()).unwrap().props;
+        assert_eq!(props.mode, None, "automated is left unset");
     }
 }

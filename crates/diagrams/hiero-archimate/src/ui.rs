@@ -8,7 +8,9 @@ use hiero_core::look::ArrowText;
 use hiero_core::model::{ConnectionId, KindInfo};
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
-use hiero_editor::formatting::{ArrowChoice, ArrowMenu, ElementFormatting, Format};
+use hiero_editor::formatting::{
+    ArrowChoice, ArrowFormatting, ArrowMenu, ElementFormatting, Format,
+};
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
@@ -124,7 +126,7 @@ impl DiagramView for Archimate {
     }
 
     /// The relationship's kind, and an access's direction, each choice drawn small.
-    fn arrow_menus(_eng: &Engine<Self>, connection: &Conn<Self>) -> Vec<ArrowMenu> {
+    fn arrow_formatting(_eng: &Engine<Self>, connection: &Conn<Self>) -> ArrowFormatting {
         let arrow = &connection.props;
         let mut menus = vec![ArrowMenu {
             id: "relation",
@@ -160,17 +162,22 @@ impl DiagramView for Archimate {
                     .collect(),
             });
         }
-        menus
+        ArrowFormatting {
+            menus,
+            ..ArrowFormatting::default()
+        }
     }
 
-    fn with_arrow_choice(
+    fn with_arrow_format(
         _eng: &Engine<Self>,
         connection: &Conn<Self>,
-        menu: &str,
-        value: &str,
+        format: &Format,
     ) -> Option<ArchimateArrow> {
+        let Format::ArrowMenu(menu, value) = format else {
+            return None;
+        };
         let current = connection.props.clone();
-        let arrow = match menu {
+        let arrow = match *menu {
             "relation" => ArchimateArrow {
                 relation_type: Relation::ALL.into_iter().find(|r| r.label() == value)?,
                 ..current
