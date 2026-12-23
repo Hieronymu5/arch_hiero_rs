@@ -501,7 +501,8 @@ fn view_controls(
     }
     let exports_width = formatting_width + DOWNLOAD_WIDTH + GAP;
     let zoom_width = 2.0 * BUTTON.x + LEVEL.x + 2.0 * GAP;
-    let grid_width = if viewing { 0.0 } else { BUTTON.x + GAP };
+    // While editing, the Grid and Properties panel buttons.
+    let grid_width = if viewing { 0.0 } else { 2.0 * (BUTTON.x + GAP) };
     // While editing a diagram with tags, the tag button and the current tag's name.
     let tags = if viewing {
         Vec::new()
