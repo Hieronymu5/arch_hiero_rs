@@ -13,6 +13,7 @@ pub struct Settings {
     pub accent_brightness: Brightness,
     pub background_brightness: Brightness,
     pub grid: hiero_editor::editor::GridMode,
+    pub panels: hiero_editor::editor::PanelMode,
     pub new_type: DiagramTypeId,
 }
 
@@ -33,6 +34,7 @@ impl Settings {
             rows.push(("Background brightness", steps));
         }
         rows.push(("Canvas grid", self.grid.label().to_owned()));
+        rows.push(("Properties panel", self.panels.label().to_owned()));
         rows.push(("Last new diagram type", self.new_type.label().to_owned()));
         rows
     }
@@ -185,6 +187,7 @@ mod tests {
             accent_brightness: Brightness::default(),
             background_brightness: Brightness::default(),
             grid: hiero_editor::editor::GridMode::Dots,
+            panels: hiero_editor::editor::PanelMode::TabbedAuto,
             new_type: DiagramTypeId::by_label()[0],
         }
     }
@@ -193,7 +196,15 @@ mod tests {
     fn the_settings_are_listed_by_name_leaving_out_unchanged_brightnesses() {
         let rows = settings().rows();
         let names: Vec<&str> = rows.iter().map(|(name, _)| *name).collect();
-        assert_eq!(names, ["Theme", "Canvas grid", "Last new diagram type"]);
+        assert_eq!(
+            names,
+            [
+                "Theme",
+                "Canvas grid",
+                "Properties panel",
+                "Last new diagram type"
+            ]
+        );
         assert_eq!(rows[0].1, "System");
         assert_eq!(rows[1].1, "Dots");
     }

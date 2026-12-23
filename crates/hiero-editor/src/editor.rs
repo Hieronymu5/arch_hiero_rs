@@ -929,6 +929,69 @@ pub fn set_grid_mode(ctx: &egui::Context, mode: GridMode) {
     });
 }
 
+/// How the Elements and Properties show while editing: one setting for every diagram, kept
+/// between runs.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum PanelMode {
+    /// On two tabs of the sidebar, turning to Properties when something is selected and back
+    /// to Elements when nothing is.
+    #[default]
+    TabbedAuto,
+    /// The Elements always on the left and the Properties always on the right, with no tabs.
+    Docked,
+    /// On two tabs, staying on the one chosen whatever is selected.
+    TabbedManual,
+}
+
+impl PanelMode {
+    /// The mode the Properties panel button goes to next: tabbed, then docked, then tabbed
+    /// without turning, then tabbed again.
+    pub fn next(self) -> Self {
+        match self {
+            Self::TabbedAuto => Self::Docked,
+            Self::Docked => Self::TabbedManual,
+            Self::TabbedManual => Self::TabbedAuto,
+        }
+    }
+
+    /// Its name, as the About dialog lists it, such as "Docked right".
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::TabbedAuto => "Tabbed (auto-switch)",
+            Self::Docked => "Docked right",
+            Self::TabbedManual => "Tabbed (manual)",
+        }
+    }
+
+    fn key(self) -> &'static str {
+        match self {
+            Self::TabbedAuto => "tabbed-auto",
+            Self::Docked => "docked",
+            Self::TabbedManual => "tabbed-manual",
+        }
+    }
+}
+
+fn panel_mode_id() -> Id {
+    Id::unique("hiero-editor.properties-panel")
+}
+
+/// How the Elements and Properties show: as last chosen, or tabbed, turning by themselves.
+pub fn panel_mode(ctx: &egui::Context) -> PanelMode {
+    ctx.data_mut(
+        |d| match d.get_persisted::<String>(panel_mode_id()).as_deref() {
+            Some("docked") => PanelMode::Docked,
+            Some("tabbed-manual") => PanelMode::TabbedManual,
+            _ => PanelMode::TabbedAuto,
+        },
+    )
+}
+
+/// Shows the Elements and Properties as `mode`, for every diagram.
+pub fn set_panel_mode(ctx: &egui::Context, mode: PanelMode) {
+    ctx.data_mut(|d| d.insert_persisted(panel_mode_id(), mode.key().to_owned()));
+}
+
 /// The diagram editor for diagram type `T`.
 pub struct Editor<T: DiagramView> {
     pub eng: Engine<T>,
@@ -1800,9 +1863,10 @@ impl<T: DiagramView> Editor<T> {
     /// [`Editor::set_properties_panel`]) and the Properties tab is showing, where on the sidebar
     /// to draw them.
     pub fn ui_beside(&mut self, ui: &mut Ui) -> Option<egui::Rect> {
+        let mode = panel_mode(ui.ctx());
         if !self.viewing {
             self.palette_keys(ui);
-            self.follow_side_tab();
+            self.follow_side_tab(mode);
         }
         let mut slot = None;
         // The editor reaches the window's edges, past the page's 8pt margin. Content lines up
@@ -1849,6 +1913,7 @@ impl<T: DiagramView> Editor<T> {
                 top: 2,
                 bottom: 2,
             });
+            let docked = mode == PanelMode::Docked;
             egui::Panel::left(self.salt.with("sidebar"))
                 .frame(sidebar_frame)
                 .resizable(true)
@@ -1859,68 +1924,51 @@ impl<T: DiagramView> Editor<T> {
                     // as their names: filled, so it keeps its own.
                     ui.set_min_width(ui.available_width());
                     ui.add_space(4.0);
+                    // Docked, the Properties have a panel of their own, and this one no tabs.
+                    if docked {
+                        self.elements_ui(ui);
+                        return;
+                    }
                     // As the tabs of a page's bar, such as a C4 model's Views and Properties.
-                    sidebar_content(ui, |ui| ui.horizontal(|ui| {
-                        for (tab, label) in [
-                            (SideTab::Elements, "Elements"),
-                            (SideTab::Properties, "Properties"),
-                        ] {
-                            if crate::theme::bar_tab(ui, label, self.side_tab == tab).clicked() {
-                                self.side_tab = tab;
+                    sidebar_content(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            for (tab, label) in [
+                                (SideTab::Elements, "Elements"),
+                                (SideTab::Properties, "Properties"),
+                            ] {
+                                if crate::theme::bar_tab(ui, label, self.side_tab == tab).clicked()
+                                {
+                                    self.side_tab = tab;
+                                }
                             }
-                        }
-                    }));
+                        })
+                    });
                     ui.add_space(10.0);
                     match self.side_tab {
-                        SideTab::Elements => {
-                            egui::ScrollArea::vertical()
-                                .id_salt("elements")
-                                .auto_shrink(false)
-                                .show(ui, |ui| {
-                                    sidebar_content(ui, |ui| {
-                                        self.palette_ui(ui);
-                                        if self.tag.has_any() {
-                                            ui.add_space(12.0);
-                                            self.tags_ui(ui);
-                                        }
-                                    });
-                                });
-                        }
-                        SideTab::Properties if self.properties_panel => {
-                            egui::ScrollArea::vertical()
-                                .id_salt("properties")
-                                .auto_shrink(false)
-                                .show(ui, |ui| {
-                                    sidebar_content(ui, |ui| {
-                                        crate::theme::form_style(ui);
-                                        if self.properties_target().is_some() {
-                                            self.properties_body(ui);
-                                        } else if !self.viewing {
-                                            let (name, description) = &self.meta;
-                                            if let Some(edit) = diagram_details_form(
-                                                ui,
-                                                self.salt,
-                                                name,
-                                                description.as_deref(),
-                                            ) {
-                                                self.meta =
-                                                    (edit.name.clone(), edit.description.clone());
-                                                self.details_typed = Some(edit);
-                                            }
-                                        } else {
-                                            ui.label(
-                                                RichText::new(
-                                                    "Select an element or arrow to edit its properties.",
-                                                )
-                                                .weak(),
-                                            );
-                                        }
-                                    });
-                                });
-                        }
-                        SideTab::Properties => slot = Some(ui.available_rect_before_wrap()),
+                        SideTab::Elements => self.elements_ui(ui),
+                        SideTab::Properties => slot = self.properties_ui(ui),
                     }
                 });
+            if docked {
+                // On the right, as wide as the sidebar, its content in from the canvas by a
+                // little and from the window's edge as the sidebar's is.
+                let properties_frame = sidebar_frame.inner_margin(egui::Margin {
+                    left: 8,
+                    right: 0,
+                    top: 2,
+                    bottom: 2,
+                });
+                egui::Panel::right(self.salt.with("properties"))
+                    .frame(properties_frame)
+                    .resizable(true)
+                    .default_size(SIDEBAR_WIDTH)
+                    .size_range(220.0..=480.0)
+                    .show(ui, |ui| {
+                        ui.set_min_width(ui.available_width());
+                        ui.add_space(4.0);
+                        slot = self.properties_ui(ui);
+                    });
+            }
         } else if self.tag.has_any() {
             egui::Panel::left(self.salt.with(("elements", ELEMENTS_WIDTH, 2)))
                 .frame(palette_frame)
@@ -1957,6 +2005,55 @@ impl<T: DiagramView> Editor<T> {
         slot
     }
 
+    /// The palette, and the tags, scrolling.
+    fn elements_ui(&mut self, ui: &mut Ui) {
+        egui::ScrollArea::vertical()
+            .id_salt("elements")
+            .auto_shrink(false)
+            .show(ui, |ui| {
+                sidebar_content(ui, |ui| {
+                    self.palette_ui(ui);
+                    if self.tag.has_any() {
+                        ui.add_space(12.0);
+                        self.tags_ui(ui);
+                    }
+                });
+            });
+    }
+
+    /// What's selected's properties, or the diagram's name and description when nothing is,
+    /// scrolling; or, when the page shows the properties itself, where it's to draw them.
+    fn properties_ui(&mut self, ui: &mut Ui) -> Option<egui::Rect> {
+        if !self.properties_panel {
+            return Some(ui.available_rect_before_wrap());
+        }
+        egui::ScrollArea::vertical()
+            .id_salt("properties")
+            .auto_shrink(false)
+            .show(ui, |ui| {
+                sidebar_content(ui, |ui| {
+                    crate::theme::form_style(ui);
+                    if self.properties_target().is_some() {
+                        self.properties_body(ui);
+                    } else if !self.viewing {
+                        let (name, description) = &self.meta;
+                        if let Some(edit) =
+                            diagram_details_form(ui, self.salt, name, description.as_deref())
+                        {
+                            self.meta = (edit.name.clone(), edit.description.clone());
+                            self.details_typed = Some(edit);
+                        }
+                    } else {
+                        ui.label(
+                            RichText::new("Select an element or arrow to edit its properties.")
+                                .weak(),
+                        );
+                    }
+                });
+            });
+        None
+    }
+
     /// What the sidebar shows the properties of: the arrow or the element selected alone, by a
     /// key of its own.
     fn properties_target(&self) -> Option<String> {
@@ -1967,15 +2064,18 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// The sidebar turns to the Properties when something else is selected, and back to the
-    /// Elements when nothing is; in between, it stays on the tab chosen.
-    fn follow_side_tab(&mut self) {
+    /// Elements when nothing is; in between, it stays on the tab chosen. In `mode`'s manual
+    /// tabs, it always stays.
+    fn follow_side_tab(&mut self, mode: PanelMode) {
         let target = self.properties_target();
         if target != self.side_target {
-            self.side_tab = if target.is_some() {
-                SideTab::Properties
-            } else {
-                SideTab::Elements
-            };
+            if mode == PanelMode::TabbedAuto {
+                self.side_tab = if target.is_some() {
+                    SideTab::Properties
+                } else {
+                    SideTab::Elements
+                };
+            }
             self.side_target = target;
         }
     }
@@ -4602,6 +4702,18 @@ mod tests {
         set_grid_mode(&ctx, GridMode::Dots.next());
         assert_eq!(grid_mode(&ctx), GridMode::Lines);
         assert_eq!(GridMode::Lines.next(), GridMode::None);
+    }
+
+    #[test]
+    fn the_panels_cycle_through_tabbed_docked_and_manual_tabs_and_are_kept() {
+        let ctx = egui::Context::default();
+        assert_eq!(panel_mode(&ctx), PanelMode::TabbedAuto);
+        set_panel_mode(&ctx, PanelMode::TabbedAuto.next());
+        assert_eq!(panel_mode(&ctx), PanelMode::Docked);
+        set_panel_mode(&ctx, PanelMode::Docked.next());
+        assert_eq!(panel_mode(&ctx), PanelMode::TabbedManual);
+        assert_eq!(PanelMode::TabbedManual.next(), PanelMode::TabbedAuto);
+        assert_eq!(PanelMode::Docked.label(), "Docked right");
     }
 
     #[test]
