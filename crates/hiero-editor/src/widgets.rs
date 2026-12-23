@@ -192,17 +192,10 @@ pub fn preview_select<T: Clone + PartialEq>(
     changed
 }
 
-/// A heading in a toolbar's dropdown menu, such as "Font size" or a group of its choices: just
-/// under the choices' size, muted.
+/// A heading in a toolbar's dropdown menu, such as "Font size" or a group of its choices: as
+/// the prototype's, 12pt and muted.
 pub fn menu_heading(ui: &mut Ui, text: &str) -> egui::Response {
-    ui.label(
-        egui::RichText::new(text)
-            .font(crate::fonts::font_id(
-                13.0,
-                hiero_core::text::Weight::SemiBold,
-            ))
-            .weak(),
-    )
+    ui.label(egui::RichText::new(text).size(12.0).weak())
 }
 
 /// The choices of a dropdown of lines drawn small, under their headings, the current one
