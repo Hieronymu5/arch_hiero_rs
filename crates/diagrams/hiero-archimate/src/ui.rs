@@ -1,9 +1,9 @@
 //! The ArchiMate 4 properties panels and its place in the shared editor.
 
 use egui::Ui;
-use hiero_core::archimate::LinePreview;
+use hiero_core::archimate::{ArchimateShape, LinePreview};
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid, validate_length};
-use hiero_core::geometry::Rect;
+use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::ArrowText;
 use hiero_core::model::{ConnectionId, KindInfo};
 use hiero_core::scene::Scene;
@@ -67,6 +67,19 @@ impl DiagramView for Archimate {
 
     /// Its seven domains, and the elements common to them, in groups that start closed.
     const PALETTE_COLLAPSIBLE: bool = true;
+
+    /// Clear of the corner symbol, in the bottom-right corner of a box that has one, and of a
+    /// symbol's lines.
+    fn link_mark_at(eng: &Engine<Self>, element: &Laid<Self>) -> Point {
+        let kind = element.el.kind;
+        let holds = eng
+            .layout()
+            .iter()
+            .any(|e| e.el.parent_id.as_ref() == Some(element.id()));
+        let shape = kind.drawn_shape(&element.el.props, holds);
+        let has_icon = kind.icon().is_some() && !matches!(shape, ArchimateShape::Symbol(_));
+        hiero_core::archimate::link_mark_at(shape, element.rect, has_icon)
+    }
 
     /// Its symbol, in its domain's colour, outlined in black.
     fn palette_icon(

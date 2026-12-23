@@ -1091,6 +1091,64 @@ pub fn icon_origin(shape: ArchimateShape, width: f64) -> Point {
     Point::new(4f64.max(width - ICON_SIZE - right), top)
 }
 
+/// Where the mark saying an element opens a diagram goes in `rect`, its top-left corner, clear
+/// of the corner symbol and of a symbol's lines: in the bottom-right corner of a box that has a
+/// symbol (further in on a motivation box), and on each symbol where it has room.
+pub fn link_mark_at(shape: ArchimateShape, rect: Rect, has_icon: bool) -> Point {
+    use crate::look::{LINK_MARK_INSET as INSET, LINK_MARK_SIZE as SIZE};
+    let (width, height) = (rect.width, rect.height);
+    let bottom_corner = |right: f64, bottom: f64| {
+        Point::new(
+            4f64.max(width - right - SIZE),
+            4f64.max(height - bottom - SIZE),
+        )
+    };
+    let at = if has_icon {
+        let chamfered = shape == ArchimateShape::Chamfered;
+        bottom_corner(
+            INSET + if chamfered { 4.0 } else { 0.0 },
+            INSET + if chamfered { 2.0 } else { 0.0 },
+        )
+    } else {
+        match shape {
+            ArchimateShape::Symbol(Symbol::Grouping) => {
+                let (_, tab) = grouping_tab(width, height);
+                Point::new(width - INSET - SIZE, 2f64.max((tab - SIZE - 3.0).round()))
+            }
+            ArchimateShape::Symbol(Symbol::Oval) => Point::new(width - SIZE, 2.0),
+            ArchimateShape::Symbol(Symbol::Cloud) => Point::new(width - SIZE + 2.0, -2.0),
+            ArchimateShape::Symbol(Symbol::Service | Symbol::Event | Symbol::ValueStream) => {
+                Point::new(width - SIZE + 2.0, 0.0)
+            }
+            ArchimateShape::Symbol(Symbol::Process | Symbol::Function) => {
+                Point::new(width - SIZE, 0.0)
+            }
+            ArchimateShape::Symbol(Symbol::Role) => {
+                let rx = 14f64.min(width * 0.14);
+                Point::new(4f64.max((width - rx - SIZE - 3.0).round()), INSET)
+            }
+            ArchimateShape::Symbol(Symbol::Object) => {
+                let bar = 15f64.min(height * 0.22);
+                Point::new(width - INSET - SIZE, bar.round() + 5.0)
+            }
+            ArchimateShape::Symbol(Symbol::Node) => {
+                let d = 14f64.min(width * 0.12).min(height * 0.22);
+                Point::new(
+                    4f64.max((width - d - INSET - SIZE).round()),
+                    d.round() + INSET,
+                )
+            }
+            ArchimateShape::Symbol(Symbol::Facility) => {
+                let roof = 20f64.min(height * 0.26);
+                Point::new(width - INSET - SIZE, roof.round() + 4.0)
+            }
+            ArchimateShape::Symbol(Symbol::Artifact) => bottom_corner(INSET, INSET),
+            _ => Point::new(width - INSET - SIZE, INSET),
+        }
+    };
+    Point::new(rect.x + at.x, rect.y + at.y)
+}
+
 /// Where a domain letter's baseline starts, from the element's top-left corner.
 pub fn letter_origin(shape: ArchimateShape) -> Point {
     let (x, y) = match shape {
@@ -2022,6 +2080,36 @@ pub fn end_nodes(end: RelationEnd, tip: Point, toward: Point, color: &str) -> Ve
 mod tests {
     use super::*;
     use crate::text::EstimateText;
+
+    #[test]
+    fn the_link_mark_moves_clear_of_the_corner_symbol_and_symbol_lines() {
+        use crate::look::{LINK_MARK_SIZE, link_mark_corner};
+        let rect = Rect::new(100.0, 50.0, 160.0, 80.0);
+        // A box with no symbol keeps the usual top-right corner.
+        assert_eq!(
+            link_mark_at(ArchimateShape::Square, rect, false),
+            link_mark_corner(rect)
+        );
+        // One with a symbol there has it in the bottom-right corner, a motivation box's further
+        // in, clear of its cut corner.
+        let boxed = link_mark_at(ArchimateShape::Square, rect, true);
+        assert_eq!(boxed, Point::new(242.0, 112.0));
+        let cut = link_mark_at(ArchimateShape::Chamfered, rect, true);
+        assert!(cut.x < boxed.x && cut.y < boxed.y);
+        assert!(cut.x + LINK_MARK_SIZE < rect.right() && cut.y + LINK_MARK_SIZE < rect.bottom());
+        // Below an object's band and a node's top face, under the grouping's tab's top.
+        let object = link_mark_at(ArchimateShape::Symbol(Symbol::Object), rect, false);
+        assert!(object.y >= rect.y + 15f64.min(80.0 * 0.22));
+        let node = link_mark_at(ArchimateShape::Symbol(Symbol::Node), rect, false);
+        assert!(node.y >= rect.y + 14.0 && node.x + LINK_MARK_SIZE <= rect.right() - 14.0);
+        let group = link_mark_at(ArchimateShape::Symbol(Symbol::Grouping), rect, false);
+        assert!(group.y + LINK_MARK_SIZE <= rect.y + grouping_tab(160.0, 80.0).1);
+        // An artifact's folded corner leaves it the bottom right.
+        assert_eq!(
+            link_mark_at(ArchimateShape::Symbol(Symbol::Artifact), rect, false),
+            boxed
+        );
+    }
 
     #[test]
     fn outlines_sit_inside_their_box() {
