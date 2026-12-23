@@ -192,6 +192,19 @@ pub fn preview_select<T: Clone + PartialEq>(
     changed
 }
 
+/// A heading in a toolbar's dropdown menu, such as "Font size" or a group of its choices: just
+/// under the choices' size, muted.
+pub fn menu_heading(ui: &mut Ui, text: &str) -> egui::Response {
+    ui.label(
+        egui::RichText::new(text)
+            .font(crate::fonts::font_id(
+                13.0,
+                hiero_core::text::Weight::SemiBold,
+            ))
+            .weak(),
+    )
+}
+
 /// The choices of a dropdown of lines drawn small, under their headings, the current one
 /// ticked, as wide as the longest name needs and at least `min_width`. Returns the one clicked,
 /// if it's another.
@@ -226,7 +239,7 @@ pub fn preview_options<T: Clone + PartialEq>(
             ui.separator();
         }
         if let Some(heading) = heading {
-            ui.label(egui::RichText::new(*heading).small().strong().weak());
+            menu_heading(ui, heading);
         }
         for (value, text, preview) in options {
             let is = value == current;

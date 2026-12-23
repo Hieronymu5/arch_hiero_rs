@@ -592,7 +592,7 @@ fn view_controls(
                     .id(menu_id)
                     .align(egui::RectAlign::BOTTOM_END)
                     .show(|ui| {
-                        ui.label(RichText::new("Download").small().weak());
+                        hiero_editor::widgets::menu_heading(ui, "Download");
                         for (format, name, export) in &formats {
                             if ui.button(*format).on_hover_text(*name).clicked() {
                                 action = Some(*export);
@@ -797,7 +797,7 @@ fn tag_buttons(
         .id(menu_id)
         .align(egui::RectAlign::BOTTOM_END)
         .show(|ui| {
-            ui.label(RichText::new("Tag elements with").small().weak());
+            hiero_editor::widgets::menu_heading(ui, "Tag elements with");
             // Long names wrap, their lines closer together than the tags are, in the size of
             // the tag's name in the toolbar.
             ui.set_max_width(TAG_MENU_WIDTH);
@@ -919,7 +919,7 @@ fn perspective_button(
         .id(menu_id)
         .align(egui::RectAlign::BOTTOM_END)
         .show(|ui| {
-            ui.label(RichText::new("Perspective").small().weak());
+            hiero_editor::widgets::menu_heading(ui, "Perspective");
             let none = std::iter::once(None);
             for name in none.chain(names.iter().map(|n| Some(n.as_str()))) {
                 let current = name == shown;

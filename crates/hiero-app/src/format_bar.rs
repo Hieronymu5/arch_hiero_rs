@@ -224,7 +224,7 @@ fn arrow_menu(ui: &mut Ui, menu: &ArrowMenu) -> Option<String> {
         .align(egui::RectAlign::BOTTOM_START)
         .show(|ui| {
             if groups.len() == 1 {
-                ui.label(RichText::new(menu.title).small().weak());
+                hiero_editor::widgets::menu_heading(ui, menu.title);
             }
             // At least as wide as the prototype's 14rem.
             chosen = hiero_editor::widgets::preview_options(ui, &menu.value, &groups, 224.0);
@@ -390,7 +390,7 @@ fn scheme_menu(ui: &mut Ui, colors: &BTreeMap<String, String>) -> Option<BTreeMa
         .show(|ui| {
             // As wide as the prototype's 17rem, so long names wrap less.
             ui.set_min_width(272.0);
-            ui.label(RichText::new("Color scheme").small().weak());
+            hiero_editor::widgets::menu_heading(ui, "Color scheme");
             let ring = ui.visuals().window_fill;
             for scheme in &DIAGRAM_COLOR_SCHEMES {
                 let is_current = current.is_some_and(|c| c.id == scheme.id);
@@ -447,7 +447,7 @@ fn line_weight_menu(ui: &mut Ui, current: LineWeight) -> Option<LineWeight> {
         .align(egui::RectAlign::BOTTOM_END)
         .show(|ui| {
             ui.set_min_width(152.0);
-            ui.label(RichText::new("Line thickness").small().weak());
+            hiero_editor::widgets::menu_heading(ui, "Line thickness");
             for weight in LineWeight::ALL {
                 let is_current = weight == current;
                 let text = menu_text(ui, is_current, &format!("       {}", weight.label()));
@@ -508,7 +508,7 @@ fn font_size_menu(ui: &mut Ui, current: u32, options: &[(u32, String)]) -> Optio
         .id(menu_id)
         .align(egui::RectAlign::BOTTOM_END)
         .show(|ui| {
-            ui.label(RichText::new("Font size").small().weak());
+            hiero_editor::widgets::menu_heading(ui, "Font size");
             for (size, label) in options {
                 if ui.button(menu_text(ui, *size == current, label)).clicked() {
                     chosen = Some(*size);
@@ -563,7 +563,7 @@ fn color_menu(ui: &mut Ui, current: &str, options: &[ColorChoice]) -> Option<Str
         .id(menu_id)
         .align(egui::RectAlign::BOTTOM_END)
         .show(|ui| {
-            ui.label(RichText::new("Color").small().weak());
+            hiero_editor::widgets::menu_heading(ui, "Color");
             for option in options {
                 let is_current = option.value == active.value;
                 let clicked = ui
