@@ -1257,12 +1257,32 @@ fn about_logo(ui: &mut Ui, angle: f64, shadow_x: f64) {
     );
     // The lettering, with a shadow under it, away from the light.
     let logo = egui::Rect::from_center_size(rect.center(), egui::vec2(78.0, 51.0));
-    let image = egui::Image::new(egui::include_image!("../assets/logo.png"));
+    let texture = logo_texture(ui.ctx());
+    let image = egui::Image::new(&texture);
     image
         .clone()
         .tint(Color32::from_black_alpha(160))
         .paint_at(ui, logo.translate(egui::vec2(shadow_x * 0.35, 2.0)));
     image.tint(Color32::WHITE).paint_at(ui, logo);
+}
+
+/// The ArchHiero lettering, decoded once and kept in egui's memory.
+fn logo_texture(ctx: &egui::Context) -> egui::TextureHandle {
+    let id = egui::Id::unique("hiero-app.logo");
+    if let Some(texture) = ctx.data(|d| d.get_temp::<egui::TextureHandle>(id)) {
+        return texture;
+    }
+    let image = image::load_from_memory(include_bytes!("../assets/logo.png"))
+        .expect("the bundled logo is a valid PNG")
+        .to_rgba8();
+    let size = [image.width() as usize, image.height() as usize];
+    let texture = ctx.load_texture(
+        "arch-hiero-logo",
+        egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw()),
+        egui::TextureOptions::LINEAR,
+    );
+    ctx.data_mut(|d| d.insert_temp(id, texture.clone()));
+    texture
 }
 
 /// A quiet toolbar button, set apart from the buttons that change the diagram: no face, its
@@ -1798,7 +1818,7 @@ impl App {
                     };
                     ui.add_space(inset);
                     let (place, logo) = ui.allocate_exact_size(LOGO_SIZE, egui::Sense::click());
-                    egui::Image::new(egui::include_image!("../assets/logo.png"))
+                    egui::Image::new(&logo_texture(ui.ctx()))
                         .tint(tint)
                         .paint_at(ui, place);
                     let logo = logo.on_hover_cursor(egui::CursorIcon::PointingHand);

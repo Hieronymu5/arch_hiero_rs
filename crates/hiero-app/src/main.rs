@@ -64,7 +64,6 @@ enum Shell {
 impl Shell {
     fn start(cc: &eframe::CreationContext<'_>) -> Self {
         hiero_editor::fonts::install(&cc.egui_ctx);
-        egui_extras::install_image_loaders(&cc.egui_ctx);
         hiero_editor::theme::install_text_colors(&cc.egui_ctx);
         let theme = theme_from(cc.storage.and_then(|s| s.get_string(THEME_KEY)));
         // `ARCH_HIERO_THEME` shows this run in another theme, without saving it.

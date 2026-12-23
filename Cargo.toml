@@ -33,9 +33,8 @@ hiero-high-level = { path = "crates/diagrams/hiero-high-level", default-features
 
 eframe = { version = "0.37", features = ["persistence"] }
 egui = "0.37"
-egui_extras = { version = "0.37", features = ["image"] }
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
-# Draws SVG icons, such as a C4 element's, on the canvas: the version egui_extras uses.
+# Draws SVG icons, such as a C4 element's, on the canvas.
 resvg = { version = "0.45.1", default-features = false }
 lyon_tessellation = "1"
 lyon_path = "1"
@@ -56,8 +55,8 @@ directories = "6"
 rmcp = { version = "3.6", features = ["server", "transport-io", "macros"] }
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "io-std", "sync"] }
 schemars = "1.2"
-env_logger = "0.11"
-insta = "1.49"
+# Without its defaults (regex filters, colours, timestamps), which bring in regex and a second jiff.
+env_logger = { version = "0.11", default-features = false }
 tempfile = "3"
 # macOS only: the app's window, to centre its close, minimise, and zoom buttons in the header.
 # The versions already in the build, through rfd and wgpu.
@@ -66,7 +65,8 @@ objc2-app-kit = { version = "0.3", default-features = false, features = ["std", 
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator"] }
 # Not used in code: hiero-app asks for the features rmcp turns on (see its Cargo.toml).
 indexmap = { version = "2", features = ["serde"] }
-roxmltree = "0.21"
+# The version usvg uses, so there is one copy.
+roxmltree = "0.20"
 tracing = "0.1"
 
 [workspace.lints.rust]
