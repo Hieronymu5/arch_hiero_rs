@@ -194,6 +194,7 @@ impl eframe::App for Shell {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        window_buttons::follow_fullscreen(ui.ctx());
         let (app, dev) = match self {
             Self::Running(app, dev) => (app, dev),
             Self::Failed(message) => {

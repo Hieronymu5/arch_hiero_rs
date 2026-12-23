@@ -156,6 +156,9 @@ The app reads these environment variables (see `crates/hiero-app/src/devtools.rs
 - `ARCH_HIERO_SELECT=<element name>`: select an element.
 - `ARCH_HIERO_VIEW=1`: view the open diagram rather than edit it.
 - `ARCH_HIERO_THEME=light|dark`: show this run in that theme, without saving it.
+- `ARCH_HIERO_WINDOW=maximized|fullscreen|windowed`: make the window so once the app has started; several
+  separated by `,`, such as `fullscreen,windowed`, a few seconds apart. Screenshots show only what the app
+  draws: to see what macOS puts over it in full screen, capture the screen with `screencapture -x`.
 - `ARCH_HIERO_DETAILS=1`: show the open diagram's Settings page; `appearance`, `tags`, `scenes`, `about`, or
   `sub diagrams` in place of `1` opens it on that tab.
 - `ARCH_HIERO_MODEL_TAB=views|properties|dsl|json|styles|snapshots`: for an open C4 model, show that tab; for an open

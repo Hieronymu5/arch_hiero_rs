@@ -13,6 +13,9 @@
 //! - `ARCH_HIERO_VIEW`: set to view the open diagram rather than edit it.
 //! - `ARCH_HIERO_THEME`: `light` or `dark`, to show this run in that theme without saving it
 //!   (read in `main.rs`).
+//! - `ARCH_HIERO_WINDOW`: `maximized`, `fullscreen`, or `windowed`, to make the window so once
+//!   the app has started, as the title bar's double-click or the green button does; several
+//!   separated by `,`, such as `fullscreen,windowed`, are made a few seconds apart.
 //! - `ARCH_HIERO_DETAILS`: set to show the open diagram's Settings page, on the tab it
 //!   names, such as `tags`, if any.
 //! - `ARCH_HIERO_SCREENSHOT`: a PNG path; the window is saved there after it has settled, and
@@ -41,6 +44,9 @@ pub struct DevTools {
     details: Option<String>,
     /// The C4 model tab to show, by its label.
     model_tab: Option<String>,
+    /// The window commands still to send, the next first, and when the last was sent.
+    window: Vec<egui::ViewportCommand>,
+    window_sent: Option<std::time::Instant>,
     /// Clicks still to make, in points, the next first.
     /// Where each click or drag still to make starts and ends, the next first.
     clicks: Vec<(egui::Pos2, egui::Pos2)>,
@@ -65,6 +71,16 @@ impl DevTools {
             view: std::env::var_os("ARCH_HIERO_VIEW").is_some(),
             details: std::env::var("ARCH_HIERO_DETAILS").ok(),
             model_tab: std::env::var("ARCH_HIERO_MODEL_TAB").ok(),
+            window: std::env::var("ARCH_HIERO_WINDOW")
+                .unwrap_or_default()
+                .split(',')
+                .filter_map(|state| match state.trim() {
+                    "maximized" => Some(egui::ViewportCommand::Maximized(true)),
+                    "fullscreen" => Some(egui::ViewportCommand::Fullscreen(true)),
+                    "windowed" => Some(egui::ViewportCommand::Fullscreen(false)),
+                    _ => None,
+                })
+                .collect(),
             clicks: std::env::var("ARCH_HIERO_CLICKS")
                 .unwrap_or_default()
                 .split(';')
@@ -127,6 +143,19 @@ impl DevTools {
 
     pub fn frame(&mut self, app: &mut App, ctx: &egui::Context) {
         self.frame += 1;
+        // Each window change a few seconds after the last, once it has finished.
+        if self.frame > 5
+            && !self.window.is_empty()
+            && self
+                .window_sent
+                .is_none_or(|at| at.elapsed().as_secs_f32() >= 3.0)
+        {
+            ctx.send_viewport_cmd(self.window.remove(0));
+            self.window_sent = Some(std::time::Instant::now());
+        }
+        if !self.window.is_empty() {
+            ctx.request_repaint();
+        }
         if std::mem::take(&mut self.samples) && app.list.is_empty() {
             app.load_samples();
         }
