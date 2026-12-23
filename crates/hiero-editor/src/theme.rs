@@ -606,7 +606,8 @@ pub fn field_label(ui: &mut Ui, text: &str, required: bool) {
         job.append("*", 4.0, format(colors.error));
     }
     ui.label(job);
-    ui.add_space(-2.0);
+    // Room under the label, so its descenders, as in "y", stay clear of the field's border.
+    ui.add_space(2.0);
 }
 
 /// The font size of page buttons' labels.
