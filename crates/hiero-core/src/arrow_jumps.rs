@@ -108,8 +108,13 @@ fn prepare(geometry: &ArrowGeometry) -> Prepared {
     }
 }
 
-/// Where each of `geometries`, in drawing order, jumps over the others.
-pub fn crossings(geometries: &[&ArrowGeometry]) -> Vec<Vec<Crossing>> {
+/// Where each of `geometries`, in drawing order, jumps over the others, leaving out the pairs
+/// `i < j` for which `bridged(i, j)` is false, such as arrows of one kind branching from one
+/// element.
+pub fn crossings(
+    geometries: &[&ArrowGeometry],
+    bridged: impl Fn(usize, usize) -> bool,
+) -> Vec<Vec<Crossing>> {
     let mut hits = vec![Vec::new(); geometries.len()];
     if geometries.len() < 2 {
         return hits;
@@ -118,7 +123,7 @@ pub fn crossings(geometries: &[&ArrowGeometry]) -> Vec<Vec<Crossing>> {
     for i in 0..prepared.len() {
         let a = &prepared[i];
         for (j, b) in prepared.iter().enumerate().skip(i + 1) {
-            if !bounds_overlap(a.bounds, b.bounds) {
+            if !bounds_overlap(a.bounds, b.bounds) || !bridged(i, j) {
                 continue;
             }
             for (sa, seg_a) in a.segments.iter().enumerate() {
@@ -611,7 +616,7 @@ mod tests {
     }
 
     fn jumped(geometries: &[&ArrowGeometry], head: f64) -> Vec<Option<LinePieces>> {
-        crossings(geometries)
+        crossings(geometries, |_, _| true)
             .iter()
             .zip(geometries)
             .map(|(hits, g)| jumped_pieces(g, hits, head, false))

@@ -11,7 +11,9 @@ use hiero_core::c4::{
 use hiero_core::engine::{Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect};
-use hiero_core::look::{ArrowLook, Caption, DiagramColors, Look, LookElement, Shape, draw_diagram};
+use hiero_core::look::{
+    ArrowJoin, ArrowLook, Caption, DiagramColors, Look, LookElement, Shape, draw_diagram,
+};
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::palette::BLUE;
 use hiero_core::routing::{ConnectionEnds, Side, route_connections};
@@ -190,6 +192,12 @@ pub fn drawn_arrows(eng: &Engine<C4>, layout: &[Laid<C4>]) -> Vec<DrawnArrow> {
                     caption: (!caption.is_empty()).then_some(caption),
                     geometry: bend.shown(),
                     label_position: eng.label_position_of(c, LabelPart::Label),
+                    join: Some(ArrowJoin::new(
+                        &c.id,
+                        &c.source_id,
+                        &c.target_id,
+                        (c.props.kind == Some(RelationshipKind::Async)).to_string(),
+                    )),
                     ..ArrowLook::default()
                 },
                 bend,

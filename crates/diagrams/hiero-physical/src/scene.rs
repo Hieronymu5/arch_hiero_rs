@@ -13,7 +13,7 @@ use hiero_core::engine::{Engine, LabelPart, Laid};
 use hiero_core::figures::{PhysicalFigure, figure_rect};
 use hiero_core::geometry::{Point, Rect, round2};
 use hiero_core::look::{
-    ArrowLook, ArrowTag, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram,
+    ArrowJoin, ArrowLook, ArrowTag, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram,
     draw_element, figure_badge_rect, figure_name_bottom, physical_figure_bounds,
 };
 use hiero_core::model::{ConnectionId, ElementId};
@@ -347,6 +347,12 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
                     // As thick as the diagram's lines, with smaller heads.
                     stroke_width: Some(eng.line_weight().width()),
                     label_position,
+                    join: Some(ArrowJoin::new(
+                        &c.id,
+                        &c.source_id,
+                        &c.target_id,
+                        reverse.is_some().to_string(),
+                    )),
                     ..ArrowLook::default()
                 },
                 reverse,

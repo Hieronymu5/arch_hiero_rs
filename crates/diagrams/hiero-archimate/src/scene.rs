@@ -9,7 +9,9 @@ use hiero_core::arrow_path::{AnchorContext, Bendable, End, point_along_polyline}
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect, round2};
-use hiero_core::look::{ArrowLook, DiagramColors, Look, LookElement, Shape, draw_diagram};
+use hiero_core::look::{
+    ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, Shape, draw_diagram,
+};
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::routing::{ConnectionEnds, Side, route_connections_centred};
 use hiero_core::scene::Scene;
@@ -196,6 +198,15 @@ fn drawn_arrow(eng: &Engine<Archimate>, c: &Conn<Archimate>, bend: Bendable) -> 
                 c.props.source_multiplicity.clone(),
                 c.props.target_multiplicity.clone(),
             ),
+            join: Some(ArrowJoin::new(
+                &c.id,
+                &c.source_id,
+                &c.target_id,
+                format!(
+                    "{:?} {:?} {}",
+                    c.props.relation_type, c.props.access_type, c.props.directed
+                ),
+            )),
             ..ArrowLook::default()
         },
         bend,

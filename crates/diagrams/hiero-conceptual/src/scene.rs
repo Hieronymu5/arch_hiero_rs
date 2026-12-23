@@ -15,7 +15,8 @@ use hiero_core::figures::component::{DataFigure, figure_edge_point, figure_rect}
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LEGEND_GAP, LEGEND_WIDTH};
 use hiero_core::look::{
-    ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape, component_name_bottom, draw_diagram,
+    ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape, component_name_bottom,
+    draw_diagram,
 };
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::routing::{
@@ -507,6 +508,12 @@ pub fn drawn_arrows(
                     transformation_position,
                     ends: None,
                     end_texts: (None, None),
+                    join: Some(ArrowJoin::new(
+                        &c.id,
+                        &c.source_id,
+                        &c.target_id,
+                        format!("{} {}", props.is_manual(), props.bidirectional),
+                    )),
                 },
                 route,
                 bend: Bendable { geometry, base },

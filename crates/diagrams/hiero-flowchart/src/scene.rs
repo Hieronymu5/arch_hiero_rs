@@ -8,7 +8,9 @@ use hiero_core::arrow_path::{AnchorContext, Bendable, End};
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect};
-use hiero_core::look::{ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram};
+use hiero_core::look::{
+    ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram,
+};
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::routing::{ConnectionEnds, Side, route_connections_centred};
 use hiero_core::scene::Scene;
@@ -175,6 +177,12 @@ pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<
                     annotation,
                     label: c.props.label.clone(),
                     geometry: bend.shown(),
+                    join: Some(ArrowJoin::new(
+                        &c.id,
+                        &c.source_id,
+                        &c.target_id,
+                        format!("{data} {annotation}"),
+                    )),
                     ..ArrowLook::default()
                 },
                 bend,

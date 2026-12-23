@@ -17,7 +17,7 @@ use crate::figures::{
 };
 use crate::flowchart::{self, FlowShape};
 use crate::geometry::{Point, Rect, fmt_num, js_round, round2};
-use crate::model::{ArrowPayload, ColorScheme, ElementId, LineWeight};
+use crate::model::{ArrowPayload, ColorScheme, ConnectionId, ElementId, LineWeight};
 use crate::name_size::{FittedText, fit_description};
 use crate::routing::{
     Align, CONNECTOR_BOX_FONT_SIZE, CONNECTOR_BOX_HEIGHT, LabelPlacement, Vertical,
@@ -312,6 +312,50 @@ pub struct ArrowLook {
     /// Text beside its start and end, such as an ArchiMate relationship's multiplicities,
     /// `1` and `0..*`.
     pub end_texts: (Option<String>, Option<String>),
+    /// What it joins, and its kind, so arrows of one kind from or to the same element branch
+    /// without jumping over each other. Unset, it jumps every arrow it crosses.
+    pub join: Option<ArrowJoin>,
+}
+
+/// What an arrow joins, for leaving out the bridge jumps between arrows that branch: of one kind
+/// and from the same source or to the same target, such as an elbowed composition's fan-out.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ArrowJoin {
+    /// The arrow's id, for one that ends on another's line, which doesn't jump it either.
+    pub id: String,
+    pub source: String,
+    pub target: String,
+    /// Its kind, as the type tells them apart: arrows that branch must have the same.
+    pub kind: String,
+}
+
+impl ArrowJoin {
+    pub fn new(
+        id: &ConnectionId,
+        source: &ElementId,
+        target: &ElementId,
+        kind: impl Into<String>,
+    ) -> Self {
+        Self {
+            id: id.to_string(),
+            source: source.to_string(),
+            target: target.to_string(),
+            kind: kind.into(),
+        }
+    }
+
+    /// Whether the lines of `self` and `other` hop over each other where they cross: not where
+    /// one ends on the other, nor where they branch from the same source or to the same target
+    /// with the same kind.
+    pub fn bridges(&self, other: &Self) -> bool {
+        let touches = self.source == other.id
+            || self.target == other.id
+            || other.source == self.id
+            || other.target == self.id;
+        let branches =
+            self.kind == other.kind && (self.source == other.source || self.target == other.target);
+        !touches && !branches
+    }
 }
 
 /// An arrow's label that can be moved along its line: its text, caption, or tag, or a
@@ -1611,7 +1655,12 @@ pub fn draw_arrows(
         })
         .collect();
     let geometries: Vec<&ArrowGeometry> = lines.iter().map(AsRef::as_ref).collect();
-    let jumps = arrow_jumps::crossings(&geometries);
+    let jumps = arrow_jumps::crossings(&geometries, |i, j| {
+        match (&arrows[i].join, &arrows[j].join) {
+            (Some(a), Some(b)) => a.bridges(b),
+            _ => true,
+        }
+    });
     for ((a, geometry_line), jumps) in arrows.iter().zip(&geometries).zip(&jumps) {
         let dash = if a.annotation {
             Some(ANNOTATION_DASH)
@@ -1822,6 +1871,52 @@ mod tests {
     use super::*;
     use crate::export::svg::scene_to_svg;
     use crate::text::EstimateText;
+
+    /// Whether any line drawn for `arrows` hops over another.
+    fn any_bridge(arrows: &[ArrowLook]) -> bool {
+        draw_arrows(
+            &[],
+            arrows,
+            &EstimateText,
+            &DiagramColors::default(),
+            LineWeight::Medium,
+        )
+        .iter()
+        .any(|n| matches!(n, Node::Path { d, .. } if d.contains(" A6 6")))
+    }
+
+    #[test]
+    fn arrows_of_one_kind_branching_from_one_element_dont_jump_each_other() {
+        let line = |from: (f64, f64), to: (f64, f64), id: &str, source: &str, kind: &str| {
+            let (from, to) = (Point::new(from.0, from.1), Point::new(to.0, to.1));
+            ArrowLook {
+                from,
+                to,
+                join: Some(ArrowJoin::new(
+                    &id.into(),
+                    &source.into(),
+                    &format!("{id}-target").as_str().into(),
+                    kind,
+                )),
+                ..ArrowLook::default()
+            }
+        };
+        let across = |source, kind| line((0.0, 100.0), (200.0, 100.0), "a", source, kind);
+        let down = line((100.0, 0.0), (100.0, 200.0), "b", "hub", "composition");
+        assert!(!any_bridge(&[across("hub", "composition"), down.clone()]));
+        assert!(any_bridge(&[across("hub", "serving"), down.clone()]));
+        assert!(any_bridge(&[across("other", "composition"), down.clone()]));
+        // One that ends on the other's line doesn't jump it either.
+        let mut onto = across("other", "serving");
+        onto.join.as_mut().unwrap().target = "b".into();
+        assert!(!any_bridge(&[onto, down.clone()]));
+        // Without a join, an arrow jumps every arrow it crosses.
+        let plain = ArrowLook {
+            join: None,
+            ..across("hub", "composition")
+        };
+        assert!(any_bridge(&[plain, down]));
+    }
 
     #[test]
     fn long_arrow_text_wraps_onto_lines_running_away_from_the_arrow() {
