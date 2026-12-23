@@ -2,8 +2,7 @@
 
 use std::fmt::Write as _;
 
-use base64::Engine as _;
-
+use crate::base64;
 use crate::geometry::fmt_num;
 use crate::scene::{Anchor, Marker, Node, Paint, Scene};
 use crate::text::FONT_FAMILY;
@@ -160,7 +159,7 @@ fn write_node(out: &mut String, node: &Node) {
             let _ = write!(out, ">{}</text>", escape_xml(text));
         }
         Node::Image { rect, png } => {
-            let data = base64::engine::general_purpose::STANDARD.encode(png);
+            let data = base64::encode(png);
             let _ = write!(
                 out,
                 r#"<image x="{}" y="{}" width="{}" height="{}" href="data:image/png;base64,{data}"/>"#,

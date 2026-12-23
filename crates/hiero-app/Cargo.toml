@@ -36,7 +36,7 @@ rfd.workspace = true
 serde_json = { workspace = true, features = ["alloc"] }
 directories.workspace = true
 jiff.workspace = true
-env_logger.workspace = true
+log.workspace = true
 indexmap.workspace = true
 tracing.workspace = true
 
@@ -45,11 +45,5 @@ objc2.workspace = true
 objc2-app-kit.workspace = true
 objc2-foundation.workspace = true
 
-[build-dependencies]
-jiff.workspace = true
-
 [lints]
 workspace = true
-
-[dev-dependencies]
-tempfile.workspace = true

@@ -110,7 +110,7 @@ mod tests {
 
     #[test]
     fn round_trips_through_its_file() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = crate::TempDir::new();
         let file = dir.path().join("nested").join("locations.json");
         assert_eq!(Locations::load_from(&file), Locations::default());
         let mut locations = Locations::default();

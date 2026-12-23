@@ -18,7 +18,6 @@ use hiero_core::model::{
 };
 use hiero_core::stored::{StoredConnection, StoredContent, StoredDiagram, StoredElement};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
-use rusqlite_migration::{M, Migrations};
 use serde_json::{Map, Value};
 
 /// The element property that names the diagram an element opens.
@@ -588,34 +587,39 @@ CREATE INDEX diagrams_by_parent ON diagrams(parent_diagram_id);
 /// A hash covered a diagram's canvas size where it had one, so the hashes of those diagrams,
 /// and of the versions that kept a size, are worked out again without it, and the versions'
 /// snapshots written without it. A version that matched the diagram still does.
-fn rehash_without_canvas(tx: &Transaction<'_>) -> rusqlite_migration::HookResult {
-    let hook = |e: StoreError| rusqlite_migration::HookError::Hook(e.to_string());
+fn rehash_without_canvas(tx: &Transaction<'_>) -> std::result::Result<(), String> {
     let ids: Vec<String> = tx
-        .prepare("SELECT id FROM canvas_rehash")?
-        .query_map([], |row| row.get(0))?
-        .collect::<std::result::Result<_, _>>()?;
+        .prepare("SELECT id FROM canvas_rehash")
+        .map_err(|e| e.to_string())?
+        .query_map([], |row| row.get(0))
+        .map_err(|e| e.to_string())?
+        .collect::<std::result::Result<_, _>>()
+        .map_err(|e| e.to_string())?;
     for id in ids {
-        if let Some(record) = read_record(tx, &DiagramId(id.clone())).map_err(hook)? {
+        if let Some(record) = read_record(tx, &DiagramId(id.clone())).map_err(|e| e.to_string())? {
             tx.execute(
                 "UPDATE diagrams SET content_hash = ?2 WHERE id = ?1",
                 params![id, content_hash(&record.diagram)],
-            )?;
+            )
+            .map_err(|e| e.to_string())?;
         }
     }
-    tx.execute_batch("DROP TABLE canvas_rehash;")?;
+    tx.execute_batch("DROP TABLE canvas_rehash;")
+        .map_err(|e| e.to_string())?;
     let versions: Vec<(String, i64, String)> = tx
         .prepare(
             "SELECT diagram_id, version, snapshot FROM diagram_versions
              WHERE json_extract(snapshot, '$.canvasWidth') IS NOT NULL
                 OR json_extract(snapshot, '$.canvasHeight') IS NOT NULL",
-        )?
-        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?
-        .collect::<std::result::Result<_, _>>()?;
+        )
+        .map_err(|e| e.to_string())?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))
+        .map_err(|e| e.to_string())?
+        .collect::<std::result::Result<_, _>>()
+        .map_err(|e| e.to_string())?;
     for (id, version, snapshot) in versions {
-        let value: Value = serde_json::from_str(&snapshot)
-            .map_err(|e| rusqlite_migration::HookError::Hook(e.to_string()))?;
-        let diagram =
-            diagram_from_json(&value).map_err(|e| rusqlite_migration::HookError::Hook(e.0))?;
+        let value: Value = serde_json::from_str(&snapshot).map_err(|e| e.to_string())?;
+        let diagram = diagram_from_json(&value).map_err(|e| e.0)?;
         tx.execute(
             "UPDATE diagram_versions SET content_hash = ?3, snapshot = ?4
              WHERE diagram_id = ?1 AND version = ?2",
@@ -625,29 +629,91 @@ fn rehash_without_canvas(tx: &Transaction<'_>) -> rusqlite_migration::HookResult
                 content_hash(&diagram),
                 serde_json::to_string(&diagram_to_json(&diagram)).expect("snapshots serialise"),
             ],
-        )?;
+        )
+        .map_err(|e| e.to_string())?;
     }
     Ok(())
 }
 
-fn migrations() -> Migrations<'static> {
-    Migrations::new(vec![
-        M::up(MIGRATION_1),
-        M::up(MIGRATION_2),
-        M::up(MIGRATION_3),
-        M::up(MIGRATION_4),
-        M::up(MIGRATION_5),
-        M::up(MIGRATION_6),
-        M::up(MIGRATION_7),
-        M::up(MIGRATION_8),
-        M::up(MIGRATION_9),
-        M::up(MIGRATION_10),
-        M::up(MIGRATION_11),
-        M::up(MIGRATION_12),
-        M::up(MIGRATION_13),
-        M::up_with_hook(MIGRATION_14, rehash_without_canvas),
-        M::up(MIGRATION_15),
-    ])
+type MigrationHook = fn(&Transaction<'_>) -> std::result::Result<(), String>;
+
+struct Migration {
+    sql: &'static str,
+    hook: Option<MigrationHook>,
+}
+
+impl Migration {
+    const fn up(sql: &'static str) -> Self {
+        Self { sql, hook: None }
+    }
+
+    const fn up_with_hook(sql: &'static str, hook: MigrationHook) -> Self {
+        Self {
+            sql,
+            hook: Some(hook),
+        }
+    }
+}
+
+struct Migrations(&'static [Migration]);
+
+impl Migrations {
+    fn to_latest(&self, conn: &mut Connection) -> std::result::Result<(), String> {
+        self.to_version(conn, self.0.len())
+    }
+
+    fn to_version(&self, conn: &mut Connection, target: usize) -> std::result::Result<(), String> {
+        if target > self.0.len() {
+            return Err(format!("unknown schema version {target}"));
+        }
+        let current: i64 = conn
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .map_err(|e| e.to_string())?;
+        if current < 0 {
+            return Err(format!("invalid schema version {current}"));
+        }
+        let current = current as usize;
+        if current > target {
+            return Err(format!(
+                "database schema version {current} is newer than supported version {target}"
+            ));
+        }
+        for version in (current + 1)..=target {
+            let migration = &self.0[version - 1];
+            let tx = conn.transaction().map_err(|e| e.to_string())?;
+            tx.execute_batch(migration.sql)
+                .map_err(|e| format!("migration {version}: {e}"))?;
+            if let Some(hook) = migration.hook {
+                hook(&tx).map_err(|e| format!("migration {version}: {e}"))?;
+            }
+            tx.pragma_update(None, "user_version", version as i64)
+                .map_err(|e| e.to_string())?;
+            tx.commit().map_err(|e| e.to_string())?;
+        }
+        Ok(())
+    }
+}
+
+const MIGRATIONS: &[Migration] = &[
+    Migration::up(MIGRATION_1),
+    Migration::up(MIGRATION_2),
+    Migration::up(MIGRATION_3),
+    Migration::up(MIGRATION_4),
+    Migration::up(MIGRATION_5),
+    Migration::up(MIGRATION_6),
+    Migration::up(MIGRATION_7),
+    Migration::up(MIGRATION_8),
+    Migration::up(MIGRATION_9),
+    Migration::up(MIGRATION_10),
+    Migration::up(MIGRATION_11),
+    Migration::up(MIGRATION_12),
+    Migration::up(MIGRATION_13),
+    Migration::up_with_hook(MIGRATION_14, rehash_without_canvas),
+    Migration::up(MIGRATION_15),
+];
+
+fn migrations() -> Migrations {
+    Migrations(MIGRATIONS)
 }
 
 /// Where the database lives: the platform's data directory, such as
@@ -772,7 +838,7 @@ impl Store {
         conn.pragma_update(None, "foreign_keys", "OFF")?;
         migrations()
             .to_latest(&mut conn)
-            .map_err(|e| StoreError::Migration(e.to_string()))?;
+            .map_err(StoreError::Migration)?;
         let broken: i64 =
             conn.query_row("SELECT count(*) FROM pragma_foreign_key_check", [], |r| {
                 r.get(0)
@@ -1542,6 +1608,37 @@ fn insert_version(
         ],
     )?;
     Ok(version)
+}
+
+#[cfg(test)]
+pub(crate) struct TempDir(PathBuf);
+
+#[cfg(test)]
+impl TempDir {
+    pub(crate) fn new() -> Self {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let base = std::env::temp_dir();
+        let pid = std::process::id();
+        loop {
+            let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+            let path = base.join(format!("arch-hiero-store-test-{pid}-{n}"));
+            if std::fs::create_dir(&path).is_ok() {
+                return Self(path);
+            }
+        }
+    }
+
+    pub(crate) fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+#[cfg(test)]
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 #[cfg(test)]
@@ -2549,7 +2646,7 @@ mod tests {
 
     #[test]
     fn two_connections_see_each_others_changes() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = TempDir::new();
         let path = dir.path().join("db.sqlite3");
         let mut gui = Store::open(&path).unwrap();
         let mut agent = Store::open(&path).unwrap();
@@ -2576,7 +2673,7 @@ mod tests {
 
     #[test]
     fn opens_only_its_own_databases() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = TempDir::new();
         // A new file, and one already ours, open.
         let ours = dir.path().join("ours.sqlite3");
         drop(Store::open(&ours).unwrap());

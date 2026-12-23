@@ -5,6 +5,7 @@ pub mod archimate;
 pub mod arrow_jumps;
 pub mod arrow_path;
 pub mod auto_layout;
+pub mod base64;
 pub mod c4;
 pub mod clipboard;
 pub mod color;

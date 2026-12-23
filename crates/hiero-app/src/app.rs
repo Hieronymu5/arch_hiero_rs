@@ -2176,10 +2176,38 @@ mod tests {
         }
     }
 
+    struct TempDir(PathBuf);
+
+    impl TempDir {
+        fn new() -> Self {
+            use std::sync::atomic::{AtomicU64, Ordering};
+            static COUNTER: AtomicU64 = AtomicU64::new(0);
+            let base = std::env::temp_dir();
+            let pid = std::process::id();
+            loop {
+                let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+                let path = base.join(format!("arch-hiero-app-test-{pid}-{n}"));
+                if std::fs::create_dir(&path).is_ok() {
+                    return Self(path);
+                }
+            }
+        }
+
+        fn path(&self) -> &Path {
+            &self.0
+        }
+    }
+
+    impl Drop for TempDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
     /// An app on a database of its own, with a physical diagram open for viewing, which starts
     /// with zones to change.
-    fn app_viewing() -> (App, tempfile::TempDir) {
-        let dir = tempfile::tempdir().unwrap();
+    fn app_viewing() -> (App, TempDir) {
+        let dir = TempDir::new();
         let path = dir.path().join("test.sqlite3");
         let mut store = Store::open(&path).unwrap();
         let diagram = hiero_registry::new_diagram(DiagramTypeId::Physical, "Infra", None);

@@ -352,7 +352,6 @@ pub const ICON_MAX: usize = 60_000;
 /// Asks for an image file, and gives it as a data URI, or why it can't be an icon; nothing when
 /// none is chosen.
 pub fn choose_icon() -> Option<Result<String, String>> {
-    use base64::Engine as _;
     let path = rfd::FileDialog::new()
         .add_filter("Images", &["png", "jpg", "jpeg", "gif", "webp", "svg"])
         .pick_file()?;
@@ -374,7 +373,7 @@ pub fn choose_icon() -> Option<Result<String, String>> {
     };
     let uri = format!(
         "data:image/{mime};base64,{}",
-        base64::engine::general_purpose::STANDARD.encode(bytes)
+        hiero_core::base64::encode(&bytes)
     );
     Some(if uri.len() > ICON_MAX {
         Err("That image is too big for an icon: choose a smaller one.".into())

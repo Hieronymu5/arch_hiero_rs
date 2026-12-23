@@ -43,21 +43,17 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 uuid = { version = "1.28", features = ["v4"] }
 jiff = "0.2"
-zip = { version = "9", default-features = false, features = ["deflate"] }
-sha2 = "0.11"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 harfrust = "0.12"
 skrifa = { version = "0.44", default-features = false, features = ["std"] }
-base64 = "0.22"
 flate2 = "1.1"
 rusqlite = { version = "0.40", features = ["bundled"] }
-rusqlite_migration = "2.6"
 directories = "6"
-rmcp = { version = "3.6", features = ["server", "transport-io", "macros"] }
-tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "io-std", "sync"] }
+rmcp = { version = "3.6", default-features = false, features = ["server", "transport-io", "macros"] }
+tokio = { version = "1.54", features = ["rt", "io-std", "sync"] }
 schemars = "1.2"
-# Without its defaults (regex filters, colours, timestamps), which bring in regex and a second jiff.
-env_logger = { version = "0.11", default-features = false }
-tempfile = "3"
+# Already pulled in by eframe/wgpu; used directly for the small RUST_LOG logger.
+log = "0.4"
 # macOS only: the app's window, to centre its close, minimise, and zoom buttons in the header.
 # The versions already in the build, through rfd and wgpu.
 objc2 = "0.6"

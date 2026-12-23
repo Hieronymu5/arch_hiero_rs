@@ -2,7 +2,7 @@
 //! name, and components, and each component a container holding its parts. A port of the
 //! prototype's `utils/deployed-component-drawio.ts`.
 
-use base64::Engine as _;
+use hiero_core::base64;
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::export::drawio::{
     HEADING_GAP, HEADING_MIN_WIDTH, Heading, ORIGIN, Stamp, Style, heading_cell, wrap,
@@ -291,7 +291,7 @@ fn component_cells(
             *rect,
         ));
         // draw.io keeps data URLs in styles without ";base64", as ";" separates styles.
-        let data = base64::engine::general_purpose::STANDARD.encode(item.png);
+        let data = base64::encode(item.png);
         cells.push(vertex(
             &format!("{box_id}-image"),
             "",

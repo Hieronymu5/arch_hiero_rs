@@ -5,8 +5,6 @@
 
 use std::collections::HashMap;
 
-use base64::Engine;
-
 /// A line of DSL, after joining, with the number of the (last) source line it came from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DslLine {
@@ -218,7 +216,7 @@ pub fn zlib(deflated: &[u8], data: &[u8]) -> Vec<u8> {
 
 /// `bytes` in standard Base64.
 pub fn to_base64(bytes: &[u8]) -> String {
-    base64::engine::general_purpose::STANDARD.encode(bytes)
+    crate::base64::encode(bytes)
 }
 
 #[cfg(test)]

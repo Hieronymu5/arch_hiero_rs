@@ -36,14 +36,18 @@ fn database_path() -> Result<std::path::PathBuf, String> {
         .ok_or_else(|| "there's no folder to keep the diagrams in".to_owned())
 }
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let path = database_path()?;
     let store = hiero_store::Store::open(&path)?;
     eprintln!("arch-hiero-mcp: using {}", path.display());
-    let service = server::HieroServer::new(store)
-        .serve(rmcp::transport::stdio())
-        .await?;
-    service.waiting().await?;
-    Ok(())
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()?
+        .block_on(async {
+            let service = server::HieroServer::new(store)
+                .serve(rmcp::transport::stdio())
+                .await?;
+            service.waiting().await?;
+            Ok(())
+        })
 }

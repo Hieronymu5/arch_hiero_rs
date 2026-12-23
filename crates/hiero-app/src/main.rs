@@ -232,8 +232,90 @@ impl eframe::App for Shell {
     }
 }
 
+struct StderrLogger {
+    default: log::LevelFilter,
+    targets: Vec<(String, log::LevelFilter)>,
+}
+
+impl StderrLogger {
+    fn from_env() -> Self {
+        let mut default = log::LevelFilter::Error;
+        let mut targets = Vec::new();
+        if let Ok(spec) = std::env::var("RUST_LOG") {
+            for part in spec.split(',').map(str::trim).filter(|s| !s.is_empty()) {
+                if let Some((target, level)) = part.split_once('=') {
+                    if let Some(level) = parse_level(level.trim()) {
+                        targets.push((target.trim().to_owned(), level));
+                    }
+                } else if let Some(level) = parse_level(part) {
+                    default = level;
+                } else {
+                    targets.push((part.to_owned(), log::LevelFilter::Trace));
+                }
+            }
+        }
+        // Longest target prefixes first so more specific directives win.
+        targets.sort_by_key(|(prefix, _)| std::cmp::Reverse(prefix.len()));
+        Self { default, targets }
+    }
+
+    fn max_level(&self) -> log::LevelFilter {
+        self.targets
+            .iter()
+            .map(|(_, level)| *level)
+            .fold(self.default, std::cmp::Ord::max)
+    }
+
+    fn level_for(&self, target: &str) -> log::LevelFilter {
+        for (prefix, level) in &self.targets {
+            if target == prefix
+                || target
+                    .strip_prefix(prefix.as_str())
+                    .is_some_and(|rest| rest.starts_with("::"))
+            {
+                return *level;
+            }
+        }
+        self.default
+    }
+}
+
+impl log::Log for StderrLogger {
+    fn enabled(&self, metadata: &log::Metadata<'_>) -> bool {
+        metadata.level() <= self.level_for(metadata.target())
+    }
+
+    fn log(&self, record: &log::Record<'_>) {
+        if self.enabled(record.metadata()) {
+            eprintln!("[{} {}] {}", record.level(), record.target(), record.args());
+        }
+    }
+
+    fn flush(&self) {}
+}
+
+fn parse_level(text: &str) -> Option<log::LevelFilter> {
+    match text.to_ascii_lowercase().as_str() {
+        "off" => Some(log::LevelFilter::Off),
+        "error" => Some(log::LevelFilter::Error),
+        "warn" => Some(log::LevelFilter::Warn),
+        "info" => Some(log::LevelFilter::Info),
+        "debug" => Some(log::LevelFilter::Debug),
+        "trace" => Some(log::LevelFilter::Trace),
+        _ => None,
+    }
+}
+
+fn init_logging() {
+    static LOGGER: std::sync::OnceLock<StderrLogger> = std::sync::OnceLock::new();
+    let logger = LOGGER.get_or_init(StderrLogger::from_env);
+    if log::set_logger(logger).is_ok() {
+        log::set_max_level(logger.max_level());
+    }
+}
+
 fn main() -> eframe::Result {
-    env_logger::init();
+    init_logging();
     // The window's and Dock's icon: the logo on a rounded square. The macOS bundle uses the
     // same image, as AppIcon.icns.
     let icon = eframe::icon_data::from_png_bytes(include_bytes!("../assets/app-icon.png"))

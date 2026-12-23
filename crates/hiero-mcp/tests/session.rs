@@ -1,9 +1,39 @@
 //! Runs the real `arch-hiero-mcp` binary as a child process and drives it as an agent would.
 
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use rmcp::ServiceExt;
 use rmcp::model::{CallToolRequestParams, CallToolResult, ReadResourceRequestParams};
 use rmcp::transport::{ConfigureCommandExt, TokioChildProcess};
 use serde_json::{Value, json};
+
+struct TempDir(PathBuf);
+
+impl TempDir {
+    fn new() -> Self {
+        static COUNTER: AtomicU64 = AtomicU64::new(0);
+        let base = std::env::temp_dir();
+        let pid = std::process::id();
+        loop {
+            let n = COUNTER.fetch_add(1, Ordering::Relaxed);
+            let path = base.join(format!("arch-hiero-mcp-test-{pid}-{n}"));
+            if std::fs::create_dir(&path).is_ok() {
+                return Self(path);
+            }
+        }
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for TempDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
 
 fn text(result: &CallToolResult) -> String {
     result
@@ -28,9 +58,14 @@ async fn call(
     (result.is_error != Some(true), text(&result))
 }
 
-#[tokio::test]
-async fn an_agent_builds_versions_and_exports_a_physical_diagram() {
-    let dir = tempfile::tempdir().unwrap();
+#[test]
+fn an_agent_builds_versions_and_exports_a_physical_diagram() {
+    tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap()
+        .block_on(async {
+            let dir = TempDir::new();
     let db = dir.path().join("agent.sqlite3");
     let transport = TokioChildProcess::new(
         tokio::process::Command::new(env!("CARGO_BIN_EXE_arch-hiero-mcp")).configure(|cmd| {
@@ -250,5 +285,6 @@ async fn an_agent_builds_versions_and_exports_a_physical_diagram() {
     let (_, after) = call(&client, "get_diagram", json!({"id": id})).await;
     assert!(after.contains("\"Orders\""));
 
-    client.cancel().await.unwrap();
+            client.cancel().await.unwrap();
+        });
 }

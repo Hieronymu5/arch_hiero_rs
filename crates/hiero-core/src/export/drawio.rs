@@ -2,11 +2,11 @@
 //! containers holding their children, and arrows become connectors attached to their elements
 //! at the same points as in the editor. A port of the prototype's `utils/diagram-drawio.ts`.
 
-use base64::Engine as _;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use crate::arrow_path::{Routing, point_along_polyline};
+use crate::base64;
 use crate::color::readable_text;
 use crate::figures::{CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, PhysicalFigure, database};
 use crate::geometry::{Point, Rect, Size, fmt_num, js_round, round2};
@@ -192,7 +192,7 @@ impl Legend {
         }
         for (i, (icon, at)) in self.icons.iter().zip(&layout.icons).enumerate() {
             // draw.io keeps data URLs in styles without ";base64", as ";" separates styles.
-            let data = base64::engine::general_purpose::STANDARD.encode(icon.png);
+            let data = base64::encode(icon.png);
             let style = Style::new()
                 .set("shape", "image")
                 .set("html", 1)
@@ -360,7 +360,7 @@ fn pack_stencil(xml: &str) -> String {
         .write_all(encoded.as_bytes())
         .and_then(|()| encoder.finish())
         .unwrap_or_default();
-    base64::engine::general_purpose::STANDARD.encode(packed)
+    base64::encode(&packed)
 }
 
 /// A file's payload icon as a draw.io stencil, drawn as in the editor (see
@@ -706,8 +706,7 @@ fn physical_stencil(figure: PhysicalFigure, detail: Option<&str>) -> &'static st
 /// stencil is its shape's XML, URL-encoded, deflated, and in base64.
 fn recolored_stencil(stencil: &str, color: &str) -> String {
     use std::io::{Read as _, Write as _};
-    let engine = &base64::engine::general_purpose::STANDARD;
-    let Ok(packed) = engine.decode(stencil) else {
+    let Ok(packed) = base64::decode(stencil) else {
         return stencil.to_owned();
     };
     let mut xml = String::new();
@@ -727,7 +726,7 @@ fn recolored_stencil(stencil: &str, color: &str) -> String {
         .write_all(xml.as_bytes())
         .and_then(|()| encoder.finish())
     {
-        Ok(packed) => engine.encode(packed),
+        Ok(packed) => base64::encode(&packed),
         Err(_) => stencil.to_owned(),
     }
 }
@@ -1595,9 +1594,7 @@ mod tests {
             Some("#000000"),
             Some("#9c3530"),
         );
-        let packed = base64::engine::general_purpose::STANDARD
-            .decode(&stencil)
-            .unwrap();
+        let packed = base64::decode(&stencil).unwrap();
         let mut xml = String::new();
         flate2::read::DeflateDecoder::new(packed.as_slice())
             .read_to_string(&mut xml)
@@ -1899,9 +1896,7 @@ mod tests {
             .nth(1)
             .and_then(|rest| rest.split(')').next())
             .expect("a stencil");
-        let packed = base64::engine::general_purpose::STANDARD
-            .decode(style)
-            .unwrap();
+        let packed = base64::decode(style).unwrap();
         let mut encoded = String::new();
         std::io::Read::read_to_string(
             &mut flate2::read::DeflateDecoder::new(packed.as_slice()),
@@ -2053,9 +2048,7 @@ mod tests {
     fn draws_a_group_of_actors_with_a_stencil_of_three() {
         use std::io::Read as _;
         let unpack = |stencil: &str| {
-            let packed = base64::engine::general_purpose::STANDARD
-                .decode(stencil)
-                .unwrap();
+            let packed = base64::decode(stencil).unwrap();
             let mut encoded = String::new();
             flate2::read::DeflateDecoder::new(packed.as_slice())
                 .read_to_string(&mut encoded)
