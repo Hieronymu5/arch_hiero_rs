@@ -161,8 +161,12 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
     }
 }
 
-/// How wide an arrow's line is drawn on its dropdown, and the dropdown.
-const ARROW_PREVIEW: f32 = 36.0;
+/// An arrow dropdown's preview: its line shorter than the menu's, at the prototype's scale,
+/// with its ends' shapes kept their size, so the button is narrow.
+const ARROW_LENGTH: f64 = 28.0;
+const ARROW_ZOOM: f32 = 36.0 / 44.0;
+#[expect(clippy::cast_possible_truncation, reason = "28 units")]
+const ARROW_PREVIEW: f32 = ARROW_LENGTH as f32 * ARROW_ZOOM;
 const ARROW_MENU_WIDTH: f32 = 2.0 * DROPDOWN_PADDING + ARROW_PREVIEW + DROPDOWN_GAP + CHEVRON;
 
 /// An arrow's dropdown, such as an ArchiMate relationship's kind: the arrow as it's drawn and
@@ -188,7 +192,8 @@ fn arrow_menu(ui: &mut Ui, menu: &ArrowMenu) -> Option<String> {
             hiero_editor::paint::paint_line_preview(
                 p,
                 egui::pos2(left, c.y),
-                ARROW_PREVIEW / 44.0,
+                ARROW_ZOOM,
+                ARROW_LENGTH,
                 &menu.preview,
                 col,
             );
@@ -221,7 +226,8 @@ fn arrow_menu(ui: &mut Ui, menu: &ArrowMenu) -> Option<String> {
             if groups.len() == 1 {
                 ui.label(RichText::new(menu.title).small().weak());
             }
-            chosen = hiero_editor::widgets::preview_options(ui, &menu.value, &groups);
+            // At least as wide as the prototype's 14rem.
+            chosen = hiero_editor::widgets::preview_options(ui, &menu.value, &groups, 224.0);
         });
     chosen
 }

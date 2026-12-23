@@ -1733,11 +1733,18 @@ fn letter_cell(element: &LookElement, figure: ArchimateFigure, stroke: &str) -> 
 /// A relationship's line and ends drawn small, 44 by 14, as dropdowns show each kind of
 /// relationship: its line from end to end, dashed or dotted, and each end's shape, filled with
 /// the line's colour or with nothing.
+///
+/// It can be drawn shorter than [`LinePreview::WIDTH`], such as in a toolbar: its line is
+/// shortened, its end's shape moved in with it, and the shapes keep their size.
 #[derive(Debug, Clone, PartialEq)]
 pub struct LinePreview {
-    pub line: String,
+    /// Where its line starts and stops, drawn [`LinePreview::WIDTH`] long.
+    pub span: (f64, f64),
     pub dash: Option<(f64, f64)>,
+    /// The shapes at its start, then at its end, each filled or not.
     pub marks: Vec<(&'static str, bool)>,
+    /// How many of `marks` are at its start.
+    pub start_marks: usize,
 }
 
 impl LinePreview {
@@ -1773,6 +1780,7 @@ impl LinePreview {
             }
             _ => {}
         }
+        let start_marks = marks.len();
         match end {
             Some(RelationEnd::TriangleFilled) => {
                 marks.push(("M33.5 3.2 L42.5 7 L33.5 10.8 Z", true));
@@ -1790,23 +1798,31 @@ impl LinePreview {
             _ => {}
         }
         Self {
-            line: format!("M{} 7 H{}", fmt_num(x1), fmt_num(x2)),
+            span: (x1, x2),
             dash,
             marks,
+            start_marks,
         }
     }
 
-    /// It drawn in `color`, its lines `width` wide, from its top-left corner.
-    pub fn nodes(&self, color: &str, width: f64) -> Vec<Node> {
+    /// Its line, drawn `length` long.
+    pub fn line(&self, length: f64) -> String {
+        let (x1, x2) = self.span;
+        let x2 = x1.max(x2 + length - Self::WIDTH);
+        format!("M{} 7 H{}", fmt_num(x1), fmt_num(x2))
+    }
+
+    /// It drawn `length` long, in `color`, its lines `width` wide, from its top-left corner.
+    pub fn nodes(&self, color: &str, width: f64, length: f64) -> Vec<Node> {
         let mut nodes = vec![Node::path(
-            self.line.clone(),
+            self.line(length),
             Paint {
                 fill: Some("none".into()),
                 dash: self.dash,
                 ..Paint::stroke(color.to_owned(), width)
             },
         )];
-        nodes.extend(self.marks.iter().map(|&(d, solid)| {
+        let mark = |&(d, solid): &(&str, bool)| {
             Node::path(
                 d,
                 Paint::fill_stroke(
@@ -1819,7 +1835,17 @@ impl LinePreview {
                     width,
                 ),
             )
-        }));
+        };
+        let (start, end) = self.marks.split_at(self.start_marks);
+        nodes.extend(start.iter().map(mark));
+        if !end.is_empty() {
+            // The end's shape moved in with the line's end.
+            nodes.push(Node::Group {
+                translate: Some(Point::new(length - Self::WIDTH, 0.0)),
+                paint: Paint::default(),
+                children: end.iter().map(mark).collect(),
+            });
+        }
         nodes
     }
 }
@@ -2229,14 +2255,21 @@ mod tests {
             Some(RelationEnd::Dot),
             Some(RelationEnd::TriangleFilled),
         );
-        assert_eq!(assignment.line, "M7 7 H33.5");
+        assert_eq!(assignment.line(LinePreview::WIDTH), "M7 7 H33.5");
+        // Shorter, the line stops sooner, and its end's shape moves in with it.
+        assert_eq!(assignment.line(30.0), "M7 7 H19.5");
+        let short = assignment.nodes("#000000", 1.5, 30.0);
+        assert!(matches!(
+            short.last(),
+            Some(Node::Group { translate: Some(t), .. }) if t.x == -14.0
+        ));
         assert_eq!(
             assignment.marks.iter().map(|m| m.1).collect::<Vec<_>>(),
             [true, true]
         );
         let read = LinePreview::new(Some((1.5, 2.5)), Some(RelationEnd::OpenArrow), None);
-        assert_eq!(read.line, "M3 7 H42");
-        assert_eq!(read.nodes("#000000", 1.5).len(), 2);
+        assert_eq!(read.line(LinePreview::WIDTH), "M3 7 H42");
+        assert_eq!(read.nodes("#000000", 1.5, LinePreview::WIDTH).len(), 2);
     }
 
     #[test]

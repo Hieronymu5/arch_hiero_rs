@@ -158,6 +158,7 @@ pub fn preview_select<T: Clone + PartialEq>(
         painter,
         egui::pos2(left, rect.center().y),
         1.0,
+        LinePreview::WIDTH,
         shown,
         color,
     );
@@ -182,7 +183,9 @@ pub fn preview_select<T: Clone + PartialEq>(
         .id(id.with("menu"))
         .width(rect.width())
         .show(|ui| {
-            if let Some(choice) = preview_options(ui, current, groups) {
+            // As wide as the field, its frame's margins included.
+            let inner = rect.width() - ui.spacing().menu_margin.sum().x;
+            if let Some(choice) = preview_options(ui, current, groups, inner) {
                 changed = Some(choice);
             }
         });
@@ -190,12 +193,33 @@ pub fn preview_select<T: Clone + PartialEq>(
 }
 
 /// The choices of a dropdown of lines drawn small, under their headings, the current one
-/// ticked. Returns the one clicked, if it's another.
+/// ticked, as wide as the longest name needs and at least `min_width`. Returns the one clicked,
+/// if it's another.
 pub fn preview_options<T: Clone + PartialEq>(
     ui: &mut Ui,
     current: &T,
     groups: &[PreviewGroup<'_, T>],
+    min_width: f32,
 ) -> Option<T> {
+    /// Where a row's check mark, preview, and name start, and the room after its name.
+    const CHECK: f32 = 6.0;
+    const PREVIEW: f32 = CHECK + 16.0;
+    const END: f32 = 12.0;
+    let semibold = crate::fonts::font_id(14.0, hiero_core::text::Weight::SemiBold);
+    // As wide as its longest name, set in the bolder font the current one is in; not as wide as
+    // the room it's given, which in a menu is the window's.
+    let widest = groups
+        .iter()
+        .flat_map(|(_, options)| options)
+        .map(|(_, text, _)| {
+            ui.painter()
+                .layout_no_wrap(text.clone(), semibold.clone(), egui::Color32::PLACEHOLDER)
+                .size()
+                .x
+        })
+        .fold(0.0, f32::max);
+    let width = min_width.max(PREVIEW + PREVIEW_WIDTH + PREVIEW_GAP + widest + END);
+    ui.set_width(width);
     let mut changed = None;
     for (i, (heading, options)) in groups.iter().enumerate() {
         if i > 0 {
@@ -206,10 +230,8 @@ pub fn preview_options<T: Clone + PartialEq>(
         }
         for (value, text, preview) in options {
             let is = value == current;
-            let (rect, response) = ui.allocate_exact_size(
-                egui::vec2(ui.available_width().max(200.0), 24.0),
-                egui::Sense::click(),
-            );
+            let (rect, response) =
+                ui.allocate_exact_size(egui::vec2(width, 24.0), egui::Sense::click());
             let accent = ui.visuals().selection.stroke.color;
             if response.hovered() {
                 ui.painter()
@@ -220,7 +242,7 @@ pub fn preview_options<T: Clone + PartialEq>(
             } else {
                 ui.visuals().text_color()
             };
-            let mut left = rect.left() + 6.0;
+            let left = rect.left() + CHECK;
             if is {
                 ui.painter().text(
                     egui::pos2(left, rect.center().y),
@@ -230,16 +252,17 @@ pub fn preview_options<T: Clone + PartialEq>(
                     accent,
                 );
             }
-            left += 16.0;
+            let left = rect.left() + PREVIEW;
             paint_line_preview(
                 ui.painter(),
                 egui::pos2(left, rect.center().y),
                 1.0,
+                LinePreview::WIDTH,
                 preview,
                 color,
             );
             let font = if is {
-                crate::fonts::font_id(14.0, hiero_core::text::Weight::SemiBold)
+                semibold.clone()
             } else {
                 egui::FontId::proportional(14.0)
             };
