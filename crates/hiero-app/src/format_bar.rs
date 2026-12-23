@@ -105,6 +105,13 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
         }
         ui.add_space(GROUP_GAP);
     }
+    // An arrow's own dropdowns, such as an ArchiMate relationship's kind, before how it runs.
+    for menu in &formatting.arrow_menus {
+        if let Some(value) = arrow_menu(ui, menu) {
+            used = Some(Format::ArrowMenu(menu.id, value));
+        }
+        ui.add_space(GROUP_GAP);
+    }
     if let Some(current) = formatting.routing {
         for routing in Routing::ALL {
             let name = format!("{} line", routing.label());
@@ -131,12 +138,6 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
     if let Some((current, options)) = &element.color {
         if let Some(color) = color_menu(ui, current, options) {
             used = Some(Format::Color(color));
-        }
-        ui.add_space(GROUP_GAP);
-    }
-    for menu in &formatting.arrow_menus {
-        if let Some(value) = arrow_menu(ui, menu) {
-            used = Some(Format::ArrowMenu(menu.id, value));
         }
         ui.add_space(GROUP_GAP);
     }
