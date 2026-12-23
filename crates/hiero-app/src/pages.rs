@@ -8,9 +8,7 @@ use hiero_core::history::validate_version_description;
 use hiero_core::model::{
     DiagramId, DiagramTypeId, LineWeight, validate_description, validate_name,
 };
-use hiero_editor::editor::{
-    GridMode, PanelMode, grid_mode, panel_mode, set_grid_mode, set_panel_mode,
-};
+use hiero_editor::editor::{GridMode, Panels, grid_mode, panels, set_grid_mode, set_panels};
 use hiero_editor::theme::{
     BRIGHTNESS_STEPS, Brightness, CONTENT_INSET, DOWNLOAD_ICON, accent_button, choice_button,
     danger_button, download_icon, field_label, form_style, page_button, palette, row_button,
@@ -623,33 +621,30 @@ fn view_controls(
                 if grid.on_hover_text(hint).clicked() {
                     set_grid_mode(ui.ctx(), mode.next());
                 }
-                // How the Elements and Properties show: shaded unless tabbed, turning by
-                // themselves.
-                let mode = panel_mode(ui.ctx());
-                let (label, hint) = match mode {
-                    PanelMode::TabbedAuto => (
-                        "Properties panel: Tabbed, auto-switch on select",
-                        "Properties: Tabbed with auto-switch (click to dock Properties on the right)",
-                    ),
-                    PanelMode::Docked => (
-                        "Properties panel: Docked right",
-                        "Properties: Always on, right side (click for tabbed without auto-switch)",
-                    ),
-                    PanelMode::TabbedManual => (
-                        "Properties panel: Tabbed, manual switch",
-                        "Properties: Tabbed, no auto-switch (click for tabbed with auto-switch)",
-                    ),
+                // Whether the Properties are docked on the right: shaded when they are.
+                let shown = panels(ui.ctx());
+                let (label, hint) = if shown.docked {
+                    (
+                        "Properties panel: Docked right (switch to tabbed Elements and Properties)",
+                        "Properties: Always on, right side (click for tabbed Elements / Properties)",
+                    )
+                } else {
+                    (
+                        "Properties panel: Tabbed with Elements (dock Properties on the right)",
+                        "Properties: Tabbed with Elements (click to dock Properties on the right)",
+                    )
                 };
-                let panels = quiet_button(
-                    ui,
-                    BUTTON,
-                    label,
-                    true,
-                    Some(mode != PanelMode::TabbedAuto),
-                    |p, c, col| panels_icon(p, c, col, mode),
-                );
-                if panels.on_hover_text(hint).clicked() {
-                    set_panel_mode(ui.ctx(), mode.next());
+                let button = quiet_button(ui, BUTTON, label, true, Some(shown.docked), |p, c, col| {
+                    panels_icon(p, c, col, shown.docked);
+                });
+                if button.on_hover_text(hint).clicked() {
+                    set_panels(
+                        ui.ctx(),
+                        Panels {
+                            docked: !shown.docked,
+                            ..shown
+                        },
+                    );
                 }
             }
             if let Some((id, name)) = &current {
@@ -1108,7 +1103,7 @@ fn about_dialog(
         accent_brightness: app.accent_brightness,
         background_brightness: app.background_brightness,
         grid: grid_mode(ui.ctx()),
-        panels: panel_mode(ui.ctx()),
+        panels: panels(ui.ctx()),
         new_type: app.new_type,
     };
     rows(ui, "about-settings", &settings.rows());
@@ -1437,9 +1432,8 @@ fn grid_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32, mode: 
 }
 
 /// Paints the prototype's 18px Properties panel icon, on a 20-unit grid: a window with a panel
-/// at each side when docked, or one tab-topped panel on its left, with an arrow into it when
-/// it turns to Properties by itself.
-fn panels_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32, mode: PanelMode) {
+/// at each side when `docked`, or one tab-topped panel on its left.
+fn panels_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32, docked: bool) {
     let scale = 18.0 / 20.0;
     let at = |x: f32, y: f32| center + egui::vec2(x - 10.0, y - 10.0) * scale;
     let stroke = egui::Stroke::new(1.5 * scale, color);
@@ -1452,7 +1446,7 @@ fn panels_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32, mode
     let line = |from: (f32, f32), to: (f32, f32)| {
         painter.line_segment([at(from.0, from.1), at(to.0, to.1)], stroke);
     };
-    if mode == PanelMode::Docked {
+    if docked {
         line((6.75, 3.5), (6.75, 16.5));
         line((13.25, 3.5), (13.25, 16.5));
         return;
@@ -1460,13 +1454,6 @@ fn panels_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32, mode
     line((8.5, 3.5), (8.5, 16.5));
     line((2.5, 7.5), (8.5, 7.5));
     line((5.5, 3.5), (5.5, 7.5));
-    if mode == PanelMode::TabbedAuto {
-        line((4.2, 12.0), (7.0, 12.0));
-        painter.add(egui::Shape::line(
-            vec![at(5.9, 10.9), at(7.0, 12.0), at(5.9, 13.1)],
-            stroke,
-        ));
-    }
 }
 
 /// The margin egui's central panel keeps around a page.

@@ -13,7 +13,7 @@ pub struct Settings {
     pub accent_brightness: Brightness,
     pub background_brightness: Brightness,
     pub grid: hiero_editor::editor::GridMode,
-    pub panels: hiero_editor::editor::PanelMode,
+    pub panels: hiero_editor::editor::Panels,
     pub new_type: DiagramTypeId,
 }
 
@@ -187,7 +187,7 @@ mod tests {
             accent_brightness: Brightness::default(),
             background_brightness: Brightness::default(),
             grid: hiero_editor::editor::GridMode::Dots,
-            panels: hiero_editor::editor::PanelMode::TabbedAuto,
+            panels: hiero_editor::editor::Panels::default(),
             new_type: DiagramTypeId::by_label()[0],
         }
     }

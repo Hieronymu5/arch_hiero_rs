@@ -603,6 +603,78 @@ pub fn sidebar_content<R>(ui: &mut Ui, add: impl FnOnce(&mut Ui) -> R) -> R {
         .inner
 }
 
+/// The padlock beside the sidebar's tabs, as the prototype's 1.75rem button: closed and shaded
+/// while `locked`, so selecting doesn't turn the tabs.
+fn lock_button(ui: &mut Ui, locked: bool) -> egui::Response {
+    let (label, hint) = if locked {
+        (
+            "Sidebar tab locked \u{2014} click to allow auto-switching",
+            "Tab locked: stays on the current tab when selecting elements (click to unlock)",
+        )
+    } else {
+        (
+            "Sidebar tab unlocked \u{2014} click to lock current tab",
+            "Auto-switch tabs when selecting elements (click to lock current tab)",
+        )
+    };
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(28.0, 28.0), egui::Sense::click());
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, locked, label));
+    let colors = crate::theme::palette(ui);
+    let painter = ui.painter();
+    let color = if response.hovered() || locked {
+        painter.rect_filled(
+            rect,
+            egui::CornerRadius::same(8),
+            colors.accent.gamma_multiply(0.12),
+        );
+        colors.accent
+    } else {
+        colors.text_muted
+    };
+    if response.has_focus() {
+        painter.rect_stroke(
+            rect,
+            egui::CornerRadius::same(8),
+            egui::Stroke::new(2.0, colors.accent),
+            egui::StrokeKind::Inside,
+        );
+    }
+    lock_icon(painter, rect.center(), color, locked);
+    response.on_hover_text(hint)
+}
+
+/// Paints the prototype's 16px padlock: its shackle closed into the body, or swung open.
+fn lock_icon(painter: &egui::Painter, center: egui::Pos2, color: egui::Color32, closed: bool) {
+    let at = |x: f32, y: f32| center + egui::vec2(x - 8.0, y - 8.0);
+    let stroke = egui::Stroke::new(1.5, color);
+    painter.rect_stroke(
+        egui::Rect::from_min_max(at(3.5, 7.75), at(12.5, 14.0)),
+        1.5,
+        stroke,
+        egui::StrokeKind::Middle,
+    );
+    // The shackle rises from the body's left, over an arc of radius 2.5: back down into the
+    // body when closed, or ending short, up and to the right, when open.
+    let (top, end) = if closed {
+        (5.0, std::f32::consts::TAU)
+    } else {
+        (4.75, 334.1_f32.to_radians())
+    };
+    let start = std::f32::consts::PI;
+    let steps = 12;
+    let mut points = vec![at(5.5, 7.75)];
+    for i in 0..=steps {
+        #[expect(clippy::cast_precision_loss, reason = "a dozen steps")]
+        let angle = start + (end - start) * i as f32 / steps as f32;
+        points.push(at(8.0 + 2.5 * angle.cos(), top + 2.5 * angle.sin()));
+    }
+    if closed {
+        points.push(at(10.5, 7.75));
+    }
+    painter.add(egui::Shape::line(points, stroke));
+}
+
 /// Which of the sidebar's tabs shows while editing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum SideTab {
@@ -932,64 +1004,63 @@ pub fn set_grid_mode(ctx: &egui::Context, mode: GridMode) {
 /// How the Elements and Properties show while editing: one setting for every diagram, kept
 /// between runs.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum PanelMode {
-    /// On two tabs of the sidebar, turning to Properties when something is selected and back
-    /// to Elements when nothing is.
-    #[default]
-    TabbedAuto,
-    /// The Elements always on the left and the Properties always on the right, with no tabs.
-    Docked,
-    /// On two tabs, staying on the one chosen whatever is selected.
-    TabbedManual,
+pub struct Panels {
+    /// The Elements always on the left and the Properties always on the right, with no tabs;
+    /// otherwise on two tabs of the sidebar.
+    pub docked: bool,
+    /// On tabs, staying on the one chosen whatever is selected; otherwise turning to the
+    /// Properties when something is selected and back to the Elements when nothing is.
+    pub locked: bool,
 }
 
-impl PanelMode {
-    /// The mode the Properties panel button goes to next: tabbed, then docked, then tabbed
-    /// without turning, then tabbed again.
-    pub fn next(self) -> Self {
-        match self {
-            Self::TabbedAuto => Self::Docked,
-            Self::Docked => Self::TabbedManual,
-            Self::TabbedManual => Self::TabbedAuto,
-        }
-    }
-
+impl Panels {
     /// Its name, as the About dialog lists it, such as "Docked right".
     pub fn label(self) -> &'static str {
-        match self {
-            Self::TabbedAuto => "Tabbed (auto-switch)",
-            Self::Docked => "Docked right",
-            Self::TabbedManual => "Tabbed (manual)",
-        }
-    }
-
-    fn key(self) -> &'static str {
-        match self {
-            Self::TabbedAuto => "tabbed-auto",
-            Self::Docked => "docked",
-            Self::TabbedManual => "tabbed-manual",
+        if self.docked {
+            "Docked right"
+        } else if self.locked {
+            "Tabbed (locked)"
+        } else {
+            "Tabbed (auto-switch)"
         }
     }
 }
 
-fn panel_mode_id() -> Id {
+fn panels_docked_id() -> Id {
+    Id::unique("hiero-editor.properties-docked")
+}
+
+fn side_tab_locked_id() -> Id {
+    Id::unique("hiero-editor.side-tab-locked")
+}
+
+/// Where the three layouts the Properties panel button once went through were kept.
+fn legacy_panel_mode_id() -> Id {
     Id::unique("hiero-editor.properties-panel")
 }
 
 /// How the Elements and Properties show: as last chosen, or tabbed, turning by themselves.
-pub fn panel_mode(ctx: &egui::Context) -> PanelMode {
-    ctx.data_mut(
-        |d| match d.get_persisted::<String>(panel_mode_id()).as_deref() {
-            Some("docked") => PanelMode::Docked,
-            Some("tabbed-manual") => PanelMode::TabbedManual,
-            _ => PanelMode::TabbedAuto,
-        },
-    )
+pub fn panels(ctx: &egui::Context) -> Panels {
+    ctx.data_mut(|d| {
+        let legacy = d.get_persisted::<String>(legacy_panel_mode_id());
+        Panels {
+            docked: d
+                .get_persisted::<bool>(panels_docked_id())
+                .unwrap_or(legacy.as_deref() == Some("docked")),
+            locked: d
+                .get_persisted::<bool>(side_tab_locked_id())
+                .unwrap_or(legacy.as_deref() == Some("tabbed-manual")),
+        }
+    })
 }
 
-/// Shows the Elements and Properties as `mode`, for every diagram.
-pub fn set_panel_mode(ctx: &egui::Context, mode: PanelMode) {
-    ctx.data_mut(|d| d.insert_persisted(panel_mode_id(), mode.key().to_owned()));
+/// Shows the Elements and Properties as `panels`, for every diagram.
+pub fn set_panels(ctx: &egui::Context, panels: Panels) {
+    ctx.data_mut(|d| {
+        d.insert_persisted(panels_docked_id(), panels.docked);
+        d.insert_persisted(side_tab_locked_id(), panels.locked);
+        d.remove::<String>(legacy_panel_mode_id());
+    });
 }
 
 /// The diagram editor for diagram type `T`.
@@ -1863,10 +1934,10 @@ impl<T: DiagramView> Editor<T> {
     /// [`Editor::set_properties_panel`]) and the Properties tab is showing, where on the sidebar
     /// to draw them.
     pub fn ui_beside(&mut self, ui: &mut Ui) -> Option<egui::Rect> {
-        let mode = panel_mode(ui.ctx());
+        let panels = panels(ui.ctx());
         if !self.viewing {
             self.palette_keys(ui);
-            self.follow_side_tab(mode);
+            self.follow_side_tab(panels.locked);
         }
         let mut slot = None;
         // The editor reaches the window's edges, past the page's 8pt margin. Content lines up
@@ -1913,7 +1984,7 @@ impl<T: DiagramView> Editor<T> {
                 top: 2,
                 bottom: 2,
             });
-            let docked = mode == PanelMode::Docked;
+            let docked = panels.docked;
             egui::Panel::left(self.salt.with("sidebar"))
                 .frame(sidebar_frame)
                 .resizable(true)
@@ -1930,6 +2001,7 @@ impl<T: DiagramView> Editor<T> {
                         return;
                     }
                     // As the tabs of a page's bar, such as a C4 model's Views and Properties.
+                    // With the padlock that keeps the tab chosen at their right.
                     sidebar_content(ui, |ui| {
                         ui.horizontal(|ui| {
                             for (tab, label) in [
@@ -1941,6 +2013,20 @@ impl<T: DiagramView> Editor<T> {
                                     self.side_tab = tab;
                                 }
                             }
+                            ui.with_layout(
+                                egui::Layout::right_to_left(egui::Align::Center),
+                                |ui| {
+                                    if lock_button(ui, panels.locked).clicked() {
+                                        set_panels(
+                                            ui.ctx(),
+                                            Panels {
+                                                locked: !panels.locked,
+                                                ..panels
+                                            },
+                                        );
+                                    }
+                                },
+                            );
                         })
                     });
                     ui.add_space(10.0);
@@ -2064,12 +2150,12 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// The sidebar turns to the Properties when something else is selected, and back to the
-    /// Elements when nothing is; in between, it stays on the tab chosen. In `mode`'s manual
-    /// tabs, it always stays.
-    fn follow_side_tab(&mut self, mode: PanelMode) {
+    /// Elements when nothing is; in between, it stays on the tab chosen. When `locked`, it
+    /// always stays.
+    fn follow_side_tab(&mut self, locked: bool) {
         let target = self.properties_target();
         if target != self.side_target {
-            if mode == PanelMode::TabbedAuto {
+            if !locked {
                 self.side_tab = if target.is_some() {
                     SideTab::Properties
                 } else {
@@ -4705,15 +4791,49 @@ mod tests {
     }
 
     #[test]
-    fn the_panels_cycle_through_tabbed_docked_and_manual_tabs_and_are_kept() {
+    fn the_panels_dock_and_lock_and_are_kept() {
         let ctx = egui::Context::default();
-        assert_eq!(panel_mode(&ctx), PanelMode::TabbedAuto);
-        set_panel_mode(&ctx, PanelMode::TabbedAuto.next());
-        assert_eq!(panel_mode(&ctx), PanelMode::Docked);
-        set_panel_mode(&ctx, PanelMode::Docked.next());
-        assert_eq!(panel_mode(&ctx), PanelMode::TabbedManual);
-        assert_eq!(PanelMode::TabbedManual.next(), PanelMode::TabbedAuto);
-        assert_eq!(PanelMode::Docked.label(), "Docked right");
+        assert_eq!(panels(&ctx), Panels::default());
+        assert_eq!(panels(&ctx).label(), "Tabbed (auto-switch)");
+        let locked = Panels {
+            docked: false,
+            locked: true,
+        };
+        set_panels(&ctx, locked);
+        assert_eq!(panels(&ctx), locked);
+        assert_eq!(locked.label(), "Tabbed (locked)");
+        let docked = Panels {
+            docked: true,
+            ..locked
+        };
+        set_panels(&ctx, docked);
+        assert_eq!(panels(&ctx), docked);
+        assert_eq!(docked.label(), "Docked right");
+    }
+
+    #[test]
+    fn the_three_layouts_once_kept_become_docked_or_locked() {
+        for (key, expected) in [
+            (
+                "docked",
+                Panels {
+                    docked: true,
+                    locked: false,
+                },
+            ),
+            (
+                "tabbed-manual",
+                Panels {
+                    docked: false,
+                    locked: true,
+                },
+            ),
+            ("tabbed-auto", Panels::default()),
+        ] {
+            let ctx = egui::Context::default();
+            ctx.data_mut(|d| d.insert_persisted(legacy_panel_mode_id(), key.to_owned()));
+            assert_eq!(panels(&ctx), expected, "{key}");
+        }
     }
 
     #[test]
