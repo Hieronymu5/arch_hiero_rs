@@ -127,7 +127,8 @@ pub fn look_of(eng: &Engine<Conceptual>, element: &Laid<Conceptual>) -> LookElem
         id: element.el.id.clone(),
         parent_id: element.el.parent_id.clone(),
         label: element.el.label.clone(),
-        description: if element.info.has_description {
+        // A figure shows none.
+        description: if element.info.has_description && figure_shape(element).is_none() {
             element.el.description.clone()
         } else {
             None

@@ -677,7 +677,11 @@ impl DiagramType for C4 {
 
     /// A container's size comes from its type, such as a queue's lower cylinder, and a person's
     /// or robot's shape keeps its box as tall as its kind's.
-    fn natural_size(element: &El<Self>, info: &'static KindInfo<C4Kind>) -> Size {
+    fn natural_size(
+        element: &El<Self>,
+        info: &'static KindInfo<C4Kind>,
+        _measure: &dyn hiero_core::text::MeasureText,
+    ) -> Size {
         crate::model::natural_size(
             element.kind,
             element.props.container_type,

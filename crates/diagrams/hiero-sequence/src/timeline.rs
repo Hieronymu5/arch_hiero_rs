@@ -124,7 +124,13 @@ pub fn box_height(element: &El<Sequence>, width: f64, measure: &dyn MeasureText)
     if is_figure(head_shape(element.kind, element.props.component_type)) {
         return None;
     }
-    let text = box_text_height(&element.label, shown_description(element), width, measure);
+    let text = box_text_height(
+        &element.label,
+        shown_description(element),
+        width,
+        measure,
+        None,
+    );
     let height = ((text + BOX_PADDING_Y * 2.0) / BOX_STEP).ceil() * BOX_STEP;
     (height > BOX_SIZE.height).then_some(height)
 }

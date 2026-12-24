@@ -237,7 +237,11 @@ impl DiagramType for DeployedComponent {
     }
 
     /// A component takes the size its description needs; a layer, the size of an empty one.
-    fn natural_size(element: &El<Self>, _info: &'static KindInfo<DeployedKind>) -> Size {
+    fn natural_size(
+        element: &El<Self>,
+        _info: &'static KindInfo<DeployedKind>,
+        _measure: &dyn hiero_core::text::MeasureText,
+    ) -> Size {
         if is_layer(element) {
             Size::new(
                 MIN_LAYER_WIDTH,

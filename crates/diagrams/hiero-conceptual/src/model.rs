@@ -161,7 +161,7 @@ impl ConceptualArrow {
 pub const ARROW_LABEL_MAX: usize = 100;
 pub const CONNECTOR_MAX: usize = 20;
 pub const TRANSFORMATION_MAX: usize = 40;
-/// The longest description of an application or a domain.
+/// The longest description of a domain, an application, a component, or a process.
 pub const DESCRIPTION_MAX: usize = 500;
 
 /// Which of the diagram's colours fills elements of a kind.
@@ -217,6 +217,10 @@ const COMPONENT: KindInfo<ConceptualKind> = KindInfo {
         K::Entity,
         K::File,
     ],
+    // A component box's description is drawn under its name; a database's or storage's isn't.
+    has_description: true,
+    // The name and a line of description: the usual 40 without a description.
+    header: Some(60.0),
     layer: COMPONENTS,
     ..KindInfo::new(K::Component, "Component")
 };
@@ -288,6 +292,7 @@ pub static PALETTE: [KindInfo<ConceptualKind>; 11] = [
         resizable: Resizable::Both,
         min_size: Some(SMALL_BOX_MIN_SIZE),
         size: Some(Size::new(140.0, 40.0)),
+        has_description: true,
         ..KindInfo::new(K::Process, "Process")
     },
     KindInfo {

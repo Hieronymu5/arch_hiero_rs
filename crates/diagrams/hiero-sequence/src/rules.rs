@@ -167,11 +167,20 @@ pub fn arrow_title(eng: &SEngine, message: &Conn<Sequence>, outgoing: bool, othe
     out
 }
 
+/// A component drawn as a database or storage is a figure, as an actor is.
+fn natural_size(element: &El<Sequence>, info: &'static KindInfo<SequenceKind>) -> Size {
+    if element.kind == SequenceKind::Component && element.props.component_type.is_some() {
+        FIGURE
+    } else {
+        info.size()
+    }
+}
+
 /// The width an element takes: as resized, or its kind's.
 fn width_of(element: &El<Sequence>) -> f64 {
     element
         .width
-        .unwrap_or_else(|| Sequence::natural_size(element, Sequence::info(element.kind)).width)
+        .unwrap_or_else(|| natural_size(element, Sequence::info(element.kind)).width)
 }
 
 fn center_of(element: &El<Sequence>) -> f64 {
@@ -362,13 +371,12 @@ impl DiagramType for Sequence {
         arrange(eng, elements)
     }
 
-    /// A component drawn as a database or storage is a figure, as an actor is.
-    fn natural_size(element: &El<Self>, info: &'static KindInfo<SequenceKind>) -> Size {
-        if element.kind == SequenceKind::Component && element.props.component_type.is_some() {
-            FIGURE
-        } else {
-            info.size()
-        }
+    fn natural_size(
+        element: &El<Self>,
+        info: &'static KindInfo<SequenceKind>,
+        _measure: &dyn hiero_core::text::MeasureText,
+    ) -> Size {
+        natural_size(element, info)
     }
 
     /// At the end of the row.

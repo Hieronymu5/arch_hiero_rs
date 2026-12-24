@@ -4,13 +4,13 @@
 use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::engine::{
     Child, Conn, Created, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, Placement,
-    descendant_ids, validate_label, validate_length,
+    ResizeLimits, descendant_ids, validate_label, validate_length,
 };
 use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
 use hiero_core::geometry::{GRID, Size};
-use hiero_core::layout::{CONTAINER_HEADER, CONTAINER_PADDING};
-use hiero_core::look::{DESCRIPTION_GAP, DiagramColors, container_description};
+use hiero_core::layout::{CONTAINER_HEADER, CONTAINER_PADDING, MIN_ELEMENT_SIZE};
+use hiero_core::look::{DESCRIPTION_GAP, DiagramColors, box_text_height, container_description};
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo};
 use hiero_core::name_size::{header_for, on_grid, validate_font_size};
 use hiero_core::text::MeasureText;
@@ -102,6 +102,38 @@ pub fn larger_name(element: &El<Conceptual>) -> f64 {
 }
 
 /// The figure an element is drawn as, if any.
+/// Whether `text` has more than spaces.
+fn has_text(text: &Option<String>) -> bool {
+    text.as_deref().is_some_and(|t| !t.trim().is_empty())
+}
+
+/// Whether `element` is a component box or a process with a description, drawn under its name,
+/// so it's as tall as they need.
+fn is_described_box(element: &El<Conceptual>) -> bool {
+    matches!(
+        element.kind,
+        ConceptualKind::Component | ConceptualKind::Process
+    ) && figure_of(element).is_none()
+        && has_text(&element.description)
+}
+
+/// The height a component box or process `width` wide needs for its name, in its own size,
+/// and its description, on the grid: the text, with 12 px of padding and up to 4 px of border.
+pub fn described_box_height(
+    element: &El<Conceptual>,
+    width: f64,
+    measure: &dyn MeasureText,
+) -> f64 {
+    let text = box_text_height(
+        &element.label,
+        element.description.as_deref().map(str::trim),
+        width,
+        measure,
+        Some(f64::from(element.props.font_size_of(element.kind))),
+    );
+    on_grid(text + 16.0)
+}
+
 pub fn figure_of(element: &El<Conceptual>) -> Option<Figure> {
     if element.kind == ConceptualKind::Actor {
         return Some(if element.props.agent {
@@ -332,12 +364,39 @@ impl DiagramType for Conceptual {
         .collect()
     }
 
-    /// A component drawn as a figure is taller, to fit its name under the figure.
-    fn natural_size(element: &El<Self>, info: &'static KindInfo<ConceptualKind>) -> Size {
+    /// A component drawn as a figure is taller, to fit its name under the figure. A component
+    /// box or a process with a description is tall enough for it, as wide as it is.
+    fn natural_size(
+        element: &El<Self>,
+        info: &'static KindInfo<ConceptualKind>,
+        measure: &dyn MeasureText,
+    ) -> Size {
         match figure_of(element) {
             Some(Figure::Database | Figure::Storage) => FIGURE_SIZE,
-            _ => info.size(),
+            Some(_) => info.size(),
+            None => {
+                let base = info.size();
+                if is_described_box(element) {
+                    let width = element.width.unwrap_or(base.width);
+                    Size::new(
+                        base.width,
+                        base.height
+                            .max(described_box_height(element, width, measure)),
+                    )
+                } else {
+                    base
+                }
+            }
         }
+    }
+
+    /// A process with a description stays tall enough to show it, as an application does.
+    fn resize_limits(eng: &Engine<Self>, element: &Laid<Self>) -> ResizeLimits {
+        let mut limits = eng.base_resize_limits(element);
+        if element.el.kind == ConceptualKind::Process && has_text(&element.el.description) {
+            limits.min_size.height = limits.min_size.height.max(MIN_ELEMENT_SIZE.height);
+        }
+        limits
     }
 
     /// A domain's name takes a band along its top, as tall as its font size needs, or along its
@@ -597,8 +656,21 @@ impl DiagramType for Conceptual {
             return;
         };
         let kind = selected.el.kind;
-        if !selected.info.has_description {
+        // A figure keeps any description, unseen.
+        if !selected.info.has_description || figure_of(&selected.el).is_some() {
             with.description.clone_from(&selected.el.description);
+        }
+        // A component box or process given a description grows, if it was sized too short for
+        // it.
+        if is_described_box(&with)
+            && !has_text(&selected.el.description)
+            && let Some(height) = with.height
+        {
+            let width = with.width.unwrap_or(selected.rect.width);
+            let needed = described_box_height(&with, width, eng.measure());
+            if height < needed {
+                with.height = Some(needed);
+            }
         }
         if !kind.can_be_agent() {
             with.props.agent = false;
@@ -1201,6 +1273,64 @@ mod tests {
         });
         let actor = &e.element(&id("id2")).unwrap().props;
         assert_eq!((actor.font_size, actor.name_position), (None, None));
+    }
+
+    #[test]
+    fn a_component_box_or_process_grows_to_fit_its_description() {
+        let mut e = engine_of(serde_json::json!([
+            { "id": "p1", "kind": "process", "label": "Check", "x": 40, "y": 40 },
+            { "id": "c1", "kind": "component", "label": "Billing", "x": 400, "y": 40 },
+        ]));
+        assert_eq!(e.laid(&id("p1")).unwrap().rect.height, 40.0);
+        change(&mut e, "p1", |w| {
+            w.description = Some("Checks each order".into());
+        });
+        let process = e.laid(&id("p1")).unwrap();
+        // Its name, a line or two of description, and the padding, on the grid.
+        assert!(process.rect.height >= 60.0, "{}", process.rect.height);
+        assert_eq!(process.rect.height % 20.0, 0.0);
+        assert_eq!(
+            <Conceptual as DiagramType>::resize_limits(&e, process)
+                .min_size
+                .height,
+            60.0
+        );
+        let usual = e.laid(&id("c1")).unwrap().rect.height;
+        change(&mut e, "c1", |w| w.description = Some("word ".repeat(30)));
+        let component = e.laid(&id("c1")).unwrap();
+        assert!(component.rect.height > usual, "{}", component.rect.height);
+        assert_eq!(component.header, 60.0);
+    }
+
+    #[test]
+    fn a_process_sized_by_hand_grows_when_given_a_description() {
+        let mut e = engine_of(serde_json::json!([
+            { "id": "p1", "kind": "process", "label": "Check", "x": 40, "y": 40,
+              "width": 140, "height": 40 },
+        ]));
+        change(&mut e, "p1", |w| {
+            w.description = Some("Checks each order".into());
+        });
+        let height = e.element(&id("p1")).unwrap().height.unwrap();
+        assert!(height >= 60.0, "{height}");
+        // Not again, once it has one: then the size set by hand is kept.
+        change(&mut e, "p1", |w| w.height = Some(40.0));
+        change(&mut e, "p1", |w| {
+            w.description = Some("Checks orders".into());
+        });
+        assert_eq!(e.element(&id("p1")).unwrap().height, Some(40.0));
+    }
+
+    #[test]
+    fn a_database_keeps_its_description_unseen() {
+        let mut e = engine_of(serde_json::json!([
+            { "id": "d1", "kind": "component", "label": "Orders", "x": 40, "y": 40,
+              "componentType": "database", "description": "Kept" },
+        ]));
+        change(&mut e, "d1", |w| w.description = Some("Changed".into()));
+        let database = e.laid(&id("d1")).unwrap();
+        assert_eq!(database.el.description.as_deref(), Some("Kept"));
+        assert_eq!(database.rect.size(), FIGURE_SIZE);
     }
 
     #[test]

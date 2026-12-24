@@ -283,7 +283,9 @@ impl DiagramView for Conceptual {
                 field = Some("font-size");
             }
         }
+        // A figure keeps any description, unseen.
         if element.info.has_description
+            && figure_of(&element.el).is_none()
             && let Some(description) = text_field(
                 ui,
                 cx.field_id(element.id(), "description"),

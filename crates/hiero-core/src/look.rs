@@ -1170,16 +1170,26 @@ pub fn link_mark(at: Point, color: &str, bold: bool) -> Node {
 }
 
 /// The height of a box's name and the description under it, as `draw_element` draws them in
-/// a box `width` wide: the name in bold on up to two lines, and the description in regular on
-/// up to three.
+/// a box `width` wide: the name in bold on up to two lines, in its own `name_size` when it has
+/// one, and the description in regular on up to three.
 pub fn box_text_height(
     label: &str,
     description: Option<&str>,
     width: f64,
     measure: &dyn MeasureText,
+    name_size: Option<f64>,
 ) -> f64 {
     let text_width = width - PADDING_X * 2.0;
-    let name = wrap_text(label, text_width, NAME, measure).len() as f64 * NAME.line_height;
+    // As `draw_element` sets a name in its own size.
+    let style = match name_size {
+        Some(size) => TextStyle {
+            size,
+            line_height: (size * 1.5).round(),
+            ..NAME
+        },
+        None => NAME,
+    };
+    let name = wrap_text(label, text_width, style, measure).len() as f64 * style.line_height;
     match description {
         Some(d) if !d.is_empty() => {
             let lines = wrap_text(d, text_width, DESCRIPTION, measure).len() as f64;

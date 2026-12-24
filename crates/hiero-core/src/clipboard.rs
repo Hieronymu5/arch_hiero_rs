@@ -291,7 +291,7 @@ impl<T: DiagramType> Engine<T> {
     fn paste_shift(&self, pasted: &[El<T>]) -> Point {
         let roots: Vec<&El<T>> = pasted.iter().filter(|e| e.parent_id.is_none()).collect();
         let rect_of = |e: &El<T>| {
-            let size = T::natural_size(e, T::info(e.kind));
+            let size = T::natural_size(e, T::info(e.kind), self.measure());
             Rect::new(
                 e.x,
                 e.y,

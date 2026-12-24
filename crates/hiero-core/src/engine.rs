@@ -467,8 +467,13 @@ pub trait DiagramType: Sized + 'static {
         eng.base_resized(elements, id, rect)
     }
 
-    /// The size an element takes when it hasn't been resized.
-    fn natural_size(_element: &El<Self>, info: &'static KindInfo<Self::Kind>) -> Size {
+    /// The size an element takes when it hasn't been resized, measuring any text it's sized to
+    /// with `measure`.
+    fn natural_size(
+        _element: &El<Self>,
+        info: &'static KindInfo<Self::Kind>,
+        _measure: &dyn MeasureText,
+    ) -> Size {
         info.size()
     }
 
@@ -2796,7 +2801,7 @@ impl<T: DiagramType> Engine<T> {
             .iter()
             .map(|el| {
                 let info = T::info(el.kind);
-                let size = T::natural_size(el, info);
+                let size = T::natural_size(el, info, self.measure);
                 let is_container = T::holds_elements(el, info);
                 let rect = Rect::new(
                     el.x,
