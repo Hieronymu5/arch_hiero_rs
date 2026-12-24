@@ -363,6 +363,17 @@ pub trait DiagramType: Sized + 'static {
         Ok(())
     }
 
+    /// Checks what an arrow between elements of kinds `ends` (source, target) can have that an
+    /// arrow between others can't, such as a relationship's cardinality, which only one between
+    /// two conceptual entities has. `ends` is unset for an arrow with an end on another arrow.
+    /// The message, without who it's about.
+    fn check_arrow_ends(
+        _arrow: &Map<String, Value>,
+        _ends: Option<(Self::Kind, Self::Kind)>,
+    ) -> Result<(), String> {
+        Ok(())
+    }
+
     /// Checks a file's diagram-level fields of the type's own (see
     /// `DiagramTypeId::diagram_fields`), given its elements. The message is the whole of it,
     /// such as "The diagram: …".
@@ -637,10 +648,16 @@ pub trait DiagramType: Sized + 'static {
         true
     }
 
-    /// An arrow's properties once an end is moved onto another element: its corners, set by
-    /// hand for its old ends, are dropped, keeping its line style. A type whose arrows keep
-    /// another place on their line, such as how far one was slid, drops that too.
-    fn reconnected_arrow(arrow: &Self::Arrow) -> Self::Arrow {
+    /// An arrow's properties once an end is moved onto another element, so it joins `source` to
+    /// `target`: its corners, set by hand for its old ends, are dropped, keeping its line style.
+    /// A type whose arrows keep another place on their line, such as how far one was slid, drops
+    /// that too, and one whose arrows have fields only some ends allow drops those.
+    fn reconnected_arrow(
+        _eng: &Engine<Self>,
+        arrow: &Self::Arrow,
+        _source: &ElementId,
+        _target: &ElementId,
+    ) -> Self::Arrow {
         match Self::arrow_route(arrow) {
             Some(route) if !route.vertices.is_empty() => Self::with_arrow_route(
                 arrow,
@@ -2702,7 +2719,12 @@ impl<T: DiagramType> Engine<T> {
         let moved = Connection {
             source_id: source.clone(),
             target_id: target.clone(),
-            props: T::normalized_arrow(T::reconnected_arrow(&connection.props)),
+            props: T::normalized_arrow(T::reconnected_arrow(
+                self,
+                &connection.props,
+                source,
+                target,
+            )),
             ..connection
         };
         self.announcement = format!("{} reconnected.", T::connection_name(self, &moved));

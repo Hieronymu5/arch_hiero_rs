@@ -680,6 +680,10 @@ impl<T: DiagramType> Batch<'_, T> {
             subtype.as_deref(),
             &T::ID.arrow_noun().one_capitalized(),
         )?;
+        // What its ends allow, such as a cardinality, which only joins of two entities have.
+        let kind = |end: &ElementId| self.eng.element(end).map(|e| e.kind);
+        let ends = kind(&current.source_id).zip(kind(&current.target_id));
+        T::check_arrow_ends(&object, ends)?;
         self.eng.set_connection_props(id, merged);
         Ok(())
     }
@@ -1221,6 +1225,40 @@ mod tests {
             ops(DiagramTypeId::Conceptual)
                 .apply(&diagram, &bad)
                 .is_err()
+        );
+    }
+
+    #[test]
+    fn agents_relate_entities_with_a_cardinality_only_they_have() {
+        let diagram = new_diagram(DiagramTypeId::Conceptual, "C", None);
+        let edits = parse(json!([
+            {"op": "add_element", "ref": "customer", "kind": "entity", "label": "Customer"},
+            {"op": "add_element", "ref": "order", "kind": "entity", "label": "Order"},
+            {"op": "add_connection", "source_id": "customer", "target_id": "order",
+             "props": {"entityRelation": "one-to-many"}}
+        ]));
+        let outcome = ops(DiagramTypeId::Conceptual)
+            .apply(&diagram, &edits)
+            .unwrap();
+        assert_eq!(
+            outcome.content.connections[0].props.get("entityRelation"),
+            Some(&json!("one-to-many"))
+        );
+        let bad = parse(json!([
+            {"op": "add_element", "ref": "crm", "kind": "application", "label": "CRM"},
+            {"op": "add_element", "ref": "erp", "kind": "application", "label": "ERP"},
+            {"op": "add_connection", "source_id": "crm", "target_id": "erp",
+             "props": {"entityRelation": "many-to-many"}}
+        ]));
+        let error = ops(DiagramTypeId::Conceptual)
+            .apply(&diagram, &bad)
+            .unwrap_err();
+        assert!(
+            error
+                .message
+                .contains("Only a relationship between two entities can have an entityRelation."),
+            "{}",
+            error.message
         );
     }
 

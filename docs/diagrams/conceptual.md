@@ -21,7 +21,7 @@ ones). Elements inside a container are always drawn on top of it.
 | `component` | Component | 160×60 (120×80 as a figure) | components (data for database/storage) | process, entity, file, and a component only as a database or storage | actor, application, component, domain, job, process, entity, file | 2 | Container look is `box`. Its type, stored as `componentType`, is a box, a database (cylinder), or storage (a stack of drives); the palette's **Database** and **Storage** entries add a component of that type, at 120×80. A database or storage component is a figure with its name underneath, and can't contain anything. |
 | `process` | Process | 140×40 | processes (dark blue, light text) | – | actor, application, component, domain, job, process, entity, file | 3 | Resizable, down to 120×40. |
 | `job` | Job | 160×40 | processes | – | actor, application, component, domain, process, entity, file | 3 | Something that runs on a schedule. Resizable, down to 120×40. |
-| `entity` | Entity | 140×40 | data | – | – | 3 | Resizable, down to 120×40. |
+| `entity` | Entity | 140×40 | data | – | entity | 3 | Resizable, down to 120×40. |
 | `file` | File | 120×80 | data | – | – | 3 | Data kept as a file, such as an export. Placed as an entity is, but drawn as a figure: an upright page with its upper-left corner folded down and five lines of text, with the name underneath. |
 | `section` | Section | 480×40 | – | – | – | 3 | A horizontal line with short end ticks and the name centred on it, the line and the name in the *section names* color. It names the part of the diagram below it. Resizes across only, from handles on its two ends. |
 
@@ -94,6 +94,15 @@ Arrow properties:
 | Payload (`payload`) | None, E-mail (`email`), or File (`file`). Unset means none. | An icon beside the start, on the other side of the line from the text: an envelope (16×11) or a page with a folded corner (12×15), 3 px along the line and 5 px from it. It goes 4 px past a bi-directional arrow's return arrow, and stays upright on a diagonal line, clear of it by its nearest corner. Clicking it selects the arrow. draw.io exports attach it to the arrow: an envelope as draw.io's message shape, and a page as a stencil with the same folded corner and lines of text. |
 | Connector | At most 20 characters, e.g. API, REST, Web | A small box where the arrow meets the target. On an actor's or application's arrow to a process in another application or a component (the nearest, if they're nested, not one drawn as a figure), it's where the arrow crosses into that instead, and the arrow runs on through it to the process; draw.io makes it a child of the arrow, so it moves with it |
 | Transformation | At most 40 characters, e.g. "Map fields" | A box on the middle of the line |
+
+A *relationship*, an arrow between two entities, has its Text and a **Relationship**
+(`entityRelation`) in place of Type, Bi-directional, Payload, Connector, and Transformation:
+One to one (a plain line with no head; unset), One to many (`one-to-many`: a solid dot at its
+target), or Many to many (`many-to-many`: a solid dot at each end). Each dot is 7.7 px across,
+touching the line's end. Its properties are headed "Relationship from … to …", the arrows list
+says its cardinality, and while editing the toolbar offers a Relationship dropdown, each drawn
+small, beside its line style. Moved onto other ends, an arrow keeps only what they allow, and a
+file is refused when an arrow that doesn't join two entities has an `entityRelation`.
 
 Removing an element removes its arrows. Removing a domain, application, or component keeps
 what it holds on the diagram, outside it, with its arrows; anything nested deeper stays in its
@@ -244,3 +253,4 @@ Rust shape: `Element<ConceptualKind, ConceptualProps>`, where `ConceptualKind` i
 - [x] Move either end of a selected arrow onto another element: drag the dot at its start or end (the target is outlined), or Tab to the dot and press arrow keys to step through the elements it can go to. It keeps its text, payload, connector, transformation, and line style, but not its corners or where it was slid to; one undo step. MCP: `reconnect_connection`
 - [x] Where two arrows cross, one hops over the other on a 6 px semicircle (a horizontal piece over a vertical one, else the one drawn later), on the canvas and in SVG; close crossings share one flat-topped bridge, and none come within 14 px of an arrow's ends. draw.io: `jumpStyle=arc;jumpSize=6`
 - [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, after a Color scheme dropdown (the scheme the colors are, or Custom, by its four key colors; choosing one sets every color), each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
+- [x] Relationships between entities: one to one (a plain line), one to many (a dot at its target), or many to many (a dot at each end), in the properties panel, the toolbar, both exports, files, and the MCP server

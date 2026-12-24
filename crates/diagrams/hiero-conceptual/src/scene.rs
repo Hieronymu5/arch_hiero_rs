@@ -442,7 +442,15 @@ pub fn drawn_arrows(
                 to_side: first.to_side,
                 ..routed
             };
-            let props = &c.props;
+            // Only what its ends allow is drawn: a relationship between two entities has dots for
+            // its cardinality in place of a head, and other arrows have none.
+            let entities = matches!(
+                (source, target),
+                (Some(s), Some(t))
+                    if s.el.kind == ConceptualKind::Entity && t.el.kind == ConceptualKind::Entity
+            );
+            let shown = c.props.for_ends(entities);
+            let props = &shown;
             let connector = props.connector.as_ref().map(|text| {
                 let width = measure.width(text, CONNECTOR_BOX_FONT_SIZE, Weight::SemiBold);
                 let (placement, along) =
@@ -512,13 +520,18 @@ pub fn drawn_arrows(
                     stroke_width: None,
                     label_position: eng.label_position_of(c, LabelPart::Label),
                     transformation_position,
-                    ends: None,
+                    ends: entities.then(|| props.entity_relation.ends()),
                     end_texts: (None, None),
                     join: Some(ArrowJoin::new(
                         &c.id,
                         &c.source_id,
                         &c.target_id,
-                        format!("{} {}", props.is_manual(), props.bidirectional),
+                        format!(
+                            "{} {} {}",
+                            props.is_manual(),
+                            props.bidirectional,
+                            props.entity_relation.key()
+                        ),
                     )),
                 },
                 route,
@@ -676,6 +689,49 @@ mod tests {
                 "{text} in {size} px"
             );
         }
+    }
+
+    #[test]
+    fn relationships_between_entities_have_dots_for_their_cardinality() {
+        use hiero_core::archimate::RelationEnd;
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "a", "kind": "entity", "label": "Customer", "x": 40, "y": 40 },
+            { "id": "b", "kind": "entity", "label": "Order", "x": 400, "y": 40 },
+            { "id": "c", "kind": "entity", "label": "Line", "x": 400, "y": 300 },
+            { "id": "d", "kind": "entity", "label": "Product", "x": 40, "y": 300 },
+            { "id": "p", "kind": "process", "label": "Bill", "x": 800, "y": 40 },
+        ]))
+        .unwrap();
+        // A relationship drops what only other arrows have, such as a manual type or payload.
+        let arrows = serde_json::from_value(serde_json::json!([
+            { "id": "r1", "sourceId": "a", "targetId": "b", "mode": "manual", "payload": "file" },
+            { "id": "r2", "sourceId": "b", "targetId": "c", "entityRelation": "one-to-many" },
+            { "id": "r3", "sourceId": "c", "targetId": "d", "entityRelation": "many-to-many" },
+            { "id": "k1", "sourceId": "p", "targetId": "b" },
+        ]))
+        .unwrap();
+        let e = Engine::<Conceptual>::new(elements, arrows, DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let drawn = drawn_arrows(&e, e.layout(), None);
+        let look = |id: &str| &drawn.iter().find(|a| a.id.0 == id).unwrap().look;
+        let dot = Some(RelationEnd::ManyDot);
+        assert_eq!(look("r1").ends, Some((None, None)));
+        assert!(!look("r1").dashed);
+        assert!(look("r1").payload.is_none());
+        assert_eq!(look("r2").ends, Some((None, dot)));
+        assert_eq!(look("r3").ends, Some((dot, dot)));
+        assert_eq!(
+            look("k1").ends,
+            None,
+            "an arrow to an entity keeps its head"
+        );
+
+        let svg = scene_to_svg("Test", &scene(&e));
+        assert_eq!(svg.matches(r#"r="3.85""#).count(), 3);
+        let xml = to_drawio(&e, "Test", None, None);
+        assert_eq!(xml.matches("endArrow=oval;endFill=1").count(), 2);
+        assert_eq!(xml.matches("startArrow=oval;startFill=1").count(), 1);
+        assert!(xml.contains("endArrow=none;endFill=0"));
     }
 
     #[test]

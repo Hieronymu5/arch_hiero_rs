@@ -165,6 +165,16 @@ pub fn described_box_height(
     on_grid(text + 16.0)
 }
 
+/// Whether an arrow from `source` to `target` joins two entities, a relationship with a
+/// cardinality in place of a head.
+pub fn joins_entities(eng: &Engine<Conceptual>, source: &ElementId, target: &ElementId) -> bool {
+    let is_entity = |id| {
+        eng.element(id)
+            .is_some_and(|e| e.kind == ConceptualKind::Entity)
+    };
+    is_entity(source) && is_entity(target)
+}
+
 pub fn figure_of(element: &El<Conceptual>) -> Option<Figure> {
     if element.kind == ConceptualKind::Actor {
         return Some(if element.props.agent {
@@ -222,9 +232,16 @@ fn arrow_kind(arrow: &ConceptualArrow) -> String {
 }
 
 /// Such as "To CRM via API with transformation Map fields (manual): Orders", for the list of an
-/// element's arrows.
-pub fn arrow_title(arrow: &ConceptualArrow, outgoing: bool, other: &str) -> String {
+/// element's arrows, or "To Order (one to many)" for a relationship between two entities
+/// (`entities`).
+pub fn arrow_title(arrow: &ConceptualArrow, entities: bool, outgoing: bool, other: &str) -> String {
+    let arrow = &arrow.for_ends(entities);
     let mut traits = Vec::new();
+    // A relationship between two entities says only its cardinality.
+    let relation = arrow.entity_relation.label().to_lowercase();
+    if entities {
+        traits.push(relation.as_str());
+    }
     if arrow.is_manual() {
         traits.push("manual");
     }
@@ -275,6 +292,13 @@ impl DiagramType for Conceptual {
             rule: FieldRule::OneOf {
                 values: &["email", "file"],
                 default: Some("none"),
+            },
+        },
+        Field {
+            key: "entityRelation",
+            rule: FieldRule::OneOf {
+                values: &["one-to-many", "many-to-many"],
+                default: Some("one-to-one"),
             },
         },
         Field {
@@ -589,13 +613,34 @@ impl DiagramType for Conceptual {
     }
 
     /// Moved onto another element, it's no longer slid along its sides, nor bent through
-    /// corners drawn for its old ends.
-    fn reconnected_arrow(arrow: &ConceptualArrow) -> ConceptualArrow {
+    /// corners drawn for its old ends, and keeps only what its new ends allow: a cardinality
+    /// between two entities, or a type, direction, payload, connector, and transformation
+    /// otherwise.
+    fn reconnected_arrow(
+        eng: &Engine<Self>,
+        arrow: &ConceptualArrow,
+        source: &ElementId,
+        target: &ElementId,
+    ) -> ConceptualArrow {
         ConceptualArrow {
             vertices: Vec::new(),
             manual_offset: None,
-            ..arrow.clone()
+            ..arrow.for_ends(joins_entities(eng, source, target))
         }
+    }
+
+    /// Only a relationship between two entities has a cardinality.
+    fn check_arrow_ends(
+        arrow: &serde_json::Map<String, serde_json::Value>,
+        ends: Option<(ConceptualKind, ConceptualKind)>,
+    ) -> Result<(), String> {
+        let entities = ends == Some((ConceptualKind::Entity, ConceptualKind::Entity));
+        if arrow.contains_key("entityRelation") && !entities {
+            return Err(
+                "Only a relationship between two entities can have an entityRelation.".into(),
+            );
+        }
+        Ok(())
     }
 
     /// Its text, which starts beside the start, and its transformation, on the middle.
@@ -663,6 +708,17 @@ impl DiagramType for Conceptual {
                 .is_some_and(|e| figure_of(e) == Some(Figure::Person))
                 .then_some(ArrowMode::Manual),
             ..ConceptualArrow::default()
+        }
+    }
+
+    /// Such as "Relationship from Customer to Order" for one between two entities, and "Arrow
+    /// from Web to API" for the others.
+    fn connection_name(eng: &Engine<Self>, connection: &Conn<Self>) -> String {
+        let name = eng.arrow_name(&connection.source_id, &connection.target_id);
+        if joins_entities(eng, &connection.source_id, &connection.target_id) {
+            name.replacen("Arrow", "Relationship", 1)
+        } else {
+            name
         }
     }
 
@@ -1084,6 +1140,63 @@ mod tests {
     }
 
     #[test]
+    fn entities_relate_only_to_entities_and_keep_only_what_relationships_have() {
+        use crate::model::EntityRelation;
+        use hiero_core::engine::ArrowEnd;
+        let mut e = engine_of(serde_json::json!([
+            { "id": "c", "kind": "entity", "label": "Customer", "x": 40, "y": 40 },
+            { "id": "o", "kind": "entity", "label": "Order", "x": 400, "y": 40 },
+            { "id": "p", "kind": "process", "label": "Bill", "x": 40, "y": 300 },
+            { "id": "q", "kind": "process", "label": "Ship", "x": 400, "y": 300 },
+        ]));
+        let laid = |e: &Engine<Conceptual>, i: &str| e.laid(&id(i)).unwrap().clone();
+        assert!(Conceptual::can_connect(&e, &laid(&e, "c"), &laid(&e, "o")));
+        assert!(!Conceptual::can_connect(&e, &laid(&e, "c"), &laid(&e, "p")));
+        assert!(Conceptual::can_connect(&e, &laid(&e, "p"), &laid(&e, "c")));
+
+        let relation = e.add_connection(&id("c"), &id("o")).unwrap();
+        let conn = e.connection(&relation).unwrap().clone();
+        assert_eq!(
+            Conceptual::connection_name(&e, &conn),
+            "Relationship from Customer to Order"
+        );
+        let mut props = conn.props.clone();
+        props.entity_relation = EntityRelation::ManyToMany;
+        e.set_connection_props(&relation, props);
+        let conn = e.connection(&relation).unwrap().clone();
+        assert_eq!(
+            arrow_title(&conn.props, true, true, "Order"),
+            "To Order (many to many)"
+        );
+
+        // An arrow from a process to an entity keeps its type and payload, and has no
+        // cardinality once moved off the entity onto a process, or onto an entity from one.
+        let arrow = e.add_connection(&id("p"), &id("c")).unwrap();
+        let mut props = e.connection(&arrow).unwrap().props.clone();
+        props.mode = Some(ArrowMode::Manual);
+        props.connector = Some("API".into());
+        e.set_connection_props(&arrow, props);
+        assert!(e.reconnect(&arrow, ArrowEnd::Target, &id("q")));
+        let moved = &e.connection(&arrow).unwrap().props;
+        assert!(moved.is_manual());
+        assert_eq!(moved.connector.as_deref(), Some("API"));
+        // The relationship moved onto a process's arrow end isn't allowed: entities only start
+        // relationships; moved between entities it keeps its cardinality.
+        assert!(!e.can_reconnect(&relation, ArrowEnd::Target, &id("p")));
+        let swapped = e.add_connection(&id("o"), &id("c")).unwrap();
+        let mut props = e.connection(&swapped).unwrap().props.clone();
+        props.mode = Some(ArrowMode::Manual);
+        props.entity_relation = EntityRelation::OneToMany;
+        let props = props.for_ends(true);
+        assert_eq!(
+            (props.mode, props.entity_relation),
+            (None, EntityRelation::OneToMany)
+        );
+        let other = props.for_ends(false);
+        assert_eq!(other.entity_relation, EntityRelation::OneToOne);
+    }
+
+    #[test]
     fn a_component_that_becomes_a_database_lets_go_of_its_children() {
         let mut e = engine();
         e.palette_drop(ConceptualKind::Component, Point::new(200.0, 200.0));
@@ -1172,7 +1285,7 @@ mod tests {
                 .contains("manual arrow to Application via API carrying an e-mail")
         );
         assert_eq!(
-            arrow_title(&conn, true, "CRM"),
+            arrow_title(&conn, false, true, "CRM"),
             "To CRM via API (manual, carries an e-mail)"
         );
     }

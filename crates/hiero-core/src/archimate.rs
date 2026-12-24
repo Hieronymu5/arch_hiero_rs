@@ -1991,6 +1991,9 @@ pub enum RelationEnd {
     OpenArrow,
     /// A directed association's head.
     HalfArrow,
+    /// The "many" end of a conceptual relationship between two entities: a solid dot, larger
+    /// than an assignment's, touching the line's end.
+    ManyDot,
 }
 
 impl RelationEnd {
@@ -1999,7 +2002,7 @@ impl RelationEnd {
         match self {
             Self::DiamondFilled => ("diamondThin", true),
             Self::DiamondOpen => ("diamondThin", false),
-            Self::Dot => ("oval", true),
+            Self::Dot | Self::ManyDot => ("oval", true),
             Self::TriangleFilled => ("block", true),
             Self::TriangleOpen => ("block", false),
             Self::OpenArrow => ("open", false),
@@ -2030,6 +2033,8 @@ impl RelationEnd {
             Self::TriangleOpen => (17.0 / 18.0, (16.5, 9.0)),
             Self::OpenArrow => (1.0, (13.5, 7.5)),
             Self::HalfArrow => (1.1, (9.0, 5.0)),
+            // The prototype's entity marker: 11 px for its 10 unit box.
+            Self::ManyDot => (1.1, (8.5, 5.0)),
         };
         let at = |x: f64, y: f64| {
             let (a, b) = ((x - refer.0) * scale, (y - refer.1) * scale);
@@ -2063,7 +2068,7 @@ impl RelationEnd {
             )],
             Self::Dot => vec![Node::Circle {
                 center: at(5.0, 5.0),
-                r: 3.0 * scale,
+                r: hundredths(3.0 * scale),
                 paint: Paint::fill(color.to_owned()),
             }],
             Self::TriangleFilled => vec![Node::path(
@@ -2088,8 +2093,18 @@ impl RelationEnd {
                     ..stroke(1.5)
                 },
             )],
+            Self::ManyDot => vec![Node::Circle {
+                center: at(5.0, 5.0),
+                r: hundredths(3.5 * scale),
+                paint: Paint::fill(color.to_owned()),
+            }],
         }
     }
+}
+
+/// `value` to two decimal places, as a radius is written.
+fn hundredths(value: f64) -> f64 {
+    (value * 100.0).round() / 100.0
 }
 
 /// A relationship's end shapes over the page's background.

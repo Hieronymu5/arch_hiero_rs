@@ -23,9 +23,9 @@ use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 use crate::arrows::{self, offset_at, place_automatically, set_manual_offset, straighten};
 use crate::model::{
     ARROW_LABEL_MAX, ArrowMode, CONNECTOR_MAX, Conceptual, ConceptualArrow, ConceptualKind,
-    DESCRIPTION_MAX, NamePosition, TRANSFORMATION_MAX,
+    DESCRIPTION_MAX, EntityRelation, NamePosition, TRANSFORMATION_MAX,
 };
-use crate::rules::{arrow_title, figure_of, normalized_arrow};
+use crate::rules::{arrow_title, figure_of, joins_entities, normalized_arrow};
 use crate::scene::{drawn_arrows, drawn_rect, scene_of};
 
 /// An arrow's type: unset means automated.
@@ -53,6 +53,29 @@ fn mode_preview(mode: ArrowMode) -> LinePreview {
         marks: vec![("M33.5 3.2 L42.5 7 L33.5 10.8 Z", true)],
         start_marks: 0,
     }
+}
+
+/// A relationship between two entities drawn small, as the prototype's: a plain line, with a
+/// dot at its target for one to many, and at each end for many to many.
+fn relation_preview(relation: EntityRelation) -> LinePreview {
+    const START_DOT: &str = "M5.5 3.5 A3.5 3.5 0 1 0 5.5 10.5 A3.5 3.5 0 1 0 5.5 3.5 Z";
+    const END_DOT: &str = "M38.5 3.5 A3.5 3.5 0 1 0 38.5 10.5 A3.5 3.5 0 1 0 38.5 3.5 Z";
+    let (span, marks, start_marks) = match relation {
+        EntityRelation::OneToOne => ((2.0, 42.0), vec![], 0),
+        EntityRelation::OneToMany => ((2.0, 35.0), vec![(END_DOT, true)], 0),
+        EntityRelation::ManyToMany => ((9.0, 35.0), vec![(START_DOT, true), (END_DOT, true)], 1),
+    };
+    LinePreview {
+        span,
+        dash: None,
+        marks,
+        start_marks,
+    }
+}
+
+/// Whether `connection` joins two entities, a relationship with a cardinality.
+fn is_relation(eng: &Engine<Conceptual>, connection: &Conn<Conceptual>) -> bool {
+    joins_entities(eng, &connection.source_id, &connection.target_id)
 }
 
 impl DiagramView for Conceptual {
@@ -86,9 +109,31 @@ impl DiagramView for Conceptual {
     }
 
     /// Its type, automated or manual, whether it goes both ways, and what it carries, as in
-    /// its properties.
-    fn arrow_formatting(_eng: &Engine<Self>, connection: &Conn<Self>) -> ArrowFormatting {
+    /// its properties; or, for a relationship between two entities, its cardinality.
+    fn arrow_formatting(eng: &Engine<Self>, connection: &Conn<Self>) -> ArrowFormatting {
         let arrow = &connection.props;
+        if is_relation(eng, connection) {
+            let relation = arrow.entity_relation;
+            return ArrowFormatting {
+                menus: vec![ArrowMenu {
+                    id: "entity-relation",
+                    title: "Relationship",
+                    value: relation.label().to_owned(),
+                    preview: relation_preview(relation),
+                    options: EntityRelation::ALL
+                        .into_iter()
+                        .map(|r| ArrowChoice {
+                            value: r.label().to_owned(),
+                            label: r.label().to_owned(),
+                            group: None,
+                            preview: relation_preview(r),
+                        })
+                        .collect(),
+                }],
+                bidirectional: None,
+                payload: None,
+            };
+        }
         let mode = mode_of(arrow);
         ArrowFormatting {
             menus: vec![ArrowMenu {
@@ -112,11 +157,20 @@ impl DiagramView for Conceptual {
     }
 
     fn with_arrow_format(
-        _eng: &Engine<Self>,
+        eng: &Engine<Self>,
         connection: &Conn<Self>,
         format: &Format,
     ) -> Option<ConceptualArrow> {
         let mut arrow = connection.props.clone();
+        if is_relation(eng, connection) {
+            let Format::ArrowMenu("entity-relation", value) = format else {
+                return None;
+            };
+            arrow.entity_relation = EntityRelation::ALL
+                .into_iter()
+                .find(|r| r.label() == value)?;
+            return Some(normalized_arrow(arrow));
+        }
         match format {
             Format::ArrowMenu("mode", value) => {
                 let mode = [ArrowMode::Automated, ArrowMode::Manual]
@@ -375,6 +429,41 @@ impl DiagramView for Conceptual {
             arrow.label = Some(v);
             field = Some("label");
         }
+        // A relationship between two entities has its cardinality in place of the rest.
+        if is_relation(cx.eng, connection) {
+            widgets::label(ui, "Relationship", false);
+            ui.horizontal_wrapped(|ui| {
+                for relation in EntityRelation::ALL {
+                    if ui
+                        .radio_value(&mut arrow.entity_relation, relation, relation.label())
+                        .changed()
+                    {
+                        field = Some("entityRelation");
+                    }
+                }
+            });
+            if let Some(field) = field {
+                let arrow = normalized_arrow(arrow);
+                if Conceptual::validate_arrow(&arrow).is_ok() && arrow != current {
+                    let relation_changed = arrow.entity_relation != current.entity_relation;
+                    let (source, target) =
+                        (connection.source_id.clone(), connection.target_id.clone());
+                    let target_id = id.clone();
+                    cx.apply(Some(format!("{id}:{field}")), move |eng| {
+                        eng.set_connection_props(&target_id, arrow.clone());
+                        if relation_changed {
+                            let name = eng.arrow_name(&source, &target);
+                            eng.announcement = format!(
+                                "{name} set to {}.",
+                                arrow.entity_relation.label().to_lowercase()
+                            );
+                        }
+                    });
+                }
+            }
+            cx.routing_field(ui, connection);
+            return;
+        }
         widgets::label(ui, "Type", false);
         let mut manual = current.is_manual();
         ui.horizontal(|ui| {
@@ -472,12 +561,17 @@ impl DiagramView for Conceptual {
     }
 
     fn arrow_title(
-        _eng: &Engine<Self>,
+        eng: &Engine<Self>,
         connection: &Conn<Self>,
         outgoing: bool,
         other: &str,
     ) -> String {
-        arrow_title(&connection.props, outgoing, other)
+        arrow_title(
+            &connection.props,
+            is_relation(eng, connection),
+            outgoing,
+            other,
+        )
     }
 
     fn slide_offset(eng: &Engine<Self>, id: &ConnectionId, pointer: Point) -> Option<f64> {
@@ -1521,6 +1615,42 @@ mod tests {
         w.type_text("Sales CRM");
         w.key(egui::Key::Enter);
         assert_eq!(w.label("a1"), "Sales CRM");
+    }
+
+    #[test]
+    fn the_toolbar_sets_a_relationships_cardinality() {
+        use crate::model::EntityRelation;
+        use hiero_editor::formatting::Format;
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "e1", "kind": "entity", "label": "Customer", "x": 40, "y": 40 },
+            { "id": "e2", "kind": "entity", "label": "Order", "x": 400, "y": 40 },
+        ]))
+        .unwrap();
+        let arrows = serde_json::from_value(serde_json::json!([
+            { "id": "r1", "sourceId": "e1", "targetId": "e2" },
+        ]))
+        .unwrap();
+        let eng = Engine::<Conceptual>::new(elements, arrows, DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let mut editor = Editor::new(eng, Id::unique("test"));
+        editor.eng.selected_connection = Some("r1".into());
+        let arrow = editor.formatting().arrow;
+        assert_eq!(arrow.menus.len(), 1);
+        assert_eq!(arrow.menus[0].title, "Relationship");
+        assert_eq!(arrow.menus[0].value, "One to one");
+        assert_eq!(arrow.menus[0].options[2].preview.marks.len(), 2);
+        assert_eq!((arrow.bidirectional, arrow.payload), (None, None));
+
+        editor.apply_format(&Format::ArrowMenu(
+            "entity-relation",
+            "Many to many".to_owned(),
+        ));
+        // Not a type or direction, which a relationship hasn't.
+        editor.apply_format(&Format::ArrowMenu("mode", "Manual".to_owned()));
+        editor.apply_format(&Format::Bidirectional(true));
+        let props = &editor.eng.connection(&"r1".into()).unwrap().props;
+        assert_eq!(props.entity_relation, EntityRelation::ManyToMany);
+        assert!(!props.is_manual() && !props.bidirectional);
     }
 
     #[test]

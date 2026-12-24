@@ -1187,3 +1187,69 @@ fn a_font_size_is_left_out_at_its_kinds_default() {
     );
     read(high_level(Some(16), Some(14)));
 }
+
+#[test]
+fn only_a_relationship_between_two_entities_has_an_entity_relation() {
+    let entities = || {
+        let mut f = conceptual();
+        let elements = f
+            .pointer_mut("/diagram/elements")
+            .unwrap()
+            .as_array_mut()
+            .unwrap();
+        elements.push(
+            json!({"id": "e2", "kind": "entity", "label": "Line", "parentId": "p1",
+                             "x": 400, "y": 260}),
+        );
+        let arrows = f
+            .pointer_mut("/diagram/connections")
+            .unwrap()
+            .as_array_mut()
+            .unwrap();
+        arrows.push(json!({"id": "k3", "sourceId": "e1", "targetId": "e2",
+                           "entityRelation": "one-to-many"}));
+        f
+    };
+    let read = |f: Value| diagram_from_file(&f).unwrap_or_else(|e| panic!("{e}"));
+    read(entities());
+    assert_eq!(
+        refused(
+            entities(),
+            set(
+                "/diagram/connections/2",
+                "entityRelation",
+                json!("one-to-one")
+            )
+        ),
+        "The arrow from “Order” to “Line”: “entityRelation” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(
+            entities(),
+            set("/diagram/connections/2", "entityRelation", json!("some"))
+        ),
+        "The arrow from “Order” to “Line”: “entityRelation” must be one of: one-to-many, many-to-many."
+    );
+    assert_eq!(
+        refused(
+            conceptual(),
+            set(
+                "/diagram/connections/1",
+                "entityRelation",
+                json!("one-to-many")
+            )
+        ),
+        "The arrow from “Nightly” to “Order”: Only a relationship between two entities can have an entityRelation."
+    );
+    // An entity doesn't start an arrow to anything else.
+    let mut f = conceptual();
+    f.pointer_mut("/diagram/connections")
+        .unwrap()
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"id": "k3", "sourceId": "e1", "targetId": "r1"}));
+    assert_eq!(
+        refused(f, |_| {}),
+        "The arrow from “Order” to “Billing”: An Entity can’t have an arrow to a Process."
+    );
+}

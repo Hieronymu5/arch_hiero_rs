@@ -1100,7 +1100,7 @@ fn check_arrow<'a, T: DiagramType>(
                 noun.with_article()
             )));
         }
-        return check_arrow_fields::<T>(object, subtype, &prefix, at);
+        return check_arrow_fields::<T>(object, None, subtype, &prefix, at);
     }
     // 27.
     for end in [source_id, target_id] {
@@ -1147,13 +1147,15 @@ fn check_arrow<'a, T: DiagramType>(
             return Err(at(must_be("tags", "a list of text")));
         }
     }
-    check_arrow_fields::<T>(object, subtype, &prefix, at)
+    let ends = Some((source.info.kind, target.info.kind));
+    check_arrow_fields::<T>(object, ends, subtype, &prefix, at)
 }
 
-/// Checks an arrow's fields: only those it has (31), the type's own checks, and each field's
-/// rule (32).
+/// Checks an arrow's fields: only those it has (31), the type's own checks, what its ends allow,
+/// and each field's rule (32). `ends` are its ends' kinds, unset for one on another arrow.
 fn check_arrow_fields<T: DiagramType>(
     object: &Object,
+    ends: Option<(T::Kind, T::Kind)>,
     subtype: Option<&str>,
     prefix: &str,
     at: impl Fn(String) -> String,
@@ -1177,6 +1179,7 @@ fn check_arrow_fields<T: DiagramType>(
     }
     // The type's own, such as a C4 relationship's Structurizr details and order.
     T::check_file_arrow(object, subtype, prefix)?;
+    T::check_arrow_ends(object, ends).map_err(&at)?;
     // 32.
     for f in T::ARROW_FIELDS {
         field(object, f).map_err(&at)?;

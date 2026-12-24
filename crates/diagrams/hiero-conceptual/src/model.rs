@@ -1,5 +1,6 @@
 //! The conceptual diagram's kinds, element and arrow properties, and colours.
 
+use hiero_core::archimate::RelationEnd;
 use hiero_core::arrow_path::Routing;
 use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::geometry::{Point, Size};
@@ -110,6 +111,56 @@ pub enum ArrowMode {
     Manual,
 }
 
+/// How many of each entity a relationship between two entities joins.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum EntityRelation {
+    /// A plain line, with no head.
+    #[default]
+    OneToOne,
+    /// A solid dot at its target.
+    OneToMany,
+    /// A solid dot at each end.
+    ManyToMany,
+}
+
+impl EntityRelation {
+    /// Every one, in the order offered.
+    pub const ALL: [Self; 3] = [Self::OneToOne, Self::OneToMany, Self::ManyToMany];
+
+    /// As a file has it, such as "one-to-many".
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::OneToOne => "one-to-one",
+            Self::OneToMany => "one-to-many",
+            Self::ManyToMany => "many-to-many",
+        }
+    }
+
+    /// As it's offered, such as "One to many".
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::OneToOne => "One to one",
+            Self::OneToMany => "One to many",
+            Self::ManyToMany => "Many to many",
+        }
+    }
+
+    /// Whether it's the default, which is left out when stored.
+    pub const fn is_one_to_one(&self) -> bool {
+        matches!(self, Self::OneToOne)
+    }
+
+    /// The shapes at its start and end, in place of an arrowhead.
+    pub const fn ends(self) -> (Option<RelationEnd>, Option<RelationEnd>) {
+        match self {
+            Self::OneToOne => (None, None),
+            Self::OneToMany => (None, Some(RelationEnd::ManyDot)),
+            Self::ManyToMany => (Some(RelationEnd::ManyDot), Some(RelationEnd::ManyDot)),
+        }
+    }
+}
+
 /// What a conceptual arrow can have beyond its ends.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -127,6 +178,10 @@ pub struct ConceptualArrow {
     /// from its text. Unset means none.
     #[serde(default, skip_serializing_if = "ArrowPayload::is_none")]
     pub payload: ArrowPayload,
+    /// How many of each a relationship between two entities joins, which only such a
+    /// relationship has. Unset means one to one.
+    #[serde(default, skip_serializing_if = "EntityRelation::is_one_to_one")]
+    pub entity_relation: EntityRelation,
     /// How the target is reached, such as API: shown in a box where the arrow meets it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub connector: Option<String>,
@@ -154,6 +209,29 @@ pub struct ConceptualArrow {
 impl ConceptualArrow {
     pub fn is_manual(&self) -> bool {
         self.mode == Some(ArrowMode::Manual)
+    }
+
+    /// With only what an arrow joining two entities (`entities`) or other elements has: a
+    /// relationship between entities has its text and cardinality, but no type, direction,
+    /// payload, connector, or transformation, and other arrows have no cardinality.
+    #[must_use]
+    pub fn for_ends(&self, entities: bool) -> Self {
+        if entities {
+            Self {
+                mode: None,
+                bidirectional: false,
+                payload: ArrowPayload::None,
+                connector: None,
+                transformation: None,
+                transformation_position: None,
+                ..self.clone()
+            }
+        } else {
+            Self {
+                entity_relation: EntityRelation::OneToOne,
+                ..self.clone()
+            }
+        }
     }
 }
 
@@ -327,7 +405,10 @@ pub static PALETTE: [KindInfo<ConceptualKind>; 11] = [
         size: Some(Size::new(480.0, 180.0)),
         ..KindInfo::new(K::Domain, "Domain")
     },
+    // Entities only connect to other entities, in relationships of one to one, one to many,
+    // or many to many.
     KindInfo {
+        connects_to: &[K::Entity],
         layer: FIGURES,
         resizable: Resizable::Both,
         min_size: Some(SMALL_BOX_MIN_SIZE),
