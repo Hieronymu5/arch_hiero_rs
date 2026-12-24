@@ -19,8 +19,8 @@ use hiero_core::text::MeasureText;
 
 use crate::model::{
     ARROW_LABEL_MAX, ArrowMode, CONNECTOR_MAX, ComponentType, Conceptual, ConceptualArrow,
-    ConceptualKind, ConceptualProps, DATABASE_ENTRY, DESCRIPTION_MAX, NAME_FONT_SIZE, PALETTE,
-    STORAGE_ENTRY, TRANSFORMATION_MAX,
+    ConceptualKind, ConceptualProps, DATABASE_ENTRY, DESCRIPTION_MAX, DOMAIN_FONT_SIZE,
+    NAME_FONT_SIZE, PALETTE, STORAGE_ENTRY, TRANSFORMATION_MAX,
 };
 
 /// The component type an element added from the palette entry `entry` starts as: a database
@@ -51,9 +51,18 @@ pub enum Figure {
     File,
 }
 
+/// A box's font size, left out at the usual 16, and a domain's, left out at its 20.
 const FONT_SIZE: Field = Field {
     key: "fontSize",
-    rule: FieldRule::Number,
+    rule: FieldRule::FontSize {
+        default: NAME_FONT_SIZE,
+    },
+};
+const DOMAIN_FONT_SIZE_FIELD: Field = Field {
+    key: "fontSize",
+    rule: FieldRule::FontSize {
+        default: DOMAIN_FONT_SIZE,
+    },
 };
 
 const NAME_POSITION: Field = Field {
@@ -322,7 +331,7 @@ impl DiagramType for Conceptual {
                     rule: FieldRule::True,
                 },
             ],
-            ConceptualKind::Domain => &[FONT_SIZE, NAME_POSITION],
+            ConceptualKind::Domain => &[DOMAIN_FONT_SIZE_FIELD, NAME_POSITION],
             ConceptualKind::Component => &[
                 Field {
                     key: "componentType",

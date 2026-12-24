@@ -1128,3 +1128,62 @@ fn edited_diagrams_export_valid_files() {
         });
     }
 }
+
+#[test]
+fn a_font_size_is_left_out_at_its_kinds_default() {
+    let crm = "/diagram/elements/2";
+    let sales = "/diagram/elements/1";
+    let read = |f: Value| diagram_from_file(&f).unwrap_or_else(|e| panic!("{e}"));
+    // A box's usual size is 16, and a domain's 20.
+    assert_eq!(
+        refused(conceptual(), set(crm, "fontSize", json!(16))),
+        "“CRM”: “fontSize” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(conceptual(), set(sales, "fontSize", json!(20))),
+        "“Sales”: “fontSize” must be left out when it’s empty or the default."
+    );
+    read({
+        let mut f = conceptual();
+        set(crm, "fontSize", json!(20))(&mut f);
+        set(sales, "fontSize", json!(16))(&mut f);
+        f
+    });
+    for size in [json!(7), json!(49), json!(15.5), json!("16")] {
+        assert_eq!(
+            refused(conceptual(), set(crm, "fontSize", size)),
+            "“CRM”: Font size must be a whole number from 8 to 48."
+        );
+    }
+    // A Conceptual - High Level block's is 14, and a group's 16.
+    let high_level = |block: Option<u32>, group: Option<u32>| {
+        let mut g = json!({"id": "g", "kind": "group", "label": "Business", "x": 0, "y": 0,
+                           "width": 400, "height": 240});
+        let mut b = json!({"id": "b", "kind": "block", "label": "CRM", "parentId": "g",
+                           "x": 20, "y": 60});
+        if let Some(size) = group {
+            g["fontSize"] = json!(size);
+        }
+        if let Some(size) = block {
+            b["fontSize"] = json!(size);
+        }
+        file(json!({
+            "id": "22222222-2222-4222-8222-222222222222",
+            "name": "Landscape",
+            "type": "high-level-conceptual",
+            "elements": [g, b],
+            "connections": [],
+            "createdAt": "2026-10-01T09:00:00.000Z",
+            "updatedAt": "2026-10-01T09:00:00.000Z"
+        }))
+    };
+    assert_eq!(
+        refused(high_level(Some(14), None), |_| {}),
+        "“CRM”: “fontSize” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(high_level(None, Some(16)), |_| {}),
+        "“Business”: “fontSize” must be left out when it’s empty or the default."
+    );
+    read(high_level(Some(16), Some(14)));
+}

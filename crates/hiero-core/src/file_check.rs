@@ -42,6 +42,9 @@ pub enum FieldRule {
     CountOrRange { max: u32 },
     /// A finite number.
     Number,
+    /// A name's font size: a whole number of pixels from `FONT_SIZE_MIN` to `FONT_SIZE_MAX`,
+    /// left out at the kind's `default`.
+    FontSize { default: u32 },
     /// A whole percentage, from 0 to 100, such as how far along its arrow a label has been
     /// moved. The default, if there is one, is left out.
     Percent { default: Option<u8> },
@@ -329,6 +332,21 @@ fn field(object: &Object, field: &Field) -> Result<(), String> {
         FieldRule::Number => {
             if !value.is_number() {
                 return Err(must_be(key, "a number"));
+            }
+        }
+        FieldRule::FontSize { default } => {
+            use crate::name_size::{FONT_SIZE_MAX, FONT_SIZE_MIN};
+            let range = f64::from(FONT_SIZE_MIN)..=f64::from(FONT_SIZE_MAX);
+            let whole = value
+                .as_f64()
+                .filter(|n| n.fract() == 0.0 && range.contains(n));
+            let Some(n) = whole else {
+                return Err(format!(
+                    "Font size must be a whole number from {FONT_SIZE_MIN} to {FONT_SIZE_MAX}."
+                ));
+            };
+            if (n - f64::from(default)).abs() < f64::EPSILON {
+                return Err(left_out(key));
             }
         }
         FieldRule::Percent { default } => {

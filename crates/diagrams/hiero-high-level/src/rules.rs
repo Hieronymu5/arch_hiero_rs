@@ -47,9 +47,18 @@ const GROUP_COLOR: Field = Field {
     },
 };
 
+/// A block's or actors' font size, left out at their usual 14, and a group's, at its 16.
 const FONT_SIZE: Field = Field {
     key: "fontSize",
-    rule: FieldRule::Number,
+    rule: FieldRule::FontSize {
+        default: HighLevelKind::Block.default_font_size(),
+    },
+};
+const GROUP_FONT_SIZE: Field = Field {
+    key: "fontSize",
+    rule: FieldRule::FontSize {
+        default: HighLevelKind::Group.default_font_size(),
+    },
 };
 
 const DASHED: Field = Field {
@@ -60,7 +69,7 @@ const DASHED: Field = Field {
 const BLOCK_FIELDS: &[Field] = &[BLOCK_COLOR, FONT_SIZE, DASHED];
 /// Actors are blue unless set otherwise, as blocks are, and have no border to dash.
 const ACTORS_FIELDS: &[Field] = &[BLOCK_COLOR, FONT_SIZE];
-const GROUP_FIELDS: &[Field] = &[GROUP_COLOR, FONT_SIZE, DASHED];
+const GROUP_FIELDS: &[Field] = &[GROUP_COLOR, GROUP_FONT_SIZE, DASHED];
 const ARROW_FIELDS: &[Field] = &[Field {
     key: "twoWay",
     rule: FieldRule::True,
