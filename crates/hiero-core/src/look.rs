@@ -172,6 +172,9 @@ pub struct Look {
     /// The size of a container's, box's, or cloud's name, in pixels. Unset means the usual:
     /// 20 along a container's top or bottom, 16 in its corner or in a box or cloud.
     pub name_size: Option<f64>,
+    /// The size of the description under its name, in pixels, such as one scaled from its
+    /// name's size. Unset means the usual 13.
+    pub description_size: Option<f64>,
     /// Square corners on a container.
     pub square: bool,
     /// Its border colour, such as a shade of its fill. Unset means the borders colour.
@@ -218,6 +221,7 @@ impl Look {
             group: false,
             name_at: NameAt::TopCenter,
             name_size: None,
+            description_size: None,
             square: false,
             border_color: None,
             dashed: false,
@@ -1169,15 +1173,29 @@ pub fn link_mark(at: Point, color: &str, bold: bool) -> Node {
     )
 }
 
+/// The usual description style, or in its own `size`, on lines 1.3 times as tall.
+pub fn description_style(size: Option<f64>) -> TextStyle {
+    match size {
+        Some(size) => TextStyle {
+            size,
+            line_height: (size * 1.3).round(),
+            ..DESCRIPTION
+        },
+        None => DESCRIPTION,
+    }
+}
+
 /// The height of a box's name and the description under it, as `draw_element` draws them in
 /// a box `width` wide: the name in bold on up to two lines, in its own `name_size` when it has
-/// one, and the description in regular on up to three.
+/// one, and the description in regular on up to three, in its own `description_size` when it
+/// has one.
 pub fn box_text_height(
     label: &str,
     description: Option<&str>,
     width: f64,
     measure: &dyn MeasureText,
     name_size: Option<f64>,
+    description_size: Option<f64>,
 ) -> f64 {
     let text_width = width - PADDING_X * 2.0;
     // As `draw_element` sets a name in its own size.
@@ -1192,8 +1210,9 @@ pub fn box_text_height(
     let name = wrap_text(label, text_width, style, measure).len() as f64 * style.line_height;
     match description {
         Some(d) if !d.is_empty() => {
-            let lines = wrap_text(d, text_width, DESCRIPTION, measure).len() as f64;
-            name + DESCRIPTION_GAP + lines * DESCRIPTION.line_height
+            let style = description_style(description_size);
+            let lines = wrap_text(d, text_width, style, measure).len() as f64;
+            name + DESCRIPTION_GAP + lines * style.line_height
         }
         _ => name,
     }
@@ -1239,7 +1258,12 @@ pub fn draw_element(
             let name = wrap_text(&element.label, text_width, style, measure);
             // Any description under the name, wrapped, in a smaller font if it needs more than
             // three lines.
-            let description = container_description(element.description.as_deref(), width, measure);
+            let description = container_description(
+                element.description.as_deref(),
+                width,
+                measure,
+                look.description_size,
+            );
             let name_height = name.len() as f64 * style.line_height;
             let description_height = if description.lines.is_empty() {
                 0.0
@@ -1365,14 +1389,15 @@ pub fn draw_element(
                 None => NAME,
             };
             let name = wrap_text(&element.label, inner, name_style, measure);
+            let description_style = description_style(look.description_size);
             let description = match element.description.as_deref() {
                 Some(d) if !d.is_empty() => wrap_text(
                     d,
                     inner,
                     if look.text_at_top {
-                        DESCRIPTION.with_max_lines(1)
+                        description_style.with_max_lines(1)
                     } else {
-                        DESCRIPTION
+                        description_style
                     },
                     measure,
                 ),
@@ -1385,7 +1410,7 @@ pub fn draw_element(
             };
             let content_height = name.len() as f64 * name_style.line_height
                 + gap
-                + description.len() as f64 * DESCRIPTION.line_height;
+                + description.len() as f64 * description_style.line_height;
             let top = if look.text_at_top {
                 y + if cloud {
                     12.0 + height * CLOUD_DROP * 2.0
@@ -1413,7 +1438,7 @@ pub fn draw_element(
                 &description,
                 center_x,
                 top + name.len() as f64 * name_style.line_height + gap,
-                DESCRIPTION,
+                description_style,
                 Anchor::Middle,
             ));
             let mut nodes = vec![outline];
@@ -1430,11 +1455,12 @@ pub fn container_description(
     description: Option<&str>,
     width: f64,
     measure: &dyn MeasureText,
+    size: Option<f64>,
 ) -> FittedText {
     fit_description(
         description,
         width - PADDING_X * 2.0,
-        DESCRIPTION,
+        description_style(size),
         |size| (size * DESCRIPTION.line_height / DESCRIPTION.size).round(),
         measure,
     )

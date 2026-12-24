@@ -130,6 +130,7 @@ pub fn box_height(element: &El<Sequence>, width: f64, measure: &dyn MeasureText)
         width,
         measure,
         None,
+        None,
     );
     let height = ((text + BOX_PADDING_Y * 2.0) / BOX_STEP).ceil() * BOX_STEP;
     (height > BOX_SIZE.height).then_some(height)

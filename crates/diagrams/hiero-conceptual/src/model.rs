@@ -161,7 +161,8 @@ impl ConceptualArrow {
 pub const ARROW_LABEL_MAX: usize = 100;
 pub const CONNECTOR_MAX: usize = 20;
 pub const TRANSFORMATION_MAX: usize = 40;
-/// The longest description of a domain, an application, a component, or a process.
+/// The longest description of a domain, an application, a component, a process, a job, or an
+/// entity.
 pub const DESCRIPTION_MAX: usize = 500;
 
 /// Which of the diagram's colours fills elements of a kind.
@@ -309,6 +310,7 @@ pub static PALETTE: [KindInfo<ConceptualKind>; 11] = [
         resizable: Resizable::Both,
         min_size: Some(SMALL_BOX_MIN_SIZE),
         size: Some(Size::new(160.0, 40.0)),
+        has_description: true,
         ..KindInfo::new(K::Job, "Job")
     },
     // Placed above a part of the diagram, and stretched across it, to name that part.
@@ -330,6 +332,7 @@ pub static PALETTE: [KindInfo<ConceptualKind>; 11] = [
         resizable: Resizable::Both,
         min_size: Some(SMALL_BOX_MIN_SIZE),
         size: Some(Size::new(140.0, 40.0)),
+        has_description: true,
         ..KindInfo::new(K::Entity, "Entity")
     },
     // Data kept as a file, such as an export: placed as an entity is, but drawn as a page with

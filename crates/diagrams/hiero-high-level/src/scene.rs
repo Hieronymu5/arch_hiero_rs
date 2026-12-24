@@ -20,7 +20,7 @@ use hiero_core::routing::{ConnectionEnds, route_connections};
 use hiero_core::scene::{Anchor, Node, Paint, Scene};
 use hiero_core::text::{MeasureText, TextStyle, Weight, wrap_text};
 
-use crate::model::{FONT_SIZE_MIN, HighLevel, HighLevelKind};
+use crate::model::{HighLevel, HighLevelKind};
 use crate::rules::{NAME_PADDING, line_height};
 
 /// The corner radius of blocks and groups.
@@ -38,8 +38,7 @@ pub const ARROW_GAP: f64 = 6.0;
 pub const ARROW_FILL: &str = "#d9d9d9";
 pub const ARROW_BORDER: &str = "#8c8c8c";
 
-/// A description's size, as a share of its name's.
-pub const DESCRIPTION_SCALE: f64 = 0.85;
+pub use hiero_core::name_size::{DESCRIPTION_SCALE, description_size};
 /// The space between a name and the description under it.
 pub const DESCRIPTION_GAP: f64 = 2.0;
 
@@ -99,14 +98,6 @@ pub fn header_description(
         line_height,
         measure,
     )
-}
-
-/// The size of a description under a name in `size`: as a conceptual diagram's 13 px under
-/// its 16 px names, near enough, and never under the smallest font size.
-pub fn description_size(size: f64) -> f64 {
-    (size * DESCRIPTION_SCALE)
-        .round()
-        .max(f64::from(FONT_SIZE_MIN))
 }
 
 /// The description of `element`, if it can have one and has some text.

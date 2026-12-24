@@ -19,6 +19,7 @@ use hiero_core::look::{
     draw_diagram,
 };
 use hiero_core::model::{ConnectionId, ElementId};
+use hiero_core::name_size::description_size;
 use hiero_core::routing::{
     CONNECTOR_BOX_FONT_SIZE, ConnectionEnds, ConnectorPlacement, Route, Side, connector_placement,
     entry_into, route_connections_centred, straight_range, transformation_placement,
@@ -143,6 +144,10 @@ pub fn look_of(eng: &Engine<Conceptual>, element: &Laid<Conceptual>) -> LookElem
                 NameAt::TopCenter
             },
             name_size,
+            // Scaled from its name's, so it stays smaller.
+            description_size: name_size
+                .filter(|_| element.info.has_description)
+                .map(description_size),
             // A shade of its fill, as the other types' borders are; a section's lines take its
             // name's colour.
             border_color: if kind == ConceptualKind::Section {
@@ -638,6 +643,40 @@ mod tests {
     use hiero_core::text::EstimateText;
 
     static ESTIMATE: EstimateText = EstimateText;
+
+    #[test]
+    fn descriptions_are_drawn_at_0_85_times_their_names_size() {
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "p1", "kind": "process", "label": "Small Step", "description": "Tiny note",
+              "fontSize": 10, "x": 40, "y": 40 },
+            { "id": "a1", "kind": "application", "label": "Default App",
+              "description": "Standard note", "x": 240, "y": 40 },
+            { "id": "c1", "kind": "component", "label": "Big Comp", "description": "Large note",
+              "fontSize": 24, "x": 480, "y": 40 },
+        ]))
+        .unwrap();
+        let e = Engine::<Conceptual>::new(elements, Vec::new(), DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let svg = scene_to_svg("Test", &scene(&e));
+        // The size the text is drawn in: the last `<text` before it.
+        let size_of = |text: &str| {
+            let end = svg.find(&format!(">{text}<")).unwrap();
+            let start = svg[..end].rfind("<text").unwrap();
+            let tag = &svg[start..end];
+            let at = tag.find("font-size=\"").unwrap() + "font-size=\"".len();
+            tag[at..].split('"').next().unwrap().to_owned()
+        };
+        assert_eq!(size_of("Tiny note"), "9");
+        assert_eq!(size_of("Standard note"), "14");
+        assert_eq!(size_of("Large note"), "20");
+        let xml = to_drawio(&e, "Test", None, None);
+        for (text, size) in [("Tiny note", 9), ("Standard note", 14), ("Large note", 20)] {
+            assert!(
+                xml.contains(&format!("font-size: {size}px&quot;&gt;{text}")),
+                "{text} in {size} px"
+            );
+        }
+    }
 
     #[test]
     fn draws_figures_regions_and_connectors() {

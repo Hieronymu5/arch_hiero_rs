@@ -8,6 +8,17 @@ use crate::text::{MeasureText, TextStyle, wrap_text};
 /// is valid, as an agent or a file can set.
 pub const FONT_SIZES: [u32; 11] = [10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32];
 pub const FONT_SIZE_MIN: u32 = 8;
+
+/// A description's size, as a share of its name's.
+pub const DESCRIPTION_SCALE: f64 = 0.85;
+
+/// The size of a description under a name in `size`: as a conceptual diagram's 14 px under
+/// its usual 16 px names, and never under the smallest font size.
+pub fn description_size(size: f64) -> f64 {
+    (size * DESCRIPTION_SCALE)
+        .round()
+        .max(f64::from(FONT_SIZE_MIN))
+}
 pub const FONT_SIZE_MAX: u32 = 48;
 
 /// The space above and below a name in its header.

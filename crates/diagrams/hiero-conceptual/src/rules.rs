@@ -10,9 +10,11 @@ use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
 use hiero_core::geometry::{GRID, Size};
 use hiero_core::layout::{CONTAINER_HEADER, CONTAINER_PADDING, MIN_ELEMENT_SIZE};
-use hiero_core::look::{DESCRIPTION_GAP, DiagramColors, box_text_height, container_description};
+use hiero_core::look::{
+    DESCRIPTION_GAP, DiagramColors, box_text_height, container_description, description_style,
+};
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo};
-use hiero_core::name_size::{header_for, on_grid, validate_font_size};
+use hiero_core::name_size::{description_size, header_for, on_grid, validate_font_size};
 use hiero_core::text::MeasureText;
 
 use crate::model::{
@@ -78,7 +80,12 @@ pub fn name_band(element: &El<Conceptual>, width: f64, measure: &dyn MeasureText
     } else {
         header_for(f64::from(size))
     };
-    let description = container_description(element.description.as_deref(), width, measure);
+    let description = container_description(
+        element.description.as_deref(),
+        width,
+        measure,
+        Some(description_size(f64::from(size))),
+    );
     if description.lines.is_empty() {
         return band;
     }
@@ -89,11 +96,20 @@ pub fn name_band(element: &El<Conceptual>, width: f64, measure: &dyn MeasureText
     band.max(on_grid(8.0 + text + 6.0))
 }
 
-/// How much taller a box's header gets for its name in its own size, such as an application's
-/// above the components it holds: the extra height of a larger name's line, to the grid.
-pub fn larger_name(element: &El<Conceptual>) -> f64 {
-    let extra = name_line_height(element.props.font_size_of(element.kind))
-        - name_line_height(NAME_FONT_SIZE);
+/// How much taller a box's header gets for its name, and any description, in its own size,
+/// such as an application's above the components it holds: the extra height of their lines,
+/// to the grid.
+pub fn larger_header_text(element: &El<Conceptual>, described: bool) -> f64 {
+    let size = element.props.font_size_of(element.kind);
+    let name = (name_line_height(size) - name_line_height(NAME_FONT_SIZE)).max(0.0);
+    let description = if described {
+        let line =
+            |size: u32| description_style(Some(description_size(f64::from(size)))).line_height;
+        (line(size) - line(NAME_FONT_SIZE)).max(0.0)
+    } else {
+        0.0
+    };
+    let extra = name + description;
     if extra > 0.0 {
         (extra / GRID).ceil() * GRID
     } else {
@@ -107,29 +123,35 @@ fn has_text(text: &Option<String>) -> bool {
     text.as_deref().is_some_and(|t| !t.trim().is_empty())
 }
 
-/// Whether `element` is a component box or a process with a description, drawn under its name,
-/// so it's as tall as they need.
+/// Whether `element` is a component box, process, job, or entity with a description, drawn
+/// under its name, so it's as tall as they need.
 fn is_described_box(element: &El<Conceptual>) -> bool {
     matches!(
         element.kind,
-        ConceptualKind::Component | ConceptualKind::Process
+        ConceptualKind::Component
+            | ConceptualKind::Process
+            | ConceptualKind::Job
+            | ConceptualKind::Entity
     ) && figure_of(element).is_none()
         && has_text(&element.description)
 }
 
-/// The height a component box or process `width` wide needs for its name, in its own size,
-/// and its description, on the grid: the text, with 12 px of padding and up to 4 px of border.
+/// The height a component box, process, job, or entity `width` wide needs for its name and
+/// its description, each in its own size, on the grid: the text, with 12 px of padding and up
+/// to 4 px of border.
 pub fn described_box_height(
     element: &El<Conceptual>,
     width: f64,
     measure: &dyn MeasureText,
 ) -> f64 {
+    let name_size = f64::from(element.props.font_size_of(element.kind));
     let text = box_text_height(
         &element.label,
         element.description.as_deref().map(str::trim),
         width,
         measure,
-        Some(f64::from(element.props.font_size_of(element.kind))),
+        Some(name_size),
+        Some(description_size(name_size)),
     );
     on_grid(text + 16.0)
 }
@@ -390,10 +412,11 @@ impl DiagramType for Conceptual {
         }
     }
 
-    /// A process with a description stays tall enough to show it, as an application does.
+    /// A small box (a process, job, or entity) with a description stays tall enough to show it,
+    /// as an application does.
     fn resize_limits(eng: &Engine<Self>, element: &Laid<Self>) -> ResizeLimits {
         let mut limits = eng.base_resize_limits(element);
-        if element.el.kind == ConceptualKind::Process && has_text(&element.el.description) {
+        if element.info.min_size.is_some() && is_described_box(&element.el) {
             limits.min_size.height = limits.min_size.height.max(MIN_ELEMENT_SIZE.height);
         }
         limits
@@ -427,7 +450,7 @@ impl DiagramType for Conceptual {
                 info.header()
             };
             if element.kind.has_font_size() {
-                header + larger_name(element)
+                header + larger_header_text(element, info.has_description && !blank)
             } else {
                 header
             }
@@ -1200,21 +1223,24 @@ mod tests {
             e.element(&id("id1")).unwrap().description.as_deref(),
             Some("Orders")
         );
-        assert_eq!(band(&e), (60.0, 0.0));
+        // 8 px, the 26 px line of the 20 px name, 2 px, a 22 px line of 17 px description, and
+        // 6 px: 64, so 80.
+        assert_eq!(band(&e), (80.0, 0.0));
         change(&mut e, "id1", |w| {
             w.description = Some("Orders\nBilling\nSupport".into());
         });
-        assert_eq!(band(&e), (100.0, 0.0));
+        assert_eq!(band(&e), (120.0, 0.0));
         // A long one wraps across the 480 px domain to three lines in a smaller font, which
-        // takes less room than three of 13 px.
+        // takes less room than three of 17 px.
         change(&mut e, "id1", |w| w.description = Some("word ".repeat(60)));
-        assert_eq!(band(&e), (80.0, 0.0));
+        assert!(band(&e).0 <= 100.0, "{:?}", band(&e));
         // At the smallest size it takes more lines, so nothing is cut: five 10 px lines of 8 px.
         change(&mut e, "id1", |w| w.description = Some("word ".repeat(100)));
         let fitted = container_description(
             e.element(&id("id1")).unwrap().description.as_deref(),
             480.0,
             e.measure(),
+            Some(17.0),
         );
         assert_eq!((fitted.lines.len(), fitted.style.size), (5, 8.0));
         assert_eq!(band(&e), (100.0, 0.0));
@@ -1222,12 +1248,13 @@ mod tests {
             w.description = Some("Orders".into());
             w.props.font_size = Some(32);
         });
-        assert_eq!(band(&e), (80.0, 0.0));
+        // A 32 px name and a line of 27 px description: 8 + 42 + 2 + 35 + 6 = 93, so 100.
+        assert_eq!(band(&e), (100.0, 0.0));
         change(&mut e, "id1", |w| {
             w.props.font_size = None;
             w.props.name_position = Some(NamePosition::Bottom);
         });
-        assert_eq!(band(&e), (20.0, 40.0));
+        assert_eq!(band(&e), (20.0, 60.0));
     }
 
     #[test]

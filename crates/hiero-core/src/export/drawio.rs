@@ -1007,8 +1007,12 @@ pub fn diagram_to_drawio(
                     .num("fontSize", look.name_size.unwrap_or(usual_size));
                 // Any description under the name in a smaller regular font, at the size the
                 // editor draws it, keeping its line breaks for draw.io to wrap.
-                let description =
-                    container_description(e.description.as_deref(), e.rect.width, font_metrics());
+                let description = container_description(
+                    e.description.as_deref(),
+                    e.rect.width,
+                    font_metrics(),
+                    look.description_size,
+                );
                 let label = if description.lines.is_empty() {
                     escape_xml(&e.label)
                 } else {
@@ -1046,7 +1050,11 @@ pub fn diagram_to_drawio(
                 } else {
                     let lines: Vec<String> = description.lines().map(escape_xml).collect();
                     format!(
-                        r#"{name}<br><span style="font-size: 13px">{}</span>"#,
+                        r#"{name}<br><span style="font-size: {}px">{}</span>"#,
+                        fmt_num(
+                            look.description_size
+                                .unwrap_or(crate::look::DESCRIPTION.size)
+                        ),
                         lines.join("<br>")
                     )
                 };
