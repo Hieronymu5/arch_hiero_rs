@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="926" height="1220" viewBox="20 20 926 1220" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>OAuth 2.0 Login</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+</defs>
+<rect x="20" y="20" width="926" height="1220" fill="#ffffff"/>
+<line x1="100" y1="120" x2="100" y2="1220" stroke="#2d5f9e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="383" y1="120" x2="383" y2="1220" stroke="#2d5f9e" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="746" y1="120" x2="746" y2="1220" stroke="#356b24" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="377" y="180" width="12" height="228" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<rect x="377" y="804" width="12" height="376" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<rect x="740" y="458" width="12" height="50" fill="#d5e8d4" stroke="#356b24" stroke-width="1.5"/>
+<rect x="740" y="558" width="12" height="196" fill="#d5e8d4" stroke="#356b24" stroke-width="1.5"/>
+<rect x="740" y="934" width="12" height="116" fill="#d5e8d4" stroke="#356b24" stroke-width="1.5"/>
+<g transform="translate(76 45)" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="100" y="109.8" text-anchor="middle" font-size="16" font-weight="700">User</text>
+<rect x="303" y="40" width="160" height="80" rx="6" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="383" y="75.3" text-anchor="middle" font-size="16" font-weight="700">SP</text>
+<text x="383" y="96.9" text-anchor="middle" font-size="13" font-weight="400">Service Provider</text>
+</g>
+<rect x="666" y="40" width="160" height="80" rx="6" fill="#d5e8d4" stroke="#356b24" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="746" y="75.3" text-anchor="middle" font-size="16" font-weight="700">IDP</text>
+<text x="746" y="96.9" text-anchor="middle" font-size="13" font-weight="400">Identity Provider</text>
+</g>
+<line x1="100" y1="180" x2="365" y2="180" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M377 180L365 175L365 185Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="215.69" y="161" width="45.63" height="17" fill="#ffffff"/>
+<text x="238.5" y="174" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Sign in</text>
+<path d="M389 230H429V260H401" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M389 260L401 255L401 265Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="433" y="236.33" width="189.78" height="17" fill="#ffffff"/>
+<text x="435" y="249.33" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Create state and PKCE verifier</text>
+<line x1="377" y1="408" x2="100" y2="408" fill="none" stroke="#333333" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M112 403L100 408L112 413" fill="none" stroke="#333333" stroke-width="2"/>
+<rect x="145.84" y="389" width="185.33" height="17" fill="#ffffff"/>
+<text x="238.5" y="402" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">302 redirect to IDP /authorize</text>
+<line x1="100" y1="458" x2="728" y2="458" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M740 458L728 453L728 463Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="209.01" y="439" width="421.97" height="17" fill="#ffffff"/>
+<text x="420" y="452" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">GET /authorize (client_id, redirect_uri, scope, state, code_challenge)</text>
+<line x1="740" y1="508" x2="100" y2="508" fill="none" stroke="#333333" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M112 503L100 508L112 513" fill="none" stroke="#333333" stroke-width="2"/>
+<rect x="383.73" y="489" width="72.54" height="17" fill="#ffffff"/>
+<text x="420" y="502" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Login page</text>
+<line x1="100" y1="558" x2="728" y2="558" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M740 558L728 553L728 563Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="321.21" y="539" width="197.58" height="17" fill="#ffffff"/>
+<text x="420" y="552" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Submit credentials and consent</text>
+<path d="M752 608H792V638H764" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M752 638L764 633L764 643Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="796" y="614.33" width="112.49" height="17" fill="#ffffff"/>
+<text x="798" y="627.33" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Authenticate user</text>
+<line x1="740" y1="754" x2="100" y2="754" fill="none" stroke="#333333" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M112 749L100 754L112 759" fill="none" stroke="#333333" stroke-width="2"/>
+<rect x="292.19" y="735" width="255.63" height="17" fill="#ffffff"/>
+<text x="420" y="748" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">302 redirect to SP /callback (code, state)</text>
+<line x1="100" y1="804" x2="365" y2="804" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M377 804L365 799L365 809Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="153.23" y="785" width="170.54" height="17" fill="#ffffff"/>
+<text x="238.5" y="798" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">GET /callback (code, state)</text>
+<path d="M389 854H429V884H401" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M389 884L401 879L401 889Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="433" y="860.33" width="77.16" height="17" fill="#ffffff"/>
+<text x="435" y="873.33" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Check state</text>
+<line x1="389" y1="934" x2="728" y2="934" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M740 934L728 929L728 939Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="403.29" y="915" width="322.42" height="17" fill="#ffffff"/>
+<text x="564.5" y="928" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">POST /token (code, code_verifier, client credentials)</text>
+<line x1="740" y1="1050" x2="389" y2="1050" fill="none" stroke="#333333" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M401 1045L389 1050L401 1055" fill="none" stroke="#333333" stroke-width="2"/>
+<rect x="468.88" y="1031" width="191.24" height="17" fill="#ffffff"/>
+<text x="564.5" y="1044" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Access, ID, and refresh tokens</text>
+<path d="M389 1100H429V1130H401" fill="none" stroke="#333333" stroke-width="2"/>
+<path d="M389 1130L401 1125L401 1135Z" fill="#333333" stroke="#333333" stroke-width="1"/>
+<rect x="433" y="1106.33" width="215.61" height="17" fill="#ffffff"/>
+<text x="435" y="1119.33" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Validate ID token and start session</text>
+<line x1="377" y1="1180" x2="100" y2="1180" fill="none" stroke="#333333" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M112 1175L100 1180L112 1185" fill="none" stroke="#333333" stroke-width="2"/>
+<rect x="117.29" y="1161" width="242.42" height="17" fill="#ffffff"/>
+<text x="238.5" y="1174" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Home page, signed in (session cookie)</text>
+<path d="M403 294H558L568 304V374H403Z" fill="#fff2cc" stroke="#9a7210" stroke-width="1.5"/>
+<path d="M558 294V304H568" fill="none" stroke="#9a7210" stroke-width="1.5"/>
+<text x="485.5" y="313.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">code_challenge =</text>
+<text x="485.5" y="329.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">SHA-256(verifier)</text>
+<text x="485.5" y="345.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">Stored in session with</text>
+<text x="485.5" y="361.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">state</text>
+<path d="M766 672H916L926 682V720H766Z" fill="#fff2cc" stroke="#9a7210" stroke-width="1.5"/>
+<path d="M916 672V682H926" fill="none" stroke="#9a7210" stroke-width="1.5"/>
+<text x="846" y="691.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">Issues short-lived,</text>
+<text x="846" y="707.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">single-use auth code</text>
+<path d="M353 968H766L776 978V1016H353Z" fill="#fff2cc" stroke="#9a7210" stroke-width="1.5"/>
+<path d="M766 968V978H776" fill="none" stroke="#9a7210" stroke-width="1.5"/>
+<text x="564.5" y="987.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">Back-channel TLS exchange:</text>
+<text x="564.5" y="1003.9" text-anchor="middle" font-size="13" font-weight="400" fill="#1b1f24">tokens never touch the browser</text>
+</svg>

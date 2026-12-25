@@ -1,0 +1,254 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2280" height="960" viewBox="0 0 2280 960" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>Travel Agent</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="2280" height="960" fill="#ffffff"/>
+<rect x="20" y="580" width="220" height="260" rx="6" fill="#f5f5f5" stroke="#717171" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="130" y="607" text-anchor="middle" font-size="20" font-weight="700">Leisure Industry</text>
+</g>
+<path d="M70.5 650.4 C30.9 650.4 21 674.9 52.68 679.8 C21 690.58 56.64 714.1 82.38 704.3 C100.2 723.9 159.6 723.9 179.4 704.3 C219 704.3 219 684.7 194.25 674.9 C219 655.3 179.4 635.7 144.75 645.5 C120 630.8 80.4 630.8 70.5 650.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="120" y="667.8" text-anchor="middle" font-size="16" font-weight="700">Cruise</text>
+<text x="120" y="691.8" text-anchor="middle" font-size="16" font-weight="700">Companies</text>
+</g>
+<path d="M70.5 750.4 C30.9 750.4 21 774.9 52.68 779.8 C21 790.58 56.64 814.1 82.38 804.3 C100.2 823.9 159.6 823.9 179.4 804.3 C219 804.3 219 784.7 194.25 774.9 C219 755.3 179.4 735.7 144.75 745.5 C120 730.8 80.4 730.8 70.5 750.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="120" y="779.8" text-anchor="middle" font-size="16" font-weight="700">Hotels</text>
+</g>
+<rect x="320" y="580" width="220" height="260" rx="6" fill="#f5f5f5" stroke="#717171" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="430" y="607" text-anchor="middle" font-size="20" font-weight="700">Weather Services</text>
+</g>
+<path d="M370.5 650.4 C330.9 650.4 321 674.9 352.68 679.8 C321 690.58 356.64 714.1 382.38 704.3 C400.2 723.9 459.6 723.9 479.4 704.3 C519 704.3 519 684.7 494.25 674.9 C519 655.3 479.4 635.7 444.75 645.5 C420 630.8 380.4 630.8 370.5 650.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="420" y="679.8" text-anchor="middle" font-size="16" font-weight="700">Accu Weather</text>
+</g>
+<path d="M370.5 750.4 C330.9 750.4 321 774.9 352.68 779.8 C321 790.58 356.64 814.1 382.38 804.3 C400.2 823.9 459.6 823.9 479.4 804.3 C519 804.3 519 784.7 494.25 774.9 C519 755.3 479.4 735.7 444.75 745.5 C420 730.8 380.4 730.8 370.5 750.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="420" y="767.8" text-anchor="middle" font-size="16" font-weight="700">Weather</text>
+<text x="420" y="791.8" text-anchor="middle" font-size="16" font-weight="700">Underground</text>
+</g>
+<rect x="1440" y="580" width="240" height="360" rx="6" fill="#f5f5f5" stroke="#717171" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1560" y="607" text-anchor="middle" font-size="20" font-weight="700">Outdoor Shops</text>
+</g>
+<path d="M1510.5 650.4 C1470.9 650.4 1461 674.9 1492.68 679.8 C1461 690.58 1496.64 714.1 1522.38 704.3 C1540.2 723.9 1599.6 723.9 1619.4 704.3 C1659 704.3 1659 684.7 1634.25 674.9 C1659 655.3 1619.4 635.7 1584.75 645.5 C1560 630.8 1520.4 630.8 1510.5 650.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1560" y="679.8" text-anchor="middle" font-size="16" font-weight="700">Academy</text>
+</g>
+<path d="M1510.5 750.4 C1470.9 750.4 1461 774.9 1492.68 779.8 C1461 790.58 1496.64 814.1 1522.38 804.3 C1540.2 823.9 1599.6 823.9 1619.4 804.3 C1659 804.3 1659 784.7 1634.25 774.9 C1659 755.3 1619.4 735.7 1584.75 745.5 C1560 730.8 1520.4 730.8 1510.5 750.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1560" y="779.8" text-anchor="middle" font-size="16" font-weight="700">A.S. Adventure</text>
+</g>
+<path d="M1510.5 850.4 C1470.9 850.4 1461 874.9 1492.68 879.8 C1461 890.58 1496.64 914.1 1522.38 904.3 C1540.2 923.9 1599.6 923.9 1619.4 904.3 C1659 904.3 1659 884.7 1634.25 874.9 C1659 855.3 1619.4 835.7 1584.75 845.5 C1560 830.8 1520.4 830.8 1510.5 850.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1560" y="879.8" text-anchor="middle" font-size="16" font-weight="700">REI</text>
+</g>
+<rect x="580" y="580" width="220" height="260" rx="6" fill="#f5f5f5" stroke="#717171" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="690" y="607" text-anchor="middle" font-size="20" font-weight="700">Online</text>
+</g>
+<path d="M630.5 750.4 C590.9 750.4 581 774.9 612.68 779.8 C581 790.58 616.64 814.1 642.38 804.3 C660.2 823.9 719.6 823.9 739.4 804.3 C779 804.3 779 784.7 754.25 774.9 C779 755.3 739.4 735.7 704.75 745.5 C680 730.8 640.4 730.8 630.5 750.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="680" y="779.8" text-anchor="middle" font-size="16" font-weight="700">News</text>
+</g>
+<path d="M630.5 650.4 C590.9 650.4 581 674.9 612.68 679.8 C581 690.58 616.64 714.1 642.38 704.3 C660.2 723.9 719.6 723.9 739.4 704.3 C779 704.3 779 684.7 754.25 674.9 C779 655.3 739.4 635.7 704.75 645.5 C680 630.8 640.4 630.8 630.5 650.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="680" y="679.8" text-anchor="middle" font-size="16" font-weight="700">Reviews</text>
+</g>
+<rect x="1760" y="580" width="240" height="280" rx="6" fill="#f5f5f5" stroke="#717171" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1880" y="607" text-anchor="middle" font-size="20" font-weight="700">Trains, Planes and…</text>
+</g>
+<path d="M1830.5 670.4 C1790.9 670.4 1781 694.9 1812.68 699.8 C1781 710.58 1816.64 734.1 1842.38 724.3 C1860.2 743.9 1919.6 743.9 1939.4 724.3 C1979 724.3 1979 704.7 1954.25 694.9 C1979 675.3 1939.4 655.7 1904.75 665.5 C1880 650.8 1840.4 650.8 1830.5 670.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1880" y="699.8" text-anchor="middle" font-size="16" font-weight="700">Airlines</text>
+</g>
+<path d="M1830.5 770.4 C1790.9 770.4 1781 794.9 1812.68 799.8 C1781 810.58 1816.64 834.1 1842.38 824.3 C1860.2 843.9 1919.6 843.9 1939.4 824.3 C1979 824.3 1979 804.7 1954.25 794.9 C1979 775.3 1939.4 755.7 1904.75 765.5 C1880 750.8 1840.4 750.8 1830.5 770.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1880" y="799.8" text-anchor="middle" font-size="16" font-weight="700">Rentals</text>
+</g>
+<rect x="20" y="220" width="2240" height="280" rx="6" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1140" y="247" text-anchor="middle" font-size="20" font-weight="700">Travel Agent</text>
+</g>
+<rect x="860" y="400" width="120" height="60" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="920" y="422.8" text-anchor="middle" font-size="16" font-weight="700">Model</text>
+<text x="920" y="446.8" text-anchor="middle" font-size="16" font-weight="700">Router</text>
+</g>
+<rect x="40" y="400" width="140" height="60" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="110" y="422.8" text-anchor="middle" font-size="16" font-weight="700">Travel</text>
+<text x="110" y="446.8" text-anchor="middle" font-size="16" font-weight="700">Destinations</text>
+</g>
+<rect x="200" y="280" width="140" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="270" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Build Profile</text>
+</g>
+<rect x="40" y="280" width="140" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="110" y="302.8" text-anchor="middle" font-size="16" font-weight="700">Browse</text>
+<text x="110" y="326.8" text-anchor="middle" font-size="16" font-weight="700">Destinations</text>
+</g>
+<rect x="200" y="400" width="140" height="60" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="270" y="434.8" text-anchor="middle" font-size="16" font-weight="700">Preferences</text>
+</g>
+<rect x="1040" y="400" width="160" height="60" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1120" y="434.8" text-anchor="middle" font-size="16" font-weight="700">Trips</text>
+</g>
+<rect x="1040" y="280" width="160" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="1120" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Book</text>
+</g>
+<rect x="600" y="280" width="180" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="690" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Risk</text>
+</g>
+<rect x="1260" y="280" width="160" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="1340" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Prepare</text>
+</g>
+<rect x="1260" y="400" width="160" height="60" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1340" y="434.8" text-anchor="middle" font-size="16" font-weight="700">Check List</text>
+</g>
+<rect x="1480" y="280" width="160" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="1560" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Shop</text>
+</g>
+<rect x="1800" y="280" width="160" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="1880" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Itinerary Checks</text>
+</g>
+<rect x="360" y="280" width="140" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="430" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Forecast</text>
+</g>
+<rect x="2080" y="280" width="120" height="60" rx="6" fill="#1466b3" stroke="#003c71" stroke-width="1.5"/>
+<g fill="#ffffff">
+<text x="2140" y="314.8" text-anchor="middle" font-size="16" font-weight="700">Feedback</text>
+</g>
+<rect x="2080" y="400" width="120" height="60" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="2140" y="434.8" text-anchor="middle" font-size="16" font-weight="700">Reviews</text>
+</g>
+<path d="M870.5 650.4 C830.9 650.4 821 674.9 852.68 679.8 C821 690.58 856.64 714.1 882.38 704.3 C900.2 723.9 959.6 723.9 979.4 704.3 C1019 704.3 1019 684.7 994.25 674.9 C1019 655.3 979.4 635.7 944.75 645.5 C920 630.8 880.4 630.8 870.5 650.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="920" y="679.8" text-anchor="middle" font-size="16" font-weight="700">LLMs</text>
+</g>
+<path d="M1070.5 650.4 C1030.9 650.4 1021 674.9 1052.68 679.8 C1021 690.58 1056.64 714.1 1082.38 704.3 C1100.2 723.9 1159.6 723.9 1179.4 704.3 C1219 704.3 1219 684.7 1194.25 674.9 C1219 655.3 1179.4 635.7 1144.75 645.5 C1120 630.8 1080.4 630.8 1070.5 650.4 Z" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1120" y="667.8" text-anchor="middle" font-size="16" font-weight="700">Payment</text>
+<text x="1120" y="691.8" text-anchor="middle" font-size="16" font-weight="700">Processor</text>
+</g>
+<g transform="translate(396 65)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="420" y="129.8" text-anchor="middle" font-size="16" font-weight="700">Traveller</text>
+<path d="M20.75 30V50M819.25 30V50M20.75 40H375.19M464.81 40H819.25" fill="none" stroke="#0b3d91" stroke-width="1.5"/>
+<g fill="#0b3d91">
+<text x="420" y="46" text-anchor="middle" font-size="20" font-weight="700">Explore</text>
+</g>
+<path d="M840.75 30V50M1239.25 30V50M840.75 40H1007.32M1072.68 40H1239.25" fill="none" stroke="#0b3d91" stroke-width="1.5"/>
+<g fill="#0b3d91">
+<text x="1040" y="46" text-anchor="middle" font-size="20" font-weight="700">Book</text>
+</g>
+<g transform="translate(1016 65)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="1040" y="129.8" text-anchor="middle" font-size="16" font-weight="700">Traveller</text>
+<path d="M1260.75 30V50M1739.25 30V50M1260.75 40H1453.74M1546.26 40H1739.25" fill="none" stroke="#0b3d91" stroke-width="1.5"/>
+<g fill="#0b3d91">
+<text x="1500" y="46" text-anchor="middle" font-size="20" font-weight="700">Prepare</text>
+</g>
+<g transform="translate(1476 65)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="1500" y="129.8" text-anchor="middle" font-size="16" font-weight="700">Traveller</text>
+<path d="M1760.75 30V50M1999.25 30V50M1760.75 40H1841.84M1918.16 40H1999.25" fill="none" stroke="#0b3d91" stroke-width="1.5"/>
+<g fill="#0b3d91">
+<text x="1880" y="46" text-anchor="middle" font-size="20" font-weight="700">Travel</text>
+</g>
+<g transform="translate(1856 65)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="1880" y="129.8" text-anchor="middle" font-size="16" font-weight="700">Traveller</text>
+<path d="M2020.75 30V50M2259.25 30V50M2020.75 40H2084.31M2195.69 40H2259.25" fill="none" stroke="#0b3d91" stroke-width="1.5"/>
+<g fill="#0b3d91">
+<text x="2140" y="46" text-anchor="middle" font-size="20" font-weight="700">Feedback</text>
+</g>
+<g transform="translate(2116 65)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="2140" y="129.8" text-anchor="middle" font-size="16" font-weight="700">Traveller</text>
+<line x1="420" y1="140" x2="420" y2="200" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="920" y1="460" x2="920" y2="622.44" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="270" y1="340" x2="270" y2="400" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="110" y1="340" x2="110" y2="400" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="130" y1="500" x2="130" y2="560" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1040" y1="140" x2="1040" y2="200" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="1120" y1="340" x2="1120" y2="400" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1120" y1="500" x2="1120" y2="622.44" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1500" y1="140" x2="1500" y2="200" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="690" y1="340" x2="690" y2="560" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1340" y1="340" x2="1340" y2="400" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1560" y1="340" x2="1560" y2="560" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1880" y1="280" x2="1880" y2="160" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1880" y1="340" x2="1880" y2="560" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="430" y1="340" x2="430" y2="560" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="2140" y1="140" x2="2140" y2="280" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="2140" y1="340" x2="2140" y2="400" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="123" y1="515" x2="123" y2="503" stroke="#333333" stroke-width="1.5" marker-end="url(#return-arrowhead)"/>
+<line x1="683" y1="355" x2="683" y2="343" stroke="#333333" stroke-width="1.5" marker-end="url(#return-arrowhead)"/>
+<line x1="423" y1="355" x2="423" y2="343" stroke="#333333" stroke-width="1.5" marker-end="url(#return-arrowhead)"/>
+<rect x="400" y="200" width="40" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="420" y="214.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">WEB</text>
+<rect x="904" y="622.44" width="32" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="920" y="636.64" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">API</text>
+<rect x="114" y="560" width="32" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="130" y="574.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">API</text>
+<rect x="1020" y="200" width="40" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1040" y="214.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">WEB</text>
+<rect x="1104" y="622.44" width="32" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1120" y="636.64" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">API</text>
+<rect x="1480" y="200" width="40" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1500" y="214.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">WEB</text>
+<rect x="670" y="560" width="40" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="690" y="574.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">WEB</text>
+<rect x="1540" y="560" width="40" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1560" y="574.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">WEB</text>
+<rect x="1861.5" y="140" width="37" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1880" y="154.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">APP</text>
+<rect x="1864" y="560" width="32" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="1880" y="574.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">API</text>
+<rect x="414" y="560" width="32" height="20" rx="3" fill="#cfd4da" stroke="#1e1e1e" stroke-width="1.5"/>
+<text x="430" y="574.2" text-anchor="middle" font-size="12" font-weight="600" fill="#1b1f24">API</text>
+<text x="426" y="153.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Exploring</text>
+<text x="426" y="169.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Destinations</text>
+<text x="136" y="513.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Availability</text>
+<text x="136" y="529.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Check</text>
+<text x="1046" y="153.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Book Trip</text>
+<text x="1126" y="513.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Process Payment</text>
+<text x="1506" y="153.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Prepare</text>
+<text x="1874" y="274.4" text-anchor="end" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Updates</text>
+<text x="436" y="353.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Check</text>
+<text x="436" y="369.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Weather</text>
+</svg>

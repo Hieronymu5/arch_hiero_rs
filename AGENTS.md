@@ -49,6 +49,7 @@ scripts/
   run.sh                   runs the app, first cleaning target/ when it's over 10 GB
   bundle-macos.sh          builds target/bundle/ArchHiero.app with both binaries
   extract-tech-stack.py    regenerates the tech stack from the prototype
+  render.sh                draws a diagram file as SVG and PNG, without the app
   check.sh                 every CI check, printing only failures
   prototype-changes.sh     the prototype's commits since docs/prototype-sync.md
 tools/arch-diagrams/       generates this app's own architecture as an Arch Hiero diagram zip
@@ -149,6 +150,16 @@ cargo clippy --workspace --all-targets --examples -- -D warnings   # lint (must 
 ```
 
 Before you call a change done, run `scripts/check.sh`: it runs everything CI does (`.github/workflows/ci.yml`): fmt, clippy, the tests, each diagram crate's tests without its UI, and the dependency rules, and prints only what fails.
+
+### Checking a drawing without the app
+
+- `scripts/render.sh <file.zip> <folder> [name]` draws a diagram file and its sub diagrams as SVG and
+  PNG, with no window, database, or settings. Look at the PNGs. Prefer it to a screenshot when
+  only the drawing matters.
+- `cargo test -p hiero-registry --test golden` compares each sample diagram's SVG with its copy in
+  `crates/hiero-registry/tests/golden/`. When a change is meant to move things, it fails and
+  writes `<name>.new.svg` beside each changed copy. Check them, then run it again with
+  `UPDATE_GOLDEN=1` and commit the new copies.
 
 ### Checking the app without clicking
 

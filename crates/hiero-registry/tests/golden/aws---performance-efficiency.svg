@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="460" viewBox="20 20 840 460" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>AWS - Performance Efficiency</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#8c8c8c"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#8c8c8c"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#8c8c8c"/>
+</marker>
+</defs>
+<rect x="20" y="20" width="840" height="460" fill="#ffffff"/>
+<rect x="40" y="40" width="800" height="420" rx="8" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<text x="440" y="64.8" text-anchor="middle" font-size="16" font-weight="700">Performance Efficiency</text>
+<text x="440" y="85.2" text-anchor="middle" font-size="14" font-weight="400">Use computing resources efficiently to meet requirements, and stay efficient as demand and technologies change</text>
+<rect x="60" y="140" width="240" height="140" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="180" y="181.7" text-anchor="middle" font-size="14" font-weight="700">Democratize advanced</text>
+<text x="180" y="199.7" text-anchor="middle" font-size="14" font-weight="700">technologies</text>
+<text x="180" y="217.6" text-anchor="middle" font-size="12" font-weight="400">Consume complex technologies as</text>
+<text x="180" y="232.6" text-anchor="middle" font-size="12" font-weight="400">services, so teams focus on the</text>
+<text x="180" y="247.6" text-anchor="middle" font-size="12" font-weight="400">product rather than running them</text>
+<rect x="320" y="140" width="240" height="140" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="440" y="190.7" text-anchor="middle" font-size="14" font-weight="700">Go global in minutes</text>
+<text x="440" y="208.6" text-anchor="middle" font-size="12" font-weight="400">Deploy in several Regions to give</text>
+<text x="440" y="223.6" text-anchor="middle" font-size="12" font-weight="400">customers lower latency at minimal</text>
+<text x="440" y="238.6" text-anchor="middle" font-size="12" font-weight="400">cost</text>
+<rect x="580" y="140" width="240" height="140" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="700" y="190.7" text-anchor="middle" font-size="14" font-weight="700">Use serverless architectures</text>
+<text x="700" y="208.6" text-anchor="middle" font-size="12" font-weight="400">Remove the need to run and maintain</text>
+<text x="700" y="223.6" text-anchor="middle" font-size="12" font-weight="400">physical servers for traditional</text>
+<text x="700" y="238.6" text-anchor="middle" font-size="12" font-weight="400">compute</text>
+<rect x="60" y="300" width="240" height="140" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="180" y="350.7" text-anchor="middle" font-size="14" font-weight="700">Experiment more often</text>
+<text x="180" y="368.6" text-anchor="middle" font-size="12" font-weight="400">Virtual, automatable resources make it</text>
+<text x="180" y="383.6" text-anchor="middle" font-size="12" font-weight="400">quick to compare instance, storage, or</text>
+<text x="180" y="398.6" text-anchor="middle" font-size="12" font-weight="400">configuration types</text>
+<rect x="320" y="300" width="240" height="140" rx="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.5"/>
+<text x="440" y="358.2" text-anchor="middle" font-size="14" font-weight="700">Consider mechanical sympathy</text>
+<text x="440" y="376.1" text-anchor="middle" font-size="12" font-weight="400">Use the technology approach that</text>
+<text x="440" y="391.1" text-anchor="middle" font-size="12" font-weight="400">best fits how the data is accessed</text>
+</svg>

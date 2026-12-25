@@ -6,3 +6,4 @@
 *.swp
 /diagrams
 __pycache__/
+crates/hiero-registry/tests/golden/*.new.svg

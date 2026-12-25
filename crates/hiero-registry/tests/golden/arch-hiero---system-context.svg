@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="790" viewBox="100 -10 860 790" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>Arch Hiero - System Context</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+</defs>
+<rect x="100" y="-10" width="860" height="790" fill="#ffffff"/>
+<rect x="500" y="40" width="240" height="160" rx="8" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<circle cx="620" cy="40" r="30" fill="#ffffff"/>
+<circle cx="620" cy="36" r="10" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<path d="M600.88 63.12 A20 20 0 0 1 639.12 63.12 A30 30 0 0 1 600.88 63.12 Z" fill="#dae8fc"/>
+<path d="M600.88 63.12 A20 20 0 0 1 639.12 63.12" fill="none" stroke="#2d5f9e" stroke-width="1.5"/>
+<circle cx="620" cy="40" r="30" fill="none" stroke="#2d5f9e" stroke-width="1.5"/>
+<g>
+<text x="620" y="92.8" text-anchor="middle" font-size="16" font-weight="700">Software Architect</text>
+<text x="620" y="112.8" text-anchor="middle" font-size="11" font-weight="400">[Person]</text>
+<text x="620" y="131.4" text-anchor="middle" font-size="13" font-weight="400">Designs systems and records them</text>
+<text x="620" y="148.4" text-anchor="middle" font-size="13" font-weight="400">as diagrams.</text>
+</g>
+<rect x="300" y="320" width="240" height="160" rx="8" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<g>
+<text x="420" y="378.3" text-anchor="middle" font-size="16" font-weight="700">Arch Hiero</text>
+<text x="420" y="398.3" text-anchor="middle" font-size="11" font-weight="400">[Software System]</text>
+<text x="420" y="416.9" text-anchor="middle" font-size="13" font-weight="400">Desktop app for drawing</text>
+<text x="420" y="433.9" text-anchor="middle" font-size="13" font-weight="400">architecture diagrams.</text>
+</g>
+<rect x="700" y="320" width="240" height="160" rx="8" fill="#f8cecc" stroke="#9c3530" stroke-width="1.5"/>
+<g>
+<text x="820" y="378.3" text-anchor="middle" font-size="16" font-weight="700">Claude Code</text>
+<text x="820" y="398.3" text-anchor="middle" font-size="11" font-weight="400">[Software System]</text>
+<text x="820" y="416.9" text-anchor="middle" font-size="13" font-weight="400">Agentic coding tool that draws</text>
+<text x="820" y="433.9" text-anchor="middle" font-size="13" font-weight="400">diagrams for its user.</text>
+</g>
+<rect x="120" y="600" width="240" height="160" rx="8" fill="#f8cecc" stroke="#9c3530" stroke-width="1.5"/>
+<g>
+<text x="240" y="658.3" text-anchor="middle" font-size="16" font-weight="700">draw.io</text>
+<text x="240" y="678.3" text-anchor="middle" font-size="11" font-weight="400">[Software System]</text>
+<text x="240" y="696.9" text-anchor="middle" font-size="13" font-weight="400">Diagram editor that opens exported</text>
+<text x="240" y="713.9" text-anchor="middle" font-size="13" font-weight="400">diagrams.</text>
+</g>
+<rect x="480" y="600" width="240" height="160" rx="8" fill="#ffe6cc" stroke="#b46504" stroke-width="1.5"/>
+<g>
+<text x="600" y="658.3" text-anchor="middle" font-size="16" font-weight="700">Architecture Repository</text>
+<text x="600" y="678.3" text-anchor="middle" font-size="11" font-weight="400">[Software System]</text>
+<text x="600" y="696.9" text-anchor="middle" font-size="13" font-weight="400">Keeps the organisation's approved</text>
+<text x="600" y="713.9" text-anchor="middle" font-size="13" font-weight="400">diagrams.</text>
+</g>
+<line x1="520" y1="200" x2="520" y2="320" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="720" y1="200" x2="720" y2="320" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="700" y1="400" x2="540" y2="400" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="330" y1="480" x2="330" y2="600" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="510" y1="480" x2="510" y2="600" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<rect x="457.68" y="241" width="124.63" height="38" fill="#ffffff"/>
+<text x="520" y="255.4" text-anchor="middle" font-size="13" font-weight="400">Draws and reviews</text>
+<text x="520" y="272.4" text-anchor="middle" font-size="13" font-weight="400">diagrams using</text>
+<rect x="669.08" y="241" width="101.83" height="38" fill="#ffffff"/>
+<text x="720" y="255.4" text-anchor="middle" font-size="13" font-weight="400">Asks for</text>
+<text x="720" y="272.4" text-anchor="middle" font-size="13" font-weight="400">diagrams using</text>
+<rect x="570.8" y="381" width="98.39" height="38" fill="#ffffff"/>
+<text x="620" y="395.4" text-anchor="middle" font-size="13" font-weight="400">Edits diagrams</text>
+<text x="620" y="412.4" text-anchor="middle" font-size="13" font-weight="400">through</text>
+<rect x="264.6" y="529.5" width="130.81" height="21" fill="#ffffff"/>
+<text x="330" y="543.9" text-anchor="middle" font-size="13" font-weight="400">Exports diagrams to</text>
+<rect x="469.8" y="521" width="80.4" height="38" fill="#ffffff"/>
+<text x="510" y="535.4" text-anchor="middle" font-size="13" font-weight="400">Publishes</text>
+<text x="510" y="552.4" text-anchor="middle" font-size="13" font-weight="400">diagrams to</text>
+</svg>

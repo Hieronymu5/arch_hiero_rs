@@ -1,0 +1,499 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="1360" viewBox="0 0 1220 1360" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>ArchiMate - Billing &amp; Accounting</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#000000"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#000000"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#000000"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1220" height="1360" fill="#ffffff"/>
+<g transform="translate(20 20)">
+<path d="M0.75 0.75 H419.25 V279.25 H0.75 Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(398 6)">
+<path d="M1.5 5.5 V2.5 H7.5 V5.5 H14.5 V13.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+<path d="M1.5 5.5 H7.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+</g>
+<g>
+<text x="210" y="21" text-anchor="middle" font-size="13" font-weight="400">Motivation</text>
+</g>
+</g>
+<g transform="translate(40 70)">
+<path d="M8.75 0.75 H151.25 L159.25 8.75 V71.25 L151.25 79.25 H8.75 L0.75 71.25 V8.75 Z" fill="#cdbbd9" stroke="#000000" stroke-width="1.5"/>
+<text x="10" y="16" text-anchor="start" font-size="11" font-weight="600" fill="#000000">M</text>
+<g transform="translate(134 8)">
+<path d="M4 4 H12.5 A2.5 4 0 0 1 12.5 12 H4 A2.5 4 0 0 1 4 4 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M4 4 A2.5 4 0 0 1 4 12" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Finance &amp; CFO</text>
+</g>
+</g>
+<g transform="translate(260 70)">
+<path d="M8.75 0.75 H151.25 L159.25 8.75 V71.25 L151.25 79.25 H8.75 L0.75 71.25 V8.75 Z" fill="#cdbbd9" stroke="#000000" stroke-width="1.5"/>
+<text x="10" y="16" text-anchor="start" font-size="11" font-weight="600" fill="#000000">M</text>
+<g transform="translate(134 8)">
+<path d="M8 5.2 A2.8 2.8 0 1 0 8 10.8 A2.8 2.8 0 1 0 8 5.2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M8 1.5 V14.5 M1.5 8 H14.5 M3.4 3.4 L12.6 12.6 M12.6 3.4 L3.4 12.6" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Audit Compliance</text>
+</g>
+</g>
+<g transform="translate(40 190)">
+<path d="M8.75 0.75 H151.25 L159.25 8.75 V71.25 L151.25 79.25 H8.75 L0.75 71.25 V8.75 Z" fill="#cdbbd9" stroke="#000000" stroke-width="1.5"/>
+<text x="10" y="16" text-anchor="start" font-size="11" font-weight="600" fill="#000000">M</text>
+<g transform="translate(134 8)">
+<path d="M8 1.5 A6.5 6.5 0 1 0 8 14.5 A6.5 6.5 0 1 0 8 1.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M8 4.2 V9.2" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M8 11.1 A0.8 0.8 0 1 0 8 12.7 A0.8 0.8 0 1 0 8 11.1 Z" fill="#000000" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Immutable Ledger</text>
+</g>
+</g>
+<g transform="translate(260 190)">
+<path d="M8.75 0.75 H151.25 L159.25 8.75 V71.25 L151.25 79.25 H8.75 L0.75 71.25 V8.75 Z" fill="#cdbbd9" stroke="#000000" stroke-width="1.5"/>
+<text x="10" y="16" text-anchor="start" font-size="11" font-weight="600" fill="#000000">M</text>
+<g transform="translate(134 8)">
+<path d="M8 1.5 A6.5 6.5 0 1 0 8 14.5 A6.5 6.5 0 1 0 8 1.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M8 4 A4 4 0 1 0 8 12 A4 4 0 1 0 8 4 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M8 6.5 A1.5 1.5 0 1 0 8 9.5 A1.5 1.5 0 1 0 8 6.5 Z" fill="#000000" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Daily Books Close</text>
+</g>
+</g>
+<g transform="translate(460 20)">
+<path d="M0.75 0.75 H739.25 V279.25 H0.75 Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(718 6)">
+<path d="M1.5 5.5 V2.5 H7.5 V5.5 H14.5 V13.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+<path d="M1.5 5.5 H7.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+</g>
+<g>
+<text x="370" y="21" text-anchor="middle" font-size="13" font-weight="400">Strategy</text>
+</g>
+</g>
+<g transform="translate(480 70)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e7bf6c" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">S</text>
+<g transform="translate(138 6)">
+<path d="M10.5 2 H14.5 V6 H10.5 Z M6.5 6 H10.5 V10 H6.5 Z M10.5 6 H14.5 V10 H10.5 Z M2.5 10 H6.5 V14 H2.5 Z M6.5 10 H10.5 V14 H6.5 Z M10.5 10 H14.5 V14 H10.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Automated Billing</text>
+</g>
+</g>
+<g transform="translate(1000 70)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#e7bf6c" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">S</text>
+<g transform="translate(138 6)">
+<path d="M1.5 4 H13 V12 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M13 6.2 H14.8 V9.8 H13" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M4.5 5.8 V10.2 M7.2 5.8 V10.2 M10 5.8 V10.2" fill="none" stroke="#000000" stroke-width="1.4"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Finance Analysts</text>
+</g>
+</g>
+<g transform="translate(480 190)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e7bf6c" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">S</text>
+<g transform="translate(138 6)">
+<path d="M1.5 3.5 H11 L14.5 8 L11 12.5 H1.5 L5 8 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Quote to Cash</text>
+</g>
+</g>
+<g transform="translate(780 190)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e7bf6c" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">S</text>
+<g transform="translate(138 6)">
+<path d="M10.5 2 H14.5 V6 H10.5 Z M6.5 6 H10.5 V10 H6.5 Z M10.5 6 H14.5 V10 H10.5 Z M2.5 10 H6.5 V14 H2.5 Z M6.5 10 H10.5 V14 H6.5 Z M10.5 10 H14.5 V14 H10.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Revenue Recognition</text>
+</g>
+</g>
+<g transform="translate(1000 190)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e7bf6c" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">S</text>
+<g transform="translate(138 6)">
+<path d="M10 2.5 A4 4 0 1 0 10 10.5 A4 4 0 1 0 10 2.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M10 5 A1.5 1.5 0 1 0 10 8 A1.5 1.5 0 1 0 10 5 Z" fill="#000000" stroke="#000000" stroke-width="1.25"/>
+<path d="M2 14 C2 10.5 4.5 9 7.5 9 M5.8 7.5 L7.8 9 L5.8 10.5" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Real-Time Posting</text>
+</g>
+</g>
+<g transform="translate(20 340)">
+<path d="M0.75 0.75 H1179.25 V319.25 H0.75 Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(1158 6)">
+<path d="M1.5 5.5 V2.5 H7.5 V5.5 H14.5 V13.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+<path d="M1.5 5.5 H7.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+</g>
+<g>
+<text x="590" y="21" text-anchor="middle" font-size="13" font-weight="400">Business</text>
+</g>
+</g>
+<g transform="translate(40 400)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#e9d886" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">B</text>
+<g transform="translate(138 6)">
+<path d="M8 2 A2.1 2.1 0 1 0 8 6.2 A2.1 2.1 0 1 0 8 2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M8 6.2 V11 M4 8 H12 M8 11 L4.5 14.5 M8 11 L11.5 14.5" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Accountant</text>
+</g>
+</g>
+<g transform="translate(260 400)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M2 4 H10.5 A3.5 4 0 0 1 10.5 12 H2 L5 8 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Billing Cycle Due</text>
+</g>
+</g>
+<g transform="translate(480 400)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M5 4 H11 A4 4 0 0 1 11 12 H5 A4 4 0 0 1 5 4 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Billing Service</text>
+</g>
+</g>
+<g transform="translate(780 400)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M5 4 H11 A4 4 0 0 1 11 12 H5 A4 4 0 0 1 5 4 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Ledger Reporting</text>
+</g>
+</g>
+<g transform="translate(40 540)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M4 4 H12.5 A2.5 4 0 0 1 12.5 12 H4 A2.5 4 0 0 1 4 4 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M4 4 A2.5 4 0 0 1 4 12" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">AR Specialist</text>
+</g>
+</g>
+<g transform="translate(260 540)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M1.5 5.5 H9.5 V3 L14.5 8 L9.5 13 V10.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Generate Invoice</text>
+</g>
+</g>
+<g transform="translate(480 540)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M1.5 5.5 H9.5 V3 L14.5 8 L9.5 13 V10.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Collect Payment</text>
+</g>
+</g>
+<g transform="translate(780 540)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M1.5 5.5 H9.5 V3 L14.5 8 L9.5 13 V10.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Reconcile &amp; Post</text>
+</g>
+</g>
+<g transform="translate(1000 540)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#e9d886" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">B</text>
+<g transform="translate(138 6)">
+<path d="M2 3 H14 V13 H2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M2 6 H14" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">General Ledger</text>
+</g>
+</g>
+<g transform="translate(20 700)">
+<path d="M0.75 0.75 H1179.25 V319.25 H0.75 Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(1158 6)">
+<path d="M1.5 5.5 V2.5 H7.5 V5.5 H14.5 V13.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+<path d="M1.5 5.5 H7.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+</g>
+<g>
+<text x="590" y="21" text-anchor="middle" font-size="13" font-weight="400">Application</text>
+</g>
+</g>
+<g transform="translate(260 760)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#b6cfd8" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">A</text>
+<g transform="translate(138 6)">
+<path d="M1.5 8 H7.5" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M11 4.5 A3.5 3.5 0 1 0 11 11.5 A3.5 3.5 0 1 0 11 4.5 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Billing Portal</text>
+</g>
+</g>
+<g transform="translate(480 760)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M5 4 H11 A4 4 0 0 1 11 12 H5 A4 4 0 0 1 5 4 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Payment API</text>
+</g>
+</g>
+<g transform="translate(780 760)">
+<path d="M10.75 0.75 H149.25 A10 10 0 0 1 159.25 10.75 V69.25 A10 10 0 0 1 149.25 79.25 H10.75 A10 10 0 0 1 0.75 69.25 V10.75 A10 10 0 0 1 10.75 0.75 Z" fill="#e4dfd4" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(138 6)">
+<path d="M5 4 H11 A4 4 0 0 1 11 12 H5 A4 4 0 0 1 5 4 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Ledger Posting API</text>
+</g>
+</g>
+<g transform="translate(260 900)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#b6cfd8" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">A</text>
+<g transform="translate(138 6)">
+<path d="M4.5 2 H14 V14 H4.5 V11.5 M4.5 8.5 V7.5 M4.5 4.5 V2" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M2 4.5 H7 V7.5 H2 Z M2 8.5 H7 V11.5 H2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Invoicing Engine</text>
+</g>
+</g>
+<g transform="translate(480 900)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#b6cfd8" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">A</text>
+<g transform="translate(138 6)">
+<path d="M4.5 2 H14 V14 H4.5 V11.5 M4.5 8.5 V7.5 M4.5 4.5 V2" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M2 4.5 H7 V7.5 H2 Z M2 8.5 H7 V11.5 H2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Payment Gateway</text>
+</g>
+</g>
+<g transform="translate(780 900)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#b6cfd8" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">A</text>
+<g transform="translate(138 6)">
+<path d="M4.5 2 H14 V14 H4.5 V11.5 M4.5 8.5 V7.5 M4.5 4.5 V2" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M2 4.5 H7 V7.5 H2 Z M2 8.5 H7 V11.5 H2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">General Ledger App</text>
+</g>
+</g>
+<g transform="translate(1000 900)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#b6cfd8" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">A</text>
+<g transform="translate(138 6)">
+<path d="M2 3 H14 V13 H2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M2 6 H14" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Ledger Database</text>
+</g>
+</g>
+<g transform="translate(20 1060)">
+<path d="M0.75 0.75 H1179.25 V279.25 H0.75 Z" fill="none" stroke="#000000" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">C</text>
+<g transform="translate(1158 6)">
+<path d="M1.5 5.5 V2.5 H7.5 V5.5 H14.5 V13.5 H1.5 Z" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+<path d="M1.5 5.5 H7.5" fill="none" stroke="#000000" stroke-width="1.25" stroke-dasharray="2.5 2"/>
+</g>
+<g>
+<text x="590" y="21" text-anchor="middle" font-size="13" font-weight="400">Technology</text>
+</g>
+</g>
+<g transform="translate(240 1120)">
+<path d="M0.75 0.75 H419.25 V199.25 H0.75 Z" fill="#e2eddc" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">T</text>
+<g transform="translate(398 6)">
+<path d="M2 5.5 H10.5 V14 H2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M2 5.5 L5.5 2 H14 V10.5 L10.5 14" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M10.5 5.5 L14 2" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="210" y="21" text-anchor="middle" font-size="13" font-weight="400">Finance Cloud Cluster</text>
+</g>
+</g>
+<g transform="translate(260 1200)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#c1d8b2" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">T</text>
+<g transform="translate(138 6)">
+<path d="M6.8 4.8 A4.2 4.2 0 1 0 6.8 13.2 A4.2 4.2 0 1 0 6.8 4.8 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M6.5 4.8 A4.2 4.2 0 1 1 11 9.5" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Container Runtime</text>
+</g>
+</g>
+<g transform="translate(480 1200)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#c1d8b2" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">T</text>
+<g transform="translate(138 6)">
+<path d="M6.8 4.8 A4.2 4.2 0 1 0 6.8 13.2 A4.2 4.2 0 1 0 6.8 4.8 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M6.5 4.8 A4.2 4.2 0 1 1 11 9.5" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Payment HSM Proxy</text>
+</g>
+</g>
+<g transform="translate(760 1120)">
+<path d="M0.75 0.75 H419.25 V199.25 H0.75 Z" fill="#e2eddc" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">T</text>
+<g transform="translate(398 6)">
+<path d="M2 2.5 H14 V10.5 H2 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M5 10.5 L3.5 14 H12.5 L11 10.5" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="210" y="21" text-anchor="middle" font-size="13" font-weight="400">HA Database Server</text>
+</g>
+</g>
+<g transform="translate(780 1200)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#c1d8b2" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">T</text>
+<g transform="translate(138 6)">
+<path d="M6.8 4.8 A4.2 4.2 0 1 0 6.8 13.2 A4.2 4.2 0 1 0 6.8 4.8 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M6.5 4.8 A4.2 4.2 0 1 1 11 9.5" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">PostgreSQL Primary</text>
+</g>
+</g>
+<g transform="translate(1000 1200)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#c1d8b2" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">T</text>
+<g transform="translate(138 6)">
+<path d="M3 2 H10 L13 5 V14 H3 Z" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M10 2 V5 H13" fill="none" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="47.9" text-anchor="middle" font-size="13" font-weight="400">Ledger Schema</text>
+</g>
+</g>
+<g transform="translate(40 1180)">
+<path d="M0.75 0.75 H159.25 V79.25 H0.75 Z" fill="#c1d8b2" stroke="#000000" stroke-width="1.5"/>
+<text x="7" y="15" text-anchor="start" font-size="11" font-weight="600" fill="#000000">T</text>
+<g transform="translate(138 6)">
+<path d="M5 4 H13 M3 12 H11 M5 4 L3 12 M13 4 L11 12" fill="none" stroke="#000000" stroke-width="1.25"/>
+<path d="M5 2.8 A1.2 1.2 0 1 0 5 5.2 A1.2 1.2 0 1 0 5 2.8 Z" fill="#000000" stroke="#000000" stroke-width="1.25"/>
+<path d="M13 2.8 A1.2 1.2 0 1 0 13 5.2 A1.2 1.2 0 1 0 13 2.8 Z" fill="#000000" stroke="#000000" stroke-width="1.25"/>
+<path d="M3 10.8 A1.2 1.2 0 1 0 3 13.2 A1.2 1.2 0 1 0 3 10.8 Z" fill="#000000" stroke="#000000" stroke-width="1.25"/>
+<path d="M11 10.8 A1.2 1.2 0 1 0 11 13.2 A1.2 1.2 0 1 0 11 10.8 Z" fill="#000000" stroke="#000000" stroke-width="1.25"/>
+</g>
+<g>
+<text x="80" y="39.4" text-anchor="middle" font-size="13" font-weight="400">Bank &amp; Payment</text>
+<text x="80" y="56.4" text-anchor="middle" font-size="13" font-weight="400">WAN</text>
+</g>
+</g>
+<line x1="200" y1="110" x2="260" y2="110" stroke="#000000" stroke-width="2"/>
+<line x1="340" y1="150" x2="340" y2="190" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M345.5 178 L340 189.5 L334.5 178" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="200" y1="230" x2="260" y2="230" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M248 224.5 L259.5 230 L248 235.5" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="480" y1="110" x2="420" y2="110" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M434.17 116.61 L420.47 110 L434.17 103.39 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="480" y1="230" x2="420" y2="230" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M434.17 236.61 L420.47 230 L434.17 223.39 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="560" y1="150" x2="560" y2="190" stroke="#000000" stroke-width="2"/>
+<path d="M565.5 178 L560 189.5 L554.5 178" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="780" y1="230" x2="640" y2="230" stroke="#000000" stroke-width="2"/>
+<path d="M652 235.5 L640.5 230 L652 224.5" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="1000" y1="230" x2="940" y2="230" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M954.17 236.61 L940.47 230 L954.17 223.39 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="1080" y1="150" x2="1080" y2="190" stroke="#000000" stroke-width="2"/>
+<path d="M1084.4 179 L1080 190 L1075.6 179 Z" fill="#000000"/>
+<circle cx="1080" cy="152.4" r="2.4" fill="#000000"/>
+<line x1="120" y1="480" x2="120" y2="540" stroke="#000000" stroke-width="2"/>
+<path d="M124.4 529 L120 540 L115.6 529 Z" fill="#000000"/>
+<circle cx="120" cy="482.4" r="2.4" fill="#000000"/>
+<line x1="200" y1="580" x2="260" y2="580" stroke="#000000" stroke-width="2"/>
+<path d="M249 575.6 L260 580 L249 584.4 Z" fill="#000000"/>
+<circle cx="202.4" cy="580" r="2.4" fill="#000000"/>
+<line x1="340" y1="480" x2="340" y2="540" stroke="#000000" stroke-width="2"/>
+<path d="M344.4 529 L340 540 L335.6 529 Z" fill="#000000"/>
+<line x1="420" y1="580" x2="480" y2="580" stroke="#000000" stroke-width="2"/>
+<path d="M469 575.6 L480 580 L469 584.4 Z" fill="#000000"/>
+<line x1="640" y1="580" x2="780" y2="580" stroke="#000000" stroke-width="2"/>
+<path d="M769 575.6 L780 580 L769 584.4 Z" fill="#000000"/>
+<line x1="940" y1="580" x2="1000" y2="580" stroke="#000000" stroke-width="2" stroke-dasharray="2 5"/>
+<path d="M988 574.5 L999.5 580 L988 585.5" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="560" y1="540" x2="560" y2="480" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M553.39 494.17 L560 480.47 L566.61 494.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="860" y1="540" x2="860" y2="480" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M853.39 494.17 L860 480.47 L866.61 494.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="560" y1="400" x2="560" y2="270" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M553.39 284.17 L560 270.47 L566.61 284.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="860" y1="400" x2="860" y2="270" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M853.39 284.17 L860 270.47 L866.61 284.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="340" y1="760" x2="340" y2="620" stroke="#000000" stroke-width="2"/>
+<path d="M334.5 632 L340 620.5 L345.5 632" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="560" y1="760" x2="560" y2="620" stroke="#000000" stroke-width="2"/>
+<path d="M554.5 632 L560 620.5 L565.5 632" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="860" y1="760" x2="860" y2="620" stroke="#000000" stroke-width="2"/>
+<path d="M854.5 632 L860 620.5 L865.5 632" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="1080" y1="900" x2="1080" y2="620" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M1073.39 634.17 L1080 620.47 L1086.61 634.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="340" y1="900" x2="340" y2="840" stroke="#000000" stroke-width="2"/>
+<path d="M340 886 L344 893 L340 900 L336 893 Z" fill="#000000" stroke="#000000" stroke-width="1"/>
+<line x1="560" y1="900" x2="560" y2="840" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M553.39 854.17 L560 840.47 L566.61 854.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="860" y1="900" x2="860" y2="840" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M853.39 854.17 L860 840.47 L866.61 854.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<line x1="420" y1="940" x2="480" y2="940" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M469 935.6 L480 940 L469 944.4 Z" fill="#000000"/>
+<line x1="640" y1="940" x2="780" y2="940" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M769 935.6 L780 940 L769 944.4 Z" fill="#000000"/>
+<line x1="940" y1="940" x2="1000" y2="940" stroke="#000000" stroke-width="2" stroke-dasharray="2 5"/>
+<path d="M988 934.5 L999.5 940 L988 945.5" fill="none" stroke="#000000" stroke-width="1.6"/>
+<path d="M952 945.5 L940.5 940 L952 934.5" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="200" y1="1220" x2="240" y2="1220" stroke="#000000" stroke-width="2"/>
+<line x1="660" y1="1220" x2="760" y2="1220" stroke="#000000" stroke-width="2"/>
+<line x1="420" y1="1240" x2="480" y2="1240" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M469 1235.6 L480 1240 L469 1244.4 Z" fill="#000000"/>
+<line x1="940" y1="1240" x2="1000" y2="1240" stroke="#000000" stroke-width="2"/>
+<path d="M989 1235.6 L1000 1240 L989 1244.4 Z" fill="#000000"/>
+<circle cx="942.4" cy="1240" r="2.4" fill="#000000"/>
+<line x1="340" y1="1200" x2="340" y2="980" stroke="#000000" stroke-width="2"/>
+<path d="M334.5 992 L340 980.5 L345.5 992" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="560" y1="1200" x2="560" y2="980" stroke="#000000" stroke-width="2"/>
+<path d="M554.5 992 L560 980.5 L565.5 992" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="860" y1="1200" x2="860" y2="980" stroke="#000000" stroke-width="2"/>
+<path d="M854.5 992 L860 980.5 L865.5 992" fill="none" stroke="#000000" stroke-width="1.6"/>
+<line x1="1080" y1="1200" x2="1080" y2="980" stroke="#000000" stroke-width="2" stroke-dasharray="8 4"/>
+<path d="M1073.39 994.17 L1080 980.47 L1086.61 994.17 Z" fill="#ffffff" stroke="#000000" stroke-width="1.6"/>
+<text x="346" y="180.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">+</text>
+<text x="230" y="221.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">+</text>
+<text x="980" y="596" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">1..*</text>
+</svg>

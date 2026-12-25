@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1040" viewBox="20 20 1240 1040" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>Online Order</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+</defs>
+<rect x="20" y="20" width="1240" height="1040" fill="#ffffff"/>
+<rect x="40" y="40" width="1200" height="1000" fill="#e6e9f0" stroke="#333333" stroke-width="1.5"/>
+<text x="50" y="66" text-anchor="start" font-size="20" font-weight="700">Delivering an order</text>
+<rect x="40" y="80" width="300" height="960" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+<text x="50" y="103" text-anchor="start" font-size="20" font-weight="700">Customer</text>
+<path d="M140 120H260A20 20 0 0 1 260 160H140A20 20 0 0 1 140 120Z" fill="#d5e8d4" stroke="#356b24" stroke-width="1.5"/>
+<g>
+<text x="200" y="144.2" text-anchor="middle" font-size="14" font-weight="600">Place an order</text>
+</g>
+<path d="M140 820H260A20 20 0 0 1 260 860H140A20 20 0 0 1 140 820Z" fill="#f8cecc" stroke="#9c3530" stroke-width="1.5"/>
+<g>
+<text x="200" y="844.2" text-anchor="middle" font-size="14" font-weight="600">Order delivered</text>
+</g>
+<path d="M140 260H280L260 340H120Z" fill="#e1d5e7" stroke="#6c4fb3" stroke-width="1.5"/>
+<g>
+<text x="200" y="295.2" text-anchor="middle" font-size="14" font-weight="600">Pay at</text>
+<text x="200" y="313.2" text-anchor="middle" font-size="14" font-weight="600">checkout</text>
+</g>
+<path d="M140 460H260A20 20 0 0 1 260 500H140A20 20 0 0 1 140 460Z" fill="#f8cecc" stroke="#9c3530" stroke-width="1.5"/>
+<g>
+<text x="200" y="484.2" text-anchor="middle" font-size="14" font-weight="600">Order failed</text>
+</g>
+<path d="M140 980H260A20 20 0 0 1 260 1020H140A20 20 0 0 1 140 980Z" fill="#f8cecc" stroke="#9c3530" stroke-width="1.5"/>
+<g>
+<text x="200" y="1004.2" text-anchor="middle" font-size="14" font-weight="600">Collect at depot</text>
+</g>
+<rect x="340" y="80" width="300" height="960" fill="#f3f5f8" stroke="#333333" stroke-width="1.5"/>
+<text x="350" y="103" text-anchor="start" font-size="20" font-weight="700">Shop</text>
+<path d="M420 260H580V340H420Z" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<g>
+<text x="500" y="304.2" text-anchor="middle" font-size="14" font-weight="600">Take payment</text>
+</g>
+<path d="M500 420L580 480L500 540L420 480Z" fill="#fff2cc" stroke="#9a7210" stroke-width="1.5"/>
+<g>
+<text x="500" y="484.2" text-anchor="middle" font-size="14" font-weight="600">Paid?</text>
+</g>
+<rect x="640" y="80" width="300" height="960" fill="#ffffff" stroke="#333333" stroke-width="1.5"/>
+<text x="650" y="103" text-anchor="start" font-size="20" font-weight="700">Warehouse</text>
+<path d="M740 270A60 10 0 0 1 860 270V330A60 10 0 0 1 740 330Z" fill="#d9eef1" stroke="#22727d" stroke-width="1.5"/>
+<path d="M740 270A60 10 0 0 0 860 270" fill="none" stroke="#22727d" stroke-width="1.5"/>
+<g>
+<text x="800" y="309.2" text-anchor="middle" font-size="14" font-weight="600">Stock</text>
+</g>
+<path d="M720 440H880L860 520H740Z" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<g>
+<text x="800" y="484.2" text-anchor="middle" font-size="14" font-weight="600">Pick and pack</text>
+</g>
+<path d="M720 620H880V690C826.67 655 773.33 725 720 690Z" fill="#d9eef1" stroke="#22727d" stroke-width="1.5"/>
+<g>
+<text x="800" y="654.2" text-anchor="middle" font-size="14" font-weight="600">Packing slip</text>
+</g>
+<rect x="940" y="80" width="300" height="960" fill="#f3f5f8" stroke="#333333" stroke-width="1.5"/>
+<text x="950" y="103" text-anchor="start" font-size="20" font-weight="700">Courier</text>
+<path d="M1020 440H1140A40 40 0 0 1 1140 520H1020Z" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<g>
+<text x="1090" y="484.2" text-anchor="middle" font-size="14" font-weight="600">Wait for pickup</text>
+</g>
+<path d="M1020 620H1180V700H1020Z" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<g>
+<text x="1100" y="664.2" text-anchor="middle" font-size="14" font-weight="600">Deliver the parcel</text>
+</g>
+<path d="M1100 780L1180 840L1100 900L1020 840Z" fill="#fff2cc" stroke="#9a7210" stroke-width="1.5"/>
+<g>
+<text x="1100" y="835.2" text-anchor="middle" font-size="14" font-weight="600">Anyone</text>
+<text x="1100" y="853.2" text-anchor="middle" font-size="14" font-weight="600">home?</text>
+</g>
+<path d="M1020 940H1180V1020H1020Z" fill="#dae8fc" stroke="#2d5f9e" stroke-width="1.5"/>
+<g>
+<text x="1100" y="984.2" text-anchor="middle" font-size="14" font-weight="600">Take to the depot</text>
+</g>
+<line x1="200" y1="160" x2="200" y2="260" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="270" y1="300" x2="420" y2="300" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="500" y1="340" x2="500" y2="420" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="580" y1="480" x2="730" y2="480" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="420" y1="480" x2="280" y2="480" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="800" y1="340" x2="800" y2="440" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="800" y1="520" x2="800" y2="620" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="870" y1="480" x2="1020" y2="480" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1100" y1="520" x2="1100" y2="620" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1100" y1="700" x2="1100" y2="780" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1020" y1="840" x2="280" y2="840" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1100" y1="900" x2="1100" y2="940" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<line x1="1020" y1="1000" x2="280" y2="1000" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="583" y="471.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Yes</text>
+<text x="417" y="496.4" text-anchor="end" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">No</text>
+<text x="1017" y="856.4" text-anchor="end" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Yes</text>
+<text x="1106" y="913.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">No</text>
+</svg>

@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1450" viewBox="0 -10 900 1450" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>Standard 3 -Tier Application</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#1b1f24"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#1b1f24"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#1b1f24"/>
+</marker>
+</defs>
+<rect x="0" y="-10" width="900" height="1450" fill="#ffffff"/>
+<rect x="20" y="20" width="860" height="260" rx="6" fill="#e6e6e6" stroke="#b3b3b3" stroke-width="1.5"/>
+<rect x="20" y="10" width="860" height="20" rx="10" fill="#f5f5f5" stroke="#b3b3b3" stroke-width="1.5"/>
+<line x1="445" y1="30" x2="455" y2="10" stroke="#b3b3b3" stroke-width="1.5"/>
+<text x="235" y="23.3" text-anchor="middle" font-size="11" font-weight="700">DNS</text>
+<text x="665" y="23.3" text-anchor="middle" font-size="11" font-weight="700">VPN</text>
+<text x="40" y="54.8" text-anchor="start" font-size="16" font-weight="700">End User DMZ</text>
+<rect x="20" y="300" width="860" height="270" rx="6" fill="#e6e6e6" stroke="#b3b3b3" stroke-width="1.5"/>
+<rect x="20" y="290" width="860" height="20" rx="10" fill="#f5f5f5" stroke="#b3b3b3" stroke-width="1.5"/>
+<text x="450" y="303.3" text-anchor="middle" font-size="11" font-weight="700">Global Traffic Management</text>
+<text x="40" y="334.8" text-anchor="start" font-size="16" font-weight="700">Cloudflare</text>
+<rect x="20" y="590" width="860" height="270" rx="6" fill="#e6e6e6" stroke="#b3b3b3" stroke-width="1.5"/>
+<rect x="20" y="580" width="860" height="20" rx="10" fill="#f5f5f5" stroke="#b3b3b3" stroke-width="1.5"/>
+<text x="450" y="593.3" text-anchor="middle" font-size="11" font-weight="700">Load Balanced</text>
+<text x="40" y="624.8" text-anchor="start" font-size="16" font-weight="700">Perimiter</text>
+<rect x="20" y="880" width="860" height="260" rx="6" fill="#e6e6e6" stroke="#b3b3b3" stroke-width="1.5"/>
+<text x="40" y="904.8" text-anchor="start" font-size="16" font-weight="700">Application Tier</text>
+<rect x="20" y="1160" width="860" height="260" rx="6" fill="#e6e6e6" stroke="#b3b3b3" stroke-width="1.5"/>
+<text x="40" y="1184.8" text-anchor="start" font-size="16" font-weight="700">Restricted</text>
+<rect x="40" y="70" width="260" height="190" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<line x1="40" y1="120" x2="300" y2="120" stroke="#82b366" stroke-width="1.5"/>
+<line x1="40" y1="220" x2="300" y2="220" stroke="#82b366" stroke-width="1.5"/>
+<text x="52" y="104.8" text-anchor="start" font-size="16" font-weight="700">Angular Web Application</text>
+<circle cx="57" cy="140" r="2.5"/>
+<text x="68" y="143.9" text-anchor="start" font-size="13" font-weight="400">Diagram Creation</text>
+<circle cx="57" cy="160" r="2.5"/>
+<text x="68" y="163.9" text-anchor="start" font-size="13" font-weight="400">Export Diagram</text>
+<circle cx="57" cy="180" r="2.5"/>
+<text x="68" y="183.9" text-anchor="start" font-size="13" font-weight="400">Upload Diagram</text>
+<circle cx="57" cy="200" r="2.5"/>
+<text x="68" y="203.9" text-anchor="start" font-size="13" font-weight="400">Edit Diagram</text>
+<rect x="52" y="228" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="55" y="231" width="18" height="18" href="data:… 786 bytes"/>
+<rect x="82" y="228" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="85" y="231" width="18" height="18" href="data:… 1326 bytes"/>
+<rect x="112" y="228" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="115" y="231" width="18" height="18" href="data:… 1450 bytes"/>
+<rect x="142" y="228" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="145" y="231" width="18" height="18" href="data:… 1194 bytes"/>
+<rect x="172" y="228" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="175" y="231" width="18" height="18" href="data:… 942 bytes"/>
+<rect x="40" y="360" width="260" height="190" rx="6" fill="#f8cecc" stroke="#b85450" stroke-width="1.5"/>
+<line x1="40" y1="410" x2="300" y2="410" stroke="#b85450" stroke-width="1.5"/>
+<line x1="40" y1="510" x2="300" y2="510" stroke="#b85450" stroke-width="1.5"/>
+<rect x="40" y="350" width="260" height="20" rx="10" fill="#f5f5f5" stroke="#b85450" stroke-width="1.5"/>
+<text x="170" y="363.3" text-anchor="middle" font-size="11" font-weight="700">HTTPS</text>
+<text x="52" y="394.8" text-anchor="start" font-size="16" font-weight="700">Global Traffic Manager</text>
+<circle cx="57" cy="430" r="2.5"/>
+<text x="68" y="433.9" text-anchor="start" font-size="13" font-weight="400">Human Verification</text>
+<rect x="40" y="650" width="260" height="190" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<line x1="40" y1="700" x2="300" y2="700" stroke="#82b366" stroke-width="1.5"/>
+<line x1="40" y1="800" x2="300" y2="800" stroke="#82b366" stroke-width="1.5"/>
+<rect x="40" y="640" width="260" height="20" rx="10" fill="#f5f5f5" stroke="#82b366" stroke-width="1.5"/>
+<line x1="165" y1="660" x2="175" y2="640" stroke="#82b366" stroke-width="1.5"/>
+<text x="105" y="653.3" text-anchor="middle" font-size="11" font-weight="700">HTTPS</text>
+<text x="235" y="653.3" text-anchor="middle" font-size="11" font-weight="700">Reverse Proxy</text>
+<text x="52" y="684.8" text-anchor="start" font-size="16" font-weight="700">HTTP Server</text>
+<circle cx="57" cy="720" r="2.5"/>
+<text x="68" y="723.9" text-anchor="start" font-size="13" font-weight="400">Host Static Files</text>
+<rect x="52" y="808" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="55" y="811" width="18" height="18" href="data:… 1126 bytes"/>
+<rect x="82" y="808" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="85" y="811" width="18" height="18" href="data:… 858 bytes"/>
+<rect x="112" y="808" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="115" y="811" width="18" height="18" href="data:… 806 bytes"/>
+<rect x="142" y="808" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="145" y="811" width="18" height="18" href="data:… 786 bytes"/>
+<rect x="256" y="808" width="32" height="24" rx="12" fill="#f5f5f5" stroke="#82b366" stroke-width="1.5"/>
+<text x="272" y="823.9" text-anchor="middle" font-size="13" font-weight="700">4+</text>
+<rect x="40" y="930" width="260" height="190" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+<line x1="40" y1="980" x2="300" y2="980" stroke="#82b366" stroke-width="1.5"/>
+<line x1="40" y1="1080" x2="300" y2="1080" stroke="#82b366" stroke-width="1.5"/>
+<rect x="40" y="920" width="260" height="20" rx="10" fill="#f5f5f5" stroke="#82b366" stroke-width="1.5"/>
+<text x="170" y="933.3" text-anchor="middle" font-size="11" font-weight="700">HTTPS</text>
+<text x="52" y="964.8" text-anchor="start" font-size="16" font-weight="700">Backend Application</text>
+<circle cx="57" cy="1000" r="2.5"/>
+<text x="68" y="1003.9" text-anchor="start" font-size="13" font-weight="400">CRUD Operations for Diagrams</text>
+<rect x="52" y="1088" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="55" y="1091" width="18" height="18" href="data:… 674 bytes"/>
+<rect x="82" y="1088" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="85" y="1091" width="18" height="18" href="data:… 1126 bytes"/>
+<rect x="112" y="1088" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="115" y="1091" width="18" height="18" href="data:… 858 bytes"/>
+<rect x="142" y="1088" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="145" y="1091" width="18" height="18" href="data:… 1434 bytes"/>
+<rect x="172" y="1088" width="24" height="24" rx="4" fill="#ffffff" stroke="#82b366" stroke-width="1.5"/>
+<image x="175" y="1091" width="18" height="18" href="data:… 1246 bytes"/>
+<rect x="224" y="1088" width="64" height="24" rx="12" fill="#f5f5f5" stroke="#82b366" stroke-width="1.5"/>
+<text x="256" y="1103.9" text-anchor="middle" font-size="13" font-weight="700">50–100</text>
+<rect x="40" y="1210" width="260" height="190" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+<line x1="40" y1="1260" x2="300" y2="1260" stroke="#d6b656" stroke-width="1.5"/>
+<line x1="40" y1="1360" x2="300" y2="1360" stroke="#d6b656" stroke-width="1.5"/>
+<rect x="40" y="1200" width="260" height="20" rx="10" fill="#f5f5f5" stroke="#d6b656" stroke-width="1.5"/>
+<text x="170" y="1213.3" text-anchor="middle" font-size="11" font-weight="700">TCP</text>
+<text x="52" y="1244.8" text-anchor="start" font-size="16" font-weight="700">Database</text>
+<circle cx="57" cy="1280" r="2.5"/>
+<text x="68" y="1283.9" text-anchor="start" font-size="13" font-weight="400">Diagrams</text>
+<circle cx="57" cy="1300" r="2.5"/>
+<text x="68" y="1303.9" text-anchor="start" font-size="13" font-weight="400">Diagram History</text>
+<rect x="52" y="1368" width="24" height="24" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.5"/>
+<image x="55" y="1371" width="18" height="18" href="data:… 674 bytes"/>
+<rect x="82" y="1368" width="24" height="24" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.5"/>
+<image x="85" y="1371" width="18" height="18" href="data:… 1042 bytes"/>
+<rect x="112" y="1368" width="24" height="24" rx="4" fill="#ffffff" stroke="#d6b656" stroke-width="1.5"/>
+<image x="115" y="1371" width="18" height="18" href="data:… 918 bytes"/>
+<rect x="264" y="1368" width="24" height="24" rx="12" fill="#f5f5f5" stroke="#d6b656" stroke-width="1.5"/>
+<text x="276" y="1383.9" text-anchor="middle" font-size="13" font-weight="700">5</text>
+</svg>
