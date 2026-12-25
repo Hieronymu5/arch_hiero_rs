@@ -927,6 +927,53 @@ fn pill(rect: egui::Rect) -> Vec<egui::Pos2> {
 
 /// With a perspective shown, the elements faded for not having it, and those badged, each with
 /// its perspective and how opaque its badge is.
+/// The parts of `outer` that none of `holes` covers, as rectangles that meet without
+/// overlapping, so filling them all with one see-through colour shows no seams: `outer` cut
+/// by every edge of the holes into cells, each kept unless a hole covers it, and the cells
+/// left in a row joined.
+fn uncovered(outer: egui::Rect, holes: &[egui::Rect]) -> Vec<egui::Rect> {
+    let cuts = |lo: f32, hi: f32, edges: &mut dyn Iterator<Item = f32>| {
+        let mut at: Vec<f32> = std::iter::once(lo)
+            .chain(edges.filter(|v| *v > lo && *v < hi))
+            .chain(std::iter::once(hi))
+            .collect();
+        at.sort_by(f32::total_cmp);
+        at.dedup();
+        at
+    };
+    let xs = cuts(
+        outer.min.x,
+        outer.max.x,
+        &mut holes.iter().flat_map(|h| [h.min.x, h.max.x]),
+    );
+    let ys = cuts(
+        outer.min.y,
+        outer.max.y,
+        &mut holes.iter().flat_map(|h| [h.min.y, h.max.y]),
+    );
+    let mut cells = Vec::new();
+    for row in ys.windows(2) {
+        let mut run: Option<(f32, f32)> = None;
+        for column in xs.windows(2) {
+            let middle = Pos2::new(
+                f32::midpoint(column[0], column[1]),
+                f32::midpoint(row[0], row[1]),
+            );
+            if holes.iter().any(|h| h.contains(middle)) {
+                if let Some((from, to)) = run.take() {
+                    cells.push(egui::Rect::from_x_y_ranges(from..=to, row[0]..=row[1]));
+                }
+            } else {
+                run = Some(run.map_or((column[0], column[1]), |(from, _)| (from, column[1])));
+            }
+        }
+        if let Some((from, to)) = run {
+            cells.push(egui::Rect::from_x_y_ranges(from..=to, row[0]..=row[1]));
+        }
+    }
+    cells
+}
+
 type PerspectiveMarks<'a, T> = (Vec<&'a Laid<T>>, Vec<(&'a Laid<T>, Perspective, f32)>);
 
 /// The zoom, as a percentage, at or below which the diagram is shown zoomed out, where a type
@@ -1481,8 +1528,28 @@ impl<T: DiagramView> Editor<T> {
         let (faded, badged) = self.marks_of(name, displayed, hidden, now);
         let paper = ui.visuals().extreme_bg_color;
         for element in faded {
-            let drawn = xf.rect(T::drawn_rect(&self.eng, element));
-            painter.rect_filled(drawn.expand(2.0), 4, paper.gamma_multiply(0.7));
+            let drawn = xf.rect(T::drawn_rect(&self.eng, element)).expand(2.0);
+            // What's drawn over it, such as the components an application holds, fades or
+            // not on its own, as its perspective says, so the fade leaves it out.
+            let index = displayed
+                .iter()
+                .position(|e| e.id() == element.id())
+                .unwrap_or(displayed.len());
+            let above: Vec<egui::Rect> = displayed[index + 1..]
+                .iter()
+                .map(|e| xf.rect(T::drawn_rect(&self.eng, e)))
+                .filter(|r| r.intersects(drawn))
+                .collect();
+            let color = paper.gamma_multiply(0.7);
+            if above.is_empty() {
+                painter.rect_filled(drawn, 4, color);
+            } else {
+                let mut mesh = egui::Mesh::default();
+                for cell in uncovered(drawn, &above) {
+                    mesh.add_colored_rect(cell, color);
+                }
+                painter.add(egui::Shape::mesh(mesh));
+            }
         }
         let colors = palette(ui);
         // In the arrows' text's font and size, scaled with the zoom as it is.
@@ -4863,6 +4930,31 @@ pub fn forget_field(ui: &Ui, id: Id) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_fade_leaves_out_what_is_drawn_over_it_in_cells_that_dont_overlap() {
+        let r = |x0: f32, y0: f32, x1: f32, y1: f32| {
+            egui::Rect::from_min_max(Pos2::new(x0, y0), Pos2::new(x1, y1))
+        };
+        let outer = r(0.0, 0.0, 100.0, 60.0);
+        assert_eq!(uncovered(outer, &[]), vec![outer]);
+        // Two components side by side in an application, and one reaching out of it.
+        let holes = [
+            r(10.0, 20.0, 40.0, 50.0),
+            r(60.0, 20.0, 90.0, 50.0),
+            r(80.0, -10.0, 120.0, 5.0),
+        ];
+        let cells = uncovered(outer, &holes);
+        let area: f32 = cells.iter().map(egui::Rect::area).sum();
+        let covered = 2.0 * 30.0 * 30.0 + 20.0 * 5.0;
+        assert!((area - (outer.area() - covered)).abs() < 0.01, "{area}");
+        for (i, a) in cells.iter().enumerate() {
+            assert!(holes.iter().all(|h| !h.intersects(a.shrink(0.01))));
+            for b in &cells[i + 1..] {
+                assert!(!a.shrink(0.01).intersects(*b), "{a:?} {b:?}");
+            }
+        }
+    }
 
     #[test]
     fn the_grid_cycles_through_dots_lines_and_none_reading_a_hidden_grid_as_none() {
