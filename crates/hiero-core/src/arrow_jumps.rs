@@ -15,6 +15,9 @@ const MIN_OTHER_END_MARGIN: f64 = 4.0;
 /// The least sine of the angle between crossing pieces (about 14.5°), so nearly parallel lines
 /// don't jump.
 const MIN_CROSSING_SIN: f64 = 0.25;
+/// How near a corner two lines may meet and be taken as touching there, not crossing, in
+/// pixels: such as where one leaves a trunk it shares with another.
+const CORNER_TOUCH: f64 = 1.0;
 /// How near two crossings on one piece are taken as the same one, in pixels.
 const DEDUPE_DISTANCE: f64 = 1.5;
 /// How many straight pieces each curve is taken as, to find where it crosses.
@@ -131,6 +134,11 @@ pub fn crossings(
                     let Some((t, u)) = intersect(seg_a, seg_b) else {
                         continue;
                     };
+                    // Where one turns on the other, as when it leaves a trunk they share, they
+                    // touch without crossing.
+                    if at_corner(seg_a, t) || at_corner(seg_b, u) {
+                        continue;
+                    }
                     let at_a = seg_a.start + t * seg_a.len;
                     let at_b = seg_b.start + u * seg_b.len;
                     let clear = |own: f64, own_total: f64, other: f64, other_total: f64| {
@@ -157,6 +165,12 @@ pub fn crossings(
         }
     }
     hits
+}
+
+/// Whether `t` along `seg` is at one of its corners: an end of a piece between corners.
+fn at_corner(seg: &Segment, t: f64) -> bool {
+    matches!(seg.origin, Origin::Corner)
+        && (t * seg.len < CORNER_TOUCH || (1.0 - t) * seg.len < CORNER_TOUCH)
 }
 
 fn bounds_overlap(a: Rect, b: Rect) -> bool {
@@ -675,6 +689,35 @@ mod tests {
                 .iter()
                 .all(Option::is_none)
         );
+    }
+
+    #[test]
+    fn lines_leaving_a_trunk_they_share_dont_jump_where_they_part() {
+        // Both leave the left of a box, run left together, and turn down to boxes below: the
+        // nearer one turns on the farther one's line, which goes on.
+        let from = Point::new(300.0, 100.0);
+        let far = build_arrow_geometry(
+            from,
+            Side::Left,
+            Point::new(0.0, 300.0),
+            Side::Top,
+            Routing::Elbow,
+            &[],
+            None,
+        );
+        let near = build_arrow_geometry(
+            from,
+            Side::Left,
+            Point::new(150.0, 300.0),
+            Side::Top,
+            Routing::Elbow,
+            &[],
+            None,
+        );
+        assert!(jumped(&[&far, &near], 0.0).iter().all(Option::is_none));
+        // A line crossing that trunk still jumps.
+        let down = arrow((220.0, 0.0), (220.0, 300.0), Routing::Straight, &[]);
+        assert!(jumped(&[&far, &down], 0.0)[0].is_some());
     }
 
     #[test]
