@@ -49,6 +49,9 @@ scripts/
   run.sh                   runs the app, first cleaning target/ when it's over 10 GB
   bundle-macos.sh          builds target/bundle/ArchHiero.app with both binaries
   extract-tech-stack.py    regenerates the tech stack from the prototype
+  check.sh                 every CI check, printing only failures
+  prototype-changes.sh     the prototype's commits since docs/prototype-sync.md
+tools/arch-diagrams/       generates this app's own architecture as an Arch Hiero diagram zip
 docs/                      each diagram type's spec
 ```
 
