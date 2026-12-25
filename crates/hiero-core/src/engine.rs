@@ -343,6 +343,12 @@ pub trait DiagramType: Sized + 'static {
     /// The same for an arrow, checked by `check_file_arrow`.
     const ARROW_CHECKED_KEYS: &'static [&'static str] = &[];
 
+    /// The `ELEMENT_CHECKED_KEYS` an element of `kind` can have, such as only a conceptual
+    /// entity's attributes: all of them, unless the type says otherwise.
+    fn element_checked_keys(_kind: Self::Kind) -> &'static [&'static str] {
+        Self::ELEMENT_CHECKED_KEYS
+    }
+
     /// Checks what an element in a file has beyond the common fields and its `file_fields`:
     /// the `ELEMENT_CHECKED_KEYS`. `at` names it, for the message, such as "“Booking”".
     fn check_file_element(
@@ -486,6 +492,18 @@ pub trait DiagramType: Sized + 'static {
         _measure: &dyn MeasureText,
     ) -> Size {
         info.size()
+    }
+
+    /// The size an element grows to while it's laid out, past its stored or natural size,
+    /// without changing either, as the diagram's `settings` ask: such as an entity showing its
+    /// attributes, which shrinks back when they're hidden. Unset means none.
+    fn minimum_size(
+        _settings: &DiagramSettings,
+        _element: &El<Self>,
+        _info: &'static KindInfo<Self::Kind>,
+        _measure: &dyn MeasureText,
+    ) -> Option<Size> {
+        None
     }
 
     /// The height of a container's header, above what it holds: its kind's, unless the type
@@ -1287,6 +1305,8 @@ impl<T: DiagramType> Engine<T> {
     pub fn set_settings(&mut self, settings: DiagramSettings) {
         if settings != self.settings {
             self.settings = settings;
+            // What's shown can change sizes, such as entities' attributes.
+            self.relayout();
             self.changes += 1;
         }
     }
@@ -2825,11 +2845,17 @@ impl<T: DiagramType> Engine<T> {
                 let info = T::info(el.kind);
                 let size = T::natural_size(el, info, self.measure);
                 let is_container = T::holds_elements(el, info);
+                // A resized element keeps its stored size, growing while the type asks.
+                let least = T::minimum_size(&self.settings, el, info, self.measure);
                 let rect = Rect::new(
                     el.x,
                     el.y,
-                    el.width.unwrap_or(size.width),
-                    el.height.unwrap_or(size.height),
+                    el.width
+                        .unwrap_or(size.width)
+                        .max(least.map_or(0.0, |s| s.width)),
+                    el.height
+                        .unwrap_or(size.height)
+                        .max(least.map_or(0.0, |s| s.height)),
                 );
                 Sized {
                     el,

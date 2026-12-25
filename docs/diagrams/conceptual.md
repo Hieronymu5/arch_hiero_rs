@@ -104,6 +104,22 @@ says its cardinality, and while editing the toolbar offers a Relationship dropdo
 small, beside its line style. Moved onto other ends, an arrow keeps only what they allow, and a
 file is refused when an arrow that doesn't join two entities has an `entityRelation`.
 
+An entity has **Attributes** (`attributes`), in order: each a name (at most 80 characters), a
+type in any words (`type`, at most 80, such as `string`, `uuid`, or `DiagramTag[]`), and
+whether it's required (`required`, left out when optional). Its properties list them, each
+with Name and Type side by side, Required, buttons that move it up and down, and Remove, then
+Add Attribute; a row with no name, no type, and not required is left out, and one with a type
+or ticked Required needs a name. While the diagram shows them (`showEntityAttributes`, left
+out when false), an entity with attributes draws its name and description at its top, a line
+under them, then a row for each: `name: type` when required, its name bold, and `name?: type`
+when not, lighter, in a font 0.78 times its name's (at least 10 px), on lines 1.45 times as
+tall, a row wider than the box cut short with "…". It grows as wide as its widest row (to 400
+px) and tall enough for them all, on the grid, without changing its stored size, and can't be
+resized smaller than that. They're shown or hidden by Settings' Appearance, or the toolbar's
+Entity Attributes button: while editing, with the diagram's look (one undo step), and while
+viewing, after Download, for now only, the diagram unchanged. Both are offered only while an
+entity has attributes. Both exports draw them as the canvas does.
+
 Removing an element removes its arrows. Removing a domain, application, or component keeps
 what it holds on the diagram, outside it, with its arrows; anything nested deeper stays in its
 own container.
@@ -254,3 +270,4 @@ Rust shape: `Element<ConceptualKind, ConceptualProps>`, where `ConceptualKind` i
 - [x] Where two arrows cross, one hops over the other on a 6 px semicircle (a horizontal piece over a vertical one, else the one drawn later), on the canvas and in SVG; close crossings share one flat-topped bridge, and none come within 14 px of an arrow's ends. draw.io: `jumpStyle=arc;jumpSize=6`
 - [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, after a Color scheme dropdown (the scheme the colors are, or Custom, by its four key colors; choosing one sets every color), each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
 - [x] Relationships between entities: one to one (a plain line), one to many (a dot at its target), or many to many (a dot at each end), in the properties panel, the toolbar, both exports, files, and the MCP server
+- [x] Entity attributes: in the properties panel, drawn in the entity while the diagram shows them (Settings, and the toolbar while editing or, for now, viewing), growing it to fit, in both exports, files, and the MCP server (`attributes` in an entity's props, `showEntityAttributes` on update_diagram_details)

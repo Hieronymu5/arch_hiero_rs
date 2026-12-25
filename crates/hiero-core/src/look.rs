@@ -210,6 +210,9 @@ pub struct Look {
     pub figure_badge: Option<ArrowTag>,
     /// A C4 element's type under its name, such as "[Container: Java]".
     pub type_line: Option<String>,
+    /// A box's attribute rows, under its name and a line, such as a conceptual entity's
+    /// while its diagram shows them. Empty means it draws none.
+    pub attributes: Vec<crate::entity_attributes::EntityAttribute>,
 }
 
 impl Look {
@@ -238,6 +241,7 @@ impl Look {
             figure_text: None,
             figure_badge: None,
             type_line: None,
+            attributes: Vec::new(),
         }
     }
 }
@@ -1370,6 +1374,18 @@ pub fn draw_element(
                 FIGURE_NAME,
                 Anchor::Middle,
             ));
+            nodes
+        }
+        Shape::Box if !look.attributes.is_empty() => {
+            let paint = Paint::fill_stroke(
+                look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
+                border.clone(),
+                weight.width(),
+            );
+            let (divider, text) =
+                crate::entity_attributes::draw_rows(element, &look.attributes, &border, measure);
+            let mut nodes = vec![Node::rect(element.rect, 6.0, paint), divider];
+            nodes.extend(colored(text, look.text_color.as_ref()));
             nodes
         }
         Shape::Box | Shape::Cloud => {

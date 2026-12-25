@@ -3,6 +3,7 @@
 use egui::Ui;
 use hiero_core::archimate::LinePreview;
 use hiero_core::engine::{Conn, DiagramType, Dir, Engine, Laid, validate_length};
+use hiero_core::entity_attributes::EntityAttribute;
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::ArrowText;
@@ -387,6 +388,16 @@ impl DiagramView for Conceptual {
                 }
             });
         }
+        if kind == ConceptualKind::Entity
+            && let Some(attributes) = attributes_field(
+                ui,
+                cx.field_id(element.id(), "attributes"),
+                &element.el.props.attributes,
+            )
+        {
+            with.props.attributes = attributes;
+            field = Some("attributes");
+        }
         let parent = cx.parent_field(ui, element, false);
         if parent.is_some() {
             field = Some("parent");
@@ -596,6 +607,118 @@ fn font_sizes(current: u32) -> Vec<(u32, String)> {
         .into_iter()
         .map(|s| (s, format!("{s} px")))
         .collect()
+}
+
+/// An entity's attributes, in order: for each, its name and type side by side, Required,
+/// buttons that move it up and down, and Remove; then Add Attribute. What's typed is kept as a
+/// draft, and the attributes change whenever it can be kept: a row with no name, no type, and
+/// not required is left out, and one with a type or required needs a name. Returns the new
+/// attributes when they change.
+fn attributes_field(
+    ui: &mut Ui,
+    id: egui::Id,
+    current: &[EntityAttribute],
+) -> Option<Vec<EntityAttribute>> {
+    use hiero_core::entity_attributes::{problem, tidy};
+    ui.add_space(5.0);
+    widgets::properties_heading(ui, "Attributes");
+    let mut rows: Vec<EntityAttribute> = ui
+        .data(|d| d.get_temp(id))
+        .filter(|draft: &Vec<EntityAttribute>| {
+            // A draft that could be kept but isn't what the entity has, such as after Undo, is
+            // forgotten.
+            problem(draft).is_some() || tidy(draft.clone()) == current
+        })
+        .unwrap_or_else(|| current.to_vec());
+    let mut changed = false;
+    let mut moved: Option<(usize, usize)> = None;
+    let mut removed = None;
+    let count = rows.len();
+    for (i, row) in rows.iter_mut().enumerate() {
+        let number = i + 1;
+        let shown = if row.name.trim().is_empty() {
+            number.to_string()
+        } else {
+            row.name.trim().to_owned()
+        };
+        ui.group(|ui| {
+            ui.columns(2, |columns| {
+                let mut data_type = row.data_type.clone().unwrap_or_default();
+                for (column, label, text, hint) in [
+                    (0, "Name", &mut row.name, "e.g. id"),
+                    (1, "Type", &mut data_type, "e.g. string"),
+                ] {
+                    let ui = &mut columns[column];
+                    widgets::label(ui, label, false);
+                    let field = ui.add(
+                        egui::TextEdit::singleline(text)
+                            .id(id.with((i, label)))
+                            .hint_text(hint)
+                            .desired_width(f32::INFINITY),
+                    );
+                    field.widget_info(|| {
+                        egui::WidgetInfo::labeled(
+                            egui::Role::TextInput,
+                            true,
+                            format!("Attribute {number} {}", label.to_lowercase()),
+                        )
+                    });
+                    changed |= field.changed();
+                }
+                row.data_type = Some(data_type).filter(|t| !t.is_empty());
+            });
+            ui.horizontal(|ui| {
+                changed |= ui.checkbox(&mut row.required, "Required").changed();
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if ui
+                        .button("Remove")
+                        .on_hover_text(format!("Remove attribute {shown}"))
+                        .clicked()
+                    {
+                        removed = Some(i);
+                    }
+                    for (label, to, enabled) in
+                        [("↓", i + 1, i + 1 < count), ("↑", i.wrapping_sub(1), i > 0)]
+                    {
+                        let hint = if label == "↑" { "up" } else { "down" };
+                        let button = ui
+                            .add_enabled(enabled, egui::Button::new(label))
+                            .on_hover_text(format!("Move attribute {shown} {hint}"));
+                        if button.clicked() {
+                            moved = Some((i, to));
+                        }
+                    }
+                });
+            });
+        });
+    }
+    if let Some((from, to)) = moved {
+        rows.swap(from, to);
+        changed = true;
+    }
+    if let Some(i) = removed {
+        rows.remove(i);
+        changed = true;
+    }
+    ui.add_space(widgets::FIELD_GAP);
+    if ui.button("Add Attribute").clicked() {
+        rows.push(EntityAttribute {
+            name: String::new(),
+            data_type: None,
+            required: false,
+        });
+    }
+    let said = problem(&rows);
+    if let Some(said) = &said {
+        ui.label(
+            egui::RichText::new(said)
+                .color(widgets::error_color(ui))
+                .small(),
+        );
+    }
+    let kept = tidy(rows.clone());
+    ui.data_mut(|d| d.insert_temp(id, rows));
+    (changed && said.is_none() && kept != current).then_some(kept)
 }
 
 #[cfg(test)]

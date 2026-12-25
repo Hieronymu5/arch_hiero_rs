@@ -459,6 +459,7 @@ fn view_controls(
     editor: &mut dyn DiagramEditor,
     diagram_type: hiero_core::model::DiagramTypeId,
     look: &dyn Fn() -> crate::format_bar::DiagramLook,
+    attributes: Option<bool>,
     restyle: &mut Option<crate::format_bar::Restyle>,
 ) -> Option<&'static str> {
     use hiero_core::model::DiagramTypeId;
@@ -547,11 +548,20 @@ fn view_controls(
     } else {
         perspective_button_width(ui, perspective.as_deref()) + GAP
     };
+    // Viewing a conceptual diagram whose entities have attributes, the Entity Attributes
+    // button, which shows or hides them for now. While editing it's with the diagram's look.
+    let viewed_attributes = attributes.filter(|_| viewing);
+    let attributes_width = if viewed_attributes.is_some() {
+        BUTTON.x + GAP
+    } else {
+        0.0
+    };
     let width = exports_width
         + GAP
         + GROUP_GAP
         + grid_width
         + tag_width
+        + attributes_width
         + perspective_width
         + BUTTON.x
         + GAP
@@ -656,6 +666,11 @@ fn view_controls(
                     name_width,
                     &tag_font,
                 );
+            }
+            if let Some(shown) = viewed_attributes
+                && let Some(change) = crate::format_bar::entity_attributes_button(ui, shown)
+            {
+                *restyle = Some(change);
             }
             if !perspectives.is_empty() {
                 perspective_button(ui, editor, &perspectives, perspective.as_deref());
@@ -2654,6 +2669,14 @@ impl App {
             );
             ui.checkbox(&mut self.form.domain_letters, "Show domain letters");
         }
+        if let Some(shown) = &mut self.form.entity_attributes {
+            ui.add_space(14.0);
+            field_label(ui, "Entity attributes", false);
+            ui.label(
+                RichText::new("Lists each entity's attributes inside it, under its name.").weak(),
+            );
+            ui.checkbox(shown, "Show entity attributes");
+        }
         if !ops.color_fields().is_empty() {
             ui.add_space(14.0);
             field_label(ui, "Colors", false);
@@ -2875,13 +2898,15 @@ impl App {
                     // editing, the help, and the zoom; and the diagram's type between.
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let diagram_type = open.record.meta.diagram_type;
+                        let attributes = crate::app::shown_entity_attributes(open);
                         let record = &open.record;
-                        let look = || crate::app::diagram_look(record);
+                        let look = || crate::app::diagram_look(record, attributes);
                         if let Some(export) = view_controls(
                             ui,
                             open.editor.as_mut(),
                             diagram_type,
                             &look,
+                            attributes,
                             &mut restyle,
                         ) {
                             action = Some(export);
@@ -2987,6 +3012,10 @@ impl App {
             c4: crate::structurizr_tab::C4Form::of(&open.record),
             domain_letters: open.record.fields.get(crate::app::DOMAIN_LETTERS)
                 == Some(&serde_json::Value::Bool(true)),
+            entity_attributes: crate::app::has_entity_attributes(&open.record).then(|| {
+                open.record.fields.get(crate::app::SHOW_ENTITY_ATTRIBUTES)
+                    == Some(&serde_json::Value::Bool(true))
+            }),
             removed: open.removals.clone(),
             from_viewing,
         };

@@ -157,6 +157,12 @@ pub fn look_of(eng: &Engine<Conceptual>, element: &Laid<Conceptual>) -> LookElem
             },
             fill,
             text_color,
+            // An entity's rows, while the diagram shows them.
+            attributes: if shape == Shape::Box {
+                crate::rules::shown_attributes(eng.settings(), &element.el).to_vec()
+            } else {
+                Vec::new()
+            },
             ..Look::new(shape)
         },
         rect: element.rect,
@@ -732,6 +738,46 @@ mod tests {
         assert_eq!(xml.matches("endArrow=oval;endFill=1").count(), 2);
         assert_eq!(xml.matches("startArrow=oval;startFill=1").count(), 1);
         assert!(xml.contains("endArrow=none;endFill=0"));
+    }
+
+    #[test]
+    fn an_entity_lists_its_attributes_only_while_the_diagram_shows_them() {
+        let elements = serde_json::from_value(serde_json::json!([
+            { "id": "e1", "kind": "entity", "label": "Order", "x": 40, "y": 40,
+              "attributes": [
+                  { "name": "id", "type": "uuid", "required": true },
+                  { "name": "note", "type": "string" },
+              ] },
+        ]))
+        .unwrap();
+        let mut e = Engine::<Conceptual>::new(elements, Vec::new(), DiagramColors::default())
+            .with_measure(&ESTIMATE);
+        let hidden = e.layout()[0].rect;
+        let svg = scene_to_svg("Test", &scene(&e));
+        assert!(!svg.contains(">uuid<") && !svg.contains(": uuid"));
+        let mut settings = e.settings().clone();
+        settings.fields.insert(
+            hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES.into(),
+            serde_json::Value::Bool(true),
+        );
+        e.set_settings(settings);
+        // It grows to fit them, on the grid, keeping its stored size.
+        let shown = e.layout()[0].rect;
+        assert!(shown.height > hidden.height, "{shown:?} over {hidden:?}");
+        assert_eq!(shown.height % 20.0, 0.0);
+        assert_eq!(e.elements()[0].height, None);
+        let svg = scene_to_svg("Test", &scene(&e));
+        // A required name bold, then its type; an optional one lighter, with a question mark.
+        assert!(svg.contains(r#"font-weight="600">id</text>"#), "{svg}");
+        assert!(svg.contains(">: uuid</text>"));
+        assert!(svg.contains(">note</text>"));
+        assert!(svg.contains(">?: string</text>"));
+        assert!(svg.contains(r#"opacity="0.78""#));
+        // The line under its name.
+        assert!(svg.contains(r#"opacity="0.55""#));
+        let xml = to_drawio(&e, "Test", None, None);
+        assert!(xml.contains("&lt;b&gt;id&lt;/b&gt;: uuid"), "{xml}");
+        assert!(xml.contains("opacity: 0.78&quot;&gt;note?: string"));
     }
 
     #[test]

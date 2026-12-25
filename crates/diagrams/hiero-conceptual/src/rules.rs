@@ -3,9 +3,10 @@
 
 use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::engine::{
-    Child, Conn, Created, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, Placement,
-    ResizeLimits, descendant_ids, validate_label, validate_length,
+    Child, Conn, Created, DiagramSettings, DiagramType, El, Engine, LabelPart, Laid, MovableLabel,
+    Placement, ResizeLimits, descendant_ids, validate_label, validate_length,
 };
+use hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
 use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
 use hiero_core::geometry::{GRID, Size};
@@ -163,6 +164,50 @@ pub fn described_box_height(
         Some(description_size(name_size)),
     );
     on_grid(text + 16.0)
+}
+
+/// Whether the diagram shows its entities' attributes.
+pub fn shows_attributes(settings: &DiagramSettings) -> bool {
+    settings.flag(SHOW_ENTITY_ATTRIBUTES)
+}
+
+/// The attributes `element` draws: an entity's, while the diagram shows them.
+pub fn shown_attributes<'a>(
+    settings: &DiagramSettings,
+    element: &'a El<Conceptual>,
+) -> &'a [hiero_core::entity_attributes::EntityAttribute] {
+    if element.kind == ConceptualKind::Entity && shows_attributes(settings) {
+        &element.props.attributes
+    } else {
+        &[]
+    }
+}
+
+/// The size an entity needs to show its attributes, while the diagram shows them.
+pub fn entity_attributes_size(
+    settings: &DiagramSettings,
+    element: &El<Conceptual>,
+    info: &'static KindInfo<ConceptualKind>,
+    measure: &dyn MeasureText,
+) -> Option<Size> {
+    let attributes = shown_attributes(settings, element);
+    if attributes.is_empty() {
+        return None;
+    }
+    let name_size = f64::from(element.props.font_size_of(element.kind));
+    let text = hiero_core::entity_attributes::EntityText {
+        label: &element.label,
+        description: element.description.as_deref(),
+        name_size,
+        description_size: description_size(name_size),
+        attributes,
+    };
+    Some(hiero_core::entity_attributes::size_for(
+        &text,
+        info.size(),
+        element.width,
+        measure,
+    ))
 }
 
 /// Whether an arrow from `source` to `target` joins two entities, a relationship with a
@@ -378,18 +423,55 @@ impl DiagramType for Conceptual {
         }
     }
 
-    const ELEMENT_CHECKED_KEYS: &'static [&'static str] = &["perspectives"];
+    const ELEMENT_CHECKED_KEYS: &'static [&'static str] = &["perspectives", "attributes"];
 
-    /// Any element can have perspectives, each with a name of its own.
+    /// Only an entity has attributes.
+    fn element_checked_keys(kind: ConceptualKind) -> &'static [&'static str] {
+        if kind == ConceptualKind::Entity {
+            Self::ELEMENT_CHECKED_KEYS
+        } else {
+            &["perspectives"]
+        }
+    }
+
+    /// Any element can have perspectives, each with a name of its own, and an entity its
+    /// attributes, each with a name.
     fn check_file_element(
-        _kind: ConceptualKind,
+        kind: ConceptualKind,
         element: &serde_json::Map<String, serde_json::Value>,
         at: &str,
     ) -> Result<(), String> {
-        hiero_core::perspectives::check_perspectives(
-            &hiero_core::file_check::Fields::new(at, element),
-            true,
-        )
+        let fields = hiero_core::file_check::Fields::new(at, element);
+        hiero_core::perspectives::check_perspectives(&fields, true)?;
+        if kind == ConceptualKind::Entity {
+            hiero_core::entity_attributes::check_attributes(&fields)?;
+        }
+        Ok(())
+    }
+
+    /// Whether it shows its entities' attributes: `true`, or left out.
+    fn check_file_diagram(
+        diagram: &serde_json::Map<String, serde_json::Value>,
+        _elements: &[serde_json::Value],
+    ) -> Result<(), String> {
+        match diagram.get(SHOW_ENTITY_ATTRIBUTES) {
+            None | Some(serde_json::Value::Bool(true)) => Ok(()),
+            Some(_) => Err(format!(
+                "The diagram: “{SHOW_ENTITY_ATTRIBUTES}” must be true, or left out when it's \
+                 false."
+            )),
+        }
+    }
+
+    /// While the diagram shows them, an entity with attributes grows to fit them, as wide as
+    /// its widest row and tall enough for them all.
+    fn minimum_size(
+        settings: &DiagramSettings,
+        element: &El<Self>,
+        info: &'static KindInfo<ConceptualKind>,
+        measure: &dyn MeasureText,
+    ) -> Option<Size> {
+        entity_attributes_size(settings, element, info, measure)
     }
 
     fn normalized_arrow(arrow: ConceptualArrow) -> ConceptualArrow {
@@ -449,6 +531,12 @@ impl DiagramType for Conceptual {
     /// as an application does.
     fn resize_limits(eng: &Engine<Self>, element: &Laid<Self>) -> ResizeLimits {
         let mut limits = eng.base_resize_limits(element);
+        if let Some(least) =
+            entity_attributes_size(eng.settings(), &element.el, element.info, eng.measure())
+        {
+            limits.min_size.width = limits.min_size.width.max(least.width);
+            limits.min_size.height = limits.min_size.height.max(least.height);
+        }
         if element.info.min_size.is_some() && is_described_box(&element.el) {
             limits.min_size.height = limits.min_size.height.max(MIN_ELEMENT_SIZE.height);
         }
@@ -866,7 +954,25 @@ impl DiagramType for Conceptual {
             element.description.as_deref().unwrap_or_default(),
             DESCRIPTION_MAX,
         )?;
-        validate_font_size(element.props.font_size_of(element.kind))
+        validate_font_size(element.props.font_size_of(element.kind))?;
+        let attributes = &element.props.attributes;
+        if element.kind != ConceptualKind::Entity && !attributes.is_empty() {
+            return Err("Only an entity has attributes.".into());
+        }
+        if attributes.iter().any(|a| a.name.trim().is_empty()) {
+            return Err("Enter a name for every attribute.".into());
+        }
+        hiero_core::entity_attributes::problem(attributes).map_or(Ok(()), Err)
+    }
+
+    /// An entity showing its attributes says how many.
+    fn hidden_details(eng: &Engine<Self>, element: &Laid<Self>) -> String {
+        let base = eng.base_hidden_details(element);
+        match shown_attributes(eng.settings(), &element.el).len() {
+            0 => base,
+            1 => format!("{base}, 1 attribute"),
+            n => format!("{base}, {n} attributes"),
+        }
     }
 
     fn validate_arrow(arrow: &ConceptualArrow) -> Result<(), String> {

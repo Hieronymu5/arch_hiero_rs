@@ -2,6 +2,7 @@
 
 use hiero_core::archimate::RelationEnd;
 use hiero_core::arrow_path::Routing;
+use hiero_core::entity_attributes::EntityAttribute;
 use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::geometry::{Point, Size};
 use hiero_core::look::DiagramColors;
@@ -89,6 +90,9 @@ pub struct ConceptualProps {
     /// viewed from one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub perspectives: Vec<Perspective>,
+    /// An entity's attributes, in order, drawn in it while the diagram shows them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub attributes: Vec<EntityAttribute>,
 }
 
 impl ConceptualProps {

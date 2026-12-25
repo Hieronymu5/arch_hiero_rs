@@ -82,6 +82,27 @@ pub struct OpenDiagram {
     /// Sub diagrams removed in Settings while editing, deleted when Save keeps the changes and
     /// forgotten on Cancel.
     pub removals: Vec<RemovedSubDiagram>,
+    /// While viewing, whether a conceptual diagram's entities' attributes are shown for now,
+    /// in place of what the diagram says, from the toolbar. Forgotten when editing starts.
+    pub view_attributes: Option<bool>,
+}
+
+impl OpenDiagram {
+    /// The diagram's settings as the editor draws them: the record's, with the attributes
+    /// shown or hidden for now while viewing.
+    pub fn shown_settings(&self) -> hiero_core::engine::DiagramSettings {
+        let mut settings = self.record.settings();
+        if let Some(shown) = self.view_attributes.filter(|_| self.editor.viewing()) {
+            if shown {
+                settings
+                    .fields
+                    .insert(SHOW_ENTITY_ATTRIBUTES.into(), serde_json::Value::Bool(true));
+            } else {
+                settings.fields.remove(SHOW_ENTITY_ATTRIBUTES);
+            }
+        }
+        settings
+    }
 }
 
 /// A dialog over the page.
@@ -234,6 +255,7 @@ pub struct RemovedSubDiagram {
 
 /// An ArchiMate diagram's field saying it shows its elements' domain letters.
 pub const DOMAIN_LETTERS: &str = "showDomainLetters";
+pub use hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
 
 /// The fields of the Add diagram and Settings forms.
 #[derive(Debug, Clone, Default)]
@@ -264,6 +286,9 @@ pub struct DetailsForm {
     pub c4: crate::structurizr_tab::C4Form,
     /// Whether an ArchiMate diagram shows each element's domain letter.
     pub domain_letters: bool,
+    /// For a conceptual diagram whose entities have attributes, whether it shows them; None
+    /// for any other, which offers no choice.
+    pub entity_attributes: Option<bool>,
     /// The sub diagrams removed, deleted when the diagram's changes are saved.
     pub removed: Vec<RemovedSubDiagram>,
     /// Whether Settings was opened while viewing, to go back to viewing when nothing's changed.
@@ -608,6 +633,7 @@ impl App {
             zoom_restored: false,
             edit_start: None,
             removals: Vec::new(),
+            view_attributes: None,
         })
     }
 
@@ -716,7 +742,7 @@ impl App {
         }
         open.editor.set_colors(&open.record.colors);
         open.editor.set_line_weight(open.record.line_weight());
-        open.editor.set_settings(open.record.settings());
+        open.editor.set_settings(open.shown_settings());
         open.editor.set_tags(&open.record.tags, &open.record.scenes);
         open.editor.set_fields(&open.record.fields);
         open.editor.set_meta(
@@ -774,8 +800,14 @@ impl App {
         if let Some(open) = &mut self.open {
             if open.editor.viewing() {
                 open.edit_start = None;
-            } else if open.edit_start.is_none() {
-                open.edit_start = Some(DiagramSnapshot::of(&open.record));
+            } else {
+                if open.edit_start.is_none() {
+                    open.edit_start = Some(DiagramSnapshot::of(&open.record));
+                }
+                // Attributes shown or hidden while viewing are only for then.
+                if open.view_attributes.take().is_some() {
+                    open.editor.set_settings(open.record.settings());
+                }
             }
         }
     }
@@ -1121,6 +1153,15 @@ impl App {
             let fields = form.c4.fields(record.subtype(), &ids);
             record.fields = fields;
         }
+        if let Some(shown) = form.entity_attributes {
+            if shown {
+                record
+                    .fields
+                    .insert(SHOW_ENTITY_ATTRIBUTES.into(), serde_json::Value::Bool(true));
+            } else {
+                record.fields.remove(SHOW_ENTITY_ATTRIBUTES);
+            }
+        }
         if record.meta.diagram_type == DiagramTypeId::Archimate {
             if form.domain_letters {
                 record
@@ -1223,6 +1264,7 @@ impl App {
             open.editor.set_colors(&open.record.colors);
             open.editor.set_line_weight(open.record.line_weight());
             open.editor.set_fields(&open.record.fields);
+            open.editor.set_settings(open.shown_settings());
             open.editor.set_meta(
                 &open.record.meta.name,
                 open.record.meta.description.as_deref(),
@@ -1243,6 +1285,15 @@ impl App {
     /// step: its line thickness, kept in a C4 model's workspace, or its colours.
     pub fn restyle(&mut self, restyle: crate::format_bar::Restyle) {
         use crate::format_bar::Restyle;
+        // While viewing, attributes are shown or hidden only for now.
+        if let Restyle::EntityAttributes(shown) = restyle
+            && let Some(open) = &mut self.open
+            && open.editor.viewing()
+        {
+            open.view_attributes = Some(shown);
+            open.editor.set_settings(open.shown_settings());
+            return;
+        }
         let Some(open) = &self.open else {
             return;
         };
@@ -1280,6 +1331,15 @@ impl App {
                     record.fields.remove(DOMAIN_LETTERS);
                 }
             }
+            Restyle::EntityAttributes(shown) => {
+                if shown {
+                    record
+                        .fields
+                        .insert(SHOW_ENTITY_ATTRIBUTES.into(), serde_json::Value::Bool(true));
+                } else {
+                    record.fields.remove(SHOW_ENTITY_ATTRIBUTES);
+                }
+            }
         }
         if DiagramSnapshot::of(&record) == before {
             return;
@@ -1291,7 +1351,7 @@ impl App {
         open.editor.set_colors(&open.record.colors);
         open.editor.set_line_weight(open.record.line_weight());
         open.editor.set_fields(&open.record.fields);
-        open.editor.set_settings(open.record.settings());
+        open.editor.set_settings(open.shown_settings());
         let stack = self.undo_stack(&id);
         stack.break_group();
         stack.push(before);
@@ -2148,9 +2208,32 @@ impl ExportFormat {
     }
 }
 
+/// Whether `record` is a conceptual diagram with an entity that has attributes.
+pub fn has_entity_attributes(record: &StoredDiagram) -> bool {
+    record.meta.diagram_type == DiagramTypeId::Conceptual
+        && record.content.elements.iter().any(|e| {
+            e.kind == "entity"
+                && e.props
+                    .get("attributes")
+                    .and_then(serde_json::Value::as_array)
+                    .is_some_and(|a| !a.is_empty())
+        })
+}
+
+/// Whether `open`'s entities' attributes are drawn, while it's a conceptual diagram with
+/// some; None otherwise.
+pub fn shown_entity_attributes(open: &OpenDiagram) -> Option<bool> {
+    has_entity_attributes(&open.record).then(|| open.shown_settings().flag(SHOW_ENTITY_ATTRIBUTES))
+}
+
 /// What the toolbar offers of `record`'s own look while nothing is selected: its line
-/// thickness, a C4 model's from its workspace, and a conceptual diagram's every colour.
-pub fn diagram_look(record: &StoredDiagram) -> crate::format_bar::DiagramLook {
+/// thickness, a C4 model's from its workspace, and a conceptual diagram's every colour; and
+/// `entity_attributes`, whether its entities' attributes are shown (see
+/// [`shown_entity_attributes`]).
+pub fn diagram_look(
+    record: &StoredDiagram,
+    entity_attributes: Option<bool>,
+) -> crate::format_bar::DiagramLook {
     let line_weight = if record.meta.diagram_type == DiagramTypeId::C4Model {
         let workspace = hiero_registry::c4_model::workspace_of(record);
         hiero_core::structurizr::model::display::display_of(&workspace).line_weight
@@ -2163,6 +2246,7 @@ pub fn diagram_look(record: &StoredDiagram) -> crate::format_bar::DiagramLook {
             .then(|| hiero_core::color_schemes::colors_with(&record.colors)),
         domain_letters: (record.meta.diagram_type == DiagramTypeId::Archimate)
             .then(|| record.fields.get(DOMAIN_LETTERS) == Some(&serde_json::Value::Bool(true))),
+        entity_attributes,
     }
 }
 
@@ -2332,7 +2416,7 @@ mod tests {
             LineWeight::Thick
         );
         assert_eq!(
-            diagram_look(&app.open.as_ref().unwrap().record).line_weight,
+            diagram_look(&app.open.as_ref().unwrap().record, None).line_weight,
             LineWeight::Thick
         );
         // The same again changes nothing, so isn't a step.

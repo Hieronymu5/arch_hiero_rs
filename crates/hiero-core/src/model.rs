@@ -218,6 +218,7 @@ impl DiagramTypeId {
             Self::C4 => &["compact", "structurizrView"],
             Self::C4Model => &["workspace"],
             Self::Archimate => &["showDomainLetters"],
+            Self::Conceptual => &["showEntityAttributes"],
             _ => &[],
         }
     }

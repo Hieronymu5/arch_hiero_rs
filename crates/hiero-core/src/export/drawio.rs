@@ -1040,6 +1040,27 @@ pub fn diagram_to_drawio(
                     &geometry,
                 )
             }
+            Shape::Box if !look.attributes.is_empty() => {
+                // Its name and description over a line, then a row for each attribute.
+                let border = look.border_color.as_deref().unwrap_or(&colors.borders);
+                let html = crate::entity_attributes::drawio_html(e, &look.attributes, border);
+                let style = rounded(own_border())
+                    .set("verticalAlign", "top")
+                    .set("align", "left")
+                    .num("spacing", 0.0)
+                    .num("spacingTop", 2.0)
+                    .num("spacingBottom", 2.0)
+                    .set("fillColor", look.fill.as_deref().unwrap_or(BOX_FILL))
+                    .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT))
+                    .num("fontSize", look.name_size.unwrap_or(16.0));
+                cell(
+                    e.id.as_str(),
+                    &escape_xml(&html),
+                    &style.build(),
+                    &parent,
+                    &geometry,
+                )
+            }
             Shape::Box | Shape::Cloud => {
                 // A bold name, with any description under it in a smaller regular font, keeping
                 // its line breaks.

@@ -13,6 +13,7 @@ pub mod color_schemes;
 pub mod count;
 pub mod dark;
 pub mod engine;
+pub mod entity_attributes;
 pub mod export;
 pub mod figures;
 pub mod file;

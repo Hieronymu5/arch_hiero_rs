@@ -980,7 +980,7 @@ fn check_element<'a, T: DiagramType>(
                 | "tags"
         ) || (info.has_description && k == "description")
             || fields.iter().chain(more).any(|f| f.key == k)
-            || T::ELEMENT_CHECKED_KEYS.contains(&k)
+            || T::element_checked_keys(info.kind).contains(&k)
     };
     if let Some(key) = first_unknown(object, allowed) {
         return Err(at(format!("“{key}” isn’t a field {} has.", a(info.label))));

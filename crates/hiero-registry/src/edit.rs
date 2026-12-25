@@ -1263,6 +1263,57 @@ mod tests {
     }
 
     #[test]
+    fn agents_give_entities_attributes_and_take_them_away() {
+        let diagram = new_diagram(DiagramTypeId::Conceptual, "C", None);
+        let edits = parse(json!([
+            {"op": "add_element", "ref": "order", "kind": "entity", "label": "Order",
+             "props": {"attributes": [{"name": "id", "type": "uuid", "required": true},
+                                      {"name": "note"}]}}
+        ]));
+        let outcome = ops(DiagramTypeId::Conceptual)
+            .apply(&diagram, &edits)
+            .unwrap();
+        let order = &outcome.content.elements[0];
+        assert_eq!(
+            order.props.get("attributes"),
+            Some(&json!([{"name": "id", "type": "uuid", "required": true}, {"name": "note"}]))
+        );
+        let mut after = diagram.clone();
+        after.content = outcome.content.clone();
+        let cleared = parse(json!([
+            {"op": "update_element", "id": order.id.0, "props": {"attributes": []}}
+        ]));
+        let outcome = ops(DiagramTypeId::Conceptual)
+            .apply(&after, &cleared)
+            .unwrap();
+        assert_eq!(outcome.content.elements[0].props.get("attributes"), None);
+        let nameless = parse(json!([
+            {"op": "add_element", "kind": "entity", "label": "Line",
+             "props": {"attributes": [{"name": " ", "type": "uuid"}]}}
+        ]));
+        let error = ops(DiagramTypeId::Conceptual)
+            .apply(&diagram, &nameless)
+            .unwrap_err();
+        assert!(
+            error.message.contains("Enter a name for every attribute."),
+            "{}",
+            error.message
+        );
+        let application = parse(json!([
+            {"op": "add_element", "kind": "application", "label": "CRM",
+             "props": {"attributes": [{"name": "id"}]}}
+        ]));
+        let error = ops(DiagramTypeId::Conceptual)
+            .apply(&diagram, &application)
+            .unwrap_err();
+        assert!(
+            error.message.contains("Only an entity has attributes."),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
     fn a_persons_arrows_start_manual() {
         let diagram = new_diagram(DiagramTypeId::Conceptual, "C", None);
         let edits = parse(json!([

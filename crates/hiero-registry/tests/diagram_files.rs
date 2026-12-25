@@ -1253,3 +1253,68 @@ fn only_a_relationship_between_two_entities_has_an_entity_relation() {
         "The arrow from “Order” to “Billing”: An Entity can’t have an arrow to a Process."
     );
 }
+
+#[test]
+fn an_entity_has_attributes_and_its_diagram_shows_them() {
+    let with = |f: Value| -> Value {
+        let mut f = f;
+        set(
+            "/diagram/elements/5",
+            "attributes",
+            json!([{"name": "id", "type": "uuid", "required": true}, {"name": "note"}]),
+        )(&mut f);
+        set(D, "showEntityAttributes", json!(true))(&mut f);
+        f
+    };
+    // Kept as it is, and written back the same.
+    let file = with(conceptual());
+    let diagram = diagram_from_file(&file).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(
+        diagram.fields.get("showEntityAttributes"),
+        Some(&json!(true))
+    );
+    assert_eq!(
+        diagram.content.elements[5].props.get("attributes"),
+        Some(&json!([{"name": "id", "type": "uuid", "required": true}, {"name": "note"}]))
+    );
+    assert_eq!(
+        refused(
+            conceptual(),
+            set("/diagram/elements/2", "attributes", json!([{"name": "id"}]))
+        ),
+        "“CRM”: “attributes” isn’t a field an Application has."
+    );
+    assert_eq!(
+        refused(
+            conceptual(),
+            set("/diagram/elements/5", "attributes", json!([]))
+        ),
+        "“Order”: “attributes” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(
+            conceptual(),
+            set(
+                "/diagram/elements/5",
+                "attributes",
+                json!([{"type": "uuid"}])
+            )
+        ),
+        "“Order” attribute 1: Enter the attribute’s name."
+    );
+    assert_eq!(
+        refused(
+            conceptual(),
+            set(
+                "/diagram/elements/5",
+                "attributes",
+                json!([{"name": "x".repeat(81)}])
+            )
+        ),
+        "“Order” attribute 1: An attribute’s name must be 80 characters or fewer."
+    );
+    assert_eq!(
+        refused(conceptual(), set(D, "showEntityAttributes", json!(false))),
+        "The diagram: “showEntityAttributes” must be true, or left out when it's false."
+    );
+}

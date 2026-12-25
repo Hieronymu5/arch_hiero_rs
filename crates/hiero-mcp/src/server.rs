@@ -175,6 +175,11 @@ pub struct DetailsParams {
     /// its top-left corner. A diagram's JSON has it in "showDomainLetters", left out when false.
     #[serde(default)]
     pub show_domain_letters: Option<bool>,
+    /// A conceptual diagram showing each entity's attributes inside it, under its name, the
+    /// entity growing to fit them. A diagram's JSON has it in "showEntityAttributes", left out
+    /// when false.
+    #[serde(default)]
+    pub show_entity_attributes: Option<bool>,
     /// How a C4 diagram is exported as a Structurizr view, replacing what it has: {key?
     /// (letters, digits, hyphens, underscores), environment? (a deployment diagram's, such as
     /// "Live"), scopeId? (the id of the system, or for a component diagram the container, it's
@@ -773,7 +778,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr), or whether an ArchiMate diagram shows domain letters. Its type can't be changed."
+        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr), whether an ArchiMate diagram shows domain letters, or whether a conceptual diagram shows its entities' attributes. Its type can't be changed."
     )]
     pub async fn update_diagram_details(
         &self,
@@ -831,6 +836,19 @@ impl HieroServer {
                         .insert("showDomainLetters".into(), Value::Bool(true));
                 } else {
                     d.fields.remove("showDomainLetters");
+                }
+            }
+            if let Some(show) = p.show_entity_attributes {
+                if d.meta.diagram_type != DiagramTypeId::Conceptual {
+                    return Err(StoreError::Corrupt(
+                        "Only a conceptual diagram shows entity attributes.".into(),
+                    ));
+                }
+                if show {
+                    d.fields
+                        .insert("showEntityAttributes".into(), Value::Bool(true));
+                } else {
+                    d.fields.remove("showEntityAttributes");
                 }
             }
             if let Some(view) = &p.structurizr_view {

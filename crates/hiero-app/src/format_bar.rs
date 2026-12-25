@@ -376,6 +376,9 @@ pub struct DiagramLook {
     pub colors: Option<BTreeMap<String, String>>,
     /// Whether an ArchiMate diagram shows its elements' domain letters; None for another type.
     pub domain_letters: Option<bool>,
+    /// Whether a conceptual diagram shows its entities' attributes, while one has any; None
+    /// otherwise.
+    pub entity_attributes: Option<bool>,
 }
 
 /// A change to the diagram's look from the toolbar.
@@ -386,6 +389,9 @@ pub enum Restyle {
     Colors(BTreeMap<String, String>),
     /// An ArchiMate diagram's domain letters shown or hidden.
     DomainLetters(bool),
+    /// A conceptual diagram's entities' attributes shown or hidden: for the diagram while it's
+    /// edited, and only for now while it's viewed.
+    EntityAttributes(bool),
 }
 
 /// A colour scheme dot's size, and how far along each next one is, overlapping the last.
@@ -407,7 +413,20 @@ pub fn look_width(look: &DiagramLook) -> f32 {
     } else {
         0.0
     };
-    scheme + letters + WEIGHT_WIDTH + GROUP_GAP + GAP + 1.0 + 2.0 * DIVIDER_MARGIN + GAP
+    let attributes = if look.entity_attributes.is_some() {
+        BUTTON.x + GROUP_GAP + GAP
+    } else {
+        0.0
+    };
+    scheme
+        + letters
+        + attributes
+        + WEIGHT_WIDTH
+        + GROUP_GAP
+        + GAP
+        + 1.0
+        + 2.0 * DIVIDER_MARGIN
+        + GAP
 }
 
 /// Shows the controls for `look`, a conceptual diagram's colour scheme, then the line
@@ -450,6 +469,12 @@ pub fn show_look(ui: &mut Ui, look: &DiagramLook) -> Option<Restyle> {
             .clicked()
         {
             chosen = Some(Restyle::DomainLetters(!shown));
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some(shown) = look.entity_attributes {
+        if let Some(restyle) = entity_attributes_button(ui, shown) {
+            chosen = Some(restyle);
         }
         ui.add_space(GROUP_GAP);
     }
@@ -842,4 +867,35 @@ fn routing_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32, rou
             lines(painter, center, color, &[&curve, head]);
         }
     }
+}
+
+/// The Entity Attributes button, shaded while they're shown: a box with a line under its
+/// name and two rows, as an entity showing them. Returns the change when it's clicked.
+pub fn entity_attributes_button(ui: &mut Ui, shown: bool) -> Option<Restyle> {
+    let button = quiet_button(
+        ui,
+        BUTTON,
+        "Entity Attributes",
+        true,
+        Some(shown),
+        |p, c, col| {
+            // The prototype's 20 × 20 icon, at 18 points.
+            let at = |x: f32, y: f32| c + egui::vec2((x - 10.0) * 0.9, (y - 10.0) * 0.9);
+            let outline = egui::Rect::from_min_max(at(2.5, 3.0), at(17.5, 17.0));
+            p.rect_stroke(
+                outline,
+                1.8,
+                egui::Stroke::new(1.4, col),
+                egui::StrokeKind::Middle,
+            );
+            let thin = egui::Stroke::new(1.2, col);
+            p.line_segment([at(2.5, 7.5), at(17.5, 7.5)], thin);
+            p.line_segment([at(5.5, 10.75), at(14.5, 10.75)], thin);
+            p.line_segment([at(5.5, 13.75), at(12.0, 13.75)], thin);
+        },
+    );
+    button
+        .on_hover_text("Entity Attributes: show or hide the attributes inside entities")
+        .clicked()
+        .then_some(Restyle::EntityAttributes(!shown))
 }
