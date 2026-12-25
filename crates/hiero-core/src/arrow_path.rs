@@ -55,12 +55,126 @@ impl Routing {
     }
 }
 
-/// An arrow's line style and its corners, as an arrow's properties keep them.
+/// An arrow's line style, its corners, and where its ends are pinned, as an arrow's properties
+/// keep them.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct ArrowRoute {
     pub routing: Routing,
     /// The corners the line passes through, in canvas pixels, in order from its start.
     pub vertices: Vec<Point>,
+    /// Where its start was moved to on its element's border, if it was.
+    pub source_anchor: Option<ConnectionAnchor>,
+    /// Where its end was moved to on its element's border, if it was.
+    pub target_anchor: Option<ConnectionAnchor>,
+}
+
+impl ArrowRoute {
+    /// Whether it has corners or an end moved along a border, which Reset Route takes away.
+    pub fn is_shaped(&self) -> bool {
+        !self.vertices.is_empty() || self.source_anchor.is_some() || self.target_anchor.is_some()
+    }
+
+    /// Where `end` is pinned, if it is.
+    pub fn anchor(&self, end: End) -> Option<ConnectionAnchor> {
+        match end {
+            End::From => self.source_anchor,
+            End::To => self.target_anchor,
+        }
+    }
+
+    /// This route with `end` pinned at `anchor`.
+    #[must_use]
+    pub fn with_anchor(mut self, end: End, anchor: ConnectionAnchor) -> Self {
+        match end {
+            End::From => self.source_anchor = Some(anchor),
+            End::To => self.target_anchor = Some(anchor),
+        }
+        self
+    }
+}
+
+/// Where an arrow's end was moved to on its element's border: a side, and how far along it,
+/// from 0 at its top or left to 1 at its bottom or right. In files, `sourceAnchor` and
+/// `targetAnchor`; left out, the end goes where the arrow is routed.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct ConnectionAnchor {
+    pub side: Side,
+    pub offset: f64,
+}
+
+/// How near an element's box the pointer must be, dragging an arrow's end, to move the end
+/// along its border.
+pub const ANCHOR_MARGIN: f64 = 24.0;
+
+/// The point on `rect`'s border that `anchor` names, and its side.
+pub fn anchor_point_on_rect(rect: Rect, anchor: ConnectionAnchor) -> (Point, Side) {
+    let t = anchor.offset.clamp(0.0, 1.0);
+    let point = match anchor.side {
+        Side::Top => Point::new(round2(rect.x + rect.width * t), rect.y),
+        Side::Bottom => Point::new(round2(rect.x + rect.width * t), rect.bottom()),
+        Side::Left => Point::new(rect.x, round2(rect.y + rect.height * t)),
+        Side::Right => Point::new(rect.right(), round2(rect.y + rect.height * t)),
+    };
+    (point, anchor.side)
+}
+
+/// Where on `rect`'s border an arrow's end dragged to `pointer` goes: on the nearest side, at
+/// its middle within 6 px of it, else on a multiple of `snap_step` along it, clear of its
+/// corners.
+pub fn snap_anchor_on_rect(rect: Rect, pointer: Point, snap_step: f64) -> ConnectionAnchor {
+    let cx = pointer.x.clamp(rect.x, rect.right());
+    let cy = pointer.y.clamp(rect.y, rect.bottom());
+    let candidates = [
+        (
+            Side::Top,
+            (pointer.x - cx).hypot(pointer.y - rect.y),
+            cx - rect.x,
+            rect.width,
+        ),
+        (
+            Side::Bottom,
+            (pointer.x - cx).hypot(pointer.y - rect.bottom()),
+            cx - rect.x,
+            rect.width,
+        ),
+        (
+            Side::Left,
+            (pointer.x - rect.x).hypot(pointer.y - cy),
+            cy - rect.y,
+            rect.height,
+        ),
+        (
+            Side::Right,
+            (pointer.x - rect.right()).hypot(pointer.y - cy),
+            cy - rect.y,
+            rect.height,
+        ),
+    ];
+    let (side, _, local, span) = candidates
+        .into_iter()
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+        .unwrap_or(candidates[0]);
+    if span <= 0.0 {
+        return ConnectionAnchor { side, offset: 0.5 };
+    }
+    let inset = (span * 0.15).min(8.0);
+    let center = span / 2.0;
+    let mut local = local.clamp(inset, span - inset);
+    if (local - center).abs() <= 6.0 {
+        local = center;
+    } else if snap_step > 0.0 {
+        local = ((local / snap_step).round() * snap_step).clamp(inset, span - inset);
+    }
+    let offset = ((local / span).clamp(0.0, 1.0) * 1000.0).round() / 1000.0;
+    ConnectionAnchor { side, offset }
+}
+
+/// Whether `pointer` is inside `rect` or within `margin` of it.
+pub fn is_near_rect_perimeter(rect: Rect, pointer: Point, margin: f64) -> bool {
+    pointer.x >= rect.x - margin
+        && pointer.x <= rect.right() + margin
+        && pointer.y >= rect.y - margin
+        && pointer.y <= rect.bottom() + margin
 }
 
 /// The corner radius of an elbowed arrow.
@@ -102,6 +216,10 @@ pub type EndResolver = Arc<dyn Fn(End, Side, Point) -> Point + Send + Sync>;
 pub struct AnchorContext {
     pub source: Rect,
     pub target: Rect,
+    /// Where the arrow's start was moved to on `source`'s border, if it was.
+    pub source_anchor: Option<ConnectionAnchor>,
+    /// Where the arrow's end was moved to on `target`'s border, if it was.
+    pub target_anchor: Option<ConnectionAnchor>,
     pub resolve_end: Option<EndResolver>,
 }
 
@@ -110,7 +228,30 @@ impl AnchorContext {
         Self {
             source,
             target,
+            source_anchor: None,
+            target_anchor: None,
             resolve_end: None,
+        }
+    }
+
+    /// This context, with the ends pinned where `route` says.
+    #[must_use]
+    pub fn pinned(mut self, route: &ArrowRoute) -> Self {
+        self.source_anchor = route.source_anchor;
+        self.target_anchor = route.target_anchor;
+        self
+    }
+
+    /// Whether either end is pinned.
+    pub fn is_pinned(&self) -> bool {
+        self.source_anchor.is_some() || self.target_anchor.is_some()
+    }
+
+    /// The rect `end` is on.
+    pub fn rect(&self, end: End) -> Rect {
+        match end {
+            End::From => self.source,
+            End::To => self.target,
         }
     }
 
@@ -136,6 +277,8 @@ impl std::fmt::Debug for AnchorContext {
         f.debug_struct("AnchorContext")
             .field("source", &self.source)
             .field("target", &self.target)
+            .field("source_anchor", &self.source_anchor)
+            .field("target_anchor", &self.target_anchor)
             .field("resolve_end", &self.resolve_end.is_some())
             .finish()
     }
@@ -145,6 +288,8 @@ impl PartialEq for AnchorContext {
     fn eq(&self, other: &Self) -> bool {
         self.source == other.source
             && self.target == other.target
+            && self.source_anchor == other.source_anchor
+            && self.target_anchor == other.target_anchor
             && match (&self.resolve_end, &other.resolve_end) {
                 (None, None) => true,
                 (Some(a), Some(b)) => Arc::ptr_eq(a, b),
@@ -201,7 +346,7 @@ impl Bendable {
             from_side,
             to,
             to_side,
-            context,
+            context: context.map(|c| c.pinned(route)),
         };
         Self {
             geometry: base.geometry(route.routing, &route.vertices),
@@ -255,6 +400,9 @@ pub struct ArrowGeometry {
     pub start_toward: Point,
     /// The box the line fits in.
     pub bounds: Rect,
+    /// Whether an end was moved along its element's border, so even a straight line without
+    /// corners is drawn from its geometry.
+    pub pinned: bool,
 }
 
 /// An arrow's line ready to draw with heads: the path, and the short straight pieces at its
@@ -305,7 +453,7 @@ impl ArrowGeometry {
     /// Whether the arrow is drawn as a plain straight line, as arrows were before they had
     /// corners or other styles.
     pub fn is_plain(&self) -> bool {
-        self.routing == Routing::Straight && self.vertices.is_empty()
+        self.routing == Routing::Straight && self.vertices.is_empty() && !self.pinned
     }
 
     /// The points to give draw.io as the arrow's waypoints: an elbowed arrow's bends, or the
@@ -341,11 +489,13 @@ pub fn build_arrow_geometry(
     vertices: &[Point],
     context: Option<&AnchorContext>,
 ) -> ArrowGeometry {
-    match routing {
+    let mut geometry = match routing {
         Routing::Elbow => elbow_geometry(from, from_side, to, to_side, vertices, context),
         Routing::Curved => curved_geometry(from, from_side, to, to_side, vertices, context),
         Routing::Straight => straight_geometry(from, from_side, to, to_side, vertices, context),
-    }
+    };
+    geometry.pinned = context.is_some_and(AnchorContext::is_pinned);
+    geometry
 }
 
 // Where the ends go
@@ -364,6 +514,48 @@ fn side_coord(start: f64, span: f64, desired: f64) -> f64 {
 struct Anchored {
     point: Point,
     side: Side,
+}
+
+/// Where an end pinned at `anchor` on `rect` is drawn.
+fn pinned_end(rect: Rect, anchor: ConnectionAnchor, ctx: &AnchorContext, end: End) -> Anchored {
+    let (point, side) = anchor_point_on_rect(rect, anchor);
+    Anchored {
+        point: ctx.resolve(end, side, point),
+        side,
+    }
+}
+
+/// The ends of an arrow without corners when one or both are pinned: each pinned one where
+/// it was put, and an unpinned one `fallback` as routed, or, when `aim` says so, where the
+/// line from its element's centre towards the pinned end leaves it, as a straight line's does.
+fn pinned_ends(
+    (from, from_side): (Point, Side),
+    (to, to_side): (Point, Side),
+    ctx: &AnchorContext,
+    aim: bool,
+) -> (Anchored, Anchored) {
+    let start = match (ctx.source_anchor, ctx.target_anchor) {
+        (Some(a), _) => pinned_end(ctx.source, a, ctx, End::From),
+        (None, Some(b)) if aim => {
+            let toward = anchor_point_on_rect(ctx.target, b).0;
+            ray_anchored_end(ctx.source, toward, (from, from_side), ctx, End::From)
+        }
+        _ => Anchored {
+            point: from,
+            side: from_side,
+        },
+    };
+    let end = match ctx.target_anchor {
+        Some(b) => pinned_end(ctx.target, b, ctx, End::To),
+        None if aim && ctx.source_anchor.is_some() => {
+            ray_anchored_end(ctx.target, start.point, (to, to_side), ctx, End::To)
+        }
+        None => Anchored {
+            point: to,
+            side: to_side,
+        },
+    };
+    (start, end)
 }
 
 /// Where the line from `rect`'s centre towards `toward` leaves it.
@@ -520,6 +712,16 @@ fn straight_geometry(
     ctx: Option<&AnchorContext>,
 ) -> ArrowGeometry {
     if vertices.is_empty() {
+        if let Some(c) = ctx.filter(|c| c.is_pinned()) {
+            let (start, end) = pinned_ends((from, from_side), (to, to_side), c, true);
+            return plain_line(
+                Routing::Straight,
+                start.point,
+                start.side,
+                end.point,
+                end.side,
+            );
+        }
         return plain_line(Routing::Straight, from, from_side, to, to_side);
     }
     let (start, end) = ray_ends(from, from_side, to, to_side, vertices, ctx);
@@ -529,6 +731,7 @@ fn straight_geometry(
     let path = polyline_path(&polyline);
     let segment_spans = (0..polyline.len() - 1).collect();
     ArrowGeometry {
+        pinned: false,
         routing: Routing::Straight,
         from: start.point,
         to: end.point,
@@ -560,14 +763,20 @@ fn ray_ends(
 ) -> (Anchored, Anchored) {
     match ctx {
         Some(c) => (
-            ray_anchored_end(c.source, vertices[0], (from, from_side), c, End::From),
-            ray_anchored_end(
-                c.target,
-                vertices[vertices.len() - 1],
-                (to, to_side),
-                c,
-                End::To,
-            ),
+            match c.source_anchor {
+                Some(a) => pinned_end(c.source, a, c, End::From),
+                None => ray_anchored_end(c.source, vertices[0], (from, from_side), c, End::From),
+            },
+            match c.target_anchor {
+                Some(a) => pinned_end(c.target, a, c, End::To),
+                None => ray_anchored_end(
+                    c.target,
+                    vertices[vertices.len() - 1],
+                    (to, to_side),
+                    c,
+                    End::To,
+                ),
+            },
         ),
         None => (
             Anchored {
@@ -596,6 +805,7 @@ fn plain_line(
     to_side: Side,
 ) -> ArrowGeometry {
     ArrowGeometry {
+        pinned: false,
         routing,
         from,
         to,
@@ -864,6 +1074,7 @@ fn elbow_from_corners(
 ) -> ArrowGeometry {
     let corners = strip_collinear(&polyline);
     ArrowGeometry {
+        pinned: false,
         routing: Routing::Elbow,
         from,
         to,
@@ -893,18 +1104,30 @@ fn elbow_geometry(
     ctx: Option<&AnchorContext>,
 ) -> ArrowGeometry {
     if vertices.is_empty() {
+        if let Some(c) = ctx.filter(|c| c.is_pinned()) {
+            let (start, end) = pinned_ends((from, from_side), (to, to_side), c, false);
+            return auto_elbow_geometry(start.point, start.side, end.point, end.side, ctx);
+        }
         return auto_elbow_geometry(from, from_side, to, to_side, ctx);
     }
     let (mut start, mut end) = match ctx {
         Some(c) => (
-            orthogonal_anchored_end(c.source, vertices[0], (from, from_side), c, End::From),
-            orthogonal_anchored_end(
-                c.target,
-                vertices[vertices.len() - 1],
-                (to, to_side),
-                c,
-                End::To,
-            ),
+            match c.source_anchor {
+                Some(a) => pinned_end(c.source, a, c, End::From),
+                None => {
+                    orthogonal_anchored_end(c.source, vertices[0], (from, from_side), c, End::From)
+                }
+            },
+            match c.target_anchor {
+                Some(a) => pinned_end(c.target, a, c, End::To),
+                None => orthogonal_anchored_end(
+                    c.target,
+                    vertices[vertices.len() - 1],
+                    (to, to_side),
+                    c,
+                    End::To,
+                ),
+            },
         ),
         None => (
             Anchored {
@@ -919,7 +1142,7 @@ fn elbow_geometry(
     };
     // With one corner above or below both elements, leaving them across, leave by their tops
     // or bottoms instead, so the line runs across through the corner rather than doubling back.
-    if let (&[v], Some(c)) = (vertices, ctx) {
+    if let (&[v], Some(c)) = (vertices, ctx.filter(|c| !c.is_pinned())) {
         let (s, t) = (c.source, c.target);
         let above = v.y < s.y.min(t.y);
         let below = v.y > s.bottom().max(t.bottom());
@@ -1211,6 +1434,10 @@ fn curved_geometry(
     ctx: Option<&AnchorContext>,
 ) -> ArrowGeometry {
     if vertices.is_empty() {
+        if let Some(c) = ctx.filter(|c| c.is_pinned()) {
+            let (start, end) = pinned_ends((from, from_side), (to, to_side), c, false);
+            return default_curve(start.point, start.side, end.point, end.side);
+        }
         return default_curve(from, from_side, to, to_side);
     }
     let (start, end) = ray_ends(from, from_side, to, to_side, vertices, ctx);
@@ -1246,6 +1473,7 @@ fn curved_geometry(
         vertices[0]
     };
     ArrowGeometry {
+        pinned: false,
         routing: Routing::Curved,
         from: start.point,
         to: end.point,
@@ -1296,6 +1524,7 @@ fn default_curve(from: Point, from_side: Side, to: Point, to_side: Side) -> Arro
         (1..=CURVE_SAMPLES).map(|s| cubic_at(from, c1, c2, to, s as f64 / CURVE_SAMPLES as f64)),
     );
     ArrowGeometry {
+        pinned: false,
         routing: Routing::Curved,
         from,
         to,
@@ -1734,6 +1963,125 @@ mod tests {
 
     const SOURCE: Rect = Rect::new(80.0, 70.0, 120.0, 60.0);
     const TARGET: Rect = Rect::new(400.0, 170.0, 120.0, 60.0);
+
+    #[test]
+    fn an_anchor_names_a_point_along_a_side() {
+        let at = |side, offset| anchor_point_on_rect(SOURCE, ConnectionAnchor { side, offset }).0;
+        assert_eq!(at(Side::Top, 0.25), Point::new(110.0, 70.0));
+        assert_eq!(at(Side::Bottom, 1.0), Point::new(200.0, 130.0));
+        assert_eq!(at(Side::Left, 0.5), Point::new(80.0, 100.0));
+        assert_eq!(
+            at(Side::Right, 2.0),
+            Point::new(200.0, 130.0),
+            "kept on the side"
+        );
+    }
+
+    #[test]
+    fn a_dragged_end_snaps_along_the_nearest_side() {
+        let snap = |x, y| snap_anchor_on_rect(SOURCE, Point::new(x, y), BEND_SNAP);
+        // Near the middle of the top, it's on the middle.
+        assert_eq!(
+            snap(144.0, 60.0),
+            ConnectionAnchor {
+                side: Side::Top,
+                offset: 0.5
+            }
+        );
+        // Elsewhere, on the half grid along the side: 33 px along the right side is 30.
+        assert_eq!(
+            snap(230.0, 103.0),
+            ConnectionAnchor {
+                side: Side::Right,
+                offset: 0.5
+            }
+        );
+        assert_eq!(
+            snap(195.0, 140.0),
+            ConnectionAnchor {
+                side: Side::Bottom,
+                offset: 0.917
+            }
+        );
+        // Clear of the corners: 8 px from them, then on the half grid.
+        assert_eq!(
+            snap(70.0, 75.0),
+            ConnectionAnchor {
+                side: Side::Left,
+                offset: 0.167
+            }
+        );
+        assert_eq!(
+            snap_anchor_on_rect(SOURCE, Point::new(70.0, 75.0), 0.0),
+            ConnectionAnchor {
+                side: Side::Left,
+                offset: 0.133
+            }
+        );
+        assert!(is_near_rect_perimeter(
+            SOURCE,
+            Point::new(56.0, 70.0),
+            ANCHOR_MARGIN
+        ));
+        assert!(!is_near_rect_perimeter(
+            SOURCE,
+            Point::new(55.0, 70.0),
+            ANCHOR_MARGIN
+        ));
+    }
+
+    #[test]
+    fn a_pinned_end_is_where_it_was_put_and_the_other_aims_at_it() {
+        let base = BaseRoute {
+            from: Point::new(200.0, 100.0),
+            from_side: Side::Right,
+            to: Point::new(400.0, 200.0),
+            to_side: Side::Left,
+            context: Some(AnchorContext::new(SOURCE, TARGET).pinned(&ArrowRoute {
+                target_anchor: Some(ConnectionAnchor {
+                    side: Side::Top,
+                    offset: 0.5,
+                }),
+                ..ArrowRoute::default()
+            })),
+        };
+        let straight = base.geometry(Routing::Straight, &[]);
+        assert!(!straight.is_plain(), "drawn from its geometry");
+        assert_eq!(straight.to, Point::new(460.0, 170.0));
+        assert_eq!(straight.to_side, Side::Top);
+        // The start leaves the source on the line from its centre to the pinned end.
+        assert_eq!(straight.from_side, Side::Right);
+        assert_eq!(straight.from.x, 200.0);
+        assert!(straight.from.y > 100.0 && straight.from.y < 130.0);
+        // An elbowed line runs into the top, keeping its start as routed.
+        let elbow = base.geometry(Routing::Elbow, &[]);
+        assert_eq!(elbow.from, Point::new(200.0, 100.0));
+        assert_eq!(elbow.to, Point::new(460.0, 170.0));
+        assert_eq!(elbow.to_side, Side::Top);
+        // With corners, too.
+        let bent = base.geometry(Routing::Straight, &[Point::new(300.0, 40.0)]);
+        assert_eq!(bent.to, Point::new(460.0, 170.0));
+        // Unpinned, it's a plain line.
+        let plain = BaseRoute {
+            context: Some(AnchorContext::new(SOURCE, TARGET)),
+            ..base
+        };
+        assert!(plain.geometry(Routing::Straight, &[]).is_plain());
+    }
+
+    #[test]
+    fn anchors_are_kept_in_files_by_side_and_offset() {
+        let anchor = ConnectionAnchor {
+            side: Side::Bottom,
+            offset: 0.25,
+        };
+        let json = serde_json::to_value(anchor).unwrap();
+        assert_eq!(json, serde_json::json!({"side": "bottom", "offset": 0.25}));
+        assert_eq!(
+            serde_json::from_value::<ConnectionAnchor>(json).unwrap(),
+            anchor
+        );
+    }
 
     fn ctx() -> AnchorContext {
         AnchorContext::new(SOURCE, TARGET)

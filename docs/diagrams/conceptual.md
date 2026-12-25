@@ -66,10 +66,19 @@ description) and 20 px of padding around their children.
   With corners, each end meets the side of its element facing the nearest corner. When both
   ends move by the same amount, such as when they're moved together, their container is, or a
   type's rules shift them (a lane or zone moved), the corners go with them, while dragging too;
-  an arrow ending on another one counts as moved when that one does. *Reset route*
-  takes them all away. SVG draws the line as drawn; draw.io gets `orthogonalEdgeStyle` (rounded)
+  an arrow ending on another one counts as moved when that one does. Dragging an end's dot
+  along its element's border, within 24 px of it, moves the end there (`sourceAnchor`,
+  `targetAnchor`: a side, and how far along it from 0 to 1): on the nearest side, on its
+  middle within 6 px of it, else on the 10 px grid along it, at least 8 px from its corners
+  (or 15% of a short side), the line drawn there while dragging. A press without a 3 px drag
+  leaves it routed. The other end, without corners, aims at it on a straight line. Dragged
+  onto another element, the end goes onto that, unless the pointer is still inside its own
+  and that isn't drawn over it; moved onto another element, an end loses where it was put,
+  and the other keeps it. Changing the line style or corners keeps them. *Reset route* takes
+  the corners and the moved ends away. SVG draws the line as drawn; draw.io gets `orthogonalEdgeStyle` (rounded)
   or `curved=1`, and the corners as waypoints.
-  An arrow with a line style or corners isn't placed by hand (`manualOffset`), nor slid.
+  An arrow with a line style, corners, or a moved end isn't placed by hand (`manualOffset`),
+  nor slid.
 - **Clouds:** an arrow to or from a cloud hosted application ends on the cloud's outline, not
   its box, each end moved straight in so straight arrows stay straight. A connector box on an
   arrow into a cloud sits 6 px inside it. The exports draw them the same way.
@@ -98,8 +107,8 @@ Arrow properties:
 A *relationship*, an arrow between two entities, has its Text and a **Relationship**
 (`entityRelation`) in place of Type, Bi-directional, Payload, Connector, and Transformation:
 One to one (a plain line with no head; unset), One to many (`one-to-many`: a solid dot at its
-target), or Many to many (`many-to-many`: a solid dot at each end). Each dot is 7.7 px across,
-touching the line's end. Its properties are headed "Relationship from … to …", the arrows list
+target), or Many to many (`many-to-many`: a solid dot at each end). Each dot is 10 px across,
+centred on the line's end, on the entity's border; draw.io's are size 10. Its properties are headed "Relationship from … to …", the arrows list
 says its cardinality, and while editing the toolbar offers a Relationship dropdown, each drawn
 small, beside its line style. Moved onto other ends, an arrow keeps only what they allow, and a
 file is refused when an arrow that doesn't join two entities has an `entityRelation`.
@@ -267,6 +276,7 @@ Rust shape: `Element<ConceptualKind, ConceptualProps>`, where `ConceptualKind` i
 - [ ] SVG and draw.io export that match the prototype (snapshot tests) — *the writers are line-by-line ports of the prototype's and are unit-tested, but haven't yet been compared with files the prototype exported*
 - [x] While editing, the toolbar's formatting controls, before Download: a selected box's Font size (not a figure's), or a selected arrow's Type dropdown (Automated or Manual, each drawn small), Bi-directional toggle, Payload dropdown (None, E-mail, or File, each with its icon; shaded when it carries one), and line style (Straight, Elbowed, Curved), each one undo step. Downloads are one menu
 - [x] Move either end of a selected arrow onto another element: drag the dot at its start or end (the target is outlined), or Tab to the dot and press arrow keys to step through the elements it can go to. It keeps its text, payload, connector, transformation, and line style, but not its corners or where it was slid to; one undo step. MCP: `reconnect_connection`
+- [x] Move either end of a selected arrow along its element's border: drag the dot at its start or end near the border (`sourceAnchor`, `targetAnchor`), snapped along the nearest side; kept through line style and corner changes, and on the end not moved when the other is reconnected; *Reset route* takes them away; in both exports, files, and the MCP server
 - [x] Where two arrows cross, one hops over the other on a 6 px semicircle (a horizontal piece over a vertical one, else the one drawn later), on the canvas and in SVG; close crossings share one flat-topped bridge, and none come within 14 px of an arrow's ends. draw.io: `jumpStyle=arc;jumpSize=6`
 - [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, after a Color scheme dropdown (the scheme the colors are, or Custom, by its four key colors; choosing one sets every color), each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
 - [x] Relationships between entities: one to one (a plain line), one to many (a dot at its target), or many to many (a dot at each end), in the properties panel, the toolbar, both exports, files, and the MCP server

@@ -176,6 +176,7 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
 - [x] The eleven relationships, each with its line and ends, and the default between two kinds
 - [x] An access's direction, an influence's strength, and a directed association
 - [x] Straight, elbowed, and curved relationships, with corners, crossing with jumps
+- [x] Either end of a selected relationship moved along its element's border, as a conceptual arrow's (see conceptual.md): drag the dot at its start or end near the border (`sourceAnchor`, `targetAnchor`); *Reset route* takes them away. Not for one that starts or ends on another relationship
 - [x] SVG and draw.io (ArchiMate 3 shapes) export
 - [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`
 - [x] Relationships to and from relationships (such as an association to a flow): drawn

@@ -1992,7 +1992,7 @@ pub enum RelationEnd {
     /// A directed association's head.
     HalfArrow,
     /// The "many" end of a conceptual relationship between two entities: a solid dot, larger
-    /// than an assignment's, touching the line's end.
+    /// than an assignment's, centred on the line's end, on its element's border.
     ManyDot,
 }
 
@@ -2011,11 +2011,11 @@ impl RelationEnd {
     }
 
     /// draw.io's size for it, where it's drawn larger than draw.io's own: realization's and
-    /// specialization's open triangles, and serving's open arrowhead.
+    /// specialization's open triangles, serving's open arrowhead, and an entity's dot.
     pub const fn drawio_size(self) -> Option<u8> {
         match self {
             Self::TriangleOpen => Some(12),
-            Self::OpenArrow => Some(10),
+            Self::OpenArrow | Self::ManyDot => Some(10),
             _ => None,
         }
     }
@@ -2033,8 +2033,8 @@ impl RelationEnd {
             Self::TriangleOpen => (17.0 / 18.0, (16.5, 9.0)),
             Self::OpenArrow => (1.0, (13.5, 7.5)),
             Self::HalfArrow => (1.1, (9.0, 5.0)),
-            // The prototype's entity marker: 11 px for its 10 unit box.
-            Self::ManyDot => (1.1, (8.5, 5.0)),
+            // The prototype's entity marker: 12 px for its 12 unit box, centred on the tip.
+            Self::ManyDot => (1.0, (6.0, 6.0)),
         };
         let at = |x: f64, y: f64| {
             let (a, b) = ((x - refer.0) * scale, (y - refer.1) * scale);
@@ -2094,8 +2094,8 @@ impl RelationEnd {
                 },
             )],
             Self::ManyDot => vec![Node::Circle {
-                center: at(5.0, 5.0),
-                r: hundredths(3.5 * scale),
+                center: at(6.0, 6.0),
+                r: hundredths(5.0 * scale),
                 paint: Paint::fill(color.to_owned()),
             }],
         }

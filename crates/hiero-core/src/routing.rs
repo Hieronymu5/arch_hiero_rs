@@ -6,7 +6,9 @@ use std::collections::{HashMap, HashSet};
 use crate::geometry::{Point, Rect, fmt_num, round2};
 use crate::model::{ArrowPayload, ConnectionId, ElementId};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+/// A side of an element's box: as files name it, such as `top`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
 pub enum Side {
     Top,
     Right,
@@ -15,6 +17,16 @@ pub enum Side {
 }
 
 impl Side {
+    /// Such as "top", as files name it.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Top => "top",
+            Self::Right => "right",
+            Self::Bottom => "bottom",
+            Self::Left => "left",
+        }
+    }
+
     pub const fn opposite(self) -> Self {
         match self {
             Self::Top => Self::Bottom,

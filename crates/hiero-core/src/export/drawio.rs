@@ -1184,14 +1184,21 @@ pub fn diagram_to_drawio(
             let arrow = |end: Option<crate::archimate::RelationEnd>| {
                 end.map_or(("none", false), crate::archimate::RelationEnd::drawio)
             };
-            let size = end.and_then(crate::archimate::RelationEnd::drawio_size);
+            let size = |end: Option<crate::archimate::RelationEnd>| {
+                end.and_then(crate::archimate::RelationEnd::drawio_size)
+            };
+            let (start_size, end_size) = (size(start), size(end));
             let ((start, start_fill), (end, end_fill)) = (arrow(start), arrow(end));
             style = style
                 .set("startArrow", start)
-                .set("startFill", u8::from(start_fill))
+                .set("startFill", u8::from(start_fill));
+            if let Some(size) = start_size {
+                style = style.set("startSize", size);
+            }
+            style = style
                 .set("endArrow", end)
                 .set("endFill", u8::from(end_fill));
-            if let Some(size) = size {
+            if let Some(size) = end_size {
                 style = style.set("endSize", size);
             }
         }

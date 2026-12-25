@@ -2,7 +2,7 @@
 //! relationship. A port of the prototype's `model/archimate-diagram.ts`.
 
 use hiero_core::archimate::{ArchimateIcon, ArchimateShape, LinePreview, RelationEnd, Symbol};
-use hiero_core::arrow_path::Routing;
+use hiero_core::arrow_path::{ConnectionAnchor, Routing};
 use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
 use serde::{Deserialize, Serialize};
@@ -587,6 +587,12 @@ pub struct ArchimateArrow {
     /// The corners the line passes through, set by hand, in canvas pixels, from its start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vertices: Vec<Point>,
+    /// Where its start was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_anchor: Option<ConnectionAnchor>,
+    /// Where its end was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_anchor: Option<ConnectionAnchor>,
     /// How far along the line its text has been moved; unset, the middle.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub label_position: Option<u8>,

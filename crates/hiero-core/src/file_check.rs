@@ -72,6 +72,9 @@ pub enum FieldRule {
     /// A list of points, each with a number `x` and `y` and nothing else, such as an arrow's
     /// corners.
     Points,
+    /// Where an arrow's end was moved to on its element's border: a `side`, top, right,
+    /// bottom, or left, and an `offset` along it from 0 to 1, and nothing else.
+    Anchor,
 }
 
 /// A field of an element or arrow beyond the common ones.
@@ -101,6 +104,18 @@ pub const LABEL_POSITION_FIELD: Field = Field {
 pub const VERTICES_FIELD: Field = Field {
     key: "vertices",
     rule: FieldRule::Points,
+};
+
+/// Where an arrow's start was moved to on its element's border.
+pub const SOURCE_ANCHOR_FIELD: Field = Field {
+    key: "sourceAnchor",
+    rule: FieldRule::Anchor,
+};
+
+/// Where an arrow's end was moved to on its element's border.
+pub const TARGET_ANCHOR_FIELD: Field = Field {
+    key: "targetAnchor",
+    rule: FieldRule::Anchor,
 };
 
 /// How long an element's description can be.
@@ -418,6 +433,24 @@ fn field(object: &Object, field: &Field) -> Result<(), String> {
                         return Err(format!("“{key}”[{i}].{axis} must be a number."));
                     }
                 }
+            }
+        }
+        FieldRule::Anchor => {
+            let anchor = value
+                .as_object()
+                .ok_or_else(|| must_be(key, "an object with side and offset"))?;
+            if let Some(unknown) = first_unknown(anchor, |k| matches!(k, "side" | "offset")) {
+                return Err(format!("“{key}” has a field “{unknown}” that isn’t known."));
+            }
+            let side = anchor.get("side").and_then(Value::as_str);
+            if !side.is_some_and(|s| matches!(s, "top" | "right" | "bottom" | "left")) {
+                return Err(format!(
+                    "“{key}”: “side” must be top, right, bottom, or left."
+                ));
+            }
+            let offset = anchor.get("offset").and_then(Value::as_f64);
+            if !offset.is_some_and(|o| (0.0..=1.0).contains(&o)) {
+                return Err(format!("“{key}”: “offset” must be a number from 0 to 1."));
             }
         }
     }

@@ -419,17 +419,17 @@ pub fn drawn_arrows(
             let context = match (source, target) {
                 (Some(s), Some(t)) => {
                     let (s, t) = ((*s).clone(), (*t).clone());
-                    Some(AnchorContext::new(meet_rect(&s), meet_rect(&t)).resolving(
-                        move |which, side, point| {
-                            let element = if which == End::From { &s } else { &t };
-                            figure_end(
-                                Some(element),
-                                side,
-                                on_cloud(Some(element), side, point),
-                                measure,
-                            )
-                        },
-                    ))
+                    let context =
+                        AnchorContext::new(meet_rect(&s), meet_rect(&t)).pinned(&arrow_route);
+                    Some(context.resolving(move |which, side, point| {
+                        let element = if which == End::From { &s } else { &t };
+                        figure_end(
+                            Some(element),
+                            side,
+                            on_cloud(Some(element), side, point),
+                            measure,
+                        )
+                    }))
                 }
                 _ => None,
             };
@@ -733,10 +733,15 @@ mod tests {
         );
 
         let svg = scene_to_svg("Test", &scene(&e));
-        assert_eq!(svg.matches(r#"r="3.85""#).count(), 3);
+        assert_eq!(svg.matches(r#"r="5""#).count(), 3);
         let xml = to_drawio(&e, "Test", None, None);
         assert_eq!(xml.matches("endArrow=oval;endFill=1").count(), 2);
-        assert_eq!(xml.matches("startArrow=oval;startFill=1").count(), 1);
+        assert_eq!(xml.matches("endSize=10").count(), 2);
+        assert_eq!(
+            xml.matches("startArrow=oval;startFill=1;startSize=10")
+                .count(),
+            1
+        );
         assert!(xml.contains("endArrow=none;endFill=0"));
     }
 

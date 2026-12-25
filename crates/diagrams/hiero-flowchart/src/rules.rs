@@ -9,7 +9,9 @@ use hiero_core::engine::{
     Conn, Created, DiagramType, Dir, El, Engine, Laid, Placement, ResizeLimits, validate_label,
     validate_length,
 };
-use hiero_core::file_check::{Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
+use hiero_core::file_check::{
+    Field, FieldRule, ROUTING_FIELD, SOURCE_ANCHOR_FIELD, TARGET_ANCHOR_FIELD, VERTICES_FIELD,
+};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::layout::snap_to_grid_by;
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo, NoColors};
@@ -152,6 +154,8 @@ const ARROW_FIELDS: &[Field] = &[
     },
     ROUTING_FIELD,
     VERTICES_FIELD,
+    SOURCE_ANCHOR_FIELD,
+    TARGET_ANCHOR_FIELD,
 ];
 
 /// Where a new diagram's Start and End go: a grid square and more from the corner, side by
@@ -387,6 +391,8 @@ impl DiagramType for Flowchart {
         Some(ArrowRoute {
             routing: arrow.routing,
             vertices: arrow.vertices.clone(),
+            source_anchor: arrow.source_anchor,
+            target_anchor: arrow.target_anchor,
         })
     }
 
@@ -394,6 +400,8 @@ impl DiagramType for Flowchart {
         FlowchartArrow {
             routing: route.routing,
             vertices: route.vertices,
+            source_anchor: route.source_anchor,
+            target_anchor: route.target_anchor,
             ..arrow.clone()
         }
     }

@@ -13,7 +13,7 @@
 
 use std::collections::BTreeMap;
 
-use hiero_core::arrow_path::Routing;
+use hiero_core::arrow_path::{ConnectionAnchor, Routing};
 use hiero_core::c4::{BOUNDARY_FOOTER, C4Shape};
 use hiero_core::count::InstanceCount;
 use hiero_core::geometry::{Point, Size};
@@ -443,6 +443,12 @@ pub struct C4Arrow {
     /// The corners the line passes through, set by hand, in canvas pixels, from its start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vertices: Vec<Point>,
+    /// Where its start was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_anchor: Option<ConnectionAnchor>,
+    /// Where its end was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_anchor: Option<ConnectionAnchor>,
     /// How far along the line its caption has been moved, from 0 at its start to 100 at its
     /// end. Unset means the middle.
     #[serde(default, skip_serializing_if = "Option::is_none")]

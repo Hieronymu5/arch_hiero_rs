@@ -1,7 +1,7 @@
 //! The conceptual diagram's kinds, element and arrow properties, and colours.
 
 use hiero_core::archimate::RelationEnd;
-use hiero_core::arrow_path::Routing;
+use hiero_core::arrow_path::{ConnectionAnchor, Routing};
 use hiero_core::entity_attributes::EntityAttribute;
 use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::geometry::{Point, Size};
@@ -201,6 +201,12 @@ pub struct ConceptualArrow {
     /// The corners the line passes through, set by hand, in canvas pixels, from its start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vertices: Vec<Point>,
+    /// Where its start was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_anchor: Option<ConnectionAnchor>,
+    /// Where its end was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_anchor: Option<ConnectionAnchor>,
     /// How far along the line its text has been moved, from 0 at its start to 100 at its end.
     /// Unset means beside the start.
     #[serde(default, skip_serializing_if = "Option::is_none")]

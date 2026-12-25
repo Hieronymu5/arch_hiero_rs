@@ -8,7 +8,8 @@ use hiero_core::engine::{
     list_labels, validate_label, validate_length,
 };
 use hiero_core::file_check::{
-    DescriptionRule, Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, VERTICES_FIELD,
+    DescriptionRule, Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, SOURCE_ANCHOR_FIELD,
+    TARGET_ANCHOR_FIELD, VERTICES_FIELD,
 };
 use hiero_core::geometry::Size;
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
@@ -110,6 +111,8 @@ const ARROW_FIELDS: &[Field] = &[
     },
     ROUTING_FIELD,
     VERTICES_FIELD,
+    SOURCE_ANCHOR_FIELD,
+    TARGET_ANCHOR_FIELD,
     LABEL_POSITION_FIELD,
 ];
 
@@ -159,6 +162,8 @@ pub fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
         order: clean(arrow.order),
         routing: arrow.routing,
         vertices: arrow.vertices,
+        source_anchor: arrow.source_anchor,
+        target_anchor: arrow.target_anchor,
         // The middle is left out.
         label_position: arrow
             .label_position
@@ -599,6 +604,8 @@ impl DiagramType for C4 {
         Some(ArrowRoute {
             routing: arrow.routing,
             vertices: arrow.vertices.clone(),
+            source_anchor: arrow.source_anchor,
+            target_anchor: arrow.target_anchor,
         })
     }
 
@@ -606,6 +613,8 @@ impl DiagramType for C4 {
         C4Arrow {
             routing: route.routing,
             vertices: route.vertices,
+            source_anchor: route.source_anchor,
+            target_anchor: route.target_anchor,
             ..arrow.clone()
         }
     }

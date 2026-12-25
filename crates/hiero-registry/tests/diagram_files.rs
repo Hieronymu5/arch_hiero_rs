@@ -1318,3 +1318,50 @@ fn an_entity_has_attributes_and_its_diagram_shows_them() {
         "The diagram: “showEntityAttributes” must be true, or left out when it's false."
     );
 }
+
+#[test]
+fn an_arrows_ends_keep_where_they_were_moved_along_their_borders() {
+    for base in [conceptual(), physical()] {
+        let mut file = base.clone();
+        let arrow = at(&mut file, "/diagram/connections/0");
+        arrow.remove("manualOffset");
+        arrow.insert(
+            "sourceAnchor".into(),
+            json!({"side": "top", "offset": 0.25}),
+        );
+        arrow.insert("targetAnchor".into(), json!({"side": "left", "offset": 1}));
+        let diagram = diagram_from_file(&file).unwrap_or_else(|e| panic!("{e}"));
+        let written: Value = serde_json::from_str(&diagram_file_json(&diagram)).unwrap();
+        let arrow = &written["diagram"]["connections"][0];
+        assert_eq!(
+            arrow["sourceAnchor"],
+            json!({"side": "top", "offset": 0.25})
+        );
+        assert_eq!(arrow["targetAnchor"], json!({"side": "left", "offset": 1}));
+
+        let with = |anchor: Value| set("/diagram/connections/0", "sourceAnchor", anchor);
+        assert!(
+            refused(base.clone(), with(json!("top")))
+                .ends_with("“sourceAnchor” must be an object with side and offset.")
+        );
+        assert!(
+            refused(base.clone(), with(json!({"side": "middle", "offset": 0.5})))
+                .ends_with("“sourceAnchor”: “side” must be top, right, bottom, or left.")
+        );
+        assert!(
+            refused(base.clone(), with(json!({"side": "top", "offset": 1.5})))
+                .ends_with("“sourceAnchor”: “offset” must be a number from 0 to 1.")
+        );
+        assert!(
+            refused(base.clone(), with(json!({"side": "top"})))
+                .ends_with("“sourceAnchor”: “offset” must be a number from 0 to 1.")
+        );
+        assert!(
+            refused(
+                base.clone(),
+                with(json!({"side": "top", "offset": 0.5, "x": 1}))
+            )
+            .ends_with("“sourceAnchor” has a field “x” that isn’t known.")
+        );
+    }
+}

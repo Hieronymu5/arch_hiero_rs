@@ -8,7 +8,10 @@ use hiero_core::engine::{
 };
 use hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
 use hiero_core::figures::component::FIGURE_SIZE;
-use hiero_core::file_check::{DescriptionRule, Field, FieldRule, ROUTING_FIELD, VERTICES_FIELD};
+use hiero_core::file_check::{
+    DescriptionRule, Field, FieldRule, ROUTING_FIELD, SOURCE_ANCHOR_FIELD, TARGET_ANCHOR_FIELD,
+    VERTICES_FIELD,
+};
 use hiero_core::geometry::{GRID, Size};
 use hiero_core::layout::{CONTAINER_HEADER, CONTAINER_PADDING, MIN_ELEMENT_SIZE};
 use hiero_core::look::{
@@ -373,6 +376,8 @@ impl DiagramType for Conceptual {
         },
         ROUTING_FIELD,
         VERTICES_FIELD,
+        SOURCE_ANCHOR_FIELD,
+        TARGET_ANCHOR_FIELD,
         // Its text has no position of its own, beside the start, so any can be kept.
         Field {
             key: "labelPosition",
@@ -685,6 +690,8 @@ impl DiagramType for Conceptual {
         Some(ArrowRoute {
             routing: arrow.routing,
             vertices: arrow.vertices.clone(),
+            source_anchor: arrow.source_anchor,
+            target_anchor: arrow.target_anchor,
         })
     }
 
@@ -695,6 +702,8 @@ impl DiagramType for Conceptual {
         ConceptualArrow {
             routing: route.routing,
             vertices: route.vertices,
+            source_anchor: route.source_anchor,
+            target_anchor: route.target_anchor,
             manual_offset: arrow.manual_offset.filter(|_| plain),
             ..arrow.clone()
         }
@@ -1182,6 +1191,76 @@ mod tests {
         let from_app = e.add_connection(&id("id2"), &id("id1")).unwrap();
         assert!(!e.connection(&from_app).unwrap().props.is_manual());
         assert_eq!(e.announcement, "Arrow from Application to Actor added.");
+    }
+
+    #[test]
+    fn an_arrows_end_moved_along_a_border_stays_there_until_its_route_is_reset() {
+        use hiero_core::arrow_path::{ArrowRoute, ConnectionAnchor, Routing};
+        use hiero_core::engine::ArrowEnd;
+        use hiero_core::routing::Side;
+        let mut e = engine();
+        for _ in 0..3 {
+            e.add_at_free_position(ConceptualKind::Application);
+        }
+        let arrow = e.add_connection(&id("id1"), &id("id2")).unwrap();
+        let mut props = e.connection(&arrow).unwrap().props.clone();
+        props.manual_offset = Some(10.0);
+        e.set_connection_props(&arrow, props);
+        let top = ConnectionAnchor {
+            side: Side::Top,
+            offset: 0.25,
+        };
+        e.set_arrow_anchor(&arrow, ArrowEnd::Source, top);
+        let pinned = &e.connection(&arrow).unwrap().props;
+        assert_eq!(pinned.source_anchor, Some(top));
+        assert_eq!(pinned.manual_offset, None, "no longer slid along its sides");
+        assert_eq!(
+            e.announcement,
+            "Arrow from Application to Application start moved to the top edge of Application."
+        );
+        // It's drawn there: a quarter along the top of the first.
+        let first = e.laid(&id("id1")).unwrap().rect;
+        let drawn = crate::scene::drawn_arrows(&e, e.layout(), None);
+        let look = &drawn.iter().find(|a| a.id == arrow).unwrap().look;
+        assert_eq!(look.from, Point::new(first.x + first.width / 4.0, first.y));
+
+        // Bent through a corner, it keeps it.
+        e.set_arrow_corners(
+            &arrow,
+            Routing::Elbow,
+            vec![Point::new(300.0, 20.0)],
+            "bent",
+        );
+        assert_eq!(e.connection(&arrow).unwrap().props.source_anchor, Some(top));
+        // Its end moved onto the third, its start stays where it was put.
+        assert!(e.reconnect(&arrow, ArrowEnd::Target, &id("id3")));
+        let moved = &e.connection(&arrow).unwrap().props;
+        assert_eq!(moved.source_anchor, Some(top));
+        assert!(moved.vertices.is_empty());
+        let bottom = ConnectionAnchor {
+            side: Side::Bottom,
+            offset: 0.5,
+        };
+        e.set_arrow_anchor(&arrow, ArrowEnd::Target, bottom);
+        // Its start moved, its end stays.
+        assert!(e.reconnect(&arrow, ArrowEnd::Source, &id("id2")));
+        let moved = &e.connection(&arrow).unwrap().props;
+        assert_eq!(
+            (moved.source_anchor, moved.target_anchor),
+            (None, Some(bottom))
+        );
+        // Reset, it goes where it's routed.
+        e.set_arrow_route(&arrow, ArrowRoute::default(), "route reset");
+        let reset = &e.connection(&arrow).unwrap().props;
+        assert_eq!((reset.source_anchor, reset.target_anchor), (None, None));
+        // In a file, by side and offset.
+        e.set_arrow_anchor(&arrow, ArrowEnd::Target, bottom);
+        let json = serde_json::to_value(&e.connection(&arrow).unwrap().props).unwrap();
+        assert_eq!(
+            json["targetAnchor"],
+            serde_json::json!({"side": "bottom", "offset": 0.5})
+        );
+        assert!(json.get("sourceAnchor").is_none());
     }
 
     #[test]

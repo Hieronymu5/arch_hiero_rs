@@ -7,7 +7,8 @@ use hiero_core::engine::{
     Conn, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, validate_label, validate_length,
 };
 use hiero_core::file_check::{
-    Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, VERTICES_FIELD,
+    Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, SOURCE_ANCHOR_FIELD,
+    TARGET_ANCHOR_FIELD, VERTICES_FIELD,
 };
 use hiero_core::geometry::Point;
 use hiero_core::model::{ConnectionId, DiagramTypeId, ElementId, KindInfo, NoColors};
@@ -27,6 +28,8 @@ const ARROW_FIELDS: &[Field] = &[
     },
     ROUTING_FIELD,
     VERTICES_FIELD,
+    SOURCE_ANCHOR_FIELD,
+    TARGET_ANCHOR_FIELD,
     LABEL_POSITION_FIELD,
     Field {
         key: "relationType",
@@ -213,6 +216,8 @@ impl DiagramType for Archimate {
         Some(ArrowRoute {
             routing: arrow.routing,
             vertices: arrow.vertices.clone(),
+            source_anchor: arrow.source_anchor,
+            target_anchor: arrow.target_anchor,
         })
     }
 
@@ -220,6 +225,8 @@ impl DiagramType for Archimate {
         ArchimateArrow {
             routing: route.routing,
             vertices: route.vertices,
+            source_anchor: route.source_anchor,
+            target_anchor: route.target_anchor,
             ..arrow.clone()
         }
     }
@@ -503,6 +510,7 @@ pub(crate) mod tests {
             let route = ArrowRoute {
                 routing: Routing::Elbow,
                 vertices: vec![Point::new(at.0, at.1)],
+                ..ArrowRoute::default()
             };
             e.set_arrow_route(id, route, "bend");
         };
@@ -556,6 +564,7 @@ pub(crate) mod tests {
         let route = ArrowRoute {
             routing: Routing::Elbow,
             vertices: vec![Point::new(300.0, 200.0)],
+            ..ArrowRoute::default()
         };
         e.set_arrow_route(&flow, route, "bend");
         let laid = e.laid(&group).unwrap().clone();

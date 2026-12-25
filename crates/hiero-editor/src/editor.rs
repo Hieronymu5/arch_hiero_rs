@@ -8,8 +8,9 @@ use std::collections::BTreeMap;
 
 use egui::{Align2, Color32, CursorIcon, Id, Key, Pos2, RichText, Sense, Stroke, Ui, Vec2};
 use hiero_core::arrow_path::{
-    ArrowRoute, BEND_SNAP, BaseRoute, Bendable, Routing, constrain_elbow_vertex,
-    drop_overlapping_vertex, position_along_polyline, prune_invalid_elbow_vertices, snap_vertex,
+    ANCHOR_MARGIN, ArrowRoute, BEND_SNAP, BaseRoute, Bendable, ConnectionAnchor, Routing,
+    constrain_elbow_vertex, drop_overlapping_vertex, is_near_rect_perimeter,
+    position_along_polyline, prune_invalid_elbow_vertices, snap_anchor_on_rect, snap_vertex,
     vertex_insert_index, with_inserted_vertex, with_moved_vertex, without_vertex,
 };
 use hiero_core::clipboard::Clip;
@@ -319,6 +320,36 @@ pub trait DiagramView: DiagramType {
 /// A change to apply from a properties panel.
 type Op<T> = Box<dyn FnOnce(&mut Engine<T>)>;
 
+/// Where `end` of the arrow `id`, dragged to `pointer`, goes: onto another element it can go
+/// to there, or along the border of `current`, the element it's on, with its box, when the
+/// pointer is near it, or neither. Inside `current`, it goes onto another element only when
+/// that's drawn over it, such as one inside it, never onto what's underneath.
+fn end_drag_place<T: DiagramType>(
+    eng: &Engine<T>,
+    id: &ConnectionId,
+    end: ArrowEnd,
+    current: Option<&(ElementId, Rect)>,
+    pointer: Point,
+) -> (Option<ElementId>, Option<ConnectionAnchor>) {
+    let target = eng
+        .reconnect_target_at(id, end, pointer)
+        .filter(|t| current.is_none_or(|(c, _)| c != t));
+    if let Some(target) = target {
+        let index = |e: &ElementId| eng.layout().iter().position(|l| l.id() == e);
+        let inside = current.is_some_and(|(_, rect)| rect.contains_point(pointer));
+        let above = current.is_some_and(|(c, _)| index(&target) > index(c));
+        if !inside || above {
+            return (Some(target), None);
+        }
+    }
+    match current {
+        Some((_, rect)) if is_near_rect_perimeter(*rect, pointer, ANCHOR_MARGIN) => {
+            (None, Some(snap_anchor_on_rect(*rect, pointer, BEND_SNAP)))
+        }
+        _ => (None, None),
+    }
+}
+
 /// The change that gives the arrow `bend` the line style `routing`: changed to elbowed, it keeps
 /// only the corners on its elbowed line.
 fn routing_change<T: DiagramType>(
@@ -333,7 +364,7 @@ fn routing_change<T: DiagramType>(
     };
     let id = bend.id.clone();
     let what = format!("set to {}", routing.label().to_lowercase());
-    move |eng| eng.set_arrow_route(&id, ArrowRoute { routing, vertices }, &what)
+    move |eng| eng.set_arrow_corners(&id, routing, vertices, &what)
 }
 
 /// What a properties panel works with: the engine to read, and changes to apply after it's
@@ -373,12 +404,16 @@ impl<T: DiagramView> PropsCx<'_, T> {
         }
         ui.label(
             RichText::new(
-                "Drag any point on the line to add a corner; double-click a corner to remove it.",
+                "Drag a line endpoint along an element’s border to move it, or onto another \
+                 element to reconnect. Drag any point on the line to add a corner; double-click \
+                 a corner to remove it.",
             )
             .weak()
             .small(),
         );
-        if !geometry.vertices.is_empty() && page_button(ui, "Reset route", false).clicked() {
+        if (!geometry.vertices.is_empty() || geometry.pinned)
+            && page_button(ui, "Reset route", false).clicked()
+        {
             let id = bend.id.clone();
             let routing = geometry.routing;
             self.apply(None, move |eng| {
@@ -386,7 +421,7 @@ impl<T: DiagramView> PropsCx<'_, T> {
                     &id,
                     ArrowRoute {
                         routing,
-                        vertices: Vec::new(),
+                        ..ArrowRoute::default()
                     },
                     "route reset",
                 );
@@ -716,12 +751,17 @@ enum Drag {
         pointer: Point,
     },
     /// An end of the selected arrow being dragged onto another element, its other end at
-    /// `anchor`.
+    /// `anchor`, or along the border of the element it's on, `current` with its box, from
+    /// `start`: onto `hover`, or to `edge` on that border, as the pointer is.
     Reconnect {
         id: ConnectionId,
         end: ArrowEnd,
         anchor: Point,
         pointer: Point,
+        start: Point,
+        current: Option<(ElementId, Rect)>,
+        hover: Option<ElementId>,
+        edge: Option<ConnectionAnchor>,
     },
     Slide {
         id: ConnectionId,
@@ -2884,12 +2924,9 @@ impl<T: DiagramView> Editor<T> {
             return false;
         };
         let (id, geometry) = (bend.id.clone(), &bend.line.geometry);
-        let route = ArrowRoute {
-            routing: geometry.routing,
-            vertices: without_vertex(&geometry.vertices, index),
-        };
+        let (routing, vertices) = (geometry.routing, without_vertex(&geometry.vertices, index));
         self.act(None, |eng| {
-            eng.set_arrow_route(&id, route, "corner removed");
+            eng.set_arrow_corners(&id, routing, vertices, "corner removed");
         });
         true
     }
@@ -3081,6 +3118,9 @@ impl<T: DiagramView> Editor<T> {
         // arrow as it was.
         if !matches!(self.drag, Drag::Bend { .. }) {
             self.eng.set_bend_preview(None);
+        }
+        if !matches!(self.drag, Drag::Reconnect { .. }) {
+            self.eng.set_anchor_preview(None);
         }
         // While elements are dragged, the corners of arrows whose ends all move go with them.
         let shifts = match &self.drag {
@@ -3356,11 +3396,14 @@ impl<T: DiagramView> Editor<T> {
                 );
             }
         }
+        // Moved along its element's border, the arrow itself is drawn there.
         if let Drag::Reconnect {
-            id,
             end,
             anchor,
             pointer,
+            hover,
+            edge: None,
+            ..
         } = &self.drag
         {
             let free = T::reconnect_point(&self.eng, *anchor, *pointer);
@@ -3369,8 +3412,8 @@ impl<T: DiagramView> Editor<T> {
                 ArrowEnd::Target => [*anchor, free],
             };
             world_line(painter, xf, &points, Stroke::new(2.0, selection), true);
-            if let Some(target) = self.eng.reconnect_target_at(id, *end, *pointer)
-                && let Some(t) = layout.iter().find(|l| *l.id() == target)
+            if let Some(target) = hover
+                && let Some(t) = layout.iter().find(|l| l.id() == target)
             {
                 painter.rect_stroke(
                     xf.rect(t.rect).expand(3.0),
@@ -3669,11 +3712,29 @@ impl<T: DiagramView> Editor<T> {
         if let Some((end, anchor)) = self.arrow_end_at(&lines, pos, &xf)
             && let Some(id) = self.eng.selected_connection.clone()
         {
+            // The box its end is pinned against, for an arrow whose ends can be moved along
+            // their elements' borders: not one drawn on the line of another.
+            let rect = lines
+                .iter()
+                .find(|l| l.id == id)
+                .and_then(|l| l.bend.as_ref())
+                .filter(|b| b.id == id)
+                .and_then(|b| b.line.base.context.as_ref())
+                .map(|c| c.rect(end.line_end()));
+            let current = self
+                .eng
+                .connection(&id)
+                .zip(rect)
+                .map(|(c, rect)| (end.of(c).clone(), rect));
             self.drag = Drag::Reconnect {
                 id,
                 end,
                 anchor,
                 pointer: world,
+                start: world,
+                current,
+                hover: None,
+                edge: None,
             };
             return;
         }
@@ -3920,7 +3981,21 @@ impl<T: DiagramView> Editor<T> {
                     );
                 }
             }
-            Drag::Connect { pointer, .. } | Drag::Reconnect { pointer, .. } => *pointer = world,
+            Drag::Connect { pointer, .. } => *pointer = world,
+            Drag::Reconnect {
+                id,
+                end,
+                pointer,
+                current,
+                hover,
+                edge,
+                ..
+            } => {
+                *pointer = world;
+                (*hover, *edge) = end_drag_place(&self.eng, id, *end, current.as_ref(), world);
+                let preview = edge.map(|anchor| (id.clone(), *end, anchor));
+                self.eng.set_anchor_preview(preview);
+            }
             Drag::Slide {
                 id,
                 start,
@@ -3992,6 +4067,7 @@ impl<T: DiagramView> Editor<T> {
         let drag = std::mem::replace(&mut self.drag, Drag::None);
         self.eng.set_bend_preview(None);
         self.eng.set_label_preview(None);
+        self.eng.set_anchor_preview(None);
         match drag {
             Drag::Label {
                 id,
@@ -4022,7 +4098,7 @@ impl<T: DiagramView> Editor<T> {
                     "corner moved"
                 };
                 self.act(None, |eng| {
-                    eng.set_arrow_route(&id, ArrowRoute { routing, vertices }, what);
+                    eng.set_arrow_corners(&id, routing, vertices, what);
                 });
             }
             Drag::Select { base, .. } => {
@@ -4066,13 +4142,26 @@ impl<T: DiagramView> Editor<T> {
                     }
                 }
             }
-            Drag::Reconnect { id, end, .. } => {
-                if let Some(target) = self.eng.reconnect_target_at(&id, end, world) {
+            Drag::Reconnect {
+                id,
+                end,
+                start,
+                current,
+                ..
+            } => match end_drag_place(&self.eng, &id, end, current.as_ref(), world) {
+                (Some(target), _) => {
                     self.act(None, |eng| {
                         eng.reconnect(&id, end, &target);
                     });
                 }
-            }
+                // Pressed and let go without moving, it stays where it's routed.
+                (None, Some(anchor)) if start.distance(world) >= 3.0 => {
+                    self.act(None, |eng| {
+                        eng.set_arrow_anchor(&id, end, anchor);
+                    });
+                }
+                _ => {}
+            },
             Drag::Slide {
                 id,
                 start,

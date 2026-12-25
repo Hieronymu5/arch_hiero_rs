@@ -57,14 +57,14 @@ fn mode_preview(mode: ArrowMode) -> LinePreview {
 }
 
 /// A relationship between two entities drawn small, as the prototype's: a plain line, with a
-/// dot at its target for one to many, and at each end for many to many.
+/// dot centred on its target end for one to many, and on each end for many to many.
 fn relation_preview(relation: EntityRelation) -> LinePreview {
     const START_DOT: &str = "M5.5 3.5 A3.5 3.5 0 1 0 5.5 10.5 A3.5 3.5 0 1 0 5.5 3.5 Z";
     const END_DOT: &str = "M38.5 3.5 A3.5 3.5 0 1 0 38.5 10.5 A3.5 3.5 0 1 0 38.5 3.5 Z";
     let (span, marks, start_marks) = match relation {
         EntityRelation::OneToOne => ((2.0, 42.0), vec![], 0),
-        EntityRelation::OneToMany => ((2.0, 35.0), vec![(END_DOT, true)], 0),
-        EntityRelation::ManyToMany => ((9.0, 35.0), vec![(START_DOT, true), (END_DOT, true)], 1),
+        EntityRelation::OneToMany => ((2.0, 38.5), vec![(END_DOT, true)], 0),
+        EntityRelation::ManyToMany => ((5.5, 38.5), vec![(START_DOT, true), (END_DOT, true)], 1),
     };
     LinePreview {
         span,

@@ -13,7 +13,7 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
-use crate::arrow_path::ArrowRoute;
+use crate::arrow_path::{ArrowRoute, ConnectionAnchor, Routing};
 use crate::file_check::{DescriptionRule, Field};
 use crate::geometry::{GRID, MOVE_STEP, Point, Rect, Size, fmt_num, snap_by};
 use crate::layout::{
@@ -260,6 +260,14 @@ impl ArrowEnd {
         match self {
             Self::Source => (element, &connection.target_id),
             Self::Target => (&connection.source_id, element),
+        }
+    }
+
+    /// The same end, as arrow lines name it.
+    pub const fn line_end(self) -> crate::arrow_path::End {
+        match self {
+            Self::Source => crate::arrow_path::End::From,
+            Self::Target => crate::arrow_path::End::To,
         }
     }
 
@@ -677,11 +685,11 @@ pub trait DiagramType: Sized + 'static {
         _target: &ElementId,
     ) -> Self::Arrow {
         match Self::arrow_route(arrow) {
-            Some(route) if !route.vertices.is_empty() => Self::with_arrow_route(
+            Some(route) if route.is_shaped() => Self::with_arrow_route(
                 arrow,
                 ArrowRoute {
                     routing: route.routing,
-                    vertices: Vec::new(),
+                    ..ArrowRoute::default()
                 },
             ),
             _ => arrow.clone(),
@@ -884,6 +892,9 @@ pub struct Engine<T: DiagramType> {
     zoomed_out: bool,
     /// The corners of an arrow being bent with the pointer (see [`Engine::set_bend_preview`]).
     bend_preview: Option<(ConnectionId, Vec<Point>)>,
+    /// Where an end of an arrow is being dragged to along its element's border (see
+    /// [`Engine::set_anchor_preview`]).
+    anchor_preview: Option<(ConnectionId, ArrowEnd, ConnectionAnchor)>,
     /// Where a label being dragged along its arrow is (see [`Engine::set_label_preview`]).
     label_preview: Option<(ConnectionId, LabelPart, u8)>,
     /// How far the corners of arrows whose ends are being moved together go with them (see
@@ -922,6 +933,7 @@ impl<T: DiagramType> Engine<T> {
             rehoming: false,
             zoomed_out: false,
             bend_preview: None,
+            anchor_preview: None,
             label_preview: None,
             shift_preview: HashMap::new(),
         };
@@ -976,6 +988,7 @@ impl<T: DiagramType> Engine<T> {
             rehoming: self.rehoming,
             zoomed_out: self.zoomed_out,
             bend_preview: self.bend_preview.clone(),
+            anchor_preview: self.anchor_preview.clone(),
             label_preview: self.label_preview.clone(),
             shift_preview: self.shift_preview.clone(),
         }
@@ -1105,6 +1118,15 @@ impl<T: DiagramType> Engine<T> {
         self.bend_preview = preview;
     }
 
+    /// Draws an end of an arrow at this place on its element's border while it's dragged there,
+    /// or where it is again with `None`. Only the editor sets it; it isn't a change.
+    pub fn set_anchor_preview(
+        &mut self,
+        preview: Option<(ConnectionId, ArrowEnd, ConnectionAnchor)>,
+    ) {
+        self.anchor_preview = preview;
+    }
+
     /// Moves the corners of arrows by these amounts while they're drawn, as the editor does for
     /// arrows whose ends are being dragged together, or none with an empty map. Only the editor
     /// sets it; it isn't a change.
@@ -1125,6 +1147,11 @@ impl<T: DiagramType> Engine<T> {
             for v in &mut route.vertices {
                 *v = Point::new(v.x + by.x, v.y + by.y);
             }
+        }
+        if let Some((id, end, anchor)) = &self.anchor_preview
+            && *id == connection.id
+        {
+            route = route.with_anchor(end.line_end(), *anchor);
         }
         route
     }
@@ -1231,6 +1258,56 @@ impl<T: DiagramType> Engine<T> {
         let name = self.connection_name(connection);
         self.set_connection_props(id, props);
         self.announcement = format!("{name} {what}.");
+    }
+
+    /// Sets an arrow's line style and corners, keeping where its ends were moved to on their
+    /// borders, saying `what` happened.
+    pub fn set_arrow_corners(
+        &mut self,
+        id: &ConnectionId,
+        routing: Routing,
+        vertices: Vec<Point>,
+        what: &str,
+    ) {
+        let Some(route) = self.connection(id).and_then(|c| T::arrow_route(&c.props)) else {
+            return;
+        };
+        self.set_arrow_route(
+            id,
+            ArrowRoute {
+                routing,
+                vertices,
+                ..route
+            },
+            what,
+        );
+    }
+
+    /// Pins `end` of an arrow at `anchor` on its element's border, as dragging it there does.
+    pub fn set_arrow_anchor(&mut self, id: &ConnectionId, end: ArrowEnd, anchor: ConnectionAnchor) {
+        let Some(connection) = self.connection(id) else {
+            return;
+        };
+        let Some(route) = T::arrow_route(&connection.props) else {
+            return;
+        };
+        if route.anchor(end.line_end()) == Some(anchor) {
+            return;
+        }
+        let name = self.connection_name(connection);
+        let element = self.end_label(end.of(connection));
+        let props =
+            T::with_arrow_route(&connection.props, route.with_anchor(end.line_end(), anchor));
+        self.set_connection_props(id, props);
+        self.selected_connection = Some(id.clone());
+        let which = match end {
+            ArrowEnd::Source => "start",
+            ArrowEnd::Target => "end",
+        };
+        self.announcement = format!(
+            "{name} {which} moved to the {} edge of {element}.",
+            anchor.side.key()
+        );
     }
 
     /// Rehoming, the container an element at `rect`, now in `own`, goes into, of `containers`:
@@ -2736,15 +2813,26 @@ impl<T: DiagramType> Engine<T> {
         {
             return false;
         }
+        let mut props = T::reconnected_arrow(self, &connection.props, source, target);
+        // The end left where it was keeps where it was moved to on its element's border, and
+        // the one moved goes where the arrow is routed.
+        if let (Some(before), Some(after)) =
+            (T::arrow_route(&connection.props), T::arrow_route(&props))
+        {
+            let kept = |e: ArrowEnd| before.anchor(e.line_end()).filter(|_| e != end);
+            let route = ArrowRoute {
+                source_anchor: kept(ArrowEnd::Source),
+                target_anchor: kept(ArrowEnd::Target),
+                ..after.clone()
+            };
+            if route != after {
+                props = T::with_arrow_route(&props, route);
+            }
+        }
         let moved = Connection {
             source_id: source.clone(),
             target_id: target.clone(),
-            props: T::normalized_arrow(T::reconnected_arrow(
-                self,
-                &connection.props,
-                source,
-                target,
-            )),
+            props: T::normalized_arrow(props),
             ..connection
         };
         self.announcement = format!("{} reconnected.", T::connection_name(self, &moved));

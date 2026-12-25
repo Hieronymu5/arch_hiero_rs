@@ -5,7 +5,7 @@
 //! change. A pool divides it into
 //! swimlanes, one for each role, and the steps sit in the lane of whoever does them.
 
-use hiero_core::arrow_path::Routing;
+use hiero_core::arrow_path::{ConnectionAnchor, Routing};
 use hiero_core::flowchart::FlowShape;
 use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{KindInfo, Resizable};
@@ -302,6 +302,12 @@ pub struct FlowchartArrow {
     /// The corners the line passes through, set by hand, in canvas pixels, from its start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub vertices: Vec<Point>,
+    /// Where its start was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_anchor: Option<ConnectionAnchor>,
+    /// Where its end was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_anchor: Option<ConnectionAnchor>,
 }
 
 /// The longest arrow label.

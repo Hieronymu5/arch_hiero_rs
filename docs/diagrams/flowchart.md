@@ -214,6 +214,7 @@ A lane's position in its pool is its order in the elements, as with zones.
 - [x] MCP: `list_diagram_types`, the `arch-hiero://types/flowchart` resource, `edit_diagram`
 - [x] While editing, the toolbar's formatting controls, before Download: a selected pool's or lane's title alignment (left, centre, right), a step's Color, or an arrow's line style (Straight, Elbowed, Curved), each one undo step. Downloads are one menu
 - [x] Move either end of a selected arrow onto another step: drag the dot at its start or end (the target is outlined), or Tab to the dot and press arrow keys to step through the steps it can go to. It keeps its text and line style, but not corners drawn for its old ends; one undo step. MCP: `reconnect_connection`
+- [x] Move either end of a selected arrow along its element's border, as a conceptual arrow's (see conceptual.md): drag the dot at its start or end near the border (`sourceAnchor`, `targetAnchor`); *Reset route* takes them away; in both exports, files, and the MCP server
 - [x] Where two arrows cross, one hops over the other on a 6 px semicircle (a horizontal piece over a vertical one, else the one drawn later), on the canvas and in SVG; close crossings share one flat-topped bridge, and none come within 14 px of an arrow's ends. draw.io: `jumpStyle=arc;jumpSize=6`
 - [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
 

@@ -745,6 +745,48 @@ mod tests {
     }
 
     #[test]
+    fn agents_move_an_arrows_ends_along_borders_and_back() {
+        let mut diagram = new_diagram(DiagramTypeId::C4, "Context", None);
+        let edits = parse(json!([
+            {"op": "add_element", "ref": "user", "kind": "person", "label": "User"},
+            {"op": "add_element", "ref": "app", "kind": "system", "label": "App"},
+            {"op": "add_connection", "ref": "uses", "source_id": "user", "target_id": "app",
+             "props": {"targetAnchor": {"side": "top", "offset": 0.5}}}
+        ]));
+        let c4 = ops(DiagramTypeId::C4);
+        let outcome = c4.apply(&diagram, &edits).unwrap();
+        let arrow = &outcome.content.connections[0];
+        assert_eq!(
+            arrow.props.get("targetAnchor"),
+            Some(&json!({"side": "top", "offset": 0.5}))
+        );
+        diagram.content = outcome.content.clone();
+        let id = arrow.id.0.clone();
+        let cleared = parse(json!([
+            {"op": "update_connection", "id": id, "props": {"targetAnchor": null}}
+        ]));
+        let outcome = c4.apply(&diagram, &cleared).unwrap();
+        assert!(
+            outcome.content.connections[0]
+                .props
+                .get("targetAnchor")
+                .is_none()
+        );
+        let wrong = parse(json!([
+            {"op": "update_connection", "id": id,
+             "props": {"sourceAnchor": {"side": "middle", "offset": 0.5}}}
+        ]));
+        let error = c4.apply(&diagram, &wrong).unwrap_err();
+        assert!(
+            error
+                .message
+                .contains("expected one of `top`, `right`, `bottom`, `left`"),
+            "{}",
+            error.message
+        );
+    }
+
+    #[test]
     fn a_sequence_diagrams_messages_are_put_in_tags_and_its_participants_are_not() {
         let mut diagram = new_diagram(DiagramTypeId::Sequence, "Sign in", None);
         diagram.tags = vec![hiero_core::tags::DiagramTag {

@@ -11,7 +11,8 @@ use hiero_core::engine::{
 };
 use hiero_core::figures::figure_rect;
 use hiero_core::file_check::{
-    Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, VERTICES_FIELD,
+    Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, SOURCE_ANCHOR_FIELD,
+    TARGET_ANCHOR_FIELD, VERTICES_FIELD,
 };
 use hiero_core::geometry::{GRID, Point, Rect, Size, max_of, min_of};
 use hiero_core::layout::{
@@ -600,6 +601,8 @@ impl DiagramType for Physical {
         },
         ROUTING_FIELD,
         VERTICES_FIELD,
+        SOURCE_ANCHOR_FIELD,
+        TARGET_ANCHOR_FIELD,
         LABEL_POSITION_FIELD,
     ];
 
@@ -1219,6 +1222,8 @@ impl DiagramType for Physical {
         Some(ArrowRoute {
             routing: arrow.routing,
             vertices: arrow.vertices.clone(),
+            source_anchor: arrow.source_anchor,
+            target_anchor: arrow.target_anchor,
         })
     }
 
@@ -1226,6 +1231,8 @@ impl DiagramType for Physical {
         PhysicalArrow {
             routing: route.routing,
             vertices: route.vertices,
+            source_anchor: route.source_anchor,
+            target_anchor: route.target_anchor,
             ..arrow.clone()
         }
     }
