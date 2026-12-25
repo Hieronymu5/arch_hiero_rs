@@ -131,8 +131,20 @@ pub fn stored(database: &Path, diagrams: usize, zooms: usize) -> Vec<Stored> {
 }
 
 /// Where eframe keeps the app's settings, and egui's memory, such as the grid and the zooms.
+/// When `ARCH_HIERO_DB` chose a scratch database, they sit beside it, as `<db>.app.ron`, so a
+/// test run never reads or changes the user's own.
 pub fn settings_file() -> Option<PathBuf> {
-    eframe::storage_dir(crate::APP_ID).map(|dir| dir.join("app.ron"))
+    match std::env::var_os("ARCH_HIERO_DB") {
+        Some(db) => Some(scratch_settings(Path::new(&db))),
+        None => eframe::storage_dir(crate::APP_ID).map(|dir| dir.join("app.ron")),
+    }
+}
+
+/// The settings file kept beside a scratch database.
+fn scratch_settings(db: &Path) -> PathBuf {
+    let mut name = db.as_os_str().to_owned();
+    name.push(".app.ron");
+    PathBuf::from(name)
 }
 
 fn file_name(path: &Path) -> String {
@@ -180,6 +192,14 @@ pub fn summary(files: &[Stored]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_scratch_databases_settings_sit_beside_it() {
+        assert_eq!(
+            scratch_settings(Path::new("/tmp/x/test.sqlite3")),
+            PathBuf::from("/tmp/x/test.sqlite3.app.ron")
+        );
+    }
 
     fn settings() -> Settings {
         Settings {

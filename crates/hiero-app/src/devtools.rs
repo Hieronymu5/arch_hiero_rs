@@ -2,7 +2,8 @@
 //! variables:
 //!
 //! - `ARCH_HIERO_DB`: the database file to use instead of the usual one. The list of recent
-//!   databases is neither read nor changed.
+//!   databases is neither read nor changed, and the app's settings (`app.ron`: theme, zooms,
+//!   window) are kept beside the database, as `<db>.app.ron`, not with the user's.
 //! - `ARCH_HIERO_SAMPLES`: set to load the sample diagrams on start, into an empty database.
 //! - `ARCH_HIERO_OPEN`: the name of a diagram to open on start, or several separated by " > "
 //!   to open in turn, as clicking from one to the next would.

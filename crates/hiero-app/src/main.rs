@@ -335,6 +335,8 @@ fn main() -> eframe::Result {
         .with_fullsize_content_view(true);
     let options = eframe::NativeOptions {
         viewport,
+        // Beside a scratch database, its own settings: see `about::settings_file`.
+        persistence_path: std::env::var_os("ARCH_HIERO_DB").and_then(|_| about::settings_file()),
         ..Default::default()
     };
     eframe::run_native(
