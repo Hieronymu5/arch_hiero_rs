@@ -7,6 +7,40 @@ to the newest commit checked, and add a line to the log saying what each became 
 
 Last synced: 1abd041
 
+## Where the prototype's code is here
+
+Paths in the prototype are under `src/app/`, and here under `crates/`. Where a file isn't listed,
+search for its name: modules that port one say so in their docs ("A port of `utils/colors.ts`").
+
+| Prototype | Here |
+| --- | --- |
+| `diagrams/<type>/` (each type's editor component) | `diagrams/hiero-<type>/src/ui.rs`, its rules in `rules.rs`, its drawing in `scene.rs` |
+| `model/<type>-diagram.ts` | `diagrams/hiero-<type>/src/model.rs` |
+| `model/diagram.ts`, `diagram-element.ts`, `diagram-connection.ts` | `hiero-core/src/model.rs`, `stored.rs` |
+| `common/diagram-editor/` (the shared canvas, `element-editor.ts`, its controllers) | `hiero-editor/src/editor.rs` and `editor/` (`pointer.rs`, `keyboard.rs`, `canvas.rs`, `inline.rs`, `layout.rs`) |
+| `common/diagram-page/`, `diagram-edit/`, `diagram-form/`, `diagrams/new/` | `hiero-app/src/pages/` (`editor_page.rs`, `details.rs`, `list.rs`, `history.rs`) |
+| `common/notifications/`, `diagrams/about-dialog/`, `diagrams/structurizr-import-dialog/` | `hiero-app/src/notifications.rs`, `about.rs`, `structurizr_import.rs` |
+| `diagrams/c4-model/`, `common/model-styles/` | `hiero-app/src/c4_model/`, `hiero-registry/src/c4_model.rs` |
+| `services/` (storage), `services/web-mcp/` | `hiero-store`, `hiero-mcp` |
+| `utils/structurizr/` | `hiero-core/src/structurizr/` (DSL, model, JSON), `hiero-registry/src/structurizr_import/` and `structurizr_export/` |
+| `utils/diagram-layout.ts` | `hiero-core/src/layout.rs` |
+| `utils/diagram-connections.ts`, `arrow-rules.ts` | `hiero-core/src/routing.rs` |
+| `utils/arrow-path.ts`, `arrow-jumps.ts` | `hiero-core/src/arrow_path.rs`, `arrow_jumps.rs` |
+| `utils/diagram-svg.ts`, `link-mark.ts` | `hiero-core/src/look.rs`, `export/svg.rs` |
+| `utils/diagram-drawio.ts`, `drawio-pages.ts` | `hiero-core/src/export/drawio.rs`, `export/stencils.rs` |
+| `utils/diagram-file.ts`, `zip.ts`, `diagram-file-check.ts` | `hiero-core/src/file.rs`, `file_check.rs` (C4's own rules in `diagrams/hiero-c4/src/file_rules.rs`) |
+| `utils/c4-shapes.ts`, `flowchart-shapes.ts`, `archimate-shapes.ts` | `hiero-core/src/c4.rs`, `flowchart.rs`, `archimate.rs` |
+| `utils/actor-figure.ts`, `component-figure.ts`, `cloud-shape.ts`, `physical-figures.ts` | `hiero-core/src/figures.rs` |
+| `utils/c4-auto-layout.ts` | `hiero-core/src/auto_layout.rs` |
+| `utils/deployed-component-layout.ts`, `-svg.ts`, `-drawio.ts`, `model/tech-stack.ts` | `diagrams/hiero-deployed/src/layout.rs`, `scene.rs`, `drawio.rs`, `tech_stack_data.rs` (generated) |
+| `utils/sequence-dsl.ts`, `sequence-timeline.ts` | `diagrams/hiero-sequence/src/dsl.rs`, `timeline.rs` |
+| `utils/diagram-tags.ts`, `diagram-scenes.ts` | `hiero-core/src/tags.rs`, `hiero-editor/src/editor/tags.rs` |
+| `utils/perspectives.ts`, `legend.ts`, `colors.ts`, `dark-canvas.ts`, `element-clipboard.ts`, `instance-count.ts`, `base64.ts` | `hiero-core/src/perspectives.rs`, `legend.rs`, `color.rs`, `dark.rs`, `clipboard.rs`, `count.rs`, `base64.rs` |
+| `utils/archimate-xml-import.ts` | `hiero-registry/src/archimate_xml.rs` |
+| `utils/diagram-trail.ts`, `diagram-sort.ts` | `hiero-app/src/trail.rs`, `list_sort.rs` |
+| `model/theme.ts` | `hiero-editor/src/theme.rs` |
+| Styles (`*.scss`) | Nothing: the look is drawn in `scene.rs`/`look.rs` and egui. CSS-only fixes, such as hover borders, usually don't apply |
+
 ## Log
 
 Prototype commits and the Rust commits they became. Older entries are kept as they were written.
