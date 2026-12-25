@@ -5,7 +5,7 @@ prototype commit whose changes have been checked against this app and ported whe
 `scripts/prototype-changes.sh` lists the prototype's commits since then. After porting, set it
 to the newest commit checked, and add a line to the log saying what each became here.
 
-Last synced: be9aeef
+Last synced: 1abd041
 
 ## Log
 
@@ -65,3 +65,4 @@ On 2026-12-24: `06236e4` (conceptual component/process descriptions: `has_descri
 On 2026-12-24: `1be9059` (conceptual job/entity descriptions) + `c87b3d4` (descriptions at 0.85× name size: `name_size::{DESCRIPTION_SCALE, description_size}` moved from hiero-high-level, `look::Look.description_size`, `look::description_style`, `box_text_height(.., name_size, description_size)`, `container_description(.., size)`, draw.io box label size, conceptual `larger_header_text`, domain band 80/100/120) Rust `657bb75`. Last synced Angular commit: `c87b3d4`.
 On 2026-12-24: `59c443b` (conceptual entity-to-entity relationships: `EntityRelation` + `ConceptualArrow::entity_relation`/`for_ends`, `RelationEnd::ManyDot` (r 3.85, touching the end), `rules::joins_entities`, `connection_name` "Relationship from …", trait changes `reconnected_arrow(eng, arrow, source, target)` and new `check_arrow_ends` used by file_check and registry `update_connection`; UI Relationship radios + toolbar menu `entity-relation`) Rust d6f1661. Last synced Angular commit: `59c443b`.
 On 2026-12-25: `19506cb` (conceptual entity attributes: `hiero_core::entity_attributes`, `Look.attributes`, trait `minimum_size` + `element_checked_keys`, `set_settings` relayouts, diagram field `showEntityAttributes`, toolbar/Settings/view-only toggle) Rust `e203429`. The prototype's Crow's Foot ERD markers from `19506cb` were dropped again in `be9aeef`, so they were never ported. `be9aeef` (arrow ends pinned along borders: `arrow_path::{ConnectionAnchor, anchor_point_on_rect, snap_anchor_on_rect, is_near_rect_perimeter}`, `ArrowRoute.{source,target}_anchor`, `AnchorContext::pinned`, `ArrowGeometry.pinned`, engine `set_arrow_anchor`/`set_arrow_corners`/`set_anchor_preview`, reconnect keeps the unmoved end's anchor, editor `end_drag_place`; ManyDot now r 5 centred on the tip, draw.io size 10) Rust `f322792`. Last synced Angular commit: `be9aeef`.
+On 2026-12-25: `1abd041` (CSS-bordered elements kept at their base border width on hover, the extra width drawn outward with box-shadow, so linked elements' text and link mark don't shift) needs no port: Rust paints the hover outline over the drawn scene (`Editor::paint_link_hover`), so hovering never moves an element's text or link mark. Last synced Angular commit: `1abd041`.
