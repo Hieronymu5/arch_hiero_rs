@@ -200,15 +200,9 @@ arrow colors as the editor.
 
 ## Stored data
 
-```jsonc
-// element props
-{ "serverType": "virtual-machine", "instanceCount": 3 }   // server
-{ "databaseType": "postgresql", "instanceCount": 2 }      // database
-{ "instanceCount": "50+" }  { "instanceCount": "50-100" }  // a minimum or a range is text
-{ "zoneColor": "red", "firewall": true }                  // zone
-// connection props
-{ "protocol": "HTTPS", "port": "443" }
-```
+The props, each with its values and what's left out for the default, are in the generated
+[`references/types/physical.md`](../../.agents/skills/arch-hiero-app/references/types/physical.md#props),
+from the type's `PROPS_DOC` (a test checks it names every Rust field).
 
 Rust shape: `Element<PhysicalKind, PhysicalProps>`, a fieldless kind enum with `PhysicalProps { database_type, server_type, instance_count, zone_color, firewall }` flattened beside it, and arrows as `Connection<PhysicalArrow { protocol, port }>`.
 

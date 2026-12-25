@@ -146,14 +146,9 @@ and the version shown, as the conceptual legend's does. Editing shows no legend.
 
 ## Stored data
 
-```jsonc
-// layer props
-{ "characteristics": ["Internet facing", "PCI DSS"] }
-// component props
-{ "description": "Line 1\nLine 2", "protocols": ["HTTPS", "JWT"],
-  "techStack": ["java", "docker"], "dependency": "external", "instanceCount": 3 }
-{ "instanceCount": "50+" }  { "instanceCount": "50-100" }  // a minimum or a range is text
-```
+The props, each with its values and what's left out for the default, are in the generated
+[`references/types/deployed-component.md`](../../.agents/skills/arch-hiero-app/references/types/deployed-component.md#props),
+from the type's `PROPS_DOC` (a test checks it names every Rust field).
 
 There are no connections. The prototype leaves the `connections` key unset for this type; the
 Rust version stores none and writes no `connections` key on export.

@@ -183,13 +183,9 @@ lane has it inside its top-right corner, as containers do in the other types.
 
 ## Stored data
 
-```jsonc
-// element props
-{ "orientation": "vertical" }                        // pool; omit for horizontal (steps have none)
-{ "nameAlign": "center" }                            // pool or lane: "center" or "right"; omit for left
-// connection props
-{ "label": "Yes" }                                   // omit when blank
-```
+The props, each with its values and what's left out for the default, are in the generated
+[`references/types/flowchart.md`](../../.agents/skills/arch-hiero-app/references/types/flowchart.md#props),
+from the type's `PROPS_DOC` (a test checks it names every Rust field).
 
 Rust shape: `Element<FlowchartKind, FlowchartProps>` and `Connection<FlowchartArrow { label }>`.
 A lane's position in its pool is its order in the elements, as with zones.

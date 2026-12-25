@@ -92,15 +92,9 @@ outside it.
 
 ## Stored data
 
-```jsonc
-// element props, for every kind (but dashed, which actors don't have)
-{ "color": "green", "fontSize": 20, "dashed": true }
-// color: "blue" | "green" | "red" | "yellow" | "grey", omitted for the kind's own
-// (blue for a block or actors, grey for a group); fontSize omitted for 14 or 16;
-// dashed omitted for solid
-// connection props
-{ "twoWay": true }                                // omit for one head, at the target
-```
+The props, each with its values and what's left out for the default, are in the generated
+[`references/types/high-level-conceptual.md`](../../.agents/skills/arch-hiero-app/references/types/high-level-conceptual.md#props),
+from the type's `PROPS_DOC` (a test checks it names every Rust field).
 
 Rust shape: `Element<HighLevelKind, HighLevelProps>` and `Connection<BlockArrow>`.
 

@@ -38,7 +38,8 @@ server).
   the prototype's (camelCase, kebab-case kinds) so its `.zip` files import unchanged.
 - **MCP edits go through `hiero-registry`**, never straight to element rows. When a feature
   changes, update its MCP tool and schema, the type's `PROPS_DOC` (`props_doc_tests.rs`
-  checks it), and its `docs/diagrams/` spec. The skill's `references/types/` are generated from
+  checks it, and the specs link to what it generates rather than repeat it), and its
+  `docs/diagrams/` spec. The skill's `references/types/` are generated from
   the registry: rerun `cargo run -p hiero-registry --example agent_reference` (a test fails while
   they're stale). Edit the skill's own text only when the way to build a diagram changes.
 - **A diagram's type is fixed at creation.** Never add a code path that changes it.

@@ -233,17 +233,9 @@ typing names and arrow text in place) is the shared editor engine (`hiero-editor
 
 ## Stored data (`elements.props` / `connections.props` JSON)
 
-```jsonc
-// element props, per kind (the common columns are in the elements table)
-{ "description": "…" }          // application, domain, component, process, job, entity
-{ "agent": true }                // actor
-{ "group": true }                // actor
-{ "cloudHosted": true }          // application
-{ "componentType": "database" }  // component: "database" | "storage"
-// connection props
-{ "label": "…", "mode": "manual", "bidirectional": true, "payload": "email",
-  "connector": "API", "transformation": "Map fields", "manualOffset": 40 }
-```
+The props, each with its values and what's left out for the default, are in the generated
+[`references/types/conceptual.md`](../../.agents/skills/arch-hiero-app/references/types/conceptual.md#props),
+from the type's `PROPS_DOC` (a test checks it names every Rust field).
 
 Rust shape: `Element<ConceptualKind, ConceptualProps>`, where `ConceptualKind` is a fieldless enum serialised in kebab-case (`"kind": "application"`) and `ConceptualProps { agent, group, component_type, cloud_hosted }` is flattened into the same JSON object in camelCase. The description is a common field of every element. Arrows are `Connection<ConceptualArrow>`. The JSON is the same as the prototype's.
 

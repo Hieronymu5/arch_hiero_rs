@@ -148,22 +148,11 @@ no `diagram.json` (`hiero-registry`'s `archimate_xml.rs`, after the prototype's
 
 ## Stored data
 
-```jsonc
-// element props
-{ "junctionType": "or" }      // junctions only; omit for And
-{ "notation": "symbol" }     // kinds with a symbol; omit for a box
-// connection props
-{
-  "relationType": "access",   // omit for association
-  "accessType": "read",       // access only: "read" | "read-write" | "none"; omit for write
-  "influenceStrength": "+",   // influence only
-  "directed": true,           // association only
-  "sourceMultiplicity": "1", "targetMultiplicity": "0..*",
-  "label": "reads", "labelPosition": 30, "routing": "elbow", "vertices": [{ "x": 0, "y": 0 }]
-}
-// diagram
-{ "showDomainLetters": true }  // omit when off
-```
+The props, each with its values and what's left out for the default, are in the generated
+[`references/types/archimate.md`](../../.agents/skills/arch-hiero-app/references/types/archimate.md#props),
+from the type's `PROPS_DOC` (a test checks it names every Rust field).
+The diagram's own props hold `showDomainLetters: true` when the letters are on, and leave it
+out when they're off.
 
 Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateArrow>`.
 
