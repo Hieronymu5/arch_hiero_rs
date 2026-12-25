@@ -1,0 +1,841 @@
+{
+  "create_diagram": {
+    "description": "Creates a diagram, with medium lines, and records it as version 1, on its own or, with parent_id, as a sub diagram of another. A physical diagram starts with an End User zone and an Intranet network of three zones.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "description": {
+          "default": null,
+          "description": "What the diagram shows, at most 1000 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "The diagram's name, at most 100 characters.",
+          "type": "string"
+        },
+        "parent_id": {
+          "default": null,
+          "description": "The id of a diagram to add this one as a sub diagram of: it's listed with that one as\nits parentId, and deleting that one deletes it too. Elements in any diagram can link to\nit either way, with update_element's sub_diagram_id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "subtype": {
+          "default": null,
+          "description": "The kind of diagram within its type, from list_diagram_types' subtypes: for \"c4\",\n\"context\", \"container\", or \"component\", which only names the diagram's level. Unset\nmeans the type's first. A diagram's JSON has it in \"subtype\", left out at the first.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "description": "\"conceptual\", \"physical\", \"deployed-component\", \"c4\", \"flowchart\", \"sequence\",\n\"high-level-conceptual\", \"archimate\", or \"c4-model\". It can't be changed later.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "type": "object"
+    },
+    "name": "create_diagram"
+  },
+  "delete_diagram": {
+    "annotations": {
+      "destructiveHint": true
+    },
+    "description": "Deletes a diagram and all its versions, with its sub diagrams (the ones listed with it as their parentId) and theirs. Elements elsewhere that link to a deleted diagram are left with a dead link, which counts as no link and is dropped when their diagram's next version is saved. This can't be undone.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "id": {
+          "description": "The diagram's id, from list_diagrams.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "delete_diagram"
+  },
+  "delete_version": {
+    "annotations": {
+      "destructiveHint": true
+    },
+    "description": "Deletes one saved version. Version numbers aren't reused. This can't be undone.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "name": "delete_version"
+  },
+  "edit_c4_model": {
+    "description": "Changes a C4 model (type \"c4-model\"): adds, changes, and deletes its elements, relationships, and deployment, and its styles and how its views are drawn, in a batch of edits applied in order, all or nothing, as the app's C4 Model page makes them. Returns what each did, the ids refs stand for, and the new revision. Read the model first with get_c4_model_source or get_c4_model_view.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "expected_revision": {
+          "default": null,
+          "description": "The revision you read; the edit is refused if the model changed since.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "A C4 model's id.",
+          "type": "string"
+        },
+        "ops": {
+          "description": "Edits applied in order, all or nothing. Each has an \"op\": add_element {ref?, type:\n\"person\" | \"softwareSystem\" | \"container\" | \"component\" | \"element\", name, parent_id?\n(a container's software system, a component's container), description?, technology?\n(containers and components; an element's type line), group?}; update_element {id, name?,\ndescription?, technology?, group?, tags? (its own, replacing them), url?, properties?\n(replacing them)}; add_relationship {ref?, source_id, destination_id, description?,\ntechnology?, interaction_style? (\"Synchronous\" | \"Asynchronous\")}: one between elements\ninside systems or containers implies one between those too, and is copied onto their\ndeployed instances; update_relationship {id, description?, technology?,\ninteraction_style?, tags?}; reconnect_relationship {id, source_id?, destination_id?}\n(moves its ends onto other elements, keeping its description, technology, tags, and each\nview's line style and caption place; not one implied or copied from another, whose\nown is reconnected instead); delete {ids} (elements, with what they hold and their\nrelationships, and relationships, with those implied from them); add_environment\n{ref? (names its first deployment node), name?}; rename_environment {from, to};\nduplicate_environment {name, copy_name?}; delete_environment {name};\nadd_deployment_node {ref?, environment? (at its top) or parent_id? (in that node),\nname?, technology?}; add_infrastructure_node {ref?, node_id, name?, technology?};\nadd_instance {ref?, node_id, of (a container or software system)}; move_deployment {id,\nto? (a deployment node; left out moves a node to the top of its environment)};\nset_instance_of {id, of}; hide_in_deployment {environment, element_id?, or source_id and\ndestination_id}; show_all_in_deployment {environment}; set_style {kind: \"element\" |\n\"relationship\", tag, style (Structurizr's style fields, such as {shape: \"Cylinder\",\nbackground: \"#dae8fc\"}; null removes it)}; load_default_styles {}; set_display\n{compact?, line_weight? (\"thin\" | \"medium\" | \"thick\")}. Ids are the model's; \"$name\"\nstands for what an earlier edit's ref named.",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "ops"
+      ],
+      "type": "object"
+    },
+    "name": "edit_c4_model"
+  },
+  "edit_diagram": {
+    "description": "Applies a batch of edits to a diagram with its type's rules, all or nothing. Returns what each edit did, the ids given to refs, and the diagram afterwards. See the ops field for the edits.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "expected_revision": {
+          "default": null,
+          "description": "The revision from get_diagram. If the diagram changed since, the edit is refused.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "ops": {
+          "description": "Edits applied in order, all or nothing. Each has an \"op\": add_element {ref?, kind, label?,\ndescription?, parent_id?, x?, y?, props?}, update_element {id, label?, description?,\nparent_id? (\"\" takes it out of its container), props? (merged; null removes a key),\nsub_diagram_id? (the id of an existing diagram the element links to and opens, a more\ndetailed one of what it stands for; any number of elements can link to the same one,\nand linking or unlinking never creates, deletes, or moves a diagram; \"\" removes the\nlink), tags? (replaces the diagram's tags the element is in, by id or name; [] takes it\nout of them all; add_element takes tags? too; not on a sequence diagram, whose tags hold\nits messages)},\nmove_element {id, x, y}, resize_element {id, width, height}, remove_element {id} (also\nremoves its arrows; what a container holds stays on the diagram, outside it, except a\ndeployed component layer's components, which go with it), add_connection {ref?, source_id, target_id, props?, tags?}, update_connection {id, props?, tags?}\n(tags? only on a sequence diagram: the tags its message is in, by id or name, replacing\nthem; [] takes it out of them all; a message shows while any of its tags does),\nreconnect_connection {id, source_id?, target_id?} (moves an arrow's start or end, or both,\nonto other elements the type allows it between, keeping its props but not corners drawn\nfor its old ends; not a sequence diagram's notes),\nremove_connection {id}, move_connection {id, index} (moves an arrow to that place, from 0,\nin the diagram's order of arrows: a sequence diagram's messages are in time order, top to\nbottom), lay_out {} (C4 only: arranges every element again, as the app's Auto Arrange\ndoes, in ranks down or across, whichever is tidier, so relationships run one way and cross\nleast, with boundaries sized to fit; it leaves the diagram as it is where that would be\nuntidier or it's already laid out, and says so; use it after adding elements and\nrelationships, then move any by hand). Any id can be a ref given to an element added\nearlier in the same batch.",
+          "items": true,
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "ops"
+      ],
+      "type": "object"
+    },
+    "name": "edit_diagram"
+  },
+  "export_c4_model_view": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Exports a C4 model's view as SVG (format \"svg\", the view `view`, its context when left out), or every view as one draw.io file, a page each, its systems and containers linking to their views' pages (\"drawio\"). Returned as text, and written to `path` when given.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "format": {
+          "description": "\"svg\": the view `view`; \"drawio\": every view, a page each.",
+          "type": "string"
+        },
+        "id": {
+          "description": "A C4 model's id.",
+          "type": "string"
+        },
+        "overwrite": {
+          "default": false,
+          "type": "boolean"
+        },
+        "path": {
+          "default": null,
+          "description": "Where to write the file, its extension the format's. Returned as text too.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "view": {
+          "default": null,
+          "description": "The view's key, for an SVG; the context when left out.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "format"
+      ],
+      "type": "object"
+    },
+    "name": "export_c4_model_view"
+  },
+  "export_diagram": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Exports a diagram, or a saved version, as zip (the diagram file, to `path`), svg, drawio, or, for a sequence diagram, dsl (its participants and messages in js-sequence-diagrams DSL, as .txt: `Title:`, `participant`, then `A->B: text` for a call, `->>` for an asynchronous message, and `-->>` for a return) (returned as text, and written to `path` if given). A zip of the current diagram holds its sub diagrams too (the diagrams added from its elements, and theirs), which import_diagram brings back under it; the result lists the diagrams the zip holds (id, name, type, and parentId), the diagram itself first. A drawio file of the current diagram adds the diagrams its elements open (subDiagramId), then any of its sub diagrams none opens, as more pages, each such element linking to its page. A version's zip or drawio comes alone. A conceptual diagram's svg, and its drawio pages, have a legend to the right of the drawing, lined up with its bottom: what the solid (automated) and dashed (manual) lines and the colors of domains, applications, components, entities, and processes mean, the date of the export, and the version shown (\"Version 3\", or \"Draft after version 3\" when it has changed since). A deployed component diagram's have one too: what the colors of core components and internal and external dependencies mean, and the name of each tech stack logo the diagram shows. Links to deleted diagrams are left out. Won't replace a file unless overwrite is true.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "format": {
+          "description": "\"zip\" (the diagram file), \"svg\", \"drawio\", or, for a sequence diagram, \"dsl\" (its\njs-sequence-diagrams DSL, a .txt file).",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "overwrite": {
+          "default": false,
+          "description": "Replace a file that's already there.",
+          "type": "boolean"
+        },
+        "path": {
+          "default": null,
+          "description": "Where to write the file. Required for zip; optional for svg, drawio, and dsl, which are\nalso returned as text. Its extension must match the format.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "default": null,
+          "description": "A saved version to export instead of the current diagram.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "format"
+      ],
+      "type": "object"
+    },
+    "name": "export_diagram"
+  },
+  "export_structurizr": {
+    "description": "Exports a C4 diagram and its sub diagrams, and theirs, as one Structurizr workspace: one model of all they draw, and a view for each, a dynamic view for each dynamic C4 diagram and sequence diagram. Elements on several diagrams with the same modelId, or the same kind and name in the same place, are one element. format \"dsl\" returns workspace.dsl, with automatic layout on every view, as it holds no positions; \"json\" returns workspace.json, with where each element is; \"zip\" writes both to `path`, as the app's Structurizr export does, the DSL without automatic layout so Structurizr takes the layout from the JSON. Also returns what wasn't exported as drawn.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "format": {
+          "description": "\"dsl\": workspace.dsl, every view laying itself out, as it holds no positions, returned as\ntext; \"json\": workspace.json, with where each element is, returned as text; \"zip\": both,\nas the app's Structurizr export saves them, written to `path`.",
+          "type": "string"
+        },
+        "id": {
+          "description": "A C4 diagram's id: it's exported with its sub diagrams, and theirs.",
+          "type": "string"
+        },
+        "overwrite": {
+          "default": false,
+          "description": "Replace a file that's already there.",
+          "type": "boolean"
+        },
+        "path": {
+          "default": null,
+          "description": "Where to write the file. Required for zip. Its extension must match the format.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "format"
+      ],
+      "type": "object"
+    },
+    "name": "export_structurizr"
+  },
+  "get_c4_model_source": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "A C4 model's whole workspace as Structurizr DSL (format \"dsl\", the default), with the relationships its model implies written out, or as a workspace.json (\"json\"), with where each view's elements are. With the model's revision.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "format": {
+          "default": null,
+          "description": "\"dsl\" (the default) or \"json\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "A C4 model's id.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "get_c4_model_source"
+  },
+  "get_c4_model_view": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "A C4 model's views: without `view`, each view it draws (its context, each system's containers, each container's components, and each environment's deployment), by key, with its name; with `view`, that view as the app draws it from the model: each element, by model id, with its type, name, and where it's laid out, and each relationship shown, implied ones too, with the model relationship it stands for.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "id": {
+          "description": "A C4 model's id.",
+          "type": "string"
+        },
+        "view": {
+          "default": null,
+          "description": "A view's key, as get_c4_model_view lists them, such as \"context\", \"container-12\", or\n\"deployment-Live\". Left out, every view is listed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "get_c4_model_view"
+  },
+  "get_diagram": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "A diagram: its JSON (elements with their props, and arrows), its revision (pass it back to edits), its Release/Draft version tag, and each element's laid-out position and size. With `version`, a saved version instead.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "id": {
+          "description": "The diagram's id, from list_diagrams.",
+          "type": "string"
+        },
+        "version": {
+          "default": null,
+          "description": "A saved version to read instead of the current diagram.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "get_diagram"
+  },
+  "import_diagram": {
+    "description": "Imports a .zip diagram file: it replaces the diagram with the same id (which must be the same type), or is added as a new diagram. Sub diagrams in the file are imported the same way, a new one under its parent; nothing is imported if any would change a diagram's type. A file that breaks a rule is refused with the first problem, such as a field an element's kind doesn't have. Also imports an Open Group ArchiMate 3 Model Exchange .xml file (as Archi and other tools export them), or a .zip holding one: a model with one view becomes an ArchiMate diagram; a model with more becomes a Conceptual - High Level overview with a block for each view, grouped by the view's folder or by the domain most of its elements are in, each opening its view's ArchiMate diagram, a sub diagram of the overview. Its elements keep their places (1.2 times larger), nesting, and bendpoints; types ArchiMate 4 merged become their common kinds (such as an application service a service). Importing the same file again updates the diagrams it made. The result lists what wasn't imported as it was, such as an element of a type with no ArchiMate 4 kind, made a grouping.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "path": {
+          "description": "A .zip diagram file, as exported by Arch Hiero or its prototype; or an Open Group\nArchiMate 3 Model Exchange .xml file (as Archi exports), or a .zip holding one.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "name": "import_diagram"
+  },
+  "import_structurizr": {
+    "description": "Imports a Structurizr workspace (its workspace.dsl or workspace.json, by path or text, or a .zip holding one) as a tree of diagrams, as the app's Import Diagram does: a C4 diagram for each view (the system landscape at the top, each system's context view under it, its container view under that, and each container's component view under that, each element linking to the diagram that details it), dynamic views as sequence diagrams or dynamic C4 diagrams, and filtered views as scenes or diagrams. Elements keep their Structurizr tags, links, properties, perspectives, and styles' shapes and colors. Importing the same workspace again updates the diagrams it made, unless copies is true. Icons and themes on the web aren't fetched; scripts and plugins in a DSL aren't run, and a DSL using them is refused. Returns the diagrams made, the top one first, and what wasn't imported as it was.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "as_model": {
+          "default": false,
+          "description": "Import the whole workspace as one C4 model, whose views are drawn from its model,\nrather than a C4 diagram for each view. `views`, `filtered`, `dynamic`, and `layout`\ndon't apply.",
+          "type": "boolean"
+        },
+        "copies": {
+          "default": false,
+          "description": "Add new diagrams, rather than updating those an earlier import of the same workspace\nmade.",
+          "type": "boolean"
+        },
+        "dynamic": {
+          "default": null,
+          "description": "\"sequence\" (the default): dynamic views as sequence diagrams; \"c4\": as dynamic C4\ndiagrams with numbered steps.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filtered": {
+          "default": null,
+          "description": "\"scenes\" (the default): filtered views as scenes on the diagram they filter;\n\"diagrams\": as diagrams of their own, under it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layout": {
+          "default": null,
+          "description": "\"json\" (the default): elements where the workspace placed them, when it placed them;\n\"auto\": every view laid out automatically.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "default": null,
+          "description": "A Structurizr workspace.dsl or workspace.json, or a .zip holding one (a DSL in a zip can\ninclude the zip's other files, and takes its layout from a workspace.json beside it).\nGive this or `text`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "text": {
+          "default": null,
+          "description": "The text of a Structurizr workspace.dsl, or of a workspace.json (text starting with\n\"{\"). A DSL given as text can't include other files. Give this or `path`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "views": {
+          "default": null,
+          "description": "The keys of the views to import; every view when left out.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "name": "import_structurizr"
+  },
+  "list_diagram_types": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Every diagram type, with its kinds of element (what each can contain and connect to), what its elements' and arrows' props can be, the values of props with a fixed list (such as a deployed component's techStack ids), and its colors.",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "list_diagram_types"
+  },
+  "list_diagrams": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "Every diagram: id, name, type, when it was last updated, its version tag (Release when it matches its latest version, Draft when it has changed since), its revision, and parentId: the diagram it was created as a sub diagram of, which deleting deletes it too (null for none).",
+    "inputSchema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "list_diagrams"
+  },
+  "list_versions": {
+    "annotations": {
+      "readOnlyHint": true
+    },
+    "description": "A diagram's saved versions, newest first: number, when it was saved, its description, and whether it matches the current diagram.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "id": {
+          "description": "The diagram's id, from list_diagrams.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "list_versions"
+  },
+  "replace_c4_model_source": {
+    "description": "Replaces a C4 model's whole workspace with a Structurizr workspace.dsl or workspace.json given as text, keeping where elements are in its views unless keep_layout is false. The DSL must be a whole workspace; it can't include other files. Returns what reading it left out.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "expected_revision": {
+          "default": null,
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "A C4 model's id.",
+          "type": "string"
+        },
+        "keep_layout": {
+          "default": null,
+          "description": "Keep where elements are in the views from the model it replaces, for the views of the\nsame keys. True when left out.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "text": {
+          "description": "A whole Structurizr workspace.dsl, or a workspace.json (text starting with \"{\").",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "type": "object"
+    },
+    "name": "replace_c4_model_source"
+  },
+  "revert_to_version": {
+    "annotations": {
+      "destructiveHint": true
+    },
+    "description": "Reverts a diagram to a saved version by recording that version's content as a new version; later versions are kept. Refused when the diagram has changes not saved as a version, unless discard_unsaved is true (call save_version first instead).",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "description": {
+          "default": null,
+          "description": "The new version's description. Defaults to \"Reverted to vN\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "discard_unsaved": {
+          "default": false,
+          "description": "Revert even though the diagram has changes not saved as a version, losing them.",
+          "type": "boolean"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "type": "object"
+    },
+    "name": "revert_to_version"
+  },
+  "save_version": {
+    "description": "Records the diagram as a new numbered version, with an optional short description. Links to deleted diagrams are dropped from its elements first. Does nothing if it already matches its latest version.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "description": {
+          "default": null,
+          "description": "An optional short description, at most 200 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "save_version"
+  },
+  "snapshot_c4_model": {
+    "description": "Takes a snapshot of a C4 model: each of its views, as it's drawn now, saved as a C4 diagram of its own, in a tree of sub diagrams under the model, its context view at the top, named for the day. The diagrams are copies, which nothing changes when the model does.",
+    "inputSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "id": {
+          "description": "The diagram's id, from list_diagrams.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "snapshot_c4_model"
+  },
+  "update_c4_model_view": {
+    "description": "Arranges one of a C4 model's views: moves elements to `places` (by model id, in the view's pixels, as get_c4_model_view gives them), after laying every element out again when lay_out is true. Where they are is kept in the workspace's view of the same kind and scope, as Structurizr keeps it, and the view stops laying itself out.",
+    "inputSchema": {
+      "$defs": {
+        "ModelPlace": {
+          "properties": {
+            "id": {
+              "description": "The model element's id.",
+              "type": "string"
+            },
+            "x": {
+              "format": "double",
+              "type": "number"
+            },
+            "y": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          "required": [
+            "id",
+            "x",
+            "y"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "expected_revision": {
+          "default": null,
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "description": "A C4 model's id.",
+          "type": "string"
+        },
+        "lay_out": {
+          "default": false,
+          "description": "Arrange every element again, as the app's Auto Arrange does, before `places`.",
+          "type": "boolean"
+        },
+        "places": {
+          "description": "Where elements go, in the view's pixels, by model id; those left out stay where they are.",
+          "items": {
+            "$ref": "#/$defs/ModelPlace"
+          },
+          "type": "array"
+        },
+        "view": {
+          "description": "The view's key.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "view"
+      ],
+      "type": "object"
+    },
+    "name": "update_c4_model_view"
+  },
+  "update_diagram_details": {
+    "description": "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr), whether an ArchiMate diagram shows domain letters, or whether a conceptual diagram shows its entities' attributes. Its type can't be changed.",
+    "inputSchema": {
+      "$defs": {
+        "SceneParam": {
+          "description": "A diagram's scene, to keep (with its id) or add (without one), and the tags it shows.",
+          "properties": {
+            "id": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "tags": {
+              "default": [],
+              "description": "The tags it shows, by id or name. Left out or empty, a tag of its own, named after it.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "TagParam": {
+          "description": "A diagram's tag, to keep (with its id) or add (without one).",
+          "properties": {
+            "id": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "colors": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": null,
+          "description": "Colors to set, by key from list_diagram_types, as \"#rrggbb\". Only colors that differ\nfrom the defaults are kept. An empty object resets them all.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "compact": {
+          "default": null,
+          "description": "A C4 diagram drawn compact: no descriptions, and names, technologies, and relationships'\ntext larger. A diagram's JSON has it in \"compact\", left out when false.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "description": {
+          "default": null,
+          "description": "An empty string clears it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expected_revision": {
+          "default": null,
+          "description": "The revision from get_diagram. If the diagram changed since, the update is refused.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "line_weight": {
+          "default": null,
+          "description": "How thick elements' lines are drawn: \"thin\" (1 px), \"medium\" (1.5 px), or \"thick\"\n(2 px), for every element's lines and the boxes and tags on arrows. Arrows' lines keep\ntheir own width. A diagram's JSON says which it has in \"lineWeight\"; new diagrams start\nmedium.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scenes": {
+          "description": "The diagram's scenes, replacing them all, in the order Play steps through them while\nviewing (viewing opens on the last, so make the last show every tag): each {id?, name,\ntags?}, showing the elements of the tags named (by id or name) and drawing the rest of\nthe tags' elements faint; elements in no tag show in every scene. A scene without tags\nshows a tag of its own: the tag of its name, or a new one named after it, to put elements\nin with edit_diagram. Set after \"tags\", so it can name tags added in the same call. A\ndiagram's JSON has them in \"scenes\".",
+          "items": {
+            "$ref": "#/$defs/SceneParam"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "show_domain_letters": {
+          "default": null,
+          "description": "An ArchiMate diagram showing each element's domain letter (M, S, C, B, A, T, or I) in\nits top-left corner. A diagram's JSON has it in \"showDomainLetters\", left out when false.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "show_entity_attributes": {
+          "default": null,
+          "description": "A conceptual diagram showing each entity's attributes inside it, under its name, the\nentity growing to fit them. A diagram's JSON has it in \"showEntityAttributes\", left out\nwhen false.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "structurizr_view": {
+          "default": null,
+          "description": "How a C4 diagram is exported as a Structurizr view, replacing what it has: {key?\n(letters, digits, hyphens, underscores), environment? (a deployment diagram's, such as\n\"Live\"), scopeId? (the id of the system, or for a component diagram the container, it's\nof), automaticLayout? {rankDirection: \"TopBottom\" | \"BottomTop\" | \"LeftRight\" |\n\"RightLeft\", rankSeparation?, nodeSeparation? (whole numbers 0-2000)}}. Each left out is\nworked out on export; {} or null clears it. A diagram's JSON has it in\n\"structurizrView\"."
+        },
+        "subtype": {
+          "default": null,
+          "description": "The kind of diagram within its type, from list_diagram_types' subtypes: for \"c4\",\n\"context\", \"container\", or \"component\", which only names the diagram's level. Unset\nmeans the type's first. A diagram's JSON has it in \"subtype\", left out at the first.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "The diagram's tags, replacing them all, in the order they play: named sets of elements\nthat are shown or hidden together. Give each {id, name} to keep a tag (renamed, if the\nname is new), or {name} alone to add one. A tag left out is deleted: its elements are\ntaken out of it, and scenes that showed only it are deleted. Names are unique, ignoring\ncase, and at most 40 characters. Put elements in tags with edit_diagram's \"tags\". On a\nsequence diagram, tags hold messages instead: its participants are in none, and always\nshow. A diagram's JSON has them in \"tags\", left out when there are none.",
+          "items": {
+            "$ref": "#/$defs/TagParam"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
+    "name": "update_diagram_details"
+  }
+}

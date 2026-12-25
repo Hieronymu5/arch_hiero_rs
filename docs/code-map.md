@@ -13,7 +13,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs`, and C4, flowchart, and ArchiMate shapes in `hiero-core/src/{c4,flowchart,archimate}.rs` |
 | A type's draw.io export | its `scene.rs` (`to_drawio`), the shared writer `hiero-core/src/export/drawio.rs` |
 | A new diagram type | `hiero-core/src/model.rs` (`DiagramTypeId`), a crate in `diagrams/`, `hiero-registry/src/lib.rs` (`types()`, `Drawn`), `hiero-app/src/editors.rs`, and the list in `hiero-registry/src/props_doc_tests.rs`. CI and `scripts/check.sh` find the crate under `crates/diagrams/` themselves |
-| An MCP tool | `hiero-mcp/src/server.rs`; the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`) |
+| An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `structurizr.rs`, `c4_model.rs`; params and shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
 | A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in AGENTS.md |
 | The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules), `stored.rs` |
 | The database | `hiero-store/src/lib.rs` (tables, migrations, versions), `seed.json` (samples) |
@@ -72,7 +72,9 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 - `reference.rs`: each type's agent reference, written into the skill. `edit.rs`: agent edits. `c4_model.rs` and `c4_model_edit.rs`: the C4 Model type.
 - `structurizr_import.rs` and `structurizr_export.rs`: Structurizr workspaces to and from
   diagrams. `archimate_xml.rs`: ArchiMate exchange files.
-- `hiero-mcp/src/server.rs`: the MCP tools and their schemas.
+- `hiero-mcp/src/server.rs` and `server/`: the MCP tools, one module per group, each with its own
+  tool router. `hiero-mcp/tests/tools.json`: every tool's description and input schema, as agents
+  see them.
 
 ### Structurizr (`hiero-core/src/structurizr/`)
 - `dsl/parser.rs`: the parser's state. Its sections are in `dsl/parser/`, such as

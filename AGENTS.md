@@ -41,7 +41,10 @@ server).
   checks it, and the specs link to what it generates rather than repeat it), and its
   `docs/diagrams/` spec. The skill's `references/types/` are generated from
   the registry: rerun `cargo run -p hiero-registry --example agent_reference` (a test fails while
-  they're stale). Edit the skill's own text only when the way to build a diagram changes.
+  they're stale). `crates/hiero-mcp/tests/tools.json` holds every tool's description and schema:
+  read it rather than start the server, and rewrite it with
+  `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` when a tool changes. Edit the skill's own
+  text only when the way to build a diagram changes.
 - **A diagram's type is fixed at creation.** Never add a code path that changes it.
 - **History is append-only**, except for an explicit Delete; reverting records a new version.
   Snapshot types serialise deterministically: `Vec`/`BTreeMap`, never `HashMap`.
