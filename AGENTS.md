@@ -58,7 +58,8 @@ Architecture:
 ## Commands
 
 ```sh
-scripts/check.sh                              # every CI check, printing only failures (--quick: fmt, clippy, tests)
+scripts/check.sh                              # every CI check, printing only failures
+scripts/check.sh --changed                    # while working: only the crates changed since HEAD, and their users
 scripts/render.sh <file.zip> <folder> [name]  # a diagram file as SVG and PNG, without the app
 scripts/shot.sh [-i file.zip] [-o name] [-c clicks] out.png   # an app screenshot on a scratch database
 cargo run -p hiero-app                        # run the app (debug); scripts/run.sh also cleans a big target/

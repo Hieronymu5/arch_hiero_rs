@@ -135,6 +135,8 @@ fn every_props_field_is_in_its_types_props_doc() {
         ("high level", check::<hiero_high_level::HighLevel>()),
         ("archimate", check::<hiero_archimate::Archimate>()),
     ];
+    // Every type with elements is listed above: the C4 Model type has none of its own.
+    assert_eq!(missing.len() + 1, crate::types().len(), "a type is missing from this list");
     let missing: Vec<_> = missing.into_iter().filter(|(_, m)| !m.is_empty()).collect();
     assert!(
         missing.is_empty(),

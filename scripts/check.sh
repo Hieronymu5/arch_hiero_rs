@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
 # Runs every check CI runs, printing only what fails and a one-line summary.
 #
-#   scripts/check.sh          fmt (fixing), clippy, tests, no-UI tests, dependency rules
-#   scripts/check.sh --quick  fmt, clippy, and the workspace tests only
+#   scripts/check.sh            fmt (fixing), clippy, tests, no-UI tests, dependency rules
+#   scripts/check.sh --quick    fmt, clippy, and the workspace tests only
+#   scripts/check.sh --changed  fmt, then clippy and tests of only the crates changed since HEAD
+#                               and those depending on them: for steps while working, not
+#                               before a commit
 #
 # Exits non-zero when any check fails. Each failing check's output is shown in full.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-quick=false
-[ "${1:-}" = "--quick" ] && quick=true
-
-diagrams=(hiero-conceptual hiero-physical hiero-deployed hiero-c4 hiero-flowchart hiero-sequence
-  hiero-high-level hiero-archimate)
+mode=${1:-all}
+read -r -a diagrams <<<"$(python3 -I scripts/crates.py diagrams)"
 failed=()
+passed=0
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 
@@ -29,15 +30,34 @@ check() {
   fi
 }
 
-check "fmt" cargo fmt --all
-check "clippy" cargo clippy --workspace --all-targets --examples --quiet -- -D warnings
-check "tests" cargo test --workspace --quiet
-passed=$(awk '/test result/ {n += $4} END {print n + 0}' "$log")
+count() { passed=$((passed + $(awk '/test result/ {n += $4} END {print n + 0}' "$log"))); }
 
-if ! $quick; then
-  for c in "${diagrams[@]}"; do
-    check "tests without ui: $c" cargo test -p "$c" --no-default-features --quiet
-  done
+check "fmt" cargo fmt --all
+
+if [ "$mode" = "--changed" ]; then
+  read -r -a crates <<<"$(python3 -I scripts/crates.py changed)"
+  if [ ${#crates[@]} -eq 0 ]; then
+    echo "no crate has changed since HEAD"
+    exit 0
+  fi
+  args=()
+  for c in "${crates[@]}"; do args+=(-p "$c"); done
+  check "clippy" cargo clippy "${args[@]}" --all-targets --examples --quiet -- -D warnings
+  check "tests" cargo test "${args[@]}" --quiet
+  count
+  scope="${crates[*]}"
+else
+  check "clippy" cargo clippy --workspace --all-targets --examples --quiet -- -D warnings
+  check "tests" cargo test --workspace --quiet
+  count
+  scope="the workspace"
+fi
+
+if [ "$mode" = "all" ]; then
+  # Each diagram type's rules build and pass without its UI: one build for them all.
+  args=()
+  for c in "${diagrams[@]}"; do args+=(-p "$c"); done
+  check "tests without ui" cargo test "${args[@]}" --no-default-features --quiet
   for c in hiero-mcp hiero-registry hiero-core hiero-store; do
     if cargo tree -p "$c" -e normal -i egui >/dev/null 2>&1; then
       failed+=("$c depends on egui")
@@ -57,7 +77,7 @@ if ! $quick; then
 fi
 
 if [ ${#failed[@]} -eq 0 ]; then
-  echo "all checks passed ($passed tests)"
+  echo "all checks passed ($passed tests, in $scope)"
 else
   echo "${#failed[@]} check(s) failed: ${failed[*]}"
   exit 1
