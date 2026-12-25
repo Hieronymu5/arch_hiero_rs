@@ -1,0 +1,9 @@
+5864f4a4-6963-44e0-876b-f5f56f58969b	40 40 800 580	Operational Excellence
+19889332-8c5b-4f14-a1da-73331d58407b	60 140 240 140	Organize teams around business outcomes
+01d47141-b519-4ebc-83e3-8833d8caf0a9	320 140 240 140	Implement observability for actionable insights
+2d0c60a2-04e0-4fa4-a4b3-859c8e2d827b	580 140 240 140	Safely automate where possible
+c708d99d-58a4-48f3-a9a0-0251f0e1a687	60 300 240 140	Make frequent, small, reversible changes
+0d62a04d-4fd5-4144-9617-50937eb445d9	320 300 240 140	Refine operations procedures frequently
+cc0d0e92-f9f0-4902-b005-f711a99c0a26	580 300 240 140	Anticipate failure
+12c0dd84-5938-452b-b894-9f051493d874	60 460 240 140	Learn from all operational events and metrics
+2a2d725c-9bd2-4a12-8a59-c056ed23cd83	320 460 240 140	Use managed services

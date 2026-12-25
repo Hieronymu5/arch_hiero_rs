@@ -1,0 +1,6 @@
+ef684323-afd9-4c7a-b421-60f25dfa085f	40 40 800 420	Reliability
+6086df6a-5a82-47bf-ada8-f45c1d252681	60 140 240 140	Automatically recover from failure
+f02e0c0e-12cf-4a9e-9967-c5e74cb7d57d	320 140 240 140	Test recovery procedures
+6fbb04f6-a231-443d-9b1f-039ab6f3c235	580 140 240 140	Scale horizontally to increase aggregate workload availability
+0a86e805-058d-446d-ad52-c95cec9f0a6e	60 300 240 140	Stop guessing capacity
+5012c0db-ca51-4384-a64d-db990cf0c8a2	320 300 240 140	Manage change through automation

@@ -1,0 +1,6 @@
+e68ff897-a158-4dfa-a4b0-1ba158a7fb46	40 40 800 420	Performance Efficiency
+27572e10-2903-44eb-ab95-0b24af9d7563	60 140 240 140	Democratize advanced technologies
+40df52eb-9e0d-4ae7-9ccb-91ae06d7c654	320 140 240 140	Go global in minutes
+fdd2bf63-82c1-45d8-b739-d7c594a0996f	580 140 240 140	Use serverless architectures
+d0548010-f67d-4dc6-8d41-16ca7c7a2bea	60 300 240 140	Experiment more often
+c86f9873-b679-40b7-bf9e-12bf9bcff4b9	320 300 240 140	Consider mechanical sympathy

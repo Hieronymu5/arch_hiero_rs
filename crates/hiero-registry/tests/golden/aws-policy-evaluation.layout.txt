@@ -1,0 +1,33 @@
+4266d2d4-b12a-48a9-8aae-12a6cbd20f3e	20 20 1220 2020	AWS Policy Evaluation
+f65144a1-41fb-4e1e-9340-ae66eaaa14eb	20 60 1220 260	Policy and Denial Check
+7fd7d80b-bd7a-434d-ad52-77624aad824d	40 140 140 40	Default Deny
+f780da80-3f2d-4eb1-8cf4-b008673c0db1	220 120 120 80	Evaluate All Applicable Policies
+efff0b90-7def-4c66-a5d2-8c931aeabe4e	460 100 240 120	Explicit Deny?
+b7ac4f76-6238-491d-9e87-0dc1b24707e0	1060 140 160 40	Deny
+6c3ad52f-2ba8-4fd9-b1c8-58ee24fd80a4	20 1320 1220 280	Principal Permissions Boundary Check
+b02f077b-a573-4fad-9508-bc01102a14fa	160 1380 240 120	Does the Principal Have a Permissions Boundary?
+d145f602-ed32-4119-b8f3-7d37afb08290	460 1380 240 120	Is there an Allow?
+ccbe4195-bb0f-4d63-a5d4-546ae3725260	1060 1420 160 40	Deny
+05b01913-0d6e-49e9-b407-5bbb604ce2ed	20 1600 1220 440	Session Principal Check
+91a2b3c7-faee-42d1-952e-c44d814a94c5	160 1660 240 120	Is the Principle a Session Principle?
+b512b089-81fe-4e60-87c0-7e9d70119576	460 1660 240 120	Is there a Session Policy?
+a9511107-5fe0-4a6c-9286-a287fd5b9d25	760 1660 240 120	Is this a Role Session?
+ab510362-1c81-4ea2-8465-474da3e0e7f8	460 1820 240 120	Is there an Allow?
+e63deaef-7d6b-4c60-837b-dffa3262e9f7	1060 1700 160 40	Deny
+f9a5318a-d527-4d00-ac82-764e56118d5e	500 1980 160 40	Allow
+351458bb-bdad-431f-82ee-d8330d481ea9	200 1980 160 40	Allow
+0718c1c7-90df-42e2-bed5-c5a25a381ae2	800 1820 160 40	Allow
+4ced133a-f9b3-4b6e-b4f6-956abcc720fc	1060 1860 160 40	Deny
+dedfc2be-688c-413f-9dd3-84b2de441af5	20 320 1220 280	Organization with an Service Control Policy (SCP) Check
+cd813528-9fdf-4eb3-be16-e23928f0bcc8	160 380 240 120	Is the AWS Account in an Organization with an SCP?
+d605b9db-e969-4006-a301-3ce171f2bcd0	460 380 240 120	Is there an Allow?
+579ee5e2-391d-40e2-954f-b06c04f5be77	1060 420 160 40	Deny
+7be870f7-9383-4e3e-b518-8d1fcf96f9b7	20 600 1220 280	Destination Resource Policy Check
+0211248d-7130-4e3a-a36c-67367d93ce9e	160 660 240 120	Does the Destination Resource have a Policy?
+150d9aa4-6155-455b-ba8f-73c17ecc738b	460 660 240 120	Is there an Allow?
+6791b582-23b1-492b-abe9-a7f22a651cdf	800 700 160 40	Allow
+169d62f3-ff77-4606-b378-c030bf73e965	20 880 1220 440	Identity Based Policy Check
+6d3d8b16-0fe2-4cb1-bfe0-5dffc757e9b2	1060 980 160 40	Deny
+ff3965fe-e721-48cf-9ab5-d05f6d170c62	160 940 240 120	Does the Principle use Identity Based Policies?
+f9b86fb2-7496-4892-9183-2d786a092130	160 1100 240 120	Is there an Allow?
+d6ec505c-24f1-4293-a8ef-ae8f900f1ddb	1060 1140 160 40	Deny

@@ -10,7 +10,9 @@ the app uses a scratch database (`ARCH_HIERO_DB`), whose settings are kept besid
   only the drawing matters.
 - `cargo test -p hiero-registry --test golden` compares each sample diagram's SVG with its copy in
   `crates/hiero-registry/tests/golden/`. When a change is meant to move things, it fails and
-  writes `<name>.new.svg` beside each changed copy. Check them, then run it again with
+  writes `<name>.new.svg` beside each changed copy, and lists what moved in each: every element
+  whose place or size changed ("Orders DB: x +20"), or that the change is in arrows, text, or
+  style. Open the drawings only when that looks wrong, then run it again with
   `UPDATE_GOLDEN=1` and commit the new copies.
 
 ## The app, without clicking

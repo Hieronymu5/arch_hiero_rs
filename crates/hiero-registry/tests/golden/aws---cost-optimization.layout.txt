@@ -1,0 +1,6 @@
+891d82b5-54bc-4103-a6ee-435517acbbec	40 40 800 420	Cost Optimization
+8f3afd68-a115-4601-bf0c-0b415353918f	60 140 240 140	Implement cloud financial management
+61b01bed-f343-4460-88f4-424d5b0660f7	320 140 240 140	Adopt a consumption model
+cc881222-7bec-482f-bcf6-24cadb67d0e2	580 140 240 140	Measure overall efficiency
+9c1a8f05-64f4-45d4-845a-faa6d9efa1ea	60 300 240 140	Stop spending money on undifferentiated heavy lifting
+5978fcd2-2199-48d7-aa0b-f70ba0ac9b49	320 300 240 140	Analyze and attribute expenditure

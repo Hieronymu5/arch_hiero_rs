@@ -9,10 +9,13 @@
 //! ```
 //!
 //! On a mismatch, the new drawing is written beside the old as `<name>.new.svg` (ignored by
-//! git), so `diff` or a browser shows what moved.
+//! git), and the failure lists what moved: each element whose place or size changed (kept in
+//! `<name>.layout.txt`), and what was added or removed, so the drawings need opening only when
+//! that looks wrong.
 
 use std::path::{Path, PathBuf};
 
+use hiero_core::stored::StoredDiagram;
 use hiero_registry::ops;
 
 fn golden_dir() -> PathBuf {
@@ -48,6 +51,78 @@ fn file_name(name: &str) -> String {
         .collect()
 }
 
+/// Each element's place and size, a line each: its id, then `x y width height`, then its label.
+fn layout_text(diagram: &StoredDiagram) -> String {
+    let label = |id: &hiero_core::model::ElementId| {
+        diagram
+            .content
+            .elements
+            .iter()
+            .find(|e| &e.id == id)
+            .map_or("", |e| e.label.as_str())
+            .replace('\n', " ")
+    };
+    ops(diagram.meta.diagram_type)
+        .layout(diagram)
+        .unwrap_or_default()
+        .iter()
+        .map(|(id, r)| {
+            format!(
+                "{}\t{} {} {} {}\t{}\n",
+                id.0,
+                r.x,
+                r.y,
+                r.width,
+                r.height,
+                label(id)
+            )
+        })
+        .collect()
+}
+
+/// What changed between two `layout_text`s, a line each, such as "Orders DB: x +20, width -40".
+fn moves(old: &str, new: &str) -> Vec<String> {
+    let parse = |text: &str| -> Vec<(String, [f64; 4], String)> {
+        text.lines()
+            .filter_map(|l| {
+                let mut parts = l.splitn(3, '\t');
+                let id = parts.next()?.to_owned();
+                let nums: Vec<f64> = parts
+                    .next()?
+                    .split(' ')
+                    .filter_map(|n| n.parse().ok())
+                    .collect();
+                let label = parts.next().unwrap_or_default().to_owned();
+                Some((id, nums.try_into().ok()?, label))
+            })
+            .collect()
+    };
+    let (old, new) = (parse(old), parse(new));
+    let mut out = Vec::new();
+    for (id, b, label) in &new {
+        match old.iter().find(|(o, ..)| o == id) {
+            None => out.push(format!("{label}: added")),
+            Some((_, a, _)) => {
+                let changes: Vec<String> = ["x", "y", "width", "height"]
+                    .iter()
+                    .zip(a.iter().zip(b))
+                    .filter(|(_, (a, b))| (*a - *b).abs() > 0.01)
+                    .map(|(name, (a, b))| format!("{name} {:+}", b - a))
+                    .collect();
+                if !changes.is_empty() {
+                    out.push(format!("{label}: {}", changes.join(", ")));
+                }
+            }
+        }
+    }
+    for (id, _, label) in &old {
+        if !new.iter().any(|(n, ..)| n == id) {
+            out.push(format!("{label}: removed"));
+        }
+    }
+    out
+}
+
 #[test]
 fn the_samples_draw_as_they_did() {
     let dir = golden_dir();
@@ -65,12 +140,26 @@ fn the_samples_draw_as_they_did() {
         seen.push(name.clone());
         let path = dir.join(format!("{name}.svg"));
         let new = dir.join(format!("{name}.new.svg"));
+        let layout_path = dir.join(format!("{name}.layout.txt"));
+        let layout = layout_text(&diagram);
         if update {
             std::fs::write(&path, &svg).unwrap();
+            std::fs::write(&layout_path, &layout).unwrap();
             let _ = std::fs::remove_file(&new);
         } else if std::fs::read_to_string(&path).ok().as_deref() != Some(svg.as_str()) {
             std::fs::write(&new, &svg).unwrap();
-            changed.push(new.display().to_string());
+            let old_layout = std::fs::read_to_string(&layout_path).unwrap_or_default();
+            let moved = moves(&old_layout, &layout);
+            let what = if moved.is_empty() {
+                "  no element moved: arrows, text, or style changed".to_owned()
+            } else {
+                moved
+                    .iter()
+                    .map(|m| format!("  {m}"))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            };
+            changed.push(format!("{}\n{what}", new.display()));
         } else {
             let _ = std::fs::remove_file(&new);
         }

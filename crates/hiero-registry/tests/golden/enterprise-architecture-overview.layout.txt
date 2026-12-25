@@ -1,0 +1,24 @@
+6434c14f-609b-4e88-94f8-7e1b236df1fd	40 40 1040 180	Stakeholders
+3cfed1ed-e573-4478-92b3-a85e8db98ce8	60 100 220 100	Business Leadership
+b3caa30a-5bfc-41fd-90d1-d37f903d18b8	320 100 220 100	Cross-Functional Team
+c5982f97-1c67-4e99-8294-b7481f42ce47	580 100 220 100	Technical Team
+9d72aab1-28dc-4bec-b34b-b901ba07c271	840 100 220 100	External Users
+5f285ef9-249e-4138-920b-420484b0ca1d	40 260 200 660	Cybersecurity, Governance & Compliance
+ce976585-dffd-4828-8e3e-9826c1e9acac	280 260 560 260	Application & Cloud Services Layer
+23c8b469-e2f3-4b39-ac84-b191e3996aa5	300 320 160 80	User Interfaces
+0f0740cd-2b17-41cb-b7aa-c112e6c0f9ec	480 320 160 80	Cloud-Based Applications
+49244d8d-e93d-4739-8b72-5e275467defd	660 320 160 80	Enterprise Applications
+dc844c41-0994-4fc6-b2cb-df6dd7888c4f	300 420 160 80	Big Data & Analytics
+d5fad44a-354c-4ac0-9a3d-f9e10997c72a	480 420 160 80	API Management
+5f6b4a94-4a64-4177-9f02-9d402342d849	280 560 560 160	Backend Services Layer
+86f6732e-b051-4c71-bfc9-044b0ecfcac8	300 620 160 80	Automated Monitoring
+ccd122c2-0934-4e3f-bf72-5f77942ef6f8	480 620 160 80	Event-Driven Architecture
+752eaef6-627e-4f71-94b9-16cd67d4eef0	660 620 160 80	Microservices & Serverless
+e950c3c9-f78d-4929-9e15-28f044efcbad	280 760 560 160	Data Layer
+dbf40ced-f8bb-4211-b62b-3a05dcf14ae7	300 820 160 80	Relational Databases
+25c71858-eb39-466d-87d7-50eb0b87982e	480 820 160 80	NoSQL & Data Lakes
+13a7dac8-9222-468f-b8b5-5fd72bd283ed	660 820 160 80	Edge Computing
+c0457fa0-b020-4e4c-889f-73293b483871	880 260 200 660	Platform & DevOps
+121411ae-bbfd-4138-bb14-819e2f9e8fd4	900 360 160 80	Cloud-Native Microservices
+3f93df06-709c-4beb-b2a5-8d7d3786d449	900 600 160 80	API Gateway & Integration
+6cec4fd7-a67b-4063-ab8d-451bbac31e2f	900 800 160 80	CI/CD & DevOps Pipelines

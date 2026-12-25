@@ -1,0 +1,8 @@
+139eec3c-bae5-4ea6-9367-fb5540ec37bc	40 40 800 580	Security
+919450e3-2cf5-4885-839a-220f1cdba125	60 140 240 140	Implement a strong identity foundation
+f2fa1e72-2b03-4501-9bff-c1c00ccd8e6a	320 140 240 140	Maintain traceability
+c29e4488-df09-4c96-a1be-0aea28df9f38	580 140 240 140	Apply security at all layers
+99a03d32-2f8a-4eef-a0a5-9a06efaed1ae	60 300 240 140	Automate security best practices
+c152eaf7-83fb-4812-a547-e439876606a1	320 300 240 140	Protect data in transit and at rest
+d7ec916b-9c42-4143-8276-d6c9448f4b81	580 300 240 140	Keep people away from data
+0726f21c-0596-4190-873b-06f55c2af406	60 460 240 140	Prepare for security events

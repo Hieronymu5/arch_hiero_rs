@@ -1,0 +1,7 @@
+a9360d70-feca-4b2d-8718-064981c58106	40 40 800 420	Sustainability
+c3f0b66b-d16d-473e-bf8e-f04ef8dee437	60 140 240 140	Understand your impact
+42baa267-4835-48da-8dc4-3c4d7928a479	320 140 240 140	Establish sustainability goals
+86038b17-c27b-4d50-be99-a57fdcb7c7f9	580 140 240 140	Maximize utilization
+e99ac087-ca80-4366-974c-9b222aa1d5f7	60 300 240 140	Anticipate and adopt new, more efficient hardware and software offerings
+672db93a-f4ba-4591-8057-5de5fcefa81f	320 300 240 140	Use managed services
+2d7b795a-d070-47eb-b882-25e7cf2bbc3f	580 300 240 140	Reduce the downstream impact of your cloud workloads

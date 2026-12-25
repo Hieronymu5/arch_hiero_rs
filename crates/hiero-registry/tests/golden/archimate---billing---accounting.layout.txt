@@ -1,0 +1,37 @@
+4875f187-c16e-4a47-a98e-e0fc8cc1ebeb	20 20 420 280	Motivation
+6d0c20f7-56be-4a5d-a6a3-aab9acaa5378	40 70 160 80	Finance & CFO
+bccaabf3-d79d-48b9-b52d-7a1914db5aed	260 70 160 80	Audit Compliance
+004d057f-07c4-40f9-b71c-b23f8420547e	40 190 160 80	Immutable Ledger
+1848a511-86ee-4a1e-8c0e-cf4e2efa0975	260 190 160 80	Daily Books Close
+683df8cc-42d4-4e96-ab51-47ec5fef102b	460 20 740 280	Strategy
+7a576e6c-bf68-451c-ac5e-c55900f2a286	480 70 160 80	Automated Billing
+f4ea1990-8edd-4c94-9eb4-b6de95e8864e	1000 70 160 80	Finance Analysts
+489bdec0-9fef-4cef-8e91-14c1fbf90a8b	480 190 160 80	Quote to Cash
+5df6e9ae-a35f-43f3-8840-4c43d6afcdbd	780 190 160 80	Revenue Recognition
+a4551556-b087-4b3d-948f-fd858c357036	1000 190 160 80	Real-Time Posting
+04839933-94d4-41cc-beaf-49b6aa6a2eea	20 340 1180 320	Business
+b1f9e30e-4d2b-481b-9e05-cee607602f72	40 400 160 80	Accountant
+50df5f16-b0cf-4693-a866-d1df081036e0	260 400 160 80	Billing Cycle Due
+627d7113-6ceb-4784-ae1c-de7ff74dfaa1	480 400 160 80	Billing Service
+49ba6da0-0cd1-4161-8193-f27289aeeb7b	780 400 160 80	Ledger Reporting
+a6acef06-b5e6-479a-b1e9-8d2ac891581a	40 540 160 80	AR Specialist
+3cdd6e54-e7d0-4fd3-99a7-38e77f43bd2a	260 540 160 80	Generate Invoice
+943cb971-898f-4187-a25f-d3c4ce4ec385	480 540 160 80	Collect Payment
+51610fc6-e4bf-459f-8e81-a9d173d51491	780 540 160 80	Reconcile & Post
+521f1891-2d2f-44ff-b471-659708e5e2f4	1000 540 160 80	General Ledger
+6bb316b2-d635-4019-b84a-f39274a0a623	20 700 1180 320	Application
+c3c15bd1-d8a5-4bb9-b833-7a169a3b9371	260 760 160 80	Billing Portal
+b6b156d8-cdb0-4531-9b94-d1fa329f9bcc	480 760 160 80	Payment API
+e1a453dc-f40a-4423-ab06-bd1f98bbd585	780 760 160 80	Ledger Posting API
+b7fe2004-9f9b-4a2e-925b-b72613275c52	260 900 160 80	Invoicing Engine
+029fdbb9-c3b3-447c-9068-18208701b0ca	480 900 160 80	Payment Gateway
+e5e50980-e057-494c-b21e-6d1e51ee3c0d	780 900 160 80	General Ledger App
+1ad7d3e5-a760-4a22-9b80-60ce77ec70ef	1000 900 160 80	Ledger Database
+d0033906-ba26-4cef-966f-dd9933e86e3f	20 1060 1180 280	Technology
+2aef88a5-2e90-4930-a4a0-5e80a64c0944	240 1120 420 200	Finance Cloud Cluster
+64c2c845-9766-4387-85af-b662ff3a50c9	260 1200 160 80	Container Runtime
+4b31a1c9-5ff5-4314-93a9-7f3ae79683f3	480 1200 160 80	Payment HSM Proxy
+cf31c151-5984-4aa5-afdd-25ab614a440e	760 1120 420 200	HA Database Server
+3bb37f42-b782-437e-a603-8026247672f4	780 1200 160 80	PostgreSQL Primary
+ec5bfc46-626b-472f-8748-ec3d9c088be7	1000 1200 160 80	Ledger Schema
+e4c76405-f40f-4fb0-a466-596071a662dd	40 1180 160 80	Bank & Payment WAN

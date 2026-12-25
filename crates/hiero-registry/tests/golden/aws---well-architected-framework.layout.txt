@@ -1,0 +1,7 @@
+39c2de01-cfd0-438a-8766-7407af520b75	40 40 800 380	AWS Well-Architected Framework
+6d45f5f0-1e03-47e7-94db-427720cd63a1	60 140 240 120	Operational Excellence
+f1e1ee56-06d6-4b5d-a9eb-9f1db9ece021	320 140 240 120	Security
+99e3f310-002c-4fb4-946a-b09d4d68cc56	580 140 240 120	Reliability
+4bb483f3-c4df-4077-91ab-67d1dd1e4ac2	60 280 240 120	Performance Efficiency
+3c2bc36b-9219-4b4e-8da8-cbf2e024b4f9	320 280 240 120	Cost Optimization
+b4b8734f-7dd3-46e3-98ed-8c497744945c	580 280 240 120	Sustainability
