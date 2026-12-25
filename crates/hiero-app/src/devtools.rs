@@ -26,7 +26,12 @@
 //!   `dsl`, `json`, `styles`, or `snapshots`; for an open sequence diagram, `diagram` or `dsl`.
 //! - `ARCH_HIERO_CLICKS`: clicks to make once the app has settled, in points from the window's
 //!   top left, separated by `;`, such as `400,300;420,310`, one after another. `x,y>x2,y2`
-//!   drags from the first point to the second.
+//!   drags from the first point to the second. A click that isn't a point, such as
+//!   `Perspective;Crate`, clicks the middle of the widget with that label (case ignored; the
+//!   smallest one whose label starts with it when none is named so), waiting up to 5 seconds
+//!   for it to show.
+//! - `ARCH_HIERO_LABELS`: a file to write each labelled widget's label and place to, once the
+//!   clicks are made, for finding what `ARCH_HIERO_CLICKS` can name.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -48,9 +53,14 @@ pub struct DevTools {
     /// The window commands still to send, the next first, and when the last was sent.
     window: Vec<egui::ViewportCommand>,
     window_sent: Option<std::time::Instant>,
-    /// Clicks still to make, in points, the next first.
-    /// Where each click or drag still to make starts and ends, the next first.
-    clicks: Vec<(egui::Pos2, egui::Pos2)>,
+    /// The clicks and drags still to make, the next first.
+    clicks: Vec<Gesture>,
+    /// Where to list the labelled widgets, once the clicks are made.
+    labels: Option<std::path::PathBuf>,
+    /// The frame the next named click began looking for its widget.
+    looking_since: Option<u32>,
+    /// Each labelled widget the last frame drew, and where, once a click or list needs them.
+    widgets: Vec<(String, egui::Rect)>,
     /// How far into the click or drag being made.
     step: u32,
     screenshot: Option<std::path::PathBuf>,
@@ -85,17 +95,9 @@ impl DevTools {
             clicks: std::env::var("ARCH_HIERO_CLICKS")
                 .unwrap_or_default()
                 .split(';')
-                .filter_map(|gesture| {
-                    let point = |xy: &str| {
-                        let (x, y) = xy.split_once(',')?;
-                        Some(egui::pos2(x.trim().parse().ok()?, y.trim().parse().ok()?))
-                    };
-                    match gesture.split_once('>') {
-                        Some((from, to)) => Some((point(from)?, point(to)?)),
-                        None => point(gesture).map(|p| (p, p)),
-                    }
-                })
+                .filter_map(Gesture::parse)
                 .collect(),
+            labels: std::env::var_os("ARCH_HIERO_LABELS").map(Into::into),
             delay: std::env::var("ARCH_HIERO_SCREENSHOT_AFTER")
                 .ok()
                 .and_then(|s| s.parse().ok())
@@ -113,7 +115,7 @@ impl DevTools {
         if self.frame < 20 {
             return;
         }
-        let Some(&(from, to)) = self.clicks.first() else {
+        let Some(&Gesture::At(from, to)) = self.clicks.first() else {
             return;
         };
         let button = |pos, pressed| egui::Event::PointerButton {
@@ -144,6 +146,11 @@ impl DevTools {
 
     pub fn frame(&mut self, app: &mut App, ctx: &egui::Context) {
         self.frame += 1;
+        if self.frame == 1 && (self.labels.is_some() || self.clicks.iter().any(Gesture::is_named)) {
+            // Widgets' labels and places come from the accessibility tree.
+            ctx.enable_accesskit();
+        }
+        self.find_named_click(ctx);
         // Each window change a few seconds after the last, once it has finished.
         if self.frame > 5
             && !self.window.is_empty()
@@ -162,10 +169,18 @@ impl DevTools {
         }
         // Several names, such as "Sales > Payments", open each in turn, as clicking through
         // them would.
+        // An imported diagram reaches the list a few frames in, so the first is waited for.
+        let listed = |name: &str| app.list.iter().any(|s| s.meta.name == name);
         if let Some(names) = self.open.take() {
-            for name in names.split(" > ") {
-                if let Some(summary) = app.list.iter().find(|s| s.meta.name == name).cloned() {
-                    app.open_diagram(&summary.meta.id, self.view);
+            let first = names.split(" > ").next().unwrap_or_default();
+            if !listed(first) && self.frame < 300 {
+                self.open = Some(names);
+                ctx.request_repaint();
+            } else {
+                for name in names.split(" > ") {
+                    if let Some(summary) = app.list.iter().find(|s| s.meta.name == name).cloned() {
+                        app.open_diagram(&summary.meta.id, self.view);
+                    }
                 }
             }
         }
@@ -182,13 +197,15 @@ impl DevTools {
         if let Some(path) = self.import.take() {
             app.import_path(&path);
         }
-        if self.frame > 5
+        // These wait for the diagram to open.
+        let opened = self.frame > 5 && self.open.is_none() && app.open.is_some();
+        if opened
             && let Some(label) = self.select.take()
             && let Some(open) = &mut app.open
         {
             open.editor.select_by_label(&label);
         }
-        if self.frame > 5
+        if opened
             && let Some(open) = &mut app.open
             && let Some(tab) = self.model_tab.take()
             && let Some(any) = open.editor.as_any_mut()
@@ -199,22 +216,45 @@ impl DevTools {
                 page.show_tab_named(&tab);
             }
         }
-        if self.frame > 5
+        if opened
             && std::mem::take(&mut self.view)
             && let Some(open) = &mut app.open
         {
             open.editor.set_viewing(true);
         }
-        if self.frame > 5
-            && app.open.is_some()
-            && let Some(tab) = self.details.take()
-        {
+        if opened && let Some(tab) = self.details.take() {
             app.start_details();
             if let Some(tab) = crate::app::DetailsTab::ALL
                 .into_iter()
                 .find(|t| t.label().eq_ignore_ascii_case(&tab))
             {
                 app.form.tab = tab;
+            }
+        }
+        if self.clicks.is_empty()
+            && self.frame > 40
+            && let Some(path) = self.labels.take()
+        {
+            let mut list = self.widgets.clone();
+            list.sort_by(|a, b| {
+                (a.1.min.y, a.1.min.x)
+                    .partial_cmp(&(b.1.min.y, b.1.min.x))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            let text: String = list
+                .iter()
+                .map(|(label, r)| {
+                    format!(
+                        "{label}\t{:.0},{:.0} {:.0}×{:.0}\n",
+                        r.center().x,
+                        r.center().y,
+                        r.width(),
+                        r.height()
+                    )
+                })
+                .collect();
+            if let Err(e) = std::fs::write(&path, text) {
+                eprintln!("ARCH_HIERO_LABELS: {e}");
             }
         }
         let Some(path) = self.screenshot.clone() else {
@@ -251,5 +291,138 @@ impl DevTools {
             ));
         }
         ctx.request_repaint();
+    }
+
+    /// Called once the frame's UI is drawn, to note its labelled widgets.
+    pub fn after_ui(&mut self, ctx: &egui::Context) {
+        if self.labels.is_some() || self.clicks.iter().any(Gesture::is_named) {
+            self.widgets = labelled_widgets(ctx);
+        }
+    }
+
+    /// Turns the next click, when it names a widget, into a click on that widget's middle once
+    /// it shows, or drops it after 5 seconds' looking.
+    fn find_named_click(&mut self, ctx: &egui::Context) {
+        if self.frame < 20 || self.step != 0 {
+            return;
+        }
+        let Some(Gesture::Named(name)) = self.clicks.first() else {
+            return;
+        };
+        let since = *self.looking_since.get_or_insert(self.frame);
+        let list = &self.widgets;
+        let name = name.to_lowercase();
+        let smallest = |found: Vec<&(String, egui::Rect)>| {
+            found
+                .into_iter()
+                .min_by(|a, b| a.1.area().total_cmp(&b.1.area()))
+                .map(|(_, r)| r.center())
+        };
+        let exact = smallest(
+            list.iter()
+                .filter(|(l, _)| l.to_lowercase() == name)
+                .collect(),
+        );
+        let found = exact.or_else(|| {
+            smallest(
+                list.iter()
+                    .filter(|(l, _)| l.to_lowercase().starts_with(&name))
+                    .collect(),
+            )
+        });
+        if let Some(at) = found {
+            self.clicks[0] = Gesture::At(at, at);
+            self.looking_since = None;
+        } else if self.frame - since > 300 {
+            eprintln!("ARCH_HIERO_CLICKS: no widget is labelled “{name}”");
+            self.clicks.remove(0);
+            self.looking_since = None;
+        }
+        ctx.request_repaint();
+    }
+}
+
+/// A click or drag `ARCH_HIERO_CLICKS` asks for.
+#[derive(Debug, Clone, PartialEq)]
+enum Gesture {
+    /// From one point to another, in points; the same point for a click.
+    At(egui::Pos2, egui::Pos2),
+    /// A click on the widget with this label.
+    Named(String),
+}
+
+impl Gesture {
+    fn parse(text: &str) -> Option<Self> {
+        let text = text.trim();
+        if text.is_empty() {
+            return None;
+        }
+        let point = |xy: &str| {
+            let (x, y) = xy.split_once(',')?;
+            Some(egui::pos2(x.trim().parse().ok()?, y.trim().parse().ok()?))
+        };
+        let at = match text.split_once('>') {
+            Some((from, to)) => point(from).zip(point(to)),
+            None => point(text).map(|p| (p, p)),
+        };
+        Some(at.map_or_else(|| Self::Named(text.to_owned()), |(a, b)| Self::At(a, b)))
+    }
+
+    fn is_named(&self) -> bool {
+        matches!(self, Self::Named(_))
+    }
+}
+
+/// Each widget with a label this frame has drawn so far, and where it is, from its
+/// accessibility tree, which egui hands on at the end of the frame.
+fn labelled_widgets(ctx: &egui::Context) -> Vec<(String, egui::Rect)> {
+    ctx.viewport(|v| {
+        v.this_pass
+            .accesskit_state
+            .as_ref()
+            .map(|state| {
+                state
+                    .nodes
+                    .values()
+                    .filter_map(|node| {
+                        let label = node.label()?.trim();
+                        let b = node.bounds()?;
+                        #[allow(clippy::cast_possible_truncation, reason = "screen points")]
+                        let rect = egui::Rect::from_min_max(
+                            egui::pos2(b.x0 as f32, b.y0 as f32),
+                            egui::pos2(b.x1 as f32, b.y1 as f32),
+                        );
+                        (!label.is_empty() && rect.is_positive()).then(|| (label.to_owned(), rect))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default()
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clicks_are_points_drags_or_labels() {
+        let p = egui::pos2;
+        assert_eq!(
+            Gesture::parse("400, 300"),
+            Some(Gesture::At(p(400.0, 300.0), p(400.0, 300.0)))
+        );
+        assert_eq!(
+            Gesture::parse("1,2>3,4"),
+            Some(Gesture::At(p(1.0, 2.0), p(3.0, 4.0)))
+        );
+        assert_eq!(
+            Gesture::parse(" Crate "),
+            Some(Gesture::Named("Crate".into()))
+        );
+        assert_eq!(
+            Gesture::parse("Save > Close"),
+            Some(Gesture::Named("Save > Close".into()))
+        );
+        assert_eq!(Gesture::parse(""), None);
     }
 }

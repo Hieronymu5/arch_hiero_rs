@@ -50,6 +50,7 @@ scripts/
   bundle-macos.sh          builds target/bundle/ArchHiero.app with both binaries
   extract-tech-stack.py    regenerates the tech stack from the prototype
   render.sh                draws a diagram file as SVG and PNG, without the app
+  shot.sh                  a screenshot of the app on a fresh scratch database
   check.sh                 every CI check, printing only failures
   prototype-changes.sh     the prototype's commits since docs/prototype-sync.md
 tools/arch-diagrams/       generates this app's own architecture as an Arch Hiero diagram zip
@@ -163,6 +164,10 @@ Before you call a change done, run `scripts/check.sh`: it runs everything CI doe
 
 ### Checking the app without clicking
 
+`scripts/shot.sh [-i file.zip] [-s] [-o name] [-e] [-c clicks] out.png` takes a screenshot on a fresh
+scratch database, viewing the diagram in a maximized window, and lists the labelled widgets in
+`out.labels.txt`. Run it with no arguments to see all its options. It sets the variables below.
+
 The app reads these environment variables (see `crates/hiero-app/src/devtools.rs`):
 
 - `ARCH_HIERO_DB=<path>`: use a scratch database instead of the real one. Always do this when testing. The run's
@@ -181,7 +186,8 @@ The app reads these environment variables (see `crates/hiero-app/src/devtools.rs
   `sub diagrams` in place of `1` opens it on that tab.
 - `ARCH_HIERO_MODEL_TAB=views|properties|dsl|json|styles|snapshots`: for an open C4 model, show that tab; for an open
   sequence diagram, `diagram` or `dsl`.
-- `ARCH_HIERO_CLICKS=x,y;x,y`: click at those points (from the window's top left) once the app has settled, one after another, before the screenshot; `x,y>x2,y2` drags from one point to the other.
+- `ARCH_HIERO_CLICKS=x,y;x,y`: click at those points (from the window's top left) once the app has settled, one after another, before the screenshot; `x,y>x2,y2` drags from one point to the other. A click that isn't a point names a widget by its label, such as `Perspective;Crate`, and clicks its middle once it shows (an exact label first, else the smallest that starts with it). Prefer names: points move when the toolbar changes.
+- `ARCH_HIERO_LABELS=<file>`: once the clicks are made, write each labelled widget's label and middle there, to find what a click can name.
 - `ARCH_HIERO_SCREENSHOT=<file.png>` (with optional `ARCH_HIERO_SCREENSHOT_AFTER=<seconds>`): save a screenshot of the window and quit. Look at it.
 
 `cargo run -p hiero-mcp --example agent_edit -- <db> <diagram name>` edits a diagram from another process, to check the app's live reload.

@@ -230,6 +230,7 @@ impl eframe::App for Shell {
         if app.save_due.is_some() {
             ctx.request_repaint_after(std::time::Duration::from_millis(100));
         }
+        dev.after_ui(&ctx);
     }
 }
 
