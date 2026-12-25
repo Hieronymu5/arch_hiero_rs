@@ -103,7 +103,8 @@ Crate boundaries:
   Exporting the current diagram includes its sub diagrams; a saved version's comes alone.
 - MCP edits must go through `hiero-registry`, so each type's rules apply. Never write element
   rows directly from `hiero-mcp`. When you add or change a feature, update the matching MCP tool
-  and its schema too.
+  and its schema too, and the type's `PROPS_DOC` (`hiero-registry`): `props_doc_tests.rs` fails
+  while a props field is missing from it.
 - A diagram's **type is fixed at creation**. Never add a code path that changes it. The
   database enforces this with a trigger.
 - A type can have **sub types** (`DiagramTypeId::subtypes`), such as a C4 diagram's level:

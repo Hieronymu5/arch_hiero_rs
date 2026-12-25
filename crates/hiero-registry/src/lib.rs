@@ -718,6 +718,9 @@ pub fn new_diagram(
 }
 
 #[cfg(test)]
+mod props_doc_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
