@@ -1,0 +1,49 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="Arch Hiero - System Context">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="868" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Arch Hiero - System Context&lt;/b&gt;&lt;br&gt;Arch Hiero, the people who use it, and the systems it works with" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="820" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="9ffe1572-e9fd-45f7-a216-ef00ffa496f7" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="420" y="108" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="9ffe1572-e9fd-45f7-a216-ef00ffa496f7-box" value="&lt;b&gt;Software Architect&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Designs systems and records them as diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="9ffe1572-e9fd-45f7-a216-ef00ffa496f7">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="9ffe1572-e9fd-45f7-a216-ef00ffa496f7-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="9ffe1572-e9fd-45f7-a216-ef00ffa496f7">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="0991b605-040b-43fc-9871-b36eee94cd37" value="&lt;b&gt;Arch Hiero&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Desktop app for drawing architecture diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="220" y="388" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="4e715f11-a28f-4b40-a4fb-6e1a1c58d490" value="&lt;b&gt;Claude Code&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Agentic coding tool that draws diagrams for its user.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="620" y="388" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="0385edf7-24f9-4ae9-a74f-425558fc35c6" value="&lt;b&gt;draw.io&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Diagram editor that opens exported diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="40" y="668" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="f3c8af9f-67d5-49dd-89a0-9a6e28e502a4" value="&lt;b&gt;Architecture Repository&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Keeps the organisation's approved diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#b46504;strokeWidth=1.5;fillColor=#ffe6cc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="400" y="668" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="261375d9-3698-450b-9b4f-2fdb7aa22379" value="Draws and reviews&lt;br&gt;diagrams using" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=20;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=220;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="9ffe1572-e9fd-45f7-a216-ef00ffa496f7" target="0991b605-040b-43fc-9871-b36eee94cd37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="2483feaf-8f8d-40d8-acf0-3520253cda31" value="Asks for&lt;br&gt;diagrams using" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=220;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=20;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="9ffe1572-e9fd-45f7-a216-ef00ffa496f7" target="4e715f11-a28f-4b40-a4fb-6e1a1c58d490">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f9b2edbf-7339-46e3-b8c3-a046875fb7b2" value="Edits diagrams&lt;br&gt;through" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="4e715f11-a28f-4b40-a4fb-6e1a1c58d490" target="0991b605-040b-43fc-9871-b36eee94cd37">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="4cc5ca8c-5356-435e-b6e5-5cf212e9a5b4" value="Exports diagrams to" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=30;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=210;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="0991b605-040b-43fc-9871-b36eee94cd37" target="0385edf7-24f9-4ae9-a74f-425558fc35c6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="33b26118-566a-4db2-b5ed-485630e620c0" value="Publishes&lt;br&gt;diagrams to" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=210;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=30;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="0991b605-040b-43fc-9871-b36eee94cd37" target="f3c8af9f-67d5-49dd-89a0-9a6e28e502a4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

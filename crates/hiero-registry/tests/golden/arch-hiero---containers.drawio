@@ -1,0 +1,79 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="Arch Hiero - Containers">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="928" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Arch Hiero - Containers&lt;/b&gt;&lt;br&gt;The applications and data stores that make up Arch Hiero" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1520" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="69027d82-8437-4fe2-8b56-1803c76917ba" value="&lt;b&gt;Arch Hiero&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Desktop app for drawing architecture diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="40" y="288" width="1120" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="85b4e1df-cc1b-43b9-843b-84cd9d48f9db" value="&lt;b&gt;Tech Stack Logos&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: PNG]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Logos drawn on deployed component diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=18;spacingBottom=4;shape=folder;tabPosition=left;tabWidth=96;tabHeight=14" vertex="1" parent="69027d82-8437-4fe2-8b56-1803c76917ba">
+          <mxGeometry x="40" y="40" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="eaf6756d-52bd-4261-a94c-c2377771e431" value="&lt;b&gt;Diagram Editor&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Rust and egui]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Native editor for drawing and exporting diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="69027d82-8437-4fe2-8b56-1803c76917ba">
+          <mxGeometry x="440" y="40" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="eaf6756d-52bd-4261-a94c-c2377771e431-bar" value="" style="html=1;fillColor=#2d5f9e;strokeColor=#2d5f9e;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="eaf6756d-52bd-4261-a94c-c2377771e431">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="eaf6756d-52bd-4261-a94c-c2377771e431-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="eaf6756d-52bd-4261-a94c-c2377771e431">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="eaf6756d-52bd-4261-a94c-c2377771e431-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="eaf6756d-52bd-4261-a94c-c2377771e431">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="eaf6756d-52bd-4261-a94c-c2377771e431-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="eaf6756d-52bd-4261-a94c-c2377771e431">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="eaf6756d-52bd-4261-a94c-c2377771e431-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="eaf6756d-52bd-4261-a94c-c2377771e431">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="3480f03f-0352-4762-a0aa-bb40850c3574" value="&lt;b&gt;MCP Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Rust and rmcp]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Lets agents read and edit diagrams over stdio.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=34;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="69027d82-8437-4fe2-8b56-1803c76917ba">
+          <mxGeometry x="840" y="40" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="3480f03f-0352-4762-a0aa-bb40850c3574-prompt" value="&amp;gt;_" style="text=1;html=1;fillColor=none;strokeColor=none;fontColor=#2d5f9e;fontStyle=1;fontSize=18;align=left;verticalAlign=top;spacing=0;whiteSpace=nowrap;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="3480f03f-0352-4762-a0aa-bb40850c3574">
+          <mxGeometry x="10" y="4" width="30" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="8fb2252b-1529-4edc-9b67-4a987d509669" value="&lt;b&gt;Exports&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: File system]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;SVG, draw.io, and .zip files.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=34;spacingRight=34;spacingTop=28;spacingBottom=12;shape=stencil(fVLRbsMgDPwaHiOl0EXb49S12m841E1QKESGNunfl9SsWzI1b77z+TgMQu1CCz0KWTo4o1BfQspP0u23QfKJrS+6w5jIVA/cltuScct4U2UMoUcdmbwCGagtcidE8h0O5hjzjHEtknn4qr1QO+2dS7PGuyDkgbkadNeQv7gj4x6m6ak6++uUeGSvfPotp5EPmD2scX+UcjuXvs20QDr1KGs/KtZSFr8zHAsYTSjIR5jSzhJYoAaLZFOcLDSzVhgQ+//0T65NtRZseYm1C2vrAz5RKn63lsBypSdPOMPGWn6rpwVaa/rwct3l6tfICz+8dE/FMkOi+Euq/R0=)" vertex="1" parent="69027d82-8437-4fe2-8b56-1803c76917ba">
+          <mxGeometry x="240" y="360" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="8bc9df39-eca1-4513-a1a4-a672bd6bb154" value="&lt;b&gt;Diagram Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: SQLite]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Diagrams, their elements, and their versions.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=28;spacingBottom=16;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12" vertex="1" parent="69027d82-8437-4fe2-8b56-1803c76917ba">
+          <mxGeometry x="640" y="360" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="c2b6fc19-321e-4eea-a440-a96349e44f3d" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="480" y="108" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="c2b6fc19-321e-4eea-a440-a96349e44f3d-box" value="&lt;b&gt;Software Architect&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Designs systems and records them as diagrams.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="c2b6fc19-321e-4eea-a440-a96349e44f3d">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="c2b6fc19-321e-4eea-a440-a96349e44f3d-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="c2b6fc19-321e-4eea-a440-a96349e44f3d">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="30fbe6ac-2554-4cb4-b577-da6566c81cbc" value="&lt;b&gt;Claude Code&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Agentic coding tool that draws diagrams for its user.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="1320" y="328" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="3b9e634c-a18d-4d94-9c75-a00a79d55c6b" value="Draws diagrams using" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="c2b6fc19-321e-4eea-a440-a96349e44f3d" target="eaf6756d-52bd-4261-a94c-c2377771e431">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="3a9a2cf1-5025-42ce-b7d7-2ab256cacfa2" value="Draws logos from&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[PNG]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="eaf6756d-52bd-4261-a94c-c2377771e431" target="85b4e1df-cc1b-43b9-843b-84cd9d48f9db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c8ebafb8-86d4-4c59-8edd-bfcdb879c40f" value="Writes exports to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[SVG, draw.io, ZIP]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=20;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=220;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="eaf6756d-52bd-4261-a94c-c2377771e431" target="8fb2252b-1529-4edc-9b67-4a987d509669">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="83dd0262-f606-4bb6-a3ed-594ac1dff967" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=220;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=20;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="eaf6756d-52bd-4261-a94c-c2377771e431" target="8bc9df39-eca1-4513-a1a4-a672bd6bb154">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="fb9c1294-726e-4568-a87e-dc0f0a5fc906" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[SQL]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=20;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=220;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="3480f03f-0352-4762-a0aa-bb40850c3574" target="8bc9df39-eca1-4513-a1a4-a672bd6bb154">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c4720e5b-5410-4ed3-ae0a-3fbe463f945e" value="Edits diagrams using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[MCP over stdio]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="30fbe6ac-2554-4cb4-b577-da6566c81cbc" target="3480f03f-0352-4762-a0aa-bb40850c3574">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,34 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="AWS - Sustainability">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="568" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;AWS - Sustainability&lt;/b&gt;&lt;br&gt;The design principles of the Sustainability pillar of the AWS Well-Architected Framework" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="800" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="a9360d70-feca-4b2d-8718-064981c58106" value="&lt;b&gt;Sustainability&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px&quot;&gt;Minimise the environmental impacts of running cloud workloads&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="800" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="c3f0b66b-d16d-473e-bf8e-f04ef8dee437" value="&lt;b&gt;Understand your impact&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Measure the impact of the workload and model its future impact&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="a9360d70-feca-4b2d-8718-064981c58106">
+          <mxGeometry x="20" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="42baa267-4835-48da-8dc4-3c4d7928a479" value="&lt;b&gt;Establish sustainability goals&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Set long-term goals for each workload, and model the return on investment&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="a9360d70-feca-4b2d-8718-064981c58106">
+          <mxGeometry x="280" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="86038b17-c27b-4d50-be99-a57fdcb7c7f9" value="&lt;b&gt;Maximize utilization&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Right-size workloads and remove idle resources for efficient use of energy&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="a9360d70-feca-4b2d-8718-064981c58106">
+          <mxGeometry x="540" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="e99ac087-ca80-4366-974c-9b222aa1d5f7" value="&lt;b&gt;Anticipate and adopt new, more efficient hardware and software offerings&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Design for flexibility, so efficient new technologies can be adopted quickly&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="a9360d70-feca-4b2d-8718-064981c58106">
+          <mxGeometry x="20" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="672db93a-f4ba-4591-8057-5de5fcefa81f" value="&lt;b&gt;Use managed services&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Shared services across a broad customer base maximise resource utilisation&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="a9360d70-feca-4b2d-8718-064981c58106">
+          <mxGeometry x="280" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="2d7b795a-d070-47eb-b882-25e7cf2bbc3f" value="&lt;b&gt;Reduce the downstream impact of your cloud workloads&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Reduce the energy or resources customers need to use your services&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="a9360d70-feca-4b2d-8718-064981c58106">
+          <mxGeometry x="540" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

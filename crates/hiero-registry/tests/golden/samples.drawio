@@ -1,0 +1,76 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="Samples">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="768" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Samples&lt;/b&gt;&lt;br&gt;Every sample diagram, by kind: open a block to see its diagram" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1400" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="32286413-48fe-48a3-917e-6c9a9f24a468" value="&lt;b&gt;Conceptual&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="900" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="25e24fd8-a2fc-4930-8e95-16db81bf52bc" value="&lt;b&gt;Arch Hiero - MCP Capabilities&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Conceptual&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="32286413-48fe-48a3-917e-6c9a9f24a468">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="a98205b7-a555-41a5-9499-118e662110fe" value="&lt;b&gt;Enterprise Architecture Overview&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Conceptual - High Level&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="32286413-48fe-48a3-917e-6c9a9f24a468">
+          <mxGeometry x="240" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="782c3259-98b6-4833-ba7b-9fba2652bb0c" value="&lt;b&gt;AWS - Well-Architected Framework&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Conceptual - High Level&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="32286413-48fe-48a3-917e-6c9a9f24a468">
+          <mxGeometry x="460" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="0aa008c5-324c-458f-b901-21bdb78cded4" value="&lt;b&gt;Travel Agent&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Conceptual&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="32286413-48fe-48a3-917e-6c9a9f24a468">
+          <mxGeometry x="680" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="18db11f5-8a2a-4291-9e00-67cab0718dcb" value="&lt;b&gt;Infrastructure&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="980" y="108" width="460" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="ee813422-102e-493a-bc89-500f9fddaf1f" value="&lt;b&gt;Website Example - Active - Active&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Physical&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#9a7210;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="18db11f5-8a2a-4291-9e00-67cab0718dcb">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="d6b09167-bb63-4458-8fe9-b0c8319a02df" value="&lt;b&gt;Standard 3 -Tier Application&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Deployed Component&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#9a7210;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="18db11f5-8a2a-4291-9e00-67cab0718dcb">
+          <mxGeometry x="240" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="5e995809-2b07-4595-b400-e7f6967aebb8" value="&lt;b&gt;C4&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="328" width="900" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="60854064-7e0d-4592-9414-0acc5834f017" value="&lt;b&gt;Arch Hiero - System Context&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;C4 - Context&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5e995809-2b07-4595-b400-e7f6967aebb8">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="8bf7c766-5ee6-45ef-9e7c-11a16626b041" value="&lt;b&gt;Arch Hiero - Containers&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;C4 - Container&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5e995809-2b07-4595-b400-e7f6967aebb8">
+          <mxGeometry x="240" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="d3045dfc-0847-43eb-8d07-cd95e008f36c" value="&lt;b&gt;Arch Hiero - MCP Server Components&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;C4 - Component&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5e995809-2b07-4595-b400-e7f6967aebb8">
+          <mxGeometry x="460" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="b1a6a000-0000-4000-8000-000000000004" value="&lt;b&gt;Bakery &amp;amp; Coffee Shop&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;C4 Model&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5e995809-2b07-4595-b400-e7f6967aebb8">
+          <mxGeometry x="680" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="6364247d-11db-4153-8c99-99beb1afcd68" value="&lt;b&gt;Behaviour&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="980" y="328" width="460" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="93bb0ed6-3de2-42e6-bc07-c6b2dfef9c4c" value="&lt;b&gt;Online Order&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Flowchart&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="6364247d-11db-4153-8c99-99beb1afcd68">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="36c66195-f4d0-49b5-a140-07bea0689f41" value="&lt;b&gt;OAuth 2.0 Login&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Sequence&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="6364247d-11db-4153-8c99-99beb1afcd68">
+          <mxGeometry x="240" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="d1a6a000-0000-4000-8000-000000000006" value="&lt;b&gt;ArchiMate&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="548" width="900" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="d1a6a000-0000-4000-8000-000000000007" value="&lt;b&gt;ArchiMate - Bakery &amp;amp; Coffee Shop&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;ArchiMate 4&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#9c3530;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="d1a6a000-0000-4000-8000-000000000006">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="d1a6a000-0000-4000-8000-000000000009" value="&lt;b&gt;ArchiMate - Insurance (Policy &amp;amp; Claims)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;ArchiMate 4&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#9c3530;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="d1a6a000-0000-4000-8000-000000000006">
+          <mxGeometry x="240" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="d1a6a000-0000-4000-8000-00000000000b" value="&lt;b&gt;ArchiMate - Billing &amp;amp; Accounting&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;ArchiMate 4&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#9c3530;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="d1a6a000-0000-4000-8000-000000000006">
+          <mxGeometry x="460" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="d1a6a000-0000-4000-8000-00000000000d" value="&lt;b&gt;ArchiMate - E-Commerce Platform&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;ArchiMate 4&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#9c3530;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="d1a6a000-0000-4000-8000-000000000006">
+          <mxGeometry x="680" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

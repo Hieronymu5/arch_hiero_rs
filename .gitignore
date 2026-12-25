@@ -7,3 +7,4 @@
 /diagrams
 __pycache__/
 crates/hiero-registry/tests/golden/*.new.svg
+crates/hiero-registry/tests/golden/*.new.drawio

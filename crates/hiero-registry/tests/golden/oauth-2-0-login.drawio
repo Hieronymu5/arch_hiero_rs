@@ -1,0 +1,174 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="OAuth 2.0 Login">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="966" pageHeight="1348" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;OAuth 2.0 Login&lt;/b&gt;&lt;br&gt;How a user signs in to a service provider (SP) through an identity provider (IDP), by OAuth 2.0's authorization code flow with PKCE" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="886" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="0a9f3877-9c81-453a-9845-92d003b28b82-lifeline" value="" style="html=1;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#2d5f9e;strokeWidth=1.5" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="100" y="208" as="sourcePoint" />
+<mxPoint x="100" y="1308" as="targetPoint" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="c4465170-ceaf-49ee-8a71-ee77ca964286-lifeline" value="" style="html=1;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#2d5f9e;strokeWidth=1.5" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="383" y="208" as="sourcePoint" />
+<mxPoint x="383" y="1308" as="targetPoint" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="1d968e2b-5ff5-469b-b9e4-73e2029ab083-lifeline" value="" style="html=1;endArrow=none;dashed=1;dashPattern=6 4;strokeColor=#356b24;strokeWidth=1.5" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="746" y="208" as="sourcePoint" />
+<mxPoint x="746" y="1308" as="targetPoint" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="c4465170-ceaf-49ee-8a71-ee77ca964286-activation-0" value="" style="html=1;rounded=0;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5" vertex="1" parent="1">
+          <mxGeometry x="377" y="268" width="12" height="228" as="geometry" />
+        </mxCell>
+        <mxCell id="c4465170-ceaf-49ee-8a71-ee77ca964286-activation-1" value="" style="html=1;rounded=0;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5" vertex="1" parent="1">
+          <mxGeometry x="377" y="892" width="12" height="376" as="geometry" />
+        </mxCell>
+        <mxCell id="1d968e2b-5ff5-469b-b9e4-73e2029ab083-activation-2" value="" style="html=1;rounded=0;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5" vertex="1" parent="1">
+          <mxGeometry x="740" y="546" width="12" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="1d968e2b-5ff5-469b-b9e4-73e2029ab083-activation-3" value="" style="html=1;rounded=0;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5" vertex="1" parent="1">
+          <mxGeometry x="740" y="646" width="12" height="196" as="geometry" />
+        </mxCell>
+        <mxCell id="1d968e2b-5ff5-469b-b9e4-73e2029ab083-activation-4" value="" style="html=1;rounded=0;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5" vertex="1" parent="1">
+          <mxGeometry x="740" y="1022" width="12" height="116" as="geometry" />
+        </mxCell>
+        <mxCell id="0a9f3877-9c81-453a-9845-92d003b28b82" value="User" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;shape=stencil(bVLRbsIwDPyaPFaCZGi8ToyJ3zDBtBEhrpyMlr8nkaOtqXjz3cnnsxNlDnGAEZXeBLijMt9K6y+2w8khU2bBJuLM5XISdas3ggfB+wohjmiTcA9gB2ePosTEdMPJXVJtcWFAdqmo5qjMwVIIuddRiEr/CHcGe+uZfsNFMHrvxliCzmKyq3OfAj+bkKuMFVbrXKzdr8TYYOe9xP7rGqHEL9WdHoscH22OXTMK2GaJ5zYVP1s8dzC72DElKEcQsWoeuMcu+3RXD30jxQlxXNDb6ta+y9tc1lPE5UH+t3uzei7WB8qUfBxzfAE=);fillColor=#dae8fc;align=center;verticalAlign=top;spacingTop=55;fontStyle=1;fontSize=16" vertex="1" parent="1">
+          <mxGeometry x="40" y="128" width="120" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="c4465170-ceaf-49ee-8a71-ee77ca964286" value="&lt;b&gt;SP&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Service Provider&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10" vertex="1" parent="1">
+          <mxGeometry x="303" y="128" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="1d968e2b-5ff5-469b-b9e4-73e2029ab083" value="&lt;b&gt;IDP&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Identity Provider&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=12;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10" vertex="1" parent="1">
+          <mxGeometry x="666" y="128" width="160" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="23b50f61-288e-41ff-8960-1c15f3728a0c" value="Sign in" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="100" y="268" as="sourcePoint" />
+<mxPoint x="377" y="268" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="25173325-157b-4676-9a4b-1a0269e3107c" value="Create state and PKCE verifier" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;align=left;spacingLeft=26" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="389" y="318" as="sourcePoint" />
+<mxPoint x="389" y="348" as="targetPoint" />
+<Array as="points">
+<mxPoint x="429" y="318" />
+<mxPoint x="429" y="348" />
+</Array>
+</mxGeometry>
+        </mxCell>
+        <mxCell id="54e27982-3d2b-4c78-aebb-a10e45593eb0" value="302 redirect to IDP /authorize" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;dashed=1;dashPattern=8 4" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="377" y="496" as="sourcePoint" />
+<mxPoint x="100" y="496" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="0c81e337-5278-4af3-9449-2e0360e9a598" value="GET /authorize (client_id, redirect_uri, scope, state, code_challenge)" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="100" y="546" as="sourcePoint" />
+<mxPoint x="740" y="546" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="94234dc3-3e54-4898-a1b8-c771a06819a0" value="Login page" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;dashed=1;dashPattern=8 4" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="740" y="596" as="sourcePoint" />
+<mxPoint x="100" y="596" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="4abf0d61-73f9-4c32-ab84-9218f13135f2" value="Submit credentials and consent" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="100" y="646" as="sourcePoint" />
+<mxPoint x="740" y="646" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="240125e1-be85-488b-8740-289c4ca7eb69" value="Authenticate user" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;align=left;spacingLeft=26" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="752" y="696" as="sourcePoint" />
+<mxPoint x="752" y="726" as="targetPoint" />
+<Array as="points">
+<mxPoint x="792" y="696" />
+<mxPoint x="792" y="726" />
+</Array>
+</mxGeometry>
+        </mxCell>
+        <mxCell id="32745fba-5ac0-4a81-8e6f-78baf1e203ca" value="302 redirect to SP /callback (code, state)" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;dashed=1;dashPattern=8 4" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="740" y="842" as="sourcePoint" />
+<mxPoint x="100" y="842" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="26bc69b5-ed68-4f27-89b8-4f21558e14d5" value="GET /callback (code, state)" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="100" y="892" as="sourcePoint" />
+<mxPoint x="377" y="892" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="da9e055e-1202-4a2c-b002-2c9f68f73db3" value="Check state" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;align=left;spacingLeft=26" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="389" y="942" as="sourcePoint" />
+<mxPoint x="389" y="972" as="targetPoint" />
+<Array as="points">
+<mxPoint x="429" y="942" />
+<mxPoint x="429" y="972" />
+</Array>
+</mxGeometry>
+        </mxCell>
+        <mxCell id="6d466984-acf4-4e2f-9f33-853a59d97851" value="POST /token (code, code_verifier, client credentials)" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="389" y="1022" as="sourcePoint" />
+<mxPoint x="740" y="1022" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="51c4a9fc-0ff4-4b4e-a1f8-e270b0c10dcd" value="Access, ID, and refresh tokens" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;dashed=1;dashPattern=8 4" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="740" y="1138" as="sourcePoint" />
+<mxPoint x="389" y="1138" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="d1fc7ea4-c56d-4158-b43d-ffdc76146005" value="Validate ID token and start session" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=block;endFill=1;align=left;spacingLeft=26" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="389" y="1188" as="sourcePoint" />
+<mxPoint x="389" y="1218" as="targetPoint" />
+<Array as="points">
+<mxPoint x="429" y="1188" />
+<mxPoint x="429" y="1218" />
+</Array>
+</mxGeometry>
+        </mxCell>
+        <mxCell id="831b1d7c-c670-46e1-b425-f6bc87bab17c" value="Home page, signed in (session cookie)" style="html=1;rounded=0;strokeColor=#333333;strokeWidth=2;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff;endArrow=open;endFill=0;dashed=1;dashPattern=8 4" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+<mxPoint x="377" y="1268" as="sourcePoint" />
+<mxPoint x="100" y="1268" as="targetPoint" />
+<mxPoint x="0" y="-12.5" as="offset" />
+</mxGeometry>
+        </mxCell>
+        <mxCell id="9f27c2e0-6d18-4b75-9a44-5c02b92a11a1" value="code_challenge = SHA-256(verifier)&lt;br&gt;Stored in session with state" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#9a7210;strokeWidth=1.5;fontSize=13;fontColor=#1b1f24;align=center;verticalAlign=middle" vertex="1" parent="1">
+          <mxGeometry x="403" y="382" width="165" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="4b8e63a1-3c90-45f8-b2d1-7e940a31c2b2" value="Issues short-lived,&lt;br&gt;single-use auth code" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#9a7210;strokeWidth=1.5;fontSize=13;fontColor=#1b1f24;align=center;verticalAlign=middle" vertex="1" parent="1">
+          <mxGeometry x="766" y="760" width="160" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="c71e84d2-8a53-4e19-9f0b-21d64e78c3c3" value="Back-channel TLS exchange:&lt;br&gt;tokens never touch the browser" style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;size=10;fillColor=#fff2cc;strokeColor=#9a7210;strokeWidth=1.5;fontSize=13;fontColor=#1b1f24;align=center;verticalAlign=middle" vertex="1" parent="1">
+          <mxGeometry x="353" y="1056" width="423" height="48" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

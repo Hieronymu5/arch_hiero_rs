@@ -1,0 +1,31 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="AWS - Cost Optimization">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="568" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;AWS - Cost Optimization&lt;/b&gt;&lt;br&gt;The design principles of the Cost Optimization pillar of the AWS Well-Architected Framework" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="800" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="891d82b5-54bc-4103-a6ee-435517acbbec" value="&lt;b&gt;Cost Optimization&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px&quot;&gt;Run systems to deliver business value at the lowest price point&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#9a7210;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="800" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="8f3afd68-a115-4601-bf0c-0b415353918f" value="&lt;b&gt;Implement cloud financial management&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Invest in the capabilities, knowledge, and processes to become a cost-efficient organisation&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="891d82b5-54bc-4103-a6ee-435517acbbec">
+          <mxGeometry x="20" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="61b01bed-f343-4460-88f4-424d5b0660f7" value="&lt;b&gt;Adopt a consumption model&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Pay only for the computing resources you use, and scale them with business needs&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="891d82b5-54bc-4103-a6ee-435517acbbec">
+          <mxGeometry x="280" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="cc881222-7bec-482f-bcf6-24cadb67d0e2" value="&lt;b&gt;Measure overall efficiency&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Measure the business output of the workload and the costs of delivering it&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="891d82b5-54bc-4103-a6ee-435517acbbec">
+          <mxGeometry x="540" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="9c1a8f05-64f4-45d4-845a-faa6d9efa1ea" value="&lt;b&gt;Stop spending money on undifferentiated heavy lifting&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Let AWS rack, stack, and power servers, so you focus on customers and projects&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="891d82b5-54bc-4103-a6ee-435517acbbec">
+          <mxGeometry x="20" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="5978fcd2-2199-48d7-aa0b-f70ba0ac9b49" value="&lt;b&gt;Analyze and attribute expenditure&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Identify the cost and usage of workloads and attribute them to their owners&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="891d82b5-54bc-4103-a6ee-435517acbbec">
+          <mxGeometry x="280" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

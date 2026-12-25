@@ -1,0 +1,37 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="AWS - Security">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="728" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;AWS - Security&lt;/b&gt;&lt;br&gt;The design principles of the Security pillar of the AWS Well-Architected Framework" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="800" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="139eec3c-bae5-4ea6-9367-fb5540ec37bc" value="&lt;b&gt;Security&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px&quot;&gt;Protect data, systems, and assets, using cloud technologies to improve your security&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#9c3530;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="800" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="919450e3-2cf5-4885-839a-220f1cdba125" value="&lt;b&gt;Implement a strong identity foundation&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Least privilege, separation of duties, centralised identity, and no long-term static credentials&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="139eec3c-bae5-4ea6-9367-fb5540ec37bc">
+          <mxGeometry x="20" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="f2fa1e72-2b03-4501-9bff-c1c00ccd8e6a" value="&lt;b&gt;Maintain traceability&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Monitor, alert on, and audit actions and changes in real time&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="139eec3c-bae5-4ea6-9367-fb5540ec37bc">
+          <mxGeometry x="280" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c29e4488-df09-4c96-a1be-0aea28df9f38" value="&lt;b&gt;Apply security at all layers&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Defence in depth: the network edge, VPC, load balancing, every instance, OS, application, and code&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="139eec3c-bae5-4ea6-9367-fb5540ec37bc">
+          <mxGeometry x="540" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="99a03d32-2f8a-4eef-a0a5-9a06efaed1ae" value="&lt;b&gt;Automate security best practices&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Security controls defined and managed as code, in version control&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="139eec3c-bae5-4ea6-9367-fb5540ec37bc">
+          <mxGeometry x="20" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c152eaf7-83fb-4812-a547-e439876606a1" value="&lt;b&gt;Protect data in transit and at rest&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Classify data by sensitivity, and use encryption, tokenisation, and access control&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="139eec3c-bae5-4ea6-9367-fb5540ec37bc">
+          <mxGeometry x="280" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="d7ec916b-9c42-4143-8276-d6c9448f4b81" value="&lt;b&gt;Keep people away from data&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Reduce direct access and manual processing of data with tools and automation&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="139eec3c-bae5-4ea6-9367-fb5540ec37bc">
+          <mxGeometry x="540" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="0726f21c-0596-4190-873b-06f55c2af406" value="&lt;b&gt;Prepare for security events&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Have incident management processes, and run simulations to rehearse them&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="139eec3c-bae5-4ea6-9367-fb5540ec37bc">
+          <mxGeometry x="20" y="420" width="240" height="140" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

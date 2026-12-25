@@ -1,4 +1,5 @@
-//! Each sample diagram drawn as SVG matches the copy kept in `tests/golden/`, so a change to
+//! Each sample diagram drawn as SVG and exported to draw.io matches the copy kept in
+//! `tests/golden/`, so a change to
 //! layout, routing, or drawing shows up as a failing test and a diff, not only on screen.
 //!
 //! After a change that's meant to move things, look at the new drawings
@@ -8,9 +9,10 @@
 //! UPDATE_GOLDEN=1 cargo test -p hiero-registry --test golden
 //! ```
 //!
-//! On a mismatch, the new drawing is written beside the old as `<name>.new.svg` (ignored by
-//! git), and the failure lists what moved: each element whose place or size changed (kept in
-//! `<name>.layout.txt`), and what was added or removed, so the drawings need opening only when
+//! Each sample's draw.io file is kept too, as `<name>.drawio`. On a mismatch, the new file is
+//! written beside the old as `<name>.new.svg` or `<name>.new.drawio` (ignored by git), and the
+//! failure lists what moved: each element whose place or size changed (kept in
+//! `<name>.layout.txt`), and what was added or removed, so the files need opening only when
 //! that looks wrong.
 
 use std::path::{Path, PathBuf};
@@ -22,15 +24,19 @@ fn golden_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden")
 }
 
-/// `svg` with each embedded image (a data URI, such as a tech stack icon) replaced by its
-/// length, keeping the copies small and their diffs readable.
-fn without_images(svg: &str) -> String {
-    let mut out = String::with_capacity(svg.len());
-    let mut rest = svg;
-    while let Some(at) = rest.find("\"data:") {
-        out.push_str(&rest[..=at]);
-        let uri = &rest[at + 1..];
-        let end = uri.find('"').unwrap_or(uri.len());
+/// `text` with each embedded image (a data URI, such as a tech stack icon) replaced by its
+/// length, keeping the copies small and their diffs readable. A URI ends at a quote, and in a
+/// draw.io style, where it follows `image=`, at the `;` after it.
+fn without_images(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(at) = rest.find("data:image/") {
+        let in_style = rest[..at].ends_with("image=");
+        out.push_str(&rest[..at]);
+        let uri = &rest[at..];
+        let end = uri
+            .find(|c| c == '"' || (in_style && c == ';'))
+            .unwrap_or(uri.len());
         out.push_str(&format!("data:… {end} bytes"));
         rest = &uri[end..];
     }
@@ -123,6 +129,23 @@ fn moves(old: &str, new: &str) -> Vec<String> {
     out
 }
 
+/// Compares `text` with the saved copy at `path`, or rewrites it when `update`. On a mismatch
+/// writes the new text beside it as `<name>.new.<ext>` and returns that path.
+fn compare(path: &Path, text: &str, update: bool) -> Option<PathBuf> {
+    let ext = path.extension().unwrap().to_str().unwrap();
+    let new = path.with_extension(format!("new.{ext}"));
+    if update || std::fs::read_to_string(path).ok().as_deref() == Some(text) {
+        if update {
+            std::fs::write(path, text).unwrap();
+        }
+        let _ = std::fs::remove_file(&new);
+        None
+    } else {
+        std::fs::write(&new, text).unwrap();
+        Some(new)
+    }
+}
+
 #[test]
 fn the_samples_draw_as_they_did() {
     let dir = golden_dir();
@@ -131,43 +154,43 @@ fn the_samples_draw_as_they_did() {
     let mut changed = Vec::new();
     let mut seen = Vec::new();
     for diagram in hiero_store::seed_diagrams() {
-        let svg = ops(diagram.meta.diagram_type)
-            .to_svg(&diagram, None)
-            .unwrap_or_else(|e| panic!("{}: {e:?}", diagram.meta.name));
-        let svg = without_images(&svg);
+        let ops = ops(diagram.meta.diagram_type);
+        let failed = |e| panic!("{}: {e:?}", diagram.meta.name);
+        let svg = without_images(&ops.to_svg(&diagram, None).unwrap_or_else(failed));
+        let drawio = without_images(&ops.to_drawio(&diagram, None).unwrap_or_else(failed));
         let name = file_name(&diagram.meta.name);
         assert!(!seen.contains(&name), "two samples are named {name}");
         seen.push(name.clone());
-        let path = dir.join(format!("{name}.svg"));
-        let new = dir.join(format!("{name}.new.svg"));
         let layout_path = dir.join(format!("{name}.layout.txt"));
         let layout = layout_text(&diagram);
+        let old_layout = std::fs::read_to_string(&layout_path).unwrap_or_default();
         if update {
-            std::fs::write(&path, &svg).unwrap();
             std::fs::write(&layout_path, &layout).unwrap();
-            let _ = std::fs::remove_file(&new);
-        } else if std::fs::read_to_string(&path).ok().as_deref() != Some(svg.as_str()) {
-            std::fs::write(&new, &svg).unwrap();
-            let old_layout = std::fs::read_to_string(&layout_path).unwrap_or_default();
-            let moved = moves(&old_layout, &layout);
-            let what = if moved.is_empty() {
-                "  no element moved: arrows, text, or style changed".to_owned()
-            } else {
-                moved
-                    .iter()
-                    .map(|m| format!("  {m}"))
-                    .collect::<Vec<_>>()
-                    .join("\n")
-            };
-            changed.push(format!("{}\n{what}", new.display()));
-        } else {
-            let _ = std::fs::remove_file(&new);
         }
+        let news: Vec<PathBuf> = [("svg", &svg), ("drawio", &drawio)]
+            .into_iter()
+            .filter_map(|(ext, text)| compare(&dir.join(format!("{name}.{ext}")), text, update))
+            .collect();
+        if news.is_empty() {
+            continue;
+        }
+        let moved = moves(&old_layout, &layout);
+        let what = if moved.is_empty() {
+            "  no element moved: arrows, text, or style changed".to_owned()
+        } else {
+            moved
+                .iter()
+                .map(|m| format!("  {m}"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        };
+        let files: Vec<String> = news.iter().map(|p| p.display().to_string()).collect();
+        changed.push(format!("{}\n{what}", files.join("\n")));
     }
     assert!(
         changed.is_empty(),
-        "these samples draw differently: compare each with the .svg beside it, and if the \
-         change is meant, run UPDATE_GOLDEN=1 cargo test -p hiero-registry --test golden:\n{}",
+        "these samples draw or export differently: compare each with the file beside it, and \
+         if the change is meant, run UPDATE_GOLDEN=1 cargo test -p hiero-registry --test golden:\n{}",
         changed.join("\n")
     );
 }

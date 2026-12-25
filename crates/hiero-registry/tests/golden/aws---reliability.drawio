@@ -1,0 +1,31 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="AWS - Reliability">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="568" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;AWS - Reliability&lt;/b&gt;&lt;br&gt;The design principles of the Reliability pillar of the AWS Well-Architected Framework" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="800" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ef684323-afd9-4c7a-b421-60f25dfa085f" value="&lt;b&gt;Reliability&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px&quot;&gt;A workload performing its intended function correctly and consistently, whenever it's expected to&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="800" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="6086df6a-5a82-47bf-ada8-f45c1d252681" value="&lt;b&gt;Automatically recover from failure&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Monitor key performance indicators and trigger automation when a threshold is breached&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="ef684323-afd9-4c7a-b421-60f25dfa085f">
+          <mxGeometry x="20" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="f02e0c0e-12cf-4a9e-9967-c5e74cb7d57d" value="&lt;b&gt;Test recovery procedures&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Use automation to simulate failures, and validate how you recover&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="ef684323-afd9-4c7a-b421-60f25dfa085f">
+          <mxGeometry x="280" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="6fbb04f6-a231-443d-9b1f-039ab6f3c235" value="&lt;b&gt;Scale horizontally to increase aggregate workload availability&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Replace one large resource with many small ones, so no failure is shared by all&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="ef684323-afd9-4c7a-b421-60f25dfa085f">
+          <mxGeometry x="540" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="0a86e805-058d-446d-ad52-c95cec9f0a6e" value="&lt;b&gt;Stop guessing capacity&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Monitor demand and utilisation, and add or remove resources automatically&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="ef684323-afd9-4c7a-b421-60f25dfa085f">
+          <mxGeometry x="20" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="5012c0db-ca51-4384-a64d-db990cf0c8a2" value="&lt;b&gt;Manage change through automation&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Make changes to infrastructure with automation, so they can be tracked and reviewed&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="ef684323-afd9-4c7a-b421-60f25dfa085f">
+          <mxGeometry x="280" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

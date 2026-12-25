@@ -8,12 +8,12 @@ the app uses a scratch database (`ARCH_HIERO_DB`), whose settings are kept besid
 - `scripts/render.sh <file.zip> <folder> [name]` draws a diagram file and its sub diagrams as SVG and
   PNG, with no window, database, or settings. Look at the PNGs. Prefer it to a screenshot when
   only the drawing matters.
-- `cargo test -p hiero-registry --test golden` compares each sample diagram's SVG with its copy in
-  `crates/hiero-registry/tests/golden/`. When a change is meant to move things, it fails and
-  writes `<name>.new.svg` beside each changed copy, and lists what moved in each: every element
-  whose place or size changed ("Orders DB: x +20"), or that the change is in arrows, text, or
-  style. Open the drawings only when that looks wrong, then run it again with
-  `UPDATE_GOLDEN=1` and commit the new copies.
+- `cargo test -p hiero-registry --test golden` compares each sample diagram's SVG and draw.io
+  file with its copies in `crates/hiero-registry/tests/golden/`. When a change is meant to move
+  things, it fails and writes `<name>.new.svg` or `<name>.new.drawio` beside each changed copy,
+  and lists what moved in each: every element whose place or size changed ("Orders DB: x +20"),
+  or that the change is in arrows, text, or style. Open the files only when that looks wrong,
+  then run it again with `UPDATE_GOLDEN=1` and commit the new copies.
 
 ## The app, without clicking
 

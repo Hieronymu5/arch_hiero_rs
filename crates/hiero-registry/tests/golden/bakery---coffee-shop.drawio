@@ -1,0 +1,797 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="System Context View: Bakery &amp; Coffee Shop">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="620" pageHeight="848" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;System Context View: Bakery &amp;amp; Coffee Shop&lt;/b&gt;" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="540" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="40" y="88" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1-box" value="&lt;b&gt;Customer&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Browses the menu and places bakery and coffee orders for pickup or delivery.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-1">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-1">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="340" y="88" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2-box" value="&lt;b&gt;Employee&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Baristas and store staff who manage incoming orders, menus, and storefront ops.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-2">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-2">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <UserObject id="e-3" label="&lt;b&gt;Bakery &amp;amp; Coffee Shop&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;3-tier storefront and ordering platform for customers and shop employees.&lt;/span&gt;" link="data:page/id,view-container-3">
+          <mxCell style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="200" y="368" width="240" height="160" as="geometry" />
+        </mxCell>
+        </UserObject>
+        <mxCell id="e-14" value="&lt;b&gt;Payment Processor&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Authorizes and settles card and digital wallet payments and refunds.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="40" y="648" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-15" value="&lt;b&gt;Accounting Solution&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Records daily sales, tax summaries, invoices, and bank reconciliation.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="340" y="648" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="r-16" value="Browses menu and&lt;br&gt;orders food and&lt;br&gt;drinks using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=200;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=40;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-1" target="e-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-17" value="Manages orders,&lt;br&gt;menu, and storefront&lt;br&gt;operations using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=50;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=190;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-2" target="e-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-18" value="Processes customer&lt;br&gt;payments and&lt;br&gt;refunds via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=40;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=200;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-3" target="e-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-19" value="Syncs daily sales&lt;br&gt;and tax entries to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=190;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=50;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-3" target="e-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="view-container-3" name="Container View: Bakery &amp; Coffee Shop">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="940" pageHeight="1328" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Container View: Bakery &amp;amp; Coffee Shop&lt;/b&gt;" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="860" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b-3" value="&lt;b&gt;Bakery &amp;amp; Coffee Shop&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;3-tier storefront and ordering platform for customers and shop employees.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="40" y="368" width="500" height="920" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4" value="&lt;b&gt;Static Web Front End&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Angular / HTML, CSS, JS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves the storefront, online ordering UI, and employee portal.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-3">
+          <mxGeometry x="240" y="80" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-bar" value="" style="html=1;fillColor=#2d5f9e;strokeColor=#2d5f9e;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="e-5" value="&lt;b&gt;Mobile Ordering App&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: iOS &amp;amp; Android]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Native phone app for customers to customize drinks, pastries, and order.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#2d5f9e;fontColor=#1b1f24;fontSize=16;spacingLeft=18;spacingRight=18;spacingTop=26;spacingBottom=26;rounded=1;absoluteArcSize=1;arcSize=28" vertex="1" parent="b-3">
+          <mxGeometry x="20" y="20" width="160" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-5-screen" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#dae8fc;strokeColor=none;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-5">
+          <mxGeometry x="8" y="22" width="144" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="e-5-button" value="" style="html=1;fillColor=#dae8fc;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-5">
+          <mxGeometry x="75" y="244" width="10" height="10" as="geometry" />
+        </mxCell>
+        <UserObject id="e-6" label="&lt;b&gt;Middle Tier API&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Java &amp;amp; Spring Boot]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Processes orders, menu catalog, inventory, payments, and accounting sync.&lt;/span&gt;" link="data:page/id,view-component-6">
+          <mxCell style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=34;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-3">
+          <mxGeometry x="160" y="400" width="240" height="160" as="geometry" />
+        </mxCell>
+        </UserObject>
+        <mxCell id="e-6-prompt" value="&amp;gt;_" style="text=1;html=1;fillColor=none;strokeColor=none;fontColor=#2d5f9e;fontStyle=1;fontSize=18;align=left;verticalAlign=top;spacing=0;whiteSpace=nowrap;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-6">
+          <mxGeometry x="10" y="4" width="30" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e-13" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Stores menu catalog, orders, customer accounts, inventory, and staff data.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=28;spacingBottom=16;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12" vertex="1" parent="b-3">
+          <mxGeometry x="160" y="680" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="40" y="88" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1-box" value="&lt;b&gt;Customer&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Browses the menu and places bakery and coffee orders for pickup or delivery.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-1">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-1">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="340" y="88" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2-box" value="&lt;b&gt;Employee&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Baristas and store staff who manage incoming orders, menus, and storefront ops.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-2">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-2">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e-14" value="&lt;b&gt;Payment Processor&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Authorizes and settles card and digital wallet payments and refunds.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="660" y="868" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-15" value="&lt;b&gt;Accounting Solution&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Records daily sales, tax summaries, invoices, and bank reconciliation.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="660" y="668" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="r-20" value="Browses storefront&lt;br&gt;and orders via&lt;br&gt;web browser using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=170;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=75;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-1" target="e-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-21" value="Customizes and&lt;br&gt;places orders via&lt;br&gt;phone app using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=100;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=80;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-1" target="e-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-22" value="Manages orders and&lt;br&gt;storefront via&lt;br&gt;web browser using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=90;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=150;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-2" target="e-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-23" value="Makes API calls to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=80;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=160;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-4" target="e-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-24" value="Makes API calls to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=150;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=10;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-5" target="e-6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-25" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JDBC/TLS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-6" target="e-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-26" value="Processes payments&lt;br&gt;and refunds via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=130;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=30;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-6" target="e-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-27" value="Exports daily&lt;br&gt;sales and ledger&lt;br&gt;entries to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=30;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=130;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-6" target="e-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="view-component-6" name="Component View: Bakery &amp; Coffee Shop - Middle Tier API">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="960" pageHeight="1888" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Component View: Bakery &amp;amp; Coffee Shop - Middle Tier API&lt;/b&gt;" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="880" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b-6" value="&lt;b&gt;Middle Tier API&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Processes orders, menu catalog, inventory, payments, and accounting sync.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="40" y="748" width="880" height="820" as="geometry" />
+        </mxCell>
+        <mxCell id="e-7" value="&lt;b&gt;Storefront Controller&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Component: Spring MVC]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Exposes menu catalog, daily specials, and store hours endpoints.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-6">
+          <mxGeometry x="180" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-7-tab-0" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-7">
+          <mxGeometry x="-12" y="14" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-7-tab-1" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-7">
+          <mxGeometry x="-12" y="30" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-8" value="&lt;b&gt;Order &amp;amp; POS Controller&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Component: Spring MVC]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Handles customer ordering and employee fulfillment endpoints.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-6">
+          <mxGeometry x="480" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-8-tab-0" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-8">
+          <mxGeometry x="-12" y="14" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-8-tab-1" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-8">
+          <mxGeometry x="-12" y="30" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-9" value="&lt;b&gt;Ordering Service&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Component: Spring Service]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Validates availability, computes totals, and orchestrates orders.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-6">
+          <mxGeometry x="320" y="300" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-9-tab-0" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-9">
+          <mxGeometry x="-12" y="14" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-9-tab-1" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-9">
+          <mxGeometry x="-12" y="30" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-10" value="&lt;b&gt;Payment Client&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Component: REST Client]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Authorizes, captures, and refunds customer payments.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-6">
+          <mxGeometry x="320" y="580" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-10-tab-0" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-10">
+          <mxGeometry x="-12" y="14" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-10-tab-1" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-10">
+          <mxGeometry x="-12" y="30" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-11" value="&lt;b&gt;Accounting Sync&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Component: Scheduled Client]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Exports daily sales, taxes, and payout totals to accounting.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-6">
+          <mxGeometry x="620" y="580" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-11-tab-0" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-11">
+          <mxGeometry x="-12" y="14" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-11-tab-1" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-11">
+          <mxGeometry x="-12" y="30" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-12" value="&lt;b&gt;Store Repository&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Component: Spring Data JPA]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Reads and persists menu, order, and employee shift records.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-6">
+          <mxGeometry x="20" y="580" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-12-tab-0" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-12">
+          <mxGeometry x="-12" y="14" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-12-tab-1" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=4;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-12">
+          <mxGeometry x="-12" y="30" width="24" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4" value="&lt;b&gt;Static Web Front End&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Angular / HTML, CSS, JS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves the storefront, online ordering UI, and employee portal.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="240" y="428" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-bar" value="" style="html=1;fillColor=#2d5f9e;strokeColor=#2d5f9e;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-4-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-4">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="e-5" value="&lt;b&gt;Mobile Ordering App&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: iOS &amp;amp; Android]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Native phone app for customers to customize drinks, pastries, and order.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#2d5f9e;fontColor=#1b1f24;fontSize=16;spacingLeft=18;spacingRight=18;spacingTop=26;spacingBottom=26;rounded=1;absoluteArcSize=1;arcSize=28" vertex="1" parent="1">
+          <mxGeometry x="540" y="368" width="160" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-5-screen" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#dae8fc;strokeColor=none;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-5">
+          <mxGeometry x="8" y="22" width="144" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="e-5-button" value="" style="html=1;fillColor=#dae8fc;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-5">
+          <mxGeometry x="75" y="244" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-13" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Stores menu catalog, orders, customer accounts, inventory, and staff data.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=28;spacingBottom=16;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12" vertex="1" parent="1">
+          <mxGeometry x="60" y="1688" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="440" y="88" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1-box" value="&lt;b&gt;Customer&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Browses the menu and places bakery and coffee orders for pickup or delivery.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-1">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-1-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-1">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2" value="" style="html=1;whiteSpace=wrap;strokeColor=none;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4" vertex="1" parent="1">
+          <mxGeometry x="140" y="88" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2-box" value="&lt;b&gt;Employee&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Person]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Baristas and store staff who manage incoming orders, menus, and storefront ops.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=36;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16;verticalAlign=top;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-2">
+          <mxGeometry x="0" y="0" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-2-figure" value="" style="shape=stencil(3VRBbsMgEHwNR0c2tFF6rNJE/QbF6xiFAFpo7Py+YFzXUKnKob3UF+8M69nZBUzY3vXcAqG15hcg7IVQ+oyif5WAJrAW0BkdAiFRqJBHQzykvG2dYJ9D7iwIn7hOjtAm2nk0Zxhk6+d8qXtA6eMqOxC2F0br8KE02hF6TNwbF+cTmnfdJgxKSeui3TGJzDVvGfrR36wcglK8Mwhr7PgVlvxOKiWMMhhnMb0nUUJZNz1r7Zi7AATng/CCv7VQ9NBssyZo3gSty0JprgtleZxvjC7muqrS1JvdLiv0yDYNXatxFGEVC1t4y/FY8VG6Co3nca+ywSuOJ6iCTtUpfsqW3ABgV3QzqyX08PTp5U53rHDH/tLdHbMTyjhYH66vfchOw7/dnqzl4kz+3q0thENQXtpApT8aO3wA);html=1;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-2">
+          <mxGeometry x="90" y="-30" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e-14" value="&lt;b&gt;Payment Processor&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Authorizes and settles card and digital wallet payments and refunds.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="360" y="1688" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-15" value="&lt;b&gt;Accounting Solution&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Records daily sales, tax summaries, invoices, and bank reconciliation.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="1">
+          <mxGeometry x="660" y="1688" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="r-20" value="Browses storefront&lt;br&gt;and orders via&lt;br&gt;web browser using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=20;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=220;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-1" target="e-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-21" value="Customizes and&lt;br&gt;places orders via&lt;br&gt;phone app using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=170;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=70;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-1" target="e-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-22" value="Manages orders and&lt;br&gt;storefront via&lt;br&gt;web browser using&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=170;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=70;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-2" target="e-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-28" value="Fetches menu and&lt;br&gt;specials from&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=110;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=130;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-4" target="e-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-29" value="Submits orders and&lt;br&gt;updates status via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=175;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=50;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-4" target="e-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-30" value="Fetches menu and&lt;br&gt;specials from&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=40;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=185;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-5" target="e-7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-31" value="Places and tracks&lt;br&gt;orders via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=80;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=100;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-5" target="e-8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-32" value="Queries menu&lt;br&gt;and stock via" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=190;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=50;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-7" target="e-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-33" value="Creates and&lt;br&gt;updates orders via" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=40;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=200;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-8" target="e-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-34" value="Requests payment&lt;br&gt;capture via" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-9" target="e-10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-35" value="Records settled&lt;br&gt;sales via" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=180;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-9" target="e-11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-36" value="Reads and writes&lt;br&gt;store data via" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=60;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-9" target="e-12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-37" value="Calls payment API on&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-10" target="e-14">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-38" value="Posts journal&lt;br&gt;entries to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-11" target="e-15">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-39" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JDBC/TLS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-12" target="e-13">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="view-deployment-Production" name="Deployment View: Production">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="2068" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Deployment View: Production&lt;/b&gt;" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="2320" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b-40" value="&lt;b&gt;User Devices&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Customer and employee client devices.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="920" y="88" width="580" height="460" as="geometry" />
+        </mxCell>
+        <mxCell id="b-42" value="&lt;b&gt;Customer Phone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: iOS / Android]&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-40">
+          <mxGeometry x="360" y="20" width="200" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="e-43" value="&lt;b&gt;Mobile Ordering App&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: iOS &amp;amp; Android]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Native phone app for customers to customize drinks, pastries, and order.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#2d5f9e;fontColor=#1b1f24;fontSize=16;spacingLeft=18;spacingRight=18;spacingTop=26;spacingBottom=26;rounded=1;absoluteArcSize=1;arcSize=28" vertex="1" parent="b-42">
+          <mxGeometry x="20" y="20" width="160" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-43-screen" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#dae8fc;strokeColor=none;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-43">
+          <mxGeometry x="8" y="22" width="144" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="e-43-button" value="" style="html=1;fillColor=#dae8fc;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-43">
+          <mxGeometry x="75" y="244" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-41" value="&lt;b&gt;Web Browser&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: Chrome / Safari / Edge]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Customer and employee browser client.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#666666;strokeWidth=1.5;fillColor=#f5f5f5;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-40">
+          <mxGeometry x="20" y="100" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-41-bar" value="" style="html=1;fillColor=#666666;strokeColor=#666666;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-41">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-41-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-41">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-41-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-41">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-41-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-41">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-41-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-41">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="b-44" value="&lt;b&gt;Global Edge&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Cloudflare / GSLB]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Geo-DNS and global load balancing.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1060" y="688" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-45" value="&lt;b&gt;Global Traffic Manager&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: Geo-DNS &amp;amp; WAF]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Distributes requests across active data centers.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#806614;strokeWidth=1.5;fillColor=#fff2cc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-44">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-46" value="&lt;b&gt;Data Center 1 (East)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Colocation Facility]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Primary active data center.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="40" y="648" width="840" height="1380" as="geometry" />
+        </mxCell>
+        <mxCell id="b-47" value="&lt;b&gt;Perimeter Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Firewall &amp;amp; DMZ]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;DMZ / public-facing subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#356b24;strokeWidth=1.5;fillColor=none;fontColor=#356b24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-46">
+          <mxGeometry x="20" y="20" width="800" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-49" value="&lt;b&gt;Web Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: NGINX] ×2&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves static front-end assets.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-47">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-50" value="&lt;b&gt;Static Web Front End&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Angular / HTML, CSS, JS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves the storefront, online ordering UI, and employee portal.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-49">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-50-bar" value="" style="html=1;fillColor=#2d5f9e;strokeColor=#2d5f9e;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-50">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-50-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-50">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-50-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-50">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-50-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-50">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-50-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-50">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="e-48" value="&lt;b&gt;Reverse Proxy / LB&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: NGINX / HAProxy]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Terminates TLS and routes /api traffic.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#806614;strokeWidth=1.5;fillColor=#fff2cc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-47">
+          <mxGeometry x="540" y="40" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-51" value="&lt;b&gt;Business Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Internal App Subnet]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Private application tier subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#2d5f9e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-46">
+          <mxGeometry x="280" y="460" width="320" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-52" value="&lt;b&gt;Application Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Kubernetes / JVM] ×3&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Runs middle-tier API pods.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-51">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <UserObject id="e-53" label="&lt;b&gt;Middle Tier API&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Java &amp;amp; Spring Boot]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Processes orders, menu catalog, inventory, payments, and accounting sync.&lt;/span&gt;" link="data:page/id,view-component-6">
+          <mxCell style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=34;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-52">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        </UserObject>
+        <mxCell id="e-53-prompt" value="&amp;gt;_" style="text=1;html=1;fillColor=none;strokeColor=none;fontColor=#2d5f9e;fontStyle=1;fontSize=18;align=left;verticalAlign=top;spacing=0;whiteSpace=nowrap;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-53">
+          <mxGeometry x="10" y="4" width="30" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="b-56" value="&lt;b&gt;Restricted Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Private Data Subnet]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Isolated data tier subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=none;fontColor=#9c3530;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-46">
+          <mxGeometry x="20" y="940" width="320" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-57" value="&lt;b&gt;Database Cluster&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: PostgreSQL 16] ×2&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Primary relational database.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-56">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-58" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Stores menu catalog, orders, customer accounts, inventory, and staff data.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=28;spacingBottom=16;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12" vertex="1" parent="b-57">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-60" value="&lt;b&gt;Data Center 2 (West)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Colocation Facility]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Secondary active data center.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1520" y="648" width="840" height="1380" as="geometry" />
+        </mxCell>
+        <mxCell id="b-61" value="&lt;b&gt;Perimeter Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Firewall &amp;amp; DMZ]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;DMZ / public-facing subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#356b24;strokeWidth=1.5;fillColor=none;fontColor=#356b24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-60">
+          <mxGeometry x="20" y="20" width="800" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-63" value="&lt;b&gt;Web Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: NGINX] ×2&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves static front-end assets.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-61">
+          <mxGeometry x="500" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-64" value="&lt;b&gt;Static Web Front End&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Angular / HTML, CSS, JS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves the storefront, online ordering UI, and employee portal.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-63">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-64-bar" value="" style="html=1;fillColor=#2d5f9e;strokeColor=#2d5f9e;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-64">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-64-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-64">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-64-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-64">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-64-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-64">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-64-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-64">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="e-62" value="&lt;b&gt;Reverse Proxy / LB&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: NGINX / HAProxy]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Terminates TLS and routes /api traffic.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#806614;strokeWidth=1.5;fillColor=#fff2cc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-61">
+          <mxGeometry x="20" y="40" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-65" value="&lt;b&gt;Business Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Internal App Subnet]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Private application tier subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#2d5f9e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-60">
+          <mxGeometry x="240" y="460" width="320" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-66" value="&lt;b&gt;Application Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Kubernetes / JVM] ×3&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Runs middle-tier API pods.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-65">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <UserObject id="e-67" label="&lt;b&gt;Middle Tier API&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Java &amp;amp; Spring Boot]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Processes orders, menu catalog, inventory, payments, and accounting sync.&lt;/span&gt;" link="data:page/id,view-component-6">
+          <mxCell style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=34;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-66">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        </UserObject>
+        <mxCell id="e-67-prompt" value="&amp;gt;_" style="text=1;html=1;fillColor=none;strokeColor=none;fontColor=#2d5f9e;fontStyle=1;fontSize=18;align=left;verticalAlign=top;spacing=0;whiteSpace=nowrap;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-67">
+          <mxGeometry x="10" y="4" width="30" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="b-70" value="&lt;b&gt;Restricted Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Private Data Subnet]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Isolated data tier subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=none;fontColor=#9c3530;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-60">
+          <mxGeometry x="500" y="940" width="320" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-71" value="&lt;b&gt;Database Cluster&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: PostgreSQL 16] ×2&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Standby replica database.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-70">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-72" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Stores menu catalog, orders, customer accounts, inventory, and staff data.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=28;spacingBottom=16;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12" vertex="1" parent="b-71">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-74" value="&lt;b&gt;Inter-DC Network&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: VPN / Private Fiber]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Encrypted WAN link between data centers.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1060" y="1608" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-75" value="&lt;b&gt;Replication Gateway&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: PostgreSQL Streaming]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Replicates primary database changes to standby.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#666666;strokeWidth=1.5;fillColor=#f5f5f5;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-74">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-76" value="&lt;b&gt;Payment Cloud&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Managed SaaS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;External payment gateway.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1060" y="968" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-77" value="&lt;b&gt;Payment Processor&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Authorizes and settles card and digital wallet payments and refunds.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-76">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-80" value="&lt;b&gt;Accounting Cloud&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Managed SaaS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;External accounting solution.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1060" y="1288" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-81" value="&lt;b&gt;Accounting Solution&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Records daily sales, tax summaries, invoices, and bank reconciliation.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-80">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="r-84" value="Requests storefront&lt;br&gt;&amp;amp; portal via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=190;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=50;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-41" target="e-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-85" value="Calls ordering&lt;br&gt;API via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=10;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=230;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-43" target="e-45">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-86" value="Routes traffic to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-45" target="e-48">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-87" value="Routes traffic to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-45" target="e-62">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-88" value="Serves static&lt;br&gt;front end from&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-48" target="e-50">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-89" value="Forwards /api&lt;br&gt;requests to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=160;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-48" target="e-53">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-55" value="Makes API calls to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=80;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-50" target="e-53">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-59" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JDBC/TLS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-53" target="e-58">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-78" value="Processes payments&lt;br&gt;and refunds via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=53.33;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-53" target="e-77">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-82" value="Exports daily&lt;br&gt;sales and ledger&lt;br&gt;entries to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=106.67;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-53" target="e-81">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-92" value="Streams WAL logs to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[TLS / TCP]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-58" target="e-75">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-90" value="Serves static&lt;br&gt;front end from&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-62" target="e-64">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-91" value="Forwards /api&lt;br&gt;requests to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=80;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-62" target="e-67">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-69" value="Makes API calls to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=160;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-64" target="e-67">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-73" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JDBC/TLS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-67" target="e-72">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-79" value="Processes payments&lt;br&gt;and refunds via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=0;exitDx=0;exitDy=53.33;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-67" target="e-77">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-83" value="Exports daily&lt;br&gt;sales and ledger&lt;br&gt;entries to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=0;exitDx=0;exitDy=106.67;exitPerimeter=0;entryX=1;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-67" target="e-81">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-93" value="Replicates data to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[TLS / TCP]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-75" target="e-72">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="view-deployment-Staging" name="Deployment View: Staging">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1480" pageHeight="2088" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Deployment View: Staging&lt;/b&gt;" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1400" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b-94" value="&lt;b&gt;User Devices&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Customer and employee client devices.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="60" y="88" width="640" height="480" as="geometry" />
+        </mxCell>
+        <mxCell id="b-95" value="&lt;b&gt;Customer Phone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: iOS / Android]&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-94">
+          <mxGeometry x="420" y="20" width="200" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="e-96" value="&lt;b&gt;Mobile Ordering App&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: iOS &amp;amp; Android]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Native phone app for customers to customize drinks, pastries, and order.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#2d5f9e;fontColor=#1b1f24;fontSize=16;spacingLeft=18;spacingRight=18;spacingTop=26;spacingBottom=26;rounded=1;absoluteArcSize=1;arcSize=28" vertex="1" parent="b-95">
+          <mxGeometry x="20" y="20" width="160" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-96-screen" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#dae8fc;strokeColor=none;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-96">
+          <mxGeometry x="8" y="22" width="144" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="e-96-button" value="" style="html=1;fillColor=#dae8fc;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-96">
+          <mxGeometry x="75" y="244" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="e-99" value="&lt;b&gt;Web Browser&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: Chrome / Safari / Edge]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Customer and employee browser client.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#666666;strokeWidth=1.5;fillColor=#f5f5f5;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-94">
+          <mxGeometry x="20" y="240" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-99-bar" value="" style="html=1;fillColor=#666666;strokeColor=#666666;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-99">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-99-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-99">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-99-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-99">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-99-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-99">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-99-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-99">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="b-102" value="&lt;b&gt;Data Center&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Colocation Facility]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Single staging data center.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="40" y="688" width="860" height="1360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-103" value="&lt;b&gt;Perimeter Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Firewall &amp;amp; DMZ]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;DMZ / public-facing subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#356b24;strokeWidth=1.5;fillColor=none;fontColor=#356b24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-102">
+          <mxGeometry x="20" y="20" width="820" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-104" value="&lt;b&gt;Web Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: NGINX]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves static front-end assets.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-103">
+          <mxGeometry x="520" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-106" value="&lt;b&gt;Static Web Front End&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Angular / HTML, CSS, JS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves the storefront, online ordering UI, and employee portal.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-104">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-106-bar" value="" style="html=1;fillColor=#2d5f9e;strokeColor=#2d5f9e;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-106">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-106-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-106">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-106-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-106">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-106-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-106">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-106-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-106">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="e-101" value="&lt;b&gt;Reverse Proxy / LB&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: NGINX / HAProxy]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Terminates TLS and routes /api traffic.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#806614;strokeWidth=1.5;fillColor=#fff2cc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-103">
+          <mxGeometry x="20" y="40" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-110" value="&lt;b&gt;Business Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Internal App Subnet]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Private application tier subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#2d5f9e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-102">
+          <mxGeometry x="260" y="460" width="320" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-111" value="&lt;b&gt;Application Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Kubernetes / JVM]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Runs middle-tier API pods.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-110">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <UserObject id="e-105" label="&lt;b&gt;Middle Tier API&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Java &amp;amp; Spring Boot]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Processes orders, menu catalog, inventory, payments, and accounting sync.&lt;/span&gt;" link="data:page/id,view-component-6">
+          <mxCell style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=34;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-111">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        </UserObject>
+        <mxCell id="e-105-prompt" value="&amp;gt;_" style="text=1;html=1;fillColor=none;strokeColor=none;fontColor=#2d5f9e;fontStyle=1;fontSize=18;align=left;verticalAlign=top;spacing=0;whiteSpace=nowrap;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-105">
+          <mxGeometry x="10" y="4" width="30" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="b-119" value="&lt;b&gt;Restricted Zone&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Private Data Subnet]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Isolated data tier subnet.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=none;fontColor=#9c3530;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-102">
+          <mxGeometry x="260" y="920" width="320" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="b-120" value="&lt;b&gt;Database Cluster&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: PostgreSQL 16]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Primary relational database.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-119">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-114" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Stores menu catalog, orders, customer accounts, inventory, and staff data.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=28;spacingBottom=16;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12" vertex="1" parent="b-120">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-121" value="&lt;b&gt;Payment Cloud&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Managed SaaS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;External payment gateway.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1160" y="1008" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-116" value="&lt;b&gt;Payment Processor&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Authorizes and settles card and digital wallet payments and refunds.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-121">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-122" value="&lt;b&gt;Accounting Cloud&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Managed SaaS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;External accounting solution.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1160" y="1328" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-118" value="&lt;b&gt;Accounting Solution&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Records daily sales, tax summaries, invoices, and bank reconciliation.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-122">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="r-100" value="Requests storefront&lt;br&gt;&amp;amp; portal via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-99" target="e-101">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-98" value="Calls ordering&lt;br&gt;API via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=80;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=180;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-96" target="e-101">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-108" value="Serves static&lt;br&gt;front end from&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-101" target="e-106">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-109" value="Forwards /api&lt;br&gt;requests to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=80;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-101" target="e-105">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-107" value="Makes API calls to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTPS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=160;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-106" target="e-105">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-112" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JDBC/TLS]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-105" target="e-114">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-113" value="Processes payments&lt;br&gt;and refunds via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=53.33;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-105" target="e-116">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-115" value="Exports daily&lt;br&gt;sales and ledger&lt;br&gt;entries to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=106.67;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-105" target="e-118">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="view-deployment-Development" name="Deployment View: Development">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1760" pageHeight="1548" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;Deployment View: Development&lt;/b&gt;" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1680" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="b-123" value="&lt;b&gt;Developer Laptop&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: macOS / Linux / Windows]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Local developer workstation running the full stack.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="40" y="88" width="1140" height="1420" as="geometry" />
+        </mxCell>
+        <mxCell id="b-130" value="&lt;b&gt;Angular Dev Server&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Node.js / ng serve]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Hot-reloading local web front-end dev server.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-123">
+          <mxGeometry x="460" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-127" value="&lt;b&gt;Static Web Front End&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Angular / HTML, CSS, JS]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Serves the storefront, online ordering UI, and employee portal.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-130">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-127-bar" value="" style="html=1;fillColor=#2d5f9e;strokeColor=#2d5f9e;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-127">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-127-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-127">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-127-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-127">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-127-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-127">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-127-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-127">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="b-126" value="&lt;b&gt;Mobile Emulator&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: iOS Simulator / Android Emulator]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Local mobile simulator for ordering app development.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-123">
+          <mxGeometry x="920" y="20" width="200" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="e-128" value="&lt;b&gt;Mobile Ordering App&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: iOS &amp;amp; Android]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Native phone app for customers to customize drinks, pastries, and order.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#2d5f9e;fontColor=#1b1f24;fontSize=16;spacingLeft=18;spacingRight=18;spacingTop=26;spacingBottom=26;rounded=1;absoluteArcSize=1;arcSize=28" vertex="1" parent="b-126">
+          <mxGeometry x="20" y="20" width="160" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-128-screen" value="" style="html=1;rounded=1;absoluteArcSize=1;arcSize=6;fillColor=#dae8fc;strokeColor=none;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-128">
+          <mxGeometry x="8" y="22" width="144" height="216" as="geometry" />
+        </mxCell>
+        <mxCell id="e-128-button" value="" style="html=1;fillColor=#dae8fc;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-128">
+          <mxGeometry x="75" y="244" width="10" height="10" as="geometry" />
+        </mxCell>
+        <mxCell id="b-132" value="&lt;b&gt;Docker Compose&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Docker Desktop]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Local container runtime hosting the API and database.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#2d5f9e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom;dashed=1" vertex="1" parent="b-123">
+          <mxGeometry x="440" y="500" width="320" height="840" as="geometry" />
+        </mxCell>
+        <mxCell id="b-134" value="&lt;b&gt;API Container&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: JVM / Spring Boot DevTools]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Local Middle Tier API with hot reload.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-132">
+          <mxGeometry x="20" y="20" width="280" height="260" as="geometry" />
+        </mxCell>
+        <UserObject id="e-133" label="&lt;b&gt;Middle Tier API&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: Java &amp;amp; Spring Boot]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Processes orders, menu catalog, inventory, payments, and accounting sync.&lt;/span&gt;" link="data:page/id,view-component-6">
+          <mxCell style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=34;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-134">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        </UserObject>
+        <mxCell id="e-133-prompt" value="&amp;gt;_" style="text=1;html=1;fillColor=none;strokeColor=none;fontColor=#2d5f9e;fontStyle=1;fontSize=18;align=left;verticalAlign=top;spacing=0;whiteSpace=nowrap;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-133">
+          <mxGeometry x="10" y="4" width="30" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="b-136" value="&lt;b&gt;Database Container&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: PostgreSQL 16 (Docker)]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Local PostgreSQL seeded with synthetic test data.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="b-132">
+          <mxGeometry x="20" y="500" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-137" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Container: PostgreSQL]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Stores menu catalog, orders, customer accounts, inventory, and staff data.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=#dae8fc;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=28;spacingBottom=16;shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=12" vertex="1" parent="b-136">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-124" value="&lt;b&gt;Web Browser&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Infrastructure Node: Chrome / Safari / Edge]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Developer browser for local testing.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#666666;strokeWidth=1.5;fillColor=#f5f5f5;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=24;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-123">
+          <mxGeometry x="20" y="40" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e-124-bar" value="" style="html=1;fillColor=#666666;strokeColor=#666666;rounded=1;absoluteArcSize=1;arcSize=16;strokeWidth=1.5;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-124">
+          <mxGeometry x="0" y="0" width="240" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="e-124-dot-0" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-124">
+          <mxGeometry x="6.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-124-dot-1" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-124">
+          <mxGeometry x="16.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-124-dot-2" value="" style="html=1;fillColor=#ffffff;strokeColor=none;shape=ellipse;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-124">
+          <mxGeometry x="26.5" y="6.5" width="7" height="7" as="geometry" />
+        </mxCell>
+        <mxCell id="e-124-address" value="" style="html=1;fillColor=#ffffff;strokeColor=none;rounded=1;arcSize=50;connectable=0;pointerEvents=0;resizable=0" vertex="1" parent="e-124">
+          <mxGeometry x="40" y="5.5" width="192" height="9" as="geometry" />
+        </mxCell>
+        <mxCell id="b-141" value="&lt;b&gt;Payment Sandbox&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Vendor Sandbox API]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;External payment processor test sandbox.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1440" y="508" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-140" value="&lt;b&gt;Payment Processor&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Authorizes and settles card and digital wallet payments and refunds.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-141">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="b-143" value="&lt;b&gt;Accounting Sandbox&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Deployment Node: Vendor Sandbox API]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;External accounting test sandbox.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#2d5f9e;strokeWidth=1.5;fillColor=none;fontColor=#1b1f24;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=8;rounded=1;absoluteArcSize=1;arcSize=16;container=1;collapsible=0;align=left;verticalAlign=bottom" vertex="1" parent="1">
+          <mxGeometry x="1440" y="868" width="280" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="e-142" value="&lt;b&gt;Accounting Solution&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[Software System]&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size: 13px&quot;&gt;Records daily sales, tax summaries, invoices, and bank reconciliation.&lt;/span&gt;" style="html=1;whiteSpace=wrap;strokeColor=#9c3530;strokeWidth=1.5;fillColor=#f8cecc;fontColor=#1e1e1e;fontSize=16;spacingLeft=10;spacingRight=10;spacingTop=4;spacingBottom=4;rounded=1;absoluteArcSize=1;arcSize=16" vertex="1" parent="b-143">
+          <mxGeometry x="20" y="20" width="240" height="160" as="geometry" />
+        </mxCell>
+        <mxCell id="r-125" value="Loads local app from&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTP (localhost:4200)]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=80;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-124" target="e-127">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-131" value="Makes API calls to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTP (localhost:8080)]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-127" target="e-133">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-129" value="Makes API calls to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JSON/HTTP (localhost:8080)]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=80;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=180;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-128" target="e-133">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-135" value="Reads from&lt;br&gt;and writes to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[JDBC (localhost:5432)]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=120;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=120;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-133" target="e-137">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-138" value="Processes test&lt;br&gt;payments via&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST (Sandbox)]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=30;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=130;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-133" target="e-140">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="r-139" value="Exports test&lt;br&gt;ledger entries to&lt;br&gt;&lt;span style=&quot;font-size: 11px&quot;&gt;[HTTPS/REST (Sandbox)]&lt;/span&gt;" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=1;exitY=0;exitDx=0;exitDy=95;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=80;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=#ffffff" edge="1" parent="1" source="e-133" target="e-142">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

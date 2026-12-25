@@ -1,0 +1,34 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="AWS - Well-Architected Framework">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="528" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;AWS - Well-Architected Framework&lt;/b&gt;&lt;br&gt;The six pillars of the AWS Well-Architected Framework: open a pillar to see its design principles" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="800" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="39c2de01-cfd0-438a-8766-7407af520b75" value="&lt;b&gt;AWS Well-Architected Framework&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px&quot;&gt;Six pillars for designing and running reliable, secure, efficient, cost-effective, and sustainable workloads in the cloud&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="800" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="6d45f5f0-1e03-47e7-94db-427720cd63a1" value="&lt;b&gt;Operational Excellence&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Run and monitor systems to deliver business value, and keep improving the processes and procedures that support them&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="39c2de01-cfd0-438a-8766-7407af520b75">
+          <mxGeometry x="20" y="100" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="f1e1ee56-06d6-4b5d-a9eb-9f1db9ece021" value="&lt;b&gt;Security&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Protect data, systems, and assets, using cloud technologies to improve your security&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#9c3530;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="39c2de01-cfd0-438a-8766-7407af520b75">
+          <mxGeometry x="280" y="100" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="99e3f310-002c-4fb4-946a-b09d4d68cc56" value="&lt;b&gt;Reliability&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;A workload performing its intended function correctly and consistently, whenever it's expected to&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="39c2de01-cfd0-438a-8766-7407af520b75">
+          <mxGeometry x="540" y="100" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="4bb483f3-c4df-4077-91ab-67d1dd1e4ac2" value="&lt;b&gt;Performance Efficiency&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Use computing resources efficiently to meet requirements, and stay efficient as demand and technologies change&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="39c2de01-cfd0-438a-8766-7407af520b75">
+          <mxGeometry x="20" y="240" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="3c2bc36b-9219-4b4e-8da8-cbf2e024b4f9" value="&lt;b&gt;Cost Optimization&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Run systems to deliver business value at the lowest price point&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#9a7210;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="39c2de01-cfd0-438a-8766-7407af520b75">
+          <mxGeometry x="280" y="240" width="240" height="120" as="geometry" />
+        </mxCell>
+        <mxCell id="b4b8734f-7dd3-46e3-98ed-8c497744945c" value="&lt;b&gt;Sustainability&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Minimise the environmental impacts of running cloud workloads&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#356b24;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="39c2de01-cfd0-438a-8766-7407af520b75">
+          <mxGeometry x="540" y="240" width="240" height="120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

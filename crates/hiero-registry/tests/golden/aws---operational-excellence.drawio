@@ -1,0 +1,40 @@
+<mxfile host="ArchHiero" type="device">
+  <diagram id="archhiero-diagram" name="AWS - Operational Excellence">
+    <mxGraphModel grid="1" gridSize="20" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="880" pageHeight="728" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="archhiero-heading" value="&lt;b style=&quot;font-size: 20px&quot;&gt;AWS - Operational Excellence&lt;/b&gt;&lt;br&gt;The design principles of the Operational Excellence pillar of the AWS Well-Architected Framework" style="text=1;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=0;strokeColor=none;fillColor=none;fontColor=#1b1f24;fontSize=14" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="800" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="5864f4a4-6963-44e0-876b-f5f56f58969b" value="&lt;b&gt;Operational Excellence&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 14px&quot;&gt;Run and monitor systems to deliver business value, and keep improving the processes and procedures that support them&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=11" vertex="1" parent="1">
+          <mxGeometry x="40" y="108" width="800" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="19889332-8c5b-4f14-a1da-73331d58407b" value="&lt;b&gt;Organize teams around business outcomes&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Align teams, leadership, and operating models to the outcomes the business needs&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="20" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="01d47141-b519-4ebc-83e3-8833d8caf0a9" value="&lt;b&gt;Implement observability for actionable insights&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Understand how the workload behaves, performs, and is used, so you can act on it&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="280" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="2d0c60a2-04e0-4fa4-a4b3-859c8e2d827b" value="&lt;b&gt;Safely automate where possible&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Define the workload and its operations as code, with guardrails, to limit human error&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="540" y="100" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="c708d99d-58a4-48f3-a9a0-0251f0e1a687" value="&lt;b&gt;Make frequent, small, reversible changes&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Small changes are easier to test and to undo, and reduce the scope of a failure&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="20" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="0d62a04d-4fd5-4144-9617-50937eb445d9" value="&lt;b&gt;Refine operations procedures frequently&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Keep runbooks current as the workload evolves, and rehearse them in game days&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="280" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="cc0d0e92-f9f0-4902-b005-f711a99c0a26" value="&lt;b&gt;Anticipate failure&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Run pre-mortems, test failure scenarios, and know how you'll respond&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="540" y="260" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="12c0dd84-5938-452b-b894-9f051493d874" value="&lt;b&gt;Learn from all operational events and metrics&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Share what you learn from events and failures across teams&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="20" y="420" width="240" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="2a2d725c-9bd2-4a12-8a59-c056ed23cd83" value="&lt;b&gt;Use managed services&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Let AWS run what it can, to reduce your operational burden&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="5864f4a4-6963-44e0-876b-f5f56f58969b">
+          <mxGeometry x="280" y="420" width="240" height="140" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
