@@ -6,29 +6,9 @@ use super::{
 };
 
 impl<T: DiagramView> Editor<T> {
-    /// The names of the perspectives the diagram's elements have, in alphabetical order.
-    pub fn perspective_names(&self) -> Vec<String> {
-        let mut names = T::perspectives(&self.eng);
-        names.sort_by_key(|n| n.to_lowercase());
-        names
-    }
-
     /// The perspective shown, if any.
     pub fn perspective(&self) -> Option<&str> {
         self.perspective.as_deref()
-    }
-
-    /// Shows the perspective `name`, or none, as choosing it on the page's toolbar does, and
-    /// says so to screen readers.
-    pub fn set_perspective(&mut self, name: Option<&str>) {
-        let name = name.map(str::to_owned);
-        if self.perspective != name {
-            self.eng.announcement = match &name {
-                Some(name) => format!("Showing the {name} perspective."),
-                None => "Showing no perspective.".into(),
-            };
-        }
-        self.perspective = name;
     }
 
     /// The arrows of the diagram drawn alone: its scene less the same scene drawn without

@@ -1,11 +1,12 @@
 //! The canvas: what's displayed, hit testing, and painting the scene, the grid, and the overlays.
 
 use super::{
-    Align2, ArrowEnd, ArrowLine, Bend, CONNECT_RADIUS, Color32, Corner, Cow, DiagramView, Drag,
-    END_DOT, END_TARGET, Editor, Engine, Focus, GRID, GridMode, HANDLE, Laid, PaletteDrag, Point,
-    Pos2, Rect, Scene, Sense, Size, Slide, Stamp, Stroke, Transform, Ui, VERTEX_DOT, VERTEX_TARGET,
-    Vec2, ZOOMED_OUT_PERCENT, color, dark_canvas, grid_mode, paint_scene_hiding, palette,
-    paper_colors, selection_color, viewed_area, wheel_scroll, without_vertex, world_line,
+    Align2, ArrowEnd, ArrowLine, Bend, CONNECT_RADIUS, Color32, Corner, Cow, DiagramEditor,
+    DiagramView, Drag, END_DOT, END_TARGET, Editor, Engine, Focus, GRID, GridMode, HANDLE, Laid,
+    PaletteDrag, Point, Pos2, Rect, Scene, Sense, Size, Slide, Stamp, Stroke, Transform, Ui,
+    VERTEX_DOT, VERTEX_TARGET, Vec2, ZOOMED_OUT_PERCENT, color, dark_canvas, grid_mode,
+    paint_scene_hiding, palette, paper_colors, selection_color, viewed_area, wheel_scroll,
+    without_vertex, world_line,
 };
 
 impl<T: DiagramView> Editor<T> {

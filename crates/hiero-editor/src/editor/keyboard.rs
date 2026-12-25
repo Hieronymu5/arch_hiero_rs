@@ -1,8 +1,8 @@
 //! Keyboard input: moving the focus, nudging and removing, zooming, scrolling, and the clipboard.
 
 use super::{
-    ArrowEnd, Clip, DiagramView, Dir, Editor, Focus, FocusExists, Key, Laid, Rect, SideTab, Ui,
-    Vec2, ZOOM_DEFAULT, ZOOM_MAX, ZOOM_MIN, zoom_by_keys,
+    ArrowEnd, Clip, DiagramEditor, DiagramView, Dir, Editor, Focus, FocusExists, Key, Laid, Rect,
+    SideTab, Ui, Vec2, ZOOM_MAX, ZOOM_MIN, zoom_by_keys,
 };
 
 impl<T: DiagramView> Editor<T> {
@@ -209,48 +209,11 @@ impl<T: DiagramView> Editor<T> {
         self.view.clamp(rect);
     }
 
-    /// Zooms in `steps` steps, or out with `steps` below 0, around the middle of the canvas, as
-    /// the toolbar's zoom buttons do. Before the canvas has been shown it only changes the zoom.
-    pub fn zoom_by(&mut self, steps: i32) {
-        self.zoom_toward(zoom_by_keys(self.view.zoom, steps));
-    }
-
-    /// Zooms back to the canvas's own size, as the toolbar's zoom does.
-    pub fn reset_zoom(&mut self) {
-        self.zoom_toward(ZOOM_DEFAULT);
-    }
-
     pub(super) fn zoom_toward(&mut self, zoom: f32) {
         match self.viewport {
             Some(rect) => self.zoom_to(zoom, rect),
             None => self.view.zoom = zoom.clamp(ZOOM_MIN, ZOOM_MAX),
         }
-    }
-
-    /// Draws the canvas `percent` large, within the zoom's limits, such as the zoom it was last
-    /// drawn at.
-    pub fn set_zoom_percent(&mut self, percent: u32) {
-        #[expect(clippy::cast_precision_loss, reason = "a percentage")]
-        self.zoom_toward(percent as f32 / 100.0);
-    }
-
-    /// How large the canvas is drawn, as a whole percentage.
-    pub fn zoom_percent(&self) -> u32 {
-        #[expect(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "the zoom is between 10% and 200%"
-        )]
-        let percent = (self.view.zoom * 100.0).round() as u32;
-        percent
-    }
-
-    /// Whether there's further to zoom in, and further to zoom out.
-    pub fn can_zoom(&self) -> (bool, bool) {
-        (
-            self.view.zoom < ZOOM_MAX - 1e-3,
-            self.view.zoom > ZOOM_MIN + 1e-3,
-        )
     }
 
     /// Moves the canvas for an arrow key, further with Shift.
@@ -336,9 +299,5 @@ impl<T: DiagramView> Editor<T> {
         }
         self.view.scroll += d;
         self.view.clamp(viewport);
-    }
-
-    pub fn has_content(&self) -> bool {
-        !self.eng.elements().is_empty()
     }
 }

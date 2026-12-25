@@ -1353,10 +1353,6 @@ impl<T: DiagramView> Editor<T> {
         ))
     }
 
-    pub fn content(&self) -> StoredContent {
-        StoredContent::from_typed(self.eng.elements(), self.eng.connections())
-    }
-
     /// Runs an action on the engine, reporting it as a change when it changed anything.
     pub fn act(&mut self, group: Option<String>, action: impl FnOnce(&mut Engine<T>)) {
         let changes = self.eng.changes();
@@ -1370,28 +1366,6 @@ impl<T: DiagramView> Editor<T> {
                 fields: None,
             });
         }
-    }
-
-    /// The changes made since last asked.
-    pub fn take_changes(&mut self) -> Vec<Change> {
-        std::mem::take(&mut self.outbox)
-    }
-
-    /// Replaces the content, such as for undo or a change made elsewhere. Isn't reported as a
-    /// change.
-    pub fn replace_content(&mut self, content: &StoredContent) -> Result<(), ContentError> {
-        let (elements, connections) = content.to_typed()?;
-        self.eng.replace_content(elements, connections);
-        self.drag = Drag::None;
-        Ok(())
-    }
-
-    pub fn set_colors(&mut self, overrides: &BTreeMap<String, String>) {
-        self.eng.set_colors(T::Colors::from_overrides(overrides));
-    }
-
-    pub fn set_line_weight(&mut self, weight: LineWeight) {
-        self.eng.set_line_weight(weight);
     }
 
     /// The paper while editing: the canvas, which grows and shrinks with what's drawn, reaching
@@ -1410,10 +1384,6 @@ impl<T: DiagramView> Editor<T> {
     /// How the canvas is zoomed and scrolled.
     pub fn view(&self) -> View {
         self.view
-    }
-
-    pub fn viewing(&self) -> bool {
-        self.viewing
     }
 
     /// Zooms out until `area`, what's drawn, fits `viewport`, when it doesn't at the zoom it's
@@ -1444,23 +1414,6 @@ impl<T: DiagramView> Editor<T> {
         };
         self.view
             .show(Rect::new(x, area.y, shown_w, shown_h), viewport);
-    }
-
-    /// Starts or stops viewing. Viewing drops the selection and anything being dragged, so
-    /// nothing is left half done.
-    pub fn set_viewing(&mut self, viewing: bool) {
-        if viewing {
-            self.eng.clear_selection();
-            self.drag = Drag::None;
-            self.focus = Focus::Canvas;
-            self.selection_before_focus = None;
-        }
-        if viewing != self.viewing {
-            // Viewing shows the legend, and editing doesn't.
-            self.scene_cache = None;
-            self.tag.viewing_changed();
-        }
-        self.viewing = viewing;
     }
 
     /// Offers only the palette entries `offered`, by their place in the type's palette, each
@@ -1548,76 +1501,6 @@ impl<T: DiagramView> Editor<T> {
             .and_then(|l| l.bend)
     }
 
-    /// The formatting controls for what's selected, while editing: a bending arrow's line style,
-    /// or what the type offers for an element selected alone.
-    pub fn formatting(&self) -> Formatting {
-        if self.viewing {
-            return Formatting::default();
-        }
-        if let Some(id) = &self.eng.selected_connection {
-            return Formatting {
-                routing: self.selected_bend().map(|b| b.line.geometry.routing),
-                arrow: self
-                    .eng
-                    .connection(id)
-                    .map(|c| T::arrow_formatting(&self.eng, c))
-                    .unwrap_or_default(),
-                ..Formatting::default()
-            };
-        }
-        self.eng
-            .selected()
-            .map(|element| Formatting {
-                element: T::element_formatting(&self.eng, element),
-                ..Formatting::default()
-            })
-            .unwrap_or_default()
-    }
-
-    /// Uses a formatting control on what's selected, as one undo step.
-    pub fn apply_format(&mut self, format: &Format) {
-        if self.viewing {
-            return;
-        }
-        if let Format::Routing(routing) = *format {
-            if let Some(bend) = self.selected_bend() {
-                self.act(None, routing_change(&bend, routing));
-            }
-            return;
-        }
-        if format.is_arrow() {
-            let Some(connection) = self
-                .eng
-                .selected_connection
-                .as_ref()
-                .and_then(|id| self.eng.connection(id))
-            else {
-                return;
-            };
-            let Some(props) = T::with_arrow_format(&self.eng, connection, format) else {
-                return;
-            };
-            if props == connection.props || T::validate_arrow(&props).is_err() {
-                return;
-            }
-            let id = connection.id.clone();
-            self.act(None, move |eng| eng.set_connection_props(&id, props));
-            return;
-        }
-        let Some(element) = self.eng.selected().cloned() else {
-            return;
-        };
-        let Some(with) = T::with_format(&self.eng, &element, format) else {
-            return;
-        };
-        if T::validate_element(&with).is_err() {
-            return;
-        }
-        let id = element.id().clone();
-        let parent = element.el.parent_id.clone();
-        self.act(None, move |eng| T::apply_element(eng, &id, with, parent));
-    }
-
     /// Selects the element `id`, alone, if it's there.
     pub fn select_element(&mut self, id: &ElementId) {
         if self.eng.element(id).is_some() {
@@ -1650,44 +1533,6 @@ impl<T: DiagramView> Editor<T> {
                 .map(|(index, kind)| (index, kind, kind.entry_label()))
                 .collect(),
         }
-    }
-
-    /// Sets the version the legend shown while viewing names, such as "Version 3" or "Draft
-    /// after version 3".
-    pub fn set_legend_version(&mut self, version: &str) {
-        if self.legend_version != version {
-            version.clone_into(&mut self.legend_version);
-            self.scene_cache = None;
-            self.tag.cache.clear();
-        }
-    }
-
-    /// The names of the diagrams elements can open, so they can show the one they open and
-    /// link to others. A link to a diagram not here is dead: it counts as no link.
-    pub fn set_diagram_names(&mut self, names: BTreeMap<DiagramId, String>) {
-        self.diagram_names = names;
-        self.link_marks = None;
-    }
-
-    /// What the app was asked to do since last asked.
-    pub fn take_request(&mut self) -> Option<DiagramRequest> {
-        self.request.take()
-    }
-
-    /// Makes an element open `diagram`, or nothing, as an undoable change. Returns false when
-    /// there's no such element.
-    pub fn link_diagram(&mut self, element: &ElementId, diagram: Option<DiagramId>) -> bool {
-        if self.eng.element(element).is_none() {
-            return false;
-        }
-        let element = element.clone();
-        self.act(None, move |eng| {
-            eng.replace(&element, |mut e| {
-                e.sub_diagram_id = diagram;
-                e
-            });
-        });
-        true
     }
 
     /// The diagram an element opens, when it still exists, with its name.
@@ -1827,11 +1672,6 @@ impl<T: DiagramView> Editor<T> {
             &mut self.cache,
             dark_canvas(ui.ctx()),
         );
-    }
-
-    /// The diagram as stored, drawn.
-    pub fn scene(&self) -> Scene {
-        T::scene(&self.eng, self.eng.layout(), None)
     }
 }
 
@@ -1980,12 +1820,74 @@ pub trait DiagramEditor {
 }
 
 impl<T: DiagramView> DiagramEditor for Editor<T> {
+    /// The formatting controls for what's selected, while editing: a bending arrow's line style,
+    /// or what the type offers for an element selected alone.
     fn formatting(&self) -> Formatting {
-        Editor::formatting(self)
+        if self.viewing {
+            return Formatting::default();
+        }
+        if let Some(id) = &self.eng.selected_connection {
+            return Formatting {
+                routing: self.selected_bend().map(|b| b.line.geometry.routing),
+                arrow: self
+                    .eng
+                    .connection(id)
+                    .map(|c| T::arrow_formatting(&self.eng, c))
+                    .unwrap_or_default(),
+                ..Formatting::default()
+            };
+        }
+        self.eng
+            .selected()
+            .map(|element| Formatting {
+                element: T::element_formatting(&self.eng, element),
+                ..Formatting::default()
+            })
+            .unwrap_or_default()
     }
 
+    /// Uses a formatting control on what's selected, as one undo step.
     fn apply_format(&mut self, format: &Format) {
-        Editor::apply_format(self, format);
+        if self.viewing {
+            return;
+        }
+        if let Format::Routing(routing) = *format {
+            if let Some(bend) = self.selected_bend() {
+                self.act(None, routing_change(&bend, routing));
+            }
+            return;
+        }
+        if format.is_arrow() {
+            let Some(connection) = self
+                .eng
+                .selected_connection
+                .as_ref()
+                .and_then(|id| self.eng.connection(id))
+            else {
+                return;
+            };
+            let Some(props) = T::with_arrow_format(&self.eng, connection, format) else {
+                return;
+            };
+            if props == connection.props || T::validate_arrow(&props).is_err() {
+                return;
+            }
+            let id = connection.id.clone();
+            self.act(None, move |eng| eng.set_connection_props(&id, props));
+            return;
+        }
+        let Some(element) = self.eng.selected().cloned() else {
+            return;
+        };
+        let Some(with) = T::with_format(&self.eng, &element, format) else {
+            return;
+        };
+        if T::validate_element(&with).is_err() {
+            return;
+        }
+        let id = element.id().clone();
+        let parent = element.el.parent_id.clone();
+        self.act(None, move |eng| T::apply_element(eng, &id, with, parent));
     }
 
     fn canvas_selection(&self) -> Option<bool> {
@@ -2000,28 +1902,37 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         self.details_typed.take()
     }
 
+    /// The sidebar on the left, the canvas filling the rest. While editing, the sidebar shows
+    /// either the palette (and the tags) or the selected element's or arrow's properties, on
+    /// two tabs, at a steady width, so the canvas doesn't shift.
     fn ui(&mut self, ui: &mut Ui) {
-        Editor::ui(self, ui);
+        let _ = self.ui_beside(ui);
     }
 
+    /// The changes made since last asked.
     fn take_changes(&mut self) -> Vec<Change> {
-        Editor::take_changes(self)
+        std::mem::take(&mut self.outbox)
     }
 
     fn content(&self) -> StoredContent {
-        Editor::content(self)
+        StoredContent::from_typed(self.eng.elements(), self.eng.connections())
     }
 
+    /// Replaces the content, such as for undo or a change made elsewhere. Isn't reported as a
+    /// change.
     fn replace_content(&mut self, content: &StoredContent) -> Result<(), ContentError> {
-        Editor::replace_content(self, content)
+        let (elements, connections) = content.to_typed()?;
+        self.eng.replace_content(elements, connections);
+        self.drag = Drag::None;
+        Ok(())
     }
 
     fn set_colors(&mut self, overrides: &BTreeMap<String, String>) {
-        Editor::set_colors(self, overrides);
+        self.eng.set_colors(T::Colors::from_overrides(overrides));
     }
 
     fn set_line_weight(&mut self, weight: LineWeight) {
-        Editor::set_line_weight(self, weight);
+        self.eng.set_line_weight(weight);
     }
 
     fn can_lay_out(&self) -> bool {
@@ -2044,28 +1955,50 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         }
     }
 
+    /// The diagram as stored, drawn.
     fn scene(&self) -> Scene {
-        Editor::scene(self)
+        T::scene(&self.eng, self.eng.layout(), None)
     }
 
     fn has_content(&self) -> bool {
-        Editor::has_content(self)
+        !self.eng.elements().is_empty()
     }
 
     fn viewing(&self) -> bool {
-        Editor::viewing(self)
+        self.viewing
     }
 
+    /// Starts or stops viewing. Viewing drops the selection and anything being dragged, so
+    /// nothing is left half done.
     fn set_viewing(&mut self, viewing: bool) {
-        Editor::set_viewing(self, viewing);
+        if viewing {
+            self.eng.clear_selection();
+            self.drag = Drag::None;
+            self.focus = Focus::Canvas;
+            self.selection_before_focus = None;
+        }
+        if viewing != self.viewing {
+            // Viewing shows the legend, and editing doesn't.
+            self.scene_cache = None;
+            self.tag.viewing_changed();
+        }
+        self.viewing = viewing;
     }
 
+    /// Sets the version the legend shown while viewing names, such as "Version 3" or "Draft
+    /// after version 3".
     fn set_legend_version(&mut self, version: &str) {
-        Editor::set_legend_version(self, version);
+        if self.legend_version != version {
+            version.clone_into(&mut self.legend_version);
+            self.scene_cache = None;
+            self.tag.cache.clear();
+        }
     }
 
+    /// Zooms in `steps` steps, or out with `steps` below 0, around the middle of the canvas, as
+    /// the toolbar's zoom buttons do. Before the canvas has been shown it only changes the zoom.
     fn zoom_by(&mut self, steps: i32) {
-        Editor::zoom_by(self, steps);
+        self.zoom_toward(zoom_by_keys(self.view.zoom, steps));
     }
 
     fn set_tags(
@@ -2076,12 +2009,16 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         Editor::set_tags(self, tags, scenes);
     }
 
+    /// Zooms back to the canvas's own size, as the toolbar's zoom does.
     fn reset_zoom(&mut self) {
-        Editor::reset_zoom(self);
+        self.zoom_toward(ZOOM_DEFAULT);
     }
 
+    /// Draws the canvas `percent` large, within the zoom's limits, such as the zoom it was last
+    /// drawn at.
     fn set_zoom_percent(&mut self, percent: u32) {
-        Editor::set_zoom_percent(self, percent);
+        #[expect(clippy::cast_precision_loss, reason = "a percentage")]
+        self.zoom_toward(percent as f32 / 100.0);
     }
 
     fn tag_names(&self) -> Vec<(String, String)> {
@@ -2096,36 +2033,77 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         Editor::applying_tag(self).map(str::to_owned)
     }
 
+    /// The names of the perspectives the diagram's elements have, in alphabetical order.
     fn perspective_names(&self) -> Vec<String> {
-        Editor::perspective_names(self)
+        let mut names = T::perspectives(&self.eng);
+        names.sort_by_key(|n| n.to_lowercase());
+        names
     }
 
     fn perspective(&self) -> Option<String> {
         Editor::perspective(self).map(str::to_owned)
     }
 
+    /// Shows the perspective `name`, or none, as choosing it on the page's toolbar does, and
+    /// says so to screen readers.
     fn set_perspective(&mut self, name: Option<&str>) {
-        Editor::set_perspective(self, name);
+        let name = name.map(str::to_owned);
+        if self.perspective != name {
+            self.eng.announcement = match &name {
+                Some(name) => format!("Showing the {name} perspective."),
+                None => "Showing no perspective.".into(),
+            };
+        }
+        self.perspective = name;
     }
 
+    /// Starts applying the tag `id` to elements by clicking them, or stops with `None`.
     fn apply_tag(&mut self, id: Option<&str>) {
-        Editor::apply_tag(self, id);
+        let tag = id.and_then(|id| self.tag.tags.iter().find(|t| t.id == id));
+        if tag.map(|t| t.id.as_str()) == self.tag.applying.as_deref() {
+            return;
+        }
+        self.tag.applying = tag.map(|t| t.id.clone());
+        self.eng.announcement = match tag {
+            Some(tag) => format!(
+                "Applying {}: select {} to put them in it or take them out. Press Escape or select empty canvas to stop.",
+                tag.name,
+                if T::ID.tags_hold_arrows() {
+                    T::ID.arrow_noun().many
+                } else {
+                    "elements"
+                }
+            ),
+            None => "Stopped applying the tag.".into(),
+        };
     }
 
+    /// How large the canvas is drawn, as a whole percentage.
     fn zoom_percent(&self) -> u32 {
-        Editor::zoom_percent(self)
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "the zoom is between 10% and 200%"
+        )]
+        let percent = (self.view.zoom * 100.0).round() as u32;
+        percent
     }
 
+    /// The zoom to remember as the user's own: none while it's the one the camera set.
     fn zoom_to_remember(&self) -> Option<u32> {
-        Editor::zoom_to_remember(self)
+        (self.tag.camera_view.map(|v| v.zoom) != Some(self.view.zoom)).then(|| self.zoom_percent())
     }
 
     fn fit_when_first_viewed(&mut self) {
         self.fit_pending = true;
     }
 
+    /// Whether there's further to zoom in, and further to zoom out.
     fn can_zoom(&self) -> (bool, bool) {
-        Editor::can_zoom(self)
+        (
+            self.view.zoom < ZOOM_MAX - 1e-3,
+            self.view.zoom > ZOOM_MIN + 1e-3,
+        )
     }
 
     fn show_help(&mut self) -> &mut bool {
@@ -2144,16 +2122,32 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         self.notice.take()
     }
 
+    /// The names of the diagrams elements can open, so they can show the one they open and
+    /// link to others. A link to a diagram not here is dead: it counts as no link.
     fn set_diagram_names(&mut self, names: BTreeMap<DiagramId, String>) {
-        Editor::set_diagram_names(self, names);
+        self.diagram_names = names;
+        self.link_marks = None;
     }
 
+    /// What the app was asked to do since last asked.
     fn take_request(&mut self) -> Option<DiagramRequest> {
-        Editor::take_request(self)
+        self.request.take()
     }
 
+    /// Makes an element open `diagram`, or nothing, as an undoable change. Returns false when
+    /// there's no such element.
     fn link_diagram(&mut self, element: &ElementId, diagram: Option<DiagramId>) -> bool {
-        Editor::link_diagram(self, element, diagram)
+        if self.eng.element(element).is_none() {
+            return false;
+        }
+        let element = element.clone();
+        self.act(None, move |eng| {
+            eng.replace(&element, |mut e| {
+                e.sub_diagram_id = diagram;
+                e
+            });
+        });
+        true
     }
 
     fn select_by_label(&mut self, label: &str) {

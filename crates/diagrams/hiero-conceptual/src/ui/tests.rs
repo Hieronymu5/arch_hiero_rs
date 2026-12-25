@@ -4,8 +4,8 @@ use hiero_core::geometry::Point;
 use hiero_core::look::DiagramColors;
 use hiero_core::model::ElementId;
 use hiero_core::text::EstimateText;
-use hiero_editor::Editor;
 use hiero_editor::view::View;
+use hiero_editor::{DiagramEditor, Editor};
 
 use crate::Conceptual;
 use hiero_core::look::ArrowText;
@@ -391,8 +391,6 @@ fn viewing_shows_a_hand_only_when_the_canvas_can_move() {
 
 #[test]
 fn viewing_only_moves_the_canvas() {
-    use hiero_editor::DiagramEditor;
-
     let mut w = Window::wide();
     let u1 = w.editor.eng.laid(&"u1".into()).unwrap().rect;
     let u2 = w.editor.eng.laid(&"u2".into()).unwrap().rect;
@@ -435,8 +433,6 @@ fn viewing_only_moves_the_canvas() {
 
 #[test]
 fn cut_and_paste_go_through_the_system_clipboard() {
-    use hiero_editor::DiagramEditor;
-
     let mut w = Window::new();
     let rep = ElementId::from("u1");
     w.editor.eng.select(&rep);
@@ -590,7 +586,6 @@ fn a_perspective_badge_is_drawn_as_its_element_is_in_a_scene_and_fades_nothing_t
 
 #[test]
 fn a_diagram_too_big_for_the_view_is_fitted_when_first_viewed_no_smaller_than_half() {
-    use hiero_editor::DiagramEditor;
     // ERP sits far off, so the drawing is wider and taller than the window.
     let mut w = Window::wide();
     w.editor.set_viewing(true);

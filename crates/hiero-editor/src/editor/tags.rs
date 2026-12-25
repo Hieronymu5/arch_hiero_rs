@@ -103,7 +103,7 @@ pub(super) struct TagState {
     /// The camera's move under way.
     camera: Option<Camera>,
     /// The view the camera last set, to tell when the user moves it, which stops the camera.
-    camera_view: Option<View>,
+    pub(super) camera_view: Option<View>,
     /// Set when the first scene is shown, until the section it's about is scrolled into view.
     pub reveal_section: bool,
     /// Whether the scenes have stepped on since viewing started. From then on the camera
@@ -577,27 +577,6 @@ impl<T: DiagramView> Editor<T> {
         };
     }
 
-    /// Starts applying the tag `id` to elements by clicking them, or stops with `None`.
-    pub fn apply_tag(&mut self, id: Option<&str>) {
-        let tag = id.and_then(|id| self.tag.tags.iter().find(|t| t.id == id));
-        if tag.map(|t| t.id.as_str()) == self.tag.applying.as_deref() {
-            return;
-        }
-        self.tag.applying = tag.map(|t| t.id.clone());
-        self.eng.announcement = match tag {
-            Some(tag) => format!(
-                "Applying {}: select {} to put them in it or take them out. Press Escape or select empty canvas to stop.",
-                tag.name,
-                if T::ID.tags_hold_arrows() {
-                    T::ID.arrow_noun().many
-                } else {
-                    "elements"
-                }
-            ),
-            None => "Stopped applying the tag.".into(),
-        };
-    }
-
     /// The tag being applied, if any.
     pub fn applying_tag(&self) -> Option<&str> {
         self.tag.applying.as_deref()
@@ -1015,11 +994,6 @@ impl<T: DiagramView> Editor<T> {
             self.tag.camera = None;
         }
         true
-    }
-
-    /// The zoom to remember as the user's own: none while it's the one the camera set.
-    pub fn zoom_to_remember(&self) -> Option<u32> {
-        (self.tag.camera_view.map(|v| v.zoom) != Some(self.view.zoom)).then(|| self.zoom_percent())
     }
 
     /// Scrolls the leftmost section the scene showing is active in into view, if it isn't

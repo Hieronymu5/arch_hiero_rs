@@ -1,22 +1,15 @@
 //! The editor's layout: the canvas with the palette and properties panels beside it.
 
 use super::{
-    Align2, CLICK_SLOP, Color32, ConnectionId, DiagramId, DiagramRequest, DiagramView, Drag,
-    Editor, ElementId, Engine, Focus, Id, KindInfo, Node, PALETTE_ICON, PROPERTIES_ITEM_SIZE,
-    PaletteDrag, Panels, PropsCx, RichText, Scene, Sense, SideTab, Transform, Ui, VIEW_HELP, Vec2,
-    dark_canvas, diagram_details_form, heading, lock_button, page_button, paint_nodes, palette,
-    palette_button, palette_button_with_room, palette_entry_for_key, palette_shortcut, panels,
-    properties_heading, select, set_panels, sidebar_content, widgets,
+    Align2, CLICK_SLOP, Color32, ConnectionId, DiagramEditor, DiagramId, DiagramRequest,
+    DiagramView, Drag, Editor, ElementId, Engine, Focus, Id, KindInfo, Node, PALETTE_ICON,
+    PROPERTIES_ITEM_SIZE, PaletteDrag, Panels, PropsCx, RichText, Scene, Sense, SideTab, Transform,
+    Ui, VIEW_HELP, Vec2, dark_canvas, diagram_details_form, heading, lock_button, page_button,
+    paint_nodes, palette, palette_button, palette_button_with_room, palette_entry_for_key,
+    palette_shortcut, panels, properties_heading, select, set_panels, sidebar_content, widgets,
 };
 
 impl<T: DiagramView> Editor<T> {
-    /// The sidebar on the left, the canvas filling the rest. While editing, the sidebar shows
-    /// either the palette (and the tags) or the selected element's or arrow's properties, on
-    /// two tabs, at a steady width, so the canvas doesn't shift.
-    pub fn ui(&mut self, ui: &mut Ui) {
-        let _ = self.ui_beside(ui);
-    }
-
     /// As [`Editor::ui`]; when the page shows the properties itself (see
     /// [`Editor::set_properties_panel`]) and the Properties tab is showing, where on the sidebar
     /// to draw them.

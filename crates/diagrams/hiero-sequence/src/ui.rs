@@ -687,6 +687,7 @@ impl DiagramView for Sequence {
 mod tests {
     use super::*;
     use hiero_core::model::ElementId;
+    use hiero_editor::DiagramEditor;
 
     #[test]
     fn the_help_says_how_to_order_messages() {

@@ -1,10 +1,10 @@
 //! Pointer input: pressing, dragging, and releasing on the canvas, while editing and viewing.
 
 use super::{
-    ArrowLine, BEND_SNAP, CLICK_SLOP, CONNECT_RADIUS, CursorIcon, DiagramRequest, DiagramView,
-    Drag, EDGE_SCROLL_SPEED, EDGE_SCROLL_ZONE, Editor, ElementId, Engine, Focus, HANDLE_TARGET,
-    PaletteDrag, Point, Pos2, Rect, Routing, SELECT_THRESHOLD, Slide, Transform, Ui, Vec2,
-    constrain_elbow_vertex, drop_overlapping_vertex, end_drag_place, position_along_polyline,
+    ArrowLine, BEND_SNAP, CLICK_SLOP, CONNECT_RADIUS, CursorIcon, DiagramEditor, DiagramRequest,
+    DiagramView, Drag, EDGE_SCROLL_SPEED, EDGE_SCROLL_ZONE, Editor, ElementId, Engine, Focus,
+    HANDLE_TARGET, PaletteDrag, Point, Pos2, Rect, Routing, SELECT_THRESHOLD, Slide, Transform, Ui,
+    Vec2, constrain_elbow_vertex, drop_overlapping_vertex, end_drag_place, position_along_polyline,
     snap_vertex, vertex_insert_index, with_inserted_vertex, with_moved_vertex,
 };
 
