@@ -102,6 +102,11 @@ pub trait TypeOps: Send + Sync {
     fn scene(&self, diagram: &StoredDiagram) -> Result<Scene, ContentError>;
     /// The palette, for agents.
     fn palette(&self) -> Vec<KindDescription>;
+    /// The Rust name of the type's kind enum, such as `ConceptualKind`; empty for a type with no
+    /// elements of its own.
+    fn kind_enum(&self) -> &'static str {
+        ""
+    }
     /// What agents can put in an element's and an arrow's `props`.
     fn props_doc(&self) -> &'static str;
     /// The values that props with a fixed list take, by prop name.
@@ -550,6 +555,11 @@ impl<T: Drawn> TypeOps for Entry<T> {
             T::add_legend(&eng, &mut scene, stamp.clone());
         }
         Ok(scene_to_svg(&diagram.meta.name, &scene))
+    }
+
+    fn kind_enum(&self) -> &'static str {
+        let name = std::any::type_name::<T::Kind>();
+        name.rsplit("::").next().unwrap_or(name)
     }
 
     fn palette(&self) -> Vec<KindDescription> {

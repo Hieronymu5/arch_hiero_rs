@@ -12,7 +12,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl) |
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs`, and C4, flowchart, and ArchiMate shapes in `hiero-core/src/{c4,flowchart,archimate}.rs` |
 | A type's draw.io export | its `scene.rs` (`to_drawio`), the shared writer `hiero-core/src/export/drawio.rs` |
-| A new diagram type | `hiero-core/src/model.rs` (`DiagramTypeId`), a crate in `diagrams/`, `hiero-registry/src/lib.rs` (`types()`, `Drawn`), `hiero-app/src/editors.rs`, the list in `hiero-registry/src/props_doc_tests.rs`, and `KIND_ENUMS` in `tools/arch-diagrams/entity_views.py`. CI and `scripts/check.sh` find the crate under `crates/diagrams/` themselves |
+| A new diagram type | `hiero-core/src/model.rs` (`DiagramTypeId`), a crate in `diagrams/`, `hiero-registry/src/lib.rs` (`types()`, `Drawn`), `hiero-app/src/editors.rs`, and the list in `hiero-registry/src/props_doc_tests.rs`. CI and `scripts/check.sh` find the crate under `crates/diagrams/` themselves |
 | An MCP tool | `hiero-mcp/src/server.rs`; the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`) |
 | A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in AGENTS.md |
 | The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules), `stored.rs` |

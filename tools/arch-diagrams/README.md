@@ -26,7 +26,7 @@ Each import adds a new copy, so delete the old one in the app first.
 - `entity_views.py`: lays out the entity diagrams: parents above children, elbowed lines, and
   ends spread along a shared side.
 - The registry's `kinds` example (`crates/hiero-registry/examples/kinds.rs`) writes `kinds.json`,
-  each diagram type's kinds of element.
+  each diagram type's kinds of element and the name of its kind enum.
 
 Run the Python with `python3 -I`. The Size and Commits values are written in `make_views.py`,
 so they go stale. Recount them when they matter.

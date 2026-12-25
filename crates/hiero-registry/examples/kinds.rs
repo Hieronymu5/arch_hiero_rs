@@ -1,6 +1,7 @@
 //! Writes each diagram type's kinds of element (what each can contain and connect to), keyed by
-//! type id, as the MCP server's `list_diagram_types` gives them in `kinds`. The architecture
-//! diagram generator in `tools/arch-diagrams` reads it.
+//! type id, as the MCP server's `list_diagram_types` gives them in `kinds`, with the Rust name of
+//! the type's kind enum: `{"conceptual": {"enum": "ConceptualKind", "kinds": [...]}, ...}`. The
+//! architecture diagram generator in `tools/arch-diagrams` reads it.
 //!
 //! Usage: `cargo run -p hiero-registry --example kinds -- <out.json>`
 
@@ -12,10 +13,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let kinds: Map<String, Value> = types()
         .iter()
         .map(|t| {
-            Ok((
-                t.id().as_str().to_owned(),
-                serde_json::to_value(t.palette())?,
-            ))
+            let kinds = serde_json::to_value(t.palette())?;
+            let entry = serde_json::json!({"enum": t.kind_enum(), "kinds": kinds});
+            Ok((t.id().as_str().to_owned(), entry))
         })
         .collect::<Result<_, serde_json::Error>>()?;
     std::fs::write(out, serde_json::to_string_pretty(&kinds)?)?;

@@ -26,8 +26,10 @@ LABEL_AT = 75
 
 class Types:
     def __init__(self, index, kinds=None):
+        """`kinds`: what the registry's kinds example writes, each type's kind enum and kinds."""
         self.index = index
-        self.kinds = kinds or {}
+        self.kinds = {t: v["kinds"] for t, v in (kinds or {}).items()}
+        KIND_ENUMS.update({v["enum"]: t for t, v in (kinds or {}).items() if v["enum"]})
 
     def entry(self, spec, near=None):
         """The type named by `spec`, "Name" or "Name@crate-or-file", nearest to `near`."""
@@ -95,12 +97,9 @@ class Types:
         return out
 
 
-# A type's kind enum, and the type it's the kinds of, as the MCP server's list_diagram_types
-# names it: kinds.json holds each type's kinds as that tool returns them (see build.sh).
-KIND_ENUMS = {"ConceptualKind": "conceptual", "PhysicalKind": "physical",
-              "DeployedKind": "deployed-component", "C4Kind": "c4", "FlowchartKind": "flowchart",
-              "SequenceKind": "sequence", "HighLevelKind": "high-level-conceptual",
-              "ArchimateKind": "archimate"}
+# Each kind enum's diagram type, such as ConceptualKind's "conceptual", from kinds.json (see
+# build.sh), which holds each type's kinds as the MCP server's list_diagram_types returns them.
+KIND_ENUMS = {}
 
 
 def kebab(name):
