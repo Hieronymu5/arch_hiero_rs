@@ -62,7 +62,7 @@ scripts/check.sh                              # every CI check, printing only fa
 scripts/render.sh <file.zip> <folder> [name]  # a diagram file as SVG and PNG, without the app
 scripts/shot.sh [-i file.zip] [-o name] [-c clicks] out.png   # an app screenshot on a scratch database
 cargo run -p hiero-app                        # run the app (debug); scripts/run.sh also cleans a big target/
-cargo run -p hiero-mcp -- --db /tmp/x.sqlite3 # the MCP server on a scratch database
+scripts/mcp.sh [--db <path>]                  # the MCP server, built first when stale (what agents' MCP config runs)
 scripts/bundle-macos.sh                       # build ArchHiero.app
 tools/arch-diagrams/build.sh                  # this app's own architecture as a diagram zip
 ```

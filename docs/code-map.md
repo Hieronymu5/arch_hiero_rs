@@ -83,7 +83,8 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 
 ## Tools
 
-- `scripts/check.sh`: every CI check. `scripts/render.sh`: SVG and PNG of a diagram file.
+- `scripts/mcp.sh`: starts the MCP server, building it first when it's stale; agents' MCP
+  config runs it. `scripts/check.sh`: every CI check. `scripts/render.sh`: SVG and PNG of a diagram file.
   `scripts/shot.sh`: an app screenshot. `scripts/prototype-changes.sh`: the prototype's
   commits since the last sync.
 - `hiero-registry/tests/golden.rs`: the samples' drawings, compared with `tests/golden/`.
