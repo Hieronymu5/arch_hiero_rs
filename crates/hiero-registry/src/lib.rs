@@ -7,6 +7,7 @@ pub mod c4_model;
 pub mod c4_model_edit;
 pub mod edit;
 pub mod import_files;
+pub mod reference;
 pub mod structurizr_export;
 pub mod structurizr_import;
 
