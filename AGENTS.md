@@ -55,7 +55,8 @@ docs/                      each diagram type's spec
 ## Roadmap and specs
 
 This app is a rewrite of the Angular prototype in `../arch_hiero`, with diagrams stored in
-SQLite. Read this before working on diagrams:
+SQLite. `docs/prototype-sync.md` names the last prototype commit ported, and
+`scripts/prototype-changes.sh` lists the ones since. Read this before working on diagrams:
 
 - `docs/diagrams/{conceptual,physical,deployed-component}.md`: the feature spec and parity
   checklist for each diagram type. Tick a checklist item when it's done.
