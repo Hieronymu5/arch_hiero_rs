@@ -89,6 +89,8 @@ def variants_of(body):
 
 index = {}
 for path in sorted(glob.glob(ROOT + '**/src/**/*.rs', recursive=True)):
+    if os.path.basename(path) == 'tests.rs' or path.endswith('_tests.rs'):
+        continue
     text = strip_tests(open(path).read())
     crate = path[len(ROOT):].split('/src/')[0].split('/')[-1]
     for m in re.finditer(r'^\s*pub(?:\([^)]*\))? (struct|enum) (\w+)(<[^{;(]*>)?\s*(\{|\(|;|where)', text, re.M):
