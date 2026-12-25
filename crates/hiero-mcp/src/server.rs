@@ -29,7 +29,8 @@ use serde_json::{Value, json};
 pub const INSTRUCTIONS: &str = "Arch Hiero keeps architecture diagrams (conceptual, physical, deployed component, C4, whose subtype says whether it's a context, container, or component diagram, flowchart, sequence, and conceptual - high level, and C4 models, which keep a whole Structurizr workspace and are changed with edit_c4_model and the other c4_model tools) in a local database that the Arch Hiero app also uses; changes you make show up in the app live and can be undone there. Before editing, call list_diagram_types to learn each type's kinds of element, what they can contain and connect to, and their properties, and read the arch-hiero://types/{type} resource for the full rules. Every edit goes through the type's own rules (for example, zones fill networks and layers stack), so positions you give may be adjusted. Batch related changes into one edit_diagram call; a batch is all or nothing and names the edit that failed and why. Before large changes, call save_version with a description such as \"Before agent edits\" so the user can go back. Your edits leave the diagram a Draft until a version is saved, which makes it a Release. delete_diagram, revert_to_version, and delete_version are destructive.";
 
 /// The type specs, as resources.
-const SPECS: [(DiagramTypeId, &str); 9] = [
+/// Each type's spec, served as a resource: one for every type, as its length makes sure.
+const SPECS: [(DiagramTypeId, &str); DiagramTypeId::ALL.len()] = [
     (
         DiagramTypeId::Conceptual,
         include_str!("../../../docs/diagrams/conceptual.md"),

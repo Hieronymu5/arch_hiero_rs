@@ -666,7 +666,7 @@ static HIGH_LEVEL: Entry<HighLevel> = Entry(PhantomData);
 static ARCHIMATE: Entry<Archimate> = Entry(PhantomData);
 
 /// Every diagram type, in menu order.
-pub fn types() -> [&'static dyn TypeOps; 9] {
+pub fn types() -> [&'static dyn TypeOps; DiagramTypeId::ALL.len()] {
     DiagramTypeId::ALL.map(ops)
 }
 

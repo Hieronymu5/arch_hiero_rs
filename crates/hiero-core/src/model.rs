@@ -124,6 +124,47 @@ const C4_SUBTYPES: &[Subtype] = &[
     },
 ];
 
+/// Fails to build when a type is added to `DiagramTypeId` but not to `ALL`, so that `ALL`, and
+/// every list sized by it (the registry's `types()`, the MCP server's `SPECS`), take it in too.
+const _: () = {
+    const fn listed(id: DiagramTypeId) -> bool {
+        let mut i = 0;
+        while i < DiagramTypeId::ALL.len() {
+            if DiagramTypeId::ALL[i] as u8 == id as u8 {
+                return true;
+            }
+            i += 1;
+        }
+        false
+    }
+    /// The type after `id`, round to the first: a new type fails this match until it has an
+    /// arm, which puts it in the round that's checked below.
+    const fn next(id: DiagramTypeId) -> DiagramTypeId {
+        match id {
+            DiagramTypeId::Conceptual => DiagramTypeId::DeployedComponent,
+            DiagramTypeId::DeployedComponent => DiagramTypeId::Physical,
+            DiagramTypeId::Physical => DiagramTypeId::C4,
+            DiagramTypeId::C4 => DiagramTypeId::Flowchart,
+            DiagramTypeId::Flowchart => DiagramTypeId::Sequence,
+            DiagramTypeId::Sequence => DiagramTypeId::HighLevelConceptual,
+            DiagramTypeId::HighLevelConceptual => DiagramTypeId::C4Model,
+            DiagramTypeId::C4Model => DiagramTypeId::Archimate,
+            DiagramTypeId::Archimate => DiagramTypeId::Conceptual,
+        }
+    }
+    let mut id = DiagramTypeId::Conceptual;
+    loop {
+        assert!(
+            listed(id),
+            "a diagram type is missing from DiagramTypeId::ALL"
+        );
+        id = next(id);
+        if id as u8 == DiagramTypeId::Conceptual as u8 {
+            break;
+        }
+    }
+};
+
 impl DiagramTypeId {
     /// Every diagram type, in menu order.
     pub const ALL: [Self; 9] = [
@@ -139,7 +180,7 @@ impl DiagramTypeId {
     ];
 
     /// Every diagram type in the order they're offered to choose from: alphabetically by name.
-    pub fn by_label() -> [Self; 9] {
+    pub fn by_label() -> [Self; Self::ALL.len()] {
         let mut types = Self::ALL;
         types.sort_by_key(|t| t.label());
         types
