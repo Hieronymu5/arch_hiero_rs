@@ -364,4 +364,42 @@ mod tests {
             zone.el.props.zone_color.map_or("Blue", |c| c.info().label)
         );
     }
+
+    /// An editor on a physical diagram, driven by events.
+    type Window = hiero_editor::testing::Window<Physical>;
+
+    /// Where element `id` is drawn, on the canvas.
+    fn rect(w: &Window, id: &str) -> hiero_core::geometry::Rect {
+        let laid = w.editor.eng.layout();
+        laid.iter().find(|l| l.el.id.as_str() == id).unwrap().rect
+    }
+
+    #[test]
+    fn a_server_is_selected_with_a_box_and_renamed_by_double_clicking() {
+        let mut w = Window::with(serde_json::json!([
+            { "id": "n1", "kind": "network", "label": "Internet", "x": 40, "y": 40 },
+            { "id": "s1", "kind": "server", "label": "Web", "parentId": "n1", "x": 80, "y": 100 },
+        ]));
+        let (network, server) = (rect(&w, "n1"), rect(&w, "s1"));
+        // A box from outside the network to just past the server holds all of the server and
+        // only part of the network, so it selects only the server.
+        let from = w.at(network.x - 20.0, network.y - 20.0);
+        let to = w.at(
+            server.x + server.width + 10.0,
+            server.y + server.height + 10.0,
+        );
+        w.drag(
+            from,
+            to,
+            egui::PointerButton::Primary,
+            egui::Modifiers::NONE,
+        );
+        assert_eq!(w.selection(), ["s1"]);
+        // Double-clicking it edits its name, and Enter keeps the new one.
+        let centre = server.center();
+        w.double_click(w.at(centre.x, centre.y));
+        w.type_text("Web tier");
+        w.key(egui::Key::Enter);
+        assert_eq!(w.label("s1"), "Web tier");
+    }
 }

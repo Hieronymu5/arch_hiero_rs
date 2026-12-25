@@ -7,6 +7,10 @@ rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 
+[features]
+# testing::Window, an editor driven by events, for the diagram crates' UI tests.
+testing = []
+
 [dependencies]
 hiero-core.workspace = true
 egui.workspace = true

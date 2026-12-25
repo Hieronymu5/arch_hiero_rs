@@ -15,6 +15,14 @@ the app uses a scratch database (`ARCH_HIERO_DB`), whose settings are kept besid
   or that the change is in arrows, text, or style. Open the files only when that looks wrong,
   then run it again with `UPDATE_GOLDEN=1` and commit the new copies.
 
+## The editor, in a test
+
+`hiero_editor::testing::Window<T>` (the `testing` feature, which a diagram crate takes as a
+dev-dependency) runs a type's editor with no screen and drives it with clicks, drags, double
+clicks, keys, and typing, a frame at a time. `Window::with(json!([...]))` starts it on elements
+as stored, and `w.at(x, y)` gives a canvas point's place on screen. See the tests in
+`hiero-conceptual/src/ui/tests.rs` and at the end of `hiero-physical/src/ui.rs`.
+
 ## The app, without clicking
 
 `scripts/shot.sh [-i file.zip] [-s] [-o name] [-e] [-c clicks] out.png` takes a screenshot on a fresh

@@ -19,5 +19,8 @@ serde_json.workspace = true
 egui = { workspace = true, optional = true }
 hiero-editor = { workspace = true, optional = true }
 
+[dev-dependencies]
+hiero-editor = { workspace = true, features = ["testing"] }
+
 [lints]
 workspace = true

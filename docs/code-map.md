@@ -14,6 +14,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | A type's draw.io export | its `scene.rs` (`to_drawio`), the shared writer `hiero-core/src/export/drawio.rs` |
 | A new diagram type | `hiero-core/src/model.rs` (`DiagramTypeId`), a crate in `diagrams/`, `hiero-registry/src/lib.rs` (`types()`, `Drawn`), `hiero-app/src/editors.rs`, and the list in `hiero-registry/src/props_doc_tests.rs`. CI and `scripts/check.sh` find the crate under `crates/diagrams/` themselves |
 | An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `structurizr.rs`, `c4_model.rs`; params and shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
+| A UI test for a type | `hiero-editor/src/testing.rs` (`Window<T>`), with `hiero-editor = { workspace = true, features = ["testing"] }` in its dev-dependencies |
 | A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in AGENTS.md |
 | The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules), `stored.rs` |
 | The database | `hiero-store/src/lib.rs` (tables, migrations, versions), `seed.json` (samples) |

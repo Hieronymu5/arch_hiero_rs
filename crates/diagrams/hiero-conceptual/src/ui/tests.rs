@@ -1,10 +1,9 @@
-use egui::{Event, Id, Modifiers, PointerButton, Pos2, RawInput, Vec2};
+use egui::{Event, Id, Modifiers, PointerButton, Pos2, Vec2};
 use hiero_core::engine::Engine;
 use hiero_core::geometry::Point;
 use hiero_core::look::DiagramColors;
 use hiero_core::model::ElementId;
 use hiero_core::text::EstimateText;
-use hiero_editor::view::View;
 use hiero_editor::{DiagramEditor, Editor};
 
 use crate::Conceptual;
@@ -13,174 +12,32 @@ use hiero_editor::DiagramView;
 
 static ESTIMATE: EstimateText = EstimateText;
 
-/// An editor in a window, driven by pointer events a frame at a time.
-struct Window {
-    ctx: egui::Context,
-    editor: Editor<Conceptual>,
-    salt: Id,
-    /// The text last put on the system clipboard.
-    copied: Option<String>,
-    /// The pointer's look after the last frame.
-    cursor: egui::CursorIcon,
-    /// The time the next frame is drawn at, in seconds, when it's set.
-    time: Option<f64>,
+/// An editor on a conceptual diagram, driven by events.
+type Window = hiero_editor::testing::Window<Conceptual>;
+
+/// Two actors above an application.
+fn sample() -> Window {
+    Window::with(serde_json::json!([
+        { "id": "u1", "kind": "actor", "label": "Rep", "x": 40, "y": 40 },
+        { "id": "u2", "kind": "actor", "label": "Agent", "x": 240, "y": 40 },
+        { "id": "a1", "kind": "application", "label": "CRM", "x": 40, "y": 300 },
+    ]))
 }
 
-impl Window {
-    fn new() -> Self {
-        Self::with(serde_json::json!([
-            { "id": "u1", "kind": "actor", "label": "Rep", "x": 40, "y": 40 },
-            { "id": "u2", "kind": "actor", "label": "Agent", "x": 240, "y": 40 },
-            { "id": "a1", "kind": "application", "label": "CRM", "x": 40, "y": 300 },
-        ]))
-    }
-
-    /// Three elements, and one far off, so the drawing is larger than the window even
-    /// while viewing, which shows only the drawing.
-    fn wide() -> Self {
-        Self::with(serde_json::json!([
-            { "id": "u1", "kind": "actor", "label": "Rep", "x": 40, "y": 40 },
-            { "id": "u2", "kind": "actor", "label": "Agent", "x": 240, "y": 40 },
-            { "id": "a1", "kind": "application", "label": "CRM", "x": 40, "y": 300 },
-            { "id": "a2", "kind": "application", "label": "ERP", "x": 2000, "y": 1300 },
-        ]))
-    }
-
-    fn with(elements: serde_json::Value) -> Self {
-        let elements = serde_json::from_value(elements).unwrap();
-        let eng = Engine::<Conceptual>::new(elements, vec![], DiagramColors::default())
-            .with_measure(&ESTIMATE);
-        let salt = Id::unique("test");
-        let mut window = Self {
-            ctx: egui::Context::default(),
-            editor: Editor::new(eng, salt),
-            salt,
-            copied: None,
-            cursor: egui::CursorIcon::Default,
-            time: None,
-        };
-        window.frame(vec![], Modifiers::NONE);
-        window
-    }
-
-    fn frame(&mut self, events: Vec<Event>, modifiers: Modifiers) {
-        let input = RawInput {
-            screen_rect: Some(egui::Rect::from_min_size(
-                Pos2::ZERO,
-                Vec2::new(1600.0, 1000.0),
-            )),
-            events: [Event::ModifiersChanged(modifiers)]
-                .into_iter()
-                .chain(events)
-                .collect(),
-            time: self.time,
-            ..RawInput::default()
-        };
-        let editor = &mut self.editor;
-        // Nothing draws the output, so its new textures are let go.
-        let mut output = self.ctx.run_ui(input, |ui| editor.ui(ui));
-        output.textures_delta.clear();
-        self.cursor = output.platform_output.cursor_icon;
-        for command in output.platform_output.commands {
-            if let egui::OutputCommand::CopyText(text) = command {
-                self.copied = Some(text);
-            }
-        }
-    }
-
-    /// Where a canvas point is on screen, with the canvas scrolled by `scroll`.
-    fn screen(&self, p: Point, scroll: Vec2) -> Pos2 {
-        let canvas = self
-            .ctx
-            .read_response(self.salt.with("canvas"))
-            .unwrap()
-            .rect;
-        // Where the paper starts: the canvas's corner, or while viewing, the drawing's.
-        View {
-            scroll,
-            corner: self.editor.view().corner,
-            ..View::default()
-        }
-        .transform(canvas)
-        .pos(p)
-    }
-
-    fn drag(&mut self, from: Pos2, to: Pos2, button: PointerButton, modifiers: Modifiers) {
-        let press = |pos, pressed| Event::PointerButton {
-            pos,
-            button,
-            pressed,
-            modifiers,
-        };
-        // Long enough after any click before that the two don't make a double-click.
-        for _ in 0..20 {
-            self.frame(vec![], Modifiers::NONE);
-        }
-        self.frame(vec![Event::PointerMoved(from)], modifiers);
-        self.frame(vec![press(from, true)], modifiers);
-        for t in [0.25, 0.5, 0.75, 1.0] {
-            self.frame(vec![Event::PointerMoved(from + (to - from) * t)], modifiers);
-        }
-        self.frame(vec![press(to, false)], modifiers);
-        self.frame(vec![], Modifiers::NONE);
-    }
-
-    /// Double-clicks at `at`.
-    fn double_click(&mut self, at: Pos2) {
-        let press = |pressed| Event::PointerButton {
-            pos: at,
-            button: PointerButton::Primary,
-            pressed,
-            modifiers: Modifiers::NONE,
-        };
-        // Long enough after any click before that it doesn't count with it.
-        for _ in 0..20 {
-            self.frame(vec![], Modifiers::NONE);
-        }
-        self.frame(vec![Event::PointerMoved(at)], Modifiers::NONE);
-        self.frame(vec![press(true), press(false)], Modifiers::NONE);
-        self.frame(vec![press(true), press(false)], Modifiers::NONE);
-        // The field opens, focused, with its text selected.
-        self.frame(vec![], Modifiers::NONE);
-    }
-
-    fn key(&mut self, key: egui::Key) {
-        let event = Event::Key {
-            key,
-            physical_key: None,
-            pressed: true,
-            repeat: false,
-            modifiers: Modifiers::NONE,
-        };
-        self.frame(vec![event], Modifiers::NONE);
-        self.frame(vec![], Modifiers::NONE);
-    }
-
-    /// Types `text` over what's selected in the focused field.
-    fn type_text(&mut self, text: &str) {
-        self.frame(vec![Event::Text(text.into())], Modifiers::NONE);
-    }
-
-    fn label(&self, id: &str) -> String {
-        self.editor.eng.element(&id.into()).unwrap().label.clone()
-    }
-
-    fn selection(&self) -> Vec<&str> {
-        let mut ids: Vec<&str> = self
-            .editor
-            .eng
-            .selection
-            .iter()
-            .map(ElementId::as_str)
-            .collect();
-        ids.sort_unstable();
-        ids
-    }
+/// Three elements, and one far off, so the drawing is larger than the window even while
+/// viewing, which shows only the drawing.
+fn wide() -> Window {
+    Window::with(serde_json::json!([
+        { "id": "u1", "kind": "actor", "label": "Rep", "x": 40, "y": 40 },
+        { "id": "u2", "kind": "actor", "label": "Agent", "x": 240, "y": 40 },
+        { "id": "a1", "kind": "application", "label": "CRM", "x": 40, "y": 300 },
+        { "id": "a2", "kind": "application", "label": "ERP", "x": 2000, "y": 1300 },
+    ]))
 }
 
 #[test]
 fn dragging_empty_canvas_selects_what_the_box_holds() {
-    let mut w = Window::new();
+    let mut w = sample();
     let at = |w: &Window, x, y| w.screen(Point::new(x, y), Vec2::ZERO);
     // Both actors, but not the application below them.
     let (from, to) = (at(&w, 20.0, 20.0), at(&w, 400.0, 160.0));
@@ -199,7 +56,7 @@ fn dragging_empty_canvas_selects_what_the_box_holds() {
 #[test]
 fn drawing_an_arrow_selects_it_or_the_one_already_there() {
     use hiero_core::engine::DiagramType;
-    let mut w = Window::new();
+    let mut w = sample();
     let rep = w.editor.eng.laid(&"u1".into()).unwrap().clone();
     let click = w.screen(rep.rect.center(), Vec2::ZERO);
     w.drag(click, click, PointerButton::Primary, Modifiers::NONE);
@@ -259,7 +116,7 @@ fn closing_the_properties_panel_at_the_right_edge_scrolls_back_once() {
 
 #[test]
 fn dragging_with_the_right_button_scrolls_over_elements() {
-    let mut w = Window::wide();
+    let mut w = wide();
     let u1 = w.editor.eng.laid(&"u1".into()).unwrap().rect;
     let u2 = w.editor.eng.laid(&"u2".into()).unwrap().rect;
     let from = w.screen(u1.center(), Vec2::ZERO);
@@ -294,7 +151,7 @@ fn the_scroll_wheel_scrolls_and_zooms_with_cmd_or_ctrl() {
         }
         w.editor.view()
     };
-    let mut w = Window::wide();
+    let mut w = wide();
     let start = w.editor.view();
     // A mouse wheel turned towards the user scrolls down, as does a trackpad, and neither
     // zooms.
@@ -337,7 +194,7 @@ fn cmd_or_ctrl_and_plus_or_minus_zoom() {
         w.frame(vec![], Modifiers::NONE);
         w.editor.view().zoom
     };
-    let mut w = Window::new();
+    let mut w = sample();
     w.frame(vec![], Modifiers::NONE);
     let start = w.editor.view().zoom;
     let out = key(&mut w, egui::Key::Minus, Modifiers::COMMAND);
@@ -357,7 +214,7 @@ fn cmd_or_ctrl_and_plus_or_minus_zoom() {
 #[test]
 fn dragging_with_the_middle_button_moves_the_canvas() {
     for viewing in [false, true] {
-        let mut w = Window::wide();
+        let mut w = wide();
         w.editor.set_viewing(viewing);
         w.frame(vec![], Modifiers::NONE);
         let u1 = w.editor.eng.laid(&"u1".into()).unwrap().rect;
@@ -374,7 +231,7 @@ fn dragging_with_the_middle_button_moves_the_canvas() {
 
 #[test]
 fn viewing_shows_a_hand_only_when_the_canvas_can_move() {
-    for (mut w, movable) in [(Window::new(), false), (Window::wide(), true)] {
+    for (mut w, movable) in [(sample(), false), (wide(), true)] {
         w.editor.set_viewing(true);
         w.frame(vec![], Modifiers::NONE);
         // Over empty paper, between the actors and the application.
@@ -391,7 +248,7 @@ fn viewing_shows_a_hand_only_when_the_canvas_can_move() {
 
 #[test]
 fn viewing_only_moves_the_canvas() {
-    let mut w = Window::wide();
+    let mut w = wide();
     let u1 = w.editor.eng.laid(&"u1".into()).unwrap().rect;
     let u2 = w.editor.eng.laid(&"u2".into()).unwrap().rect;
     w.editor.eng.select(&"u1".into());
@@ -433,7 +290,7 @@ fn viewing_only_moves_the_canvas() {
 
 #[test]
 fn cut_and_paste_go_through_the_system_clipboard() {
-    let mut w = Window::new();
+    let mut w = sample();
     let rep = ElementId::from("u1");
     w.editor.eng.select(&rep);
     w.frame(vec![Event::Cut], Modifiers::NONE);
@@ -462,7 +319,7 @@ fn cut_and_paste_go_through_the_system_clipboard() {
 #[test]
 fn tags_hide_their_elements_and_are_applied_by_clicking() {
     use hiero_core::tags::{DiagramScene, DiagramTag};
-    let mut w = Window::new();
+    let mut w = sample();
     let tag = |id: &str| DiagramTag {
         id: id.into(),
         name: id.to_uppercase(),
@@ -587,7 +444,7 @@ fn a_perspective_badge_is_drawn_as_its_element_is_in_a_scene_and_fades_nothing_t
 #[test]
 fn a_diagram_too_big_for_the_view_is_fitted_when_first_viewed_no_smaller_than_half() {
     // ERP sits far off, so the drawing is wider and taller than the window.
-    let mut w = Window::wide();
+    let mut w = wide();
     w.editor.set_viewing(true);
     w.editor.fit_when_first_viewed();
     w.frame(vec![], Modifiers::NONE);
@@ -598,7 +455,7 @@ fn a_diagram_too_big_for_the_view_is_fitted_when_first_viewed_no_smaller_than_ha
     w.frame(vec![], Modifiers::NONE);
     assert_eq!(w.editor.view().zoom, 1.0);
     // Opened for editing, it's left as it is.
-    let mut w = Window::wide();
+    let mut w = wide();
     w.editor.fit_when_first_viewed();
     w.frame(vec![], Modifiers::NONE);
     assert_eq!(w.editor.view().zoom, 1.0);
@@ -793,7 +650,7 @@ fn scrolling_or_zooming_stops_the_camera() {
 #[test]
 fn dropping_a_palette_entry_adds_it_and_its_keys_still_work() {
     use crate::model::ConceptualKind;
-    let mut w = Window::new();
+    let mut w = sample();
     let count = |w: &Window| w.editor.eng.elements().len();
     let before = count(&w);
     // Application, the second entry, dragged onto the canvas.
@@ -831,7 +688,7 @@ fn dropping_a_palette_entry_adds_it_and_its_keys_still_work() {
 #[test]
 fn a_palette_entrys_key_adds_it_where_the_pointer_is() {
     use crate::model::ConceptualKind;
-    let mut w = Window::new();
+    let mut w = sample();
     let press = |w: &mut Window, key: egui::Key, modifiers: Modifiers| {
         let event = |pressed| Event::Key {
             key,
@@ -884,7 +741,7 @@ fn a_palette_entrys_key_adds_it_where_the_pointer_is() {
 
 #[test]
 fn double_clicking_an_element_types_its_name_in_place() {
-    let mut w = Window::new();
+    let mut w = sample();
     let crm = w.editor.eng.laid(&"a1".into()).unwrap().rect;
     let at = w.screen(crm.center(), Vec2::ZERO);
     w.double_click(at);
@@ -909,7 +766,7 @@ fn double_clicking_an_element_types_its_name_in_place() {
 
 #[test]
 fn f2_types_the_focused_elements_name_in_place() {
-    let mut w = Window::new();
+    let mut w = sample();
     let crm = w.editor.eng.laid(&"a1".into()).unwrap().rect;
     let at = w.screen(crm.center(), Vec2::ZERO);
     w.drag(at, at, PointerButton::Primary, Modifiers::NONE);
@@ -927,7 +784,7 @@ fn f2_types_the_focused_elements_name_in_place() {
 
 #[test]
 fn double_clicking_an_arrows_text_or_line_types_its_text_in_place() {
-    let mut w = Window::new();
+    let mut w = sample();
     w.editor.eng.add_connection(&"u1".into(), &"a1".into());
     let id = w.editor.eng.connections()[0].id.clone();
     w.frame(vec![], Modifiers::NONE);
