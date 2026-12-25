@@ -108,6 +108,14 @@ lto = "thin"
 codegen-units = 1
 strip = true
 
+# The MCP server as agents start it (scripts/mcp.sh): optimized, but without the release
+# profile's link-time optimization, so a rebuild after a change takes seconds, not minutes.
+[profile.mcp]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+
 # Debug builds keep file and line numbers for our crates, for backtraces, but no full debug
 # info: on macOS that's kept in object files, and doubles the size of target/.
 [profile.dev]
