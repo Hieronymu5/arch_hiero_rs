@@ -37,7 +37,9 @@ server).
   the prototype's (camelCase, kebab-case kinds) so its `.zip` files import unchanged.
 - **MCP edits go through `hiero-registry`**, never straight to element rows. When a feature
   changes, update its MCP tool and schema, the type's `PROPS_DOC` (`props_doc_tests.rs`
-  checks it), its `docs/diagrams/` spec, and the skill in `.agents/skills/arch-hiero-app/`.
+  checks it), and its `docs/diagrams/` spec. The skill's `references/types/` are generated from
+  the registry: rerun `cargo run -p hiero-registry --example agent_reference` (a test fails while
+  they're stale). Edit the skill's own text only when the way to build a diagram changes.
 - **A diagram's type is fixed at creation.** Never add a code path that changes it.
 - **History is append-only**, except for an explicit Delete; reverting records a new version.
   Snapshot types serialise deterministically: `Vec`/`BTreeMap`, never `HashMap`.

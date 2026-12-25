@@ -8,7 +8,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 
 | To change | Start in |
 | --- | --- |
-| A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`), its `ui.rs` properties panel, `PROPS_DOC` in `hiero-registry/src/lib.rs` (`props_doc_tests.rs` checks it), `docs/diagrams/<type>.md`, and the skill in `.agents/skills/arch-hiero-app/` |
+| A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`), its `ui.rs` properties panel, `PROPS_DOC` in `hiero-registry/src/lib.rs` (`props_doc_tests.rs` checks it; shared text is in its `*_doc!` macros), `docs/diagrams/<type>.md`, then `cargo run -p hiero-registry --example agent_reference` to regenerate the skill's `references/types/` |
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl) |
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs`, and C4, flowchart, and ArchiMate shapes in `hiero-core/src/{c4,flowchart,archimate}.rs` |
 | A type's draw.io export | its `scene.rs` (`to_drawio`), the shared writer `hiero-core/src/export/drawio.rs` |
@@ -69,7 +69,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 ### Registry and MCP
 - `hiero-registry/src/lib.rs`: `TypeOps`, which gives every type behind one interface
   (scene, SVG, draw.io, layout, edits), each type's `PROPS_DOC`, and reading diagram files.
-- `edit.rs`: agent edits. `c4_model.rs` and `c4_model_edit.rs`: the C4 Model type.
+- `reference.rs`: each type's agent reference, written into the skill. `edit.rs`: agent edits. `c4_model.rs` and `c4_model_edit.rs`: the C4 Model type.
 - `structurizr_import.rs` and `structurizr_export.rs`: Structurizr workspaces to and from
   diagrams. `archimate_xml.rs`: ArchiMate exchange files.
 - `hiero-mcp/src/server.rs`: the MCP tools and their schemas.
