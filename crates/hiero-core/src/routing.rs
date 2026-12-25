@@ -496,12 +496,7 @@ pub fn route_connections_centred(
     }
     let mut points: HashMap<(ConnectionId, bool), Point> = HashMap::new();
     let other_end = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
-        let other = (a.connection.clone(), !a.from);
-        routes
-            .get(&a.connection)
-            .map(|r| if a.from { r.to } else { r.from })
-            .or_else(|| fixed.get(&other).copied())
-            .or_else(|| points.get(&other).copied())
+        other_end_of(&routes, &fixed, points, a)
     };
     let heading = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
         let Some(at) = other_end(points, a) else {
@@ -545,14 +540,76 @@ pub fn route_connections_centred(
         }
     }
 
-    // Then any two arrows meeting an element that still cross swap places, sides and all,
-    // where that uncrosses them without crossing more of that element's arrows or running one
-    // through the element itself. A straight arrow keeps its own place, but an arrow on its side
-    // can take the place it was given in the spacing, or go past it.
-    let mut side_at: HashMap<(ConnectionId, bool), Side> =
-        attachments.iter().map(|a| (a.key(), a.side)).collect();
+    let (points, side_at) = uncross(&attachments, rects, &routes, &fixed, points);
+
+    for (c, source, target) in automatic {
+        if routes.contains_key(&c.id) {
+            continue;
+        }
+        let end = |from: bool| {
+            let key = (c.id.clone(), from);
+            fixed.get(&key).or_else(|| points.get(&key))
+        };
+        let (Some(from), Some(to)) = (end(true), end(false)) else {
+            continue;
+        };
+        let from_side = side_of(c, source, target);
+        routes.insert(
+            c.id.clone(),
+            Route {
+                from: *from,
+                to: *to,
+                from_side: side_at
+                    .get(&(c.id.clone(), true))
+                    .copied()
+                    .unwrap_or(from_side),
+                to_side: side_at
+                    .get(&(c.id.clone(), false))
+                    .copied()
+                    .unwrap_or(from_side.opposite()),
+                placed_by_hand: false,
+            },
+        );
+    }
+    routes
+}
+
+/// A value for each end of each arrow: by arrow, and whether it's the arrow's start.
+type ByEnd<T> = HashMap<(ConnectionId, bool), T>;
+
+/// Where the other end of attachment `a`'s arrow is: where its straight route or a centred
+/// element puts it, or where it's been spread to so far, in `points`.
+fn other_end_of(
+    routes: &HashMap<ConnectionId, Route>,
+    fixed: &ByEnd<Point>,
+    points: &ByEnd<Point>,
+    a: &Attachment,
+) -> Option<Point> {
+    let other = (a.connection.clone(), !a.from);
+    routes
+        .get(&a.connection)
+        .map(|r| if a.from { r.to } else { r.from })
+        .or_else(|| fixed.get(&other).copied())
+        .or_else(|| points.get(&other).copied())
+}
+
+/// Any two arrows meeting an element that still cross, once spread, swap places, sides and all,
+/// where that uncrosses them without crossing more of that element's arrows or running one
+/// through the element itself. A straight arrow keeps its own place, but an arrow on its side
+/// can take the place it was given in the spacing, or go past it.
+///
+/// Returns the points, moved, and the side each attachment ends up on.
+fn uncross(
+    attachments: &[Attachment],
+    rects: &HashMap<ElementId, Rect>,
+    routes: &HashMap<ConnectionId, Route>,
+    fixed: &ByEnd<Point>,
+    mut points: ByEnd<Point>,
+) -> (ByEnd<Point>, ByEnd<Side>) {
+    let other_end = |points: &ByEnd<Point>, a: &Attachment| other_end_of(routes, fixed, points, a);
+    let mut side_at: ByEnd<Side> = attachments.iter().map(|a| (a.key(), a.side)).collect();
     let mut by_element: Vec<(ElementId, Vec<Attachment>)> = Vec::new();
-    for attachment in &attachments {
+    for attachment in attachments {
         if let Some((_, group)) = by_element
             .iter_mut()
             .find(|(id, _)| *id == attachment.element)
@@ -563,25 +620,24 @@ pub fn route_connections_centred(
         }
     }
     let straight = |a: &Attachment| routes.contains_key(&a.connection);
-    let at_of = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
+    let at_of = |points: &ByEnd<Point>, a: &Attachment| {
         routes
             .get(&a.connection)
             .map_or_else(|| points[&a.key()], |r| if a.from { r.from } else { r.to })
     };
-    let cross =
-        |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment, b: &Attachment| match (
-            other_end(points, a),
-            other_end(points, b),
-        ) {
-            (Some(ta), Some(tb)) => segments_cross(at_of(points, a), ta, at_of(points, b), tb),
-            _ => false,
-        };
-    let into_itself = |points: &HashMap<(ConnectionId, bool), Point>, a: &Attachment| {
+    let cross = |points: &ByEnd<Point>, a: &Attachment, b: &Attachment| match (
+        other_end(points, a),
+        other_end(points, b),
+    ) {
+        (Some(ta), Some(tb)) => segments_cross(at_of(points, a), ta, at_of(points, b), tb),
+        _ => false,
+    };
+    let into_itself = |points: &ByEnd<Point>, a: &Attachment| {
         other_end(points, a)
             .is_some_and(|to| segment_crosses_rect(at_of(points, a), to, &rects[&a.element]))
     };
     for (element, group) in &by_element {
-        let total = |points: &HashMap<(ConnectionId, bool), Point>| {
+        let total = |points: &ByEnd<Point>| {
             group
                 .iter()
                 .enumerate()
@@ -607,8 +663,7 @@ pub fn route_connections_centred(
                     let before = total(&points);
                     let (pa, pb) = (points.get(&a.key()).copied(), points.get(&b.key()).copied());
                     let (sa, sb) = (side_at[&a.key()], side_at[&b.key()]);
-                    let keeps = |points: &HashMap<(ConnectionId, bool), Point>,
-                                 moved: &[&Attachment]| {
+                    let keeps = |points: &ByEnd<Point>, moved: &[&Attachment]| {
                         total(points) < before && !moved.iter().any(|m| into_itself(points, m))
                     };
                     if let (Some(pa), Some(pb)) = (pa, pb)
@@ -657,37 +712,7 @@ pub fn route_connections_centred(
             }
         }
     }
-
-    for (c, source, target) in automatic {
-        if routes.contains_key(&c.id) {
-            continue;
-        }
-        let end = |from: bool| {
-            let key = (c.id.clone(), from);
-            fixed.get(&key).or_else(|| points.get(&key))
-        };
-        let (Some(from), Some(to)) = (end(true), end(false)) else {
-            continue;
-        };
-        let from_side = side_of(c, source, target);
-        routes.insert(
-            c.id.clone(),
-            Route {
-                from: *from,
-                to: *to,
-                from_side: side_at
-                    .get(&(c.id.clone(), true))
-                    .copied()
-                    .unwrap_or(from_side),
-                to_side: side_at
-                    .get(&(c.id.clone(), false))
-                    .copied()
-                    .unwrap_or(from_side.opposite()),
-                placed_by_hand: false,
-            },
-        );
-    }
-    routes
+    (points, side_at)
 }
 
 /// Where an automatic straight arrow may run, best first: the middle of the range, then
