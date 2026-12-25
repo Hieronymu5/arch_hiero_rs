@@ -1172,6 +1172,9 @@ pub struct Editor<T: DiagramView> {
     selection_before_focus: Option<Vec<ElementId>>,
     cache: PaintCache,
     scene_cache: Option<(u64, Scene)>,
+    /// The arrows alone, drawn again over the perspective's fades, for the content they were
+    /// made from.
+    arrows_cache: Option<(u64, Scene)>,
     /// The marks on the elements that open a diagram, for the content they were made from.
     link_marks: Option<LinkMarks>,
     /// The diagram's tags and scenes, and what's shown of them.
@@ -1301,6 +1304,7 @@ impl<T: DiagramView> Editor<T> {
             selection_before_focus: None,
             cache: PaintCache::default(),
             scene_cache: None,
+            arrows_cache: None,
             link_marks: None,
             tag: tags::TagState::default(),
             outbox: Vec::new(),
@@ -1432,6 +1436,30 @@ impl<T: DiagramView> Editor<T> {
         self.perspective = name;
     }
 
+    /// The arrows of the diagram drawn alone: its scene less the same scene drawn without
+    /// arrows. Made again only when the content changes, or while dragging.
+    fn arrows_alone(&mut self, displayed: &[Laid<T>], dragging: bool) -> Scene {
+        let changes = self.eng.changes();
+        if !dragging
+            && let Some((c, scene)) = &self.arrows_cache
+            && *c == changes
+        {
+            return scene.clone();
+        }
+        let slide = self.slide();
+        let with = T::scene(&self.eng, displayed, slide);
+        let without = T::scene(
+            &self.eng.only(|_| true, true).drawing_arrows(|_| false),
+            displayed,
+            slide,
+        );
+        let arrows = with.without(&without);
+        if !dragging {
+            self.arrows_cache = Some((changes, arrows.clone()));
+        }
+        arrows
+    }
+
     /// Where `element`'s badge is drawn for the perspective shown, in canvas pixels, if it has
     /// one: centred on its top-right corner, as wide as its text in bold at the arrows' text
     /// size, with its padding.
@@ -1513,20 +1541,25 @@ impl<T: DiagramView> Editor<T> {
     /// neighbour stays whole. A badge is in the accent colour, or in its perspective's own
     /// colour, with a dashed border when it says so: a badge without a colour then has the
     /// page's colours inside an accent border.
+    #[allow(clippy::too_many_arguments)] // reason: the canvas's paint state, passed on as is
     fn paint_perspective(
-        &self,
+        &mut self,
         painter: &egui::Painter,
         xf: Transform,
         displayed: &[Laid<T>],
         hidden: &tags::Hidden,
         now: f64,
         ui: &Ui,
+        dragging: bool,
+        dark: bool,
     ) {
         let Some(name) = &self.perspective else {
             return;
         };
-        let (faded, badged) = self.marks_of(name, displayed, hidden, now);
+        let name = name.clone();
+        let (faded, badged) = self.marks_of(&name, displayed, hidden, now);
         let paper = ui.visuals().extreme_bg_color;
+        let any_faded = !faded.is_empty();
         for element in faded {
             let drawn = xf.rect(T::drawn_rect(&self.eng, element)).expand(2.0);
             // What's drawn over it, such as the components an application holds, fades or
@@ -1550,6 +1583,13 @@ impl<T: DiagramView> Editor<T> {
                 }
                 painter.add(egui::Shape::mesh(mesh));
             }
+        }
+        // Only elements fade, as in the prototype: the arrows are drawn again over the fades,
+        // so none is dimmed where it crosses a faded element, or its label cut at its edge.
+        if any_faded {
+            let arrows = self.arrows_alone(displayed, dragging);
+            let hide = self.inline_hidden();
+            paint_scene_hiding(painter, &arrows, xf, &mut self.cache, 1.0, dark, &hide);
         }
         let colors = palette(ui);
         // In the arrows' text's font and size, scaled with the zoom as it is.
@@ -3224,7 +3264,7 @@ impl<T: DiagramView> Editor<T> {
         };
         self.paint_link_marks(&painter, &scene, xf, &displayed, dragging, &hidden.elements);
         // Viewing or editing.
-        self.paint_perspective(&painter, xf, &displayed, &hidden, now, ui);
+        self.paint_perspective(&painter, xf, &displayed, &hidden, now, ui, dragging, dark);
         if !self.viewing {
             self.paint_applying_rings(&painter, xf, &displayed, palette(ui).accent);
         }
