@@ -162,15 +162,6 @@ Rust shape: `Element<DeployedKind, DeployedProps>`, with `DeployedProps { charac
 
 ## Parity checklist
 
-- [x] Automatic arrangement of layers and components, including nearest-layer adoption
-- [x] Component anatomy: protocol bar, bullet columns, logos, and instance oval
-- [x] Characteristics bar on layers
-- [x] Keyboard and drag reordering, and moving components between layers
-- [x] 92-item tech stack picker with grouped, collapsible categories
-- [x] Dependency colors
-- [x] Per-diagram line thickness for elements, thin or thick (beyond the prototype)
-- [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
-- [x] View mode, the default when opening from the list: no palette, properties, or grid; the paper fills the window to its edges but scrolls only as far as the drawing goes (with a one-grid margin), which starts in the top-left corner; drag with any button, scroll, zoom, and export (beyond the prototype)
-- [x] Path in the top bar: the diagrams the open one was reached through, from "Diagrams" on, each a link back to it; names longer than 24 characters are cut short, with the full name on hover (beyond the prototype)
-- [x] Sub diagrams and links: an element can link to any other diagram, picked in its properties, or add a new one as a sub diagram of its diagram, and opens it by clicking it in view mode; many elements can link to one diagram, and removing a link keeps the diagram. Settings lists a diagram's sub diagrams and removes them when its changes are saved; the list shows them under their diagram, and deleting a diagram deletes them. A link to a deleted diagram is dead: it counts as no link, exports leave it out, and saving a version drops it. draw.io exports add linked diagrams, then any other sub diagrams, as linked pages, and .zip exports hold the sub diagrams, which import back under their parents (beyond the prototype)
 - [ ] Custom SVG and draw.io export that match the prototype — *the writers are line-by-line ports of the prototype's and are unit-tested, but haven't yet been compared with files the prototype exported*
+
+The 11 finished items are in [done.md](done.md#deployed-component-diagram).

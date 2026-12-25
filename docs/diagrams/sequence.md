@@ -159,20 +159,7 @@ declared as `participant "Name\nDescription as Alias"`.
 
 ## Checklist
 
-- [x] Actors, applications, and components in a row, colored blue, green, red, or yellow with
-      their lifelines
-- [x] Bold names, and optional descriptions on applications and components, their boxes
-      growing to fit
-- [x] Calls, asynchronous messages, and returns, with text, and messages to the sender
-- [x] Reorder participants by dragging, arrow keys, and buttons
-- [x] Reorder messages by dragging, arrow keys, and buttons; agents with `move_connection`
-- [x] Activations
-- [x] SVG and draw.io export; MCP server
-- [x] js-sequence-diagrams DSL: a DSL tab, edited while editing, a file upload, and a download
-- [x] Notes: left of, right of, or over participants, added from the palette or a participant,
-      dragged and stepped with the arrow keys, in SVG, draw.io, the DSL, and MCP
 - [ ] Fragments (`alt`, `loop`, `opt`)
 - [ ] Creating and destroying participants partway down
-- [x] While editing, the toolbar's formatting controls, before Download: a selected participant's Color, one undo step. Downloads are one menu
-- [x] Move either end of a selected message onto another participant: drag the dot at its start or end along the message to another lifeline, or Tab to the dot and press arrow keys. It keeps its text, kind, and place in time; not a note's, which sits over participants. MCP: `reconnect_connection`
-- [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
+
+The 12 finished items are in [done.md](done.md#sequence).

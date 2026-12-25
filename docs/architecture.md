@@ -58,7 +58,7 @@ SQLite. `docs/prototype-sync.md` names the last prototype commit ported, and
 `scripts/prototype-changes.sh` lists the ones since. Read this before working on diagrams:
 
 - `docs/diagrams/{conceptual,physical,deployed-component}.md`: the feature spec and parity
-  checklist for each diagram type. Tick a checklist item when it's done.
+  checklist for each diagram type (its finished items are in `docs/diagrams/done.md`).
 - `docs/diagrams/c4.md`: the C4 type, which is new in this app (the prototype has none),
   following <https://c4model.com>.
 - `docs/diagrams/flowchart.md`: the Flowchart type, also new, with optional swimlanes.

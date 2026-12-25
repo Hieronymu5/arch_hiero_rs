@@ -169,33 +169,6 @@ Rust shape: `Element<ArchimateKind, ArchimateProps>` and `Connection<ArchimateAr
 
 ## Checklist
 
-- [x] Palette: the 43 kinds under their domains' headings, in their domains' colours
-- [x] Square, rounded, and cut-corner outlines, a dashed grouping, And and Or junctions
-- [x] Each kind's symbol in its top-right corner
-- [x] Nesting: an element grows to hold others, lightens, and moves its name to its top
-- [x] The eleven relationships, each with its line and ends, and the default between two kinds
-- [x] An access's direction, an influence's strength, and a directed association
-- [x] Straight, elbowed, and curved relationships, with corners, crossing with jumps
-- [x] Either end of a selected relationship moved along its element's border, as a conceptual arrow's (see conceptual.md): drag the dot at its start or end near the border (`sourceAnchor`, `targetAnchor`); *Reset route* takes them away. Not for one that starts or ends on another relationship
-- [x] SVG and draw.io (ArchiMate 3 shapes) export
-- [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`
-- [x] Relationships to and from relationships (such as an association to a flow): drawn
-  onto its line, offered under Add relationship to and when dropped on a line, removed with it
-- [x] Multiplicity at either end of a relationship
-- [x] Domain letters (M, S, C, B, A, T, I) in elements' corners, turned on for the diagram
-  from the toolbar (with nothing selected) or Settings' Appearance
-- [x] The relationship menu grouped into Structural, Dependency, Dynamic, and Other, each kind drawn
-  beside its name (44 × 14: its line, dashed `4 2.5` or dotted `1.5 2.5`, and its ends), the
-  field showing the relationship as it's drawn; Access likewise. While a relationship is
-  selected, the toolbar has the same two dropdowns, each showing only the line
-- [x] Each kind's symbol, in its domain's colour, in the palette
-- [x] Domains in the palette open and close, all closed at first, with Filter elements above
-  them
-- [x] Larger realization, specialization, and serving heads
-- [x] Import an Open Group ArchiMate XML file: one view a diagram, several under an overview
-- [x] Collapsed containers in an XML view (as BiZZdesign exports them) open a sub diagram of
-  what they hold
-- [x] Relationship and Access dropdowns (in Properties, and the toolbar's while one's selected)
-  drawing each choice's line and ends
-- [x] Symbol notation: 25 kinds can be drawn as their symbol (Display as symbol in Properties,
-  or the toolbar's symbol button), in the editor, SVG, and draw.io
+Nothing is left open.
+
+The 21 finished items are in [done.md](done.md#archimate-4-diagram).

@@ -106,20 +106,6 @@ Rust shape: `Element<HighLevelKind, HighLevelProps>` and `Connection<BlockArrow>
 
 ## Checklist
 
-- [x] Palette: Actors, Block, Group
-- [x] Groups hold blocks and other groups, and can be empty
-- [x] Groups resize in 10 px half steps; blocks and actors keep whole grid sizes
-- [x] A group's name at its top, or in its middle while it's empty
-- [x] A color on every element: blue, green, red, yellow, or grey
-- [x] A font size on every element, a group's header growing to fit it
-- [x] Actors: three people, with their name and an optional description
-- [x] Bold names, and an optional description on every element, a group's header growing to fit it
-- [x] Solid or dashed borders
-- [x] Wide arrows, one way or both
-- [x] Line thickness, a canvas that grows with what's on it, view mode, sub diagrams and links, cut/copy/paste (shared)
-- [x] SVG and draw.io export
-- [x] Perspectives: any element can have perspectives (a name, its own once, an optional value, and its badge's colour and border), added in its properties' Perspectives (Name, Value, Color, and Border); in the file, `perspectives`, as a C4 element's, whose description and link are kept but not offered. Viewing or editing, the toolbar's Perspective button (a cube, the perspective shown or None, and a chevron listing None and each perspective, beside the tag buttons and before Help) shows each element's value from the perspective chosen, on a badge centred on its top-right corner, fading those without it; a group shows its value too, but isn't faded. A faded element's fade leaves out what's drawn over it, such as the components an application holds: each of those fades, or not, by its own perspectives. Only elements fade: the arrows and their labels stay as they are, over faded elements too. The perspective stays as viewing and editing switch. A badge without a colour is drawn in the canvas's text colour, not the accent; an element's link mark moves below its badge; and the view and a scene's framing hold the badges, so none is cut off at the edge. While editing, a badge of an element its tags hide is faint with it. While scenes are in play, nothing is faded for want of the perspective, and each badge is drawn as its element is: faint with it when a scene hides it, and fading in and out with it
-- [x] MCP: `list_diagram_types`, `create_diagram`, `edit_diagram`
-- [x] While editing, the toolbar's formatting controls, before Download: a selected element's Font size and Color, each one undo step. Downloads are one menu
-- [x] Move either end of a selected arrow onto another block or group: drag the dot at its start or end (the target is outlined), or Tab to the dot and press arrow keys to step through those it can go to. It keeps its text and look; one undo step. MCP: `reconnect_connection`
-- [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
+Nothing is left open.
+
+The 17 finished items are in [done.md](done.md#conceptual---high-level-diagram).

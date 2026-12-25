@@ -18,8 +18,9 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot, etc.) an
   there rather than searching.
 - `docs/architecture.md`: the crate layout, the specs, and the detailed rules for storage, sub
   diagrams, saving, and history.
-- `docs/diagrams/<type>.md`: each diagram type's spec and parity checklist. Tick an item when
-  it's done. Also `docs/structurizr.md` and `docs/tags-and-scenes.md`.
+- `docs/diagrams/<type>.md`: each diagram type's spec, and what's left of its checklist. When an
+  item is done, move it, ticked, to `docs/diagrams/done.md`. Also `docs/structurizr.md` and
+  `docs/tags-and-scenes.md`.
 - `docs/checking.md`: rendering, golden drawings, screenshots, and every `ARCH_HIERO_*` dev hook.
 
 Crates: `hiero-core` (UI-free model, engine, layout, routing, scenes, exports, file format) ←
