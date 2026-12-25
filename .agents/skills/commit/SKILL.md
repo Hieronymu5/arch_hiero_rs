@@ -22,13 +22,15 @@ Commit the work in progress as one or more commits whose messages follow
 
 ## 2. Check
 
-Run the same checks as CI (see AGENTS.md) and only commit if they pass:
+Run the same checks as CI and only commit if they pass:
 
 ```sh
-cargo fmt --all
-cargo clippy --workspace --all-targets --examples -- -D warnings
-cargo test --workspace
+scripts/check.sh
 ```
+
+It runs fmt (fixing), clippy, the tests, each diagram crate's tests without its UI, and the
+dependency rules, and prints only failures and a one-line summary. `--quick` runs just fmt, clippy,
+and the workspace tests.
 
 If `cargo fmt` changes files, include them. If clippy or a test fails, stop and report it with the
 output. Don't commit with a known failure, and never use `--no-verify`.

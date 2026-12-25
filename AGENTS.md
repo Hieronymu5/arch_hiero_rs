@@ -138,17 +138,19 @@ cargo run -p hiero-mcp -- --db /tmp/x.sqlite3 # run the MCP server on a scratch 
 cargo test --workspace                        # tests
 cargo fmt --all                               # format
 cargo clippy --workspace --all-targets --examples -- -D warnings   # lint (must be clean)
+./scripts/check.sh                            # every CI check, printing only failures (--quick: fmt, clippy, tests)
 ./scripts/run.sh                              # run the app, cleaning target/ when it's over 10 GB
 ./scripts/bundle-macos.sh                     # build ArchHiero.app
 ```
 
-Before you call a change done, run `cargo fmt --all`, the clippy command above, and `cargo test --workspace`. CI runs the same checks, plus the dependency-rule checks in `.github/workflows/ci.yml`.
+Before you call a change done, run `scripts/check.sh`: it runs everything CI does (`.github/workflows/ci.yml`): fmt, clippy, the tests, each diagram crate's tests without its UI, and the dependency rules, and prints only what fails.
 
 ### Checking the app without clicking
 
 The app reads these environment variables (see `crates/hiero-app/src/devtools.rs`):
 
-- `ARCH_HIERO_DB=<path>`: use a scratch database instead of the real one. Always do this when testing.
+- `ARCH_HIERO_DB=<path>`: use a scratch database instead of the real one. Always do this when testing. The run's
+  settings (`app.ron`) are then kept beside it, as `<path>.app.ron`, so the user's are never touched.
 - `ARCH_HIERO_SAMPLES=1`: load the sample diagrams on start, when the database is empty.
 - `ARCH_HIERO_OPEN=<diagram name>` or `ARCH_HIERO_NEW=<type>`: open or create a diagram on start. Several names separated by ` > ` open in turn, as clicking from one to the next would.
 - `ARCH_HIERO_IMPORT=<file>`: import a file on start, as Import Diagram does: a diagram's `.zip`, an ArchiMate
