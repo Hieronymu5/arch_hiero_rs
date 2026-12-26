@@ -23,7 +23,8 @@ use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};
 
 use crate::model::{BLUE_ZONE, GENERIC_DATABASE, Physical, PhysicalKind, ZoneColorInfo};
-use crate::rules::{database_of, figure_of, holds_stack, instance_count_of, is_stacked};
+use crate::rules::{database_of, figure_of, instance_count_of};
+use crate::zones::{holds_stack, is_stacked};
 
 /// How far under a figure's name an arrow at its bottom ends, so it almost touches it.
 const NAME_CLEARANCE: f64 = 2.0;

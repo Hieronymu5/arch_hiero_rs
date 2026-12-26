@@ -15,8 +15,8 @@ use crate::model::{
     DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, Physical, PhysicalArrow, ServerType,
     ZoneColor,
 };
-use crate::rules::{is_stacked, stack_holder_of};
 use crate::scene::{drawn_arrows, scene_of, selection_box};
+use crate::zones::{is_stacked, stack_holder_of};
 
 /// Reads an instance count: empty is one; otherwise a whole number from 1 to 9999.
 /// A count as typed, such as "3", "50+", or "50-100". Empty means one.

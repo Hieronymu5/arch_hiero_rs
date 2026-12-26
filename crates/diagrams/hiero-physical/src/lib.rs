@@ -8,6 +8,7 @@ pub mod rules;
 pub mod scene;
 #[cfg(feature = "ui")]
 pub mod ui;
+pub mod zones;
 
 pub use model::{Physical, PhysicalArrow, PhysicalColors, PhysicalKind, PhysicalProps};
 

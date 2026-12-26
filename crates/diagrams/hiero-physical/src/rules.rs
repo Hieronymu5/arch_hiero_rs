@@ -1,19 +1,19 @@
-//! The physical diagram's rules: zones filling their networks, figures kept within the room a
-//! zone has, firewalls standing on their own, and arrows that start with the right protocol.
+//! The physical diagram's rules: what a new diagram starts with, firewalls standing on their own,
+//! arrows that start with the right protocol, and how elements are checked. How zones behave in
+//! their networks is in `zones`.
 
 use std::collections::HashMap;
 
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{
     Created, DiagramType, Dir, El, Engine, LabelPart, Laid, MovableLabel, Placement, ResizeLimits,
-    descendant_ids, validate_label, validate_length,
+    validate_label, validate_length,
 };
 use hiero_core::figures::figure_rect;
 use hiero_core::file_check::{Field, FieldRule, LABEL_POSITION_FIELD};
-use hiero_core::geometry::{GRID, Point, Rect, Size, max_of, min_of};
+use hiero_core::geometry::{GRID, Point, Rect, Size};
 use hiero_core::layout::{
-    CONTAINER_HEADER, ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container,
-    snap_to_grid_by, stacked_placement,
+    CONTAINER_HEADER, ContainerRect, fit_container, snap_to_grid_by, stacked_placement,
 };
 use hiero_core::look::figure_name_bottom;
 use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo};
@@ -23,6 +23,9 @@ use crate::model::{
     DATABASE_PROTOCOL, DEFAULT_NETWORK_ZONES, GENERIC_DATABASE, MAX_INSTANCE_COUNT, PALETTE,
     PORT_MAX, PROTOCOL_MAX, Physical, PhysicalArrow, PhysicalColors, PhysicalKind, PhysicalProps,
     ZONE_SIZE,
+};
+use crate::zones::{
+    self, fill_with_stack, keep_inside, span_across, stack_template, starting_stack,
 };
 
 type PEngine = Engine<Physical>;
@@ -59,429 +62,6 @@ pub fn database_of(element: &El<Physical>) -> Option<crate::model::DatabaseInfo>
         .then_some(element.props.database_type)
         .flatten()
         .map(crate::model::DatabaseType::info)
-}
-
-/// Whether `element` is stacked in a container that holds a stack, as a zone in a network.
-pub fn is_stacked(eng: &PEngine, element: &El<Physical>) -> bool {
-    element.kind.stacks()
-        && element
-            .parent_id
-            .as_ref()
-            .and_then(|p| eng.element(p))
-            .is_some_and(|parent| parent.kind.holds_stack())
-}
-
-/// Whether `element` holds any stacked elements, such as a network with zones.
-pub fn holds_stack(eng: &PEngine, element: &El<Physical>) -> bool {
-    element.kind.holds_stack()
-        && eng
-            .elements()
-            .iter()
-            .any(|e| e.parent_id.as_ref() == Some(&element.id) && e.kind.stacks())
-}
-
-/// The network a zone is stacked in, which it stays in.
-pub fn stack_holder_of<'a>(eng: &'a PEngine, element: &PLaid) -> Option<&'a PLaid> {
-    if !element.el.kind.stacks() {
-        return None;
-    }
-    let parent = element.el.parent_id.as_ref()?;
-    eng.layout()
-        .iter()
-        .find(|e| e.id() == parent && holds_stack(eng, &e.el))
-}
-
-/// The stacked elements a container holds, such as a network's zones, from top to bottom.
-pub fn stacked_in<'a>(eng: &'a PEngine, container: &ElementId) -> Vec<&'a PLaid> {
-    let mut stack: Vec<&PLaid> = eng
-        .layout()
-        .iter()
-        .filter(|e| e.el.parent_id.as_ref() == Some(container) && e.el.kind.stacks())
-        .collect();
-    stack.sort_by(|a, b| {
-        a.rect
-            .y
-            .partial_cmp(&b.rect.y)
-            .unwrap_or(std::cmp::Ordering::Equal)
-    });
-    stack
-}
-
-/// What `zone` holds, each as big as it counts in it (see [`Physical::fit_height`]).
-fn held_by(eng: &PEngine, zone: &PLaid) -> Vec<Rect> {
-    eng.layout()
-        .iter()
-        .filter(|c| c.el.parent_id.as_ref() == Some(zone.id()))
-        .map(|c| Rect::from_parts(c.rect.position(), eng.fit_size(c)))
-        .collect()
-}
-
-/// `value` rounded up to the grid.
-fn on_grid(value: f64) -> f64 {
-    (value / GRID).ceil() * GRID
-}
-
-/// The smallest a zone can be: room for what it holds, all together, with its header, padding,
-/// and footer, wherever in it they are, as resizing moves them along to fit; and no smaller
-/// than any container.
-fn minimum_of(eng: &PEngine, zone: &PLaid) -> Size {
-    let children = held_by(eng, zone);
-    if children.is_empty() {
-        return MIN_CONTAINER_SIZE;
-    }
-    let span_width = max_of(f64::NEG_INFINITY, children.iter().map(Rect::right))
-        - min_of(f64::INFINITY, children.iter().map(|c| c.x));
-    let span_height = max_of(f64::NEG_INFINITY, children.iter().map(Rect::bottom))
-        - min_of(f64::INFINITY, children.iter().map(|c| c.y));
-    Size::new(
-        MIN_CONTAINER_SIZE
-            .width
-            .max(on_grid(span_width + zone.padding * 2.0)),
-        MIN_CONTAINER_SIZE.height.max(on_grid(
-            zone.header + span_height + zone.padding + zone.footer,
-        )),
-    )
-}
-
-/// How far what `zone` holds moves, all together, when it's resized to `next`: by `base`, then
-/// as little more as keeps it inside `next`'s padding, header, and footer, such as when the
-/// zone shrinks into room it wasn't using.
-fn zone_child_shift(eng: &PEngine, zone: &PLaid, next: Rect, base: Point) -> Point {
-    let children = held_by(eng, zone);
-    if children.is_empty() {
-        return base;
-    }
-    let left = min_of(f64::INFINITY, children.iter().map(|c| c.x)) + base.x;
-    let right = max_of(f64::NEG_INFINITY, children.iter().map(Rect::right)) + base.x;
-    let top = min_of(f64::INFINITY, children.iter().map(|c| c.y)) + base.y;
-    let bottom = max_of(f64::NEG_INFINITY, children.iter().map(Rect::bottom)) + base.y;
-    let allow_left = next.x + zone.padding;
-    let allow_right = next.right() - zone.padding;
-    let allow_top = next.y + zone.header;
-    let allow_bottom = next.bottom() - zone.padding - zone.footer;
-    let nudge = |low: f64, high: f64, allow_low: f64, allow_high: f64| {
-        if high > allow_high {
-            allow_high - high
-        } else if low < allow_low {
-            allow_low - low
-        } else {
-            0.0
-        }
-    };
-    Point::new(
-        base.x + nudge(left, right, allow_left, allow_right),
-        base.y + nudge(top, bottom, allow_top, allow_bottom),
-    )
-}
-
-/// `position` moved so an element of `size` fits in `container` without it growing: inside
-/// its padding, under its header, and above its footer. A container too small to hold it
-/// leaves it where it is.
-fn keep_inside(position: Point, size: Size, container: &PLaid) -> Point {
-    let r = container.rect;
-    let area = Rect::new(
-        r.x + container.padding,
-        r.y + container.header,
-        r.width - container.padding * 2.0,
-        r.height - container.header - container.padding - container.footer,
-    );
-    if area.width < size.width || area.height < size.height {
-        position
-    } else {
-        clamp_into(position, size, area)
-    }
-}
-
-/// Stacks the zones in `holder_id` to fill it.
-fn fill_with_stack(
-    elements: Vec<El<Physical>>,
-    holder_id: &ElementId,
-    measure: &dyn MeasureText,
-) -> Vec<El<Physical>> {
-    let Some(holder) = elements.iter().find(|e| e.id == *holder_id).cloned() else {
-        return elements;
-    };
-    let kind = info(holder.kind);
-    let (header, padding, footer) = (kind.header(), kind.padding(), kind.footer());
-    let children: Vec<&El<Physical>> = elements
-        .iter()
-        .filter(|e| e.parent_id.as_ref() == Some(&holder.id))
-        .collect();
-    let mut stack: Vec<(usize, &El<Physical>)> = children
-        .iter()
-        .filter(|e| e.kind.stacks())
-        .copied()
-        .enumerate()
-        .collect();
-    stack.sort_by(|(ai, a), (bi, b)| {
-        a.y.partial_cmp(&b.y)
-            .unwrap_or(std::cmp::Ordering::Equal)
-            .then(ai.cmp(bi))
-    });
-    let stack: Vec<El<Physical>> = stack.into_iter().map(|(_, z)| z.clone()).collect();
-    if stack.is_empty() {
-        return elements;
-    }
-    // Each as big as it counts in its container (see `Physical::fit_height`).
-    let sized = |e: &El<Physical>| {
-        let size = info(e.kind).size();
-        let rect = Rect::new(
-            e.x,
-            e.y,
-            e.width.unwrap_or(size.width),
-            e.height.unwrap_or(size.height),
-        );
-        match Physical::fit_height(e, rect, measure) {
-            Some(h) => Rect::new(rect.x, rect.y, rect.width, rect.height.min(h)),
-            None => rect,
-        }
-    };
-    let minimums: Vec<Size> = stack
-        .iter()
-        .map(|zone| {
-            let zk = info(zone.kind);
-            fit_container(
-                &ContainerRect {
-                    rect: Rect::from_parts(Point::new(zone.x, zone.y), MIN_CONTAINER_SIZE),
-                    header: zk.header(),
-                    padding: zk.padding(),
-                    footer: zk.footer(),
-                },
-                &elements
-                    .iter()
-                    .filter(|e| e.parent_id.as_ref() == Some(&zone.id))
-                    .map(sized)
-                    .collect::<Vec<_>>(),
-            )
-        })
-        .collect();
-    let size = fit_container(
-        &ContainerRect {
-            rect: sized(&holder),
-            header,
-            padding,
-            footer,
-        },
-        &children
-            .iter()
-            .filter(|e| !e.kind.stacks())
-            .map(|e| sized(e))
-            .collect::<Vec<_>>(),
-    );
-    let width = max_of(size.width - padding * 2.0, minimums.iter().map(|m| m.width));
-    let mut heights: Vec<f64> = stack
-        .iter()
-        .zip(&minimums)
-        .map(|(zone, min)| sized(zone).height.max(min.height))
-        .collect();
-    let room = size.height - header - padding - footer;
-    let total: f64 = heights.iter().sum();
-    if room > total
-        && let Some(last) = heights.last_mut()
-    {
-        *last += room - total;
-    }
-    let mut placed: HashMap<ElementId, Rect> = HashMap::new();
-    let mut y = holder.y + header;
-    for (zone, height) in stack.iter().zip(&heights) {
-        placed.insert(
-            zone.id.clone(),
-            Rect::new(holder.x + padding, y, width, *height),
-        );
-        y += height;
-    }
-    let mut shifts: HashMap<ElementId, Point> = HashMap::new();
-    for zone in &stack {
-        let r = placed[&zone.id];
-        if r.x != zone.x || r.y != zone.y {
-            for id in descendant_ids(&elements, &zone.id) {
-                shifts.insert(id, Point::new(r.x - zone.x, r.y - zone.y));
-            }
-        }
-    }
-    elements
-        .into_iter()
-        .map(|mut e| {
-            if let Some(r) = placed.get(&e.id) {
-                e.x = r.x;
-                e.y = r.y;
-                e.width = Some(r.width);
-                e.height = Some(r.height);
-            } else if let Some(s) = shifts.get(&e.id) {
-                e.x += s.x;
-                e.y += s.y;
-            }
-            e
-        })
-        .collect()
-}
-
-/// Moves `zone` to `index` in its network's stack, restacking the zones in their new order.
-fn move_in_stack(eng: &mut PEngine, zone_id: &ElementId, holder_id: &ElementId, index: usize) {
-    let (Some(zone), Some(holder)) = (eng.laid(zone_id).cloned(), eng.laid(holder_id).cloned())
-    else {
-        return;
-    };
-    let stack: Vec<PLaid> = stacked_in(eng, holder_id).into_iter().cloned().collect();
-    if stack.get(index).is_some_and(|s| s.id() == zone_id) {
-        return;
-    }
-    let mut order: Vec<PLaid> = stack
-        .iter()
-        .filter(|e| e.id() != zone_id)
-        .cloned()
-        .collect();
-    order.insert(index.min(order.len()), zone.clone());
-    let mut shifts: HashMap<ElementId, f64> = HashMap::new();
-    let mut y = holder.rect.y + holder.header;
-    for each in &order {
-        if each.rect.y != y {
-            shifts.insert(each.id().clone(), y - each.rect.y);
-            for id in descendant_ids(eng.elements(), each.id()) {
-                shifts.insert(id, y - each.rect.y);
-            }
-        }
-        y += each.rect.height;
-    }
-    let elements = eng
-        .elements()
-        .iter()
-        .cloned()
-        .map(|mut e| {
-            if let Some(dy) = shifts.get(&e.id) {
-                e.y += dy;
-            }
-            e
-        })
-        .collect();
-    eng.set_elements(elements);
-    eng.announcement = format!(
-        "{} moved to {} of {} in {}.",
-        zone.el.label,
-        index + 1,
-        order.len(),
-        holder.el.label
-    );
-}
-
-/// An arrow key on an element already against that edge of its zone moves it across the
-/// edge into whatever is there, such as the next zone, or onto the canvas.
-fn step_out_of_container(eng: &mut PEngine, element: &PLaid, dir: Dir) -> bool {
-    let Some(parent) = element
-        .el
-        .parent_id
-        .as_ref()
-        .and_then(|p| eng.laid(p))
-        .cloned()
-    else {
-        return false;
-    };
-    let (dx, dy) = match dir {
-        Dir::Left => (-1.0, 0.0),
-        Dir::Right => (1.0, 0.0),
-        Dir::Up => (0.0, -1.0),
-        Dir::Down => (0.0, 1.0),
-    };
-    let r = element.rect;
-    let nudged = Point::new(r.x + dx, r.y + dy);
-    let fit = eng.fit_size(element);
-    let kept = keep_inside(nudged, fit, &parent);
-    if kept.x != r.x || kept.y != r.y {
-        return false;
-    }
-    let p = parent.rect;
-    let out = Point::new(
-        if dx > 0.0 {
-            p.right()
-        } else if dx < 0.0 {
-            p.x - r.width
-        } else {
-            r.x
-        },
-        if dy > 0.0 {
-            p.bottom()
-        } else if dy < 0.0 {
-            p.y - r.height
-        } else {
-            r.y
-        },
-    );
-    let middle = Rect::from_parts(out, r.size()).center();
-    let inside = descendant_ids(eng.elements(), element.id());
-    let next = eng
-        .containers_for(
-            hiero_core::engine::Child::Element(&element.el),
-            eng.layout(),
-        )
-        .into_iter()
-        .rev()
-        .find(|c| {
-            c.id() != element.id() && !inside.contains(c.id()) && c.rect.contains_point(middle)
-        })
-        .cloned();
-    let snapped = snap_to_grid_by(out, hiero_core::geometry::MOVE_STEP);
-    let placement = Placement {
-        position: next
-            .as_ref()
-            .map_or(snapped, |n| keep_inside(snapped, fit, n)),
-        parent_id: next.map(|n| n.id().clone()),
-    };
-    eng.commit_move(element.id(), placement);
-    true
-}
-
-/// The first network with zones, which a new one copies.
-fn stack_template(eng: &PEngine, kind: PhysicalKind) -> Option<PLaid> {
-    eng.layout()
-        .iter()
-        .find(|e| e.el.kind == kind && !stacked_in(eng, e.id()).is_empty())
-        .cloned()
-}
-
-/// The zones a new network at `rect` starts with: copies of the first network's, or the
-/// usual ones, stacked from the top.
-fn starting_stack(
-    eng: &PEngine,
-    kind: PhysicalKind,
-    rect: Rect,
-) -> Vec<(PhysicalKind, String, Rect)> {
-    if let Some(template) = stack_template(eng, kind) {
-        return stacked_in(eng, template.id())
-            .into_iter()
-            .map(|child| {
-                (
-                    child.el.kind,
-                    child.el.label.clone(),
-                    Rect::new(
-                        child.rect.x - template.rect.x + rect.x,
-                        child.rect.y - template.rect.y + rect.y,
-                        child.rect.width,
-                        child.rect.height,
-                    ),
-                )
-            })
-            .collect();
-    }
-    if !kind.holds_stack() {
-        return Vec::new();
-    }
-    let k = info(kind);
-    let container = ContainerRect {
-        rect,
-        header: k.header(),
-        padding: k.padding(),
-        footer: 0.0,
-    };
-    let height = info(PhysicalKind::Zone).size().height;
-    let mut placed: Vec<Rect> = Vec::new();
-    DEFAULT_NETWORK_ZONES
-        .iter()
-        .map(|label| {
-            let child = stacked_placement(&container, &placed, height);
-            placed.push(child);
-            (PhysicalKind::Zone, (*label).to_owned(), child)
-        })
-        .collect()
 }
 
 /// Moves the arrows to a database that use port `old`, its old type's, to `new`. Arrows given
@@ -522,31 +102,6 @@ fn stored_rect(element: &mut El<Physical>, rect: Rect, default: Size) {
     element.y = rect.y;
     element.width = (rect.width != default.width).then_some(rect.width);
     element.height = (rect.height != default.height).then_some(rect.height);
-}
-
-/// The elements, with each stacked element outside any container that sits above `rect`, such
-/// as the End User zone, widened to span it as well.
-fn span_across(eng: &PEngine, rect: Rect) -> Vec<El<Physical>> {
-    eng.elements()
-        .iter()
-        .cloned()
-        .map(|mut element| {
-            let Some(shown) = eng.laid(&element.id) else {
-                return element;
-            };
-            if element.parent_id.is_some() || !element.kind.stacks() || shown.rect.bottom() > rect.y
-            {
-                return element;
-            }
-            let left = shown.rect.x.min(rect.x);
-            let right = shown.rect.right().max(rect.right());
-            if left != shown.rect.x || right != shown.rect.right() {
-                element.x = left;
-                element.width = Some(right - left);
-            }
-            element
-        })
-        .collect()
 }
 
 fn new_element(
@@ -722,181 +277,13 @@ impl DiagramType for Physical {
         id: &ElementId,
         rect: Rect,
     ) -> Vec<El<Physical>> {
-        let Some(target) = eng.laid(id).cloned() else {
-            return eng.base_resized(elements, id, rect);
-        };
-        let holder = if holds_stack(eng, &target.el) {
-            Some(target.clone())
-        } else {
-            target
-                .el
-                .parent_id
-                .as_ref()
-                .and_then(|p| eng.laid(p))
-                .filter(|p| holds_stack(eng, &p.el))
-                .cloned()
-        };
-        let Some(holder) = holder else {
-            if !target.el.kind.stacks() {
-                return eng.base_resized(elements, id, rect);
-            }
-            // A zone on its own moves what it holds only as far as keeps it inside.
-            let shift = zone_child_shift(eng, &target, rect, Point::new(0.0, 0.0));
-            let inside = if shift.x != 0.0 || shift.y != 0.0 {
-                descendant_ids(&elements, id)
-            } else {
-                std::collections::HashSet::default()
-            };
-            return elements
-                .into_iter()
-                .map(|mut e| {
-                    if e.id == *id {
-                        e.x = rect.x;
-                        e.y = rect.y;
-                        e.width = Some(rect.width);
-                        e.height = Some(rect.height);
-                    } else if inside.contains(&e.id) {
-                        e.x += shift.x;
-                        e.y += shift.y;
-                    }
-                    e
-                })
-                .collect();
-        };
-        let stack: Vec<PLaid> = stacked_in(eng, holder.id()).into_iter().cloned().collect();
-        let room = |height: f64| height - holder.header - holder.padding - holder.footer;
-        let (holder_rect, heights) = if holder.id() == target.id() {
-            let heights = distribute(
-                &stack.iter().map(|z| z.rect.height).collect::<Vec<_>>(),
-                &stack
-                    .iter()
-                    .map(|z| minimum_of(eng, z).height)
-                    .collect::<Vec<_>>(),
-                room(rect.height),
-            );
-            (rect, heights)
-        } else {
-            let heights: Vec<f64> = stack
-                .iter()
-                .map(|z| {
-                    if z.id() == id {
-                        rect.height
-                    } else {
-                        z.rect.height
-                    }
-                })
-                .collect();
-            let height: f64 = heights.iter().sum();
-            (
-                Rect::new(
-                    rect.x - holder.padding,
-                    holder.rect.y,
-                    rect.width + holder.padding * 2.0,
-                    height + holder.header + holder.padding + holder.footer,
-                ),
-                heights,
-            )
-        };
-        // The zones stacked in it again, and what each holds moved with it, and as little more
-        // as keeps it inside. A zone resized from its top-left corner keeps what it holds as far
-        // from its top as it was.
-        let zone_x = holder_rect.x + holder.padding;
-        let zone_width = holder_rect.width - holder.padding * 2.0;
-        let mut zone_rects: HashMap<ElementId, Rect> = HashMap::new();
-        let mut shifts: HashMap<ElementId, Point> = HashMap::new();
-        let mut y = holder_rect.y + holder.header;
-        for (zone, height) in stack.iter().zip(heights) {
-            let next = Rect::new(zone_x, y, zone_width, height);
-            let base_dy = if holder.id() != target.id() && zone.id() == id {
-                target.rect.y - rect.y
-            } else {
-                next.y - zone.rect.y
-            };
-            let shift = zone_child_shift(eng, zone, next, Point::new(0.0, base_dy));
-            if shift.x != 0.0 || shift.y != 0.0 {
-                for child in descendant_ids(&elements, zone.id()) {
-                    shifts.insert(child, shift);
-                }
-            }
-            zone_rects.insert(zone.id().clone(), next);
-            y += height;
-        }
-        elements
-            .into_iter()
-            .map(|mut e| {
-                let placed = if e.id == *holder.id() {
-                    Some(holder_rect)
-                } else {
-                    zone_rects.get(&e.id).copied()
-                };
-                if let Some(r) = placed {
-                    e.x = r.x;
-                    e.y = r.y;
-                    e.width = Some(r.width);
-                    e.height = Some(r.height);
-                } else if let Some(s) = shifts.get(&e.id) {
-                    e.x += s.x;
-                    e.y += s.y;
-                }
-                e
-            })
-            .collect()
+        zones::resized(eng, elements, id, rect)
     }
 
     /// A network can't shrink past what its zones need, nor past anything else it holds. A
     /// zone can shrink down to room for what it holds, all together, which moves along to fit.
     fn resize_limits(eng: &PEngine, element: &PLaid) -> ResizeLimits {
-        if !holds_stack(eng, &element.el) {
-            if let Some(holder) = stack_holder_of(eng, element) {
-                // The network grows and shrinks round it, so its corner can go past it.
-                return ResizeLimits {
-                    min_size: Size::new(
-                        max_of(
-                            MIN_CONTAINER_SIZE.width,
-                            stacked_in(eng, holder.id())
-                                .into_iter()
-                                .map(|z| minimum_of(eng, z).width),
-                        ),
-                        minimum_of(eng, element).height,
-                    ),
-                    children: Vec::new(),
-                    unbounded: true,
-                };
-            }
-            if element.el.kind.stacks() {
-                return ResizeLimits {
-                    min_size: minimum_of(eng, element),
-                    children: Vec::new(),
-                    unbounded: false,
-                };
-            }
-            return eng.base_resize_limits(element);
-        }
-        let minimums: Vec<Size> = stacked_in(eng, element.id())
-            .into_iter()
-            .map(|z| minimum_of(eng, z))
-            .collect();
-        ResizeLimits {
-            min_size: Size::new(
-                max_of(
-                    MIN_CONTAINER_SIZE.width,
-                    minimums.iter().map(|m| m.width + element.padding * 2.0),
-                ),
-                MIN_CONTAINER_SIZE.height.max(
-                    minimums.iter().map(|m| m.height).sum::<f64>()
-                        + element.header
-                        + element.padding
-                        + element.footer,
-                ),
-            ),
-            children: eng
-                .layout()
-                .iter()
-                .filter(|c| c.el.parent_id.as_ref() == Some(element.id()) && !c.el.kind.stacks())
-                .map(|c| c.rect)
-                .collect(),
-            unbounded: false,
-        }
+        zones::resize_limits(eng, element)
     }
 
     /// A figure counts down to the end of its name, on the grid, rather than its whole area,
@@ -927,26 +314,7 @@ impl DiagramType for Physical {
     /// A zone in a network stays in it, across its width, moving only up and down. Anything
     /// else moved in a zone stays within the room the zone has.
     fn constrain_move(eng: &PEngine, element: &PLaid, placement: Placement) -> Placement {
-        let Some(holder) = stack_holder_of(eng, element) else {
-            let parent = placement.parent_id.as_ref().and_then(|p| eng.laid(p));
-            return match parent {
-                Some(parent) => Placement {
-                    position: keep_inside(placement.position, eng.fit_size(element), parent),
-                    ..placement
-                },
-                None => placement,
-            };
-        };
-        let top = holder.rect.y + holder.header;
-        let bottom = holder.rect.y + holder.rect.height
-            - holder.padding
-            - holder.footer
-            - element.rect.height;
-        let y = placement.position.y.max(top).min(top.max(bottom));
-        Placement {
-            position: Point::new(element.rect.x, y),
-            parent_id: Some(holder.id().clone()),
-        }
+        zones::constrain_move(eng, element, placement)
     }
 
     /// A zone dragged within its network takes the place in its stack where its middle lands.
@@ -956,84 +324,18 @@ impl DiagramType for Physical {
         placement: Placement,
         with: Option<El<Physical>>,
     ) {
-        let zone = eng.laid(id).cloned();
-        let holder = zone.as_ref().and_then(|z| stack_holder_of(eng, z)).cloned();
-        match (zone, holder) {
-            (Some(zone), Some(holder))
-                if placement.parent_id.as_ref() == Some(holder.id()) && with.is_none() =>
-            {
-                let middle = placement.position.y + zone.rect.height / 2.0;
-                let index = stacked_in(eng, holder.id())
-                    .into_iter()
-                    .filter(|other| {
-                        other.id() != id && other.rect.y + other.rect.height / 2.0 < middle
-                    })
-                    .count();
-                move_in_stack(eng, id, holder.id(), index);
-            }
-            _ => eng.base_commit_move(id, placement, with),
-        }
+        zones::commit_move(eng, id, placement, with);
     }
 
     /// Up and down swap a zone in a network with its neighbour; left and right leave it. An
     /// element at a zone's edge steps across it. Groups move as usual.
     fn element_key(eng: &mut PEngine, id: &ElementId, dir: Dir, _shift: bool) -> bool {
-        if eng.in_group(id) {
-            return false;
-        }
-        let Some(zone) = eng.laid(id).cloned() else {
-            return false;
-        };
-        let Some(holder) = stack_holder_of(eng, &zone).cloned() else {
-            return step_out_of_container(eng, &zone, dir);
-        };
-        let stack = stacked_in(eng, holder.id());
-        let Some(position) = stack.iter().position(|e| e.id() == id) else {
-            return true;
-        };
-        let step = match dir {
-            Dir::Up => -1,
-            Dir::Down => 1,
-            Dir::Left | Dir::Right => 0,
-        };
-        let index = position as i64 + step;
-        if step != 0 && index >= 0 && (index as usize) < stack.len() {
-            move_in_stack(eng, id, holder.id(), index as usize);
-        }
-        true
+        zones::element_key(eng, id, dir)
     }
 
     /// Removing the last zone in a network removes the network too.
     fn remove(eng: &mut PEngine, id: &ElementId) {
-        let Some(element) = eng.laid(id).cloned() else {
-            return;
-        };
-        let holder = stack_holder_of(eng, &element).cloned();
-        let last = holder
-            .as_ref()
-            .is_some_and(|h| stacked_in(eng, h.id()).len() == 1);
-        eng.base_remove(id);
-        if let (Some(holder), true) = (holder, last) {
-            let elements = eng
-                .elements()
-                .iter()
-                .filter(|o| o.id != *holder.id())
-                .cloned()
-                .map(|o| {
-                    if o.parent_id.as_ref() == Some(holder.id()) {
-                        o.with_parent(None)
-                    } else {
-                        o
-                    }
-                })
-                .collect();
-            eng.set_elements(elements);
-            eng.remove_connections_of(holder.id());
-            eng.announcement = format!(
-                "{} and its network {} removed.",
-                element.el.label, holder.el.label
-            );
-        }
+        zones::remove(eng, id);
     }
 
     /// A figure dropped in a zone sits within the room the zone has.
@@ -1152,30 +454,7 @@ impl DiagramType for Physical {
     /// A network goes to the right of the last one, level with the first; the first one goes
     /// under anything stacked across the top, such as the End User zone.
     fn preferred_position(eng: &PEngine, kind: &'static KindInfo<PhysicalKind>) -> Option<Point> {
-        if let Some(template) = stack_template(eng, kind.kind) {
-            let right = eng
-                .layout()
-                .iter()
-                .filter(|e| e.el.kind == kind.kind)
-                .map(|e| e.rect.right())
-                .fold(f64::NEG_INFINITY, f64::max);
-            return Some(Point::new(right + GRID * 2.0, template.rect.y));
-        }
-        if !kind.kind.holds_stack() {
-            return None;
-        }
-        let across: Vec<&PLaid> = eng
-            .layout()
-            .iter()
-            .filter(|e| e.el.parent_id.is_none() && e.el.kind.stacks())
-            .collect();
-        if across.is_empty() {
-            return None;
-        }
-        Some(Point::new(
-            min_of(f64::INFINITY, across.iter().map(|e| e.rect.x)),
-            max_of(f64::NEG_INFINITY, across.iter().map(|e| e.rect.bottom())) + GRID * 2.0,
-        ))
+        zones::preferred_position(eng, kind)
     }
 
     /// Which database it is, how many run, and its arrows.
