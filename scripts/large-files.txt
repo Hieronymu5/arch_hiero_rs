@@ -39,7 +39,6 @@ crates/hiero-editor/src/editor/pointer.rs
 crates/hiero-editor/src/editor/tags.rs
 crates/hiero-editor/src/paint.rs
 crates/hiero-editor/src/theme/widgets.rs
-crates/hiero-editor/src/widgets.rs
 crates/hiero-mcp/src/server.rs
 crates/hiero-registry/src/archimate_xml.rs
 crates/hiero-registry/src/c4_model_edit.rs

@@ -68,7 +68,8 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   - `inline.rs`: text typed on the canvas.
   - `tags.rs` (`tags/{scenes,drawing,panel}.rs`): tags and scenes.
 - `paint.rs`: painting a scene with egui (`paint_scene_hiding`), with cached tessellation.
-  `view.rs`: zoom and scroll. `theme.rs` (`theme/widgets.rs`), `widgets.rs`: colours and form fields.
+  `view.rs`: zoom and scroll. `theme.rs` (`theme/widgets.rs`), `widgets.rs` (`widgets/{icon_field,perspectives_field}.rs`):
+  colours and form fields.
 
 ### App (`hiero-app/src/`)
 - `main.rs`: the window, eframe's options, and the frame loop. `app.rs`: `App`'s state. Its
