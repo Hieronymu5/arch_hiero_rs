@@ -1,0 +1,83 @@
+{
+  "id": "dbbe4ba5-dc30-4eba-ab33-2ead433f6097",
+  "name": "AWS - Reliability",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "The design principles of the Reliability pillar of the AWS Well-Architected Framework",
+  "elements": [
+    {
+      "color": "green",
+      "description": "A workload performing its intended function correctly and consistently, whenever it's expected to",
+      "height": 420,
+      "id": "ef684323-afd9-4c7a-b421-60f25dfa085f",
+      "kind": "group",
+      "label": "Reliability",
+      "width": 800,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "color": "grey",
+      "description": "Monitor key performance indicators and trigger automation when a threshold is breached",
+      "height": 140,
+      "id": "6086df6a-5a82-47bf-ada8-f45c1d252681",
+      "kind": "block",
+      "label": "Automatically recover from failure",
+      "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
+      "width": 240,
+      "x": 60,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Use automation to simulate failures, and validate how you recover",
+      "height": 140,
+      "id": "f02e0c0e-12cf-4a9e-9967-c5e74cb7d57d",
+      "kind": "block",
+      "label": "Test recovery procedures",
+      "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
+      "width": 240,
+      "x": 320,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Replace one large resource with many small ones, so no failure is shared by all",
+      "height": 140,
+      "id": "6fbb04f6-a231-443d-9b1f-039ab6f3c235",
+      "kind": "block",
+      "label": "Scale horizontally to increase aggregate workload availability",
+      "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
+      "width": 240,
+      "x": 580,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Monitor demand and utilisation, and add or remove resources automatically",
+      "height": 140,
+      "id": "0a86e805-058d-446d-ad52-c95cec9f0a6e",
+      "kind": "block",
+      "label": "Stop guessing capacity",
+      "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
+      "width": 240,
+      "x": 60,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Make changes to infrastructure with automation, so they can be tracked and reviewed",
+      "height": 140,
+      "id": "5012c0db-ca51-4384-a64d-db990cf0c8a2",
+      "kind": "block",
+      "label": "Manage change through automation",
+      "parentId": "ef684323-afd9-4c7a-b421-60f25dfa085f",
+      "width": 240,
+      "x": 320,
+      "y": 300
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-11-16T09:00:00.000Z",
+  "updatedAt": "2026-11-16T09:00:00.000Z"
+}

@@ -1,0 +1,897 @@
+{
+  "id": "d1a6a000-0000-4000-8000-000000000005",
+  "name": "ArchiMate - Bakery & Coffee Shop",
+  "type": "archimate",
+  "description": "The Bakery & Coffee Shop from the C4 sample, layer by layer: why it takes orders online (motivation), what it must be able to do (strategy), how orders are taken and made (business), the storefront, app, and middle tier (application), the two data centres (technology), the shop floor (physical), and the move to ordering ahead (implementation & migration).",
+  "lineWeight": "medium",
+  "showDomainLetters": true,
+  "elements": [
+    {
+      "id": "5c4e1cc7-918e-49b1-8046-4e1878707fb6",
+      "kind": "grouping",
+      "label": "Motivation",
+      "x": 20,
+      "y": 20,
+      "width": 1680,
+      "height": 180
+    },
+    {
+      "id": "5c68af07-700b-4873-844e-6614dff37b96",
+      "kind": "grouping",
+      "label": "Strategy",
+      "x": 20,
+      "y": 260,
+      "width": 1680,
+      "height": 180
+    },
+    {
+      "id": "276ff4c0-ab0c-4f91-b515-d518225d0e76",
+      "kind": "grouping",
+      "label": "Business",
+      "x": 20,
+      "y": 500,
+      "width": 1680,
+      "height": 320
+    },
+    {
+      "id": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3",
+      "kind": "grouping",
+      "label": "Application",
+      "x": 20,
+      "y": 880,
+      "width": 1680,
+      "height": 320
+    },
+    {
+      "id": "2d0a44a1-d9e2-460e-927d-26e17273fd18",
+      "kind": "grouping",
+      "label": "Technology",
+      "x": 20,
+      "y": 1260,
+      "width": 1680,
+      "height": 320
+    },
+    {
+      "id": "828595f8-037e-46dd-8c5f-1aa2ae8851d4",
+      "kind": "grouping",
+      "label": "Physical",
+      "x": 20,
+      "y": 1640,
+      "width": 1040,
+      "height": 260
+    },
+    {
+      "id": "8fd11a0c-82c0-4562-8047-db10a49f639c",
+      "kind": "grouping",
+      "label": "Implementation & Migration",
+      "x": 20,
+      "y": 1950,
+      "width": 1680,
+      "height": 180
+    },
+    {
+      "id": "31b6a168-ab48-45de-b775-24d4b40019ea",
+      "kind": "stakeholder",
+      "label": "Customers",
+      "x": 60,
+      "y": 80,
+      "parentId": "5c4e1cc7-918e-49b1-8046-4e1878707fb6"
+    },
+    {
+      "id": "54f5d76d-6a1c-47d5-ba6c-18c32768ec6d",
+      "kind": "driver",
+      "label": "Demand for Ordering Ahead",
+      "x": 280,
+      "y": 80,
+      "parentId": "5c4e1cc7-918e-49b1-8046-4e1878707fb6"
+    },
+    {
+      "id": "ee339e02-ee8a-4d27-8f47-8d4ad24cd469",
+      "kind": "goal",
+      "label": "Faster Pickup",
+      "x": 500,
+      "y": 80,
+      "parentId": "5c4e1cc7-918e-49b1-8046-4e1878707fb6"
+    },
+    {
+      "id": "8e74b85a-0f0a-4d8f-be18-09e33a143f16",
+      "kind": "outcome",
+      "label": "More Repeat Orders",
+      "x": 720,
+      "y": 80,
+      "parentId": "5c4e1cc7-918e-49b1-8046-4e1878707fb6"
+    },
+    {
+      "id": "70004f93-121b-40e3-92a9-2f2c09599ab5",
+      "kind": "requirement",
+      "label": "Ready in Five Minutes",
+      "x": 940,
+      "y": 80,
+      "parentId": "5c4e1cc7-918e-49b1-8046-4e1878707fb6"
+    },
+    {
+      "id": "687cea29-6d0e-4d32-9f39-4660ef612688",
+      "kind": "principle",
+      "label": "Never Store Card Data",
+      "x": 1160,
+      "y": 80,
+      "parentId": "5c4e1cc7-918e-49b1-8046-4e1878707fb6"
+    },
+    {
+      "id": "1dc9e69b-ae6e-4ec0-aa24-2d42022548b6",
+      "kind": "requirement",
+      "label": "Books Closed Daily",
+      "x": 1380,
+      "y": 80,
+      "parentId": "5c4e1cc7-918e-49b1-8046-4e1878707fb6"
+    },
+    {
+      "id": "4c32073a-580f-49c6-9e28-c887e2d00a62",
+      "kind": "resource",
+      "label": "Baristas & Bakers",
+      "x": 60,
+      "y": 320,
+      "parentId": "5c68af07-700b-4873-844e-6614dff37b96"
+    },
+    {
+      "id": "0c6783d2-5c56-4f63-b1f4-a3c36faf5951",
+      "kind": "value-stream",
+      "label": "Order to Pickup",
+      "x": 280,
+      "y": 320,
+      "parentId": "5c68af07-700b-4873-844e-6614dff37b96"
+    },
+    {
+      "id": "5b080b1a-e322-4914-8f47-55e0d432fda8",
+      "kind": "course-of-action",
+      "label": "Launch Order Ahead",
+      "x": 500,
+      "y": 320,
+      "parentId": "5c68af07-700b-4873-844e-6614dff37b96"
+    },
+    {
+      "id": "370e7a44-701e-4d82-99fd-37d44e066c94",
+      "kind": "capability",
+      "label": "Order Taking",
+      "x": 720,
+      "y": 320,
+      "parentId": "5c68af07-700b-4873-844e-6614dff37b96"
+    },
+    {
+      "id": "4c1776f9-5f0f-49e7-83c0-aef8c825cf20",
+      "kind": "capability",
+      "label": "Order Fulfilment",
+      "x": 940,
+      "y": 320,
+      "parentId": "5c68af07-700b-4873-844e-6614dff37b96"
+    },
+    {
+      "id": "f62e7015-bd23-45c1-bd8f-230a02380b84",
+      "kind": "capability",
+      "label": "Payment Handling",
+      "x": 1160,
+      "y": 320,
+      "parentId": "5c68af07-700b-4873-844e-6614dff37b96"
+    },
+    {
+      "id": "b0e693d9-3cb1-48f3-9144-87ea99cb1ab6",
+      "kind": "capability",
+      "label": "Financial Reporting",
+      "x": 1380,
+      "y": 320,
+      "parentId": "5c68af07-700b-4873-844e-6614dff37b96"
+    },
+    {
+      "id": "1da426fb-4bf8-45c3-8e49-b856100ee797",
+      "kind": "business-actor",
+      "label": "Customer",
+      "x": 60,
+      "y": 560,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "a119c48f-1df6-4b98-82ba-4fbb7041f9ee",
+      "kind": "business-interface",
+      "label": "Storefront",
+      "x": 280,
+      "y": 560,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "a5b678d3-5007-47d5-ba3f-320a4dd5e542",
+      "kind": "service",
+      "label": "Online Ordering",
+      "x": 500,
+      "y": 560,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "b260a1a7-3bf5-4e14-a69b-19ca1f867d39",
+      "kind": "process",
+      "label": "Place Order",
+      "x": 720,
+      "y": 560,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "7ac02ef8-a07e-47c3-8130-1ce341c64923",
+      "kind": "process",
+      "label": "Fulfil Order",
+      "x": 940,
+      "y": 560,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "2a0420cc-941e-4a22-a250-9dff45684d46",
+      "kind": "role",
+      "label": "Barista",
+      "x": 1160,
+      "y": 560,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "4e63b0b1-a121-4819-a545-ea25434fcc7e",
+      "kind": "business-actor",
+      "label": "Employee",
+      "x": 1380,
+      "y": 560,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "99b4040a-1f7f-42d9-903f-475319daf1c4",
+      "kind": "product",
+      "label": "Coffee & Pastry Menu",
+      "x": 500,
+      "y": 700,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "a866dd13-2b69-4305-b9b9-a185a7a608de",
+      "kind": "business-object",
+      "label": "Order",
+      "x": 720,
+      "y": 700,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "efcee76c-8b6b-4110-841d-4ddf788886cc",
+      "kind": "event",
+      "label": "Order Received",
+      "x": 940,
+      "y": 700,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "975e2687-f47f-4423-827f-c7adb41e0b0c",
+      "kind": "process",
+      "label": "Take Payment",
+      "x": 1160,
+      "y": 700,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "798deeb1-6b9d-47f3-aa1b-4bcef9c3dfe2",
+      "kind": "process",
+      "label": "Close the Day",
+      "x": 1380,
+      "y": 700,
+      "parentId": "276ff4c0-ab0c-4f91-b515-d518225d0e76"
+    },
+    {
+      "id": "69ccbcd2-68a8-42e6-b001-846f0289e3aa",
+      "kind": "application-component",
+      "label": "Mobile Ordering App",
+      "x": 60,
+      "y": 940,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "295a15f9-e45c-4ee4-ae3b-40064de51607",
+      "kind": "application-component",
+      "label": "Static Web Front End",
+      "x": 280,
+      "y": 940,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "0c495330-9ceb-42f1-abbb-d64c9dbf1307",
+      "kind": "application-interface",
+      "label": "REST API",
+      "x": 500,
+      "y": 940,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "b25adfc3-02c2-424e-a503-f44e3ccfc071",
+      "kind": "data-object",
+      "label": "Order Record",
+      "x": 720,
+      "y": 940,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "3049865b-02f0-4a31-8f17-93a67827ecef",
+      "kind": "service",
+      "label": "Ordering Service",
+      "x": 940,
+      "y": 940,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "4bd7fae6-f5c4-45d9-a61c-991c26b2e34d",
+      "kind": "application-component",
+      "label": "Middle Tier API",
+      "x": 500,
+      "y": 1080,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "191e7d6e-4268-4e9f-95fc-68b1e52e8f88",
+      "kind": "function",
+      "label": "Order Processing",
+      "x": 720,
+      "y": 1080,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "81bfeef4-b3a7-4b65-8011-67cabbc4f100",
+      "kind": "process",
+      "label": "Capture Payment",
+      "x": 940,
+      "y": 1080,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "ffe2996c-4af4-4bf0-85ac-62ae195404b3",
+      "kind": "application-component",
+      "label": "Payment Processor",
+      "x": 1160,
+      "y": 1080,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "c72e6136-98ae-4bf9-b4f9-2750c5081430",
+      "kind": "application-component",
+      "label": "Accounting Solution",
+      "x": 1380,
+      "y": 1080,
+      "parentId": "ae30714e-1e3f-4ca1-b0ad-0184b71518b3"
+    },
+    {
+      "id": "3c313fa9-0873-4b5d-8bd3-d7342ae15cc0",
+      "kind": "device",
+      "label": "Customer Phone",
+      "x": 60,
+      "y": 1320,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "88ca0f64-b07f-4fc5-85ac-ec741a5dbd0b",
+      "kind": "node",
+      "label": "Web Server (NGINX)",
+      "x": 270,
+      "y": 1320,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18",
+      "width": 180,
+      "height": 220
+    },
+    {
+      "id": "b73d5378-72e3-420a-8bc1-6bff4f9e4b02",
+      "kind": "node",
+      "label": "Application Server",
+      "x": 490,
+      "y": 1320,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18",
+      "width": 180,
+      "height": 220
+    },
+    {
+      "id": "d7d4525a-64d8-46cf-a535-0820f726b064",
+      "kind": "node",
+      "label": "Database Cluster",
+      "x": 720,
+      "y": 1320,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "af459e49-29e5-4c19-8557-0b016ad6f266",
+      "kind": "system-software",
+      "label": "PostgreSQL 16",
+      "x": 940,
+      "y": 1320,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "f5bbe36a-18f5-45ab-aa24-a11d89532cae",
+      "kind": "node",
+      "label": "Payment Cloud",
+      "x": 1160,
+      "y": 1320,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "9671ecbf-a72f-49c8-8adc-9f4d8f8db6ea",
+      "kind": "node",
+      "label": "Accounting Cloud",
+      "x": 1380,
+      "y": 1320,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "56711542-bf41-4a4c-bcdf-bb3756122f84",
+      "kind": "communication-network",
+      "label": "Internet",
+      "x": 60,
+      "y": 1460,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "fb165d3d-46af-4c09-a890-47114fd232fd",
+      "kind": "location",
+      "label": "Data Centers East & West",
+      "x": 720,
+      "y": 1460,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "efba4857-f80c-48e3-81f9-8ebf6781fd59",
+      "kind": "communication-network",
+      "label": "Inter-DC Link",
+      "x": 940,
+      "y": 1460,
+      "parentId": "2d0a44a1-d9e2-460e-927d-26e17273fd18"
+    },
+    {
+      "id": "5a17ba03-5215-4208-854f-3ed873a4ef48",
+      "kind": "facility",
+      "label": "Bakery & Café",
+      "x": 60,
+      "y": 1700,
+      "parentId": "828595f8-037e-46dd-8c5f-1aa2ae8851d4",
+      "width": 440,
+      "height": 180
+    },
+    {
+      "id": "d619eced-7ce3-4ddc-b661-29f5ab55b447",
+      "kind": "material",
+      "label": "Coffee Beans",
+      "x": 580,
+      "y": 1770,
+      "parentId": "828595f8-037e-46dd-8c5f-1aa2ae8851d4"
+    },
+    {
+      "id": "f53617b9-733b-4897-bf58-3779ed9fb669",
+      "kind": "distribution-network",
+      "label": "Bean Deliveries",
+      "x": 820,
+      "y": 1770,
+      "parentId": "828595f8-037e-46dd-8c5f-1aa2ae8851d4"
+    },
+    {
+      "id": "00f57806-350d-4436-a2db-48419ba92efa",
+      "kind": "plateau",
+      "label": "Baseline: Counter Only",
+      "x": 60,
+      "y": 2010,
+      "parentId": "8fd11a0c-82c0-4562-8047-db10a49f639c"
+    },
+    {
+      "id": "9fac0498-cf1f-4e42-b3eb-8ec99d2f6f8b",
+      "kind": "plateau",
+      "label": "Target: Order Ahead",
+      "x": 280,
+      "y": 2010,
+      "parentId": "8fd11a0c-82c0-4562-8047-db10a49f639c"
+    },
+    {
+      "id": "8e373344-4dc7-4a4b-aab5-3fcb9af028aa",
+      "kind": "deliverable",
+      "label": "Mobile App v1",
+      "x": 500,
+      "y": 2010,
+      "parentId": "8fd11a0c-82c0-4562-8047-db10a49f639c"
+    },
+    {
+      "id": "ae23b198-0524-446d-acba-b90d089ac0a4",
+      "kind": "work-package",
+      "label": "Build the Mobile App",
+      "x": 720,
+      "y": 2010,
+      "parentId": "8fd11a0c-82c0-4562-8047-db10a49f639c"
+    },
+    {
+      "id": "2314e00a-f0f1-4e00-9bdf-6497812218be",
+      "kind": "work-package",
+      "label": "Open Data Center West",
+      "x": 940,
+      "y": 2010,
+      "parentId": "8fd11a0c-82c0-4562-8047-db10a49f639c"
+    },
+    {
+      "id": "7d59a98d-2521-4dc8-807e-bf9e48facf89",
+      "kind": "deliverable",
+      "label": "West Live",
+      "x": 1160,
+      "y": 2010,
+      "parentId": "8fd11a0c-82c0-4562-8047-db10a49f639c"
+    },
+    {
+      "id": "6fc2387f-9914-43e0-b13c-924897e3fb5f",
+      "kind": "event",
+      "label": "Order Ahead Launch",
+      "x": 1380,
+      "y": 2010,
+      "parentId": "8fd11a0c-82c0-4562-8047-db10a49f639c"
+    },
+    {
+      "id": "a99c6a97-7ab4-4be0-a8cb-f6b788537a36",
+      "kind": "artifact",
+      "label": "storefront bundle",
+      "x": 280,
+      "y": 1440,
+      "parentId": "88ca0f64-b07f-4fc5-85ac-ec741a5dbd0b"
+    },
+    {
+      "id": "fbdbd758-d37a-4ad9-a36b-b24493102502",
+      "kind": "artifact",
+      "label": "middle-tier.jar",
+      "x": 500,
+      "y": 1440,
+      "parentId": "b73d5378-72e3-420a-8bc1-6bff4f9e4b02"
+    },
+    {
+      "id": "ccc57306-16ca-4fd2-97f5-decb25cdd98c",
+      "kind": "equipment",
+      "label": "POS Terminal",
+      "x": 80,
+      "y": 1770,
+      "parentId": "5a17ba03-5215-4208-854f-3ed873a4ef48"
+    },
+    {
+      "id": "784a7f6e-072f-46da-98bf-c257a9f39dd3",
+      "kind": "equipment",
+      "label": "Espresso Machine",
+      "x": 300,
+      "y": 1770,
+      "parentId": "5a17ba03-5215-4208-854f-3ed873a4ef48"
+    }
+  ],
+  "connections": [
+    {
+      "id": "7a291f43-4f99-4eb6-a13e-45d8fd5c7583",
+      "sourceId": "31b6a168-ab48-45de-b775-24d4b40019ea",
+      "targetId": "54f5d76d-6a1c-47d5-ba6c-18c32768ec6d",
+      "relationType": "influence"
+    },
+    {
+      "id": "2c196c3c-ac36-451f-a383-a79c71038672",
+      "sourceId": "54f5d76d-6a1c-47d5-ba6c-18c32768ec6d",
+      "targetId": "ee339e02-ee8a-4d27-8f47-8d4ad24cd469",
+      "relationType": "influence",
+      "influenceStrength": "+"
+    },
+    {
+      "id": "d5493bd0-233f-4670-b3f6-9333a224033c",
+      "sourceId": "8e74b85a-0f0a-4d8f-be18-09e33a143f16",
+      "targetId": "ee339e02-ee8a-4d27-8f47-8d4ad24cd469",
+      "relationType": "realization"
+    },
+    {
+      "id": "d7f121ec-ae93-46ff-b5ba-6c86b075a9d9",
+      "sourceId": "70004f93-121b-40e3-92a9-2f2c09599ab5",
+      "targetId": "8e74b85a-0f0a-4d8f-be18-09e33a143f16",
+      "relationType": "realization"
+    },
+    {
+      "id": "7b8ebd48-7615-46a3-8934-19f19576cbca",
+      "sourceId": "4c32073a-580f-49c6-9e28-c887e2d00a62",
+      "targetId": "0c6783d2-5c56-4f63-b1f4-a3c36faf5951",
+      "relationType": "assignment"
+    },
+    {
+      "id": "c45aa28f-f4f2-4bc7-a1b0-df80c577500c",
+      "sourceId": "5b080b1a-e322-4914-8f47-55e0d432fda8",
+      "targetId": "ee339e02-ee8a-4d27-8f47-8d4ad24cd469",
+      "relationType": "realization"
+    },
+    {
+      "id": "88316e98-356d-4add-bd82-4125d7abe9a0",
+      "sourceId": "370e7a44-701e-4d82-99fd-37d44e066c94",
+      "targetId": "8e74b85a-0f0a-4d8f-be18-09e33a143f16",
+      "relationType": "realization"
+    },
+    {
+      "id": "d1cf48d9-2a06-4b52-9873-f7ae3f79d030",
+      "sourceId": "4c1776f9-5f0f-49e7-83c0-aef8c825cf20",
+      "targetId": "70004f93-121b-40e3-92a9-2f2c09599ab5",
+      "relationType": "realization"
+    },
+    {
+      "id": "8a12dea5-aa52-43c1-bb80-e823767a4741",
+      "sourceId": "f62e7015-bd23-45c1-bd8f-230a02380b84",
+      "targetId": "687cea29-6d0e-4d32-9f39-4660ef612688",
+      "relationType": "realization"
+    },
+    {
+      "id": "94854eb4-5af1-4043-9e5a-cacb4078a079",
+      "sourceId": "b0e693d9-3cb1-48f3-9144-87ea99cb1ab6",
+      "targetId": "1dc9e69b-ae6e-4ec0-aa24-2d42022548b6",
+      "relationType": "realization"
+    },
+    {
+      "id": "1e6b3773-7190-4bb7-b2f0-6fe5cfa7fd6c",
+      "sourceId": "a119c48f-1df6-4b98-82ba-4fbb7041f9ee",
+      "targetId": "1da426fb-4bf8-45c3-8e49-b856100ee797",
+      "relationType": "serving"
+    },
+    {
+      "id": "7030a146-aa13-459c-80dd-93a207c88618",
+      "sourceId": "a119c48f-1df6-4b98-82ba-4fbb7041f9ee",
+      "targetId": "a5b678d3-5007-47d5-ba3f-320a4dd5e542",
+      "relationType": "assignment"
+    },
+    {
+      "id": "e08b3ba4-1aeb-4cac-8c49-9bf6801507d3",
+      "sourceId": "b260a1a7-3bf5-4e14-a69b-19ca1f867d39",
+      "targetId": "a5b678d3-5007-47d5-ba3f-320a4dd5e542",
+      "relationType": "realization"
+    },
+    {
+      "id": "1d674f69-2624-4918-ba12-a3afdbb88f6b",
+      "sourceId": "b260a1a7-3bf5-4e14-a69b-19ca1f867d39",
+      "targetId": "7ac02ef8-a07e-47c3-8130-1ce341c64923",
+      "relationType": "triggering"
+    },
+    {
+      "id": "679699e5-c1a7-4da5-84b4-f857026d2dc6",
+      "sourceId": "2a0420cc-941e-4a22-a250-9dff45684d46",
+      "targetId": "7ac02ef8-a07e-47c3-8130-1ce341c64923",
+      "relationType": "assignment"
+    },
+    {
+      "id": "7fe4c0e4-dc83-4d77-a416-966773e6b8cc",
+      "sourceId": "4e63b0b1-a121-4819-a545-ea25434fcc7e",
+      "targetId": "2a0420cc-941e-4a22-a250-9dff45684d46",
+      "relationType": "assignment"
+    },
+    {
+      "id": "c0c5eb13-70c3-4977-abbe-1a808ec0abe2",
+      "sourceId": "99b4040a-1f7f-42d9-903f-475319daf1c4",
+      "targetId": "a5b678d3-5007-47d5-ba3f-320a4dd5e542",
+      "relationType": "aggregation"
+    },
+    {
+      "id": "54b6362b-9e9b-44b9-ae69-cbc234b5c0b5",
+      "sourceId": "b260a1a7-3bf5-4e14-a69b-19ca1f867d39",
+      "targetId": "a866dd13-2b69-4305-b9b9-a185a7a608de",
+      "relationType": "access"
+    },
+    {
+      "id": "58901850-273a-4cb7-b2b0-289b628aea74",
+      "sourceId": "efcee76c-8b6b-4110-841d-4ddf788886cc",
+      "targetId": "7ac02ef8-a07e-47c3-8130-1ce341c64923",
+      "relationType": "triggering"
+    },
+    {
+      "id": "4f19035c-c85f-4a3c-bcca-fa349fc204e0",
+      "sourceId": "2a0420cc-941e-4a22-a250-9dff45684d46",
+      "targetId": "975e2687-f47f-4423-827f-c7adb41e0b0c",
+      "relationType": "assignment"
+    },
+    {
+      "id": "1b41052b-fd34-4a43-a28c-65d9ffec5e02",
+      "sourceId": "4e63b0b1-a121-4819-a545-ea25434fcc7e",
+      "targetId": "798deeb1-6b9d-47f3-aa1b-4bcef9c3dfe2",
+      "relationType": "assignment"
+    },
+    {
+      "id": "52cbf08b-2106-4294-98f1-8a0c3c3e28e7",
+      "sourceId": "b260a1a7-3bf5-4e14-a69b-19ca1f867d39",
+      "targetId": "370e7a44-701e-4d82-99fd-37d44e066c94",
+      "relationType": "realization"
+    },
+    {
+      "id": "6ea7ecb3-60cf-41aa-9fd9-0591fc4777db",
+      "sourceId": "7ac02ef8-a07e-47c3-8130-1ce341c64923",
+      "targetId": "4c1776f9-5f0f-49e7-83c0-aef8c825cf20",
+      "relationType": "realization"
+    },
+    {
+      "id": "66e81cd6-562b-4722-91be-64a58fd31a7f",
+      "sourceId": "69ccbcd2-68a8-42e6-b001-846f0289e3aa",
+      "targetId": "1da426fb-4bf8-45c3-8e49-b856100ee797",
+      "relationType": "serving"
+    },
+    {
+      "id": "3edef242-3bae-41ef-b432-87c294b56df0",
+      "sourceId": "295a15f9-e45c-4ee4-ae3b-40064de51607",
+      "targetId": "a119c48f-1df6-4b98-82ba-4fbb7041f9ee",
+      "relationType": "serving"
+    },
+    {
+      "id": "be45739c-31a9-40a5-81b1-47a96f83dd0f",
+      "sourceId": "0c495330-9ceb-42f1-abbb-d64c9dbf1307",
+      "targetId": "295a15f9-e45c-4ee4-ae3b-40064de51607",
+      "relationType": "serving"
+    },
+    {
+      "id": "3ef5e8fd-4a2d-485d-8f78-f52cd6fa5b41",
+      "sourceId": "4bd7fae6-f5c4-45d9-a61c-991c26b2e34d",
+      "targetId": "0c495330-9ceb-42f1-abbb-d64c9dbf1307",
+      "relationType": "composition"
+    },
+    {
+      "id": "fc5536dc-1855-4287-8122-cf0d9ac4877e",
+      "sourceId": "4bd7fae6-f5c4-45d9-a61c-991c26b2e34d",
+      "targetId": "191e7d6e-4268-4e9f-95fc-68b1e52e8f88",
+      "relationType": "assignment"
+    },
+    {
+      "id": "848cdf1a-5f14-41ba-92a2-0865161b9b49",
+      "sourceId": "191e7d6e-4268-4e9f-95fc-68b1e52e8f88",
+      "targetId": "b25adfc3-02c2-424e-a503-f44e3ccfc071",
+      "relationType": "access"
+    },
+    {
+      "id": "386d55ca-e1f8-48bc-bffb-4d12c7b3a0d8",
+      "sourceId": "191e7d6e-4268-4e9f-95fc-68b1e52e8f88",
+      "targetId": "3049865b-02f0-4a31-8f17-93a67827ecef",
+      "relationType": "realization"
+    },
+    {
+      "id": "6b4d917c-cc1e-471f-91fe-099f11cec1ef",
+      "sourceId": "191e7d6e-4268-4e9f-95fc-68b1e52e8f88",
+      "targetId": "81bfeef4-b3a7-4b65-8011-67cabbc4f100",
+      "relationType": "triggering"
+    },
+    {
+      "id": "083cfc93-9a4b-4bf2-af34-c165a49c7f3c",
+      "sourceId": "ffe2996c-4af4-4bf0-85ac-62ae195404b3",
+      "targetId": "81bfeef4-b3a7-4b65-8011-67cabbc4f100",
+      "relationType": "serving"
+    },
+    {
+      "id": "70be558b-d821-4037-b81c-dda480b2102c",
+      "sourceId": "b25adfc3-02c2-424e-a503-f44e3ccfc071",
+      "targetId": "a866dd13-2b69-4305-b9b9-a185a7a608de",
+      "relationType": "realization"
+    },
+    {
+      "id": "51f84e4b-8a44-4d8e-93ec-66b328753bc5",
+      "sourceId": "3049865b-02f0-4a31-8f17-93a67827ecef",
+      "targetId": "efcee76c-8b6b-4110-841d-4ddf788886cc",
+      "relationType": "triggering",
+      "label": "raises"
+    },
+    {
+      "id": "83f16ca9-5ac3-4c6a-868c-6ee076cffd03",
+      "sourceId": "ffe2996c-4af4-4bf0-85ac-62ae195404b3",
+      "targetId": "975e2687-f47f-4423-827f-c7adb41e0b0c",
+      "relationType": "serving"
+    },
+    {
+      "id": "233589fe-05c3-4bf8-b10c-0cfde3110295",
+      "sourceId": "c72e6136-98ae-4bf9-b4f9-2750c5081430",
+      "targetId": "798deeb1-6b9d-47f3-aa1b-4bcef9c3dfe2",
+      "relationType": "serving"
+    },
+    {
+      "id": "8cabe387-ba82-44a7-badb-76f01137516b",
+      "sourceId": "3c313fa9-0873-4b5d-8bd3-d7342ae15cc0",
+      "targetId": "69ccbcd2-68a8-42e6-b001-846f0289e3aa",
+      "relationType": "serving"
+    },
+    {
+      "id": "a99ae806-036d-4717-a582-0459786d80ec",
+      "sourceId": "88ca0f64-b07f-4fc5-85ac-ec741a5dbd0b",
+      "targetId": "295a15f9-e45c-4ee4-ae3b-40064de51607",
+      "relationType": "serving"
+    },
+    {
+      "id": "68f6218b-8e00-46c9-bc83-49c5aa9d4df3",
+      "sourceId": "b73d5378-72e3-420a-8bc1-6bff4f9e4b02",
+      "targetId": "4bd7fae6-f5c4-45d9-a61c-991c26b2e34d",
+      "relationType": "serving"
+    },
+    {
+      "id": "6e81f0f8-8548-42f7-9817-bcc027a9376b",
+      "sourceId": "d7d4525a-64d8-46cf-a535-0820f726b064",
+      "targetId": "191e7d6e-4268-4e9f-95fc-68b1e52e8f88",
+      "relationType": "serving"
+    },
+    {
+      "id": "276bbeee-6791-4165-bf92-6b0f9196d63e",
+      "sourceId": "f5bbe36a-18f5-45ab-aa24-a11d89532cae",
+      "targetId": "ffe2996c-4af4-4bf0-85ac-62ae195404b3",
+      "relationType": "serving"
+    },
+    {
+      "id": "eaacfa92-f35a-4cc0-abcb-52b7063af945",
+      "sourceId": "9671ecbf-a72f-49c8-8adc-9f4d8f8db6ea",
+      "targetId": "c72e6136-98ae-4bf9-b4f9-2750c5081430",
+      "relationType": "serving"
+    },
+    {
+      "id": "9d6aaf5a-e535-4756-a242-5d8a4e38997e",
+      "sourceId": "b73d5378-72e3-420a-8bc1-6bff4f9e4b02",
+      "targetId": "88ca0f64-b07f-4fc5-85ac-ec741a5dbd0b",
+      "relationType": "serving"
+    },
+    {
+      "id": "60ac46f0-198b-4139-aea7-ada6cc491888",
+      "sourceId": "d7d4525a-64d8-46cf-a535-0820f726b064",
+      "targetId": "b73d5378-72e3-420a-8bc1-6bff4f9e4b02",
+      "relationType": "serving"
+    },
+    {
+      "id": "d9b01378-1d25-43c4-a56a-02b3500cba5a",
+      "sourceId": "d7d4525a-64d8-46cf-a535-0820f726b064",
+      "targetId": "af459e49-29e5-4c19-8557-0b016ad6f266",
+      "relationType": "composition"
+    },
+    {
+      "id": "f5630c5d-9f0c-4c38-b786-ffa70fbe981a",
+      "sourceId": "3c313fa9-0873-4b5d-8bd3-d7342ae15cc0",
+      "targetId": "56711542-bf41-4a4c-bcdf-bb3756122f84",
+      "relationType": "serving"
+    },
+    {
+      "id": "c90420e7-e90a-432e-b660-0d2444275331",
+      "sourceId": "fb165d3d-46af-4c09-a890-47114fd232fd",
+      "targetId": "d7d4525a-64d8-46cf-a535-0820f726b064",
+      "relationType": "aggregation"
+    },
+    {
+      "id": "b3e7c6fe-4b4b-4abd-802e-8aeb8f86ff99",
+      "sourceId": "af459e49-29e5-4c19-8557-0b016ad6f266",
+      "targetId": "efba4857-f80c-48e3-81f9-8ebf6781fd59",
+      "relationType": "serving",
+      "label": "replicates over"
+    },
+    {
+      "id": "c103a9ff-f498-4905-b88b-915b09d1462a",
+      "sourceId": "784a7f6e-072f-46da-98bf-c257a9f39dd3",
+      "targetId": "d619eced-7ce3-4ddc-b661-29f5ab55b447",
+      "relationType": "access",
+      "accessType": "read"
+    },
+    {
+      "id": "21e7313a-6849-4b7a-a3d7-d9fe2e40ba0e",
+      "sourceId": "f53617b9-733b-4897-bf58-3779ed9fb669",
+      "targetId": "d619eced-7ce3-4ddc-b661-29f5ab55b447",
+      "relationType": "serving"
+    },
+    {
+      "id": "695c4f9e-70a7-45f8-b4d4-2968946a09f5",
+      "sourceId": "00f57806-350d-4436-a2db-48419ba92efa",
+      "targetId": "9fac0498-cf1f-4e42-b3eb-8ec99d2f6f8b",
+      "relationType": "triggering"
+    },
+    {
+      "id": "760ff017-aa0c-45d6-bea9-ee0545dbd00b",
+      "sourceId": "8e373344-4dc7-4a4b-aab5-3fcb9af028aa",
+      "targetId": "9fac0498-cf1f-4e42-b3eb-8ec99d2f6f8b",
+      "relationType": "realization"
+    },
+    {
+      "id": "f0dbd86c-333f-4274-876e-9edee6d2b2c4",
+      "sourceId": "ae23b198-0524-446d-acba-b90d089ac0a4",
+      "targetId": "8e373344-4dc7-4a4b-aab5-3fcb9af028aa",
+      "relationType": "realization"
+    },
+    {
+      "id": "61356c53-9464-4a5f-830d-0d9c1eb300a1",
+      "sourceId": "2314e00a-f0f1-4e00-9bdf-6497812218be",
+      "targetId": "7d59a98d-2521-4dc8-807e-bf9e48facf89",
+      "relationType": "realization"
+    },
+    {
+      "id": "4906a726-51b3-4979-a372-5845effeaa80",
+      "sourceId": "7d59a98d-2521-4dc8-807e-bf9e48facf89",
+      "targetId": "6fc2387f-9914-43e0-b13c-924897e3fb5f",
+      "relationType": "triggering"
+    }
+  ],
+  "createdAt": "2026-12-21T04:56:57.608Z",
+  "updatedAt": "2026-12-21T04:56:57.608Z"
+}

@@ -473,6 +473,43 @@ CREATE INDEX diagrams_by_name ON diagrams(name COLLATE NOCASE);
 CREATE INDEX diagrams_by_parent ON diagrams(parent_diagram_id);
 ";
 
+/// The table no longer lists the types, so a new one needs no migration: the codec reads and
+/// writes only the types `DiagramTypeId` has.
+const MIGRATION_17: &str = r"
+CREATE TABLE diagrams_17 (
+  id                TEXT PRIMARY KEY,
+  type              TEXT NOT NULL CHECK (length(type) > 0),
+  name              TEXT NOT NULL CHECK (length(name) BETWEEN 1 AND 100),
+  description       TEXT CHECK (description IS NULL OR length(description) <= 1000),
+  colors            TEXT CHECK (colors IS NULL OR json_valid(colors)),
+  content_hash      TEXT NOT NULL,
+  revision          INTEGER NOT NULL DEFAULT 0,
+  next_version      INTEGER NOT NULL DEFAULT 1,
+  created_at        TEXT NOT NULL,
+  updated_at        TEXT NOT NULL,
+  line_weight       TEXT CHECK (line_weight IS NULL OR line_weight IN ('thin', 'medium', 'thick')),
+  parent_diagram_id TEXT REFERENCES diagrams(id) ON DELETE CASCADE,
+  subtype           TEXT CHECK (subtype IS NULL OR length(subtype) > 0),
+  tags              TEXT CHECK (tags IS NULL OR json_valid(tags)),
+  scenes            TEXT CHECK (scenes IS NULL OR json_valid(scenes)),
+  fields            TEXT CHECK (fields IS NULL OR json_valid(fields))
+) STRICT;
+INSERT INTO diagrams_17 (id, type, name, description, colors, content_hash, revision,
+                         next_version, created_at, updated_at, line_weight, parent_diagram_id,
+                         subtype, tags, scenes, fields)
+  SELECT id, type, name, description, colors, content_hash, revision, next_version, created_at,
+         updated_at, line_weight, parent_diagram_id, subtype, tags, scenes, fields
+  FROM diagrams;
+DROP TABLE diagrams;
+ALTER TABLE diagrams_17 RENAME TO diagrams;
+
+CREATE TRIGGER diagrams_type_is_fixed BEFORE UPDATE OF type ON diagrams
+WHEN NEW.type <> OLD.type
+BEGIN SELECT RAISE(ABORT, 'A diagram''s type can''t be changed.'); END;
+CREATE INDEX diagrams_by_name ON diagrams(name COLLATE NOCASE);
+CREATE INDEX diagrams_by_parent ON diagrams(parent_diagram_id);
+";
+
 /// A hash covered a diagram's canvas size where it had one, so the hashes of those diagrams,
 /// and of the versions that kept a size, are worked out again without it, and the versions'
 /// snapshots written without it. A version that matched the diagram still does.
@@ -600,6 +637,7 @@ const MIGRATIONS: &[Migration] = &[
     Migration::up_with_hook(MIGRATION_14, rehash_without_canvas),
     Migration::up(MIGRATION_15),
     Migration::up(MIGRATION_16),
+    Migration::up(MIGRATION_17),
 ];
 
 pub(crate) fn migrations() -> Migrations {

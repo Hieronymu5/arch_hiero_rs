@@ -1,0 +1,83 @@
+{
+  "id": "999f320d-b279-40ca-98c1-17fc790c7381",
+  "name": "AWS - Cost Optimization",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "The design principles of the Cost Optimization pillar of the AWS Well-Architected Framework",
+  "elements": [
+    {
+      "description": "Run systems to deliver business value at the lowest price point",
+      "height": 420,
+      "id": "891d82b5-54bc-4103-a6ee-435517acbbec",
+      "kind": "group",
+      "label": "Cost Optimization",
+      "width": 800,
+      "x": 40,
+      "y": 40,
+      "color": "yellow"
+    },
+    {
+      "color": "grey",
+      "description": "Invest in the capabilities, knowledge, and processes to become a cost-efficient organisation",
+      "height": 140,
+      "id": "8f3afd68-a115-4601-bf0c-0b415353918f",
+      "kind": "block",
+      "label": "Implement cloud financial management",
+      "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
+      "width": 240,
+      "x": 60,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Pay only for the computing resources you use, and scale them with business needs",
+      "height": 140,
+      "id": "61b01bed-f343-4460-88f4-424d5b0660f7",
+      "kind": "block",
+      "label": "Adopt a consumption model",
+      "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
+      "width": 240,
+      "x": 320,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Measure the business output of the workload and the costs of delivering it",
+      "height": 140,
+      "id": "cc881222-7bec-482f-bcf6-24cadb67d0e2",
+      "kind": "block",
+      "label": "Measure overall efficiency",
+      "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
+      "width": 240,
+      "x": 580,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Let AWS rack, stack, and power servers, so you focus on customers and projects",
+      "height": 140,
+      "id": "9c1a8f05-64f4-45d4-845a-faa6d9efa1ea",
+      "kind": "block",
+      "label": "Stop spending money on undifferentiated heavy lifting",
+      "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
+      "width": 240,
+      "x": 60,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Identify the cost and usage of workloads and attribute them to their owners",
+      "height": 140,
+      "id": "5978fcd2-2199-48d7-aa0b-f70ba0ac9b49",
+      "kind": "block",
+      "label": "Analyze and attribute expenditure",
+      "parentId": "891d82b5-54bc-4103-a6ee-435517acbbec",
+      "width": 240,
+      "x": 320,
+      "y": 300
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-11-16T09:00:00.000Z",
+  "updatedAt": "2026-11-16T09:00:00.000Z"
+}

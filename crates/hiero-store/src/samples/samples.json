@@ -1,0 +1,479 @@
+{
+  "id": "1e7d8560-be7a-43e4-8718-6818d248de20",
+  "name": "Samples",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "Every sample diagram, by kind: open a block to see its diagram",
+  "createdAt": "2026-12-16T16:34:45.689Z",
+  "updatedAt": "2026-12-16T17:24:06.156Z",
+  "elements": [
+    {
+      "height": 180,
+      "id": "32286413-48fe-48a3-917e-6c9a9f24a468",
+      "kind": "group",
+      "label": "Conceptual",
+      "width": 900,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "description": "Conceptual",
+      "height": 100,
+      "id": "25e24fd8-a2fc-4930-8e95-16db81bf52bc",
+      "kind": "block",
+      "label": "Arch Hiero - MCP Capabilities",
+      "parentId": "32286413-48fe-48a3-917e-6c9a9f24a468",
+      "width": 200,
+      "x": 60,
+      "y": 100,
+      "subDiagramId": "01f93d16-5581-4cb9-a7db-6449f0e9dfe7",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Phased scenes, tags, and perspectives on a conceptual diagram.",
+          "value": "Scenes"
+        },
+        {
+          "name": "Audience",
+          "description": "Illustrates agent tooling evolution for architects.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "description": "Conceptual - High Level",
+      "height": 100,
+      "id": "a98205b7-a555-41a5-9499-118e662110fe",
+      "kind": "block",
+      "label": "Enterprise Architecture Overview",
+      "parentId": "32286413-48fe-48a3-917e-6c9a9f24a468",
+      "width": 200,
+      "x": 280,
+      "y": 100,
+      "subDiagramId": "7227e761-2cae-4c0a-b99c-aa62a897a467",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "High-level landscape with Security, Cloud Maturity, and Ownership views.",
+          "value": "Perspectives"
+        },
+        {
+          "name": "Audience",
+          "description": "Enterprise-wide capability map for leadership and stakeholders.",
+          "value": "Executive"
+        }
+      ]
+    },
+    {
+      "description": "Conceptual - High Level",
+      "height": 100,
+      "id": "782c3259-98b6-4833-ba7b-9fba2652bb0c",
+      "kind": "block",
+      "label": "AWS - Well-Architected Framework",
+      "parentId": "32286413-48fe-48a3-917e-6c9a9f24a468",
+      "width": 200,
+      "x": 500,
+      "y": 100,
+      "subDiagramId": "e23201c3-4522-40b0-b7ee-35451e5bad97",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Drills down into six pillar sub-diagrams with perspectives.",
+          "value": "Drill-Down"
+        },
+        {
+          "name": "Audience",
+          "description": "Cloud governance pillars for leadership and review boards.",
+          "value": "Executive"
+        }
+      ]
+    },
+    {
+      "height": 180,
+      "id": "18db11f5-8a2a-4291-9e00-67cab0718dcb",
+      "kind": "group",
+      "label": "Infrastructure",
+      "width": 460,
+      "x": 980,
+      "y": 40
+    },
+    {
+      "color": "yellow",
+      "description": "Physical",
+      "height": 100,
+      "id": "ee813422-102e-493a-bc89-500f9fddaf1f",
+      "kind": "block",
+      "label": "Website Example - Active - Active",
+      "parentId": "18db11f5-8a2a-4291-9e00-67cab0718dcb",
+      "width": 200,
+      "x": 1000,
+      "y": 100,
+      "subDiagramId": "d1a6a000-0000-4000-8000-000000000003",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Physical topology with Security, Availability, and Capacity views.",
+          "value": "Perspectives"
+        },
+        {
+          "name": "Audience",
+          "description": "Network zones, failover, and routing for infrastructure teams.",
+          "value": "Operations"
+        }
+      ]
+    },
+    {
+      "color": "yellow",
+      "description": "Deployed Component",
+      "height": 100,
+      "id": "d6b09167-bb63-4458-8fe9-b0c8319a02df",
+      "kind": "block",
+      "label": "Standard 3 -Tier Application",
+      "parentId": "18db11f5-8a2a-4291-9e00-67cab0718dcb",
+      "width": 200,
+      "x": 1220,
+      "y": 100,
+      "subDiagramId": "d1a6a000-0000-4000-8000-000000000002",
+      "perspectives": [
+        {
+          "name": "Audience",
+          "description": "Runtime tiers and tech stack for operations and platform teams.",
+          "value": "Operations"
+        }
+      ]
+    },
+    {
+      "height": 180,
+      "id": "5e995809-2b07-4595-b400-e7f6967aebb8",
+      "kind": "group",
+      "label": "C4",
+      "width": 900,
+      "x": 40,
+      "y": 260
+    },
+    {
+      "color": "green",
+      "description": "C4 - Context",
+      "height": 100,
+      "id": "60854064-7e0d-4592-9414-0acc5834f017",
+      "kind": "block",
+      "label": "Arch Hiero - System Context",
+      "parentId": "5e995809-2b07-4595-b400-e7f6967aebb8",
+      "width": 200,
+      "x": 60,
+      "y": 320,
+      "subDiagramId": "6edb8f79-4665-4909-a41d-4100ea2645ec",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Drills down into Container and MCP Component C4 views.",
+          "value": "Drill-Down"
+        },
+        {
+          "name": "Audience",
+          "description": "System boundaries and external dependencies for architects.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "color": "green",
+      "description": "C4 - Container",
+      "height": 100,
+      "id": "8bf7c766-5ee6-45ef-9e7c-11a16626b041",
+      "kind": "block",
+      "label": "Arch Hiero - Containers",
+      "parentId": "5e995809-2b07-4595-b400-e7f6967aebb8",
+      "width": 200,
+      "x": 280,
+      "y": 320,
+      "subDiagramId": "496d9b78-92ff-47aa-99e6-6cbd53e4792a",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Drills down from MCP Server into its internal components.",
+          "value": "Drill-Down"
+        },
+        {
+          "name": "Audience",
+          "description": "Runtime containers and responsibilities for architects.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "color": "green",
+      "description": "C4 - Component",
+      "height": 100,
+      "id": "d3045dfc-0847-43eb-8d07-cd95e008f36c",
+      "kind": "block",
+      "label": "Arch Hiero - MCP Server Components",
+      "parentId": "5e995809-2b07-4595-b400-e7f6967aebb8",
+      "width": 200,
+      "x": 500,
+      "y": 320,
+      "subDiagramId": "bd8859de-479a-4f6a-bb25-4f5b6f385668",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Component view with Reliability and Extensibility perspectives.",
+          "value": "Perspectives"
+        },
+        {
+          "name": "Audience",
+          "description": "Internal module responsibilities for implementation engineers.",
+          "value": "Engineer"
+        }
+      ]
+    },
+    {
+      "height": 180,
+      "id": "6364247d-11db-4153-8c99-99beb1afcd68",
+      "kind": "group",
+      "label": "Behaviour",
+      "width": 460,
+      "x": 980,
+      "y": 260
+    },
+    {
+      "description": "Flowchart",
+      "height": 100,
+      "id": "93bb0ed6-3de2-42e6-bc07-c6b2dfef9c4c",
+      "kind": "block",
+      "label": "Online Order",
+      "parentId": "6364247d-11db-4153-8c99-99beb1afcd68",
+      "width": 200,
+      "x": 1000,
+      "y": 320,
+      "subDiagramId": "9b3806fa-ee9a-4f98-b119-e4700408da16",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Step-by-step flowchart scenes across swimlanes.",
+          "value": "Scenes"
+        },
+        {
+          "name": "Audience",
+          "description": "Order fulfillment workflow for engineers and analysts.",
+          "value": "Engineer"
+        }
+      ]
+    },
+    {
+      "description": "Sequence",
+      "height": 100,
+      "id": "36c66195-f4d0-49b5-a140-07bea0689f41",
+      "kind": "block",
+      "label": "OAuth 2.0 Login",
+      "parentId": "6364247d-11db-4153-8c99-99beb1afcd68",
+      "width": 200,
+      "x": 1220,
+      "y": 320,
+      "subDiagramId": "0240ea75-79b5-4c66-88ca-a8f3f45338f9",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Message-by-message sequence diagram scenes.",
+          "value": "Scenes"
+        },
+        {
+          "name": "Audience",
+          "description": "Detailed OAuth 2.0 token exchange for developers.",
+          "value": "Engineer"
+        }
+      ]
+    },
+    {
+      "id": "0aa008c5-324c-458f-b901-21bdb78cded4",
+      "kind": "block",
+      "label": "Travel Agent",
+      "parentId": "32286413-48fe-48a3-917e-6c9a9f24a468",
+      "subDiagramId": "a33ab46b-a5bc-4c27-905b-6146928bdf1c",
+      "description": "Conceptual",
+      "x": 720,
+      "y": 100,
+      "width": 200,
+      "height": 100,
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Multi-stage trip scenes, domains, and perspectives.",
+          "value": "Scenes"
+        },
+        {
+          "name": "Audience",
+          "description": "End-to-end customer journey for business and architecture teams.",
+          "value": "Executive"
+        }
+      ]
+    },
+    {
+      "color": "green",
+      "description": "C4 Model",
+      "height": 100,
+      "id": "b1a6a000-0000-4000-8000-000000000004",
+      "kind": "block",
+      "label": "Bakery & Coffee Shop",
+      "parentId": "5e995809-2b07-4595-b400-e7f6967aebb8",
+      "width": 200,
+      "x": 720,
+      "y": 320,
+      "subDiagramId": "d1a6a000-0000-4000-8000-000000000004",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Full Structurizr C4 workspace with five views and three perspectives.",
+          "value": "C4 Model"
+        },
+        {
+          "name": "Audience",
+          "description": "Multi-view architecture model spanning context to deployment.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000006",
+      "kind": "group",
+      "label": "ArchiMate",
+      "x": 40,
+      "y": 480,
+      "width": 900,
+      "height": 180
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000007",
+      "kind": "block",
+      "label": "ArchiMate - Bakery & Coffee Shop",
+      "description": "ArchiMate 4",
+      "parentId": "d1a6a000-0000-4000-8000-000000000006",
+      "x": 60,
+      "y": 540,
+      "width": 200,
+      "height": 100,
+      "color": "red",
+      "subDiagramId": "d1a6a000-0000-4000-8000-000000000005",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Seven ArchiMate domains in layers, with domain letters.",
+          "value": "Layers"
+        },
+        {
+          "name": "Audience",
+          "description": "Enterprise view from motivation to migration for architects.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000009",
+      "kind": "block",
+      "label": "ArchiMate - Insurance (Policy & Claims)",
+      "description": "ArchiMate 4",
+      "parentId": "d1a6a000-0000-4000-8000-000000000006",
+      "x": 280,
+      "y": 540,
+      "width": 200,
+      "height": 100,
+      "color": "red",
+      "subDiagramId": "d1a6a000-0000-4000-8000-000000000008",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Relationship-to-relationship association, multiplicity, and five layered domains with nested nodes.",
+          "value": "Layers"
+        },
+        {
+          "name": "Audience",
+          "description": "ArchiSurance-style policy and claims view for enterprise architects.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-00000000000b",
+      "kind": "block",
+      "label": "ArchiMate - Billing & Accounting",
+      "description": "ArchiMate 4",
+      "parentId": "d1a6a000-0000-4000-8000-000000000006",
+      "x": 500,
+      "y": 540,
+      "width": 200,
+      "height": 100,
+      "color": "red",
+      "subDiagramId": "d1a6a000-0000-4000-8000-00000000000a",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Five domains from motivation and Quote to Cash strategy down to ledger infrastructure.",
+          "value": "Layers"
+        },
+        {
+          "name": "Audience",
+          "description": "End-to-end financial traceability across business, apps, and tech for architects.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-00000000000d",
+      "kind": "block",
+      "label": "ArchiMate - E-Commerce Platform",
+      "description": "ArchiMate 4",
+      "parentId": "d1a6a000-0000-4000-8000-000000000006",
+      "x": 720,
+      "y": 540,
+      "width": 200,
+      "height": 100,
+      "color": "red",
+      "subDiagramId": "d1a6a000-0000-4000-8000-00000000000c",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Orders, payments, physical fulfillment, and phased implementation rollout.",
+          "value": "Layers"
+        },
+        {
+          "name": "Audience",
+          "description": "Commerce architecture and migration roadmap for enterprise architects.",
+          "value": "Architect"
+        }
+      ]
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-00000000000f",
+      "kind": "group",
+      "label": "Data",
+      "x": 980,
+      "y": 480,
+      "width": 460,
+      "height": 180
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000010",
+      "kind": "block",
+      "label": "ERD - Bakery & Coffee Shop",
+      "description": "Entity Relationship",
+      "parentId": "d1a6a000-0000-4000-8000-00000000000f",
+      "x": 1000,
+      "y": 540,
+      "width": 200,
+      "height": 100,
+      "subDiagramId": "d1a6a000-0000-4000-8000-00000000000e",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Tables with primary and foreign keys, a view, and crow’s foot relationships.",
+          "value": "Keys"
+        },
+        {
+          "name": "Audience",
+          "description": "The data behind orders, menu, and stock for engineers and analysts.",
+          "value": "Engineer"
+        }
+      ]
+    }
+  ],
+  "connections": []
+}

@@ -1,0 +1,132 @@
+{
+  "id": "6edb8f79-4665-4909-a41d-4100ea2645ec",
+  "name": "Arch Hiero - System Context",
+  "type": "c4",
+  "lineWeight": "medium",
+  "description": "Arch Hiero, the people who use it, and the systems it works with",
+  "elements": [
+    {
+      "id": "9ffe1572-e9fd-45f7-a216-ef00ffa496f7",
+      "kind": "person",
+      "label": "Software Architect",
+      "x": 500,
+      "y": 40,
+      "description": "Designs systems and records them as diagrams.",
+      "perspectives": [
+        {
+          "name": "Data Ownership",
+          "description": "Owns diagram authoring, review, and repository publishing.",
+          "value": "Author"
+        }
+      ]
+    },
+    {
+      "id": "0991b605-040b-43fc-9871-b36eee94cd37",
+      "kind": "system",
+      "label": "Arch Hiero",
+      "x": 300,
+      "y": 320,
+      "description": "Desktop app for drawing architecture diagrams.",
+      "subDiagramId": "496d9b78-92ff-47aa-99e6-6cbd53e4792a",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Runs locally on the workstation with no required cloud telemetry.",
+          "value": "Local-First"
+        },
+        {
+          "name": "Data Ownership",
+          "description": "Holds editable working diagrams and exports portable JSON/SVG.",
+          "value": "Working Copy"
+        }
+      ]
+    },
+    {
+      "id": "4e715f11-a28f-4b40-a4fb-6e1a1c58d490",
+      "kind": "system",
+      "label": "Claude Code",
+      "x": 700,
+      "y": 320,
+      "description": "Agentic coding tool that draws diagrams for its user.",
+      "color": "red",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Interacts with diagrams only through explicit MCP tool permissions.",
+          "value": "Sandboxed"
+        }
+      ]
+    },
+    {
+      "id": "0385edf7-24f9-4ae9-a74f-425558fc35c6",
+      "kind": "system",
+      "label": "draw.io",
+      "x": 120,
+      "y": 600,
+      "description": "Diagram editor that opens exported diagrams.",
+      "color": "red",
+      "perspectives": [
+        {
+          "name": "Data Ownership",
+          "description": "Opens exported .drawio XML for ad-hoc presentation tweaks.",
+          "value": "Export Target"
+        }
+      ]
+    },
+    {
+      "id": "f3c8af9f-67d5-49dd-89a0-9a6e28e502a4",
+      "kind": "system",
+      "label": "Architecture Repository",
+      "x": 480,
+      "y": 600,
+      "description": "Keeps the organisation's approved diagrams.",
+      "color": "orange",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Protected branches and pull-request approvals guard releases.",
+          "value": "Git RBAC"
+        },
+        {
+          "name": "Data Ownership",
+          "description": "Versioned system of record for approved architecture diagrams.",
+          "value": "Source of Truth"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "261375d9-3698-450b-9b4f-2fdb7aa22379",
+      "sourceId": "9ffe1572-e9fd-45f7-a216-ef00ffa496f7",
+      "targetId": "0991b605-040b-43fc-9871-b36eee94cd37",
+      "description": "Draws and reviews diagrams using"
+    },
+    {
+      "id": "2483feaf-8f8d-40d8-acf0-3520253cda31",
+      "sourceId": "9ffe1572-e9fd-45f7-a216-ef00ffa496f7",
+      "targetId": "4e715f11-a28f-4b40-a4fb-6e1a1c58d490",
+      "description": "Asks for diagrams using"
+    },
+    {
+      "id": "f9b2edbf-7339-46e3-b8c3-a046875fb7b2",
+      "sourceId": "4e715f11-a28f-4b40-a4fb-6e1a1c58d490",
+      "targetId": "0991b605-040b-43fc-9871-b36eee94cd37",
+      "description": "Edits diagrams through"
+    },
+    {
+      "id": "4cc5ca8c-5356-435e-b6e5-5cf212e9a5b4",
+      "sourceId": "0991b605-040b-43fc-9871-b36eee94cd37",
+      "targetId": "0385edf7-24f9-4ae9-a74f-425558fc35c6",
+      "description": "Exports diagrams to"
+    },
+    {
+      "id": "33b26118-566a-4db2-b5ed-485630e620c0",
+      "sourceId": "0991b605-040b-43fc-9871-b36eee94cd37",
+      "targetId": "f3c8af9f-67d5-49dd-89a0-9a6e28e502a4",
+      "description": "Publishes diagrams to"
+    }
+  ],
+  "createdAt": "2026-11-02T09:00:00.000Z",
+  "updatedAt": "2026-11-02T09:00:00.000Z"
+}

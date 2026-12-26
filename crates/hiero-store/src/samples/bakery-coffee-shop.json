@@ -1,0 +1,3153 @@
+{
+  "type": "c4-model",
+  "name": "Bakery & Coffee Shop",
+  "workspace": {
+    "name": "Bakery & Coffee Shop",
+    "description": "3-tier storefront and web ordering platform for a bakery and coffee shop, deployed across two data centers with network security zones.",
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "Customer",
+          "description": "Browses the menu and places bakery and coffee orders for pickup or delivery.",
+          "tags": "Element,Person",
+          "properties": {
+            "structurizr.dsl.identifier": "customer"
+          },
+          "relationships": [
+            {
+              "id": "16",
+              "sourceId": "1",
+              "destinationId": "3",
+              "description": "Browses menu and orders food and drinks using",
+              "technology": "HTTPS",
+              "tags": "Relationship"
+            },
+            {
+              "id": "20",
+              "sourceId": "1",
+              "destinationId": "4",
+              "description": "Browses storefront and orders via web browser using",
+              "technology": "HTTPS",
+              "tags": "Relationship"
+            },
+            {
+              "id": "21",
+              "sourceId": "1",
+              "destinationId": "5",
+              "description": "Customizes and places orders via phone app using",
+              "technology": "HTTPS",
+              "tags": "Relationship"
+            }
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Employee",
+          "description": "Baristas and store staff who manage incoming orders, menus, and storefront ops.",
+          "tags": "Element,Person",
+          "properties": {
+            "structurizr.dsl.identifier": "employee"
+          },
+          "relationships": [
+            {
+              "id": "17",
+              "sourceId": "2",
+              "destinationId": "3",
+              "description": "Manages orders, menu, and storefront operations using",
+              "technology": "HTTPS",
+              "tags": "Relationship"
+            },
+            {
+              "id": "22",
+              "sourceId": "2",
+              "destinationId": "4",
+              "description": "Manages orders and storefront via web browser using",
+              "technology": "HTTPS",
+              "tags": "Relationship"
+            }
+          ]
+        }
+      ],
+      "softwareSystems": [
+        {
+          "id": "3",
+          "name": "Bakery & Coffee Shop",
+          "description": "3-tier storefront and ordering platform for customers and shop employees.",
+          "tags": "Element,Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "bakery"
+          },
+          "relationships": [
+            {
+              "id": "18",
+              "sourceId": "3",
+              "destinationId": "14",
+              "description": "Processes customer payments and refunds via",
+              "technology": "HTTPS/REST",
+              "tags": "Relationship"
+            },
+            {
+              "id": "19",
+              "sourceId": "3",
+              "destinationId": "15",
+              "description": "Syncs daily sales and tax entries to",
+              "technology": "HTTPS/REST",
+              "tags": "Relationship"
+            }
+          ],
+          "containers": [
+            {
+              "id": "4",
+              "name": "Static Web Front End",
+              "description": "Serves the storefront, online ordering UI, and employee portal.",
+              "tags": "Element,Container,Web Browser",
+              "properties": {
+                "structurizr.dsl.identifier": "bakery.webApp"
+              },
+              "relationships": [
+                {
+                  "id": "23",
+                  "sourceId": "4",
+                  "destinationId": "6",
+                  "description": "Makes API calls to",
+                  "technology": "JSON/HTTPS",
+                  "tags": "Relationship"
+                },
+                {
+                  "id": "28",
+                  "sourceId": "4",
+                  "destinationId": "7",
+                  "description": "Fetches menu and specials from",
+                  "technology": "JSON/HTTPS",
+                  "tags": "Relationship"
+                },
+                {
+                  "id": "29",
+                  "sourceId": "4",
+                  "destinationId": "8",
+                  "description": "Submits orders and updates status via",
+                  "technology": "JSON/HTTPS",
+                  "tags": "Relationship"
+                }
+              ],
+              "technology": "Angular / HTML, CSS, JS",
+              "perspectives": [
+                {
+                  "name": "DR Pattern",
+                  "value": "Active - Active",
+                  "description": "Served from both East and West web tiers."
+                },
+                {
+                  "name": "RPO",
+                  "value": "0 (Stateless)",
+                  "description": "Static bundle rebuilt from source control."
+                },
+                {
+                  "name": "RTO",
+                  "value": "< 5 min",
+                  "description": "Stateless container recovery."
+                },
+                {
+                  "name": "Availability Requirement",
+                  "value": "99.99%",
+                  "description": "Redundant storefront delivery."
+                },
+                {
+                  "name": "Lifecycle Status",
+                  "value": "Live",
+                  "description": "Active production web application."
+                },
+                {
+                  "name": "Authentication",
+                  "value": "OAuth 2.0",
+                  "description": "Authorization Code + PKCE sign-in flow."
+                },
+                {
+                  "name": "Authorization",
+                  "value": "RBAC",
+                  "description": "Role-gated customer and employee routes."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "TLS 1.3 / ECDHE",
+                  "description": "HTTPS-only with HSTS and TLS 1.3."
+                },
+                {
+                  "name": "Compliance",
+                  "value": "PCI",
+                  "description": "Hosts tokenized payment checkout UI."
+                },
+                {
+                  "name": "Deployment Model",
+                  "value": "Container",
+                  "description": "Containerized NGINX static asset servers."
+                }
+              ]
+            },
+            {
+              "id": "5",
+              "name": "Mobile Ordering App",
+              "description": "Native phone app for customers to customize drinks, pastries, and order.",
+              "tags": "Element,Container,Mobile Device",
+              "properties": {
+                "structurizr.dsl.identifier": "bakery.mobileApp"
+              },
+              "relationships": [
+                {
+                  "id": "24",
+                  "sourceId": "5",
+                  "destinationId": "6",
+                  "description": "Makes API calls to",
+                  "technology": "JSON/HTTPS",
+                  "tags": "Relationship"
+                },
+                {
+                  "id": "30",
+                  "sourceId": "5",
+                  "destinationId": "7",
+                  "description": "Fetches menu and specials from",
+                  "technology": "JSON/HTTPS",
+                  "tags": "Relationship"
+                },
+                {
+                  "id": "31",
+                  "sourceId": "5",
+                  "destinationId": "8",
+                  "description": "Places and tracks orders via",
+                  "technology": "JSON/HTTPS",
+                  "tags": "Relationship"
+                }
+              ],
+              "technology": "iOS & Android",
+              "perspectives": [
+                {
+                  "name": "Availability Requirement",
+                  "value": "99.95%",
+                  "description": "Client availability tied to API uptime."
+                },
+                {
+                  "name": "Lifecycle Status",
+                  "value": "Planned",
+                  "description": "Next-generation mobile ordering release in rollout."
+                },
+                {
+                  "name": "Authentication",
+                  "value": "OAuth 2.0",
+                  "description": "OAuth 2.0 PKCE with biometric token storage."
+                },
+                {
+                  "name": "Authorization",
+                  "value": "Scopes",
+                  "description": "OAuth scopes limited to customer ordering."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "TLS 1.3 / Pinning",
+                  "description": "TLS 1.3 with certificate pinning to ordering API."
+                },
+                {
+                  "name": "Compliance",
+                  "value": "PCI",
+                  "description": "Uses payment SDK tokenization without storing PANs."
+                }
+              ]
+            },
+            {
+              "id": "6",
+              "name": "Middle Tier API",
+              "description": "Processes orders, menu catalog, inventory, payments, and accounting sync.",
+              "tags": "Element,Container,Backend",
+              "properties": {
+                "structurizr.dsl.identifier": "bakery.middleTier"
+              },
+              "relationships": [
+                {
+                  "id": "25",
+                  "sourceId": "6",
+                  "destinationId": "13",
+                  "description": "Reads from and writes to",
+                  "technology": "JDBC/TLS",
+                  "tags": "Relationship"
+                },
+                {
+                  "id": "26",
+                  "sourceId": "6",
+                  "destinationId": "14",
+                  "description": "Processes payments and refunds via",
+                  "technology": "HTTPS/REST",
+                  "tags": "Relationship"
+                },
+                {
+                  "id": "27",
+                  "sourceId": "6",
+                  "destinationId": "15",
+                  "description": "Exports daily sales and ledger entries to",
+                  "technology": "HTTPS/REST",
+                  "tags": "Relationship"
+                }
+              ],
+              "technology": "Java & Spring Boot",
+              "components": [
+                {
+                  "id": "7",
+                  "name": "Storefront Controller",
+                  "description": "Exposes menu catalog, daily specials, and store hours endpoints.",
+                  "tags": "Element,Component",
+                  "properties": {
+                    "structurizr.dsl.identifier": "bakery.middleTier.storefrontController"
+                  },
+                  "relationships": [
+                    {
+                      "id": "32",
+                      "sourceId": "7",
+                      "destinationId": "9",
+                      "description": "Queries menu and stock via",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "technology": "Spring MVC",
+                  "perspectives": [
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.99%",
+                      "description": "Public catalog and menu read endpoints."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Production storefront controller."
+                    },
+                    {
+                      "name": "Authentication",
+                      "value": "JWT",
+                      "description": "Optional JWT for personalized menu pricing."
+                    },
+                    {
+                      "name": "Authorization",
+                      "value": "RBAC",
+                      "description": "Public read; manager role required for edits."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3",
+                      "description": "HTTPS ingress terminated and re-encrypted via mTLS."
+                    }
+                  ]
+                },
+                {
+                  "id": "8",
+                  "name": "Order & POS Controller",
+                  "description": "Handles customer ordering and employee fulfillment endpoints.",
+                  "tags": "Element,Component",
+                  "properties": {
+                    "structurizr.dsl.identifier": "bakery.middleTier.orderController"
+                  },
+                  "relationships": [
+                    {
+                      "id": "33",
+                      "sourceId": "8",
+                      "destinationId": "9",
+                      "description": "Creates and updates orders via",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "technology": "Spring MVC",
+                  "perspectives": [
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.99%",
+                      "description": "High-throughput order and POS submission."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Production order & POS controller."
+                    },
+                    {
+                      "name": "Authentication",
+                      "value": "JWT",
+                      "description": "Requires verified JWT bearer token."
+                    },
+                    {
+                      "name": "Authorization",
+                      "value": "ABAC",
+                      "description": "Attribute-based checks by store location and role."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3",
+                      "description": "Encrypted end-to-end over mTLS / TLS 1.3."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "PCI",
+                      "description": "Receives payment tokens during checkout."
+                    }
+                  ]
+                },
+                {
+                  "id": "9",
+                  "name": "Ordering Service",
+                  "description": "Validates availability, computes totals, and orchestrates orders.",
+                  "tags": "Element,Component",
+                  "properties": {
+                    "structurizr.dsl.identifier": "bakery.middleTier.orderService"
+                  },
+                  "relationships": [
+                    {
+                      "id": "34",
+                      "sourceId": "9",
+                      "destinationId": "10",
+                      "description": "Requests payment capture via",
+                      "tags": "Relationship"
+                    },
+                    {
+                      "id": "35",
+                      "sourceId": "9",
+                      "destinationId": "11",
+                      "description": "Records settled sales via",
+                      "tags": "Relationship"
+                    },
+                    {
+                      "id": "36",
+                      "sourceId": "9",
+                      "destinationId": "12",
+                      "description": "Reads and writes store data via",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "technology": "Spring Service",
+                  "perspectives": [
+                    {
+                      "name": "DR Pattern",
+                      "value": "Active - Active",
+                      "description": "Stateless idempotent order workflow across both sites."
+                    },
+                    {
+                      "name": "RPO",
+                      "value": "< 1 min",
+                      "description": "Transactional persistence per order."
+                    },
+                    {
+                      "name": "RTO",
+                      "value": "< 5 min",
+                      "description": "Recovers automatically with API pod restart."
+                    },
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.99%",
+                      "description": "Core business logic for order fulfillment."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Production ordering domain service."
+                    },
+                    {
+                      "name": "Authorization",
+                      "value": "ABAC",
+                      "description": "Validates order ownership and store attributes."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "SOX / PCI",
+                      "description": "Enforces order totals, refunds, and audit trail."
+                    }
+                  ]
+                },
+                {
+                  "id": "10",
+                  "name": "Payment Client",
+                  "description": "Authorizes, captures, and refunds customer payments.",
+                  "tags": "Element,Component",
+                  "properties": {
+                    "structurizr.dsl.identifier": "bakery.middleTier.paymentClient"
+                  },
+                  "relationships": [
+                    {
+                      "id": "37",
+                      "sourceId": "10",
+                      "destinationId": "14",
+                      "description": "Calls payment API on",
+                      "technology": "HTTPS/REST",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "technology": "REST Client",
+                  "perspectives": [
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.99%",
+                      "description": "Real-time payment authorization adapter."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Production payment client."
+                    },
+                    {
+                      "name": "Authentication",
+                      "value": "OAuth 2.0",
+                      "description": "OAuth 2.0 client credentials to Payment Processor."
+                    },
+                    {
+                      "name": "Authorization",
+                      "value": "Scopes",
+                      "description": "Least-privilege charge and refund scopes."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3 / AES-256-GCM",
+                      "description": "Strict TLS 1.3 outbound cipher suite."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "PCI",
+                      "description": "Handles tokenized payment authorization requests."
+                    }
+                  ]
+                },
+                {
+                  "id": "11",
+                  "name": "Accounting Sync",
+                  "description": "Exports daily sales, taxes, and payout totals to accounting.",
+                  "tags": "Element,Component",
+                  "properties": {
+                    "structurizr.dsl.identifier": "bakery.middleTier.accountingClient"
+                  },
+                  "relationships": [
+                    {
+                      "id": "38",
+                      "sourceId": "11",
+                      "destinationId": "15",
+                      "description": "Posts journal entries to",
+                      "technology": "HTTPS/REST",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "technology": "Scheduled Client",
+                  "perspectives": [
+                    {
+                      "name": "DR Pattern",
+                      "value": "Back-Up and Restore",
+                      "description": "Idempotent nightly batch job safely re-runnable."
+                    },
+                    {
+                      "name": "RPO",
+                      "value": "24 hr",
+                      "description": "Daily ledger export schedule."
+                    },
+                    {
+                      "name": "RTO",
+                      "value": "4 hr",
+                      "description": "Batch window allows delayed replay."
+                    },
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.5%",
+                      "description": "Non-critical scheduled export."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "To Be Retired",
+                      "description": "Will be replaced when migrating off legacy accounting SaaS."
+                    },
+                    {
+                      "name": "Authentication",
+                      "value": "SAML 2.0",
+                      "description": "Federated SAML assertion token exchange."
+                    },
+                    {
+                      "name": "Authorization",
+                      "value": "RBAC",
+                      "description": "Dedicated accounting-exporter service role."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3",
+                      "description": "Encrypted HTTPS export payload."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "SOX",
+                      "description": "Produces daily financial reconciliation entries."
+                    }
+                  ]
+                },
+                {
+                  "id": "12",
+                  "name": "Store Repository",
+                  "description": "Reads and persists menu, order, and employee shift records.",
+                  "tags": "Element,Component",
+                  "properties": {
+                    "structurizr.dsl.identifier": "bakery.middleTier.dataRepo"
+                  },
+                  "relationships": [
+                    {
+                      "id": "39",
+                      "sourceId": "12",
+                      "destinationId": "13",
+                      "description": "Reads from and writes to",
+                      "technology": "JDBC/TLS",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "technology": "Spring Data JPA",
+                  "perspectives": [
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.99%",
+                      "description": "Core persistence gateway for all order operations."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Production JPA repository layer."
+                    },
+                    {
+                      "name": "Authentication",
+                      "value": "Credentials",
+                      "description": "Authenticates to PostgreSQL with rotated credentials."
+                    },
+                    {
+                      "name": "Authorization",
+                      "value": "RBAC",
+                      "description": "Uses least-privilege DML database role."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3 / AES-256",
+                      "description": "Enforces JDBC over TLS 1.3 to encrypted tablespaces."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "SOX / PCI",
+                      "description": "Reads and writes audited financial order records."
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "DR Pattern",
+                  "value": "Active - Active",
+                  "description": "Active Kubernetes deployments in East and West."
+                },
+                {
+                  "name": "RPO",
+                  "value": "< 1 min",
+                  "description": "Stateless API backed by replicated PostgreSQL."
+                },
+                {
+                  "name": "RTO",
+                  "value": "< 5 min",
+                  "description": "Automated pod rescheduling and regional failover."
+                },
+                {
+                  "name": "Availability Requirement",
+                  "value": "99.99%",
+                  "description": "Core ordering and POS API uptime target."
+                },
+                {
+                  "name": "Lifecycle Status",
+                  "value": "Live",
+                  "description": "Active production middle-tier API."
+                },
+                {
+                  "name": "Authentication",
+                  "value": "JWT",
+                  "description": "Verifies short-lived signed JWT access tokens."
+                },
+                {
+                  "name": "Authorization",
+                  "value": "RBAC",
+                  "description": "Enforces customer, staff, and admin roles."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "mTLS / TLS 1.3",
+                  "description": "Mutual TLS 1.3 between reverse proxy and API pods."
+                },
+                {
+                  "name": "Compliance",
+                  "value": "SOX / PCI",
+                  "description": "Orchestrates payments and financial order state."
+                },
+                {
+                  "name": "Deployment Model",
+                  "value": "Container",
+                  "description": "Spring Boot containers on Kubernetes."
+                }
+              ]
+            },
+            {
+              "id": "13",
+              "name": "Database",
+              "description": "Stores menu catalog, orders, customer accounts, inventory, and staff data.",
+              "tags": "Element,Container,Database",
+              "properties": {
+                "structurizr.dsl.identifier": "bakery.database"
+              },
+              "technology": "PostgreSQL",
+              "perspectives": [
+                {
+                  "name": "DR Pattern",
+                  "value": "Active - Active",
+                  "description": "Cross-region PostgreSQL streaming replication."
+                },
+                {
+                  "name": "RPO",
+                  "value": "< 1 min",
+                  "description": "Continuous WAL streaming across data centers."
+                },
+                {
+                  "name": "RTO",
+                  "value": "< 5 min",
+                  "description": "Automated standby promotion on site failure."
+                },
+                {
+                  "name": "Availability Requirement",
+                  "value": "99.99%",
+                  "description": "HA database cluster across regions."
+                },
+                {
+                  "name": "Lifecycle Status",
+                  "value": "Live",
+                  "description": "Primary production relational store."
+                },
+                {
+                  "name": "Authentication",
+                  "value": "Credentials",
+                  "description": "Vault-rotated database service credentials."
+                },
+                {
+                  "name": "Authorization",
+                  "value": "RBAC",
+                  "description": "Least-privilege PostgreSQL schema roles."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "AES-256 / TDE",
+                  "description": "AES-256 encryption at rest and TLS 1.3 JDBC connections."
+                },
+                {
+                  "name": "Compliance",
+                  "value": "SOX / PCI",
+                  "description": "Stores audited sales ledger and order history."
+                },
+                {
+                  "name": "Deployment Model",
+                  "value": "Bare Metal",
+                  "description": "Dedicated bare-metal PostgreSQL nodes."
+                }
+              ]
+            }
+          ],
+          "perspectives": [
+            {
+              "name": "DR Pattern",
+              "value": "Active - Active",
+              "description": "Runs concurrently across East and West data centers."
+            },
+            {
+              "name": "RPO",
+              "value": "< 1 min",
+              "description": "Continuous cross-region database replication."
+            },
+            {
+              "name": "RTO",
+              "value": "< 5 min",
+              "description": "Automated Geo-DNS failover between data centers."
+            },
+            {
+              "name": "Availability Requirement",
+              "value": "99.99%",
+              "description": "Multi-region storefront and ordering availability target."
+            },
+            {
+              "name": "Lifecycle Status",
+              "value": "Live",
+              "description": "Core production platform."
+            },
+            {
+              "name": "Authentication",
+              "value": "OAuth 2.0",
+              "description": "Customer and employee SSO via OAuth 2.0 / OIDC."
+            },
+            {
+              "name": "Authorization",
+              "value": "RBAC",
+              "description": "Customer, barista, and manager role separation."
+            },
+            {
+              "name": "Encryption",
+              "value": "TLS 1.3 / AES-256",
+              "description": "TLS 1.3 in transit and AES-256 encryption at rest."
+            },
+            {
+              "name": "Compliance",
+              "value": "SOX / PCI",
+              "description": "Processes card payments and financial order records."
+            }
+          ]
+        },
+        {
+          "id": "14",
+          "name": "Payment Processor",
+          "description": "Authorizes and settles card and digital wallet payments and refunds.",
+          "tags": "Element,Software System,Red",
+          "properties": {
+            "structurizr.dsl.identifier": "payment"
+          },
+          "perspectives": [
+            {
+              "name": "DR Pattern",
+              "value": "Active - Active",
+              "description": "Multi-region managed SaaS payment gateway."
+            },
+            {
+              "name": "RPO",
+              "value": "0 (Sync)",
+              "description": "Synchronous ledger commit per payment transaction."
+            },
+            {
+              "name": "RTO",
+              "value": "< 1 min",
+              "description": "Provider-managed instant regional failover."
+            },
+            {
+              "name": "Availability Requirement",
+              "value": "99.99%",
+              "description": "Contractual payment gateway uptime SLA."
+            },
+            {
+              "name": "Lifecycle Status",
+              "value": "Live",
+              "description": "Active external payment processor."
+            },
+            {
+              "name": "Authentication",
+              "value": "OAuth 2.0",
+              "description": "Client credentials OAuth 2.0 token exchange."
+            },
+            {
+              "name": "Authorization",
+              "value": "Scopes",
+              "description": "Scoped charge and refund API permissions."
+            },
+            {
+              "name": "Encryption",
+              "value": "TLS 1.3 / AES-256-GCM",
+              "description": "TLS 1.3 transport and tokenized card vaulting."
+            },
+            {
+              "name": "Compliance",
+              "value": "PCI",
+              "description": "PCI DSS Level 1 certified processor."
+            }
+          ]
+        },
+        {
+          "id": "15",
+          "name": "Accounting Solution",
+          "description": "Records daily sales, tax summaries, invoices, and bank reconciliation.",
+          "tags": "Element,Software System,Red",
+          "properties": {
+            "structurizr.dsl.identifier": "accounting"
+          },
+          "perspectives": [
+            {
+              "name": "DR Pattern",
+              "value": "Warm Stand-By",
+              "description": "Vendor-managed standby region for nightly batch sync."
+            },
+            {
+              "name": "RPO",
+              "value": "1 hr",
+              "description": "Hourly replicated accounting backups."
+            },
+            {
+              "name": "RTO",
+              "value": "4 hr",
+              "description": "Non-real-time batch recovery target."
+            },
+            {
+              "name": "Availability Requirement",
+              "value": "99.5%",
+              "description": "Business-hours availability SLA for ledger sync."
+            },
+            {
+              "name": "Lifecycle Status",
+              "value": "To Be Retired",
+              "description": "Legacy accounting SaaS scheduled for ERP replacement."
+            },
+            {
+              "name": "Authentication",
+              "value": "SAML 2.0",
+              "description": "Federated SAML 2.0 SSO for finance users and service integration."
+            },
+            {
+              "name": "Authorization",
+              "value": "RBAC",
+              "description": "Role-based ledger write and audit permissions."
+            },
+            {
+              "name": "Encryption",
+              "value": "TLS 1.3 / AES-256",
+              "description": "Encrypted API ingestion and encrypted ledger storage."
+            },
+            {
+              "name": "Compliance",
+              "value": "SOX",
+              "description": "System of record for financial reporting and tax audits."
+            }
+          ]
+        }
+      ],
+      "deploymentNodes": [
+        {
+          "id": "40",
+          "name": "User Devices",
+          "description": "Customer and employee client devices.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "production.userDevices"
+          },
+          "environment": "Production",
+          "instances": "1",
+          "children": [
+            {
+              "id": "42",
+              "name": "Customer Phone",
+              "tags": "Element,Deployment Node",
+              "properties": {
+                "structurizr.dsl.identifier": "production.userDevices.customerPhone"
+              },
+              "environment": "Production",
+              "technology": "iOS / Android",
+              "instances": "1",
+              "containerInstances": [
+                {
+                  "id": "43",
+                  "tags": "Container Instance",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.userDevices.customerPhone.mobileInst"
+                  },
+                  "relationships": [
+                    {
+                      "id": "54",
+                      "sourceId": "43",
+                      "destinationId": "53",
+                      "description": "Makes API calls to",
+                      "technology": "JSON/HTTPS",
+                      "linkedRelationshipId": "24"
+                    },
+                    {
+                      "id": "68",
+                      "sourceId": "43",
+                      "destinationId": "67",
+                      "description": "Makes API calls to",
+                      "technology": "JSON/HTTPS",
+                      "linkedRelationshipId": "24"
+                    },
+                    {
+                      "id": "85",
+                      "sourceId": "43",
+                      "destinationId": "45",
+                      "description": "Calls ordering API via",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "environment": "Production",
+                  "instanceId": 1,
+                  "deploymentGroups": [
+                    "Data Center 1",
+                    "Data Center 2"
+                  ],
+                  "containerId": "5"
+                }
+              ]
+            }
+          ],
+          "infrastructureNodes": [
+            {
+              "id": "41",
+              "name": "Web Browser",
+              "description": "Customer and employee browser client.",
+              "tags": "Element,Infrastructure Node,Web Browser,Grey",
+              "properties": {
+                "structurizr.dsl.identifier": "production.userDevices.webBrowser"
+              },
+              "relationships": [
+                {
+                  "id": "84",
+                  "sourceId": "41",
+                  "destinationId": "45",
+                  "description": "Requests storefront & portal via",
+                  "technology": "HTTPS",
+                  "tags": "Relationship"
+                }
+              ],
+              "environment": "Production",
+              "technology": "Chrome / Safari / Edge"
+            }
+          ]
+        },
+        {
+          "id": "44",
+          "name": "Global Edge",
+          "description": "Geo-DNS and global load balancing.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "production.edge"
+          },
+          "environment": "Production",
+          "technology": "Cloudflare / GSLB",
+          "instances": "1",
+          "infrastructureNodes": [
+            {
+              "id": "45",
+              "name": "Global Traffic Manager",
+              "description": "Distributes requests across active data centers.",
+              "tags": "Element,Infrastructure Node,Load Balancer",
+              "properties": {
+                "structurizr.dsl.identifier": "production.edge.gtm"
+              },
+              "relationships": [
+                {
+                  "id": "86",
+                  "sourceId": "45",
+                  "destinationId": "48",
+                  "description": "Routes traffic to",
+                  "technology": "HTTPS",
+                  "tags": "Relationship"
+                },
+                {
+                  "id": "87",
+                  "sourceId": "45",
+                  "destinationId": "62",
+                  "description": "Routes traffic to",
+                  "technology": "HTTPS",
+                  "tags": "Relationship"
+                }
+              ],
+              "environment": "Production",
+              "technology": "Geo-DNS & WAF",
+              "perspectives": [
+                {
+                  "name": "DR Pattern",
+                  "value": "Active - Active",
+                  "description": "Geo-DNS health-checked routing between East and West."
+                },
+                {
+                  "name": "RPO",
+                  "value": "0 (Stateless)",
+                  "description": "Stateless edge routing."
+                },
+                {
+                  "name": "RTO",
+                  "value": "< 1 min",
+                  "description": "Sub-minute DNS failover on health-check failure."
+                },
+                {
+                  "name": "Availability Requirement",
+                  "value": "99.99%",
+                  "description": "Global edge routing SLA."
+                },
+                {
+                  "name": "Lifecycle Status",
+                  "value": "Live",
+                  "description": "Production global traffic manager."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "TLS 1.3 / AES-256-GCM",
+                  "description": "Edge TLS 1.3 and WAF inspection."
+                },
+                {
+                  "name": "Deployment Model",
+                  "value": "Serverless",
+                  "description": "Cloudflare managed global edge."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "46",
+          "name": "Data Center 1 (East)",
+          "description": "Primary active data center.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "production.dc1"
+          },
+          "environment": "Production",
+          "technology": "Colocation Facility",
+          "instances": "1",
+          "deploymentGroups": [
+            "Data Center 1"
+          ],
+          "children": [
+            {
+              "id": "47",
+              "name": "Perimeter Zone",
+              "description": "DMZ / public-facing subnet.",
+              "tags": "Element,Deployment Node,Perimeter Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "production.dc1.perimeter1"
+              },
+              "environment": "Production",
+              "technology": "Firewall & DMZ",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "49",
+                  "name": "Web Server",
+                  "description": "Serves static front-end assets.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc1.perimeter1.webHost1"
+                  },
+                  "environment": "Production",
+                  "technology": "NGINX",
+                  "instances": "2",
+                  "containerInstances": [
+                    {
+                      "id": "50",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "production.dc1.perimeter1.webHost1.web1"
+                      },
+                      "relationships": [
+                        {
+                          "id": "55",
+                          "sourceId": "50",
+                          "destinationId": "53",
+                          "description": "Makes API calls to",
+                          "technology": "JSON/HTTPS",
+                          "linkedRelationshipId": "23"
+                        }
+                      ],
+                      "environment": "Production",
+                      "instanceId": 1,
+                      "containerId": "4"
+                    }
+                  ]
+                }
+              ],
+              "infrastructureNodes": [
+                {
+                  "id": "48",
+                  "name": "Reverse Proxy / LB",
+                  "description": "Terminates TLS and routes /api traffic.",
+                  "tags": "Element,Infrastructure Node,Load Balancer",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc1.perimeter1.lb1"
+                  },
+                  "relationships": [
+                    {
+                      "id": "88",
+                      "sourceId": "48",
+                      "destinationId": "50",
+                      "description": "Serves static front end from",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    },
+                    {
+                      "id": "89",
+                      "sourceId": "48",
+                      "destinationId": "53",
+                      "description": "Forwards /api requests to",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "environment": "Production",
+                  "technology": "NGINX / HAProxy",
+                  "perspectives": [
+                    {
+                      "name": "DR Pattern",
+                      "value": "Active - Active",
+                      "description": "Regional active reverse proxy pair."
+                    },
+                    {
+                      "name": "RPO",
+                      "value": "0 (Stateless)",
+                      "description": "Declarative proxy config."
+                    },
+                    {
+                      "name": "RTO",
+                      "value": "< 1 min",
+                      "description": "HA pair failover."
+                    },
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.99%",
+                      "description": "Perimeter ingress availability."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Production reverse proxy."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3 / ECDHE",
+                      "description": "TLS 1.3 ingress and mTLS backend forwarding."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "PCI",
+                      "description": "DMZ ingress for cardholder checkout traffic."
+                    },
+                    {
+                      "name": "Deployment Model",
+                      "value": "Virtual Machine",
+                      "description": "Hardened HA proxy VMs."
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "PCI",
+                  "description": "DMZ isolated from internal application and data zones."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "TLS 1.3",
+                  "description": "External HTTPS ingress terminated in Perimeter Zone."
+                }
+              ]
+            },
+            {
+              "id": "51",
+              "name": "Business Zone",
+              "description": "Private application tier subnet.",
+              "tags": "Element,Deployment Node,Business Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "production.dc1.business1"
+              },
+              "environment": "Production",
+              "technology": "Internal App Subnet",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "52",
+                  "name": "Application Server",
+                  "description": "Runs middle-tier API pods.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc1.business1.appHost1"
+                  },
+                  "environment": "Production",
+                  "technology": "Kubernetes / JVM",
+                  "instances": "3",
+                  "containerInstances": [
+                    {
+                      "id": "53",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "production.dc1.business1.appHost1.api1"
+                      },
+                      "relationships": [
+                        {
+                          "id": "59",
+                          "sourceId": "53",
+                          "destinationId": "58",
+                          "description": "Reads from and writes to",
+                          "technology": "JDBC/TLS",
+                          "linkedRelationshipId": "25"
+                        },
+                        {
+                          "id": "78",
+                          "sourceId": "53",
+                          "destinationId": "77",
+                          "description": "Processes payments and refunds via",
+                          "technology": "HTTPS/REST",
+                          "linkedRelationshipId": "26"
+                        },
+                        {
+                          "id": "82",
+                          "sourceId": "53",
+                          "destinationId": "81",
+                          "description": "Exports daily sales and ledger entries to",
+                          "technology": "HTTPS/REST",
+                          "linkedRelationshipId": "27"
+                        }
+                      ],
+                      "environment": "Production",
+                      "instanceId": 1,
+                      "containerId": "6"
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "SOX / PCI",
+                  "description": "Private internal subnet for audited application services."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "mTLS / TLS 1.3",
+                  "description": "Internal service-to-service mutual TLS."
+                }
+              ]
+            },
+            {
+              "id": "56",
+              "name": "Restricted Zone",
+              "description": "Isolated data tier subnet.",
+              "tags": "Element,Deployment Node,Restricted Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "production.dc1.restricted1"
+              },
+              "environment": "Production",
+              "technology": "Private Data Subnet",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "57",
+                  "name": "Database Cluster",
+                  "description": "Primary relational database.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc1.restricted1.dbHost1"
+                  },
+                  "environment": "Production",
+                  "technology": "PostgreSQL 16",
+                  "instances": "2",
+                  "containerInstances": [
+                    {
+                      "id": "58",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "production.dc1.restricted1.dbHost1.db1"
+                      },
+                      "relationships": [
+                        {
+                          "id": "92",
+                          "sourceId": "58",
+                          "destinationId": "75",
+                          "description": "Streams WAL logs to",
+                          "technology": "TLS / TCP",
+                          "tags": "Relationship"
+                        }
+                      ],
+                      "environment": "Production",
+                      "instanceId": 1,
+                      "containerId": "13"
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "SOX / PCI",
+                  "description": "Restricted data subnet reachable only from Business Zone."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "AES-256 / TDE",
+                  "description": "Encrypted storage and TLS-only database access."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "60",
+          "name": "Data Center 2 (West)",
+          "description": "Secondary active data center.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "production.dc2"
+          },
+          "environment": "Production",
+          "technology": "Colocation Facility",
+          "instances": "1",
+          "deploymentGroups": [
+            "Data Center 2"
+          ],
+          "children": [
+            {
+              "id": "61",
+              "name": "Perimeter Zone",
+              "description": "DMZ / public-facing subnet.",
+              "tags": "Element,Deployment Node,Perimeter Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "production.dc2.perimeter2"
+              },
+              "environment": "Production",
+              "technology": "Firewall & DMZ",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "63",
+                  "name": "Web Server",
+                  "description": "Serves static front-end assets.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc2.perimeter2.webHost2"
+                  },
+                  "environment": "Production",
+                  "technology": "NGINX",
+                  "instances": "2",
+                  "containerInstances": [
+                    {
+                      "id": "64",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "production.dc2.perimeter2.webHost2.web2"
+                      },
+                      "relationships": [
+                        {
+                          "id": "69",
+                          "sourceId": "64",
+                          "destinationId": "67",
+                          "description": "Makes API calls to",
+                          "technology": "JSON/HTTPS",
+                          "linkedRelationshipId": "23"
+                        }
+                      ],
+                      "environment": "Production",
+                      "instanceId": 1,
+                      "containerId": "4"
+                    }
+                  ]
+                }
+              ],
+              "infrastructureNodes": [
+                {
+                  "id": "62",
+                  "name": "Reverse Proxy / LB",
+                  "description": "Terminates TLS and routes /api traffic.",
+                  "tags": "Element,Infrastructure Node,Load Balancer",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc2.perimeter2.lb2"
+                  },
+                  "relationships": [
+                    {
+                      "id": "90",
+                      "sourceId": "62",
+                      "destinationId": "64",
+                      "description": "Serves static front end from",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    },
+                    {
+                      "id": "91",
+                      "sourceId": "62",
+                      "destinationId": "67",
+                      "description": "Forwards /api requests to",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "environment": "Production",
+                  "technology": "NGINX / HAProxy",
+                  "perspectives": [
+                    {
+                      "name": "DR Pattern",
+                      "value": "Active - Active",
+                      "description": "Regional active reverse proxy pair."
+                    },
+                    {
+                      "name": "RPO",
+                      "value": "0 (Stateless)",
+                      "description": "Declarative proxy config."
+                    },
+                    {
+                      "name": "RTO",
+                      "value": "< 1 min",
+                      "description": "HA pair failover."
+                    },
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.99%",
+                      "description": "Perimeter ingress availability."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Production reverse proxy."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3 / ECDHE",
+                      "description": "TLS 1.3 ingress and mTLS backend forwarding."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "PCI",
+                      "description": "DMZ ingress for cardholder checkout traffic."
+                    },
+                    {
+                      "name": "Deployment Model",
+                      "value": "Virtual Machine",
+                      "description": "Hardened HA proxy VMs."
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "PCI",
+                  "description": "DMZ isolated from internal application and data zones."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "TLS 1.3",
+                  "description": "External HTTPS ingress terminated in Perimeter Zone."
+                }
+              ]
+            },
+            {
+              "id": "65",
+              "name": "Business Zone",
+              "description": "Private application tier subnet.",
+              "tags": "Element,Deployment Node,Business Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "production.dc2.business2"
+              },
+              "environment": "Production",
+              "technology": "Internal App Subnet",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "66",
+                  "name": "Application Server",
+                  "description": "Runs middle-tier API pods.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc2.business2.appHost2"
+                  },
+                  "environment": "Production",
+                  "technology": "Kubernetes / JVM",
+                  "instances": "3",
+                  "containerInstances": [
+                    {
+                      "id": "67",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "production.dc2.business2.appHost2.api2"
+                      },
+                      "relationships": [
+                        {
+                          "id": "73",
+                          "sourceId": "67",
+                          "destinationId": "72",
+                          "description": "Reads from and writes to",
+                          "technology": "JDBC/TLS",
+                          "linkedRelationshipId": "25"
+                        },
+                        {
+                          "id": "79",
+                          "sourceId": "67",
+                          "destinationId": "77",
+                          "description": "Processes payments and refunds via",
+                          "technology": "HTTPS/REST",
+                          "linkedRelationshipId": "26"
+                        },
+                        {
+                          "id": "83",
+                          "sourceId": "67",
+                          "destinationId": "81",
+                          "description": "Exports daily sales and ledger entries to",
+                          "technology": "HTTPS/REST",
+                          "linkedRelationshipId": "27"
+                        }
+                      ],
+                      "environment": "Production",
+                      "instanceId": 1,
+                      "containerId": "6"
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "SOX / PCI",
+                  "description": "Private internal subnet for audited application services."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "mTLS / TLS 1.3",
+                  "description": "Internal service-to-service mutual TLS."
+                }
+              ]
+            },
+            {
+              "id": "70",
+              "name": "Restricted Zone",
+              "description": "Isolated data tier subnet.",
+              "tags": "Element,Deployment Node,Restricted Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "production.dc2.restricted2"
+              },
+              "environment": "Production",
+              "technology": "Private Data Subnet",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "71",
+                  "name": "Database Cluster",
+                  "description": "Standby replica database.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "production.dc2.restricted2.dbHost2"
+                  },
+                  "environment": "Production",
+                  "technology": "PostgreSQL 16",
+                  "instances": "2",
+                  "containerInstances": [
+                    {
+                      "id": "72",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "production.dc2.restricted2.dbHost2.db2"
+                      },
+                      "environment": "Production",
+                      "instanceId": 1,
+                      "containerId": "13"
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "SOX / PCI",
+                  "description": "Restricted data subnet reachable only from Business Zone."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "AES-256 / TDE",
+                  "description": "Encrypted storage and TLS-only database access."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "74",
+          "name": "Inter-DC Network",
+          "description": "Encrypted WAN link between data centers.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "production.replicationLink"
+          },
+          "environment": "Production",
+          "technology": "VPN / Private Fiber",
+          "instances": "1",
+          "infrastructureNodes": [
+            {
+              "id": "75",
+              "name": "Replication Gateway",
+              "description": "Replicates primary database changes to standby.",
+              "tags": "Element,Infrastructure Node,Grey",
+              "properties": {
+                "structurizr.dsl.identifier": "production.replicationLink.replGw"
+              },
+              "relationships": [
+                {
+                  "id": "93",
+                  "sourceId": "75",
+                  "destinationId": "72",
+                  "description": "Replicates data to",
+                  "technology": "TLS / TCP",
+                  "tags": "Relationship"
+                }
+              ],
+              "environment": "Production",
+              "technology": "PostgreSQL Streaming",
+              "perspectives": [
+                {
+                  "name": "DR Pattern",
+                  "value": "Active - Active",
+                  "description": "Dedicated cross-DC replication path."
+                },
+                {
+                  "name": "RPO",
+                  "value": "< 1 min",
+                  "description": "Streams PostgreSQL WAL between East and West."
+                },
+                {
+                  "name": "RTO",
+                  "value": "< 5 min",
+                  "description": "Redundant private fiber paths."
+                },
+                {
+                  "name": "Availability Requirement",
+                  "value": "99.99%",
+                  "description": "Dual-carrier inter-DC link."
+                },
+                {
+                  "name": "Lifecycle Status",
+                  "value": "Live",
+                  "description": "Production replication gateway."
+                },
+                {
+                  "name": "Encryption",
+                  "value": "IPsec / AES-256",
+                  "description": "Encrypted inter-DC VPN tunnel."
+                },
+                {
+                  "name": "Compliance",
+                  "value": "SOX / PCI",
+                  "description": "Carries replicated financial and customer data."
+                },
+                {
+                  "name": "Deployment Model",
+                  "value": "Virtual Machine",
+                  "description": "Virtual network gateway appliance."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "76",
+          "name": "Payment Cloud",
+          "description": "External payment gateway.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "production.paymentCloud"
+          },
+          "environment": "Production",
+          "technology": "Managed SaaS",
+          "instances": "1",
+          "softwareSystemInstances": [
+            {
+              "id": "77",
+              "tags": "Software System Instance",
+              "properties": {
+                "structurizr.dsl.identifier": "production.paymentCloud.paymentInst"
+              },
+              "environment": "Production",
+              "instanceId": 1,
+              "deploymentGroups": [
+                "Data Center 1",
+                "Data Center 2"
+              ],
+              "softwareSystemId": "14"
+            }
+          ]
+        },
+        {
+          "id": "80",
+          "name": "Accounting Cloud",
+          "description": "External accounting solution.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "production.accountingCloud"
+          },
+          "environment": "Production",
+          "technology": "Managed SaaS",
+          "instances": "1",
+          "softwareSystemInstances": [
+            {
+              "id": "81",
+              "tags": "Software System Instance",
+              "properties": {
+                "structurizr.dsl.identifier": "production.accountingCloud.accountingInst"
+              },
+              "environment": "Production",
+              "instanceId": 1,
+              "deploymentGroups": [
+                "Data Center 1",
+                "Data Center 2"
+              ],
+              "softwareSystemId": "15"
+            }
+          ]
+        },
+        {
+          "id": "94",
+          "name": "User Devices",
+          "description": "Customer and employee client devices.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "staging.userDevices"
+          },
+          "environment": "Staging",
+          "instances": "1",
+          "children": [
+            {
+              "id": "95",
+              "name": "Customer Phone",
+              "tags": "Element,Deployment Node",
+              "properties": {
+                "structurizr.dsl.identifier": "staging.userDevices.customerPhone"
+              },
+              "environment": "Staging",
+              "technology": "iOS / Android",
+              "instances": "1",
+              "containerInstances": [
+                {
+                  "id": "96",
+                  "tags": "Container Instance",
+                  "properties": {
+                    "structurizr.dsl.identifier": "staging.userDevices.customerPhone.mobileInst"
+                  },
+                  "relationships": [
+                    {
+                      "id": "97",
+                      "sourceId": "96",
+                      "destinationId": "105",
+                      "description": "Makes API calls to",
+                      "technology": "JSON/HTTPS",
+                      "linkedRelationshipId": "24"
+                    },
+                    {
+                      "id": "98",
+                      "sourceId": "96",
+                      "destinationId": "101",
+                      "description": "Calls ordering API via",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "environment": "Staging",
+                  "instanceId": 1,
+                  "containerId": "5"
+                }
+              ]
+            }
+          ],
+          "infrastructureNodes": [
+            {
+              "id": "99",
+              "name": "Web Browser",
+              "description": "Customer and employee browser client.",
+              "tags": "Element,Infrastructure Node,Web Browser,Grey",
+              "properties": {
+                "structurizr.dsl.identifier": "staging.userDevices.webBrowser"
+              },
+              "relationships": [
+                {
+                  "id": "100",
+                  "sourceId": "99",
+                  "destinationId": "101",
+                  "description": "Requests storefront & portal via",
+                  "technology": "HTTPS",
+                  "tags": "Relationship"
+                }
+              ],
+              "environment": "Staging",
+              "technology": "Chrome / Safari / Edge"
+            }
+          ]
+        },
+        {
+          "id": "102",
+          "name": "Data Center",
+          "description": "Single staging data center.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "staging.dc"
+          },
+          "environment": "Staging",
+          "technology": "Colocation Facility",
+          "instances": "1",
+          "children": [
+            {
+              "id": "103",
+              "name": "Perimeter Zone",
+              "description": "DMZ / public-facing subnet.",
+              "tags": "Element,Deployment Node,Perimeter Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "staging.dc.perimeter"
+              },
+              "environment": "Staging",
+              "technology": "Firewall & DMZ",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "104",
+                  "name": "Web Server",
+                  "description": "Serves static front-end assets.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "staging.dc.perimeter.webHost"
+                  },
+                  "environment": "Staging",
+                  "technology": "NGINX",
+                  "instances": "1",
+                  "containerInstances": [
+                    {
+                      "id": "106",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "staging.dc.perimeter.webHost.web"
+                      },
+                      "relationships": [
+                        {
+                          "id": "107",
+                          "sourceId": "106",
+                          "destinationId": "105",
+                          "description": "Makes API calls to",
+                          "technology": "JSON/HTTPS",
+                          "linkedRelationshipId": "23"
+                        }
+                      ],
+                      "environment": "Staging",
+                      "instanceId": 1,
+                      "containerId": "4",
+                      "perspectives": [
+                        {
+                          "name": "DR Pattern",
+                          "value": "Pilot Light",
+                          "description": "Single-region staging stack rebuilt via IaC on demand."
+                        },
+                        {
+                          "name": "RPO",
+                          "value": "15 min",
+                          "description": "Periodic staging snapshots."
+                        },
+                        {
+                          "name": "RTO",
+                          "value": "1 hr",
+                          "description": "Rebuilt from automated deployment pipeline."
+                        },
+                        {
+                          "name": "Availability Requirement",
+                          "value": "99.5%",
+                          "description": "Pre-production staging SLA."
+                        },
+                        {
+                          "name": "Compliance",
+                          "value": "Out of Scope",
+                          "description": "Synthetic data only; no production PII or card data."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "infrastructureNodes": [
+                {
+                  "id": "101",
+                  "name": "Reverse Proxy / LB",
+                  "description": "Terminates TLS and routes /api traffic.",
+                  "tags": "Element,Infrastructure Node,Load Balancer",
+                  "properties": {
+                    "structurizr.dsl.identifier": "staging.dc.perimeter.lb"
+                  },
+                  "relationships": [
+                    {
+                      "id": "108",
+                      "sourceId": "101",
+                      "destinationId": "106",
+                      "description": "Serves static front end from",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    },
+                    {
+                      "id": "109",
+                      "sourceId": "101",
+                      "destinationId": "105",
+                      "description": "Forwards /api requests to",
+                      "technology": "HTTPS",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "environment": "Staging",
+                  "technology": "NGINX / HAProxy",
+                  "perspectives": [
+                    {
+                      "name": "DR Pattern",
+                      "value": "Pilot Light",
+                      "description": "Single staging reverse proxy recreated via IaC."
+                    },
+                    {
+                      "name": "RPO",
+                      "value": "0 (Stateless)",
+                      "description": "Declarative proxy configuration."
+                    },
+                    {
+                      "name": "RTO",
+                      "value": "1 hr",
+                      "description": "Re-provisioned from infrastructure-as-code."
+                    },
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.5%",
+                      "description": "Pre-production testing target."
+                    },
+                    {
+                      "name": "Lifecycle Status",
+                      "value": "Live",
+                      "description": "Active staging ingress."
+                    },
+                    {
+                      "name": "Encryption",
+                      "value": "TLS 1.3",
+                      "description": "Staging TLS 1.3 termination."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "Out of Scope",
+                      "description": "Staging uses synthetic test data only."
+                    },
+                    {
+                      "name": "Deployment Model",
+                      "value": "Virtual Machine",
+                      "description": "Single staging proxy VM."
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "Out of Scope",
+                  "description": "Staging DMZ with non-production data."
+                }
+              ]
+            },
+            {
+              "id": "110",
+              "name": "Business Zone",
+              "description": "Private application tier subnet.",
+              "tags": "Element,Deployment Node,Business Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "staging.dc.business"
+              },
+              "environment": "Staging",
+              "technology": "Internal App Subnet",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "111",
+                  "name": "Application Server",
+                  "description": "Runs middle-tier API pods.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "staging.dc.business.appHost"
+                  },
+                  "environment": "Staging",
+                  "technology": "Kubernetes / JVM",
+                  "instances": "1",
+                  "containerInstances": [
+                    {
+                      "id": "105",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "staging.dc.business.appHost.api"
+                      },
+                      "relationships": [
+                        {
+                          "id": "112",
+                          "sourceId": "105",
+                          "destinationId": "114",
+                          "description": "Reads from and writes to",
+                          "technology": "JDBC/TLS",
+                          "linkedRelationshipId": "25"
+                        },
+                        {
+                          "id": "113",
+                          "sourceId": "105",
+                          "destinationId": "116",
+                          "description": "Processes payments and refunds via",
+                          "technology": "HTTPS/REST",
+                          "linkedRelationshipId": "26"
+                        },
+                        {
+                          "id": "115",
+                          "sourceId": "105",
+                          "destinationId": "118",
+                          "description": "Exports daily sales and ledger entries to",
+                          "technology": "HTTPS/REST",
+                          "linkedRelationshipId": "27"
+                        }
+                      ],
+                      "environment": "Staging",
+                      "instanceId": 1,
+                      "containerId": "6",
+                      "perspectives": [
+                        {
+                          "name": "DR Pattern",
+                          "value": "Pilot Light",
+                          "description": "Single-region staging stack rebuilt via IaC on demand."
+                        },
+                        {
+                          "name": "RPO",
+                          "value": "15 min",
+                          "description": "Periodic staging snapshots."
+                        },
+                        {
+                          "name": "RTO",
+                          "value": "1 hr",
+                          "description": "Rebuilt from automated deployment pipeline."
+                        },
+                        {
+                          "name": "Availability Requirement",
+                          "value": "99.5%",
+                          "description": "Pre-production staging SLA."
+                        },
+                        {
+                          "name": "Compliance",
+                          "value": "Out of Scope",
+                          "description": "Synthetic data only; no production PII or card data."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "Out of Scope",
+                  "description": "Staging internal app subnet."
+                }
+              ]
+            },
+            {
+              "id": "119",
+              "name": "Restricted Zone",
+              "description": "Isolated data tier subnet.",
+              "tags": "Element,Deployment Node,Restricted Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "staging.dc.restricted"
+              },
+              "environment": "Staging",
+              "technology": "Private Data Subnet",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "120",
+                  "name": "Database Cluster",
+                  "description": "Primary relational database.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "staging.dc.restricted.dbHost"
+                  },
+                  "environment": "Staging",
+                  "technology": "PostgreSQL 16",
+                  "instances": "1",
+                  "containerInstances": [
+                    {
+                      "id": "114",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "staging.dc.restricted.dbHost.db"
+                      },
+                      "environment": "Staging",
+                      "instanceId": 1,
+                      "containerId": "13",
+                      "perspectives": [
+                        {
+                          "name": "DR Pattern",
+                          "value": "Pilot Light",
+                          "description": "Single-region staging stack rebuilt via IaC on demand."
+                        },
+                        {
+                          "name": "RPO",
+                          "value": "15 min",
+                          "description": "Periodic staging snapshots."
+                        },
+                        {
+                          "name": "RTO",
+                          "value": "1 hr",
+                          "description": "Rebuilt from automated deployment pipeline."
+                        },
+                        {
+                          "name": "Availability Requirement",
+                          "value": "99.5%",
+                          "description": "Pre-production staging SLA."
+                        },
+                        {
+                          "name": "Compliance",
+                          "value": "Out of Scope",
+                          "description": "Synthetic data only; no production PII or card data."
+                        },
+                        {
+                          "name": "Deployment Model",
+                          "value": "Virtual Machine",
+                          "description": "Single staging PostgreSQL VM."
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "Out of Scope",
+                  "description": "Staging data subnet with synthetic test fixtures."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "121",
+          "name": "Payment Cloud",
+          "description": "External payment gateway.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "staging.paymentCloud"
+          },
+          "environment": "Staging",
+          "technology": "Managed SaaS",
+          "instances": "1",
+          "softwareSystemInstances": [
+            {
+              "id": "116",
+              "tags": "Software System Instance",
+              "properties": {
+                "structurizr.dsl.identifier": "staging.paymentCloud.paymentInst"
+              },
+              "environment": "Staging",
+              "instanceId": 1,
+              "softwareSystemId": "14",
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "Out of Scope",
+                  "description": "Connected to staging payment sandbox."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "122",
+          "name": "Accounting Cloud",
+          "description": "External accounting solution.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "staging.accountingCloud"
+          },
+          "environment": "Staging",
+          "technology": "Managed SaaS",
+          "instances": "1",
+          "softwareSystemInstances": [
+            {
+              "id": "118",
+              "tags": "Software System Instance",
+              "properties": {
+                "structurizr.dsl.identifier": "staging.accountingCloud.accountingInst"
+              },
+              "environment": "Staging",
+              "instanceId": 1,
+              "softwareSystemId": "15",
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "Out of Scope",
+                  "description": "Connected to staging accounting sandbox."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "123",
+          "name": "Developer Laptop",
+          "description": "Local developer workstation running the full stack.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "development.laptop"
+          },
+          "environment": "Development",
+          "technology": "macOS / Linux / Windows",
+          "instances": "1",
+          "infrastructureNodes": [
+            {
+              "id": "124",
+              "name": "Web Browser",
+              "description": "Developer browser for local testing.",
+              "tags": "Element,Infrastructure Node,Web Browser,Grey",
+              "properties": {
+                "structurizr.dsl.identifier": "development.laptop.webBrowser"
+              },
+              "relationships": [
+                {
+                  "id": "125",
+                  "sourceId": "124",
+                  "destinationId": "127",
+                  "description": "Loads local app from",
+                  "technology": "HTTP (localhost:4200)",
+                  "tags": "Relationship"
+                }
+              ],
+              "environment": "Development",
+              "technology": "Chrome / Safari / Edge"
+            }
+          ],
+          "children": [
+            {
+              "id": "130",
+              "name": "Angular Dev Server",
+              "description": "Hot-reloading local web front-end dev server.",
+              "tags": "Element,Deployment Node",
+              "properties": {
+                "structurizr.dsl.identifier": "development.laptop.webDevServer"
+              },
+              "environment": "Development",
+              "technology": "Node.js / ng serve",
+              "instances": "1",
+              "containerInstances": [
+                {
+                  "id": "127",
+                  "tags": "Container Instance",
+                  "properties": {
+                    "structurizr.dsl.identifier": "development.laptop.webDevServer.webInst"
+                  },
+                  "relationships": [
+                    {
+                      "id": "131",
+                      "sourceId": "127",
+                      "destinationId": "133",
+                      "description": "Makes API calls to",
+                      "technology": "JSON/HTTP (localhost:8080)",
+                      "linkedRelationshipId": "23"
+                    }
+                  ],
+                  "environment": "Development",
+                  "instanceId": 1,
+                  "containerId": "4",
+                  "perspectives": [
+                    {
+                      "name": "DR Pattern",
+                      "value": "Back-Up and Restore",
+                      "description": "Local environment recreated from Git and seed scripts."
+                    },
+                    {
+                      "name": "RPO",
+                      "value": "N/A",
+                      "description": "Ephemeral local test state."
+                    },
+                    {
+                      "name": "RTO",
+                      "value": "N/A",
+                      "description": "Restarted locally in seconds."
+                    },
+                    {
+                      "name": "Availability Requirement",
+                      "value": "99.0%",
+                      "description": "Best-effort local workstation availability."
+                    },
+                    {
+                      "name": "Compliance",
+                      "value": "Out of Scope",
+                      "description": "No production or customer data stored locally."
+                    },
+                    {
+                      "name": "Deployment Model",
+                      "value": "Container",
+                      "description": "Runs locally via dev server / Docker Compose."
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "126",
+              "name": "Mobile Emulator",
+              "description": "Local mobile simulator for ordering app development.",
+              "tags": "Element,Deployment Node",
+              "properties": {
+                "structurizr.dsl.identifier": "development.laptop.mobileEmulator"
+              },
+              "environment": "Development",
+              "technology": "iOS Simulator / Android Emulator",
+              "instances": "1",
+              "containerInstances": [
+                {
+                  "id": "128",
+                  "tags": "Container Instance",
+                  "properties": {
+                    "structurizr.dsl.identifier": "development.laptop.mobileEmulator.mobileInst"
+                  },
+                  "relationships": [
+                    {
+                      "id": "129",
+                      "sourceId": "128",
+                      "destinationId": "133",
+                      "description": "Makes API calls to",
+                      "technology": "JSON/HTTP (localhost:8080)",
+                      "linkedRelationshipId": "24"
+                    }
+                  ],
+                  "environment": "Development",
+                  "instanceId": 1,
+                  "containerId": "5"
+                }
+              ]
+            },
+            {
+              "id": "132",
+              "name": "Docker Compose",
+              "description": "Local container runtime hosting the API and database.",
+              "tags": "Element,Deployment Node,Business Zone",
+              "properties": {
+                "structurizr.dsl.identifier": "development.laptop.docker"
+              },
+              "environment": "Development",
+              "technology": "Docker Desktop",
+              "instances": "1",
+              "children": [
+                {
+                  "id": "134",
+                  "name": "API Container",
+                  "description": "Local Middle Tier API with hot reload.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "development.laptop.docker.apiHost"
+                  },
+                  "environment": "Development",
+                  "technology": "JVM / Spring Boot DevTools",
+                  "instances": "1",
+                  "containerInstances": [
+                    {
+                      "id": "133",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "development.laptop.docker.apiHost.api"
+                      },
+                      "relationships": [
+                        {
+                          "id": "135",
+                          "sourceId": "133",
+                          "destinationId": "137",
+                          "description": "Reads from and writes to",
+                          "technology": "JDBC (localhost:5432)",
+                          "linkedRelationshipId": "25"
+                        },
+                        {
+                          "id": "138",
+                          "sourceId": "133",
+                          "destinationId": "140",
+                          "description": "Processes test payments via",
+                          "technology": "HTTPS/REST (Sandbox)",
+                          "linkedRelationshipId": "26"
+                        },
+                        {
+                          "id": "139",
+                          "sourceId": "133",
+                          "destinationId": "142",
+                          "description": "Exports test ledger entries to",
+                          "technology": "HTTPS/REST (Sandbox)",
+                          "linkedRelationshipId": "27"
+                        }
+                      ],
+                      "environment": "Development",
+                      "instanceId": 1,
+                      "containerId": "6",
+                      "perspectives": [
+                        {
+                          "name": "DR Pattern",
+                          "value": "Back-Up and Restore",
+                          "description": "Local environment recreated from Git and seed scripts."
+                        },
+                        {
+                          "name": "RPO",
+                          "value": "N/A",
+                          "description": "Ephemeral local test state."
+                        },
+                        {
+                          "name": "RTO",
+                          "value": "N/A",
+                          "description": "Restarted locally in seconds."
+                        },
+                        {
+                          "name": "Availability Requirement",
+                          "value": "99.0%",
+                          "description": "Best-effort local workstation availability."
+                        },
+                        {
+                          "name": "Compliance",
+                          "value": "Out of Scope",
+                          "description": "No production or customer data stored locally."
+                        },
+                        {
+                          "name": "Deployment Model",
+                          "value": "Container",
+                          "description": "Runs locally via dev server / Docker Compose."
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "136",
+                  "name": "Database Container",
+                  "description": "Local PostgreSQL seeded with synthetic test data.",
+                  "tags": "Element,Deployment Node",
+                  "properties": {
+                    "structurizr.dsl.identifier": "development.laptop.docker.dbHost"
+                  },
+                  "environment": "Development",
+                  "technology": "PostgreSQL 16 (Docker)",
+                  "instances": "1",
+                  "containerInstances": [
+                    {
+                      "id": "137",
+                      "tags": "Container Instance",
+                      "properties": {
+                        "structurizr.dsl.identifier": "development.laptop.docker.dbHost.db"
+                      },
+                      "environment": "Development",
+                      "instanceId": 1,
+                      "containerId": "13",
+                      "perspectives": [
+                        {
+                          "name": "DR Pattern",
+                          "value": "Back-Up and Restore",
+                          "description": "Local environment recreated from Git and seed scripts."
+                        },
+                        {
+                          "name": "RPO",
+                          "value": "N/A",
+                          "description": "Ephemeral local test state."
+                        },
+                        {
+                          "name": "RTO",
+                          "value": "N/A",
+                          "description": "Restarted locally in seconds."
+                        },
+                        {
+                          "name": "Availability Requirement",
+                          "value": "99.0%",
+                          "description": "Best-effort local workstation availability."
+                        },
+                        {
+                          "name": "Compliance",
+                          "value": "Out of Scope",
+                          "description": "No production or customer data stored locally."
+                        },
+                        {
+                          "name": "Deployment Model",
+                          "value": "Container",
+                          "description": "Runs locally via dev server / Docker Compose."
+                        }
+                      ]
+                    }
+                  ],
+                  "perspectives": [
+                    {
+                      "name": "Compliance",
+                      "value": "Out of Scope",
+                      "description": "Seeded with synthetic local test fixtures only."
+                    },
+                    {
+                      "name": "Deployment Model",
+                      "value": "Container",
+                      "description": "Local PostgreSQL Docker container."
+                    }
+                  ]
+                }
+              ],
+              "perspectives": [
+                {
+                  "name": "DR Pattern",
+                  "value": "Back-Up and Restore",
+                  "description": "Ephemeral local containers recreated with docker compose."
+                },
+                {
+                  "name": "Availability Requirement",
+                  "value": "99.0%",
+                  "description": "Local developer workstation runtime."
+                },
+                {
+                  "name": "Deployment Model",
+                  "value": "Container",
+                  "description": "Local Docker Desktop containers."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "141",
+          "name": "Payment Sandbox",
+          "description": "External payment processor test sandbox.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "development.paymentSandbox"
+          },
+          "environment": "Development",
+          "technology": "Vendor Sandbox API",
+          "instances": "1",
+          "softwareSystemInstances": [
+            {
+              "id": "140",
+              "tags": "Software System Instance",
+              "properties": {
+                "structurizr.dsl.identifier": "development.paymentSandbox.paymentInst"
+              },
+              "environment": "Development",
+              "instanceId": 1,
+              "softwareSystemId": "14",
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "Out of Scope",
+                  "description": "Vendor sandbox with test cards only."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "143",
+          "name": "Accounting Sandbox",
+          "description": "External accounting test sandbox.",
+          "tags": "Element,Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "development.accountingSandbox"
+          },
+          "environment": "Development",
+          "technology": "Vendor Sandbox API",
+          "instances": "1",
+          "softwareSystemInstances": [
+            {
+              "id": "142",
+              "tags": "Software System Instance",
+              "properties": {
+                "structurizr.dsl.identifier": "development.accountingSandbox.accountingInst"
+              },
+              "environment": "Development",
+              "instanceId": 1,
+              "softwareSystemId": "15",
+              "perspectives": [
+                {
+                  "name": "Compliance",
+                  "value": "Out of Scope",
+                  "description": "Vendor sandbox with synthetic ledger entries."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "views": {
+      "systemLandscapeViews": [],
+      "systemContextViews": [],
+      "containerViews": [
+        {
+          "key": "Containers-Bakery-Coffee-Shop",
+          "softwareSystemId": "3",
+          "elements": [
+            {
+              "id": "4",
+              "x": 509,
+              "y": 727
+            },
+            {
+              "id": "5",
+              "x": 109,
+              "y": 618
+            },
+            {
+              "id": "6",
+              "x": 364,
+              "y": 1309
+            },
+            {
+              "id": "13",
+              "x": 364,
+              "y": 1818
+            },
+            {
+              "id": "1",
+              "x": 73,
+              "y": 73
+            },
+            {
+              "id": "2",
+              "x": 618,
+              "y": 73
+            },
+            {
+              "id": "14",
+              "x": 1200,
+              "y": 1491
+            },
+            {
+              "id": "15",
+              "x": 1200,
+              "y": 1127
+            }
+          ],
+          "relationships": [
+            {
+              "id": "20"
+            },
+            {
+              "id": "21"
+            },
+            {
+              "id": "22"
+            },
+            {
+              "id": "23"
+            },
+            {
+              "id": "24"
+            },
+            {
+              "id": "25"
+            },
+            {
+              "id": "26"
+            },
+            {
+              "id": "27"
+            }
+          ]
+        }
+      ],
+      "componentViews": [],
+      "dynamicViews": [],
+      "deploymentViews": [
+        {
+          "key": "Deployment-Production",
+          "environment": "Production",
+          "elements": [
+            {
+              "id": "41",
+              "x": 1709,
+              "y": 255
+            },
+            {
+              "id": "43",
+              "x": 2364,
+              "y": 145
+            },
+            {
+              "id": "45",
+              "x": 1964,
+              "y": 1200
+            },
+            {
+              "id": "48",
+              "x": 1091,
+              "y": 1200
+            },
+            {
+              "id": "50",
+              "x": 182,
+              "y": 1200
+            },
+            {
+              "id": "53",
+              "x": 655,
+              "y": 2000
+            },
+            {
+              "id": "58",
+              "x": 182,
+              "y": 2873
+            },
+            {
+              "id": "62",
+              "x": 2836,
+              "y": 1200
+            },
+            {
+              "id": "64",
+              "x": 3745,
+              "y": 1200
+            },
+            {
+              "id": "67",
+              "x": 3273,
+              "y": 2000
+            },
+            {
+              "id": "72",
+              "x": 3745,
+              "y": 2873
+            },
+            {
+              "id": "75",
+              "x": 1964,
+              "y": 2873
+            },
+            {
+              "id": "77",
+              "x": 1964,
+              "y": 1709
+            },
+            {
+              "id": "81",
+              "x": 1964,
+              "y": 2291
+            }
+          ],
+          "properties": {
+            "archhiero.hiddenRelationships": "43->53,43->67"
+          },
+          "relationships": [
+            {
+              "id": "84"
+            },
+            {
+              "id": "85"
+            },
+            {
+              "id": "86"
+            },
+            {
+              "id": "87"
+            },
+            {
+              "id": "88"
+            },
+            {
+              "id": "89"
+            },
+            {
+              "id": "55"
+            },
+            {
+              "id": "59"
+            },
+            {
+              "id": "78"
+            },
+            {
+              "id": "82"
+            },
+            {
+              "id": "92"
+            },
+            {
+              "id": "90"
+            },
+            {
+              "id": "91"
+            },
+            {
+              "id": "69"
+            },
+            {
+              "id": "73"
+            },
+            {
+              "id": "79"
+            },
+            {
+              "id": "83"
+            },
+            {
+              "id": "93"
+            }
+          ]
+        },
+        {
+          "key": "Deployment-Staging",
+          "environment": "Staging",
+          "elements": [
+            {
+              "id": "99",
+              "x": 182,
+              "y": 509
+            },
+            {
+              "id": "96",
+              "x": 945,
+              "y": 145
+            },
+            {
+              "id": "101",
+              "x": 182,
+              "y": 1273
+            },
+            {
+              "id": "106",
+              "x": 1127,
+              "y": 1273
+            },
+            {
+              "id": "105",
+              "x": 655,
+              "y": 2073
+            },
+            {
+              "id": "114",
+              "x": 655,
+              "y": 2909
+            },
+            {
+              "id": "116",
+              "x": 2182,
+              "y": 1782
+            },
+            {
+              "id": "118",
+              "x": 2182,
+              "y": 2364
+            }
+          ],
+          "properties": {
+            "archhiero.hiddenRelationships": "96->105"
+          },
+          "relationships": [
+            {
+              "id": "100"
+            },
+            {
+              "id": "98"
+            },
+            {
+              "id": "108"
+            },
+            {
+              "id": "109"
+            },
+            {
+              "id": "107"
+            },
+            {
+              "id": "112"
+            },
+            {
+              "id": "113"
+            },
+            {
+              "id": "115"
+            }
+          ]
+        },
+        {
+          "key": "Deployment-Development",
+          "environment": "Development",
+          "elements": [
+            {
+              "id": "124",
+              "x": 255,
+              "y": 291
+            },
+            {
+              "id": "127",
+              "x": 1091,
+              "y": 291
+            },
+            {
+              "id": "128",
+              "x": 1927,
+              "y": 291
+            },
+            {
+              "id": "133",
+              "x": 1091,
+              "y": 1200
+            },
+            {
+              "id": "137",
+              "x": 1091,
+              "y": 2073
+            },
+            {
+              "id": "140",
+              "x": 2800,
+              "y": 1018
+            },
+            {
+              "id": "142",
+              "x": 2800,
+              "y": 1673
+            }
+          ],
+          "relationships": [
+            {
+              "id": "125"
+            },
+            {
+              "id": "131"
+            },
+            {
+              "id": "129"
+            },
+            {
+              "id": "135"
+            },
+            {
+              "id": "138"
+            },
+            {
+              "id": "139"
+            }
+          ]
+        }
+      ],
+      "customViews": [],
+      "filteredViews": [],
+      "imageViews": [],
+      "configuration": {
+        "styles": {
+          "elements": [
+            {
+              "tag": "Perimeter Zone",
+              "stroke": "#356b24",
+              "color": "#356b24",
+              "border": "Dashed"
+            },
+            {
+              "tag": "Business Zone",
+              "stroke": "#2d5f9e",
+              "color": "#2d5f9e",
+              "border": "Dashed"
+            },
+            {
+              "tag": "Restricted Zone",
+              "stroke": "#9c3530",
+              "color": "#9c3530",
+              "border": "Dashed"
+            },
+            {
+              "tag": "Load Balancer",
+              "shape": "RoundedBox",
+              "background": "#fff2cc",
+              "stroke": "#806614",
+              "color": "#1e1e1e"
+            },
+            {
+              "tag": "Person",
+              "shape": "Person"
+            },
+            {
+              "tag": "Software System",
+              "shape": "RoundedBox"
+            },
+            {
+              "tag": "Container",
+              "shape": "RoundedBox"
+            },
+            {
+              "tag": "Component",
+              "shape": "Component"
+            },
+            {
+              "tag": "Database",
+              "shape": "Cylinder"
+            },
+            {
+              "tag": "Store",
+              "shape": "Bucket"
+            },
+            {
+              "tag": "Storage",
+              "shape": "Bucket"
+            },
+            {
+              "tag": "Queue",
+              "shape": "Pipe"
+            },
+            {
+              "tag": "Topic",
+              "shape": "Pipe"
+            },
+            {
+              "tag": "Web Browser",
+              "shape": "WebBrowser"
+            },
+            {
+              "tag": "Static Content",
+              "shape": "Folder"
+            },
+            {
+              "tag": "Backend",
+              "shape": "Terminal"
+            },
+            {
+              "tag": "Mobile Device",
+              "shape": "MobileDevicePortrait"
+            },
+            {
+              "tag": "Mobile Device Landscape",
+              "shape": "MobileDeviceLandscape"
+            },
+            {
+              "tag": "Terminal",
+              "shape": "Terminal"
+            },
+            {
+              "tag": "Shell",
+              "shape": "Shell"
+            },
+            {
+              "tag": "Window",
+              "shape": "Window"
+            },
+            {
+              "tag": "Folder",
+              "shape": "Folder"
+            },
+            {
+              "tag": "Service",
+              "shape": "Hexagon"
+            },
+            {
+              "tag": "Bot",
+              "shape": "Robot"
+            },
+            {
+              "tag": "Decision",
+              "shape": "Diamond"
+            },
+            {
+              "tag": "Blue",
+              "background": "#dae8fc",
+              "stroke": "#2d5f9e",
+              "color": "#1e1e1e"
+            },
+            {
+              "tag": "Red",
+              "background": "#f8cecc",
+              "stroke": "#9c3530",
+              "color": "#1e1e1e"
+            },
+            {
+              "tag": "Green",
+              "background": "#d5e8d4",
+              "stroke": "#356b24",
+              "color": "#1e1e1e"
+            },
+            {
+              "tag": "Orange",
+              "background": "#ffe6cc",
+              "stroke": "#b46504",
+              "color": "#1e1e1e"
+            },
+            {
+              "tag": "Yellow",
+              "background": "#fff2cc",
+              "stroke": "#9a7210",
+              "color": "#1e1e1e"
+            },
+            {
+              "tag": "Grey",
+              "background": "#f5f5f5",
+              "stroke": "#666666",
+              "color": "#1e1e1e"
+            }
+          ],
+          "relationships": []
+        }
+      }
+    }
+  },
+  "description": "3-tier storefront and web ordering platform for a bakery and coffee shop, deployed across two data centers with network security zones.",
+  "lineWeight": "medium",
+  "id": "d1a6a000-0000-4000-8000-000000000004",
+  "createdAt": "2026-12-01T15:22:33.002Z",
+  "updatedAt": "2026-12-01T15:39:34.581Z",
+  "elements": []
+}

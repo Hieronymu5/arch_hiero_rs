@@ -1,0 +1,165 @@
+{
+  "id": "d1a6a000-0000-4000-8000-000000000002",
+  "name": "Standard 3 -Tier Application",
+  "type": "deployed-component",
+  "lineWeight": "medium",
+  "description": "3 Tier Application",
+  "elements": [
+    {
+      "characteristics": [
+        "DNS",
+        "VPN"
+      ],
+      "height": 260,
+      "id": "d924159a-004f-40de-8f55-8a3a6ddb36e5",
+      "kind": "layer",
+      "label": "End User DMZ",
+      "width": 860,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "description": "Diagram Creation\nExport Diagram\nUpload Diagram\nEdit Diagram",
+      "height": 190,
+      "id": "9f816c5c-65d8-4647-a417-01db37aa8554",
+      "kind": "component",
+      "label": "Angular Web Application",
+      "parentId": "d924159a-004f-40de-8f55-8a3a6ddb36e5",
+      "techStack": [
+        "javascript",
+        "chrome",
+        "edge",
+        "firefox",
+        "safari"
+      ],
+      "width": 260,
+      "x": 40,
+      "y": 70
+    },
+    {
+      "dependency": "external",
+      "description": "Human Verification",
+      "height": 190,
+      "id": "86192260-e723-42e7-8c01-0e63d5550604",
+      "kind": "component",
+      "label": "Global Traffic Manager",
+      "parentId": "d9fbfe3c-ff42-4767-9943-2b974ee71b92",
+      "protocols": [
+        "HTTPS"
+      ],
+      "width": 260,
+      "x": 40,
+      "y": 350
+    },
+    {
+      "characteristics": [
+        "Global Traffic Management"
+      ],
+      "height": 260,
+      "id": "d9fbfe3c-ff42-4767-9943-2b974ee71b92",
+      "kind": "layer",
+      "label": "Cloudflare",
+      "width": 860,
+      "x": 20,
+      "y": 300
+    },
+    {
+      "characteristics": [
+        "Load Balanced"
+      ],
+      "height": 260,
+      "id": "de815b0f-5997-411f-9d41-6f858b3a7506",
+      "kind": "layer",
+      "label": "Perimiter",
+      "width": 860,
+      "x": 20,
+      "y": 580
+    },
+    {
+      "description": "Host Static Files",
+      "height": 190,
+      "id": "7ee2c6c5-d1f9-497b-bf37-ae7e51d840f3",
+      "instanceCount": "4+",
+      "kind": "component",
+      "label": "HTTP Server",
+      "parentId": "de815b0f-5997-411f-9d41-6f858b3a7506",
+      "protocols": [
+        "HTTPS",
+        "Reverse Proxy"
+      ],
+      "techStack": [
+        "linux",
+        "redhat",
+        "apache-http",
+        "javascript"
+      ],
+      "width": 260,
+      "x": 40,
+      "y": 630
+    },
+    {
+      "height": 250,
+      "id": "9bb62847-d0d4-43d6-ab6e-2566a0abecbd",
+      "kind": "layer",
+      "label": "Application Tier",
+      "width": 860,
+      "x": 20,
+      "y": 860
+    },
+    {
+      "description": "CRUD Operations for Diagrams",
+      "height": 190,
+      "id": "02105d17-8ed4-4aac-ba54-8bb7123955d8",
+      "instanceCount": "50-100",
+      "kind": "component",
+      "label": "Backend Application",
+      "parentId": "9bb62847-d0d4-43d6-ab6e-2566a0abecbd",
+      "protocols": [
+        "HTTPS"
+      ],
+      "techStack": [
+        "aws",
+        "linux",
+        "redhat",
+        "kubernetes",
+        "springboot",
+        "java"
+      ],
+      "width": 260,
+      "x": 40,
+      "y": 900
+    },
+    {
+      "height": 250,
+      "id": "97178b8e-6161-4628-aa8d-a18da8f74caa",
+      "kind": "layer",
+      "label": "Restricted",
+      "width": 860,
+      "x": 20,
+      "y": 1130
+    },
+    {
+      "dependency": "internal",
+      "description": "Diagrams\nDiagram History",
+      "height": 190,
+      "id": "a42408c4-9568-430c-b691-51af0c125385",
+      "instanceCount": 5,
+      "kind": "component",
+      "label": "Database",
+      "parentId": "97178b8e-6161-4628-aa8d-a18da8f74caa",
+      "protocols": [
+        "TCP"
+      ],
+      "techStack": [
+        "aws",
+        "alpine",
+        "mongodb"
+      ],
+      "width": 260,
+      "x": 40,
+      "y": 1170
+    }
+  ],
+  "createdAt": "2026-10-01T09:00:00.000Z",
+  "updatedAt": "2026-10-28T17:41:28.549Z"
+}

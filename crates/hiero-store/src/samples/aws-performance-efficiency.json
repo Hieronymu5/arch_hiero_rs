@@ -1,0 +1,83 @@
+{
+  "id": "aff5bb73-de6b-4b70-ac5e-f54bb431d6b0",
+  "name": "AWS - Performance Efficiency",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "The design principles of the Performance Efficiency pillar of the AWS Well-Architected Framework",
+  "elements": [
+    {
+      "color": "blue",
+      "description": "Use computing resources efficiently to meet requirements, and stay efficient as demand and technologies change",
+      "height": 420,
+      "id": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
+      "kind": "group",
+      "label": "Performance Efficiency",
+      "width": 800,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "color": "grey",
+      "description": "Consume complex technologies as services, so teams focus on the product rather than running them",
+      "height": 140,
+      "id": "27572e10-2903-44eb-ab95-0b24af9d7563",
+      "kind": "block",
+      "label": "Democratize advanced technologies",
+      "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
+      "width": 240,
+      "x": 60,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Deploy in several Regions to give customers lower latency at minimal cost",
+      "height": 140,
+      "id": "40df52eb-9e0d-4ae7-9ccb-91ae06d7c654",
+      "kind": "block",
+      "label": "Go global in minutes",
+      "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
+      "width": 240,
+      "x": 320,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Remove the need to run and maintain physical servers for traditional compute",
+      "height": 140,
+      "id": "fdd2bf63-82c1-45d8-b739-d7c594a0996f",
+      "kind": "block",
+      "label": "Use serverless architectures",
+      "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
+      "width": 240,
+      "x": 580,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Virtual, automatable resources make it quick to compare instance, storage, or configuration types",
+      "height": 140,
+      "id": "d0548010-f67d-4dc6-8d41-16ca7c7a2bea",
+      "kind": "block",
+      "label": "Experiment more often",
+      "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
+      "width": 240,
+      "x": 60,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Use the technology approach that best fits how the data is accessed",
+      "height": 140,
+      "id": "c86f9873-b679-40b7-bf9e-12bf9bcff4b9",
+      "kind": "block",
+      "label": "Consider mechanical sympathy",
+      "parentId": "e68ff897-a158-4dfa-a4b0-1ba158a7fb46",
+      "width": 240,
+      "x": 320,
+      "y": 300
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-11-16T09:00:00.000Z",
+  "updatedAt": "2026-11-16T09:00:00.000Z"
+}

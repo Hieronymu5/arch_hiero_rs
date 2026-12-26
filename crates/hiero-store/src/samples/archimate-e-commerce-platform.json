@@ -1,0 +1,577 @@
+{
+  "id": "d1a6a000-0000-4000-8000-00000000000c",
+  "name": "ArchiMate - E-Commerce Platform",
+  "type": "archimate",
+  "description": "End-to-end e-commerce architecture spanning Motivation, Strategy, parallel order/payment/inventory fulfillment, Application services, Cloud & Physical infrastructure, and phased rollout.",
+  "lineWeight": "medium",
+  "showDomainLetters": true,
+  "elements": [
+    {
+      "id": "8f4b12f4-db7a-42bd-9184-26d073fee8c1",
+      "kind": "grouping",
+      "label": "Motivation",
+      "x": 20,
+      "y": 20,
+      "width": 800,
+      "height": 180
+    },
+    {
+      "id": "0e30dea4-2ec7-44fe-b4b2-53b5c805a34b",
+      "kind": "grouping",
+      "label": "Strategy",
+      "x": 860,
+      "y": 20,
+      "width": 420,
+      "height": 180
+    },
+    {
+      "id": "39e23f23-3e97-417f-aa98-c5f43edd6a73",
+      "kind": "grouping",
+      "label": "Business",
+      "x": 20,
+      "y": 240,
+      "width": 1260,
+      "height": 320
+    },
+    {
+      "id": "690a11b0-d97f-499f-ab17-bb3e1f5c389e",
+      "kind": "grouping",
+      "label": "Application",
+      "x": 20,
+      "y": 600,
+      "width": 1260,
+      "height": 320
+    },
+    {
+      "id": "fc1c83e3-8692-44f3-a5cd-6a4d0b7a17a7",
+      "kind": "grouping",
+      "label": "Technology",
+      "x": 20,
+      "y": 960,
+      "width": 1260,
+      "height": 280
+    },
+    {
+      "id": "446a02b4-3966-4e12-b9e3-332219952b97",
+      "kind": "grouping",
+      "label": "Implementation & Migration",
+      "x": 20,
+      "y": 1280,
+      "width": 1260,
+      "height": 180
+    },
+    {
+      "id": "88da7b07-821f-4037-a22f-316a29bcde48",
+      "kind": "node",
+      "label": "Commerce Cloud",
+      "x": 40,
+      "y": 1020,
+      "parentId": "fc1c83e3-8692-44f3-a5cd-6a4d0b7a17a7",
+      "width": 780,
+      "height": 200
+    },
+    {
+      "id": "f7582a67-5418-433e-a4aa-5112dab308d3",
+      "kind": "facility",
+      "label": "Fulfillment Center",
+      "x": 860,
+      "y": 1020,
+      "parentId": "fc1c83e3-8692-44f3-a5cd-6a4d0b7a17a7",
+      "width": 400,
+      "height": 200
+    },
+    {
+      "id": "ffe2b31b-1d33-4dd7-b122-b2cbf839b5f4",
+      "kind": "stakeholder",
+      "label": "Online Shoppers",
+      "x": 60,
+      "y": 80,
+      "parentId": "8f4b12f4-db7a-42bd-9184-26d073fee8c1"
+    },
+    {
+      "id": "74cb2d69-e2c4-410c-af74-d4b93a88d2cb",
+      "kind": "goal",
+      "label": "High Conversion",
+      "x": 260,
+      "y": 80,
+      "parentId": "8f4b12f4-db7a-42bd-9184-26d073fee8c1"
+    },
+    {
+      "id": "744f62ff-7a25-4611-b8ad-71e5dfefe325",
+      "kind": "requirement",
+      "label": "PCI-DSS Security",
+      "x": 640,
+      "y": 80,
+      "parentId": "8f4b12f4-db7a-42bd-9184-26d073fee8c1"
+    },
+    {
+      "id": "29c780d5-a834-4daa-ae6b-2913f7c2a217",
+      "kind": "capability",
+      "label": "Same-Day Fulfillment",
+      "x": 880,
+      "y": 80,
+      "parentId": "0e30dea4-2ec7-44fe-b4b2-53b5c805a34b"
+    },
+    {
+      "id": "f18af7b6-d906-4dc6-8e15-685d1dacbbf3",
+      "kind": "resource",
+      "label": "Carrier Network",
+      "x": 1080,
+      "y": 80,
+      "parentId": "0e30dea4-2ec7-44fe-b4b2-53b5c805a34b"
+    },
+    {
+      "id": "77cc8f1d-388c-4d33-bdbd-1a5da5f14995",
+      "kind": "business-actor",
+      "label": "Customer",
+      "x": 60,
+      "y": 300,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "d77c8a19-c167-47c6-9253-92d9b38be3b0",
+      "kind": "process",
+      "label": "Place Order",
+      "x": 260,
+      "y": 300,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "bddb3169-f2af-4b61-aec2-85490457503c",
+      "kind": "junction",
+      "label": "And Junction",
+      "x": 510,
+      "y": 330,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "73a4020b-2c16-412b-a2f0-727dd8afe5f8",
+      "kind": "process",
+      "label": "Authorize Payment",
+      "x": 640,
+      "y": 300,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "f18433a4-40ee-4ba1-9997-bef2f4e2dc01",
+      "kind": "process",
+      "label": "Pick & Ship Order",
+      "x": 880,
+      "y": 300,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "9c1cd369-3727-4447-8500-4bd312cc12cc",
+      "kind": "business-object",
+      "label": "Order Record",
+      "x": 1080,
+      "y": 300,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "4db670fb-e7d0-4b6b-9f0e-cca7958a39be",
+      "kind": "process",
+      "label": "Reserve Inventory",
+      "x": 640,
+      "y": 440,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "ea40ad42-190f-4f91-94e7-dc816b13d115",
+      "kind": "business-object",
+      "label": "Inventory Stock",
+      "x": 880,
+      "y": 440,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "0da50200-21f2-481b-9a82-3660bf9b04ad",
+      "kind": "business-object",
+      "label": "Shipment Parcel",
+      "x": 1080,
+      "y": 440,
+      "parentId": "39e23f23-3e97-417f-aa98-c5f43edd6a73"
+    },
+    {
+      "id": "edae88fd-0171-4ba1-be37-5cc84f7459ea",
+      "kind": "application-interface",
+      "label": "Web Storefront",
+      "x": 60,
+      "y": 660,
+      "parentId": "690a11b0-d97f-499f-ab17-bb3e1f5c389e"
+    },
+    {
+      "id": "9a049960-3630-4338-aa31-f08dd42d2a31",
+      "kind": "service",
+      "label": "Order Intake API",
+      "x": 260,
+      "y": 660,
+      "parentId": "690a11b0-d97f-499f-ab17-bb3e1f5c389e"
+    },
+    {
+      "id": "7028b847-cc6c-471e-8c91-c29baba9496b",
+      "kind": "service",
+      "label": "Fulfillment API",
+      "x": 640,
+      "y": 660,
+      "parentId": "690a11b0-d97f-499f-ab17-bb3e1f5c389e"
+    },
+    {
+      "id": "1efc1f74-2c98-468b-a999-734bb0e6dd81",
+      "kind": "application-component",
+      "label": "Storefront App",
+      "x": 60,
+      "y": 800,
+      "parentId": "690a11b0-d97f-499f-ab17-bb3e1f5c389e"
+    },
+    {
+      "id": "115a7626-805e-4824-a6bb-401c3d361fa1",
+      "kind": "application-component",
+      "label": "Order & Payment",
+      "x": 260,
+      "y": 800,
+      "parentId": "690a11b0-d97f-499f-ab17-bb3e1f5c389e"
+    },
+    {
+      "id": "e77a987c-6379-47cd-ae0c-7b285a6ea5b4",
+      "kind": "application-component",
+      "label": "Fulfillment Service",
+      "x": 640,
+      "y": 800,
+      "parentId": "690a11b0-d97f-499f-ab17-bb3e1f5c389e"
+    },
+    {
+      "id": "9492aac4-1bd8-4bc4-9e84-63c4de304b1d",
+      "kind": "data-object",
+      "label": "Order & Stock DB",
+      "x": 880,
+      "y": 800,
+      "parentId": "690a11b0-d97f-499f-ab17-bb3e1f5c389e"
+    },
+    {
+      "id": "ca8d0eb3-f341-418d-8b9b-b61bcd67eb71",
+      "kind": "technology-interface",
+      "label": "CDN & Edge WAF",
+      "x": 60,
+      "y": 1100,
+      "parentId": "88da7b07-821f-4037-a22f-316a29bcde48"
+    },
+    {
+      "id": "eafd7de3-cb79-49cf-bcae-f916368731be",
+      "kind": "system-software",
+      "label": "Kubernetes Runtime",
+      "x": 260,
+      "y": 1100,
+      "parentId": "88da7b07-821f-4037-a22f-316a29bcde48"
+    },
+    {
+      "id": "16072b75-8b7a-4c4a-86c0-758d37cf341b",
+      "kind": "system-software",
+      "label": "Order Event Bus",
+      "x": 640,
+      "y": 1100,
+      "parentId": "88da7b07-821f-4037-a22f-316a29bcde48"
+    },
+    {
+      "id": "2987c086-09f9-4b00-9b07-305c08f8e758",
+      "kind": "device",
+      "label": "Database Server",
+      "x": 880,
+      "y": 1100,
+      "parentId": "f7582a67-5418-433e-a4aa-5112dab308d3"
+    },
+    {
+      "id": "ad7d37a0-6443-4c17-b041-05037d3da469",
+      "kind": "equipment",
+      "label": "Label & Scan Rig",
+      "x": 1080,
+      "y": 1100,
+      "parentId": "f7582a67-5418-433e-a4aa-5112dab308d3"
+    },
+    {
+      "id": "83065845-33c1-4935-9228-5eb2b9c237c1",
+      "kind": "work-package",
+      "label": "Storefront Rollout",
+      "x": 100,
+      "y": 1340,
+      "parentId": "446a02b4-3966-4e12-b9e3-332219952b97"
+    },
+    {
+      "id": "1b7c5bd3-66ff-406a-aa65-8c330fa038e3",
+      "kind": "work-package",
+      "label": "PCI Payment Audit",
+      "x": 360,
+      "y": 1340,
+      "parentId": "446a02b4-3966-4e12-b9e3-332219952b97"
+    },
+    {
+      "id": "60b0fe88-7f0e-411e-950c-bd2182471264",
+      "kind": "deliverable",
+      "label": "Carrier Dispatch Kit",
+      "x": 760,
+      "y": 1340,
+      "parentId": "446a02b4-3966-4e12-b9e3-332219952b97"
+    },
+    {
+      "id": "f63a8bbc-7bc0-42e6-96d5-4d513340e9f3",
+      "kind": "plateau",
+      "label": "Live E-Commerce v1",
+      "x": 1060,
+      "y": 1340,
+      "parentId": "446a02b4-3966-4e12-b9e3-332219952b97"
+    }
+  ],
+  "connections": [
+    {
+      "id": "256de94f-3578-463c-a9ba-a1f275c10032",
+      "sourceId": "ffe2b31b-1d33-4dd7-b122-b2cbf839b5f4",
+      "targetId": "74cb2d69-e2c4-410c-af74-d4b93a88d2cb"
+    },
+    {
+      "id": "1d43d889-0f3b-4363-b2c5-f53b761e6e7a",
+      "sourceId": "744f62ff-7a25-4611-b8ad-71e5dfefe325",
+      "targetId": "74cb2d69-e2c4-410c-af74-d4b93a88d2cb",
+      "relationType": "influence",
+      "influenceStrength": "+"
+    },
+    {
+      "id": "b2399ea1-a814-42eb-be9f-50d294de3b83",
+      "sourceId": "f18af7b6-d906-4dc6-8e15-685d1dacbbf3",
+      "targetId": "29c780d5-a834-4daa-ae6b-2913f7c2a217",
+      "relationType": "assignment"
+    },
+    {
+      "id": "ce6ba4d6-d41d-4634-a892-2d5fc36a4d00",
+      "sourceId": "77cc8f1d-388c-4d33-bdbd-1a5da5f14995",
+      "targetId": "d77c8a19-c167-47c6-9253-92d9b38be3b0",
+      "relationType": "triggering"
+    },
+    {
+      "id": "6b76043a-1ec8-4ab4-b0bb-1fe7225c5353",
+      "sourceId": "d77c8a19-c167-47c6-9253-92d9b38be3b0",
+      "targetId": "bddb3169-f2af-4b61-aec2-85490457503c",
+      "relationType": "triggering"
+    },
+    {
+      "id": "25c33e0b-db4e-4db0-8887-4ad1a662c5a4",
+      "sourceId": "bddb3169-f2af-4b61-aec2-85490457503c",
+      "targetId": "73a4020b-2c16-412b-a2f0-727dd8afe5f8",
+      "relationType": "triggering"
+    },
+    {
+      "id": "2a0d7398-d76f-45c6-be46-7b2956f33172",
+      "sourceId": "bddb3169-f2af-4b61-aec2-85490457503c",
+      "targetId": "4db670fb-e7d0-4b6b-9f0e-cca7958a39be",
+      "relationType": "triggering",
+      "routing": "elbow",
+      "vertices": [
+        {
+          "x": 520,
+          "y": 480
+        }
+      ]
+    },
+    {
+      "id": "ea3e1419-8ee9-4fcb-8242-c1d705bb6d2b",
+      "sourceId": "73a4020b-2c16-412b-a2f0-727dd8afe5f8",
+      "targetId": "f18433a4-40ee-4ba1-9997-bef2f4e2dc01",
+      "relationType": "triggering"
+    },
+    {
+      "id": "53a3e827-e05d-4e24-ad06-cca48388f490",
+      "sourceId": "4db670fb-e7d0-4b6b-9f0e-cca7958a39be",
+      "targetId": "ea40ad42-190f-4f91-94e7-dc816b13d115",
+      "relationType": "access"
+    },
+    {
+      "id": "94f6b9bc-f697-4ce4-8794-76f227becbe0",
+      "sourceId": "f18433a4-40ee-4ba1-9997-bef2f4e2dc01",
+      "targetId": "ea40ad42-190f-4f91-94e7-dc816b13d115",
+      "relationType": "access",
+      "accessType": "read-write"
+    },
+    {
+      "id": "3b8d9f0d-6ebf-4c86-825f-6e5e8e984c7e",
+      "sourceId": "f18433a4-40ee-4ba1-9997-bef2f4e2dc01",
+      "targetId": "9c1cd369-3727-4447-8500-4bd312cc12cc",
+      "relationType": "access",
+      "accessType": "read-write"
+    },
+    {
+      "id": "81720492-221c-4c6d-84de-852ed81d06c0",
+      "sourceId": "9c1cd369-3727-4447-8500-4bd312cc12cc",
+      "targetId": "0da50200-21f2-481b-9a82-3660bf9b04ad",
+      "directed": true,
+      "targetMultiplicity": "1..*"
+    },
+    {
+      "id": "77ceff0c-5b46-4d61-9c1c-cae873199581",
+      "sourceId": "d77c8a19-c167-47c6-9253-92d9b38be3b0",
+      "targetId": "74cb2d69-e2c4-410c-af74-d4b93a88d2cb",
+      "relationType": "realization"
+    },
+    {
+      "id": "e18bdb98-7608-4288-90c2-79948b583d2b",
+      "sourceId": "73a4020b-2c16-412b-a2f0-727dd8afe5f8",
+      "targetId": "744f62ff-7a25-4611-b8ad-71e5dfefe325",
+      "relationType": "realization"
+    },
+    {
+      "id": "7165a209-a7dc-4d03-924c-9365aa6af54a",
+      "sourceId": "f18433a4-40ee-4ba1-9997-bef2f4e2dc01",
+      "targetId": "29c780d5-a834-4daa-ae6b-2913f7c2a217",
+      "relationType": "realization"
+    },
+    {
+      "id": "c8a1ea47-6ae6-4144-907d-1bde1cfd79bb",
+      "sourceId": "edae88fd-0171-4ba1-be37-5cc84f7459ea",
+      "targetId": "77cc8f1d-388c-4d33-bdbd-1a5da5f14995",
+      "relationType": "serving"
+    },
+    {
+      "id": "3fe01913-4cc0-40af-b00b-451f01001683",
+      "sourceId": "9a049960-3630-4338-aa31-f08dd42d2a31",
+      "targetId": "d77c8a19-c167-47c6-9253-92d9b38be3b0",
+      "relationType": "serving"
+    },
+    {
+      "id": "59294353-b7b4-4ca3-806e-6b4766f65c9e",
+      "sourceId": "7028b847-cc6c-471e-8c91-c29baba9496b",
+      "targetId": "4db670fb-e7d0-4b6b-9f0e-cca7958a39be",
+      "relationType": "serving"
+    },
+    {
+      "id": "614d08b9-a3ab-4756-bfb0-c4cac19333f8",
+      "sourceId": "9492aac4-1bd8-4bc4-9e84-63c4de304b1d",
+      "targetId": "ea40ad42-190f-4f91-94e7-dc816b13d115",
+      "relationType": "realization"
+    },
+    {
+      "id": "e2c88f04-1a7c-475a-afe8-9ad151041e15",
+      "sourceId": "1efc1f74-2c98-468b-a999-734bb0e6dd81",
+      "targetId": "edae88fd-0171-4ba1-be37-5cc84f7459ea",
+      "relationType": "composition"
+    },
+    {
+      "id": "de420fed-1ecb-432c-a91b-a30124826c04",
+      "sourceId": "115a7626-805e-4824-a6bb-401c3d361fa1",
+      "targetId": "9a049960-3630-4338-aa31-f08dd42d2a31",
+      "relationType": "realization"
+    },
+    {
+      "id": "872be2c5-e991-4b74-9b43-aec6b4adbbb1",
+      "sourceId": "e77a987c-6379-47cd-ae0c-7b285a6ea5b4",
+      "targetId": "7028b847-cc6c-471e-8c91-c29baba9496b",
+      "relationType": "realization"
+    },
+    {
+      "id": "734162a0-225f-4fc6-ac36-147f72bf9be0",
+      "sourceId": "1efc1f74-2c98-468b-a999-734bb0e6dd81",
+      "targetId": "115a7626-805e-4824-a6bb-401c3d361fa1",
+      "relationType": "flow"
+    },
+    {
+      "id": "6443de31-b1bb-42fc-92d5-b44b1283b4a0",
+      "sourceId": "115a7626-805e-4824-a6bb-401c3d361fa1",
+      "targetId": "e77a987c-6379-47cd-ae0c-7b285a6ea5b4",
+      "relationType": "flow"
+    },
+    {
+      "id": "c5b9ee05-5dfb-4846-b575-ef93255e92cb",
+      "sourceId": "e77a987c-6379-47cd-ae0c-7b285a6ea5b4",
+      "targetId": "9492aac4-1bd8-4bc4-9e84-63c4de304b1d",
+      "relationType": "access",
+      "accessType": "read-write"
+    },
+    {
+      "id": "455081dd-f118-4cf2-b770-1999cf96e889",
+      "sourceId": "88da7b07-821f-4037-a22f-316a29bcde48",
+      "targetId": "f7582a67-5418-433e-a4aa-5112dab308d3"
+    },
+    {
+      "id": "3155e372-7fd5-449c-acb5-5f4f06d197bd",
+      "sourceId": "ca8d0eb3-f341-418d-8b9b-b61bcd67eb71",
+      "targetId": "eafd7de3-cb79-49cf-bcae-f916368731be",
+      "relationType": "serving"
+    },
+    {
+      "id": "4b045cc5-ff96-4df0-b7c7-27e4744c6ceb",
+      "sourceId": "eafd7de3-cb79-49cf-bcae-f916368731be",
+      "targetId": "16072b75-8b7a-4c4a-86c0-758d37cf341b",
+      "relationType": "serving"
+    },
+    {
+      "id": "84fa481c-eae6-4147-a082-7054503762f5",
+      "sourceId": "2987c086-09f9-4b00-9b07-305c08f8e758",
+      "targetId": "ad7d37a0-6443-4c17-b041-05037d3da469"
+    },
+    {
+      "id": "193abb6d-c65b-45e5-a3ab-fcf2d7922d52",
+      "sourceId": "ca8d0eb3-f341-418d-8b9b-b61bcd67eb71",
+      "targetId": "1efc1f74-2c98-468b-a999-734bb0e6dd81",
+      "relationType": "serving"
+    },
+    {
+      "id": "e7d5d1b7-3e46-4b90-b4be-bc16f4c341d2",
+      "sourceId": "eafd7de3-cb79-49cf-bcae-f916368731be",
+      "targetId": "115a7626-805e-4824-a6bb-401c3d361fa1",
+      "relationType": "serving"
+    },
+    {
+      "id": "95a74d4e-8c29-44ad-b00c-d667e306918c",
+      "sourceId": "16072b75-8b7a-4c4a-86c0-758d37cf341b",
+      "targetId": "e77a987c-6379-47cd-ae0c-7b285a6ea5b4",
+      "relationType": "serving"
+    },
+    {
+      "id": "d1ea6f10-075f-463b-8fa5-863e1fd73a8f",
+      "sourceId": "2987c086-09f9-4b00-9b07-305c08f8e758",
+      "targetId": "9492aac4-1bd8-4bc4-9e84-63c4de304b1d",
+      "relationType": "serving"
+    },
+    {
+      "id": "d265fac7-f05b-4bee-a909-ce0c4173fc07",
+      "sourceId": "ad7d37a0-6443-4c17-b041-05037d3da469",
+      "targetId": "0da50200-21f2-481b-9a82-3660bf9b04ad",
+      "relationType": "serving"
+    },
+    {
+      "id": "b302c0b4-f42e-4ab7-b0c2-67b20cfaa0d8",
+      "sourceId": "83065845-33c1-4935-9228-5eb2b9c237c1",
+      "targetId": "1b7c5bd3-66ff-406a-aa65-8c330fa038e3",
+      "relationType": "triggering"
+    },
+    {
+      "id": "45fc7c07-4b7e-4ad9-bf9a-1a6931f28d5d",
+      "sourceId": "1b7c5bd3-66ff-406a-aa65-8c330fa038e3",
+      "targetId": "60b0fe88-7f0e-411e-950c-bd2182471264",
+      "relationType": "realization"
+    },
+    {
+      "id": "0a82be68-b34d-4b64-875a-424c074823c4",
+      "sourceId": "60b0fe88-7f0e-411e-950c-bd2182471264",
+      "targetId": "f63a8bbc-7bc0-42e6-96d5-4d513340e9f3",
+      "relationType": "realization"
+    },
+    {
+      "id": "4603d1aa-ce39-4132-892a-d30f388ba338",
+      "sourceId": "83065845-33c1-4935-9228-5eb2b9c237c1",
+      "targetId": "88da7b07-821f-4037-a22f-316a29bcde48",
+      "relationType": "realization"
+    },
+    {
+      "id": "529522c0-f9a6-42f5-9387-7dff6ca0c539",
+      "sourceId": "1b7c5bd3-66ff-406a-aa65-8c330fa038e3",
+      "targetId": "88da7b07-821f-4037-a22f-316a29bcde48",
+      "relationType": "realization"
+    },
+    {
+      "id": "d0b99a76-1590-494e-9548-ea1b6bb89bbf",
+      "sourceId": "f63a8bbc-7bc0-42e6-96d5-4d513340e9f3",
+      "targetId": "f7582a67-5418-433e-a4aa-5112dab308d3",
+      "relationType": "aggregation"
+    }
+  ],
+  "createdAt": "2026-12-21T04:49:23.936Z",
+  "updatedAt": "2026-12-21T04:49:23.936Z"
+}

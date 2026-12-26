@@ -1,0 +1,98 @@
+{
+  "id": "e23201c3-4522-40b0-b7ee-35451e5bad97",
+  "name": "AWS - Well-Architected Framework",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "The six pillars of the AWS Well-Architected Framework: open a pillar to see its design principles",
+  "elements": [
+    {
+      "description": "Six pillars for designing and running reliable, secure, efficient, cost-effective, and sustainable workloads in the cloud",
+      "height": 380,
+      "id": "39c2de01-cfd0-438a-8766-7407af520b75",
+      "kind": "group",
+      "label": "AWS Well-Architected Framework",
+      "width": 800,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "description": "Run and monitor systems to deliver business value, and keep improving the processes and procedures that support them",
+      "height": 120,
+      "id": "6d45f5f0-1e03-47e7-94db-427720cd63a1",
+      "kind": "block",
+      "label": "Operational Excellence",
+      "parentId": "39c2de01-cfd0-438a-8766-7407af520b75",
+      "width": 240,
+      "x": 60,
+      "y": 140,
+      "subDiagramId": "8ba9c0c7-8c12-4221-83a6-9b32873fd251"
+    },
+    {
+      "color": "red",
+      "description": "Protect data, systems, and assets, using cloud technologies to improve your security",
+      "height": 120,
+      "id": "f1e1ee56-06d6-4b5d-a9eb-9f1db9ece021",
+      "kind": "block",
+      "label": "Security",
+      "parentId": "39c2de01-cfd0-438a-8766-7407af520b75",
+      "width": 240,
+      "x": 320,
+      "y": 140,
+      "subDiagramId": "74208f54-b07a-4c11-8274-356be4d07932"
+    },
+    {
+      "color": "green",
+      "description": "A workload performing its intended function correctly and consistently, whenever it's expected to",
+      "height": 120,
+      "id": "99e3f310-002c-4fb4-946a-b09d4d68cc56",
+      "kind": "block",
+      "label": "Reliability",
+      "parentId": "39c2de01-cfd0-438a-8766-7407af520b75",
+      "width": 240,
+      "x": 580,
+      "y": 140,
+      "subDiagramId": "dbbe4ba5-dc30-4eba-ab33-2ead433f6097"
+    },
+    {
+      "description": "Use computing resources efficiently to meet requirements, and stay efficient as demand and technologies change",
+      "height": 120,
+      "id": "4bb483f3-c4df-4077-91ab-67d1dd1e4ac2",
+      "kind": "block",
+      "label": "Performance Efficiency",
+      "parentId": "39c2de01-cfd0-438a-8766-7407af520b75",
+      "width": 240,
+      "x": 60,
+      "y": 280,
+      "subDiagramId": "aff5bb73-de6b-4b70-ac5e-f54bb431d6b0"
+    },
+    {
+      "color": "yellow",
+      "description": "Run systems to deliver business value at the lowest price point",
+      "height": 120,
+      "id": "3c2bc36b-9219-4b4e-8da8-cbf2e024b4f9",
+      "kind": "block",
+      "label": "Cost Optimization",
+      "parentId": "39c2de01-cfd0-438a-8766-7407af520b75",
+      "width": 240,
+      "x": 320,
+      "y": 280,
+      "subDiagramId": "999f320d-b279-40ca-98c1-17fc790c7381"
+    },
+    {
+      "color": "green",
+      "description": "Minimise the environmental impacts of running cloud workloads",
+      "height": 120,
+      "id": "b4b8734f-7dd3-46e3-98ed-8c497744945c",
+      "kind": "block",
+      "label": "Sustainability",
+      "parentId": "39c2de01-cfd0-438a-8766-7407af520b75",
+      "width": 240,
+      "x": 580,
+      "y": 280,
+      "subDiagramId": "4a09d1db-4b77-4f73-8417-f25f88511421"
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-11-16T09:00:00.000Z",
+  "updatedAt": "2026-11-16T09:00:00.000Z"
+}

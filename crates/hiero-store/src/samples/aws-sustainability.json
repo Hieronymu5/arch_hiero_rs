@@ -1,0 +1,95 @@
+{
+  "id": "4a09d1db-4b77-4f73-8417-f25f88511421",
+  "name": "AWS - Sustainability",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "The design principles of the Sustainability pillar of the AWS Well-Architected Framework",
+  "elements": [
+    {
+      "color": "green",
+      "description": "Minimise the environmental impacts of running cloud workloads",
+      "height": 420,
+      "id": "a9360d70-feca-4b2d-8718-064981c58106",
+      "kind": "group",
+      "label": "Sustainability",
+      "width": 800,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "color": "grey",
+      "description": "Measure the impact of the workload and model its future impact",
+      "height": 140,
+      "id": "c3f0b66b-d16d-473e-bf8e-f04ef8dee437",
+      "kind": "block",
+      "label": "Understand your impact",
+      "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
+      "width": 240,
+      "x": 60,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Set long-term goals for each workload, and model the return on investment",
+      "height": 140,
+      "id": "42baa267-4835-48da-8dc4-3c4d7928a479",
+      "kind": "block",
+      "label": "Establish sustainability goals",
+      "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
+      "width": 240,
+      "x": 320,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Right-size workloads and remove idle resources for efficient use of energy",
+      "height": 140,
+      "id": "86038b17-c27b-4d50-be99-a57fdcb7c7f9",
+      "kind": "block",
+      "label": "Maximize utilization",
+      "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
+      "width": 240,
+      "x": 580,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Design for flexibility, so efficient new technologies can be adopted quickly",
+      "height": 140,
+      "id": "e99ac087-ca80-4366-974c-9b222aa1d5f7",
+      "kind": "block",
+      "label": "Anticipate and adopt new, more efficient hardware and software offerings",
+      "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
+      "width": 240,
+      "x": 60,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Shared services across a broad customer base maximise resource utilisation",
+      "height": 140,
+      "id": "672db93a-f4ba-4591-8057-5de5fcefa81f",
+      "kind": "block",
+      "label": "Use managed services",
+      "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
+      "width": 240,
+      "x": 320,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Reduce the energy or resources customers need to use your services",
+      "height": 140,
+      "id": "2d7b795a-d070-47eb-b882-25e7cf2bbc3f",
+      "kind": "block",
+      "label": "Reduce the downstream impact of your cloud workloads",
+      "parentId": "a9360d70-feca-4b2d-8718-064981c58106",
+      "width": 240,
+      "x": 580,
+      "y": 300
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-11-16T09:00:00.000Z",
+  "updatedAt": "2026-11-16T09:00:00.000Z"
+}

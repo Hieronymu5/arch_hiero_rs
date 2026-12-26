@@ -1,0 +1,119 @@
+{
+  "id": "8ba9c0c7-8c12-4221-83a6-9b32873fd251",
+  "name": "AWS - Operational Excellence",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "The design principles of the Operational Excellence pillar of the AWS Well-Architected Framework",
+  "elements": [
+    {
+      "color": "blue",
+      "description": "Run and monitor systems to deliver business value, and keep improving the processes and procedures that support them",
+      "height": 580,
+      "id": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "kind": "group",
+      "label": "Operational Excellence",
+      "width": 800,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "color": "grey",
+      "description": "Align teams, leadership, and operating models to the outcomes the business needs",
+      "height": 140,
+      "id": "19889332-8c5b-4f14-a1da-73331d58407b",
+      "kind": "block",
+      "label": "Organize teams around business outcomes",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 60,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Understand how the workload behaves, performs, and is used, so you can act on it",
+      "height": 140,
+      "id": "01d47141-b519-4ebc-83e3-8833d8caf0a9",
+      "kind": "block",
+      "label": "Implement observability for actionable insights",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 320,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Define the workload and its operations as code, with guardrails, to limit human error",
+      "height": 140,
+      "id": "2d0c60a2-04e0-4fa4-a4b3-859c8e2d827b",
+      "kind": "block",
+      "label": "Safely automate where possible",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 580,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Small changes are easier to test and to undo, and reduce the scope of a failure",
+      "height": 140,
+      "id": "c708d99d-58a4-48f3-a9a0-0251f0e1a687",
+      "kind": "block",
+      "label": "Make frequent, small, reversible changes",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 60,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Keep runbooks current as the workload evolves, and rehearse them in game days",
+      "height": 140,
+      "id": "0d62a04d-4fd5-4144-9617-50937eb445d9",
+      "kind": "block",
+      "label": "Refine operations procedures frequently",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 320,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Run pre-mortems, test failure scenarios, and know how you'll respond",
+      "height": 140,
+      "id": "cc0d0e92-f9f0-4902-b005-f711a99c0a26",
+      "kind": "block",
+      "label": "Anticipate failure",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 580,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Share what you learn from events and failures across teams",
+      "height": 140,
+      "id": "12c0dd84-5938-452b-b894-9f051493d874",
+      "kind": "block",
+      "label": "Learn from all operational events and metrics",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 60,
+      "y": 460
+    },
+    {
+      "color": "grey",
+      "description": "Let AWS run what it can, to reduce your operational burden",
+      "height": 140,
+      "id": "2a2d725c-9bd2-4a12-8a59-c056ed23cd83",
+      "kind": "block",
+      "label": "Use managed services",
+      "parentId": "5864f4a4-6963-44e0-876b-f5f56f58969b",
+      "width": 240,
+      "x": 320,
+      "y": 460
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-11-16T09:00:00.000Z",
+  "updatedAt": "2026-11-16T09:00:00.000Z"
+}

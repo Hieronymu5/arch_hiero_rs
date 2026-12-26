@@ -1,0 +1,958 @@
+{
+  "id": "a33ab46b-a5bc-4c27-905b-6146928bdf1c",
+  "name": "Travel Agent",
+  "type": "conceptual",
+  "description": "Agentic Travel Agent",
+  "lineWeight": "medium",
+  "tags": [
+    {
+      "id": "b0da1e6e-96e4-4194-9cf5-331316706b09",
+      "name": "Explore"
+    },
+    {
+      "id": "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe",
+      "name": "Book"
+    },
+    {
+      "id": "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
+      "name": "Prepare"
+    },
+    {
+      "id": "78722bbf-b1ff-4950-be21-aa2f12c88538",
+      "name": "Travel"
+    },
+    {
+      "id": "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438",
+      "name": "Feedback"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "34c2d87e-c8ca-4dba-b172-d4500333423b",
+      "name": "Explore",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ]
+    },
+    {
+      "id": "2cd761ec-d01d-4bf6-b42d-86cdf6dda7f4",
+      "name": "Book",
+      "tags": [
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+      ]
+    },
+    {
+      "id": "17313aec-6df2-4b72-9d12-8061309bf270",
+      "name": "Prepare",
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ]
+    },
+    {
+      "id": "a3ebe839-9684-4217-b765-ec7aa02a0d49",
+      "name": "Travel",
+      "tags": [
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ]
+    },
+    {
+      "id": "16e1877e-4fe6-446c-9506-65a7dde6c52b",
+      "name": "Feedback",
+      "tags": [
+        "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+      ]
+    },
+    {
+      "id": "99b60ce0-7e21-4d2d-8647-03a408be8b30",
+      "name": "Travel Agent",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
+        "78722bbf-b1ff-4950-be21-aa2f12c88538",
+        "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "id": "8c566074-69db-45c7-bcc2-da125b231678",
+      "kind": "actor",
+      "label": "Traveller",
+      "x": 360,
+      "y": 60,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Authenticated traveller session with scoped profile access.",
+          "value": "OAuth 2.0"
+        }
+      ]
+    },
+    {
+      "id": "d1ac1b9a-2474-46f1-929f-2d2351f1bde3",
+      "kind": "section",
+      "label": "Explore",
+      "x": 20,
+      "y": 20,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "width": 800,
+      "height": 40
+    },
+    {
+      "id": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "kind": "application",
+      "label": "Travel Agent",
+      "x": 20,
+      "y": 220,
+      "width": 2240,
+      "height": 280,
+      "fontSize": 20,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
+        "78722bbf-b1ff-4950-be21-aa2f12c88538",
+        "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Central orchestrator holding traveller profiles and itineraries.",
+          "value": "High"
+        }
+      ]
+    },
+    {
+      "id": "c2e44330-7d34-4113-aa9a-d817c1e931cb",
+      "kind": "component",
+      "label": "Model Router",
+      "x": 860,
+      "y": 400,
+      "width": 120,
+      "height": 60,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Strips payment and passport identifiers before calling external LLMs.",
+          "value": "PII Redact"
+        },
+        {
+          "name": "AI / Automation",
+          "description": "Selects fast or reasoning models per latency and cost budget.",
+          "value": "Routing"
+        }
+      ]
+    },
+    {
+      "id": "c27f8af0-ee29-43a7-9be6-682edc1d68cd",
+      "kind": "application",
+      "label": "LLMs",
+      "x": 820,
+      "y": 620,
+      "cloudHosted": true,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "perspectives": [
+        {
+          "name": "AI / Automation",
+          "description": "Foundation models synthesizing recommendations, risks, and checklists.",
+          "value": "GenAI"
+        },
+        {
+          "name": "External Dependency",
+          "description": "Multi-provider fallback across hosted foundation model APIs.",
+          "value": "Tier 1"
+        }
+      ]
+    },
+    {
+      "id": "22595637-f7dc-44c5-b65d-c49d72a0ea36",
+      "kind": "domain",
+      "label": "Leisure Industry",
+      "x": 20,
+      "y": 580,
+      "width": 220,
+      "height": 260,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ]
+    },
+    {
+      "id": "832a3a2c-722e-4b6e-a6e0-e6f43a96ee25",
+      "kind": "entity",
+      "label": "Travel Destinations",
+      "x": 40,
+      "y": 400,
+      "width": 140,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ]
+    },
+    {
+      "id": "632b01ad-c269-43f8-ab8e-39ea720930f4",
+      "kind": "process",
+      "label": "Build Profile",
+      "x": 200,
+      "y": 280,
+      "width": 140,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "perspectives": [
+        {
+          "name": "AI / Automation",
+          "description": "Extracts structured preferences from natural-language prompts.",
+          "value": "Inference"
+        }
+      ]
+    },
+    {
+      "id": "8c27f97b-e9c4-4164-ade2-97527b773e6e",
+      "kind": "process",
+      "label": "Browse Destinations",
+      "x": 40,
+      "y": 280,
+      "width": 140,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "perspectives": [
+        {
+          "name": "AI / Automation",
+          "description": "Ranks destinations against curated catalogs and traveller preferences.",
+          "value": "RAG"
+        }
+      ]
+    },
+    {
+      "id": "aaf911ef-b26c-4302-ac95-5d26c3565eaf",
+      "kind": "entity",
+      "label": "Preferences",
+      "x": 200,
+      "y": 400,
+      "width": 140,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Stores personal traveller profile, dietary, and mobility preferences.",
+          "value": "PII"
+        }
+      ]
+    },
+    {
+      "id": "99b89295-8d5a-483a-a794-e78f34e7081e",
+      "kind": "application",
+      "label": "Cruise Companies",
+      "x": 20,
+      "y": 620,
+      "cloudHosted": true,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "parentId": "22595637-f7dc-44c5-b65d-c49d72a0ea36",
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Third-party cruise inventory and reservation API.",
+          "value": "Partner API"
+        }
+      ]
+    },
+    {
+      "id": "ec41f1cf-cd4d-45cc-aec3-93e81d45d04c",
+      "kind": "application",
+      "label": "Hotels",
+      "x": 20,
+      "y": 720,
+      "cloudHosted": true,
+      "parentId": "22595637-f7dc-44c5-b65d-c49d72a0ea36",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Third-party hotel availability and booking API.",
+          "value": "Partner API"
+        }
+      ]
+    },
+    {
+      "id": "8a67eb40-60bb-485d-bab9-d90c46790ce8",
+      "kind": "section",
+      "label": "Book",
+      "x": 840,
+      "y": 20,
+      "tags": [
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+      ],
+      "width": 400,
+      "height": 40
+    },
+    {
+      "id": "b7e8463a-39f1-4543-a820-e724e6b85aa1",
+      "kind": "actor",
+      "label": "Traveller",
+      "x": 980,
+      "y": 60,
+      "tags": [
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Step-up verification required before confirming bookings.",
+          "value": "MFA"
+        }
+      ]
+    },
+    {
+      "id": "32a13a53-adef-45ec-8bbb-37bc751b100e",
+      "kind": "entity",
+      "label": "Trips",
+      "x": 1040,
+      "y": 400,
+      "width": 160,
+      "height": 60,
+      "tags": [
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+      ],
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Booking references and itinerary details encrypted at rest.",
+          "value": "Encrypted"
+        }
+      ]
+    },
+    {
+      "id": "51081d15-6c30-4234-a643-a6a94c2c67d2",
+      "kind": "process",
+      "label": "Book",
+      "x": 1040,
+      "y": 280,
+      "width": 160,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Delegates card capture to the payment processor using tokens.",
+          "value": "Tokenized"
+        }
+      ]
+    },
+    {
+      "id": "11c7b3a3-799e-446d-9a95-d4fabb79ec9d",
+      "kind": "application",
+      "label": "Payment Processor",
+      "x": 1020,
+      "y": 620,
+      "cloudHosted": true,
+      "tags": [
+        "d8f358d8-2fa2-4ea8-a4ff-83a9c86301fe"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Certified Level 1 payment gateway handling card authorization.",
+          "value": "PCI-DSS L1"
+        },
+        {
+          "name": "External Dependency",
+          "description": "Required synchronously during checkout and booking confirmation.",
+          "value": "Critical"
+        }
+      ]
+    },
+    {
+      "id": "031b9c37-3490-4370-a3bc-4d86b0aa28bc",
+      "kind": "section",
+      "label": "Prepare",
+      "x": 1260,
+      "y": 20,
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ]
+    },
+    {
+      "id": "5c3a35fb-9006-4126-bd11-fb61a5b8974c",
+      "kind": "actor",
+      "label": "Traveller",
+      "x": 1440,
+      "y": 60,
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Authenticated traveller session accessing trip checklists.",
+          "value": "OAuth 2.0"
+        }
+      ]
+    },
+    {
+      "id": "fc24f05c-516d-4e38-b654-1eb47f5831ad",
+      "kind": "domain",
+      "label": "Weather Services",
+      "x": 320,
+      "y": 580,
+      "width": 220,
+      "height": 260,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ]
+    },
+    {
+      "id": "31a52c74-e0ed-48d3-91eb-e76b3196a1e9",
+      "kind": "application",
+      "label": "Accu Weather",
+      "x": 320,
+      "y": 620,
+      "cloudHosted": true,
+      "parentId": "fc24f05c-516d-4e38-b654-1eb47f5831ad",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Primary weather forecast feed with fallback provider.",
+          "value": "Redundant"
+        }
+      ]
+    },
+    {
+      "id": "a6d248c8-098a-4387-9cd1-aae2c6d87f15",
+      "kind": "application",
+      "label": "Weather Underground",
+      "x": 320,
+      "y": 720,
+      "cloudHosted": true,
+      "parentId": "fc24f05c-516d-4e38-b654-1eb47f5831ad",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Secondary weather forecast feed for provider failover.",
+          "value": "Redundant"
+        }
+      ]
+    },
+    {
+      "id": "b6282a1b-9330-44fd-863f-18e1fb1a212e",
+      "kind": "application",
+      "label": "Academy",
+      "x": 1460,
+      "y": 620,
+      "cloudHosted": true,
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Optional retail catalog integration for trip gear.",
+          "value": "Affiliate"
+        }
+      ]
+    },
+    {
+      "id": "aba5ee8d-5b15-46fa-9af1-533b7475f08e",
+      "kind": "application",
+      "label": "A.S. Adventure",
+      "x": 1460,
+      "y": 720,
+      "cloudHosted": true,
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Optional European outdoor gear catalog integration.",
+          "value": "Affiliate"
+        }
+      ]
+    },
+    {
+      "id": "45eed397-dc46-4873-b5fc-76802c43f5af",
+      "kind": "application",
+      "label": "REI",
+      "x": 1460,
+      "y": 820,
+      "cloudHosted": true,
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "parentId": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Optional outdoor gear catalog and availability lookup.",
+          "value": "Affiliate"
+        }
+      ]
+    },
+    {
+      "id": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+      "kind": "domain",
+      "label": "Outdoor Shops",
+      "x": 1440,
+      "y": 580,
+      "width": 240,
+      "height": 360,
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ]
+    },
+    {
+      "id": "b8f72c20-ecc9-472e-a900-266bebc62917",
+      "kind": "application",
+      "label": "News",
+      "x": 580,
+      "y": 720,
+      "cloudHosted": true,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "parentId": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69",
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Asynchronous news feed cached for destination risk summaries.",
+          "value": "Best Effort"
+        }
+      ]
+    },
+    {
+      "id": "fb9935b6-94f0-4156-bcaa-2374046718d5",
+      "kind": "application",
+      "label": "Reviews",
+      "x": 580,
+      "y": 620,
+      "cloudHosted": true,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "parentId": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69",
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Cached external reviews blended into destination rankings.",
+          "value": "Best Effort"
+        }
+      ]
+    },
+    {
+      "id": "10f9515c-6ee8-46c0-9174-ad6b92e714d0",
+      "kind": "process",
+      "label": "Risk",
+      "x": 600,
+      "y": 280,
+      "width": 180,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ],
+      "perspectives": [
+        {
+          "name": "AI / Automation",
+          "description": "Summarizes travel advisories, weather alerts, and recent news.",
+          "value": "Scoring"
+        }
+      ]
+    },
+    {
+      "id": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69",
+      "kind": "domain",
+      "label": "Online",
+      "x": 580,
+      "y": 580,
+      "width": 200,
+      "height": 260,
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09"
+      ]
+    },
+    {
+      "id": "bba7e349-3dd4-47fc-b975-3231350b811f",
+      "kind": "process",
+      "label": "Prepare",
+      "x": 1260,
+      "y": 280,
+      "width": 160,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "perspectives": [
+        {
+          "name": "AI / Automation",
+          "description": "Builds packing lists and gear suggestions tailored to forecasts.",
+          "value": "Agentic"
+        }
+      ]
+    },
+    {
+      "id": "848a0892-90c7-42cb-84be-a9f838570b4a",
+      "kind": "entity",
+      "label": "Check List",
+      "x": 1260,
+      "y": 400,
+      "width": 160,
+      "height": 60,
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859"
+    },
+    {
+      "id": "f40c36fd-f656-45d7-8093-cc0e46ba6d53",
+      "kind": "process",
+      "label": "Shop",
+      "x": 1480,
+      "y": 280,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe"
+      ],
+      "width": 160,
+      "height": 60
+    },
+    {
+      "id": "1d43a61e-3d94-446d-bebd-cec3dbd8279b",
+      "kind": "section",
+      "label": "Travel",
+      "x": 1760,
+      "y": 20,
+      "tags": [
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "width": 240,
+      "height": 40
+    },
+    {
+      "id": "2a5a75df-4738-45c2-bbaa-00661e86ffa1",
+      "kind": "process",
+      "label": "Itinerary Checks",
+      "x": 1800,
+      "y": 280,
+      "width": 160,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "perspectives": [
+        {
+          "name": "AI / Automation",
+          "description": "Monitors flights and rentals to alert on delays or disruptions.",
+          "value": "Proactive"
+        }
+      ]
+    },
+    {
+      "id": "b244460f-e7d8-481f-a4ae-99089f3b314e",
+      "kind": "actor",
+      "label": "Traveller",
+      "x": 1820,
+      "y": 60,
+      "tags": [
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Mobile session receiving signed itinerary updates.",
+          "value": "OAuth 2.0"
+        }
+      ]
+    },
+    {
+      "id": "10f2d5de-a23b-42d3-b34d-160e2296adb5",
+      "kind": "domain",
+      "label": "Trains, Planes and Automobiles",
+      "x": 1760,
+      "y": 580,
+      "width": 240,
+      "height": 280,
+      "tags": [
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ]
+    },
+    {
+      "id": "f82c580a-6aff-414e-9b45-fadf39da644d",
+      "kind": "application",
+      "label": "Airlines",
+      "x": 1780,
+      "y": 640,
+      "cloudHosted": true,
+      "tags": [
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "parentId": "10f2d5de-a23b-42d3-b34d-160e2296adb5",
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Live airline schedules, pricing, and disruption webhooks.",
+          "value": "Partner API"
+        }
+      ]
+    },
+    {
+      "id": "5b92e79c-ff1e-458c-aa16-afbcaa871321",
+      "kind": "application",
+      "label": "Rentals",
+      "x": 1780,
+      "y": 740,
+      "cloudHosted": true,
+      "parentId": "10f2d5de-a23b-42d3-b34d-160e2296adb5",
+      "tags": [
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "perspectives": [
+        {
+          "name": "External Dependency",
+          "description": "Car and ground transport reservation API.",
+          "value": "Partner API"
+        }
+      ]
+    },
+    {
+      "id": "a09434cd-90cb-44c3-8dee-039df9a4062a",
+      "kind": "process",
+      "label": "Forecast",
+      "x": 360,
+      "y": 280,
+      "width": 140,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "b0da1e6e-96e4-4194-9cf5-331316706b09",
+        "ea5cd462-1cf5-4e1a-96f9-8e86732d7bbe",
+        "78722bbf-b1ff-4950-be21-aa2f12c88538"
+      ],
+      "perspectives": [
+        {
+          "name": "AI / Automation",
+          "description": "Pulls rolling weather updates along the active itinerary.",
+          "value": "Automated"
+        }
+      ]
+    },
+    {
+      "id": "b7aa3cb7-233d-4f6d-add1-94a2b145cc41",
+      "kind": "section",
+      "label": "Feedback",
+      "x": 2020,
+      "y": 20,
+      "width": 240,
+      "height": 40,
+      "tags": [
+        "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+      ]
+    },
+    {
+      "id": "429cec02-4176-4441-9722-326a03e96677",
+      "kind": "actor",
+      "label": "Traveller",
+      "x": 2080,
+      "y": 60,
+      "tags": [
+        "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+      ],
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Authenticated traveller submitting verified trip reviews.",
+          "value": "OAuth 2.0"
+        }
+      ]
+    },
+    {
+      "id": "be666cdb-c690-4a23-ad70-c14c79e72164",
+      "kind": "process",
+      "label": "Feedback",
+      "x": 2080,
+      "y": 280,
+      "width": 120,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+      ]
+    },
+    {
+      "id": "fe20a3b3-9f6e-44fd-8f48-ded5eacdfba3",
+      "kind": "entity",
+      "label": "Reviews",
+      "x": 2080,
+      "y": 400,
+      "width": 120,
+      "height": 60,
+      "parentId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "tags": [
+        "6aac36af-b0d2-4e95-bf9f-d3c1cf5bb438"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "57bb7cef-1341-45ea-9807-55b4252f3a14",
+      "sourceId": "8c566074-69db-45c7-bcc2-da125b231678",
+      "targetId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "mode": "manual",
+      "label": "Exploring\nDestinations",
+      "connector": "WEB"
+    },
+    {
+      "id": "1449ef33-efc0-417f-8514-f1e9ee93a8c2",
+      "sourceId": "c2e44330-7d34-4113-aa9a-d817c1e931cb",
+      "targetId": "c27f8af0-ee29-43a7-9be6-682edc1d68cd",
+      "connector": "API"
+    },
+    {
+      "id": "6abd4462-79fa-43f1-8013-be49ba47802b",
+      "sourceId": "632b01ad-c269-43f8-ab8e-39ea720930f4",
+      "targetId": "aaf911ef-b26c-4302-ac95-5d26c3565eaf"
+    },
+    {
+      "id": "f1861c28-91f0-4cf2-8095-d8bbc92134e6",
+      "sourceId": "8c27f97b-e9c4-4164-ade2-97527b773e6e",
+      "targetId": "832a3a2c-722e-4b6e-a6e0-e6f43a96ee25"
+    },
+    {
+      "id": "b414bdab-09b6-4ca6-a0d7-9f57adad4c69",
+      "sourceId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "targetId": "22595637-f7dc-44c5-b65d-c49d72a0ea36",
+      "label": "Availability\nCheck",
+      "connector": "API",
+      "bidirectional": true
+    },
+    {
+      "id": "e4698863-2698-4efb-964d-dbf685be077c",
+      "sourceId": "b7e8463a-39f1-4543-a820-e724e6b85aa1",
+      "targetId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "mode": "manual",
+      "label": "Book Trip",
+      "connector": "WEB"
+    },
+    {
+      "id": "41d45674-d13d-4a9c-8d47-c1bfdd43efe2",
+      "sourceId": "51081d15-6c30-4234-a643-a6a94c2c67d2",
+      "targetId": "32a13a53-adef-45ec-8bbb-37bc751b100e"
+    },
+    {
+      "id": "1a99cd81-ff1b-4ae7-b407-b7a954f933d2",
+      "sourceId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "targetId": "11c7b3a3-799e-446d-9a95-d4fabb79ec9d",
+      "label": "Process Payment",
+      "connector": "API"
+    },
+    {
+      "id": "f68e43dd-f720-45bb-8b68-093b8b84ee48",
+      "sourceId": "5c3a35fb-9006-4126-bd11-fb61a5b8974c",
+      "targetId": "bcbdccfe-be2b-498e-ab47-a36486937859",
+      "mode": "manual",
+      "label": "Prepare",
+      "connector": "WEB"
+    },
+    {
+      "id": "fb6b2144-df83-448f-a861-525c3529899a",
+      "sourceId": "10f9515c-6ee8-46c0-9174-ad6b92e714d0",
+      "targetId": "bb3f245a-6bfc-4430-9ddb-b6213dd40b69",
+      "connector": "WEB",
+      "bidirectional": true
+    },
+    {
+      "id": "24b10b53-e143-4be9-bd15-1fd7308d188e",
+      "sourceId": "bba7e349-3dd4-47fc-b975-3231350b811f",
+      "targetId": "848a0892-90c7-42cb-84be-a9f838570b4a"
+    },
+    {
+      "id": "b566590e-e677-48f1-a48f-d7e5634ee089",
+      "sourceId": "f40c36fd-f656-45d7-8093-cc0e46ba6d53",
+      "targetId": "22fe4e0b-1430-4139-8b3c-9173d8457396",
+      "connector": "WEB"
+    },
+    {
+      "id": "bdc969df-7b0c-4cf7-a1f8-45893d700cef",
+      "sourceId": "2a5a75df-4738-45c2-bbaa-00661e86ffa1",
+      "targetId": "b244460f-e7d8-481f-a4ae-99089f3b314e",
+      "label": "Updates",
+      "connector": "APP"
+    },
+    {
+      "id": "fb19201a-5d0c-40f1-a018-25e40e3bae95",
+      "sourceId": "2a5a75df-4738-45c2-bbaa-00661e86ffa1",
+      "targetId": "10f2d5de-a23b-42d3-b34d-160e2296adb5",
+      "manualOffset": 80,
+      "connector": "API"
+    },
+    {
+      "id": "66652ff3-5ef9-447b-8a56-1bd7ffcf3789",
+      "sourceId": "a09434cd-90cb-44c3-8dee-039df9a4062a",
+      "targetId": "fc24f05c-516d-4e38-b654-1eb47f5831ad",
+      "label": "Check\nWeather",
+      "connector": "API",
+      "bidirectional": true
+    },
+    {
+      "id": "32bb6982-1811-468e-a799-f73ebee577d9",
+      "sourceId": "429cec02-4176-4441-9722-326a03e96677",
+      "targetId": "be666cdb-c690-4a23-ad70-c14c79e72164",
+      "mode": "manual"
+    },
+    {
+      "id": "22b8519b-4b19-45bb-9f8b-97c64f4a16b8",
+      "sourceId": "be666cdb-c690-4a23-ad70-c14c79e72164",
+      "targetId": "fe20a3b3-9f6e-44fd-8f48-ded5eacdfba3"
+    }
+  ],
+  "createdAt": "2026-11-20T09:00:00.000Z",
+  "updatedAt": "2026-11-20T09:00:00.000Z"
+}

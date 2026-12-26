@@ -1,0 +1,383 @@
+{
+  "id": "01f93d16-5581-4cb9-a7db-6449f0e9dfe7",
+  "name": "Arch Hiero - MCP Capabilities",
+  "type": "conceptual",
+  "lineWeight": "medium",
+  "description": "Teaching an Agent to create Diagrams",
+  "tags": [
+    {
+      "id": "phase-1",
+      "name": "Phase I"
+    },
+    {
+      "id": "phase-2",
+      "name": "Phase II"
+    },
+    {
+      "id": "phase-3",
+      "name": "Phase III"
+    },
+    {
+      "id": "phase-4",
+      "name": "Phase IV"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-phase-1",
+      "name": "Phase I",
+      "tags": [
+        "phase-1"
+      ]
+    },
+    {
+      "id": "scene-phase-2",
+      "name": "Phase II",
+      "tags": [
+        "phase-2"
+      ]
+    },
+    {
+      "id": "scene-phase-3",
+      "name": "Phase III",
+      "tags": [
+        "phase-3"
+      ]
+    },
+    {
+      "id": "scene-phase-4",
+      "name": "Phase IV",
+      "tags": [
+        "phase-4"
+      ]
+    },
+    {
+      "id": "scene-mcp-capabilities",
+      "name": "MCP Capabilities",
+      "tags": [
+        "phase-1",
+        "phase-2",
+        "phase-3",
+        "phase-4"
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "id": "f3920dc9-d1b9-40a0-ad6d-770ad2bab5af",
+      "kind": "actor",
+      "label": "Software Engineer",
+      "tags": [
+        "phase-1"
+      ],
+      "x": 60,
+      "y": 80
+    },
+    {
+      "description": "Agentic Coding Tool",
+      "id": "aad929cb-d85d-49c4-ad0a-584a56f36f55",
+      "kind": "application",
+      "label": "Claude Code",
+      "tags": [
+        "phase-1"
+      ],
+      "x": 20,
+      "y": 240
+    },
+    {
+      "id": "c4cd693f-b6bb-4cc6-ab0d-4f112b9053da",
+      "kind": "section",
+      "label": "Phase I",
+      "tags": [
+        "phase-1"
+      ],
+      "x": 20,
+      "y": 0
+    },
+    {
+      "cloudHosted": true,
+      "description": "[Angular]\nDiagram Tool",
+      "id": "a0e39f87-c93e-4ae6-9f59-8860c46f7d1d",
+      "kind": "application",
+      "label": "Arch Hiero",
+      "tags": [
+        "phase-1"
+      ],
+      "x": 300,
+      "y": 240
+    },
+    {
+      "id": "c057cf9d-b0dd-41f6-a528-e73562456793",
+      "kind": "actor",
+      "label": "Software Engineer",
+      "tags": [
+        "phase-1"
+      ],
+      "x": 340,
+      "y": 80
+    },
+    {
+      "id": "f2bfa99b-a1d2-46d0-8482-ab19543f6e81",
+      "kind": "section",
+      "label": "Phase II",
+      "tags": [
+        "phase-2"
+      ],
+      "x": 540,
+      "y": 0
+    },
+    {
+      "id": "5fc9c224-c7fb-4c43-b1ff-56a835fc2834",
+      "kind": "actor",
+      "label": "Software Engineer",
+      "tags": [
+        "phase-2"
+      ],
+      "x": 580,
+      "y": 80
+    },
+    {
+      "description": "Agentic Coding Tool",
+      "id": "c64f0c2b-bb75-4982-9918-024a408944bb",
+      "kind": "application",
+      "label": "Claude Code",
+      "tags": [
+        "phase-2"
+      ],
+      "x": 540,
+      "y": 240
+    },
+    {
+      "description": "[RUST]",
+      "id": "61d351e8-0115-4f28-96cf-057d691fe8fd",
+      "kind": "application",
+      "label": "Arch Hiero",
+      "tags": [
+        "phase-2"
+      ],
+      "x": 820,
+      "y": 240
+    },
+    {
+      "id": "9b02b45f-c932-48fd-b6e5-c558538d4558",
+      "kind": "actor",
+      "label": "Software Engineer",
+      "tags": [
+        "phase-2"
+      ],
+      "x": 860,
+      "y": 80
+    },
+    {
+      "id": "eb808210-4fc8-40ae-b4bf-5477c330c07e",
+      "kind": "section",
+      "label": "Phase III",
+      "tags": [
+        "phase-3"
+      ],
+      "x": 20,
+      "y": 400
+    },
+    {
+      "id": "c644269f-f979-4889-a42d-296c24b59500",
+      "kind": "actor",
+      "label": "Software Engineer",
+      "tags": [
+        "phase-3"
+      ],
+      "x": 60,
+      "y": 460
+    },
+    {
+      "description": "Agentic Coding Tool",
+      "id": "8d6a2b3a-1e45-4a40-a6bd-95752ae96e2e",
+      "kind": "application",
+      "label": "Claude Code",
+      "tags": [
+        "phase-3"
+      ],
+      "x": 20,
+      "y": 620
+    },
+    {
+      "description": "[RUST]",
+      "id": "eb1a7b06-8348-4aac-a3ab-eb733a68a878",
+      "kind": "application",
+      "label": "Arch Hiero",
+      "tags": [
+        "phase-3"
+      ],
+      "x": 300,
+      "y": 620
+    },
+    {
+      "agent": true,
+      "id": "c837105d-b9b7-4537-b536-5189a1fb8efa",
+      "kind": "actor",
+      "label": "Claude Code",
+      "tags": [
+        "phase-3"
+      ],
+      "x": 340,
+      "y": 460
+    },
+    {
+      "id": "4b873f33-e5ef-4450-ae04-8cb2f15a7177",
+      "kind": "actor",
+      "label": "Software Engineer",
+      "tags": [
+        "phase-4"
+      ],
+      "x": 580,
+      "y": 460
+    },
+    {
+      "id": "52927f2a-7c61-4a48-b418-77649656bc15",
+      "kind": "section",
+      "label": "Phase IV",
+      "tags": [
+        "phase-4"
+      ],
+      "x": 540,
+      "y": 400
+    },
+    {
+      "description": "Agentic Coding Tool",
+      "id": "4eba31ab-dfce-4c52-b6ea-fd6b51593e8c",
+      "kind": "application",
+      "label": "Claude Code",
+      "tags": [
+        "phase-4"
+      ],
+      "x": 540,
+      "y": 620
+    },
+    {
+      "cloudHosted": true,
+      "description": "[Angular]\nDiagram Tool",
+      "id": "a4370faf-a457-43ff-9dd6-4b9182a38659",
+      "kind": "application",
+      "label": "Arch Hiero",
+      "tags": [
+        "phase-4"
+      ],
+      "x": 820,
+      "y": 620
+    },
+    {
+      "agent": true,
+      "id": "e9d3bb3c-85b8-4e97-bf37-895197e8ac2f",
+      "kind": "actor",
+      "label": "Claude Code",
+      "tags": [
+        "phase-4"
+      ],
+      "x": 860,
+      "y": 460
+    }
+  ],
+  "connections": [
+    {
+      "connector": "Prompt",
+      "id": "c1e91972-4329-4ee5-a682-8f250f3bfa9f",
+      "label": "Create Diagram Tool",
+      "mode": "manual",
+      "sourceId": "f3920dc9-d1b9-40a0-ad6d-770ad2bab5af",
+      "targetId": "aad929cb-d85d-49c4-ad0a-584a56f36f55"
+    },
+    {
+      "connector": "Web",
+      "id": "e4272718-20f5-443e-bd32-3856240d7d51",
+      "label": "Create Diagram",
+      "mode": "manual",
+      "sourceId": "c057cf9d-b0dd-41f6-a528-e73562456793",
+      "targetId": "a0e39f87-c93e-4ae6-9f59-8860c46f7d1d"
+    },
+    {
+      "id": "2ad075fb-d56e-4b4c-99d6-0a5c5317df08",
+      "label": "Build",
+      "sourceId": "aad929cb-d85d-49c4-ad0a-584a56f36f55",
+      "targetId": "a0e39f87-c93e-4ae6-9f59-8860c46f7d1d"
+    },
+    {
+      "connector": "Prompt",
+      "id": "d2d41de6-001d-4d70-81a6-cbd6c8a2c729",
+      "label": "Create Diagram Tool in Rust",
+      "mode": "manual",
+      "sourceId": "5fc9c224-c7fb-4c43-b1ff-56a835fc2834",
+      "targetId": "c64f0c2b-bb75-4982-9918-024a408944bb"
+    },
+    {
+      "connector": "UI",
+      "id": "ca0c96e0-d463-487d-ac0d-0372e4e87971",
+      "sourceId": "9b02b45f-c932-48fd-b6e5-c558538d4558",
+      "targetId": "61d351e8-0115-4f28-96cf-057d691fe8fd"
+    },
+    {
+      "connector": "Prompt",
+      "id": "d6b24888-e2b6-4f46-846b-235ae227aa93",
+      "label": "Add MCP",
+      "mode": "manual",
+      "sourceId": "c644269f-f979-4889-a42d-296c24b59500",
+      "targetId": "8d6a2b3a-1e45-4a40-a6bd-95752ae96e2e"
+    },
+    {
+      "connector": "MCP",
+      "id": "84a5483f-60bd-4522-a4bd-fa18836febc1",
+      "label": "Add/Edit Diagram",
+      "sourceId": "c837105d-b9b7-4537-b536-5189a1fb8efa",
+      "targetId": "eb1a7b06-8348-4aac-a3ab-eb733a68a878"
+    },
+    {
+      "id": "13814caf-8082-4bb0-8e97-a5f474268e23",
+      "label": "Add MCP",
+      "sourceId": "8d6a2b3a-1e45-4a40-a6bd-95752ae96e2e",
+      "targetId": "eb1a7b06-8348-4aac-a3ab-eb733a68a878"
+    },
+    {
+      "connector": "Prompt",
+      "id": "a2ddad1c-c646-4a47-b431-7edf490af496",
+      "label": "Add WebMCP",
+      "mode": "manual",
+      "sourceId": "4b873f33-e5ef-4450-ae04-8cb2f15a7177",
+      "targetId": "4eba31ab-dfce-4c52-b6ea-fd6b51593e8c"
+    },
+    {
+      "id": "6ee26004-760a-4816-bc68-7c3d5076524d",
+      "label": "Add MCP",
+      "sourceId": "4eba31ab-dfce-4c52-b6ea-fd6b51593e8c",
+      "targetId": "a4370faf-a457-43ff-9dd6-4b9182a38659"
+    },
+    {
+      "id": "6d812bf7-4814-428d-9f42-371a5eb76ad0",
+      "label": "Build",
+      "sourceId": "c64f0c2b-bb75-4982-9918-024a408944bb",
+      "targetId": "61d351e8-0115-4f28-96cf-057d691fe8fd"
+    },
+    {
+      "connector": "WebMCP",
+      "id": "4f91dfc7-0d77-4fde-9ce0-96b6cebb15ca",
+      "sourceId": "e9d3bb3c-85b8-4e97-bf37-895197e8ac2f",
+      "targetId": "a4370faf-a457-43ff-9dd6-4b9182a38659",
+      "transformation": "Playwright"
+    },
+    {
+      "connector": "Prompt",
+      "id": "6fbeef04-dc47-4337-a1f7-38fb497bff1d",
+      "label": "Create Diagram",
+      "mode": "manual",
+      "sourceId": "4b873f33-e5ef-4450-ae04-8cb2f15a7177",
+      "targetId": "e9d3bb3c-85b8-4e97-bf37-895197e8ac2f"
+    },
+    {
+      "connector": "Prompt",
+      "id": "ab15e506-4860-4c60-8532-8556b657a63d",
+      "label": "Create Diagram",
+      "mode": "manual",
+      "sourceId": "c644269f-f979-4889-a42d-296c24b59500",
+      "targetId": "c837105d-b9b7-4537-b536-5189a1fb8efa"
+    }
+  ],
+  "createdAt": "2026-10-27T17:34:56.895Z",
+  "updatedAt": "2026-10-28T17:17:42.088Z"
+}

@@ -12,8 +12,10 @@ use std::path::{Path, PathBuf};
 mod codec;
 pub mod locations;
 mod migrations;
+mod samples;
 mod types;
 
+pub use samples::SAMPLES;
 pub use types::{Imported, Record, Result, Status, StoreError, Summary, VersionSummary};
 
 use hiero_core::file::{SubDiagram, diagram_from_json};
@@ -38,15 +40,13 @@ pub fn default_path() -> Option<PathBuf> {
 
 /// The sample diagrams, one of each type, which the diagram list offers while it's empty.
 pub fn seed_diagrams() -> Vec<StoredDiagram> {
-    let seed: Value = serde_json::from_str(include_str!("seed.json")).expect("the seed is JSON");
-    seed.as_array()
-        .map(|items| {
-            items
-                .iter()
-                .filter_map(|d| diagram_from_json(d).ok())
-                .collect()
+    SAMPLES
+        .iter()
+        .filter_map(|text| {
+            let sample: Value = serde_json::from_str(text).expect("a sample is JSON");
+            diagram_from_json(&sample).ok()
         })
-        .unwrap_or_default()
+        .collect()
 }
 
 /// `diagrams`, each with the diagram it's a sub diagram of: the first other one with an

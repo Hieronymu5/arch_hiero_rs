@@ -1,0 +1,191 @@
+{
+  "id": "bd8859de-479a-4f6a-bb25-4f5b6f385668",
+  "name": "Arch Hiero - MCP Server Components",
+  "type": "c4",
+  "lineWeight": "medium",
+  "subtype": "component",
+  "description": "The components inside Arch Hiero's MCP server",
+  "elements": [
+    {
+      "id": "527db357-6cf2-4b53-8a8c-32428fca9be6",
+      "kind": "system",
+      "label": "Claude Code",
+      "x": 100,
+      "y": 40,
+      "description": "Agentic coding tool that draws diagrams for its user.",
+      "color": "red"
+    },
+    {
+      "id": "78996fa6-7585-428f-b01f-83b156a0e90a",
+      "kind": "boundary",
+      "label": "Arch Hiero",
+      "x": 40,
+      "y": 260,
+      "description": "Desktop app for drawing architecture diagrams.",
+      "width": 1140,
+      "height": 620
+    },
+    {
+      "id": "67745143-4a53-419d-8aae-1b743c1bcc11",
+      "kind": "boundary",
+      "label": "MCP Server",
+      "x": 80,
+      "y": 300,
+      "parentId": "78996fa6-7585-428f-b01f-83b156a0e90a",
+      "description": "Rust and rmcp, over stdio",
+      "width": 680,
+      "height": 500,
+      "boundaryType": "container"
+    },
+    {
+      "id": "71997575-424d-4405-a6d1-ead439a8d685",
+      "kind": "component",
+      "label": "Tool Router",
+      "x": 100,
+      "y": 340,
+      "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
+      "technology": "rmcp",
+      "description": "Offers the MCP tools and the type specs.",
+      "perspectives": [
+        {
+          "name": "Reliability",
+          "description": "Rejects malformed MCP payloads before they reach domain logic.",
+          "value": "Typed JSON"
+        },
+        {
+          "name": "Extensibility",
+          "description": "Publishes diagram type specs dynamically to connected agents.",
+          "value": "Schema-Driven"
+        }
+      ]
+    },
+    {
+      "id": "2a742051-bf07-4374-8f77-c3a45e69e661",
+      "kind": "component",
+      "label": "Registry",
+      "x": 500,
+      "y": 340,
+      "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
+      "technology": "hiero-registry",
+      "description": "Applies edits with each diagram type's rules.",
+      "perspectives": [
+        {
+          "name": "Reliability",
+          "description": "Enforces diagram-type invariants and connection rules on every edit.",
+          "value": "Rule Checked"
+        },
+        {
+          "name": "Extensibility",
+          "description": "Encapsulates each diagram type’s elements, layouts, and validators.",
+          "value": "Pluggable"
+        }
+      ]
+    },
+    {
+      "id": "99db20c5-7d57-4785-a012-9af9f8e286c8",
+      "kind": "component",
+      "label": "Exporter",
+      "x": 100,
+      "y": 580,
+      "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
+      "technology": "hiero-core",
+      "description": "Draws diagrams as SVG and draw.io.",
+      "perspectives": [
+        {
+          "name": "Extensibility",
+          "description": "Shared geometry pipeline targeting both SVG and draw.io output.",
+          "value": "Multi-Format"
+        }
+      ]
+    },
+    {
+      "id": "a3a63b95-a4a3-4ff3-a4ef-2b6036431e7f",
+      "kind": "component",
+      "label": "Diagram Store",
+      "x": 500,
+      "y": 580,
+      "parentId": "67745143-4a53-419d-8aae-1b743c1bcc11",
+      "technology": "hiero-store",
+      "description": "Reads and saves diagrams, checking revisions.",
+      "perspectives": [
+        {
+          "name": "Reliability",
+          "description": "Checks diagram revision numbers to prevent conflicting writes.",
+          "value": "Optimistic Lock"
+        }
+      ]
+    },
+    {
+      "id": "e9021930-6b5e-4756-b733-cd2ba55be9fc",
+      "kind": "container",
+      "label": "Diagram Editor",
+      "x": 920,
+      "y": 340,
+      "parentId": "78996fa6-7585-428f-b01f-83b156a0e90a",
+      "technology": "Rust and egui",
+      "description": "Native editor for drawing and exporting diagrams.",
+      "containerType": "web-application"
+    },
+    {
+      "id": "19866f54-e5af-4980-8690-3906b05aeef6",
+      "kind": "container",
+      "label": "Diagram Database",
+      "x": 920,
+      "y": 580,
+      "parentId": "78996fa6-7585-428f-b01f-83b156a0e90a",
+      "technology": "SQLite",
+      "description": "Diagrams, their elements, and their versions.",
+      "containerType": "database",
+      "perspectives": [
+        {
+          "name": "Reliability",
+          "description": "Commits diagram updates transactionally with version history.",
+          "value": "Atomic"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "a610e179-b5e9-4d4e-a95a-262328d40176",
+      "sourceId": "527db357-6cf2-4b53-8a8c-32428fca9be6",
+      "targetId": "71997575-424d-4405-a6d1-ead439a8d685",
+      "description": "Calls tools on",
+      "technology": "MCP over stdio"
+    },
+    {
+      "id": "09ea4ec3-3af7-48fc-b1c2-346035603bd4",
+      "sourceId": "71997575-424d-4405-a6d1-ead439a8d685",
+      "targetId": "2a742051-bf07-4374-8f77-c3a45e69e661",
+      "description": "Applies edits with"
+    },
+    {
+      "id": "3f143e96-135b-43ed-9867-677dc93cda49",
+      "sourceId": "71997575-424d-4405-a6d1-ead439a8d685",
+      "targetId": "99db20c5-7d57-4785-a012-9af9f8e286c8",
+      "description": "Exports diagrams with"
+    },
+    {
+      "id": "c4f705e3-68bd-4385-a644-b79bbc903aec",
+      "sourceId": "71997575-424d-4405-a6d1-ead439a8d685",
+      "targetId": "a3a63b95-a4a3-4ff3-a4ef-2b6036431e7f",
+      "description": "Reads and saves diagrams with"
+    },
+    {
+      "id": "ff538f92-a756-4b10-890a-32994a910548",
+      "sourceId": "a3a63b95-a4a3-4ff3-a4ef-2b6036431e7f",
+      "targetId": "19866f54-e5af-4980-8690-3906b05aeef6",
+      "description": "Reads from and writes to",
+      "technology": "SQL"
+    },
+    {
+      "id": "665d9769-2702-4549-93b3-0a80a60b2554",
+      "sourceId": "e9021930-6b5e-4756-b733-cd2ba55be9fc",
+      "targetId": "19866f54-e5af-4980-8690-3906b05aeef6",
+      "description": "Reads from and writes to",
+      "technology": "SQL"
+    }
+  ],
+  "createdAt": "2026-11-02T09:00:00.000Z",
+  "updatedAt": "2026-11-02T09:00:00.000Z"
+}

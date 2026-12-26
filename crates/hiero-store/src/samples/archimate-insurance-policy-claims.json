@@ -1,0 +1,474 @@
+{
+  "id": "d1a6a000-0000-4000-8000-000000000008",
+  "name": "ArchiMate - Insurance (Policy & Claims)",
+  "type": "archimate",
+  "description": "Insurance enterprise architecture (ArchiSurance style) spanning Motivation, Strategy, Policy & Claims business functions with connection-to-connection association and multiplicity, Application services, and nested Technology nodes.",
+  "lineWeight": "medium",
+  "showDomainLetters": true,
+  "elements": [
+    {
+      "id": "f936cc07-6261-48c4-a8a0-cd9b4e01935f",
+      "kind": "grouping",
+      "label": "Motivation",
+      "x": 20,
+      "y": 20,
+      "width": 640,
+      "height": 180
+    },
+    {
+      "id": "2c3858ce-13f7-485e-ad5e-8f48f0d1842a",
+      "kind": "grouping",
+      "label": "Strategy",
+      "x": 700,
+      "y": 20,
+      "width": 580,
+      "height": 180
+    },
+    {
+      "id": "9f991897-4ce5-465e-96f8-d6c6737273b3",
+      "kind": "grouping",
+      "label": "Business",
+      "x": 20,
+      "y": 240,
+      "width": 1260,
+      "height": 320
+    },
+    {
+      "id": "96abb83a-4421-440a-a15b-d735640d03ee",
+      "kind": "grouping",
+      "label": "Application",
+      "x": 20,
+      "y": 600,
+      "width": 1260,
+      "height": 320
+    },
+    {
+      "id": "3d694849-0988-4491-bb6b-4d6757bff538",
+      "kind": "grouping",
+      "label": "Technology",
+      "x": 20,
+      "y": 960,
+      "width": 1260,
+      "height": 280
+    },
+    {
+      "id": "b16762ec-2bd9-4609-91aa-f25349270cf6",
+      "kind": "node",
+      "label": "Insurance Cloud",
+      "x": 240,
+      "y": 1020,
+      "parentId": "3d694849-0988-4491-bb6b-4d6757bff538",
+      "width": 420,
+      "height": 200
+    },
+    {
+      "id": "debca713-0051-4b5b-ba52-c01275447dfb",
+      "kind": "node",
+      "label": "Claims & Analytics Node",
+      "x": 760,
+      "y": 1020,
+      "parentId": "3d694849-0988-4491-bb6b-4d6757bff538",
+      "width": 480,
+      "height": 200
+    },
+    {
+      "id": "cc2428bd-2947-4827-a5e8-09c5d42de67f",
+      "kind": "stakeholder",
+      "label": "Policyholders",
+      "x": 60,
+      "y": 80,
+      "parentId": "f936cc07-6261-48c4-a8a0-cd9b4e01935f"
+    },
+    {
+      "id": "e5a29070-e204-4fe6-9a1e-d9840f89760e",
+      "kind": "goal",
+      "label": "Fast Settlement",
+      "x": 260,
+      "y": 80,
+      "parentId": "f936cc07-6261-48c4-a8a0-cd9b4e01935f"
+    },
+    {
+      "id": "107103c2-8bb0-4159-8dd9-b63fae507b46",
+      "kind": "requirement",
+      "label": "Solvency Audit",
+      "x": 480,
+      "y": 80,
+      "parentId": "f936cc07-6261-48c4-a8a0-cd9b4e01935f"
+    },
+    {
+      "id": "f12294dd-09e7-402a-990c-27d54d661c01",
+      "kind": "capability",
+      "label": "Claims Settlement",
+      "x": 800,
+      "y": 80,
+      "parentId": "2c3858ce-13f7-485e-ad5e-8f48f0d1842a"
+    },
+    {
+      "id": "c09496d8-2b25-4512-a3e8-a383c5e43c99",
+      "kind": "value-stream",
+      "label": "Policy Lifecycle",
+      "x": 1040,
+      "y": 80,
+      "parentId": "2c3858ce-13f7-485e-ad5e-8f48f0d1842a"
+    },
+    {
+      "id": "4d6c8667-9f37-47f8-9213-27e714bfbae0",
+      "kind": "business-actor",
+      "label": "Underwriter",
+      "x": 60,
+      "y": 300,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "b03b8559-ad61-4c8a-ad8c-6b63993c01f9",
+      "kind": "function",
+      "label": "Policy Creation",
+      "x": 260,
+      "y": 300,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "d7c04633-04f2-4974-a5c1-faca612023ba",
+      "kind": "function",
+      "label": "Policy Management",
+      "x": 480,
+      "y": 300,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "f5cea802-88a7-41a7-9a11-6640f632217f",
+      "kind": "process",
+      "label": "Handle Claim",
+      "x": 800,
+      "y": 300,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "a83f061e-e0a0-46b2-bcca-d38a4b7f4520",
+      "kind": "business-object",
+      "label": "Claim",
+      "x": 1040,
+      "y": 300,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "286b7737-457e-4490-b7f0-dfbc6796b211",
+      "kind": "business-object",
+      "label": "Customer File",
+      "x": 60,
+      "y": 440,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "8ec82d29-ee8e-4e77-a0f9-743881bb1793",
+      "kind": "business-object",
+      "label": "Insurance Policy",
+      "x": 480,
+      "y": 440,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "4c2e694d-a22e-4360-9197-0ba30a6892c9",
+      "kind": "business-object",
+      "label": "Insured Object",
+      "x": 1040,
+      "y": 440,
+      "parentId": "9f991897-4ce5-465e-96f8-d6c6737273b3"
+    },
+    {
+      "id": "8dab9c66-c841-4a4b-b671-519e76a4f160",
+      "kind": "service",
+      "label": "Policy Service API",
+      "x": 260,
+      "y": 660,
+      "parentId": "96abb83a-4421-440a-a15b-d735640d03ee"
+    },
+    {
+      "id": "c29c5160-4882-4941-8cb3-103e7659044e",
+      "kind": "application-interface",
+      "label": "Customer Claims Portal",
+      "x": 800,
+      "y": 660,
+      "parentId": "96abb83a-4421-440a-a15b-d735640d03ee"
+    },
+    {
+      "id": "8fd72f1b-541f-46d9-9698-f5869a0d65fe",
+      "kind": "data-object",
+      "label": "Customer Data",
+      "x": 60,
+      "y": 800,
+      "parentId": "96abb83a-4421-440a-a15b-d735640d03ee"
+    },
+    {
+      "id": "37ea4f0e-45c9-474c-81a3-d58ce1d88766",
+      "kind": "application-component",
+      "label": "Policy Admin App",
+      "x": 260,
+      "y": 800,
+      "parentId": "96abb83a-4421-440a-a15b-d735640d03ee"
+    },
+    {
+      "id": "6dce1702-68dd-405d-8f37-e627d817005d",
+      "kind": "data-object",
+      "label": "Policy & Claims DB",
+      "x": 480,
+      "y": 800,
+      "parentId": "96abb83a-4421-440a-a15b-d735640d03ee"
+    },
+    {
+      "id": "2967f9d3-bded-421e-815f-d6c0e9f5d22a",
+      "kind": "application-component",
+      "label": "Claims Platform",
+      "x": 800,
+      "y": 800,
+      "parentId": "96abb83a-4421-440a-a15b-d735640d03ee"
+    },
+    {
+      "id": "942a7d12-a896-4da3-9a7b-2316eee1cf73",
+      "kind": "application-component",
+      "label": "Actuarial Engine",
+      "x": 1040,
+      "y": 800,
+      "parentId": "96abb83a-4421-440a-a15b-d735640d03ee"
+    },
+    {
+      "id": "a91cac17-f27b-4704-920c-ce729071c791",
+      "kind": "communication-network",
+      "label": "Broker Network",
+      "x": 40,
+      "y": 1080,
+      "parentId": "3d694849-0988-4491-bb6b-4d6757bff538"
+    },
+    {
+      "id": "c14a92eb-509f-4591-ae95-1a3d39a6caef",
+      "kind": "artifact",
+      "label": "Policy Engine WAR",
+      "x": 260,
+      "y": 1100,
+      "parentId": "b16762ec-2bd9-4609-91aa-f25349270cf6"
+    },
+    {
+      "id": "ca190be4-6a4b-41c9-bc81-da926d0acdc1",
+      "kind": "system-software",
+      "label": "PostgreSQL Cluster",
+      "x": 480,
+      "y": 1100,
+      "parentId": "b16762ec-2bd9-4609-91aa-f25349270cf6"
+    },
+    {
+      "id": "5d3ff32d-226f-4f97-a40b-15a3eccae305",
+      "kind": "system-software",
+      "label": "Enterprise ESB",
+      "x": 800,
+      "y": 1100,
+      "parentId": "debca713-0051-4b5b-ba52-c01275447dfb"
+    },
+    {
+      "id": "c160dcc4-bc63-4828-811f-25c8164c5a7e",
+      "kind": "system-software",
+      "label": "Actuarial Runtime",
+      "x": 1040,
+      "y": 1100,
+      "parentId": "debca713-0051-4b5b-ba52-c01275447dfb"
+    }
+  ],
+  "connections": [
+    {
+      "id": "5b47e587-c25f-4c1e-b7e7-cdfbe84d0bc9",
+      "sourceId": "cc2428bd-2947-4827-a5e8-09c5d42de67f",
+      "targetId": "e5a29070-e204-4fe6-9a1e-d9840f89760e"
+    },
+    {
+      "id": "3d4a77eb-660a-41c7-90ae-b4d545782da4",
+      "sourceId": "107103c2-8bb0-4159-8dd9-b63fae507b46",
+      "targetId": "e5a29070-e204-4fe6-9a1e-d9840f89760e",
+      "relationType": "influence",
+      "influenceStrength": "+"
+    },
+    {
+      "id": "eb9d402e-1359-433a-a210-0e8ed552aeb2",
+      "sourceId": "f12294dd-09e7-402a-990c-27d54d661c01",
+      "targetId": "c09496d8-2b25-4512-a3e8-a383c5e43c99",
+      "relationType": "serving"
+    },
+    {
+      "id": "27b7e13c-7c27-469f-8063-8cd43e5235e2",
+      "sourceId": "4d6c8667-9f37-47f8-9213-27e714bfbae0",
+      "targetId": "b03b8559-ad61-4c8a-ad8c-6b63993c01f9",
+      "relationType": "assignment"
+    },
+    {
+      "id": "28fd1c34-62f5-4bd3-a185-39ded1110a36",
+      "sourceId": "b03b8559-ad61-4c8a-ad8c-6b63993c01f9",
+      "targetId": "d7c04633-04f2-4974-a5c1-faca612023ba",
+      "relationType": "flow"
+    },
+    {
+      "id": "27f4ca14-485b-4bd7-b578-9b5387091d85",
+      "sourceId": "d7c04633-04f2-4974-a5c1-faca612023ba",
+      "targetId": "f5cea802-88a7-41a7-9a11-6640f632217f",
+      "relationType": "triggering"
+    },
+    {
+      "id": "cf845479-212f-4ec6-b338-629adefbfd52",
+      "sourceId": "f5cea802-88a7-41a7-9a11-6640f632217f",
+      "targetId": "a83f061e-e0a0-46b2-bcca-d38a4b7f4520",
+      "relationType": "access",
+      "accessType": "read-write"
+    },
+    {
+      "id": "9ad46143-0ed6-4382-9ece-0503c2720587",
+      "sourceId": "8ec82d29-ee8e-4e77-a0f9-743881bb1793",
+      "targetId": "28fd1c34-62f5-4bd3-a185-39ded1110a36"
+    },
+    {
+      "id": "89113c3c-f0f7-4c96-b625-c31adb968e8a",
+      "sourceId": "8ec82d29-ee8e-4e77-a0f9-743881bb1793",
+      "targetId": "286b7737-457e-4490-b7f0-dfbc6796b211",
+      "directed": true
+    },
+    {
+      "id": "97e5acc4-2492-4361-a363-593e93a60976",
+      "sourceId": "8ec82d29-ee8e-4e77-a0f9-743881bb1793",
+      "targetId": "4c2e694d-a22e-4360-9197-0ba30a6892c9",
+      "directed": true,
+      "targetMultiplicity": "1..*"
+    },
+    {
+      "id": "1f66027a-b533-4960-923a-1d3bdcd5434e",
+      "sourceId": "4c2e694d-a22e-4360-9197-0ba30a6892c9",
+      "targetId": "a83f061e-e0a0-46b2-bcca-d38a4b7f4520",
+      "sourceMultiplicity": "1",
+      "targetMultiplicity": "*"
+    },
+    {
+      "id": "f03dd38a-4294-444f-9104-6f7012cd0f2d",
+      "sourceId": "b03b8559-ad61-4c8a-ad8c-6b63993c01f9",
+      "targetId": "e5a29070-e204-4fe6-9a1e-d9840f89760e",
+      "relationType": "realization"
+    },
+    {
+      "id": "0f4be373-db92-4ded-b0db-080874701154",
+      "sourceId": "d7c04633-04f2-4974-a5c1-faca612023ba",
+      "targetId": "107103c2-8bb0-4159-8dd9-b63fae507b46",
+      "relationType": "realization"
+    },
+    {
+      "id": "a3d0ff68-787a-46e7-9551-c98839e6c196",
+      "sourceId": "f5cea802-88a7-41a7-9a11-6640f632217f",
+      "targetId": "f12294dd-09e7-402a-990c-27d54d661c01",
+      "relationType": "realization"
+    },
+    {
+      "id": "ccd1e095-8886-42b9-b365-2674755907ac",
+      "sourceId": "8fd72f1b-541f-46d9-9698-f5869a0d65fe",
+      "targetId": "286b7737-457e-4490-b7f0-dfbc6796b211",
+      "relationType": "realization"
+    },
+    {
+      "id": "8c320dde-f6e6-4063-adfa-40b4ac09daf8",
+      "sourceId": "8dab9c66-c841-4a4b-b671-519e76a4f160",
+      "targetId": "b03b8559-ad61-4c8a-ad8c-6b63993c01f9",
+      "relationType": "serving"
+    },
+    {
+      "id": "dcfee4b0-227d-4c46-bdf2-b3cb4752d399",
+      "sourceId": "6dce1702-68dd-405d-8f37-e627d817005d",
+      "targetId": "8ec82d29-ee8e-4e77-a0f9-743881bb1793",
+      "relationType": "realization"
+    },
+    {
+      "id": "9574c3d4-b1c5-4ebb-b2df-254f05565730",
+      "sourceId": "c29c5160-4882-4941-8cb3-103e7659044e",
+      "targetId": "f5cea802-88a7-41a7-9a11-6640f632217f",
+      "relationType": "serving"
+    },
+    {
+      "id": "44ad0f3c-d6d6-424c-8b86-ba3a437d68ff",
+      "sourceId": "37ea4f0e-45c9-474c-81a3-d58ce1d88766",
+      "targetId": "8dab9c66-c841-4a4b-b671-519e76a4f160",
+      "relationType": "realization"
+    },
+    {
+      "id": "42372d4c-7139-4d4a-8fd7-0d4286bfb66a",
+      "sourceId": "37ea4f0e-45c9-474c-81a3-d58ce1d88766",
+      "targetId": "8fd72f1b-541f-46d9-9698-f5869a0d65fe",
+      "relationType": "access",
+      "accessType": "read-write"
+    },
+    {
+      "id": "d3b3a30f-8b48-4719-9b22-b8504d8fe31a",
+      "sourceId": "37ea4f0e-45c9-474c-81a3-d58ce1d88766",
+      "targetId": "6dce1702-68dd-405d-8f37-e627d817005d",
+      "relationType": "access",
+      "accessType": "read-write"
+    },
+    {
+      "id": "b778dcf5-dc46-4ed2-aa1a-bd3a2b8beeaf",
+      "sourceId": "2967f9d3-bded-421e-815f-d6c0e9f5d22a",
+      "targetId": "c29c5160-4882-4941-8cb3-103e7659044e",
+      "relationType": "composition"
+    },
+    {
+      "id": "a43981cf-8483-4921-8d99-fceb587aba66",
+      "sourceId": "2967f9d3-bded-421e-815f-d6c0e9f5d22a",
+      "targetId": "6dce1702-68dd-405d-8f37-e627d817005d",
+      "relationType": "access",
+      "accessType": "read-write"
+    },
+    {
+      "id": "70e17375-ec5f-4d8d-9956-709c288d7455",
+      "sourceId": "942a7d12-a896-4da3-9a7b-2316eee1cf73",
+      "targetId": "2967f9d3-bded-421e-815f-d6c0e9f5d22a",
+      "relationType": "flow"
+    },
+    {
+      "id": "0b05d19e-2e22-44b0-a1d5-d98afb56ccba",
+      "sourceId": "a91cac17-f27b-4704-920c-ce729071c791",
+      "targetId": "b16762ec-2bd9-4609-91aa-f25349270cf6"
+    },
+    {
+      "id": "709f884b-c7b4-42e7-a036-f277d718724d",
+      "sourceId": "b16762ec-2bd9-4609-91aa-f25349270cf6",
+      "targetId": "debca713-0051-4b5b-ba52-c01275447dfb"
+    },
+    {
+      "id": "900cbec5-9d50-4caf-9e8d-605063b7c514",
+      "sourceId": "ca190be4-6a4b-41c9-bc81-da926d0acdc1",
+      "targetId": "c14a92eb-509f-4591-ae95-1a3d39a6caef",
+      "relationType": "serving"
+    },
+    {
+      "id": "b0e52269-67ff-4ec9-bde7-b633cf762d5f",
+      "sourceId": "c160dcc4-bc63-4828-811f-25c8164c5a7e",
+      "targetId": "5d3ff32d-226f-4f97-a40b-15a3eccae305",
+      "relationType": "flow"
+    },
+    {
+      "id": "f1f7247c-a3f1-4daf-adbb-91c96ae9e01e",
+      "sourceId": "c14a92eb-509f-4591-ae95-1a3d39a6caef",
+      "targetId": "37ea4f0e-45c9-474c-81a3-d58ce1d88766",
+      "relationType": "realization"
+    },
+    {
+      "id": "9e49f642-e789-4bb6-836f-f0b06e62891a",
+      "sourceId": "ca190be4-6a4b-41c9-bc81-da926d0acdc1",
+      "targetId": "6dce1702-68dd-405d-8f37-e627d817005d",
+      "relationType": "serving"
+    },
+    {
+      "id": "d76c536c-395e-4650-b415-9d15c230aac4",
+      "sourceId": "5d3ff32d-226f-4f97-a40b-15a3eccae305",
+      "targetId": "2967f9d3-bded-421e-815f-d6c0e9f5d22a",
+      "relationType": "serving"
+    },
+    {
+      "id": "77bf567f-61f7-49a8-b035-46e1213d87b4",
+      "sourceId": "c160dcc4-bc63-4828-811f-25c8164c5a7e",
+      "targetId": "942a7d12-a896-4da3-9a7b-2316eee1cf73",
+      "relationType": "serving"
+    }
+  ],
+  "createdAt": "2026-12-21T04:56:57.104Z",
+  "updatedAt": "2026-12-21T04:56:57.104Z"
+}

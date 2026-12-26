@@ -606,13 +606,13 @@ fn samples_have_medium_lines() {
         };
         assert_eq!(sample.line_weight(), expected, "{}", sample.meta.name);
     }
-    assert_eq!(seed_diagrams().len(), 25);
+    assert_eq!(seed_diagrams().len(), SAMPLES.len());
 }
 
 #[test]
 fn samples_load_once() {
     let mut store = Store::open_in_memory().unwrap();
-    assert_eq!(store.load_samples().unwrap(), 25);
+    assert_eq!(store.load_samples().unwrap(), SAMPLES.len());
     assert_eq!(store.load_samples().unwrap(), 0);
     let names: Vec<String> = store
         .list()

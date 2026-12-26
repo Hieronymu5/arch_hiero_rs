@@ -1,0 +1,108 @@
+{
+  "id": "74208f54-b07a-4c11-8274-356be4d07932",
+  "name": "AWS - Security",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "The design principles of the Security pillar of the AWS Well-Architected Framework",
+  "elements": [
+    {
+      "color": "red",
+      "description": "Protect data, systems, and assets, using cloud technologies to improve your security",
+      "height": 580,
+      "id": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "kind": "group",
+      "label": "Security",
+      "width": 800,
+      "x": 40,
+      "y": 40
+    },
+    {
+      "color": "grey",
+      "description": "Least privilege, separation of duties, centralised identity, and no long-term static credentials",
+      "height": 140,
+      "id": "919450e3-2cf5-4885-839a-220f1cdba125",
+      "kind": "block",
+      "label": "Implement a strong identity foundation",
+      "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "width": 240,
+      "x": 60,
+      "y": 140,
+      "subDiagramId": "f7bce1b1-2033-4aaf-88c0-29a8cecb1ee6"
+    },
+    {
+      "color": "grey",
+      "description": "Monitor, alert on, and audit actions and changes in real time",
+      "height": 140,
+      "id": "f2fa1e72-2b03-4501-9bff-c1c00ccd8e6a",
+      "kind": "block",
+      "label": "Maintain traceability",
+      "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "width": 240,
+      "x": 320,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Defence in depth: the network edge, VPC, load balancing, every instance, OS, application, and code",
+      "height": 140,
+      "id": "c29e4488-df09-4c96-a1be-0aea28df9f38",
+      "kind": "block",
+      "label": "Apply security at all layers",
+      "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "width": 240,
+      "x": 580,
+      "y": 140
+    },
+    {
+      "color": "grey",
+      "description": "Security controls defined and managed as code, in version control",
+      "height": 140,
+      "id": "99a03d32-2f8a-4eef-a0a5-9a06efaed1ae",
+      "kind": "block",
+      "label": "Automate security best practices",
+      "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "width": 240,
+      "x": 60,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Classify data by sensitivity, and use encryption, tokenisation, and access control",
+      "height": 140,
+      "id": "c152eaf7-83fb-4812-a547-e439876606a1",
+      "kind": "block",
+      "label": "Protect data in transit and at rest",
+      "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "width": 240,
+      "x": 320,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Reduce direct access and manual processing of data with tools and automation",
+      "height": 140,
+      "id": "d7ec916b-9c42-4143-8276-d6c9448f4b81",
+      "kind": "block",
+      "label": "Keep people away from data",
+      "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "width": 240,
+      "x": 580,
+      "y": 300
+    },
+    {
+      "color": "grey",
+      "description": "Have incident management processes, and run simulations to rehearse them",
+      "height": 140,
+      "id": "0726f21c-0596-4190-873b-06f55c2af406",
+      "kind": "block",
+      "label": "Prepare for security events",
+      "parentId": "139eec3c-bae5-4ea6-9367-fb5540ec37bc",
+      "width": 240,
+      "x": 60,
+      "y": 460
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-11-16T09:00:00.000Z",
+  "updatedAt": "2026-11-16T09:00:00.000Z"
+}

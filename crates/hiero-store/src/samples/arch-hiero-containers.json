@@ -1,0 +1,190 @@
+{
+  "id": "496d9b78-92ff-47aa-99e6-6cbd53e4792a",
+  "name": "Arch Hiero - Containers",
+  "type": "c4",
+  "lineWeight": "medium",
+  "subtype": "container",
+  "description": "The applications and data stores that make up Arch Hiero",
+  "elements": [
+    {
+      "id": "c2b6fc19-321e-4eea-a440-a96349e44f3d",
+      "kind": "person",
+      "label": "Software Architect",
+      "x": 480,
+      "y": 40,
+      "description": "Designs systems and records them as diagrams."
+    },
+    {
+      "id": "69027d82-8437-4fe2-8b56-1803c76917ba",
+      "kind": "boundary",
+      "label": "Arch Hiero",
+      "x": 40,
+      "y": 220,
+      "description": "Desktop app for drawing architecture diagrams.",
+      "width": 1120,
+      "height": 600
+    },
+    {
+      "id": "85b4e1df-cc1b-43b9-843b-84cd9d48f9db",
+      "kind": "container",
+      "label": "Tech Stack Logos",
+      "x": 80,
+      "y": 260,
+      "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
+      "technology": "PNG",
+      "description": "Logos drawn on deployed component diagrams.",
+      "containerType": "static-content",
+      "perspectives": [
+        {
+          "name": "Performance",
+          "description": "Bundled vector icons loaded locally without network fetches.",
+          "value": "Cached SVG"
+        }
+      ]
+    },
+    {
+      "id": "eaf6756d-52bd-4261-a94c-c2377771e431",
+      "kind": "container",
+      "label": "Diagram Editor",
+      "x": 480,
+      "y": 260,
+      "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
+      "technology": "Rust and egui",
+      "description": "Native editor for drawing and exporting diagrams.",
+      "containerType": "web-application",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Validates every imported diagram file before rendering or saving.",
+          "value": "Local UI"
+        },
+        {
+          "name": "Performance",
+          "description": "Incremental rendering keeps panning and zooming responsive.",
+          "value": "60 fps"
+        }
+      ]
+    },
+    {
+      "id": "3480f03f-0352-4762-a0aa-bb40850c3574",
+      "kind": "container",
+      "label": "MCP Server",
+      "x": 880,
+      "y": 260,
+      "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
+      "technology": "Rust and rmcp",
+      "description": "Lets agents read and edit diagrams over stdio.",
+      "subDiagramId": "bd8859de-479a-4f6a-bb25-4f5b6f385668",
+      "containerType": "backend",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Listens on local standard I/O with no exposed network ports.",
+          "value": "Stdio Only"
+        }
+      ]
+    },
+    {
+      "id": "8fb2252b-1529-4edc-9b67-4a987d509669",
+      "kind": "container",
+      "label": "Exports",
+      "x": 280,
+      "y": 580,
+      "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
+      "technology": "File system",
+      "description": "SVG, draw.io, and .zip files.",
+      "containerType": "store",
+      "perspectives": [
+        {
+          "name": "Performance",
+          "description": "Generates SVG, draw.io XML, and archives directly in memory.",
+          "value": "Client-Side"
+        }
+      ]
+    },
+    {
+      "id": "8bc9df39-eca1-4513-a1a4-a672bd6bb154",
+      "kind": "container",
+      "label": "Diagram Database",
+      "x": 680,
+      "y": 580,
+      "parentId": "69027d82-8437-4fe2-8b56-1803c76917ba",
+      "technology": "SQLite",
+      "description": "Diagrams, their elements, and their versions.",
+      "containerType": "database",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Persisted on the user filesystem with revision integrity checks.",
+          "value": "Local Store"
+        },
+        {
+          "name": "Performance",
+          "description": "Fast local reads and optimistic revision updates.",
+          "value": "Indexed"
+        }
+      ]
+    },
+    {
+      "id": "30fbe6ac-2554-4cb4-b577-da6566c81cbc",
+      "kind": "system",
+      "label": "Claude Code",
+      "x": 1320,
+      "y": 260,
+      "description": "Agentic coding tool that draws diagrams for its user.",
+      "color": "red",
+      "perspectives": [
+        {
+          "name": "Security",
+          "description": "Restricted to schema-validated MCP diagram operations.",
+          "value": "Tool Scoped"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "3b9e634c-a18d-4d94-9c75-a00a79d55c6b",
+      "sourceId": "c2b6fc19-321e-4eea-a440-a96349e44f3d",
+      "targetId": "eaf6756d-52bd-4261-a94c-c2377771e431",
+      "description": "Draws diagrams using"
+    },
+    {
+      "id": "3a9a2cf1-5025-42ce-b7d7-2ab256cacfa2",
+      "sourceId": "eaf6756d-52bd-4261-a94c-c2377771e431",
+      "targetId": "85b4e1df-cc1b-43b9-843b-84cd9d48f9db",
+      "description": "Draws logos from",
+      "technology": "PNG"
+    },
+    {
+      "id": "c8ebafb8-86d4-4c59-8edd-bfcdb879c40f",
+      "sourceId": "eaf6756d-52bd-4261-a94c-c2377771e431",
+      "targetId": "8fb2252b-1529-4edc-9b67-4a987d509669",
+      "description": "Writes exports to",
+      "technology": "SVG, draw.io, ZIP"
+    },
+    {
+      "id": "83dd0262-f606-4bb6-a3ed-594ac1dff967",
+      "sourceId": "eaf6756d-52bd-4261-a94c-c2377771e431",
+      "targetId": "8bc9df39-eca1-4513-a1a4-a672bd6bb154",
+      "description": "Reads from and writes to",
+      "technology": "SQL"
+    },
+    {
+      "id": "fb9c1294-726e-4568-a87e-dc0f0a5fc906",
+      "sourceId": "3480f03f-0352-4762-a0aa-bb40850c3574",
+      "targetId": "8bc9df39-eca1-4513-a1a4-a672bd6bb154",
+      "description": "Reads from and writes to",
+      "technology": "SQL"
+    },
+    {
+      "id": "c4720e5b-5410-4ed3-ae0a-3fbe463f945e",
+      "sourceId": "30fbe6ac-2554-4cb4-b577-da6566c81cbc",
+      "targetId": "3480f03f-0352-4762-a0aa-bb40850c3574",
+      "description": "Edits diagrams using",
+      "technology": "MCP over stdio"
+    }
+  ],
+  "createdAt": "2026-11-02T09:00:00.000Z",
+  "updatedAt": "2026-11-02T09:00:00.000Z"
+}

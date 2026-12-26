@@ -261,7 +261,12 @@ fn the_diagram_s_own_fields() {
     );
     assert_eq!(
         refused(c(), set(D, "type", json!("gantt"))),
-        "The diagram: “type” must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate, erd."
+        format!(
+            "The diagram: “type” must be one of: {}.",
+            hiero_core::model::DiagramTypeId::ALL
+                .map(hiero_core::model::DiagramTypeId::as_str)
+                .join(", ")
+        )
     );
     // A sub type: one of the type's, left out at its first, and not on a type without them.
     let c4 = || {
@@ -975,10 +980,9 @@ fn arrow_labels_moved_along_their_lines() {
 
 #[test]
 fn seeds_are_valid_files() {
-    let seeds: Value =
-        serde_json::from_str(include_str!("../../hiero-store/src/seed.json")).unwrap();
-    for seed in seeds.as_array().unwrap() {
-        diagram_from_file(&file(seed.clone())).unwrap_or_else(|e| panic!("{e}"));
+    for sample in hiero_store::SAMPLES {
+        let sample: Value = serde_json::from_str(sample).unwrap();
+        diagram_from_file(&file(sample)).unwrap_or_else(|e| panic!("{e}"));
     }
 }
 

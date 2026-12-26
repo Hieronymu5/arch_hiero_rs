@@ -1,0 +1,885 @@
+{
+  "id": "d1a6a000-0000-4000-8000-000000000003",
+  "name": "Website Example - Active - Active",
+  "type": "physical",
+  "lineWeight": "thin",
+  "description": "Example of an Active - Active Web Application with a Reverse Proxy Spring Boot Application with Database Relplication.",
+  "elements": [
+    {
+      "height": 600,
+      "id": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
+      "kind": "network",
+      "label": "NORTH",
+      "width": 280,
+      "x": 20,
+      "y": 240
+    },
+    {
+      "firewall": true,
+      "height": 260,
+      "id": "5ea8f423-0869-4f4e-b80f-97e327b18a5d",
+      "kind": "zone",
+      "label": "Perimeter",
+      "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
+      "width": 280,
+      "x": 20,
+      "y": 280
+    },
+    {
+      "firewall": true,
+      "height": 140,
+      "id": "f252c303-b37d-4d81-9273-a50f9b2bc83c",
+      "kind": "zone",
+      "label": "Business",
+      "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
+      "width": 280,
+      "x": 20,
+      "y": 540
+    },
+    {
+      "firewall": true,
+      "height": 160,
+      "id": "8aa1db04-43a4-445b-98b5-ba3a1661abdc",
+      "kind": "zone",
+      "label": "Restricted",
+      "parentId": "891caa51-e6c1-4611-8bf3-39b87d9d4722",
+      "width": 280,
+      "x": 20,
+      "y": 680
+    },
+    {
+      "height": 600,
+      "id": "0dd51059-a93b-4294-896a-3d132e2c1897",
+      "kind": "network",
+      "label": "SOUTH",
+      "width": 280,
+      "x": 300,
+      "y": 240
+    },
+    {
+      "firewall": true,
+      "height": 260,
+      "id": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b",
+      "kind": "zone",
+      "label": "Perimeter",
+      "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
+      "width": 280,
+      "x": 300,
+      "y": 280
+    },
+    {
+      "firewall": true,
+      "height": 140,
+      "id": "e47cd309-bfb6-461c-8e4b-309d2100137c",
+      "kind": "zone",
+      "label": "Business",
+      "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
+      "width": 280,
+      "x": 300,
+      "y": 540
+    },
+    {
+      "firewall": true,
+      "height": 160,
+      "id": "376efe6d-1ed1-40ec-b66b-0e097814510a",
+      "kind": "zone",
+      "label": "Restricted",
+      "parentId": "0dd51059-a93b-4294-896a-3d132e2c1897",
+      "width": 280,
+      "x": 300,
+      "y": 680
+    },
+    {
+      "height": 100,
+      "id": "e28f54b3-3164-4e66-8ea6-50cebf43d338",
+      "kind": "zone",
+      "label": "End User Zone",
+      "width": 560,
+      "x": 20,
+      "y": 20,
+      "zoneColor": "green"
+    },
+    {
+      "id": "ba62f793-549e-4d38-8ae7-917e6f2454b8",
+      "kind": "user",
+      "label": "User",
+      "x": 240,
+      "y": 40,
+      "parentId": "e28f54b3-3164-4e66-8ea6-50cebf43d338"
+    },
+    {
+      "id": "c0c14e3e-06a5-45fd-bf60-91bd32f5682c",
+      "kind": "load-balancer",
+      "label": "GTM",
+      "x": 240,
+      "y": 150,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Global DNS health-checked routing across North and South sites.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "0 (Stateless)",
+          "description": "Stateless edge routing layer.",
+          "color": "green"
+        },
+        {
+          "name": "RTO",
+          "value": "< 1 min",
+          "description": "Automatic Geo-DNS failover on health-check failure.",
+          "color": "green"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Global edge SLA.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production global traffic manager.",
+          "color": "green"
+        },
+        {
+          "name": "Encryption",
+          "value": "TLS 1.3 / AES-256-GCM",
+          "description": "Edge TLS 1.3 termination with AEAD cipher suite.",
+          "color": "blue"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Serverless",
+          "description": "Managed Cloudflare global edge service.",
+          "color": "blue"
+        }
+      ],
+      "parentId": "4d26af39-28f9-45cc-81cc-bdec5133f690"
+    },
+    {
+      "height": 100,
+      "id": "4d26af39-28f9-45cc-81cc-bdec5133f690",
+      "kind": "zone",
+      "label": "Cloudflare",
+      "width": 560,
+      "x": 20,
+      "y": 130,
+      "zoneColor": "yellow"
+    },
+    {
+      "id": "e40e9438-0eaf-41e4-b49a-4838832f0521",
+      "instanceCount": 10,
+      "kind": "server",
+      "label": "HTTP Server",
+      "x": 100,
+      "y": 420,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Served concurrently from both North and South sites.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "0 (Stateless)",
+          "description": "Immutable static content deployed to both regions.",
+          "color": "green"
+        },
+        {
+          "name": "RTO",
+          "value": "< 5 min",
+          "description": "Automated container replacement on failure.",
+          "color": "green"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Dual-site redundant web tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production web front end.",
+          "color": "green"
+        },
+        {
+          "name": "Authentication",
+          "value": "OAuth 2.0",
+          "description": "User sign-in via OAuth 2.0 Authorization Code with PKCE.",
+          "color": "blue"
+        },
+        {
+          "name": "Authorization",
+          "value": "RBAC",
+          "description": "Role-based UI and route access controls.",
+          "color": "blue"
+        },
+        {
+          "name": "Encryption",
+          "value": "TLS 1.3 / ECDHE",
+          "description": "HTTPS with TLS 1.3 and ECDHE forward secrecy.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "PCI",
+          "description": "Serves checkout pages in PCI scope.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Container",
+          "description": "Stateless containerized web servers.",
+          "color": "blue"
+        }
+      ],
+      "parentId": "5ea8f423-0869-4f4e-b80f-97e327b18a5d"
+    },
+    {
+      "id": "00310b73-326a-4d36-97d2-c6216de537d8",
+      "instanceCount": 10,
+      "kind": "server",
+      "label": "HTTP Server",
+      "x": 380,
+      "y": 420,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Served concurrently from both North and South sites.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "0 (Stateless)",
+          "description": "Immutable static content deployed to both regions.",
+          "color": "green"
+        },
+        {
+          "name": "RTO",
+          "value": "< 5 min",
+          "description": "Automated container replacement on failure.",
+          "color": "green"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Dual-site redundant web tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production web front end.",
+          "color": "green"
+        },
+        {
+          "name": "Authentication",
+          "value": "OAuth 2.0",
+          "description": "User sign-in via OAuth 2.0 Authorization Code with PKCE.",
+          "color": "blue"
+        },
+        {
+          "name": "Authorization",
+          "value": "RBAC",
+          "description": "Role-based UI and route access controls.",
+          "color": "blue"
+        },
+        {
+          "name": "Encryption",
+          "value": "TLS 1.3 / ECDHE",
+          "description": "HTTPS with TLS 1.3 and ECDHE forward secrecy.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "PCI",
+          "description": "Serves checkout pages in PCI scope.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Container",
+          "description": "Stateless containerized web servers.",
+          "color": "blue"
+        }
+      ],
+      "parentId": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b"
+    },
+    {
+      "id": "e7a45bda-baaa-48d4-900a-c2119850546c",
+      "kind": "load-balancer",
+      "label": "Load Balancer",
+      "x": 100,
+      "y": 310,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Redundant regional load balancers in North and South.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "0 (Stateless)",
+          "description": "Stateless reverse proxy configuration managed as code.",
+          "color": "green"
+        },
+        {
+          "name": "RTO",
+          "value": "< 1 min",
+          "description": "HA pair with instant failover.",
+          "color": "green"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Active-active HA load balancing tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production perimeter load balancer.",
+          "color": "green"
+        },
+        {
+          "name": "Encryption",
+          "value": "TLS 1.3 / AES-256-GCM",
+          "description": "TLS 1.3 termination and re-encryption to internal tier.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "PCI",
+          "description": "Inspects and routes cardholder traffic in DMZ.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Virtual Machine",
+          "description": "Dedicated HA virtual appliances in Perimeter zone.",
+          "color": "grey"
+        }
+      ],
+      "parentId": "5ea8f423-0869-4f4e-b80f-97e327b18a5d"
+    },
+    {
+      "id": "d1bea4c3-d38e-4636-a5f3-216f3b63eb16",
+      "kind": "load-balancer",
+      "label": "Load Balancer",
+      "x": 380,
+      "y": 310,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Redundant regional load balancers in North and South.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "0 (Stateless)",
+          "description": "Stateless reverse proxy configuration managed as code.",
+          "color": "green"
+        },
+        {
+          "name": "RTO",
+          "value": "< 1 min",
+          "description": "HA pair with instant failover.",
+          "color": "green"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Active-active HA load balancing tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production perimeter load balancer.",
+          "color": "green"
+        },
+        {
+          "name": "Encryption",
+          "value": "TLS 1.3 / AES-256-GCM",
+          "description": "TLS 1.3 termination and re-encryption to internal tier.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "PCI",
+          "description": "Inspects and routes cardholder traffic in DMZ.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Virtual Machine",
+          "description": "Dedicated HA virtual appliances in Perimeter zone.",
+          "color": "grey"
+        }
+      ],
+      "parentId": "ece1c77a-be3b-45e5-a25a-7caa46eaa44b"
+    },
+    {
+      "id": "2f1ebed0-3fed-472a-989b-677601ad33b7",
+      "instanceCount": "50+",
+      "kind": "server",
+      "label": "Spring Boot",
+      "serverType": "container",
+      "x": 100,
+      "y": 580,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Stateless application cluster running in both regions.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "< 1 min",
+          "description": "Persists state immediately to replicated database.",
+          "color": "green"
+        },
+        {
+          "name": "RTO",
+          "value": "< 5 min",
+          "description": "Auto-scaled instances recover within minutes.",
+          "color": "green"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Multi-site active application tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production API service.",
+          "color": "green"
+        },
+        {
+          "name": "Authentication",
+          "value": "JWT",
+          "description": "Validates signed JWT bearer tokens on every request.",
+          "color": "blue"
+        },
+        {
+          "name": "Authorization",
+          "value": "RBAC",
+          "description": "Role- and permission-based endpoint authorization.",
+          "color": "blue"
+        },
+        {
+          "name": "Encryption",
+          "value": "mTLS / TLS 1.3",
+          "description": "Mutual TLS 1.3 between perimeter and business tier.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "SOX / PCI",
+          "description": "Processes financial orders and tokenized payment flows.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Container",
+          "description": "Containerized Spring Boot pods.",
+          "color": "blue"
+        }
+      ],
+      "parentId": "f252c303-b37d-4d81-9273-a50f9b2bc83c"
+    },
+    {
+      "id": "395bdd2a-5c9f-4a95-9b66-0a0dd009cd3c",
+      "instanceCount": "50+",
+      "kind": "server",
+      "label": "Spring Boot",
+      "serverType": "container",
+      "x": 380,
+      "y": 580,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Stateless application cluster running in both regions.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "< 1 min",
+          "description": "Persists state immediately to replicated database.",
+          "color": "green"
+        },
+        {
+          "name": "RTO",
+          "value": "< 5 min",
+          "description": "Auto-scaled instances recover within minutes.",
+          "color": "green"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Multi-site active application tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production API service.",
+          "color": "green"
+        },
+        {
+          "name": "Authentication",
+          "value": "JWT",
+          "description": "Validates signed JWT bearer tokens on every request.",
+          "color": "blue"
+        },
+        {
+          "name": "Authorization",
+          "value": "RBAC",
+          "description": "Role- and permission-based endpoint authorization.",
+          "color": "blue"
+        },
+        {
+          "name": "Encryption",
+          "value": "mTLS / TLS 1.3",
+          "description": "Mutual TLS 1.3 between perimeter and business tier.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "SOX / PCI",
+          "description": "Processes financial orders and tokenized payment flows.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Container",
+          "description": "Containerized Spring Boot pods.",
+          "color": "blue"
+        }
+      ],
+      "parentId": "e47cd309-bfb6-461c-8e4b-309d2100137c"
+    },
+    {
+      "databaseType": "mysql",
+      "id": "7621533e-8929-419b-84a7-22675fab66f4",
+      "instanceCount": 3,
+      "kind": "database",
+      "label": "MySQL",
+      "x": 100,
+      "y": 740,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Cross-site database replication between North and South.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "< 1 min",
+          "description": "Continuous asynchronous replication across sites.",
+          "color": "yellow"
+        },
+        {
+          "name": "RTO",
+          "value": "< 5 min",
+          "description": "Automated promotion during regional failover.",
+          "color": "yellow"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Highly available multi-site database tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production relational database.",
+          "color": "green"
+        },
+        {
+          "name": "Authentication",
+          "value": "Credentials",
+          "description": "Rotated service credentials scoped per application role.",
+          "color": "yellow"
+        },
+        {
+          "name": "Authorization",
+          "value": "RBAC",
+          "description": "Least-privilege database roles per schema.",
+          "color": "blue"
+        },
+        {
+          "name": "Encryption",
+          "value": "AES-256 / TLS 1.3",
+          "description": "AES-256 tablespace encryption at rest and TLS 1.3 in transit.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "SOX / PCI",
+          "description": "Stores financial ledger and audited order records.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Bare Metal",
+          "description": "Dedicated bare-metal database servers for predictable IOPS.",
+          "color": "grey"
+        }
+      ],
+      "parentId": "8aa1db04-43a4-445b-98b5-ba3a1661abdc"
+    },
+    {
+      "databaseType": "mysql",
+      "id": "440afb48-ad1c-49ea-bf51-b751c49708d3",
+      "instanceCount": 3,
+      "kind": "database",
+      "label": "MySQL",
+      "x": 380,
+      "y": 740,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Cross-site database replication between North and South.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "< 1 min",
+          "description": "Continuous asynchronous replication across sites.",
+          "color": "yellow"
+        },
+        {
+          "name": "RTO",
+          "value": "< 5 min",
+          "description": "Automated promotion during regional failover.",
+          "color": "yellow"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Highly available multi-site database tier.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active production relational database.",
+          "color": "green"
+        },
+        {
+          "name": "Authentication",
+          "value": "Credentials",
+          "description": "Rotated service credentials scoped per application role.",
+          "color": "yellow"
+        },
+        {
+          "name": "Authorization",
+          "value": "RBAC",
+          "description": "Least-privilege database roles per schema.",
+          "color": "blue"
+        },
+        {
+          "name": "Encryption",
+          "value": "AES-256 / TLS 1.3",
+          "description": "AES-256 tablespace encryption at rest and TLS 1.3 in transit.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "SOX / PCI",
+          "description": "Stores financial ledger and audited order records.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Bare Metal",
+          "description": "Dedicated bare-metal database servers for predictable IOPS.",
+          "color": "grey"
+        }
+      ],
+      "parentId": "376efe6d-1ed1-40ec-b66b-0e097814510a"
+    },
+    {
+      "id": "a84eaed8-0f54-495b-aae9-36dd0bd6c6c2",
+      "kind": "gateway",
+      "label": "Gateway",
+      "x": 240,
+      "y": 740,
+      "perspectives": [
+        {
+          "name": "DR Pattern",
+          "value": "Active - Active",
+          "description": "Redundant encrypted inter-site replication link.",
+          "color": "green"
+        },
+        {
+          "name": "RPO",
+          "value": "< 1 min",
+          "description": "Streams replication traffic continuously.",
+          "color": "yellow"
+        },
+        {
+          "name": "RTO",
+          "value": "< 5 min",
+          "description": "Dual-path failover between sites.",
+          "color": "yellow"
+        },
+        {
+          "name": "Availability Requirement",
+          "value": "99.99%",
+          "description": "Redundant private interconnect.",
+          "color": "green"
+        },
+        {
+          "name": "Lifecycle Status",
+          "value": "Live",
+          "description": "Active inter-region replication gateway.",
+          "color": "green"
+        },
+        {
+          "name": "Encryption",
+          "value": "IPsec / AES-256",
+          "description": "Encrypted VPN tunnel using AES-256-GCM.",
+          "color": "blue"
+        },
+        {
+          "name": "Compliance",
+          "value": "SOX / PCI",
+          "description": "Carries replicated financial and customer data.",
+          "color": "red"
+        },
+        {
+          "name": "Deployment Model",
+          "value": "Virtual Machine",
+          "description": "Managed virtual network gateway appliances.",
+          "color": "grey"
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "12f53766-6e8a-4130-85a1-ae3262bfd6e9",
+      "port": "443",
+      "protocol": "HTTPS",
+      "sourceId": "ba62f793-549e-4d38-8ae7-917e6f2454b8",
+      "targetId": "c0c14e3e-06a5-45fd-bf60-91bd32f5682c"
+    },
+    {
+      "id": "b4a80823-4bd1-4f08-b1a3-caafee4cf87e",
+      "port": "443",
+      "protocol": "HTTPS",
+      "sourceId": "e7a45bda-baaa-48d4-900a-c2119850546c",
+      "targetId": "e40e9438-0eaf-41e4-b49a-4838832f0521"
+    },
+    {
+      "id": "c2a66b22-af27-46c5-b566-15970b6f7afb",
+      "port": "443",
+      "protocol": "HTTPS",
+      "sourceId": "d1bea4c3-d38e-4636-a5f3-216f3b63eb16",
+      "targetId": "00310b73-326a-4d36-97d2-c6216de537d8"
+    },
+    {
+      "id": "3be5ac7c-0def-4c6b-9ce3-23bef32ed969",
+      "port": "3306",
+      "protocol": "TCP",
+      "sourceId": "2f1ebed0-3fed-472a-989b-677601ad33b7",
+      "targetId": "7621533e-8929-419b-84a7-22675fab66f4"
+    },
+    {
+      "id": "27ecba0a-3e44-43bf-9ffc-43a0224357fa",
+      "port": "3306",
+      "protocol": "TCP",
+      "sourceId": "7621533e-8929-419b-84a7-22675fab66f4",
+      "targetId": "a84eaed8-0f54-495b-aae9-36dd0bd6c6c2"
+    },
+    {
+      "id": "521592a0-af6a-4fa4-9fc6-60bf0f63a71d",
+      "port": "3306",
+      "protocol": "TCP",
+      "sourceId": "440afb48-ad1c-49ea-bf51-b751c49708d3",
+      "targetId": "a84eaed8-0f54-495b-aae9-36dd0bd6c6c2"
+    },
+    {
+      "id": "fec2b2d1-895f-42f1-8b67-6faafae2cb99",
+      "port": "3306",
+      "protocol": "TCP",
+      "sourceId": "a84eaed8-0f54-495b-aae9-36dd0bd6c6c2",
+      "targetId": "7621533e-8929-419b-84a7-22675fab66f4"
+    },
+    {
+      "id": "d7457cb3-4aaa-4873-953d-714400ffbb53",
+      "port": "3306",
+      "protocol": "TCP",
+      "sourceId": "a84eaed8-0f54-495b-aae9-36dd0bd6c6c2",
+      "targetId": "440afb48-ad1c-49ea-bf51-b751c49708d3"
+    },
+    {
+      "id": "281ff5e9-f33a-40f8-9359-142dee29a7ec",
+      "port": "3306",
+      "protocol": "TCP",
+      "sourceId": "395bdd2a-5c9f-4a95-9b66-0a0dd009cd3c",
+      "targetId": "440afb48-ad1c-49ea-bf51-b751c49708d3"
+    },
+    {
+      "id": "4e308a8a-3afa-469e-9dda-1b72bf6039a6",
+      "port": "8443",
+      "protocol": "HTTPS",
+      "sourceId": "e40e9438-0eaf-41e4-b49a-4838832f0521",
+      "targetId": "2f1ebed0-3fed-472a-989b-677601ad33b7"
+    },
+    {
+      "id": "6685fb06-a501-493b-8019-783c9e41f660",
+      "port": "8443",
+      "protocol": "HTTPS",
+      "sourceId": "00310b73-326a-4d36-97d2-c6216de537d8",
+      "targetId": "395bdd2a-5c9f-4a95-9b66-0a0dd009cd3c"
+    },
+    {
+      "id": "bcff5fe5-0664-4f9b-9262-c78b4641d760",
+      "port": "443",
+      "protocol": "HTTPS",
+      "sourceId": "c0c14e3e-06a5-45fd-bf60-91bd32f5682c",
+      "targetId": "e7a45bda-baaa-48d4-900a-c2119850546c",
+      "routing": "curved",
+      "vertices": [
+        {
+          "x": 180,
+          "y": 200
+        }
+      ]
+    },
+    {
+      "id": "d1c36e92-77e1-4984-990c-74e2728de550",
+      "port": "443",
+      "protocol": "HTTPS",
+      "sourceId": "c0c14e3e-06a5-45fd-bf60-91bd32f5682c",
+      "targetId": "d1bea4c3-d38e-4636-a5f3-216f3b63eb16",
+      "routing": "curved",
+      "vertices": [
+        {
+          "x": 420,
+          "y": 200
+        }
+      ]
+    }
+  ],
+  "createdAt": "2026-12-14T21:55:30.471Z",
+  "updatedAt": "2026-12-16T04:01:52.629Z"
+}
