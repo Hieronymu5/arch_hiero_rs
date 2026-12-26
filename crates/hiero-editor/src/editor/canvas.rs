@@ -144,6 +144,18 @@ impl<T: DiagramView> Editor<T> {
         xf.pos(Point::new(r.right(), r.y + r.height / 2.0))
     }
 
+    /// Whether the connect handle is over one of `element`'s resize handles, so one of them
+    /// can't be pressed.
+    #[cfg(feature = "testing")]
+    pub(crate) fn connect_handle_covers_a_resize_handle(&self, element: &Laid<T>) -> bool {
+        let xf = self.view.transform(egui::Rect::ZERO);
+        let connect = self.connect_handle(&xf, element);
+        self.handles(element).into_iter().any(|corner| {
+            let at = xf.pos(Engine::<T>::handle_position(element, corner));
+            (at - connect).length() < CONNECT_RADIUS
+        })
+    }
+
     pub(super) fn handles(&self, element: &Laid<T>) -> Vec<Corner> {
         if self.resizing && element.is_resizable {
             vec![Corner::TopLeft, Corner::BottomRight]

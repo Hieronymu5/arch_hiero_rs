@@ -56,3 +56,29 @@ pub fn editor_for(diagram: &StoredDiagram) -> Result<Box<dyn DiagramEditor>, Con
     editor.set_tags(&diagram.tags, &diagram.scenes);
     Ok(editor)
 }
+
+#[cfg(test)]
+mod tests {
+    use hiero_editor::testing::check_every_layout;
+
+    use super::*;
+
+    /// Every kind's properties and handles, in every type: a new type goes here too.
+    #[test]
+    fn no_types_controls_are_drawn_over_each_other() {
+        let checks: [fn(); DiagramTypeId::ALL.len() - 1] = [
+            check_every_layout::<Conceptual>,
+            check_every_layout::<Physical>,
+            check_every_layout::<DeployedComponent>,
+            check_every_layout::<C4>,
+            check_every_layout::<Flowchart>,
+            check_every_layout::<Sequence>,
+            check_every_layout::<HighLevel>,
+            check_every_layout::<Archimate>,
+            check_every_layout::<Erd>,
+        ];
+        for check in checks {
+            check();
+        }
+    }
+}

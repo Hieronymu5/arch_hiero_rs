@@ -47,5 +47,8 @@ objc2.workspace = true
 objc2-app-kit.workspace = true
 objc2-foundation.workspace = true
 
+[dev-dependencies]
+hiero-editor = { workspace = true, features = ["testing"] }
+
 [lints]
 workspace = true

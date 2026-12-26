@@ -39,6 +39,8 @@ pub struct Window<T: DiagramView> {
     pub cursor: egui::CursorIcon,
     /// The time the next frame is drawn at, in seconds, when it's set.
     pub time: Option<f64>,
+    /// The controls the last frame drew, by label, once `check_layout` asks for them.
+    controls: Vec<(String, egui::Rect)>,
 }
 
 impl<T: DiagramView> Window<T> {
@@ -62,6 +64,7 @@ impl<T: DiagramView> Window<T> {
             copied: None,
             cursor: egui::CursorIcon::Default,
             time: None,
+            controls: Vec::new(),
         };
         window.frame(vec![], Modifiers::NONE);
         window
@@ -83,6 +86,9 @@ impl<T: DiagramView> Window<T> {
         let mut output = self.ctx.run_ui(input, |ui| editor.ui(ui));
         output.textures_delta.clear();
         self.cursor = output.platform_output.cursor_icon;
+        if let Some(tree) = &output.platform_output.accesskit_update {
+            self.controls = tree.nodes.iter().filter_map(|(_, n)| control(n)).collect();
+        }
         for command in output.platform_output.commands {
             if let egui::OutputCommand::CopyText(text) = command {
                 self.copied = Some(text);
@@ -214,4 +220,80 @@ impl<T: DiagramView> Window<T> {
         ids.sort_unstable();
         ids
     }
+
+    /// Panics when, with what's selected now, two controls are drawn over each other, or the
+    /// round handle that draws an arrow covers one that resizes.
+    pub fn check_layout(&mut self) {
+        self.ctx.enable_accesskit();
+        self.settle();
+        for (i, (a, at)) in self.controls.iter().enumerate() {
+            for (b, other) in &self.controls[i + 1..] {
+                let shared = at.intersect(*other);
+                assert!(
+                    shared.width() <= 1.0 || shared.height() <= 1.0,
+                    "“{a}” at {at:?} and “{b}” at {other:?} overlap"
+                );
+            }
+        }
+        if let Some(selected) = self.editor.eng.selected()
+            && T::ID.has_arrows()
+            && Engine::<T>::can_connect_from(selected)
+        {
+            let label = &selected.info.label;
+            assert!(
+                !self.editor.connect_handle_covers_a_resize_handle(selected),
+                "{label}: the connect handle covers a resize handle"
+            );
+        }
+    }
+}
+
+/// Selects one of each kind of element `T` has, then an arrow when two of them can be joined,
+/// and checks each one's properties and handles: see [`Window::check_layout`].
+pub fn check_every_layout<T: DiagramView>() {
+    for entry in T::palette() {
+        let mut w = Window::<T>::with(serde_json::json!([]));
+        w.editor.eng.add_at_free_position(entry.kind);
+        w.editor.eng.add_at_free_position(entry.kind);
+        let ids: Vec<ElementId> = w
+            .editor
+            .eng
+            .elements()
+            .iter()
+            .map(|e| e.id.clone())
+            .collect();
+        let Some(first) = ids.first() else { continue };
+        w.editor.eng.select(first);
+        w.check_layout();
+        if let Some(last) = ids.last()
+            && let Some(arrow) = w.editor.eng.add_connection(first, last)
+        {
+            w.editor.eng.select_connection(&arrow);
+            w.check_layout();
+        }
+    }
+}
+
+/// A control's label and where it is, from what egui tells screen readers.
+fn control(node: &egui::accesskit::Node) -> Option<(String, egui::Rect)> {
+    use egui::accesskit::Role;
+    let controls = [
+        Role::Button,
+        Role::CheckBox,
+        Role::RadioButton,
+        Role::ComboBox,
+        Role::TextInput,
+        Role::MultilineTextInput,
+        Role::Slider,
+        Role::SpinButton,
+        Role::Link,
+    ];
+    let b = node.bounds()?;
+    #[allow(clippy::cast_possible_truncation, reason = "screen points")]
+    let rect = egui::Rect::from_min_max(
+        Pos2::new(b.x0 as f32, b.y0 as f32),
+        Pos2::new(b.x1 as f32, b.y1 as f32),
+    );
+    let label = node.label().unwrap_or("(no label)").to_owned();
+    (controls.contains(&node.role()) && rect.is_positive()).then_some((label, rect))
 }
