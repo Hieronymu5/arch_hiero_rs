@@ -79,7 +79,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `pages/`: `list.rs`, `details.rs` (Add Diagram and Settings), `editor_page.rs` (toolbar),
   `history.rs`, `theme_picker.rs`, `view_controls.rs`, `about.rs`, and `grid.rs`.
 - `worker.rs`: the store thread. `editors.rs`: maps each type to its editor. `c4_model/`
-  (`mod.rs`, `editor.rs`, `forms.rs`, `source.rs`, `styles.rs`, `snapshots.rs`) and
+  (`mod.rs`, `tree.rs`, `views.rs`, `side.rs`, `editor.rs`, `forms.rs`, `source.rs`, `styles.rs`, `snapshots.rs`) and
   `sequence_page.rs`: the pages of those two types. `devtools.rs`: the dev hooks.
 
 ### Registry and MCP
