@@ -18,6 +18,7 @@ mod types;
 pub use samples::SAMPLES;
 pub use types::{Imported, Record, Result, Status, StoreError, Summary, VersionSummary};
 
+use hiero_core::export::drawio::Stamp;
 use hiero_core::file::{SubDiagram, diagram_from_json};
 use hiero_core::history::DiagramSnapshot;
 use hiero_core::model::{DiagramId, DiagramMeta, now_rfc3339};
@@ -335,6 +336,35 @@ impl Store {
             Ok((DiagramId(row.get(0)?), DiagramId(row.get(1)?)))
         })?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// A diagram's sub diagrams, and theirs, as they are now, each under its parent, with links
+    /// to diagrams that are gone left out: what an export of it takes along. `open` is a
+    /// diagram that may have changes not saved yet, used in place of the one stored.
+    pub fn sub_diagrams_to_export(
+        &self,
+        id: &DiagramId,
+        open: Option<&StoredDiagram>,
+    ) -> Result<Vec<SubDiagram>> {
+        let mut subs = Vec::new();
+        for (sub, parent) in self.sub_diagram_tree(id)? {
+            let current = match open.filter(|o| o.meta.id == sub) {
+                Some(open) => Some(open.clone()),
+                None => self.get(&sub)?.map(|r| r.diagram),
+            };
+            if let Some(mut diagram) = current {
+                self.drop_dead_links(&mut diagram.content)?;
+                subs.push(SubDiagram { parent, diagram });
+            }
+        }
+        Ok(subs)
+    }
+
+    /// The stamp for the legend of an export of a diagram as it's stored now, a draft when it
+    /// has no status.
+    pub fn export_stamp(&self, id: &DiagramId) -> Stamp {
+        self.status(id)
+            .map_or_else(|_| Stamp::today("Draft"), Status::stamp)
     }
 
     /// A diagram's own sub diagrams, not theirs, with their names, sorted by name.

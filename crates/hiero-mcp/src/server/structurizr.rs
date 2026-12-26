@@ -3,7 +3,7 @@
 use super::{
     BTreeMap, CallToolResult, ContentBlock, DiagramId, DiagramTypeId, HieroServer, Parameters,
     PathBuf, StructurizrExportParams, StructurizrImportParams, ToolResult, Value, failure, json,
-    json_result, store_failure, sub_diagrams_to_export, text, tool, tool_router,
+    json_result, store_failure, text, tool, tool_router,
 };
 
 #[tool_router(router = structurizr_router, vis = "pub(super)")]
@@ -34,7 +34,7 @@ impl HieroServer {
         if let Err(e) = self.with_store(|s| s.drop_dead_links(&mut diagram.content)) {
             return Ok(store_failure(&e));
         }
-        let subs = match self.with_store(|s| sub_diagrams_to_export(s, &id)) {
+        let subs = match self.with_store(|s| s.sub_diagrams_to_export(&id, None)) {
             Ok(subs) => subs,
             Err(e) => return Ok(store_failure(&e)),
         };

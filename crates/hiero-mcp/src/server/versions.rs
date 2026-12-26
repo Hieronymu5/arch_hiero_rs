@@ -3,8 +3,8 @@
 use super::{
     CallToolResult, ContentBlock, DiagramId, DiagramParams, DiagramTypeId, ExportParams,
     HieroServer, Parameters, RevertParams, SaveVersionParams, Stamp, ToolResult, Value,
-    VersionParams, diagram_with_sub_diagrams_to_zip, export_stamp, failure, json, json_result, ops,
-    store_failure, sub_diagrams_to_export, text, tool, tool_router, zip_contents,
+    VersionParams, diagram_with_sub_diagrams_to_zip, failure, json, json_result, ops,
+    store_failure, text, tool, tool_router, zip_contents,
 };
 
 #[tool_router(router = versions_router, vis = "pub(super)")]
@@ -107,7 +107,7 @@ impl HieroServer {
         // alone, as it was.
         let subs = match p.version {
             Some(_) => Ok(Vec::new()),
-            None => self.with_store(|s| sub_diagrams_to_export(s, &id)),
+            None => self.with_store(|s| s.sub_diagrams_to_export(&id, None)),
         };
         let subs = match subs {
             Ok(subs) => subs,
@@ -118,7 +118,7 @@ impl HieroServer {
         // follows.
         let stamp = match p.version {
             Some(v) => Stamp::today(format!("Version {v}")),
-            None => self.with_store(|s| export_stamp(s, &id)),
+            None => self.with_store(|s| s.export_stamp(&id)),
         };
         let t = ops(diagram.meta.diagram_type);
         let (bytes, extension, as_text) = match p.format.as_str() {
@@ -141,7 +141,7 @@ impl HieroServer {
                     |id| {
                         self.with_store(|s| {
                             let diagram = s.get(id).ok().flatten()?.diagram;
-                            Some((diagram, Some(export_stamp(s, id))))
+                            Some((diagram, Some(s.export_stamp(id))))
                         })
                     },
                 ),

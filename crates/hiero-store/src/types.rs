@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use hiero_core::export::drawio::Stamp;
 use hiero_core::model::{DiagramId, DiagramMeta, DiagramTypeId};
 use hiero_core::stored::StoredDiagram;
 
@@ -98,6 +99,12 @@ impl Status {
             (false, Some(v)) => format!("Draft after version {v}"),
             (_, None) => "Draft".into(),
         }
+    }
+
+    /// The stamp for the legend of an export of the current diagram: today, and the version it
+    /// matches or follows.
+    pub fn stamp(self) -> Stamp {
+        Stamp::today(self.version_text())
     }
 }
 

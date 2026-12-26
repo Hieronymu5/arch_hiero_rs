@@ -4,8 +4,6 @@ use super::{
     App, DiagramId, DiagramTypeId, Outcome, Stamp, StoredDiagram, diagram_with_sub_diagrams_to_zip,
     file_name,
 };
-use hiero_core::file::SubDiagram;
-use hiero_store::Status;
 
 impl App {
     /// Asks where to save `bytes`, starting with `name`.
@@ -59,9 +57,12 @@ impl App {
         };
         // The current diagram comes with its sub diagrams, and theirs; a saved version comes
         // alone, as it was.
-        let tree = match version {
-            Some(_) => Vec::new(),
-            None => self.store.sub_diagram_tree(id).unwrap_or_default(),
+        let sub_diagrams = || match version {
+            Some(_) => Ok(Vec::new()),
+            None => self
+                .store
+                .sub_diagrams_to_export(id, self.open.as_ref().map(|o| &o.record))
+                .map_err(|e| e.to_string()),
         };
         // For the legend: today, and the version exported, or the one the diagram matches or
         // follows.
@@ -81,7 +82,7 @@ impl App {
             // One workspace of the diagram and its sub diagrams: as DSL, every view laid out
             // automatically, as it holds no positions; as JSON, with where each element is.
             ExportFormat::StructurizrDsl | ExportFormat::StructurizrJson => {
-                self.sub_diagrams_to_export(&tree).map(|subs| {
+                sub_diagrams().map(|subs| {
                     let dsl = format == ExportFormat::StructurizrDsl;
                     let export = hiero_registry::structurizr_export::diagrams_to_workspace(
                         &hiero_registry::DiagramFile {
@@ -100,9 +101,9 @@ impl App {
                     }
                 })
             }
-            ExportFormat::Zip => self
-                .sub_diagrams_to_export(&tree)
-                .map(|subs| diagram_with_sub_diagrams_to_zip(&diagram, &subs)),
+            ExportFormat::Zip => {
+                sub_diagrams().map(|subs| diagram_with_sub_diagrams_to_zip(&diagram, &subs))
+            }
             ExportFormat::SequenceDsl => {
                 hiero_registry::sequence_dsl::write_stored(&diagram.meta.name, &diagram.content)
                     .map(String::into_bytes)
@@ -117,7 +118,8 @@ impl App {
             ExportFormat::Drawio => match version {
                 Some(_) => ops.to_drawio(&diagram, Some(&stamp)),
                 None => {
-                    let subs: Vec<DiagramId> = tree.iter().map(|(id, _)| id.clone()).collect();
+                    let tree = self.store.sub_diagram_tree(id).unwrap_or_default();
+                    let subs: Vec<DiagramId> = tree.into_iter().map(|(id, _)| id).collect();
                     hiero_registry::drawio_with_sub_diagrams(&diagram, Some(&stamp), &subs, |id| {
                         Some((self.current(id)?, Some(self.export_stamp(id))))
                     })
@@ -276,30 +278,9 @@ impl App {
     /// The stamp for the legend of an export of a diagram as it is now: today, and the
     /// version it matches or follows.
     pub(super) fn export_stamp(&self, id: &DiagramId) -> Stamp {
-        let status = match self.open.as_ref().filter(|o| o.record.meta.id == *id) {
-            Some(open) => Some(open.status),
-            None => self.store.status(id).ok(),
-        };
-        Stamp::today(status.map_or_else(|| "Draft".into(), Status::version_text))
-    }
-
-    /// The sub diagrams in `tree` as they are now, each under its parent, with links to
-    /// diagrams that are gone left out.
-    pub(super) fn sub_diagrams_to_export(
-        &self,
-        tree: &[(DiagramId, DiagramId)],
-    ) -> Result<Vec<SubDiagram>, String> {
-        tree.iter()
-            .filter_map(|(id, parent)| Some((self.current(id)?, parent)))
-            .map(|(mut diagram, parent)| {
-                self.store
-                    .drop_dead_links(&mut diagram.content)
-                    .map_err(|e| e.to_string())?;
-                Ok(SubDiagram {
-                    parent: parent.clone(),
-                    diagram,
-                })
-            })
-            .collect()
+        match self.open.as_ref().filter(|o| o.record.meta.id == *id) {
+            Some(open) => open.status.stamp(),
+            None => self.store.export_stamp(id),
+        }
     }
 }

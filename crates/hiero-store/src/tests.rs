@@ -556,6 +556,47 @@ fn imports_bring_sub_diagrams_under_their_parents() {
 }
 
 #[test]
+fn exports_take_sub_diagrams_with_unsaved_changes_and_no_dead_links() {
+    let mut store = Store::open_in_memory().unwrap();
+    let top = DiagramId("top".into());
+    store
+        .create(&diagram("top", DiagramTypeId::Conceptual))
+        .unwrap();
+    for (id, parent) in [("a", "top"), ("a1", "a"), ("b", "top")] {
+        let mut d = diagram(id, DiagramTypeId::Conceptual);
+        d.meta.name = id.into();
+        store
+            .create_under(&d, Some(&DiagramId(parent.into())))
+            .unwrap();
+    }
+    let names = |subs: &[SubDiagram]| -> Vec<(String, String)> {
+        subs.iter()
+            .map(|s| (s.parent.0.clone(), s.diagram.meta.name.clone()))
+            .collect()
+    };
+    let pair = |parent: &str, name: &str| (parent.to_owned(), name.to_owned());
+    let stored = store.sub_diagrams_to_export(&top, None).unwrap();
+    assert_eq!(
+        names(&stored),
+        [pair("top", "a"), pair("top", "b"), pair("a", "a1")]
+    );
+    // One open with changes not saved yet goes as it is there.
+    let mut open = stored[1].diagram.clone();
+    open.meta.name = "b, changed".into();
+    let subs = store.sub_diagrams_to_export(&top, Some(&open)).unwrap();
+    assert_eq!(
+        names(&subs),
+        [pair("top", "a"), pair("top", "b, changed"), pair("a", "a1")]
+    );
+    // The diagram exported isn't one of its own sub diagrams.
+    let itself = store.get(&top).unwrap().unwrap().diagram;
+    assert_eq!(
+        store.sub_diagrams_to_export(&top, Some(&itself)).unwrap(),
+        stored
+    );
+}
+
+#[test]
 fn the_type_cannot_be_changed() {
     let mut store = Store::open_in_memory().unwrap();
     store

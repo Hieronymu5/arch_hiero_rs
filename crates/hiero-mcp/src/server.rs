@@ -854,16 +854,6 @@ impl ServerHandler for HieroServer {
     }
 }
 
-/// The stamp for the legend of an export of a diagram as it is now: today, and the version it
-/// matches or follows.
-fn export_stamp(store: &Store, id: &DiagramId) -> Stamp {
-    Stamp::today(
-        store
-            .status(id)
-            .map_or_else(|_| "Draft".into(), hiero_store::Status::version_text),
-    )
-}
-
 /// The diagrams a zip holds, the diagram itself first, then each sub diagram with its parent's
 /// id, as JSON, so an agent can tell what importing it brings back.
 fn zip_contents(diagram: &StoredDiagram, subs: &[SubDiagram]) -> String {
@@ -879,23 +869,6 @@ fn zip_contents(diagram: &StoredDiagram, subs: &[SubDiagram]) -> String {
         .chain(subs.iter().map(|s| held(&s.diagram, Some(&s.parent))))
         .collect();
     serde_json::to_string_pretty(&json!({ "diagrams": diagrams })).unwrap_or_default()
-}
-
-/// A diagram's sub diagrams, and theirs, as they are now, each under its parent, with links
-/// to diagrams that are gone left out.
-fn sub_diagrams_to_export(
-    store: &Store,
-    id: &DiagramId,
-) -> Result<Vec<SubDiagram>, hiero_store::StoreError> {
-    let mut subs = Vec::new();
-    for (sub, parent) in store.sub_diagram_tree(id)? {
-        if let Some(record) = store.get(&sub)? {
-            let mut diagram = record.diagram;
-            store.drop_dead_links(&mut diagram.content)?;
-            subs.push(SubDiagram { parent, diagram });
-        }
-    }
-    Ok(subs)
 }
 
 mod c4_model;
