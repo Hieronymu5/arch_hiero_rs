@@ -18,7 +18,7 @@ search for its name: modules that port one say so in their docs ("A port of `uti
 | `diagrams/<type>/` (each type's editor component) | `diagrams/hiero-<type>/src/ui.rs`, its rules in `rules.rs`, its drawing in `scene.rs` |
 | `model/<type>-diagram.ts` | `diagrams/hiero-<type>/src/model.rs` |
 | `model/diagram.ts`, `diagram-element.ts`, `diagram-connection.ts` | `hiero-core/src/model.rs`, `stored.rs` |
-| `common/diagram-editor/` (the shared canvas, `element-editor.ts`, its controllers) | `hiero-editor/src/editor.rs` and `editor/` (`pointer.rs`, `keyboard.rs`, `canvas.rs`, `inline.rs`, `layout.rs`) |
+| `common/diagram-editor/` (the shared canvas, `element-editor.ts`, its controllers) | `hiero-editor/src/editor.rs` and `editor/` (`pointer.rs`, `keyboard.rs`, `canvas.rs`, `inline.rs`, `layout.rs`, `palette_panel.rs`, `properties.rs`) |
 | `common/diagram-page/`, `diagram-edit/`, `diagram-form/`, `diagrams/new/` | `hiero-app/src/pages/` (`editor_page.rs`, `details.rs`, `list.rs`, `history.rs`) |
 | `common/notifications/`, `diagrams/about-dialog/`, `diagrams/structurizr-import-dialog/` | `hiero-app/src/notifications.rs`, `about.rs`, `structurizr_import.rs` |
 | `diagrams/c4-model/`, `common/model-styles/` | `hiero-app/src/c4_model/`, `hiero-registry/src/c4_model.rs` |

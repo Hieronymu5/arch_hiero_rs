@@ -58,7 +58,9 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   - `view_trait.rs`: `DiagramView`, `ArrowLine`, `Bend`, `Slide`, `PaletteExtra`.
   - `diagram_editor.rs`: the `DiagramEditor` trait the app drives, and its impl for `Editor<T>`.
   - `props_cx.rs`, `settings.rs`, `links.rs`: properties context, grid/panel settings, sub diagram links.
-  - `layout.rs`: the panels and the palette.
+  - `layout.rs`: the panels round the canvas, and keeping the selection in view.
+  - `palette_panel.rs`: the palette's buttons, keys, and icons.
+  - `properties.rs`: the properties panel.
   - `canvas.rs`: hit testing and painting.
   - `pointer.rs`: pointer input.
   - `keyboard.rs`: keys, zoom, and the clipboard.

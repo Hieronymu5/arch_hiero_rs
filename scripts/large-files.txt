@@ -38,7 +38,6 @@ crates/hiero-core/src/routing.rs
 crates/hiero-editor/src/editor.rs
 crates/hiero-editor/src/editor/canvas.rs
 crates/hiero-editor/src/editor/inline.rs
-crates/hiero-editor/src/editor/layout.rs
 crates/hiero-editor/src/editor/pointer.rs
 crates/hiero-editor/src/editor/tags.rs
 crates/hiero-editor/src/paint.rs
