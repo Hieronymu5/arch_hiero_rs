@@ -22,7 +22,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from outline import items  # noqa: E402
 
-code = lambda t: re.sub(r'"(?:\\.|[^"\\])*"', '""', re.sub(r"(?m)//.*$", "", t))
+# Strings, then comments, as they come: either can hold what starts the other.
+QUIET = re.compile(r"""'"'|"(?:\\.|[^"\\])*"|//[^\n]*""")
+code = lambda t: QUIET.sub(lambda m: "" if m[0].startswith("/") else '""', t)
 has = lambda n, t: re.search(rf"\b{re.escape(n)}\b", t) is not None
 def flatten(tree, pre=""):
     tree = tree.strip(); out = []
@@ -61,6 +63,15 @@ def vis(block, ind=0):
         b = l[ind:]
         if l.startswith(" " * ind) and re.match(r"(const |static |fn |struct |enum |type |unsafe |trait )", b): L[i] = " " * ind + "pub(super) " + b; break
         if l.startswith(" " * ind) and b.startswith("pub"): break
+    return "\n".join(L)
+def without_uses(text, gone):
+    """`text` without its imports of the paths in `gone`, which it now declares itself."""
+    L = text.split("\n")
+    for n, s, e in reversed(items(L)):
+        if not n.startswith("use "): continue
+        m = re.search(r"use (.*);", "\n".join(L[s:e]), re.S)
+        paths = flatten(re.sub(r"\s+", " ", m[1]))
+        if gone & set(paths): L[s:e] = render([p for p in paths if p not in gone]).split("\n")
     return "\n".join(L)
 def split(src, folder, plan, append=()):
     text = open(src).read(); L = text.split("\n"); its = items(L)
@@ -124,14 +135,18 @@ def split(src, folder, plan, append=()):
                 elif w in where and where[w] != mod: need.append(f"super::{where[w]}::{w}")
         out = f"{folder}/{mod}.rs"; new = deeper("\n\n".join(b.strip("\n") for b in body))
         if mod in append:
-            old = open(out).read(); u = [(s, e) for n, s, e in items(old.split("\n")) if n.startswith("use ")]
+            old = without_uses(open(out).read(), {f"super::{n}" for n in where if where[n] == mod}); u = [(s, e) for n, s, e in items(old.split("\n")) if n.startswith("use ")]
             ol = old.split("\n"); have = set()
             for s, e in u:
                 m = re.search(r"use (.*);", "\n".join(ol[s:e]), re.S)
                 have |= {bound(p) for p in flatten(re.sub(r"\s+", " ", m[1]))}
             need = [p for p in need if bound(p) not in have and p != f"super::{mod}"]
             at = u[-1][1] if u else 0
-            open(out, "w").write("\n".join(ol[:at] + render(need).split("\n") + ol[at:]).rstrip() + "\n\n" + new + "\n")
+            top = ol[:at] + render(need).split("\n")
+            # What's declared goes above what's there, and methods below it.
+            if by: new = "\n".join(top + ol[at:]).rstrip() + "\n\n" + new
+            else: new = "\n".join(top) + "\n\n" + new + "\n\n" + "\n".join(ol[at:]).strip("\n")
+            open(out, "w").write(new + "\n")
         else:
             assert not os.path.exists(out), out; os.makedirs(folder, exist_ok=True)
             open(out, "w").write("\n".join("//! " + d for d in plan[mod]["doc"].split("\n")) + "\n\n" + render(need) + "\n\n" + new + "\n")
@@ -220,6 +235,9 @@ def hide(files, near):
         if "*" not in used:
             text = re.sub(r"(?m)^pub\(super\) ((?:const )?fn|const|static) (\w+)",
                           lambda m: m[0] if m[2] in used else f"{m[1]} {m[2]}", text)
+        rest = "".join(open(o, encoding="utf-8").read() for o in near if o != f and os.path.exists(o))
+        text = re.sub(r"(?m)^    pub\(super\) ((?:const )?fn) (\w+)",
+                      lambda m: m[0] if re.search(rf"\b{m[2]}\b", rest) else f"    {m[1]} {m[2]}", text)
         open(f, "w", encoding="utf-8").write(text)
 
 

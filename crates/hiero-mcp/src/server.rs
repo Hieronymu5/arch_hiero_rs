@@ -6,11 +6,10 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
 use hiero_core::export::drawio::Stamp;
-use hiero_core::file::{SubDiagram, diagram_to_json, diagram_with_sub_diagrams_to_zip};
+use hiero_core::file::{diagram_to_json, diagram_with_sub_diagrams_to_zip};
 use hiero_core::model::{
     DiagramId, DiagramTypeId, LineWeight, validate_description, validate_name,
 };
-use hiero_core::stored::StoredDiagram;
 use hiero_registry::{EditOp, ops, types};
 use hiero_store::{Store, StoreError};
 use rmcp::handler::server::router::tool::ToolRouter;
@@ -31,19 +30,12 @@ pub fn instructions() -> String {
     INSTRUCTIONS.replace("{types}", &types.join(", "))
 }
 
-/// What a new diagram's type can be, from the types there are.
-fn type_param() -> String {
-    let types: Vec<String> = DiagramTypeId::ALL
-        .iter()
-        .map(|t| format!("\"{}\" ({})", t.as_str(), t.label()))
-        .collect();
-    format!("One of {}. It can't be changed later.", types.join(", "))
-}
-
 /// `{types}` is where the types' names go.
 const INSTRUCTIONS: &str = "Arch Hiero keeps architecture diagrams ({types}; a C4 diagram's subtype says whether it's a context, container, or component diagram, and a C4 Model keeps a whole Structurizr workspace, changed with edit_c4_model and the other c4_model tools) in a local database that the Arch Hiero app also uses; changes you make show up in the app live and can be undone there. Before editing, call list_diagram_types to learn each type's kinds of element, what they can contain and connect to, and their properties, and read the arch-hiero://types/{type} resource for the full rules. Every edit goes through the type's own rules (for example, zones fill networks and layers stack), so positions you give may be adjusted. Batch related changes into one edit_diagram call; a batch is all or nothing and names the edit that failed and why. Before large changes, call save_version with a description such as \"Before agent edits\" so the user can go back. Your edits leave the diagram a Draft until a version is saved, which makes it a Release. delete_diagram, revert_to_version, and delete_version are destructive.";
 
-/// The type specs, as resources.
+/// What every type shares, served after each type's own spec, which leaves it out.
+const SHARED_SPEC: &str = include_str!("../../../docs/diagrams/shared.md");
+
 /// Each type's spec, served as a resource: one for every type, as its length makes sure.
 const SPECS: [(DiagramTypeId, &str); DiagramTypeId::ALL.len()] = [
     (
@@ -88,395 +80,10 @@ const SPECS: [(DiagramTypeId, &str); DiagramTypeId::ALL.len()] = [
     ),
 ];
 
-/// Checks that `subtype` is one of `diagram_type`'s, returning the message for one that isn't.
-fn check_subtype(diagram_type: DiagramTypeId, subtype: &str) -> Result<(), String> {
-    let ids: Vec<String> = diagram_type
-        .subtypes()
-        .iter()
-        .map(|s| format!("\"{}\"", s.id))
-        .collect();
-    if diagram_type.subtype(subtype).is_some() {
-        Ok(())
-    } else if ids.is_empty() {
-        Err(format!(
-            "A {} diagram has no subtypes.",
-            diagram_type.label().to_lowercase()
-        ))
-    } else {
-        Err(format!("The subtype must be one of {}.", ids.join(", ")))
-    }
-}
-
 #[derive(Debug, Deserialize, schemars::JsonSchema)]
 pub struct DiagramParams {
     /// The diagram's id, from list_diagrams.
     pub id: String,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct GetDiagramParams {
-    /// The diagram's id, from list_diagrams.
-    pub id: String,
-    /// A saved version to read instead of the current diagram.
-    #[serde(default)]
-    pub version: Option<i64>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct CreateParams {
-    /// The diagram's name, at most 100 characters.
-    pub name: String,
-    #[schemars(description = type_param())]
-    #[serde(rename = "type")]
-    pub diagram_type: String,
-    /// The kind of diagram within its type, from list_diagram_types' subtypes: for "c4",
-    /// "context", "container", or "component", which only names the diagram's level. Unset
-    /// means the type's first. A diagram's JSON has it in "subtype", left out at the first.
-    #[serde(default)]
-    pub subtype: Option<String>,
-
-    /// What the diagram shows, at most 1000 characters.
-    #[serde(default)]
-    pub description: Option<String>,
-    /// The id of a diagram to add this one as a sub diagram of: it's listed with that one as
-    /// its parentId, and deleting that one deletes it too. Elements in any diagram can link to
-    /// it either way, with update_element's sub_diagram_id.
-    #[serde(default)]
-    pub parent_id: Option<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct DetailsParams {
-    pub id: String,
-    #[serde(default)]
-    pub name: Option<String>,
-    /// An empty string clears it.
-    #[serde(default)]
-    pub description: Option<String>,
-    /// Colors to set, by key from list_diagram_types, as "#rrggbb". Only colors that differ
-    /// from the defaults are kept. An empty object resets them all.
-    #[serde(default)]
-    pub colors: Option<BTreeMap<String, String>>,
-    /// How thick elements' lines are drawn: "thin" (1 px), "medium" (1.5 px), or "thick"
-    /// (2 px), for every element's lines and the boxes and tags on arrows. Arrows' lines keep
-    /// their own width. A diagram's JSON says which it has in "lineWeight"; new diagrams start
-    /// medium.
-    #[serde(default)]
-    pub line_weight: Option<String>,
-    /// The kind of diagram within its type, from list_diagram_types' subtypes: for "c4",
-    /// "context", "container", or "component", which only names the diagram's level. Unset
-    /// means the type's first. A diagram's JSON has it in "subtype", left out at the first.
-    #[serde(default)]
-    pub subtype: Option<String>,
-    /// The diagram's tags, replacing them all, in the order they play: named sets of elements
-    /// that are shown or hidden together. Give each {id, name} to keep a tag (renamed, if the
-    /// name is new), or {name} alone to add one. A tag left out is deleted: its elements are
-    /// taken out of it, and scenes that showed only it are deleted. Names are unique, ignoring
-    /// case, and at most 40 characters. Put elements in tags with edit_diagram's "tags". On a
-    /// sequence diagram, tags hold messages instead: its participants are in none, and always
-    /// show. A diagram's JSON has them in "tags", left out when there are none.
-    #[serde(default)]
-    pub tags: Option<Vec<TagParam>>,
-    /// The diagram's scenes, replacing them all, in the order Play steps through them while
-    /// viewing (viewing opens on the last, so make the last show every tag): each {id?, name,
-    /// tags?}, showing the elements of the tags named (by id or name) and drawing the rest of
-    /// the tags' elements faint; elements in no tag show in every scene. A scene without tags
-    /// shows a tag of its own: the tag of its name, or a new one named after it, to put elements
-    /// in with edit_diagram. Set after "tags", so it can name tags added in the same call. A
-    /// diagram's JSON has them in "scenes".
-    #[serde(default)]
-    pub scenes: Option<Vec<SceneParam>>,
-    /// A C4 diagram drawn compact: no descriptions, and names, technologies, and relationships'
-    /// text larger. A diagram's JSON has it in "compact", left out when false.
-    #[serde(default)]
-    pub compact: Option<bool>,
-    /// An ArchiMate diagram showing each element's domain letter (M, S, C, B, A, T, or I) in
-    /// its top-left corner. A diagram's JSON has it in "showDomainLetters", left out when false.
-    #[serde(default)]
-    pub show_domain_letters: Option<bool>,
-    /// A conceptual diagram showing each entity's attributes inside it, under its name, the
-    /// entity growing to fit them. A diagram's JSON has it in "showEntityAttributes", left out
-    /// when false.
-    #[serde(default)]
-    pub show_entity_attributes: Option<bool>,
-    /// How a C4 diagram is exported as a Structurizr view, replacing what it has: {key?
-    /// (letters, digits, hyphens, underscores), environment? (a deployment diagram's, such as
-    /// "Live"), scopeId? (the id of the system, or for a component diagram the container, it's
-    /// of), automaticLayout? {rankDirection: "TopBottom" | "BottomTop" | "LeftRight" |
-    /// "RightLeft", rankSeparation?, nodeSeparation? (whole numbers 0-2000)}}. Each left out is
-    /// worked out on export; {} or null clears it. A diagram's JSON has it in
-    /// "structurizrView".
-    #[serde(default)]
-    pub structurizr_view: Option<Value>,
-    /// The revision from get_diagram. If the diagram changed since, the update is refused.
-    #[serde(default)]
-    pub expected_revision: Option<i64>,
-}
-
-/// A diagram's tag, to keep (with its id) or add (without one).
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct TagParam {
-    #[serde(default)]
-    pub id: Option<String>,
-    pub name: String,
-}
-
-/// A diagram's scene, to keep (with its id) or add (without one), and the tags it shows.
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct SceneParam {
-    #[serde(default)]
-    pub id: Option<String>,
-    pub name: String,
-    /// The tags it shows, by id or name. Left out or empty, a tag of its own, named after it.
-    #[serde(default)]
-    pub tags: Vec<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct EditParams {
-    pub id: String,
-    /// Edits applied in order, all or nothing. Each has an "op": add_element {ref?, kind, label?,
-    /// description?, parent_id?, x?, y?, props?}, update_element {id, label?, description?,
-    /// parent_id? ("" takes it out of its container), props? (merged; null removes a key),
-    /// sub_diagram_id? (the id of an existing diagram the element links to and opens, a more
-    /// detailed one of what it stands for; any number of elements can link to the same one,
-    /// and linking or unlinking never creates, deletes, or moves a diagram; "" removes the
-    /// link), tags? (replaces the diagram's tags the element is in, by id or name; [] takes it
-    /// out of them all; add_element takes tags? too; not on a sequence diagram, whose tags hold
-    /// its messages)},
-    /// move_element {id, x, y}, resize_element {id, width, height}, remove_element {id} (also
-    /// removes its arrows; what a container holds stays on the diagram, outside it, except a
-    /// deployed component layer's components, which go with it), add_connection {ref?, source_id, target_id, props?, tags?}, update_connection {id, props?, tags?}
-    /// (tags? only on a sequence diagram: the tags its message is in, by id or name, replacing
-    /// them; [] takes it out of them all; a message shows while any of its tags does),
-    /// reconnect_connection {id, source_id?, target_id?} (moves an arrow's start or end, or both,
-    /// onto other elements the type allows it between, keeping its props but not corners drawn
-    /// for its old ends; not a sequence diagram's notes),
-    /// remove_connection {id}, move_connection {id, index} (moves an arrow to that place, from 0,
-    /// in the diagram's order of arrows: a sequence diagram's messages are in time order, top to
-    /// bottom), lay_out {} (C4 only: arranges every element again, as the app's Auto Arrange
-    /// does, in ranks down or across, whichever is tidier, so relationships run one way and cross
-    /// least, with boundaries sized to fit; it leaves the diagram as it is where that would be
-    /// untidier or it's already laid out, and says so; use it after adding elements and
-    /// relationships, then move any by hand). Any id can be a ref given to an element added
-    /// earlier in the same batch.
-    pub ops: Vec<Value>,
-    /// The revision from get_diagram. If the diagram changed since, the edit is refused.
-    #[serde(default)]
-    pub expected_revision: Option<i64>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct SaveVersionParams {
-    pub id: String,
-    /// An optional short description, at most 200 characters.
-    #[serde(default)]
-    pub description: Option<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct RevertParams {
-    pub id: String,
-    pub version: i64,
-    /// The new version's description. Defaults to "Reverted to vN".
-    #[serde(default)]
-    pub description: Option<String>,
-    /// Revert even though the diagram has changes not saved as a version, losing them.
-    #[serde(default)]
-    pub discard_unsaved: bool,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct VersionParams {
-    pub id: String,
-    pub version: i64,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ExportParams {
-    pub id: String,
-    /// "zip" (the diagram file), "svg", "drawio", or, for a sequence diagram, "dsl" (its
-    /// js-sequence-diagrams DSL, a .txt file).
-    pub format: String,
-    /// A saved version to export instead of the current diagram.
-    #[serde(default)]
-    pub version: Option<i64>,
-    /// Where to write the file. Required for zip; optional for svg, drawio, and dsl, which are
-    /// also returned as text. Its extension must match the format.
-    #[serde(default)]
-    pub path: Option<String>,
-    /// Replace a file that's already there.
-    #[serde(default)]
-    pub overwrite: bool,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct StructurizrExportParams {
-    /// A C4 diagram's id: it's exported with its sub diagrams, and theirs.
-    pub id: String,
-    /// "dsl": workspace.dsl, every view laying itself out, as it holds no positions, returned as
-    /// text; "json": workspace.json, with where each element is, returned as text; "zip": both,
-    /// as the app's Structurizr export saves them, written to `path`.
-    pub format: String,
-    /// Where to write the file. Required for zip. Its extension must match the format.
-    #[serde(default)]
-    pub path: Option<String>,
-    /// Replace a file that's already there.
-    #[serde(default)]
-    pub overwrite: bool,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ModelEditParams {
-    /// A C4 model's id.
-    pub id: String,
-    /// Edits applied in order, all or nothing. Each has an "op": add_element {ref?, type:
-    /// "person" | "softwareSystem" | "container" | "component" | "element", name, parent_id?
-    /// (a container's software system, a component's container), description?, technology?
-    /// (containers and components; an element's type line), group?}; update_element {id, name?,
-    /// description?, technology?, group?, tags? (its own, replacing them), url?, properties?
-    /// (replacing them)}; add_relationship {ref?, source_id, destination_id, description?,
-    /// technology?, interaction_style? ("Synchronous" | "Asynchronous")}: one between elements
-    /// inside systems or containers implies one between those too, and is copied onto their
-    /// deployed instances; update_relationship {id, description?, technology?,
-    /// interaction_style?, tags?}; reconnect_relationship {id, source_id?, destination_id?}
-    /// (moves its ends onto other elements, keeping its description, technology, tags, and each
-    /// view's line style and caption place; not one implied or copied from another, whose
-    /// own is reconnected instead); delete {ids} (elements, with what they hold and their
-    /// relationships, and relationships, with those implied from them); add_environment
-    /// {ref? (names its first deployment node), name?}; rename_environment {from, to};
-    /// duplicate_environment {name, copy_name?}; delete_environment {name};
-    /// add_deployment_node {ref?, environment? (at its top) or parent_id? (in that node),
-    /// name?, technology?}; add_infrastructure_node {ref?, node_id, name?, technology?};
-    /// add_instance {ref?, node_id, of (a container or software system)}; move_deployment {id,
-    /// to? (a deployment node; left out moves a node to the top of its environment)};
-    /// set_instance_of {id, of}; hide_in_deployment {environment, element_id?, or source_id and
-    /// destination_id}; show_all_in_deployment {environment}; set_style {kind: "element" |
-    /// "relationship", tag, style (Structurizr's style fields, such as {shape: "Cylinder",
-    /// background: "#dae8fc"}; null removes it)}; load_default_styles {}; set_display
-    /// {compact?, line_weight? ("thin" | "medium" | "thick")}. Ids are the model's; "$name"
-    /// stands for what an earlier edit's ref named.
-    pub ops: Vec<Value>,
-    /// The revision you read; the edit is refused if the model changed since.
-    #[serde(default)]
-    pub expected_revision: Option<i64>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ModelSourceParams {
-    /// A C4 model's id.
-    pub id: String,
-    /// "dsl" (the default) or "json".
-    #[serde(default)]
-    pub format: Option<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ReplaceModelSourceParams {
-    /// A C4 model's id.
-    pub id: String,
-    /// A whole Structurizr workspace.dsl, or a workspace.json (text starting with "{").
-    pub text: String,
-    /// Keep where elements are in the views from the model it replaces, for the views of the
-    /// same keys. True when left out.
-    #[serde(default)]
-    pub keep_layout: Option<bool>,
-    #[serde(default)]
-    pub expected_revision: Option<i64>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ModelViewParams {
-    /// A C4 model's id.
-    pub id: String,
-    /// A view's key, as get_c4_model_view lists them, such as "context", "container-12", or
-    /// "deployment-Live". Left out, every view is listed.
-    #[serde(default)]
-    pub view: Option<String>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ModelPlace {
-    /// The model element's id.
-    pub id: String,
-    pub x: f64,
-    pub y: f64,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct UpdateModelViewParams {
-    /// A C4 model's id.
-    pub id: String,
-    /// The view's key.
-    pub view: String,
-    /// Where elements go, in the view's pixels, by model id; those left out stay where they are.
-    #[serde(default)]
-    pub places: Vec<ModelPlace>,
-    /// Arrange every element again, as the app's Auto Arrange does, before `places`.
-    #[serde(default)]
-    pub lay_out: bool,
-    #[serde(default)]
-    pub expected_revision: Option<i64>,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ExportModelViewParams {
-    /// A C4 model's id.
-    pub id: String,
-    /// "svg": the view `view`; "drawio": every view, a page each.
-    pub format: String,
-    /// The view's key, for an SVG; the context when left out.
-    #[serde(default)]
-    pub view: Option<String>,
-    /// Where to write the file, its extension the format's. Returned as text too.
-    #[serde(default)]
-    pub path: Option<String>,
-    #[serde(default)]
-    pub overwrite: bool,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct ImportParams {
-    /// A .zip diagram file, as exported by Arch Hiero or its prototype; or an Open Group
-    /// ArchiMate 3 Model Exchange .xml file (as Archi exports), or a .zip holding one.
-    pub path: String,
-}
-
-#[derive(Debug, Deserialize, schemars::JsonSchema)]
-pub struct StructurizrImportParams {
-    /// A Structurizr workspace.dsl or workspace.json, or a .zip holding one (a DSL in a zip can
-    /// include the zip's other files, and takes its layout from a workspace.json beside it).
-    /// Give this or `text`.
-    #[serde(default)]
-    pub path: Option<String>,
-    /// The text of a Structurizr workspace.dsl, or of a workspace.json (text starting with
-    /// "{"). A DSL given as text can't include other files. Give this or `path`.
-    #[serde(default)]
-    pub text: Option<String>,
-    /// The keys of the views to import; every view when left out.
-    #[serde(default)]
-    pub views: Option<Vec<String>>,
-    /// "scenes" (the default): filtered views as scenes on the diagram they filter;
-    /// "diagrams": as diagrams of their own, under it.
-    #[serde(default)]
-    pub filtered: Option<String>,
-    /// "sequence" (the default): dynamic views as sequence diagrams; "c4": as dynamic C4
-    /// diagrams with numbered steps.
-    #[serde(default)]
-    pub dynamic: Option<String>,
-    /// "json" (the default): elements where the workspace placed them, when it placed them;
-    /// "auto": every view laid out automatically.
-    #[serde(default)]
-    pub layout: Option<String>,
-    /// Add new diagrams, rather than updating those an earlier import of the same workspace
-    /// made.
-    #[serde(default)]
-    pub copies: bool,
-    /// Import the whole workspace as one C4 model, whose views are drawn from its model,
-    /// rather than a C4 diagram for each view. `views`, `filtered`, `dynamic`, and `layout`
-    /// don't apply.
-    #[serde(default)]
-    pub as_model: bool,
 }
 
 /// The MCP server.
@@ -514,7 +121,7 @@ impl HieroServer {
     pub fn new(store: Store) -> Self {
         Self {
             store: Arc::new(Mutex::new(store)),
-            tool_router: Self::tool_router()
+            tool_router: Self::import_router()
                 + Self::diagrams_router()
                 + Self::versions_router()
                 + Self::structurizr_router()
@@ -559,119 +166,6 @@ impl HieroServer {
         })
     }
 
-    /// A C4 model's workspace exported to Structurizr, as `export_structurizr` asks.
-    fn export_model_structurizr(
-        &self,
-        diagram: &StoredDiagram,
-        p: &StructurizrExportParams,
-    ) -> CallToolResult {
-        let workspace = hiero_registry::c4_model::source_workspace(
-            &hiero_registry::c4_model::workspace_of(diagram),
-            &diagram.meta.name,
-            diagram.meta.description.as_deref(),
-        );
-        let shown = hiero_structurizr::model::views::as_shown(&workspace);
-        let (bytes, extension, as_text, report) = match p.format.as_str() {
-            "zip" => {
-                if p.path.is_none() {
-                    return failure("A zip needs a path to be written to.");
-                }
-                let now = hiero_core::model::now_rfc3339();
-                let today = now.get(..10).unwrap_or(&now).to_owned();
-                let (zip, report) = hiero_registry::c4_model::model_structurizr_export(
-                    &workspace,
-                    &diagram.meta.name,
-                    &today,
-                );
-                (zip, "zip", None, report)
-            }
-            "dsl" => {
-                let written = hiero_structurizr::dsl::write_dsl(&shown);
-                (
-                    written.dsl.clone().into_bytes(),
-                    "dsl",
-                    Some(written.dsl),
-                    written.warnings,
-                )
-            }
-            "json" => {
-                let json = hiero_structurizr::write_workspace_json(&shown);
-                (json.clone().into_bytes(), "json", Some(json), Vec::new())
-            }
-            _ => return failure("The format must be \"dsl\", \"json\", or \"zip\"."),
-        };
-        let written = match &p.path {
-            Some(path) => match Self::write_file(path, extension, p.overwrite, &bytes) {
-                Ok(path) => Some(path.display().to_string()),
-                Err(m) => return failure(m),
-            },
-            None => None,
-        };
-        let mut blocks = vec![ContentBlock::text(
-            serde_json::to_string_pretty(
-                &json!({"written": written, "bytes": bytes.len(), "report": report}),
-            )
-            .unwrap_or_default(),
-        )];
-        if let Some(text) = as_text {
-            blocks.push(ContentBlock::text(text));
-        }
-        CallToolResult::success(blocks)
-    }
-
-    /// The C4 model `id`, with its revision, or why it can't be had.
-    fn model_record(&self, id: &DiagramId) -> Result<hiero_store::Record, CallToolResult> {
-        let record = self
-            .with_store(|s| s.get(id))
-            .map_err(|e| store_failure(&e))?
-            .ok_or_else(|| {
-                failure(format!(
-                    "There's no diagram “{id}”. list_diagrams lists them."
-                ))
-            })?;
-        if record.diagram.meta.diagram_type != DiagramTypeId::C4Model {
-            return Err(failure(format!(
-                "“{}” is a {} diagram, not a C4 model.",
-                record.diagram.meta.name,
-                record.diagram.meta.diagram_type.label()
-            )));
-        }
-        Ok(record)
-    }
-
-    /// Changes the C4 model `id`'s workspace with `change`, which gives the new one and what to
-    /// say, and saves it, unless the model changed since `expected`.
-    fn change_model(
-        &self,
-        id: &DiagramId,
-        expected: Option<i64>,
-        change: impl FnOnce(
-            &hiero_structurizr::Workspace,
-        ) -> Result<(hiero_structurizr::Workspace, Value), String>,
-    ) -> CallToolResult {
-        let record = match self.model_record(id) {
-            Ok(r) => r,
-            Err(r) => return r,
-        };
-        if expected.is_some_and(|r| r != record.revision) {
-            return store_failure(&StoreError::Conflict);
-        }
-        let workspace = hiero_registry::c4_model::workspace_of(&record.diagram);
-        let (next, mut summary) = match change(&workspace) {
-            Ok(done) => done,
-            Err(m) => return failure(m),
-        };
-        let mut diagram = record.diagram.clone();
-        hiero_registry::c4_model::set_workspace(&mut diagram, &next);
-        match self.with_store(|s| s.save(&diagram, Some(record.revision))) {
-            Ok(saved) => {
-                summary["revision"] = json!(saved.revision);
-                json_result(&summary)
-            }
-            Err(e) => store_failure(&e),
-        }
-    }
-
     fn write_file(
         path: &str,
         extension: &str,
@@ -695,63 +189,6 @@ impl HieroServer {
         std::fs::write(&path, bytes)
             .map_err(|e| format!("{} couldn't be written: {e}", path.display()))?;
         Ok(path)
-    }
-}
-
-#[tool_router]
-impl HieroServer {
-    #[tool(
-        description = "Imports a .zip diagram file: it replaces the diagram with the same id (which must be the same type), or is added as a new diagram. Sub diagrams in the file are imported the same way, a new one under its parent; nothing is imported if any would change a diagram's type. A file that breaks a rule is refused with the first problem, such as a field an element's kind doesn't have. Also imports an Open Group ArchiMate 3 Model Exchange .xml file (as Archi and other tools export them), or a .zip holding one: a model with one view becomes an ArchiMate diagram; a model with more becomes a Conceptual - High Level overview with a block for each view, grouped by the view's folder or by the domain most of its elements are in, each opening its view's ArchiMate diagram, a sub diagram of the overview. Its elements keep their places (1.2 times larger), nesting, and bendpoints; types ArchiMate 4 merged become their common kinds (such as an application service a service). Importing the same file again updates the diagrams it made. The result lists what wasn't imported as it was, such as an element of a type with no ArchiMate 4 kind, made a grouping."
-    )]
-    pub async fn import_diagram(&self, Parameters(p): Parameters<ImportParams>) -> ToolResult {
-        use hiero_registry::import_files::{ImportSource, read_import_files};
-        let path = PathBuf::from(&p.path);
-        if !path
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("zip") || e.eq_ignore_ascii_case("xml"))
-        {
-            return Ok(failure("The path must be a .zip or .xml file."));
-        }
-        let name = path
-            .file_name()
-            .map_or_else(|| p.path.clone(), |n| n.to_string_lossy().into_owned());
-        let (diagram, warnings) = match std::fs::read(&path)
-            .map_err(|e| e.to_string())
-            .and_then(|b| read_import_files(&[(name, b)]))
-        {
-            Ok(ImportSource::Diagram(d, warnings)) => (d, warnings),
-            Ok(ImportSource::Workspace(_)) => {
-                return Ok(failure(
-                    "That's a Structurizr workspace: import it with import_structurizr.",
-                ));
-            }
-            Err(m) => return Ok(failure(m)),
-        };
-        Ok(
-            match self
-                .with_store(|s| s.import_with_sub_diagrams(&diagram.diagram, &diagram.sub_diagrams))
-            {
-                Ok(imported) => {
-                    let mut lines: Vec<String> = imported
-                        .iter()
-                        .map(|i| {
-                            format!(
-                                "{} “{}” ({}).",
-                                if i.replaced { "Updated" } else { "Imported" },
-                                i.record.diagram.meta.name,
-                                i.record.diagram.meta.id
-                            )
-                        })
-                        .collect();
-                    if !warnings.is_empty() {
-                        lines.push("Not imported as it was:".into());
-                        lines.extend(warnings.iter().map(|w| format!("- {w}")));
-                    }
-                    text(lines.join("\n"))
-                }
-                Err(e) => store_failure(&e),
-            },
-        )
     }
 }
 
@@ -813,9 +250,11 @@ impl ServerHandler for HieroServer {
                 .iter()
                 .find(|(id, _)| id.as_str() == t)
                 .ok_or_else(not_found)?;
-            return Ok(
-                ReadResourceResult::new(vec![ResourceContents::text(spec.1, uri.clone())]).into(),
-            );
+            return Ok(ReadResourceResult::new(vec![ResourceContents::text(
+                format!("{}\n{SHARED_SPEC}", spec.1),
+                uri.clone(),
+            )])
+            .into());
         }
         let rest = uri
             .strip_prefix("arch-hiero://diagrams/")
@@ -854,24 +293,8 @@ impl ServerHandler for HieroServer {
     }
 }
 
-/// The diagrams a zip holds, the diagram itself first, then each sub diagram with its parent's
-/// id, as JSON, so an agent can tell what importing it brings back.
-fn zip_contents(diagram: &StoredDiagram, subs: &[SubDiagram]) -> String {
-    let held = |d: &StoredDiagram, parent: Option<&DiagramId>| {
-        json!({
-            "id": d.meta.id.as_str(),
-            "name": d.meta.name,
-            "type": d.meta.diagram_type.as_str(),
-            "parentId": parent.map(DiagramId::as_str),
-        })
-    };
-    let diagrams: Vec<_> = std::iter::once(held(diagram, None))
-        .chain(subs.iter().map(|s| held(&s.diagram, Some(&s.parent))))
-        .collect();
-    serde_json::to_string_pretty(&json!({ "diagrams": diagrams })).unwrap_or_default()
-}
-
 mod c4_model;
 mod diagrams;
+mod import;
 mod structurizr;
 mod versions;

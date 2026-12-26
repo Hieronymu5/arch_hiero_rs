@@ -2,10 +2,11 @@
 
 use super::{
     BTreeMap, CallToolResult, ContentBlock, DiagramId, DiagramParams, DiagramTypeId, EditOp,
-    ExportModelViewParams, HieroServer, ModelEditParams, ModelSourceParams, ModelViewParams,
-    Parameters, ReplaceModelSourceParams, StoreError, ToolResult, UpdateModelViewParams, Value,
-    failure, json, json_result, ops, store_failure, tool, tool_router,
+    HieroServer, Parameters, StoreError, ToolResult, Value, failure, json, json_result, ops,
+    store_failure, tool, tool_router,
 };
+use rmcp::schemars;
+use serde::Deserialize;
 
 #[tool_router(router = c4_model_router, vis = "pub(super)")]
 impl HieroServer {
@@ -345,5 +346,169 @@ impl HieroServer {
             Ok(made) => json_result(&json!({"diagrams": made})),
             Err(e) => store_failure(&e),
         })
+    }
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ModelEditParams {
+    /// A C4 model's id.
+    pub id: String,
+    /// Edits applied in order, all or nothing. Each has an "op": add_element {ref?, type:
+    /// "person" | "softwareSystem" | "container" | "component" | "element", name, parent_id?
+    /// (a container's software system, a component's container), description?, technology?
+    /// (containers and components; an element's type line), group?}; update_element {id, name?,
+    /// description?, technology?, group?, tags? (its own, replacing them), url?, properties?
+    /// (replacing them)}; add_relationship {ref?, source_id, destination_id, description?,
+    /// technology?, interaction_style? ("Synchronous" | "Asynchronous")}: one between elements
+    /// inside systems or containers implies one between those too, and is copied onto their
+    /// deployed instances; update_relationship {id, description?, technology?,
+    /// interaction_style?, tags?}; reconnect_relationship {id, source_id?, destination_id?}
+    /// (moves its ends onto other elements, keeping its description, technology, tags, and each
+    /// view's line style and caption place; not one implied or copied from another, whose
+    /// own is reconnected instead); delete {ids} (elements, with what they hold and their
+    /// relationships, and relationships, with those implied from them); add_environment
+    /// {ref? (names its first deployment node), name?}; rename_environment {from, to};
+    /// duplicate_environment {name, copy_name?}; delete_environment {name};
+    /// add_deployment_node {ref?, environment? (at its top) or parent_id? (in that node),
+    /// name?, technology?}; add_infrastructure_node {ref?, node_id, name?, technology?};
+    /// add_instance {ref?, node_id, of (a container or software system)}; move_deployment {id,
+    /// to? (a deployment node; left out moves a node to the top of its environment)};
+    /// set_instance_of {id, of}; hide_in_deployment {environment, element_id?, or source_id and
+    /// destination_id}; show_all_in_deployment {environment}; set_style {kind: "element" |
+    /// "relationship", tag, style (Structurizr's style fields, such as {shape: "Cylinder",
+    /// background: "#dae8fc"}; null removes it)}; load_default_styles {}; set_display
+    /// {compact?, line_weight? ("thin" | "medium" | "thick")}. Ids are the model's; "$name"
+    /// stands for what an earlier edit's ref named.
+    pub ops: Vec<Value>,
+    /// The revision you read; the edit is refused if the model changed since.
+    #[serde(default)]
+    pub expected_revision: Option<i64>,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ModelSourceParams {
+    /// A C4 model's id.
+    pub id: String,
+    /// "dsl" (the default) or "json".
+    #[serde(default)]
+    pub format: Option<String>,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ReplaceModelSourceParams {
+    /// A C4 model's id.
+    pub id: String,
+    /// A whole Structurizr workspace.dsl, or a workspace.json (text starting with "{").
+    pub text: String,
+    /// Keep where elements are in the views from the model it replaces, for the views of the
+    /// same keys. True when left out.
+    #[serde(default)]
+    pub keep_layout: Option<bool>,
+    #[serde(default)]
+    pub expected_revision: Option<i64>,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ModelViewParams {
+    /// A C4 model's id.
+    pub id: String,
+    /// A view's key, as get_c4_model_view lists them, such as "context", "container-12", or
+    /// "deployment-Live". Left out, every view is listed.
+    #[serde(default)]
+    pub view: Option<String>,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ModelPlace {
+    /// The model element's id.
+    pub id: String,
+    pub x: f64,
+    pub y: f64,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct UpdateModelViewParams {
+    /// A C4 model's id.
+    pub id: String,
+    /// The view's key.
+    pub view: String,
+    /// Where elements go, in the view's pixels, by model id; those left out stay where they are.
+    #[serde(default)]
+    pub places: Vec<ModelPlace>,
+    /// Arrange every element again, as the app's Auto Arrange does, before `places`.
+    #[serde(default)]
+    pub lay_out: bool,
+    #[serde(default)]
+    pub expected_revision: Option<i64>,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ExportModelViewParams {
+    /// A C4 model's id.
+    pub id: String,
+    /// "svg": the view `view`; "drawio": every view, a page each.
+    pub format: String,
+    /// The view's key, for an SVG; the context when left out.
+    #[serde(default)]
+    pub view: Option<String>,
+    /// Where to write the file, its extension the format's. Returned as text too.
+    #[serde(default)]
+    pub path: Option<String>,
+    #[serde(default)]
+    pub overwrite: bool,
+}
+
+impl HieroServer {
+    /// The C4 model `id`, with its revision, or why it can't be had.
+    fn model_record(&self, id: &DiagramId) -> Result<hiero_store::Record, CallToolResult> {
+        let record = self
+            .with_store(|s| s.get(id))
+            .map_err(|e| store_failure(&e))?
+            .ok_or_else(|| {
+                failure(format!(
+                    "There's no diagram “{id}”. list_diagrams lists them."
+                ))
+            })?;
+        if record.diagram.meta.diagram_type != DiagramTypeId::C4Model {
+            return Err(failure(format!(
+                "“{}” is a {} diagram, not a C4 model.",
+                record.diagram.meta.name,
+                record.diagram.meta.diagram_type.label()
+            )));
+        }
+        Ok(record)
+    }
+
+    /// Changes the C4 model `id`'s workspace with `change`, which gives the new one and what to
+    /// say, and saves it, unless the model changed since `expected`.
+    fn change_model(
+        &self,
+        id: &DiagramId,
+        expected: Option<i64>,
+        change: impl FnOnce(
+            &hiero_structurizr::Workspace,
+        ) -> Result<(hiero_structurizr::Workspace, Value), String>,
+    ) -> CallToolResult {
+        let record = match self.model_record(id) {
+            Ok(r) => r,
+            Err(r) => return r,
+        };
+        if expected.is_some_and(|r| r != record.revision) {
+            return store_failure(&StoreError::Conflict);
+        }
+        let workspace = hiero_registry::c4_model::workspace_of(&record.diagram);
+        let (next, mut summary) = match change(&workspace) {
+            Ok(done) => done,
+            Err(m) => return failure(m),
+        };
+        let mut diagram = record.diagram.clone();
+        hiero_registry::c4_model::set_workspace(&mut diagram, &next);
+        match self.with_store(|s| s.save(&diagram, Some(record.revision))) {
+            Ok(saved) => {
+                summary["revision"] = json!(saved.revision);
+                json_result(&summary)
+            }
+            Err(e) => store_failure(&e),
+        }
     }
 }

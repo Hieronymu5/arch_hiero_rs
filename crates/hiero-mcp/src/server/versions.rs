@@ -1,11 +1,75 @@
 //! Tools for saved versions, and for exporting a diagram as a file.
 
 use super::{
-    CallToolResult, ContentBlock, DiagramId, DiagramParams, DiagramTypeId, ExportParams,
-    HieroServer, Parameters, RevertParams, SaveVersionParams, Stamp, ToolResult, Value,
-    VersionParams, diagram_with_sub_diagrams_to_zip, failure, json, json_result, ops,
-    store_failure, text, tool, tool_router, zip_contents,
+    CallToolResult, ContentBlock, DiagramId, DiagramParams, DiagramTypeId, HieroServer, Parameters,
+    Stamp, ToolResult, Value, diagram_with_sub_diagrams_to_zip, failure, json, json_result, ops,
+    store_failure, text, tool, tool_router,
 };
+use hiero_core::file::SubDiagram;
+use hiero_core::stored::StoredDiagram;
+use rmcp::schemars;
+use serde::Deserialize;
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct SaveVersionParams {
+    pub id: String,
+    /// An optional short description, at most 200 characters.
+    #[serde(default)]
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct RevertParams {
+    pub id: String,
+    pub version: i64,
+    /// The new version's description. Defaults to "Reverted to vN".
+    #[serde(default)]
+    pub description: Option<String>,
+    /// Revert even though the diagram has changes not saved as a version, losing them.
+    #[serde(default)]
+    pub discard_unsaved: bool,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct VersionParams {
+    pub id: String,
+    pub version: i64,
+}
+
+#[derive(Debug, Deserialize, schemars::JsonSchema)]
+pub struct ExportParams {
+    pub id: String,
+    /// "zip" (the diagram file), "svg", "drawio", or, for a sequence diagram, "dsl" (its
+    /// js-sequence-diagrams DSL, a .txt file).
+    pub format: String,
+    /// A saved version to export instead of the current diagram.
+    #[serde(default)]
+    pub version: Option<i64>,
+    /// Where to write the file. Required for zip; optional for svg, drawio, and dsl, which are
+    /// also returned as text. Its extension must match the format.
+    #[serde(default)]
+    pub path: Option<String>,
+    /// Replace a file that's already there.
+    #[serde(default)]
+    pub overwrite: bool,
+}
+
+/// The diagrams a zip holds, the diagram itself first, then each sub diagram with its parent's
+/// id, as JSON, so an agent can tell what importing it brings back.
+fn zip_contents(diagram: &StoredDiagram, subs: &[SubDiagram]) -> String {
+    let held = |d: &StoredDiagram, parent: Option<&DiagramId>| {
+        json!({
+            "id": d.meta.id.as_str(),
+            "name": d.meta.name,
+            "type": d.meta.diagram_type.as_str(),
+            "parentId": parent.map(DiagramId::as_str),
+        })
+    };
+    let diagrams: Vec<_> = std::iter::once(held(diagram, None))
+        .chain(subs.iter().map(|s| held(&s.diagram, Some(&s.parent))))
+        .collect();
+    serde_json::to_string_pretty(&json!({ "diagrams": diagrams })).unwrap_or_default()
+}
 
 #[tool_router(router = versions_router, vis = "pub(super)")]
 impl HieroServer {
