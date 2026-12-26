@@ -60,6 +60,9 @@ fn dragging_from_a_table_to_another_relates_them() {
     // The right side's middle makes the table wider instead.
     w.click(person, Modifiers::NONE);
     let side = w.screen(Point::new(rect.right(), rect.center().y), Vec2::ZERO);
+    w.frame(vec![egui::Event::PointerMoved(side)], Modifiers::NONE);
+    w.settle();
+    assert_eq!(w.cursor, egui::CursorIcon::ResizeHorizontal);
     let wide = side + Vec2::new(40.0, 0.0);
     w.drag(side, wide, PointerButton::Primary, Modifiers::NONE);
     assert_eq!(w.editor.eng.connections().len(), 1);

@@ -1,5 +1,8 @@
 //! Pointer input: pressing, dragging, and releasing on the canvas, while editing and viewing.
 
+use hiero_core::engine::{Corner, DiagramType, Laid};
+use hiero_core::model::Resizable;
+
 use super::{
     ArrowLine, BEND_SNAP, CLICK_SLOP, CONNECT_RADIUS, CursorIcon, DiagramEditor, DiagramRequest,
     DiagramView, Drag, EDGE_SCROLL_SPEED, EDGE_SCROLL_ZONE, Editor, ElementId, Engine, Focus,
@@ -7,6 +10,15 @@ use super::{
     Vec2, constrain_elbow_vertex, drop_overlapping_vertex, end_drag_place, position_along_polyline,
     snap_vertex, vertex_insert_index, with_inserted_vertex, with_moved_vertex,
 };
+
+/// The pointer over `element`'s resize handles: sideways for one resized only across.
+fn resize_cursor<T: DiagramType>(element: &Laid<T>) -> CursorIcon {
+    if element.info.resizable == Resizable::Width {
+        CursorIcon::ResizeHorizontal
+    } else {
+        CursorIcon::ResizeNwSe
+    }
+}
 
 impl<T: DiagramView> Editor<T> {
     pub(super) fn pointer_input(
@@ -90,13 +102,19 @@ impl<T: DiagramView> Editor<T> {
                 Drag::Pan { .. } if !self.view.can_scroll(rect) => CursorIcon::Default,
                 Drag::Pan { .. } | Drag::Reconnect { .. } => CursorIcon::Grabbing,
                 Drag::Move { .. } | Drag::Bend { .. } | Drag::Label { .. } => CursorIcon::Move,
-                Drag::Resize { .. } => CursorIcon::ResizeNwSe,
+                Drag::Resize { id, .. } => {
+                    self.eng.laid(id).map_or(CursorIcon::Default, resize_cursor)
+                }
                 Drag::Select { .. } | Drag::Connect { .. } => CursorIcon::Crosshair,
                 Drag::Slide { id, .. } if T::slides_freely(&self.eng, id) => CursorIcon::Move,
                 Drag::Slide { .. } => CursorIcon::ResizeVertical,
                 Drag::None => {
                     let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
-                    if self.arrow_end_at(&lines, pos, &xf).is_some() {
+                    if let Some((selected, _)) = self.handle_at(pos, &xf)
+                        && self.tag.applying.is_none()
+                    {
+                        resize_cursor(selected)
+                    } else if self.arrow_end_at(&lines, pos, &xf).is_some() {
                         CursorIcon::Grab
                     } else if self.vertex_at(&lines, pos, &xf).is_some() {
                         CursorIcon::Move
@@ -115,6 +133,16 @@ impl<T: DiagramView> Editor<T> {
             };
             ui.ctx().set_cursor_icon(cursor);
         }
+    }
+
+    /// The selected element and its resize handle at `pos` on screen.
+    fn handle_at(&self, pos: Pos2, xf: &Transform) -> Option<(&Laid<T>, Corner)> {
+        let selected = self.eng.selected()?;
+        let corner = self.handles(selected).into_iter().find(|&corner| {
+            let c = xf.pos(Engine::<T>::handle_position(selected, corner));
+            egui::Rect::from_center_size(c, Vec2::splat(HANDLE_TARGET)).contains(pos)
+        })?;
+        Some((selected, corner))
     }
 
     /// While viewing: any button drags the canvas around, and clicking an element that opens a
@@ -221,30 +249,27 @@ impl<T: DiagramView> Editor<T> {
             return;
         }
         // Handles of the selected element.
-        if let Some(selected) = self.eng.selected().cloned() {
-            for corner in self.handles(&selected) {
-                let c = xf.pos(Engine::<T>::handle_position(&selected, corner));
-                if egui::Rect::from_center_size(c, Vec2::splat(HANDLE_TARGET)).contains(pos) {
-                    self.drag = Drag::Resize {
-                        id: selected.id().clone(),
-                        corner,
-                        start: world,
-                        rect: selected.rect,
-                    };
-                    self.focus = Focus::Handle(selected.id().clone(), corner);
-                    return;
-                }
-            }
-            if T::ID.has_arrows()
-                && Engine::<T>::can_connect_from(&selected)
-                && (self.connect_handle(&xf, &selected) - pos).length() <= CONNECT_RADIUS + 2.0
-            {
-                self.drag = Drag::Connect {
-                    source: selected.id().clone(),
-                    pointer: world,
-                };
-                return;
-            }
+        if let Some((selected, corner)) = self.handle_at(pos, &xf) {
+            let (id, rect) = (selected.id().clone(), selected.rect);
+            self.drag = Drag::Resize {
+                id: id.clone(),
+                corner,
+                start: world,
+                rect,
+            };
+            self.focus = Focus::Handle(id, corner);
+            return;
+        }
+        if let Some(selected) = self.eng.selected().cloned()
+            && T::ID.has_arrows()
+            && Engine::<T>::can_connect_from(&selected)
+            && (self.connect_handle(&xf, &selected) - pos).length() <= CONNECT_RADIUS + 2.0
+        {
+            self.drag = Drag::Connect {
+                source: selected.id().clone(),
+                pointer: world,
+            };
+            return;
         }
         // Arrows.
         let lines = T::arrow_lines(&self.eng, self.eng.layout(), None);
