@@ -29,6 +29,7 @@ hiero-c4 = { workspace = true, features = ["default", "ui"] }
 hiero-flowchart = { workspace = true, features = ["default", "ui"] }
 hiero-archimate = { workspace = true, features = ["default", "ui"] }
 hiero-sequence = { workspace = true, features = ["default", "ui"] }
+hiero-erd = { workspace = true, features = ["default", "ui"] }
 hiero-high-level = { workspace = true, features = ["default", "ui"] }
 eframe.workspace = true
 egui.workspace = true

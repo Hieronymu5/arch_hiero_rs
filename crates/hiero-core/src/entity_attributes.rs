@@ -1,5 +1,6 @@
-//! A conceptual entity's attributes: in order, each with a name, a type of any text, and
-//! whether it's required. While the diagram shows them, an entity draws them as rows under its
+//! A conceptual entity's or a database table's attributes: in order, each with a name, a type of
+//! any text, whether it's required, and, for a table's, whether it's a key ([`crate::table`]
+//! draws those). While the diagram shows them, an entity draws them as rows under its
 //! name, below a line, growing to fit them without changing its stored size.
 
 use serde::{Deserialize, Serialize};
@@ -34,8 +35,9 @@ pub fn type_too_long() -> String {
     format!("An attribute’s type must be {TYPE_MAX} characters or fewer.")
 }
 
-/// One of an entity's attributes.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// One of an entity's or a table's attributes.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct EntityAttribute {
     pub name: String,
     /// Its type, in any words, such as `string`, `uuid`, or `DiagramTag[]`. Unset means none.
@@ -44,9 +46,39 @@ pub struct EntityAttribute {
     /// Left out when it's optional.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub required: bool,
+    /// Whether it's in a table's primary key, which makes it required without saying so. Only a
+    /// table's or view's attributes have keys.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub primary_key: bool,
+    /// Whether it refers to another table's row.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub foreign_key: bool,
 }
 
 impl EntityAttribute {
+    /// An optional attribute called `name`, with no type.
+    pub fn named(name: impl Into<String>) -> Self {
+        Self {
+            name: name.into(),
+            ..Self::default()
+        }
+    }
+
+    /// Whether every row has a value for it: it's required, or in the primary key.
+    pub const fn is_required(&self) -> bool {
+        self.required || self.primary_key
+    }
+
+    /// "PK", "FK", "PK, FK", or nothing for one that's no key.
+    pub const fn key_label(&self) -> &'static str {
+        match (self.primary_key, self.foreign_key) {
+            (true, true) => "PK, FK",
+            (true, false) => "PK",
+            (false, true) => "FK",
+            (false, false) => "",
+        }
+    }
+
     /// What follows its name: `?` when it's optional, then `: type` when it has one.
     pub fn suffix(&self) -> String {
         let optional = if self.required { "" } else { "?" };
@@ -62,8 +94,8 @@ impl EntityAttribute {
     }
 }
 
-/// `attributes` as they're kept: names and types trimmed, an empty type left out, and any
-/// without a name dropped.
+/// `attributes` as they're kept: names and types trimmed, an empty type left out, any
+/// without a name dropped, and a primary key not said to be required, as it always is.
 pub fn tidy(attributes: Vec<EntityAttribute>) -> Vec<EntityAttribute> {
     attributes
         .into_iter()
@@ -77,20 +109,22 @@ pub fn tidy(attributes: Vec<EntityAttribute>) -> Vec<EntityAttribute> {
                     .map(str::trim)
                     .filter(|t| !t.is_empty())
                     .map(str::to_owned),
-                required: a.required,
+                required: a.required && !a.primary_key,
+                primary_key: a.primary_key,
+                foreign_key: a.foreign_key,
             })
         })
         .collect()
 }
 
 /// Why `attributes` can't be kept, as the Properties panel says, or nothing: a row with a type
-/// or ticked Required needs a name, and names and types have their limits. Blank rows are
+/// or ticked Required or as a key needs a name, and names and types have their limits. Blank rows are
 /// left out.
 pub fn problem(attributes: &[EntityAttribute]) -> Option<String> {
     for a in attributes {
         let name = a.name.trim();
         let data_type = a.data_type.as_deref().map_or("", str::trim);
-        if name.is_empty() && (!data_type.is_empty() || a.required) {
+        if name.is_empty() && (!data_type.is_empty() || a.is_required() || a.foreign_key) {
             return Some("Enter a name for every attribute.".into());
         }
         if chars(name) > NAME_MAX {
@@ -103,9 +137,13 @@ pub fn problem(attributes: &[EntityAttribute]) -> Option<String> {
     None
 }
 
-/// Checks a file's entity's `attributes`: a list, left out when empty, of objects with a name,
-/// any type, and `required` only when true.
-pub fn check_attributes(at: &Fields<'_>) -> Result<(), String> {
+/// Checks a file's entity's or table's `attributes`: a list, left out when empty, of objects with
+/// a name, any type, and `required` only when true. When `keyed`, as a table's, they can have
+/// `primaryKey` and `foreignKey` too, only when true.
+pub fn check_attributes(at: &Fields<'_>, keyed: bool) -> Result<(), String> {
+    const FLAGS: [&str; 3] = ["required", "primaryKey", "foreignKey"];
+    let flags = if keyed { &FLAGS[..] } else { &FLAGS[..1] };
+    let known = [&["name", "type"], flags].concat();
     let Some(attributes) = at.optional("attributes")? else {
         return Ok(());
     };
@@ -117,7 +155,7 @@ pub fn check_attributes(at: &Fields<'_>) -> Result<(), String> {
             return at.fail("An attribute must be an object.");
         };
         let one = Fields::new(format!("{} attribute {}", at.at, i + 1), object);
-        one.no_unknown(&["name", "type", "required"], "an attribute")?;
+        one.no_unknown(&known, "an attribute")?;
         match object.get("name") {
             Some(Value::String(name)) if !name.trim().is_empty() => {
                 if chars(name) > NAME_MAX {
@@ -130,10 +168,12 @@ pub fn check_attributes(at: &Fields<'_>) -> Result<(), String> {
             Some(_) => return one.fail(must_be("name", "text")),
         }
         one.optional_text("type", TYPE_MAX, &type_too_long())?;
-        if let Some(required) = one.optional("required")?
-            && *required != Value::Bool(true)
-        {
-            return one.fail(must_be("required", "true"));
+        for flag in flags {
+            if let Some(value) = one.optional(flag)?
+                && *value != Value::Bool(true)
+            {
+                return one.fail(must_be(flag, "true"));
+            }
         }
     }
     Ok(())

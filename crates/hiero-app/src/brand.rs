@@ -148,7 +148,8 @@ pub mod grid {
 }
 
 /// The colour group a diagram's type is shown in: C4 and conceptual diagrams blue, flowcharts
-/// and sequence diagrams yellow, and physical and deployed component diagrams green.
+/// and sequence diagrams yellow, and physical, deployed component, and entity
+/// relationship diagrams green.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TypeTone {
     Blue,
@@ -165,7 +166,9 @@ impl TypeTone {
             | DiagramTypeId::HighLevelConceptual
             | DiagramTypeId::Archimate => Self::Blue,
             DiagramTypeId::Flowchart | DiagramTypeId::Sequence => Self::Yellow,
-            DiagramTypeId::Physical | DiagramTypeId::DeployedComponent => Self::Green,
+            DiagramTypeId::Physical | DiagramTypeId::DeployedComponent | DiagramTypeId::Erd => {
+                Self::Green
+            }
         }
     }
 
@@ -399,6 +402,7 @@ mod tests {
             (D::Sequence, TypeTone::Yellow),
             (D::Physical, TypeTone::Green),
             (D::DeployedComponent, TypeTone::Green),
+            (D::Erd, TypeTone::Green),
         ] {
             assert_eq!(TypeTone::of(id), tone, "{id:?}");
         }

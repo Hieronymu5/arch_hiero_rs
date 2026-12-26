@@ -1,0 +1,26 @@
+[package]
+name = "hiero-erd"
+description = "Entity relationship diagrams for Arch Hiero: a database's tables and views, their attributes and keys, and the relationships between them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[features]
+default = ["ui"]
+# The egui properties panels. Off for the MCP server, which needs only the rules.
+ui = ["dep:egui", "dep:hiero-editor"]
+
+[dependencies]
+hiero-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+egui = { workspace = true, optional = true }
+hiero-editor = { workspace = true, optional = true }
+
+[dev-dependencies]
+hiero-editor = { workspace = true, features = ["testing"] }
+
+[lints]
+workspace = true

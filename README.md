@@ -17,6 +17,8 @@ It draws these kinds of diagram:
   <https://c4model.com>.
 - **C4 Model**: a whole [Structurizr](https://structurizr.com) workspace, whose views are drawn
   from its model, edited on its views, in forms, or as DSL.
+- **Entity Relationship**: a database's tables and views, with their attributes and keys, and
+  the relationships between them with crow's feet.
 - **Flowchart** and **Sequence**.
 
 Structurizr workspaces (DSL or JSON) import as C4 diagrams or as a C4 Model, and C4 diagrams and

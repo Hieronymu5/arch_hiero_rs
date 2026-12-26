@@ -26,6 +26,7 @@ fn types_are_offered_alphabetically() {
             "Conceptual",
             "Conceptual - High Level",
             "Deployed Component",
+            "Entity Relationship",
             "Flowchart",
             "Physical",
             "Sequence",

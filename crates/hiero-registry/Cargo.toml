@@ -17,6 +17,7 @@ hiero-c4.workspace = true
 hiero-flowchart.workspace = true
 hiero-archimate.workspace = true
 hiero-sequence.workspace = true
+hiero-erd.workspace = true
 hiero-high-level.workspace = true
 serde.workspace = true
 serde_json.workspace = true

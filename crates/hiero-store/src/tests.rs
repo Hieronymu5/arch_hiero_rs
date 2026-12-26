@@ -606,13 +606,13 @@ fn samples_have_medium_lines() {
         };
         assert_eq!(sample.line_weight(), expected, "{}", sample.meta.name);
     }
-    assert_eq!(seed_diagrams().len(), 24);
+    assert_eq!(seed_diagrams().len(), 25);
 }
 
 #[test]
 fn samples_load_once() {
     let mut store = Store::open_in_memory().unwrap();
-    assert_eq!(store.load_samples().unwrap(), 24);
+    assert_eq!(store.load_samples().unwrap(), 25);
     assert_eq!(store.load_samples().unwrap(), 0);
     let names: Vec<String> = store
         .list()
@@ -641,6 +641,7 @@ fn samples_load_once() {
             "AWS Policy Evaluation",
             "Bakery & Coffee Shop",
             "Enterprise Architecture Overview",
+            "ERD - Bakery & Coffee Shop",
             "OAuth 2.0 Login",
             "Online Order",
             "Samples",

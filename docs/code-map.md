@@ -11,7 +11,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`, and `PROPS_DOC`; shared text is in `hiero-core/src/props_doc.rs`), its `rules.rs` (`file_fields` / `ARROW_FIELDS` / `HAS_ARROW_ROUTING`), its `ui.rs` properties panel, `docs/diagrams/<type>.md`, then `scripts/regen.sh` (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`) |
 | A diagram-level field (e.g. `compact`, `showDomainLetters`) | `hiero-core/src/model.rs` (`diagram_field_specs` / `diagram_fields`), `hiero-core/src/stored.rs` (`flag` / `set_flag`), `hiero-registry/src/lib.rs` (`TypeOps::apply_fields`), and `hiero-mcp/src/server/diagrams.rs` |
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl; shared arrow-routing boilerplate uses `hiero_core::arrow_route_methods!`) |
-| How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, and C4, flowchart, and ArchiMate shapes in `hiero-core/src/{c4,flowchart,archimate}.rs` |
+| How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, crow's feet in `hiero-core/src/crows_foot.rs`, and C4, flowchart, ArchiMate, and database table shapes in `hiero-core/src/{c4,flowchart,archimate,table}.rs` |
 | A type's draw.io export | `diagrams/hiero-<type>/src/drawio.rs`, the shared writer `hiero-core/src/export/drawio.rs` (`drawio/{cells,legend}.rs`) |
 | A new diagram type | Add it to `DiagramTypeId` in `hiero-core/src/model.rs` and a crate in `diagrams/`; then the build fails at each place that must take it in (`ALL` and the check beside it, `ops()` and `Drawn` in `hiero-registry/src/lib.rs`, `hiero-app/src/editors.rs`, `SPECS` in `hiero-mcp/src/server.rs`), and a test at the list in `hiero-registry/src/props_doc_tests.rs`. CI and `scripts/check.sh` find the crate under `crates/diagrams/` themselves |
 | An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `structurizr.rs`, `c4_model.rs`; params and shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
@@ -47,7 +47,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `export/svg.rs` writes it.
 - `look.rs` (`look/{types,elements,figures,arrows}.rs`): boxes, names, descriptions, link
   marks, and badges. `archimate.rs` (`archimate/{symbols,icons,drawio}.rs`), `c4.rs`
-  (`c4/{geometry,drawio}.rs`), `flowchart.rs`: notation shapes. `text.rs`: measuring text with
+  (`c4/{geometry,drawio}.rs`), `flowchart.rs`, `table.rs`, `crows_foot.rs`: notation shapes. `text.rs`: measuring text with
   the bundled Inter font. `dark.rs`: recolouring for the dark canvas. `legend.rs`: the legend.
 - `perspectives.rs`, `tags.rs`, `entity_attributes.rs`, `highlight.rs`, `props_doc.rs`: shared
   models and macros.

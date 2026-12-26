@@ -156,19 +156,11 @@ impl<T: DiagramType> Engine<T> {
             })
             .map(|c| &c.target_id)
             .collect();
-        let mixed = selected.info.connects_to.len() > 1;
         let mut options: Vec<(ElementId, String)> = self
             .layout
             .iter()
             .filter(|e| T::can_connect(self, selected, e) && !existing.contains(e.id()))
-            .map(|e| {
-                let label = if mixed {
-                    format!("{} ({})", e.el.label, e.info.label)
-                } else {
-                    e.el.label.clone()
-                };
-                (e.id().clone(), label)
-            })
+            .map(|e| (e.id().clone(), T::arrow_target_label(selected, e)))
             .collect();
         options.sort_by_key(|o| o.1.to_lowercase());
         // Then the arrows it could end on, after the elements.
@@ -196,7 +188,9 @@ impl<T: DiagramType> Engine<T> {
             .iter()
             .rev()
             .find(|e| {
-                T::can_connect(self, laid, e) && T::connect_area(self, e).contains_point(point)
+                (T::SELF_ARROWS_BY_DRAG || e.id() != source)
+                    && T::can_connect(self, laid, e)
+                    && T::connect_area(self, e).contains_point(point)
             })
             .map(|e| e.id().clone());
         // Off any element, an arrow's line it can end on.
@@ -237,11 +231,14 @@ impl<T: DiagramType> Engine<T> {
         end: ArrowEnd,
         point: Point,
     ) -> Option<ElementId> {
+        let connection = self.connection(id)?;
         self.layout
             .iter()
             .rev()
             .find(|e| {
-                self.can_reconnect(id, end, e.id())
+                let (source, target) = end.moved(connection, e.id());
+                (T::SELF_ARROWS_BY_DRAG || source != target)
+                    && self.can_reconnect(id, end, e.id())
                     && T::connect_area(self, e).contains_point(point)
             })
             .map(|e| e.id().clone())

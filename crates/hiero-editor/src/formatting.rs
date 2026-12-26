@@ -68,7 +68,7 @@ pub struct ArrowChoice {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ArrowMenu {
     pub id: &'static str,
-    pub title: &'static str,
+    pub title: std::borrow::Cow<'static, str>,
     pub value: String,
     pub preview: LinePreview,
     pub options: Vec<ArrowChoice>,

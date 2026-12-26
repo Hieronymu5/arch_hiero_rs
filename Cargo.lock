@@ -1705,6 +1705,7 @@ dependencies = [
  "hiero-core",
  "hiero-deployed",
  "hiero-editor",
+ "hiero-erd",
  "hiero-flowchart",
  "hiero-high-level",
  "hiero-physical",
@@ -1796,6 +1797,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "hiero-erd"
+version = "1.11.7"
+dependencies = [
+ "egui",
+ "hiero-core",
+ "hiero-editor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "hiero-flowchart"
 version = "1.11.7"
 dependencies = [
@@ -1852,6 +1864,7 @@ dependencies = [
  "hiero-conceptual",
  "hiero-core",
  "hiero-deployed",
+ "hiero-erd",
  "hiero-flowchart",
  "hiero-high-level",
  "hiero-physical",

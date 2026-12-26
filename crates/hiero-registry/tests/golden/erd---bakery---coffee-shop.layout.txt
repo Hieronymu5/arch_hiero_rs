@@ -1,0 +1,12 @@
+daily-sales	500 80 240 120	daily_sales
+category	1340 80 240 100	category
+customer	80 320 240 140	customer
+customer-order	500 320 240 180	customer_order
+order-item	920 320 240 160	order_item
+product	1340 320 240 140	product
+payment	920 580 240 140	payment
+recipe-item	1340 580 260 100	recipe_item
+employee	80 820 240 140	employee
+store	500 820 240 140	store
+stock	920 820 260 120	stock
+ingredient	1340 820 240 120	ingredient

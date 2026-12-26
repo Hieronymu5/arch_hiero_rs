@@ -2,6 +2,7 @@
 //! selection, moving, resizing, connecting, and the properties panel frame. Each diagram type
 //! plugs in through [`DiagramView`].
 
+pub mod attributes_field;
 pub mod editor;
 pub mod fonts;
 pub mod formatting;

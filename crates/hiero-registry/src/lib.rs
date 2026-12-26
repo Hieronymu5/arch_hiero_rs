@@ -27,6 +27,7 @@ use hiero_core::model::{ColorScheme, DiagramId, DiagramTypeId, ElementId, LineWe
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent, StoredDiagram};
 use hiero_deployed::DeployedComponent;
+use hiero_erd::Erd;
 use hiero_flowchart::Flowchart;
 use hiero_high_level::HighLevel;
 use hiero_physical::Physical;
@@ -524,6 +525,16 @@ impl Drawn for Archimate {
         hiero_archimate::scene::scene(eng)
     }
 }
+
+impl Drawn for Erd {
+    fn drawio(eng: &Engine<Self>, title: &str, heading: &Heading, _: Option<&Stamp>) -> String {
+        hiero_erd::drawio::to_drawio(eng, title, Some(heading))
+    }
+    fn scene(eng: &Engine<Self>) -> Scene {
+        hiero_erd::scene::scene(eng)
+    }
+}
+
 static CONCEPTUAL: Entry<Conceptual> = Entry(PhantomData);
 static PHYSICAL: Entry<Physical> = Entry(PhantomData);
 static DEPLOYED: Entry<DeployedComponent> = Entry(PhantomData);
@@ -532,6 +543,7 @@ static FLOWCHART: Entry<Flowchart> = Entry(PhantomData);
 static SEQUENCE: Entry<Sequence> = Entry(PhantomData);
 static HIGH_LEVEL: Entry<HighLevel> = Entry(PhantomData);
 static ARCHIMATE: Entry<Archimate> = Entry(PhantomData);
+static ERD: Entry<Erd> = Entry(PhantomData);
 
 /// Every diagram type, in menu order.
 pub fn types() -> [&'static dyn TypeOps; DiagramTypeId::ALL.len()] {
@@ -550,6 +562,7 @@ pub fn ops(id: DiagramTypeId) -> &'static dyn TypeOps {
         DiagramTypeId::HighLevelConceptual => &HIGH_LEVEL,
         DiagramTypeId::C4Model => &c4_model::C4_MODEL,
         DiagramTypeId::Archimate => &ARCHIMATE,
+        DiagramTypeId::Erd => &ERD,
     }
 }
 

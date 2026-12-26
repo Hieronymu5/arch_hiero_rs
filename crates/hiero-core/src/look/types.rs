@@ -128,6 +128,8 @@ pub enum Shape {
     Flow(FlowShape),
     /// An ArchiMate 4 element, with its symbol in its corner and its name inside.
     Archimate(ArchimateFigure),
+    /// A database table: a band with its name in its fill, and its attributes in rows under it.
+    Table,
 }
 
 /// Where a container's name sits.
@@ -200,7 +202,7 @@ pub struct Look {
     /// A C4 element's type under its name, such as "[Container: Java]".
     pub type_line: Option<String>,
     /// A box's attribute rows, under its name and a line, such as a conceptual entity's
-    /// while its diagram shows them. Empty means it draws none.
+    /// while its diagram shows them, or a table's. Empty means it draws none.
     pub attributes: Vec<crate::entity_attributes::EntityAttribute>,
 }
 

@@ -8,11 +8,51 @@ fn attribute(name: &str, data_type: Option<&str>, required: bool) -> EntityAttri
         name: name.into(),
         data_type: data_type.map(Into::into),
         required,
+        ..EntityAttribute::default()
     }
 }
 
 fn check(element: &Value) -> Result<(), String> {
-    check_attributes(&Fields::new("“Order”", element.as_object().unwrap()))
+    check_attributes(&Fields::new("“Order”", element.as_object().unwrap()), false)
+}
+
+#[test]
+fn only_a_tables_attributes_can_be_keys() {
+    let element = json!({"attributes": [{"name": "id", "primaryKey": true, "foreignKey": true}]});
+    let fields = Fields::new("“Order”", element.as_object().unwrap());
+    assert_eq!(check_attributes(&fields, true), Ok(()));
+    assert_eq!(
+        check_attributes(&fields, false).unwrap_err(),
+        "“Order” attribute 1: “foreignKey” isn’t a field an attribute has."
+    );
+    let off = json!({"attributes": [{"name": "id", "primaryKey": "yes"}]});
+    assert_eq!(
+        check_attributes(&Fields::new("“Order”", off.as_object().unwrap()), true).unwrap_err(),
+        "“Order” attribute 1: “primaryKey” must be true."
+    );
+}
+
+#[test]
+fn a_primary_key_is_required_without_saying_so() {
+    let key = EntityAttribute {
+        required: true,
+        primary_key: true,
+        ..EntityAttribute::named("id")
+    };
+    let kept = tidy(vec![key]);
+    assert!(kept[0].is_required() && !kept[0].required);
+    assert_eq!(
+        serde_json::to_value(&kept).unwrap(),
+        json!([{"name": "id", "primaryKey": true}])
+    );
+    let nameless = EntityAttribute {
+        foreign_key: true,
+        ..EntityAttribute::default()
+    };
+    assert_eq!(
+        problem(&[nameless]).as_deref(),
+        Some("Enter a name for every attribute.")
+    );
 }
 
 #[test]

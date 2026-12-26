@@ -70,6 +70,12 @@
         <mxCell id="d1a6a000-0000-4000-8000-00000000000d" value="&lt;b&gt;ArchiMate - E-Commerce Platform&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;ArchiMate 4&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f8cecc;strokeColor=#9c3530;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="d1a6a000-0000-4000-8000-000000000006">
           <mxGeometry x="680" y="60" width="200" height="100" as="geometry" />
         </mxCell>
+        <mxCell id="d1a6a000-0000-4000-8000-00000000000f" value="&lt;b&gt;Data&lt;/b&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#f5f5f5;strokeColor=#666666;strokeWidth=1.5;fontColor=#1b1f24;fontSize=16;fontStyle=0;spacingLeft=10;spacingRight=10;container=1;collapsible=0;verticalAlign=top;spacing=0;spacingTop=10" vertex="1" parent="1">
+          <mxGeometry x="980" y="548" width="460" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="d1a6a000-0000-4000-8000-000000000010" value="&lt;b&gt;ERD - Bakery &amp;amp; Coffee Shop&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size: 12px&quot;&gt;Entity Relationship&lt;/span&gt;" style="rounded=1;absoluteArcSize=1;arcSize=16;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#2d5f9e;strokeWidth=1.5;fontColor=#1b1f24;fontSize=14;fontStyle=0;spacingLeft=10;spacingRight=10;verticalAlign=middle" vertex="1" parent="d1a6a000-0000-4000-8000-00000000000f">
+          <mxGeometry x="20" y="60" width="200" height="100" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>

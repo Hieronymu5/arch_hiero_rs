@@ -84,6 +84,9 @@ pub enum DiagramTypeId {
     /// An enterprise architecture in ArchiMate 4's notation: elements of its seven domains,
     /// nested to show what's part of what, and its eleven kinds of relationship.
     Archimate,
+    /// A database's tables and views, with their attributes and keys, joined by relationships
+    /// with a crow's foot at each end.
+    Erd,
 }
 
 /// A kind of diagram within a type, such as a C4 diagram's level: it names the diagram, and
@@ -149,7 +152,8 @@ const _: () = {
             DiagramTypeId::Sequence => DiagramTypeId::HighLevelConceptual,
             DiagramTypeId::HighLevelConceptual => DiagramTypeId::C4Model,
             DiagramTypeId::C4Model => DiagramTypeId::Archimate,
-            DiagramTypeId::Archimate => DiagramTypeId::Conceptual,
+            DiagramTypeId::Archimate => DiagramTypeId::Erd,
+            DiagramTypeId::Erd => DiagramTypeId::Conceptual,
         }
     }
     let mut id = DiagramTypeId::Conceptual;
@@ -216,7 +220,7 @@ const CONCEPTUAL_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
 
 impl DiagramTypeId {
     /// Every diagram type, in menu order.
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::Conceptual,
         Self::DeployedComponent,
         Self::Physical,
@@ -226,6 +230,7 @@ impl DiagramTypeId {
         Self::HighLevelConceptual,
         Self::C4Model,
         Self::Archimate,
+        Self::Erd,
     ];
 
     /// Every diagram type in the order they're offered to choose from: alphabetically by name.
@@ -271,6 +276,7 @@ impl DiagramTypeId {
             Self::HighLevelConceptual => "high-level-conceptual",
             Self::C4Model => "c4-model",
             Self::Archimate => "archimate",
+            Self::Erd => "erd",
         }
     }
 
@@ -285,6 +291,7 @@ impl DiagramTypeId {
             Self::HighLevelConceptual => "Conceptual - High Level",
             Self::C4Model => "C4 Model",
             Self::Archimate => "ArchiMate 4",
+            Self::Erd => "Entity Relationship",
         }
     }
 
@@ -335,7 +342,7 @@ impl DiagramTypeId {
     /// messages.
     pub const fn arrow_noun(self) -> Noun {
         match self {
-            Self::C4 | Self::C4Model | Self::Archimate => {
+            Self::C4 | Self::C4Model | Self::Archimate | Self::Erd => {
                 Noun::new("relationship", "relationships")
             }
             Self::Sequence => Noun::new("message", "messages"),
@@ -355,7 +362,8 @@ impl DiagramTypeId {
             | Self::Sequence
             | Self::HighLevelConceptual
             | Self::C4Model
-            | Self::Archimate => LineWeight::Medium,
+            | Self::Archimate
+            | Self::Erd => LineWeight::Medium,
         }
     }
 

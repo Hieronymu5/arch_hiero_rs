@@ -9904,6 +9904,526 @@
     ]
   },
   {
+    "id": "d1a6a000-0000-4000-8000-00000000000e",
+    "name": "ERD - Bakery & Coffee Shop",
+    "type": "erd",
+    "lineWeight": "medium",
+    "description": "What the Bakery & Coffee Shop's database keeps: customers and their orders, the menu and its recipes, and each store's staff and stock.",
+    "elements": [
+      {
+        "id": "daily-sales",
+        "kind": "view",
+        "label": "daily_sales",
+        "attributes": [
+          {
+            "name": "store_id",
+            "type": "int"
+          },
+          {
+            "name": "day",
+            "type": "date"
+          },
+          {
+            "name": "orders",
+            "type": "int"
+          },
+          {
+            "name": "revenue",
+            "type": "decimal(10,2)"
+          }
+        ],
+        "x": 500,
+        "y": 80,
+        "width": 240
+      },
+      {
+        "id": "category",
+        "kind": "table",
+        "label": "category",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(60)",
+            "required": true
+          },
+          {
+            "name": "sort_order",
+            "type": "int",
+            "required": true
+          }
+        ],
+        "x": 1340,
+        "y": 80,
+        "width": 240
+      },
+      {
+        "id": "customer",
+        "kind": "table",
+        "label": "customer",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(120)",
+            "required": true
+          },
+          {
+            "name": "email",
+            "type": "varchar(255)",
+            "required": true
+          },
+          {
+            "name": "phone",
+            "type": "varchar(20)"
+          },
+          {
+            "name": "loyalty_points",
+            "type": "int",
+            "required": true
+          }
+        ],
+        "x": 80,
+        "y": 320,
+        "width": 240
+      },
+      {
+        "id": "customer-order",
+        "kind": "table",
+        "label": "customer_order",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "store_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "foreignKey": true
+          },
+          {
+            "name": "taken_by_id",
+            "type": "int",
+            "foreignKey": true
+          },
+          {
+            "name": "placed_at",
+            "type": "timestamp",
+            "required": true
+          },
+          {
+            "name": "collect_at",
+            "type": "timestamp"
+          },
+          {
+            "name": "status",
+            "type": "varchar(20)",
+            "required": true
+          }
+        ],
+        "x": 500,
+        "y": 320,
+        "width": 240
+      },
+      {
+        "id": "order-item",
+        "kind": "table",
+        "label": "order_item",
+        "attributes": [
+          {
+            "name": "order_id",
+            "type": "int",
+            "primaryKey": true,
+            "foreignKey": true
+          },
+          {
+            "name": "line_no",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true
+          },
+          {
+            "name": "unit_price",
+            "type": "decimal(8,2)",
+            "required": true
+          },
+          {
+            "name": "notes",
+            "type": "varchar(200)"
+          }
+        ],
+        "x": 920,
+        "y": 320,
+        "width": 240
+      },
+      {
+        "id": "product",
+        "kind": "table",
+        "label": "product",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "category_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(120)",
+            "required": true
+          },
+          {
+            "name": "price",
+            "type": "decimal(8,2)",
+            "required": true
+          },
+          {
+            "name": "available",
+            "type": "boolean",
+            "required": true
+          }
+        ],
+        "x": 1340,
+        "y": 320,
+        "width": 240
+      },
+      {
+        "id": "payment",
+        "kind": "table",
+        "label": "payment",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "order_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "method",
+            "type": "varchar(20)",
+            "required": true
+          },
+          {
+            "name": "amount",
+            "type": "decimal(10,2)",
+            "required": true
+          },
+          {
+            "name": "paid_at",
+            "type": "timestamp"
+          }
+        ],
+        "x": 920,
+        "y": 580,
+        "width": 240
+      },
+      {
+        "id": "recipe-item",
+        "kind": "table",
+        "label": "recipe_item",
+        "attributes": [
+          {
+            "name": "product_id",
+            "type": "int",
+            "primaryKey": true,
+            "foreignKey": true
+          },
+          {
+            "name": "ingredient_id",
+            "type": "int",
+            "primaryKey": true,
+            "foreignKey": true
+          },
+          {
+            "name": "quantity",
+            "type": "decimal(8,3)",
+            "required": true
+          }
+        ],
+        "x": 1340,
+        "y": 580,
+        "width": 240
+      },
+      {
+        "id": "employee",
+        "kind": "table",
+        "label": "employee",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "store_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "manager_id",
+            "type": "int",
+            "foreignKey": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(120)",
+            "required": true
+          },
+          {
+            "name": "role",
+            "type": "varchar(40)",
+            "required": true
+          }
+        ],
+        "x": 80,
+        "y": 820,
+        "width": 240
+      },
+      {
+        "id": "store",
+        "kind": "table",
+        "label": "store",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(80)",
+            "required": true
+          },
+          {
+            "name": "address",
+            "type": "varchar(200)",
+            "required": true
+          },
+          {
+            "name": "opens_at",
+            "type": "time",
+            "required": true
+          },
+          {
+            "name": "closes_at",
+            "type": "time",
+            "required": true
+          }
+        ],
+        "x": 500,
+        "y": 820,
+        "width": 240
+      },
+      {
+        "id": "stock",
+        "kind": "table",
+        "label": "stock",
+        "attributes": [
+          {
+            "name": "store_id",
+            "type": "int",
+            "primaryKey": true,
+            "foreignKey": true
+          },
+          {
+            "name": "ingredient_id",
+            "type": "int",
+            "primaryKey": true,
+            "foreignKey": true
+          },
+          {
+            "name": "on_hand",
+            "type": "decimal(10,3)",
+            "required": true
+          },
+          {
+            "name": "reorder_at",
+            "type": "decimal(10,3)"
+          }
+        ],
+        "x": 920,
+        "y": 820,
+        "width": 240
+      },
+      {
+        "id": "ingredient",
+        "kind": "table",
+        "label": "ingredient",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "name",
+            "type": "varchar(80)",
+            "required": true
+          },
+          {
+            "name": "unit",
+            "type": "varchar(10)",
+            "required": true
+          },
+          {
+            "name": "allergen",
+            "type": "varchar(40)"
+          }
+        ],
+        "x": 1340,
+        "y": 820,
+        "width": 240
+      }
+    ],
+    "connections": [
+      {
+        "id": "customer-customer-order",
+        "sourceId": "customer",
+        "targetId": "customer-order",
+        "label": "places",
+        "sourceCardinality": "zero-or-one",
+        "routing": "elbow"
+      },
+      {
+        "id": "customer-order-order-item",
+        "sourceId": "customer-order",
+        "targetId": "order-item",
+        "label": "lists",
+        "targetCardinality": "one-or-many",
+        "routing": "elbow"
+      },
+      {
+        "id": "product-order-item",
+        "sourceId": "product",
+        "targetId": "order-item",
+        "label": "sold as",
+        "routing": "elbow"
+      },
+      {
+        "id": "customer-order-payment",
+        "sourceId": "customer-order",
+        "targetId": "payment",
+        "label": "paid by",
+        "routing": "elbow"
+      },
+      {
+        "id": "category-product",
+        "sourceId": "category",
+        "targetId": "product",
+        "label": "groups",
+        "targetCardinality": "one-or-many",
+        "routing": "elbow"
+      },
+      {
+        "id": "product-recipe-item",
+        "sourceId": "product",
+        "targetId": "recipe-item",
+        "label": "made from",
+        "routing": "elbow"
+      },
+      {
+        "id": "ingredient-recipe-item",
+        "sourceId": "ingredient",
+        "targetId": "recipe-item",
+        "label": "used in",
+        "routing": "elbow"
+      },
+      {
+        "id": "ingredient-stock",
+        "sourceId": "ingredient",
+        "targetId": "stock",
+        "label": "kept as",
+        "routing": "elbow"
+      },
+      {
+        "id": "store-stock",
+        "sourceId": "store",
+        "targetId": "stock",
+        "label": "holds",
+        "routing": "elbow"
+      },
+      {
+        "id": "store-customer-order",
+        "sourceId": "store",
+        "targetId": "customer-order",
+        "label": "receives",
+        "routing": "elbow",
+        "labelPosition": 25
+      },
+      {
+        "id": "store-employee",
+        "sourceId": "store",
+        "targetId": "employee",
+        "label": "employs",
+        "targetCardinality": "one-or-many",
+        "routing": "elbow"
+      },
+      {
+        "id": "employee-employee",
+        "sourceId": "employee",
+        "targetId": "employee",
+        "label": "manages",
+        "sourceCardinality": "zero-or-one",
+        "routing": "elbow"
+      },
+      {
+        "id": "employee-customer-order",
+        "sourceId": "employee",
+        "targetId": "customer-order",
+        "label": "takes",
+        "sourceCardinality": "zero-or-one",
+        "routing": "elbow"
+      },
+      {
+        "id": "customer-order-daily-sales",
+        "sourceId": "customer-order",
+        "targetId": "daily-sales",
+        "label": "summed in",
+        "sourceCardinality": "many",
+        "targetCardinality": "one",
+        "routing": "elbow"
+      }
+    ],
+    "createdAt": "2026-12-25T09:00:00.000Z",
+    "updatedAt": "2026-12-25T09:00:00.000Z"
+  },
+  {
     "id": "1e7d8560-be7a-43e4-8718-6818d248de20",
     "name": "Samples",
     "type": "high-level-conceptual",
@@ -10343,6 +10863,39 @@
             "name": "Audience",
             "description": "Commerce architecture and migration roadmap for enterprise architects.",
             "value": "Architect"
+          }
+        ]
+      },
+      {
+        "id": "d1a6a000-0000-4000-8000-00000000000f",
+        "kind": "group",
+        "label": "Data",
+        "x": 980,
+        "y": 480,
+        "width": 460,
+        "height": 180
+      },
+      {
+        "id": "d1a6a000-0000-4000-8000-000000000010",
+        "kind": "block",
+        "label": "ERD - Bakery & Coffee Shop",
+        "description": "Entity Relationship",
+        "parentId": "d1a6a000-0000-4000-8000-00000000000f",
+        "x": 1000,
+        "y": 540,
+        "width": 200,
+        "height": 100,
+        "subDiagramId": "d1a6a000-0000-4000-8000-00000000000e",
+        "perspectives": [
+          {
+            "name": "Features",
+            "description": "Tables with primary and foreign keys, a view, and crow’s foot relationships.",
+            "value": "Keys"
+          },
+          {
+            "name": "Audience",
+            "description": "The data behind orders, menu, and stock for engineers and analysts.",
+            "value": "Engineer"
           }
         ]
       }

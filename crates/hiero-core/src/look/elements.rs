@@ -197,6 +197,7 @@ pub fn draw_element(
         Shape::Archimate(figure) => {
             crate::archimate::draw(element, figure, measure, &colors.borders, weight)
         }
+        Shape::Table => crate::table::draw(element, measure, &colors.borders, weight),
         Shape::Physical(figure) => {
             let size = figure.size();
             let name = wrap_text(&element.label, text_width, PHYSICAL_FIGURE_NAME, measure);

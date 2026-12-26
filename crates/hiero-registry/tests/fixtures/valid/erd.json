@@ -1,0 +1,227 @@
+{
+  "format": "arch-hiero-diagram",
+  "version": 1,
+  "diagram": {
+    "id": "erd-1",
+    "name": "Web shop",
+    "type": "erd",
+    "description": "What the shop keeps.",
+    "createdAt": "2026-12-25T10:00:00.000Z",
+    "updatedAt": "2026-12-25T10:30:00.000Z",
+    "elements": [
+      {
+        "id": "customer",
+        "kind": "table",
+        "label": "customer",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "email",
+            "type": "varchar(255)",
+            "required": true
+          },
+          {
+            "name": "referred_by",
+            "type": "int",
+            "foreignKey": true
+          }
+        ],
+        "x": 80,
+        "y": 120
+      },
+      {
+        "id": "address",
+        "kind": "table",
+        "label": "address",
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "city",
+            "type": "varchar(80)",
+            "required": true
+          }
+        ],
+        "x": 80,
+        "y": 400
+      },
+      {
+        "id": "order",
+        "kind": "table",
+        "label": "order",
+        "width": 260,
+        "attributes": [
+          {
+            "name": "id",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "customer_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "billing_address_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "shipping_address_id",
+            "type": "int",
+            "foreignKey": true
+          },
+          {
+            "name": "placed_at",
+            "type": "timestamp",
+            "required": true
+          }
+        ],
+        "x": 480,
+        "y": 120
+      },
+      {
+        "id": "order-line",
+        "kind": "table",
+        "label": "order_line",
+        "attributes": [
+          {
+            "name": "order_id",
+            "type": "int",
+            "primaryKey": true,
+            "foreignKey": true
+          },
+          {
+            "name": "line_no",
+            "type": "int",
+            "primaryKey": true
+          },
+          {
+            "name": "product_id",
+            "type": "int",
+            "required": true,
+            "foreignKey": true
+          },
+          {
+            "name": "quantity",
+            "type": "int",
+            "required": true
+          }
+        ],
+        "x": 480,
+        "y": 400
+      },
+      {
+        "id": "product",
+        "kind": "table",
+        "label": "product",
+        "attributes": [
+          {
+            "name": "sku",
+            "type": "varchar(20)",
+            "primaryKey": true
+          },
+          {
+            "name": "name",
+            "required": true
+          }
+        ],
+        "x": 900,
+        "y": 400
+      },
+      {
+        "id": "best-sellers",
+        "kind": "view",
+        "label": "best_sellers",
+        "attributes": [
+          {
+            "name": "sku",
+            "type": "varchar(20)"
+          },
+          {
+            "name": "sold",
+            "type": "int"
+          }
+        ],
+        "x": 900,
+        "y": 140
+      }
+    ],
+    "connections": [
+      {
+        "id": "places",
+        "sourceId": "customer",
+        "targetId": "order",
+        "label": "places",
+        "routing": "elbow"
+      },
+      {
+        "id": "refers",
+        "sourceId": "customer",
+        "targetId": "customer",
+        "sourceCardinality": "zero-or-one",
+        "label": "refers",
+        "routing": "elbow"
+      },
+      {
+        "id": "lives",
+        "sourceId": "customer",
+        "targetId": "address",
+        "targetCardinality": "one-or-many",
+        "routing": "elbow"
+      },
+      {
+        "id": "billed",
+        "sourceId": "address",
+        "targetId": "order",
+        "label": "billed to",
+        "routing": "elbow"
+      },
+      {
+        "id": "shipped",
+        "sourceId": "address",
+        "targetId": "order",
+        "sourceCardinality": "zero-or-one",
+        "targetCardinality": "many",
+        "label": "shipped to",
+        "labelPosition": 70,
+        "routing": "elbow"
+      },
+      {
+        "id": "has",
+        "sourceId": "order",
+        "targetId": "order-line",
+        "targetCardinality": "one-or-many",
+        "routing": "elbow"
+      },
+      {
+        "id": "sold-as",
+        "sourceId": "product",
+        "targetId": "order-line",
+        "sourceCardinality": "one",
+        "routing": "elbow"
+      },
+      {
+        "id": "summed",
+        "sourceId": "product",
+        "targetId": "best-sellers",
+        "targetCardinality": "zero-or-one"
+      }
+    ]
+  }
+}

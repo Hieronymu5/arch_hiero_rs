@@ -1,6 +1,9 @@
 //! Generic arrow end markers, line previews for dropdowns/toolbars, and end-text placement
 //! (such as ArchiMate multiplicities and entity-relationship dots).
 
+use std::borrow::Cow;
+
+use crate::crows_foot::Cardinality;
 use crate::geometry::{Point, fmt_num, round2};
 use crate::look::BACKGROUND;
 use crate::scene::{Anchor, Node, Paint};
@@ -26,7 +29,7 @@ pub struct LinePreview {
     pub span: (f64, f64),
     pub dash: Option<(f64, f64)>,
     /// The shapes at its start, then at its end, each filled or not.
-    pub marks: Vec<(&'static str, bool)>,
+    pub marks: Vec<(Cow<'static, str>, bool)>,
     /// How many of `marks` are at its start.
     pub start_marks: usize,
 }
@@ -43,42 +46,59 @@ impl LinePreview {
         start: Option<RelationEnd>,
         end: Option<RelationEnd>,
     ) -> Self {
-        let mut marks = Vec::new();
+        let mut marks: Vec<(Cow<'static, str>, bool)> = Vec::new();
+        let feet = |cardinality: Cardinality, start: bool| {
+            let (paths, free) = cardinality.preview(start);
+            (paths.into_iter().map(|d| (d, false)), free)
+        };
         let mut x1 = 2.0;
         let mut x2 = 42.0;
         match start {
             Some(RelationEnd::DiamondOpen | RelationEnd::DiamondFilled) => {
                 marks.push((
-                    "M1.5 7 L6.75 3.5 L12 7 L6.75 10.5 Z",
+                    "M1.5 7 L6.75 3.5 L12 7 L6.75 10.5 Z".into(),
                     start == Some(RelationEnd::DiamondFilled),
                 ));
                 x1 = 12.0;
             }
             Some(RelationEnd::Dot) => {
-                marks.push(("M1.9 7 A2.6 2.6 0 1 0 7.1 7 A2.6 2.6 0 1 0 1.9 7 Z", true));
+                marks.push((
+                    "M1.9 7 A2.6 2.6 0 1 0 7.1 7 A2.6 2.6 0 1 0 1.9 7 Z".into(),
+                    true,
+                ));
                 x1 = 7.0;
             }
             Some(RelationEnd::OpenArrow) => {
-                marks.push(("M9 3.2 L2.5 7 L9 10.8", false));
+                marks.push(("M9 3.2 L2.5 7 L9 10.8".into(), false));
                 x1 = 3.0;
+            }
+            Some(RelationEnd::CrowsFoot(cardinality)) => {
+                let (feet, free) = feet(cardinality, true);
+                marks.extend(feet);
+                x1 = free;
             }
             _ => {}
         }
         let start_marks = marks.len();
         match end {
             Some(RelationEnd::TriangleFilled) => {
-                marks.push(("M33.5 3.2 L42.5 7 L33.5 10.8 Z", true));
+                marks.push(("M33.5 3.2 L42.5 7 L33.5 10.8 Z".into(), true));
                 x2 = 33.5;
             }
             Some(RelationEnd::TriangleOpen) => {
-                marks.push(("M33 2.8 L42.5 7 L33 11.2 Z", false));
+                marks.push(("M33 2.8 L42.5 7 L33 11.2 Z".into(), false));
                 x2 = 33.0;
             }
             Some(RelationEnd::OpenArrow) => {
-                marks.push(("M35 3.2 L42 7 L35 10.8", false));
+                marks.push(("M35 3.2 L42 7 L35 10.8".into(), false));
                 x2 = 41.5;
             }
-            Some(RelationEnd::HalfArrow) => marks.push(("M35 3.2 L42 7", false)),
+            Some(RelationEnd::HalfArrow) => marks.push(("M35 3.2 L42 7".into(), false)),
+            Some(RelationEnd::CrowsFoot(cardinality)) => {
+                let (feet, free) = feet(cardinality, false);
+                marks.extend(feet);
+                x2 = free;
+            }
             _ => {}
         }
         Self {
@@ -106,11 +126,11 @@ impl LinePreview {
                 ..Paint::stroke(color.to_owned(), width)
             },
         )];
-        let mark = |&(d, solid): &(&str, bool)| {
+        let mark = |(d, solid): &(Cow<'static, str>, bool)| {
             Node::path(
-                d,
+                d.as_ref(),
                 Paint::fill_stroke(
-                    if solid {
+                    if *solid {
                         color.to_owned()
                     } else {
                         "none".into()
@@ -189,6 +209,8 @@ pub enum RelationEnd {
     /// The "many" end of a conceptual relationship between two entities: a solid dot, larger
     /// than an assignment's, centred on the line's end, on its element's border.
     ManyDot,
+    /// How many rows an entity relationship diagram's relationship joins there.
+    CrowsFoot(Cardinality),
 }
 
 impl RelationEnd {
@@ -202,15 +224,18 @@ impl RelationEnd {
             Self::TriangleOpen => ("block", false),
             Self::OpenArrow => ("open", false),
             Self::HalfArrow => ("openAsync", false),
+            Self::CrowsFoot(cardinality) => (cardinality.drawio(), false),
         }
     }
 
     /// draw.io's size for it, where it's drawn larger than draw.io's own: realization's and
-    /// specialization's open triangles, serving's open arrowhead, and an entity's dot.
+    /// specialization's open triangles, serving's open arrowhead, an entity's dot, and a crow's
+    /// foot.
     pub const fn drawio_size(self) -> Option<u8> {
         match self {
             Self::TriangleOpen => Some(12),
             Self::OpenArrow | Self::ManyDot => Some(10),
+            Self::CrowsFoot(_) => Some(8),
             _ => None,
         }
     }
@@ -230,6 +255,9 @@ impl RelationEnd {
             Self::HalfArrow => (1.1, (9.0, 5.0)),
             // The prototype's entity marker: 12 px for its 12 unit box, centred on the tip.
             Self::ManyDot => (1.0, (6.0, 6.0)),
+            Self::CrowsFoot(cardinality) => {
+                return cardinality.nodes(tip, dir, color, background);
+            }
         };
         let at = |x: f64, y: f64| {
             let (a, b) = ((x - refer.0) * scale, (y - refer.1) * scale);
@@ -293,6 +321,8 @@ impl RelationEnd {
                 r: hundredths(5.0 * scale),
                 paint: Paint::fill(color.to_owned()),
             }],
+            // Drawn above.
+            Self::CrowsFoot(_) => Vec::new(),
         }
     }
 }

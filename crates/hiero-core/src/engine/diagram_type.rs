@@ -287,6 +287,11 @@ pub trait DiagramType: Sized + 'static {
     /// Whether an element can have an arrow to itself, such as a message a participant sends
     /// itself.
     const SELF_ARROWS: bool = false;
+
+    /// Whether dragging from an element, or an arrow's end, and letting go on the arrow's own
+    /// element draws an arrow to itself, for a type with `SELF_ARROWS`. A table relates to
+    /// itself from its properties only, so letting go of a short drag inside it does nothing.
+    const SELF_ARROWS_BY_DRAG: bool = true;
     /// Whether an arrow can start or end on another arrow joining two elements, as an
     /// ArchiMate association can on a flow. Such an end holds that arrow's id; removing the
     /// arrow removes those on it.
@@ -640,6 +645,18 @@ pub trait DiagramType: Sized + 'static {
     /// Whether `source` can draw an arrow to `target`.
     fn can_connect(_eng: &Engine<Self>, source: &Laid<Self>, target: &Laid<Self>) -> bool {
         source.id() != target.id() && source.info.connects_to.contains(&target.el.kind)
+    }
+
+    /// What `target` is called in the list of elements `source` can draw an arrow to: its
+    /// label, with its kind when `source` can draw arrows to more than one.
+    fn arrow_target_label(source: &Laid<Self>, target: &Laid<Self>) -> String {
+        if source.id() == target.id() {
+            format!("{} (itself)", target.el.label)
+        } else if source.info.connects_to.len() > 1 {
+            format!("{} ({})", target.el.label, target.info.label)
+        } else {
+            target.el.label.clone()
+        }
     }
 
     /// Whether an arrow's ends can be moved onto other elements: a sequence diagram's notes,

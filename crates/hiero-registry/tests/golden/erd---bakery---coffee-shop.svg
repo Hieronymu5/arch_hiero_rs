@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="920" viewBox="60 60 1560 920" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>ERD - Bakery &amp; Coffee Shop</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#1b1f24"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#1b1f24"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#1b1f24"/>
+</marker>
+</defs>
+<rect x="60" y="60" width="1560" height="920" fill="#ffffff"/>
+<g transform="translate(500 80)">
+<rect x="0" y="0" width="240" height="120" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#d5e8d4"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#82b366" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="120" fill="none" stroke="#82b366" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">daily_sales</text>
+<g opacity="0.7">
+<text x="10" y="50" text-anchor="start" font-size="13" font-weight="400">store_id?</text>
+<text x="120" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+</g>
+<g opacity="0.7">
+<text x="10" y="70" text-anchor="start" font-size="13" font-weight="400">day?</text>
+<text x="120" y="70" text-anchor="start" font-size="13" font-weight="400">date</text>
+</g>
+<g opacity="0.7">
+<text x="10" y="90" text-anchor="start" font-size="13" font-weight="400">orders?</text>
+<text x="120" y="90" text-anchor="start" font-size="13" font-weight="400">int</text>
+</g>
+<g opacity="0.7">
+<text x="10" y="110" text-anchor="start" font-size="13" font-weight="400">revenue?</text>
+<text x="120" y="110" text-anchor="start" font-size="13" font-weight="400">decimal(10,2)</text>
+</g>
+</g>
+<g transform="translate(1340 80)">
+<rect x="0" y="0" width="240" height="100" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="100" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="100" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">category</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="123" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">name</text>
+<text x="123" y="70" text-anchor="start" font-size="13" font-weight="400">varchar(60)</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="600">sort_order</text>
+<text x="123" y="90" text-anchor="start" font-size="13" font-weight="400">int</text>
+</g>
+<g transform="translate(80 320)">
+<rect x="0" y="0" width="240" height="140" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="140" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="140" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">customer</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="145" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">name</text>
+<text x="145" y="70" text-anchor="start" font-size="13" font-weight="400">varchar(120)</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="600">email</text>
+<text x="145" y="90" text-anchor="start" font-size="13" font-weight="400">varchar(255)</text>
+<g opacity="0.7">
+<text x="46" y="110" text-anchor="start" font-size="13" font-weight="400">phone?</text>
+<text x="145" y="110" text-anchor="start" font-size="13" font-weight="400">varchar(20)</text>
+</g>
+<text x="46" y="130" text-anchor="start" font-size="13" font-weight="600">loyalty_points</text>
+<text x="145" y="130" text-anchor="start" font-size="13" font-weight="400">int</text>
+</g>
+<g transform="translate(500 320)">
+<rect x="0" y="0" width="240" height="180" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="180" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="180" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">customer_order</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="140" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="70" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">store_id</text>
+<text x="140" y="70" text-anchor="start" font-size="13" font-weight="400">int</text>
+<g opacity="0.7">
+<text x="10" y="90" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="400">customer_id?</text>
+<text x="140" y="90" text-anchor="start" font-size="13" font-weight="400">int</text>
+</g>
+<g opacity="0.7">
+<text x="10" y="110" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="46" y="110" text-anchor="start" font-size="13" font-weight="400">taken_by_id?</text>
+<text x="140" y="110" text-anchor="start" font-size="13" font-weight="400">int</text>
+</g>
+<text x="46" y="130" text-anchor="start" font-size="13" font-weight="600">placed_at</text>
+<text x="140" y="130" text-anchor="start" font-size="13" font-weight="400">timestamp</text>
+<g opacity="0.7">
+<text x="46" y="150" text-anchor="start" font-size="13" font-weight="400">collect_at?</text>
+<text x="140" y="150" text-anchor="start" font-size="13" font-weight="400">timestamp</text>
+</g>
+<text x="46" y="170" text-anchor="start" font-size="13" font-weight="600">status</text>
+<text x="140" y="170" text-anchor="start" font-size="13" font-weight="400">varchar(20)</text>
+</g>
+<g transform="translate(920 320)">
+<rect x="0" y="0" width="240" height="160" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="56" y1="34" x2="56" y2="160" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="160" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">order_item</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK, FK</text>
+<text x="66" y="50" text-anchor="start" font-size="13" font-weight="600">order_id</text>
+<line x1="66" y1="52" x2="117.64" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="145" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="70" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="66" y="70" text-anchor="start" font-size="13" font-weight="600">line_no</text>
+<line x1="66" y1="72" x2="110.85" y2="72" stroke="#1b1f24" stroke-width="1"/>
+<text x="145" y="70" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="90" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="66" y="90" text-anchor="start" font-size="13" font-weight="600">product_id</text>
+<text x="145" y="90" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="66" y="110" text-anchor="start" font-size="13" font-weight="600">quantity</text>
+<text x="145" y="110" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="66" y="130" text-anchor="start" font-size="13" font-weight="600">unit_price</text>
+<text x="145" y="130" text-anchor="start" font-size="13" font-weight="400">decimal(8,2)</text>
+<g opacity="0.7">
+<text x="66" y="150" text-anchor="start" font-size="13" font-weight="400">notes?</text>
+<text x="145" y="150" text-anchor="start" font-size="13" font-weight="400">varchar(200)</text>
+</g>
+</g>
+<g transform="translate(1340 320)">
+<rect x="0" y="0" width="240" height="140" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="140" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="140" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">product</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="131" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="70" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">category_id</text>
+<text x="131" y="70" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="600">name</text>
+<text x="131" y="90" text-anchor="start" font-size="13" font-weight="400">varchar(120)</text>
+<text x="46" y="110" text-anchor="start" font-size="13" font-weight="600">price</text>
+<text x="131" y="110" text-anchor="start" font-size="13" font-weight="400">decimal(8,2)</text>
+<text x="46" y="130" text-anchor="start" font-size="13" font-weight="600">available</text>
+<text x="131" y="130" text-anchor="start" font-size="13" font-weight="400">boolean</text>
+</g>
+<g transform="translate(920 580)">
+<rect x="0" y="0" width="240" height="140" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="140" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="140" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">payment</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="120" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="70" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">order_id</text>
+<text x="120" y="70" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="600">method</text>
+<text x="120" y="90" text-anchor="start" font-size="13" font-weight="400">varchar(20)</text>
+<text x="46" y="110" text-anchor="start" font-size="13" font-weight="600">amount</text>
+<text x="120" y="110" text-anchor="start" font-size="13" font-weight="400">decimal(10,2)</text>
+<g opacity="0.7">
+<text x="46" y="130" text-anchor="start" font-size="13" font-weight="400">paid_at?</text>
+<text x="120" y="130" text-anchor="start" font-size="13" font-weight="400">timestamp</text>
+</g>
+</g>
+<g transform="translate(1340 580)">
+<rect x="0" y="0" width="260" height="100" fill="#ffffff"/>
+<rect x="0" y="0" width="260" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="260" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="56" y1="34" x2="56" y2="100" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="260" height="100" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="130" y="22" text-anchor="middle" font-size="15" font-weight="700">recipe_item</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK, FK</text>
+<text x="66" y="50" text-anchor="start" font-size="13" font-weight="600">product_id</text>
+<line x1="66" y1="52" x2="133.03" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="160" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="70" text-anchor="start" font-size="11" font-weight="700">PK, FK</text>
+<text x="66" y="70" text-anchor="start" font-size="13" font-weight="600">ingredient_id</text>
+<line x1="66" y1="72" x2="147.69" y2="72" stroke="#1b1f24" stroke-width="1"/>
+<text x="160" y="70" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="66" y="90" text-anchor="start" font-size="13" font-weight="600">quantity</text>
+<text x="160" y="90" text-anchor="start" font-size="13" font-weight="400">decimal(8,3)</text>
+</g>
+<g transform="translate(80 820)">
+<rect x="0" y="0" width="240" height="140" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="140" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="140" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">employee</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="136" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="70" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">store_id</text>
+<text x="136" y="70" text-anchor="start" font-size="13" font-weight="400">int</text>
+<g opacity="0.7">
+<text x="10" y="90" text-anchor="start" font-size="11" font-weight="700">FK</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="400">manager_id?</text>
+<text x="136" y="90" text-anchor="start" font-size="13" font-weight="400">int</text>
+</g>
+<text x="46" y="110" text-anchor="start" font-size="13" font-weight="600">name</text>
+<text x="136" y="110" text-anchor="start" font-size="13" font-weight="400">varchar(120)</text>
+<text x="46" y="130" text-anchor="start" font-size="13" font-weight="600">role</text>
+<text x="136" y="130" text-anchor="start" font-size="13" font-weight="400">varchar(40)</text>
+</g>
+<g transform="translate(500 820)">
+<rect x="0" y="0" width="240" height="140" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="140" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="140" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">store</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="120" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">name</text>
+<text x="120" y="70" text-anchor="start" font-size="13" font-weight="400">varchar(80)</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="600">address</text>
+<text x="120" y="90" text-anchor="start" font-size="13" font-weight="400">varchar(200)</text>
+<text x="46" y="110" text-anchor="start" font-size="13" font-weight="600">opens_at</text>
+<text x="120" y="110" text-anchor="start" font-size="13" font-weight="400">time</text>
+<text x="46" y="130" text-anchor="start" font-size="13" font-weight="600">closes_at</text>
+<text x="120" y="130" text-anchor="start" font-size="13" font-weight="400">time</text>
+</g>
+<g transform="translate(920 820)">
+<rect x="0" y="0" width="260" height="120" fill="#ffffff"/>
+<rect x="0" y="0" width="260" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="260" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="56" y1="34" x2="56" y2="120" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="260" height="120" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="130" y="22" text-anchor="middle" font-size="15" font-weight="700">stock</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK, FK</text>
+<text x="66" y="50" text-anchor="start" font-size="13" font-weight="600">store_id</text>
+<line x1="66" y1="52" x2="115.98" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="160" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="10" y="70" text-anchor="start" font-size="11" font-weight="700">PK, FK</text>
+<text x="66" y="70" text-anchor="start" font-size="13" font-weight="600">ingredient_id</text>
+<line x1="66" y1="72" x2="147.69" y2="72" stroke="#1b1f24" stroke-width="1"/>
+<text x="160" y="70" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="66" y="90" text-anchor="start" font-size="13" font-weight="600">on_hand</text>
+<text x="160" y="90" text-anchor="start" font-size="13" font-weight="400">decimal(10,3)</text>
+<g opacity="0.7">
+<text x="66" y="110" text-anchor="start" font-size="13" font-weight="400">reorder_at?</text>
+<text x="160" y="110" text-anchor="start" font-size="13" font-weight="400">decimal(10,3)</text>
+</g>
+</g>
+<g transform="translate(1340 820)">
+<rect x="0" y="0" width="240" height="120" fill="#ffffff"/>
+<rect x="0" y="0" width="240" height="34" fill="#dae8fc"/>
+<line x1="0" y1="34" x2="240" y2="34" stroke="#6c8ebf" stroke-width="1"/>
+<line x1="36" y1="34" x2="36" y2="120" stroke="#6c8ebf" stroke-width="1"/>
+<rect x="0" y="0" width="240" height="120" fill="none" stroke="#6c8ebf" stroke-width="1.5"/>
+<text x="120" y="22" text-anchor="middle" font-size="15" font-weight="700">ingredient</text>
+<text x="10" y="50" text-anchor="start" font-size="11" font-weight="700">PK</text>
+<text x="46" y="50" text-anchor="start" font-size="13" font-weight="600">id</text>
+<line x1="46" y1="52" x2="57.51" y2="52" stroke="#1b1f24" stroke-width="1"/>
+<text x="120" y="50" text-anchor="start" font-size="13" font-weight="400">int</text>
+<text x="46" y="70" text-anchor="start" font-size="13" font-weight="600">name</text>
+<text x="120" y="70" text-anchor="start" font-size="13" font-weight="400">varchar(80)</text>
+<text x="46" y="90" text-anchor="start" font-size="13" font-weight="600">unit</text>
+<text x="120" y="90" text-anchor="start" font-size="13" font-weight="400">varchar(10)</text>
+<g opacity="0.7">
+<text x="46" y="110" text-anchor="start" font-size="13" font-weight="400">allergen?</text>
+<text x="120" y="110" text-anchor="start" font-size="13" font-weight="400">varchar(40)</text>
+</g>
+</g>
+<path d="M320 390 L500 390" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M500 383 L489 390 L500 397 M500 390 L489 390" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="484.5" cy="390" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M329 397 L329 394.5 M329 385.5 L329 383 M320 390 L324.5 390" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="329" cy="390" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M740 400 L920 400" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M920 393 L909 400 L920 407 M920 400 L909 400 M909 393 L909 407" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M747 407 L747 393 M752 407 L752 393 M740 400 L752 400" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1340 390 L1160 390" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M1160 397 L1171 390 L1160 383 M1160 390 L1171 390" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="1175.5" cy="390" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1333 383 L1333 397 M1328 383 L1328 397 M1340 390 L1328 390" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M740 450 L824 450 Q830 450 830 456 L830 644 Q830 650 836 650 L920 650" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M920 643 L909 650 L920 657 M920 650 L909 650" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="904.5" cy="650" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M747 457 L747 443 M752 457 L752 443 M740 450 L752 450" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1460 180 L1460 320" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M1467 320 L1460 309 L1453 320 M1460 320 L1460 309 M1467 309 L1453 309" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1453 187 L1467 187 M1453 192 L1467 192 M1460 180 L1460 192" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1460 460 L1460 580" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M1467 580 L1460 569 L1453 580 M1460 580 L1460 569" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="1460" cy="564.5" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1453 467 L1467 467 M1453 472 L1467 472 M1460 460 L1460 472" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1460 820 L1460 680" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M1453 680 L1460 691 L1467 680 M1460 680 L1460 691" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="1460" cy="695.5" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1467 813 L1453 813 M1467 808 L1453 808 M1460 820 L1460 808" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1340 880 L1180 880" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M1180 887 L1191 880 L1180 873 M1180 880 L1191 880" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="1195.5" cy="880" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M1333 873 L1333 887 M1328 873 L1328 887 M1340 880 L1328 880" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M740 880 L920 880" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M920 873 L909 880 L920 887 M920 880 L909 880" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="904.5" cy="880" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M747 887 L747 873 M752 887 L752 873 M740 880 L752 880" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M620 820 L620 500" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M613 500 L620 511 L627 500 M620 500 L620 511" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="620" cy="515.5" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M627 813 L613 813 M627 808 L613 808 M620 820 L620 808" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M500 890 L320 890" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M320 897 L331 890 L320 883 M320 890 L331 890 M331 897 L331 883" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M493 883 L493 897 M488 883 L488 897 M500 890 L488 890" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M290 820 L290 796 Q290 790 296 790 L344 790 Q350 790 350 796 L350 828 Q350 834 344 834 L320 834" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M320 841 L331 834 L320 827 M320 834 L331 834" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="335.5" cy="834" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M297 811 L294.5 811 M285.5 811 L283 811 M290 820 L290 815.5" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="290" cy="811" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M200 820 L200 666 Q200 660 206 660 L554 660 Q560 660 560 654 L560 500" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M553 500 L560 511 L567 500 M560 500 L560 511" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="560" cy="515.5" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M207 811 L204.5 811 M195.5 811 L193 811 M200 820 L200 815.5" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<circle cx="200" cy="811" r="4.5" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M620 320 L620 200" fill="none" stroke="#1b1f24" stroke-width="2"/>
+<path d="M613 208 L627 208 M620 200 L620 208" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<path d="M627 320 L620 309 L613 320 M620 320 L620 309" fill="none" stroke="#1b1f24" stroke-width="1.5"/>
+<text x="410" y="381.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">places</text>
+<text x="830" y="391.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">lists</text>
+<text x="1250" y="406.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">sold as</text>
+<text x="836" y="560.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">paid by</text>
+<text x="1466" y="260.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">groups</text>
+<text x="1466" y="530.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">made from</text>
+<text x="1454" y="747.4" text-anchor="end" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">used in</text>
+<text x="1260" y="896.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">kept as</text>
+<text x="830" y="871.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">holds</text>
+<text x="614" y="737.4" text-anchor="end" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">receives</text>
+<text x="410" y="906.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">employs</text>
+<text x="342" y="781.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">manages</text>
+<text x="380" y="651.4" text-anchor="middle" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">takes</text>
+<text x="614" y="257.4" text-anchor="end" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">summed in</text>
+</svg>

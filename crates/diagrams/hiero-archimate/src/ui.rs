@@ -131,7 +131,7 @@ impl DiagramView for Archimate {
         let arrow = &connection.props;
         let mut menus = vec![ArrowMenu {
             id: "relation",
-            title: "Relationship",
+            title: "Relationship".into(),
             value: arrow.relation_type.label().to_owned(),
             preview: arrow.preview(),
             options: Relation::GROUPS
@@ -149,7 +149,7 @@ impl DiagramView for Archimate {
         if arrow.relation_type == Relation::Access {
             menus.push(ArrowMenu {
                 id: "access",
-                title: "Access",
+                title: "Access".into(),
                 value: arrow.access_type.label().to_owned(),
                 preview: access_preview(arrow.access_type),
                 options: AccessType::ALL

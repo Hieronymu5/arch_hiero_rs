@@ -443,7 +443,7 @@ impl DiagramType for Conceptual {
         let fields = hiero_core::file_check::Fields::new(at, element);
         hiero_core::perspectives::check_perspectives(&fields, true)?;
         if kind == ConceptualKind::Entity {
-            hiero_core::entity_attributes::check_attributes(&fields)?;
+            hiero_core::entity_attributes::check_attributes(&fields, false)?;
         }
         Ok(())
     }

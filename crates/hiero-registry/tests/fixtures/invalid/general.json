@@ -528,7 +528,7 @@
         "updatedAt": "2026-10-02T10:30:00.000Z"
       }
     },
-    "message": "The diagram: \u201ctype\u201d must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate."
+    "message": "The diagram: \u201ctype\u201d must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate, erd."
   },
   {
     "name": "C4 type: one of the old ones",
@@ -656,6 +656,6 @@
         "updatedAt": "2026-11-02T10:30:00.000Z"
       }
     },
-    "message": "The diagram: \u201ctype\u201d must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate."
+    "message": "The diagram: \u201ctype\u201d must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate, erd."
   }
 ]

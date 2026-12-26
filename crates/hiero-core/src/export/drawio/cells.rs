@@ -139,6 +139,9 @@ pub(super) fn element_cell(page: &Page, e: &LookElement) -> String {
         Shape::Archimate(figure) => {
             crate::archimate::drawio_cell(e, figure, (left, top), &parent, &colors.borders, weight)
         }
+        Shape::Table => {
+            crate::table::drawio_cells(e, (left, top), &parent, own_border()).join("\n")
+        }
         Shape::Section => {
             let mut style = base_style(colors, weight);
             if let Some(border) = &look.border_color {

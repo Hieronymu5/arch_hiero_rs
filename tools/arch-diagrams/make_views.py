@@ -156,12 +156,13 @@ def commits_perspective(key):
 # The crates each component's code is in, as its "Crate" perspective: (value, description).
 # The entities' come from where their types are defined, as in the entity diagrams.
 DIAGRAM_CRATES = ["hiero-conceptual", "hiero-physical", "hiero-deployed", "hiero-c4",
-                  "hiero-flowchart", "hiero-sequence", "hiero-high-level", "hiero-archimate"]
+                  "hiero-flowchart", "hiero-sequence", "hiero-high-level", "hiero-archimate",
+                  "hiero-erd"]
 CRATES = {
     "pages": ("hiero-app", "The app's pages, toolbar, and settings, in hiero-app"),
     "editor": ("hiero-editor", "The generic egui editor, in hiero-editor"),
     "engine": ("hiero-core", "Its engine, model, history, clipboard, and tags, in hiero-core"),
-    "types": ("8 diagram crates", "One crate per type, in crates/diagrams: "
+    "types": ("9 diagram crates", "One crate per type, in crates/diagrams: "
               + ", ".join(DIAGRAM_CRATES)),
     "layout": ("hiero-core", "Its layout, auto_layout, routing, arrow_path, and arrow_jumps, "
                "in hiero-core"),

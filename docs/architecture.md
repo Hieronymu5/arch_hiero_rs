@@ -34,6 +34,9 @@ crates/
                            drawio.rs (UI-free) + ui.rs
     hiero-archimate/       the ArchiMate 4 type: model.rs, rules.rs, scene.rs, drawio.rs
                            (UI-free) + ui.rs; its shapes are in hiero-core's archimate.rs
+    hiero-erd/             the Entity Relationship type: model.rs, rules.rs, scene.rs, drawio.rs
+                           (UI-free) + ui.rs; its tables and crow's feet are in hiero-core's
+                           table.rs and crows_foot.rs
   hiero-registry/          UI-free table of types (`TypeOps`) and agent edits (`EditOp`); the
                            C4 Model type (`c4_model.rs`, `c4_model_edit.rs`), which has no crate
                            of its own: its views are drawn by the C4 type, so it lives here, its
@@ -71,6 +74,8 @@ SQLite. `docs/prototype-sync.md` names the last prototype commit ported, and
   blocks in groups (which nest), and wide arrows between them.
 - `docs/diagrams/archimate.md`: the ArchiMate 4 type, ported from the prototype: elements of
   its seven domains, nested, and its eleven kinds of relationship.
+- `docs/diagrams/erd.md`: the Entity Relationship type, ported from the prototype: tables and
+  views with their attributes and keys, and relationships with crow's feet.
 - `docs/diagrams/c4-model.md`: the C4 Model type, also new: a whole Structurizr workspace kept in
   its `workspace` field, its views drawn from its model.
 - `docs/structurizr.md`: importing Structurizr workspaces and exporting to them.

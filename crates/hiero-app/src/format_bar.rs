@@ -252,7 +252,7 @@ fn arrow_menu(ui: &mut Ui, menu: &ArrowMenu) -> Option<String> {
         .align(egui::RectAlign::BOTTOM_START)
         .show(|ui| {
             if groups.len() == 1 {
-                hiero_editor::widgets::menu_heading(ui, menu.title);
+                hiero_editor::widgets::menu_heading(ui, &menu.title);
             }
             // At least as wide as the prototype's 14rem.
             chosen = hiero_editor::widgets::preview_options(ui, &menu.value, &groups, 224.0);
