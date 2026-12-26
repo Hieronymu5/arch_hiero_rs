@@ -1,5 +1,6 @@
 //! Exporting a C4 diagram to draw.io.
 
+use hiero_core::drawn_arrow::DrawnArrow;
 use hiero_core::engine::Engine;
 use hiero_core::export::drawio::{Heading, engine_to_drawio};
 use hiero_core::look::LookElement;
@@ -13,6 +14,6 @@ pub fn to_drawio(eng: &Engine<C4>, title: &str, heading: Option<&Heading>) -> St
     let elements: Vec<LookElement> = eng.layout().iter().map(|e| look_of(e, compact)).collect();
     let arrows = drawn_arrows(eng, eng.layout())
         .into_iter()
-        .map(|a| (a.id, (a.source_id, a.target_id), a.look));
+        .map(DrawnArrow::exported);
     engine_to_drawio(eng, (title, heading), &elements, arrows, &colors(), None)
 }

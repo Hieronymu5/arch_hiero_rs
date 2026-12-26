@@ -4,14 +4,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use hiero_core::arrow_path::{AnchorContext, Bendable, End};
+use hiero_core::drawn_arrow::{DrawnArrow, bend_on_outlines, draw_with_arrows, ends_of, rects_of};
 use hiero_core::engine::{Engine, Laid};
 use hiero_core::geometry::{Point, Rect};
-use hiero_core::look::{
-    ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram,
-};
-use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::routing::{ConnectionEnds, Side, route_connections_centred};
+use hiero_core::look::{ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape};
+use hiero_core::model::ElementId;
+use hiero_core::routing::{Side, route_connections_centred};
 use hiero_core::scene::Scene;
 
 use crate::lanes::is_vertical;
@@ -102,31 +100,10 @@ fn on_outline(element: Option<&Laid<Flowchart>>, side: Side, point: Point) -> Po
     }
 }
 
-/// An arrow as it's drawn.
-#[derive(Debug, Clone)]
-pub struct DrawnArrow {
-    pub id: ConnectionId,
-    pub source_id: ElementId,
-    pub target_id: ElementId,
-    pub look: ArrowLook,
-    /// Its line, and its ends as routed without corners, for bending it.
-    pub bend: Bendable,
-}
-
 /// Every arrow, between its elements' facing sides, and at a decision's points.
 pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<DrawnArrow> {
-    let rects: HashMap<ElementId, Rect> =
-        layout.iter().map(|e| (e.el.id.clone(), e.rect)).collect();
-    let ends: Vec<ConnectionEnds> = eng
-        .connections()
-        .iter()
-        .map(|c| ConnectionEnds {
-            id: c.id.clone(),
-            source_id: c.source_id.clone(),
-            target_id: c.target_id.clone(),
-            manual_offset: None,
-        })
-        .collect();
+    let rects = rects_of(layout);
+    let ends = ends_of(eng.connections());
     // A decision's arrows meet the points of its diamond, in the middle of its sides.
     let decisions: HashSet<ElementId> = layout
         .iter()
@@ -145,37 +122,14 @@ pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<
             let kinds = [source, target].map(|e| e.map(|e| e.el.kind));
             let annotation = kinds.contains(&Some(FlowchartKind::Note));
             let data = kinds.iter().flatten().any(|k| k.is_data());
-            let context = match (source, target) {
-                (Some(s), Some(t)) => {
-                    let (s, t) = ((*s).clone(), (*t).clone());
-                    Some(
-                        AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
-                            on_outline(Some(if which == End::From { &s } else { &t }), side, point)
-                        }),
-                    )
-                }
-                _ => None,
-            };
-            let bend = Bendable::new(
-                (
-                    on_outline(source, route.from_side, route.from),
-                    route.from_side,
-                ),
-                (on_outline(target, route.to_side, route.to), route.to_side),
-                context,
-                &eng.route_of(c),
-            );
-            Some(DrawnArrow {
-                id: c.id.clone(),
-                source_id: c.source_id.clone(),
-                target_id: c.target_id.clone(),
-                look: ArrowLook {
-                    from: bend.geometry.from,
-                    to: bend.geometry.to,
+            let bend = bend_on_outlines(eng, c, route, (source, target), on_outline);
+            Some(DrawnArrow::new(
+                c,
+                bend,
+                ArrowLook {
                     dashed: data && !annotation,
                     annotation,
                     label: c.props.label.clone(),
-                    geometry: bend.shown(),
                     join: Some(ArrowJoin::new(
                         &c.id,
                         &c.source_id,
@@ -184,8 +138,7 @@ pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<
                     )),
                     ..ArrowLook::default()
                 },
-                bend,
-            })
+            ))
         })
         .collect()
 }
@@ -193,18 +146,10 @@ pub fn drawn_arrows(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Vec<
 /// The diagram drawn from `layout`, such as the engine's, or one being dragged.
 pub fn scene_of(eng: &Engine<Flowchart>, layout: &[Laid<Flowchart>]) -> Scene {
     let elements = looks(layout);
-    let arrows: Vec<ArrowLook> = drawn_arrows(eng, layout)
+    let arrows = drawn_arrows(eng, layout)
         .into_iter()
-        .filter(|a| eng.draws_arrow(&a.id))
-        .map(|a| a.look)
-        .collect();
-    draw_diagram(
-        &elements,
-        &arrows,
-        eng.measure(),
-        &colors(),
-        eng.line_weight(),
-    )
+        .map(|a| (a.id, a.look));
+    draw_with_arrows(eng, &elements, arrows, &colors())
 }
 
 /// The diagram as it's stored, drawn.

@@ -7,7 +7,7 @@ use hiero_core::look::ArrowText;
 use hiero_core::model::ConnectionId;
 use hiero_core::scene::Scene;
 use hiero_editor::widgets::text_field;
-use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx, Slide};
+use hiero_editor::{ArrowLine, DiagramView, PropsCx, Slide};
 
 use crate::model::{@TYPE@, @TYPE@Arrow, LABEL_MAX};
 use crate::scene::{drawn_arrows, scene_of};
@@ -38,17 +38,7 @@ impl DiagramView for @TYPE@ {
     ) -> Vec<ArrowLine> {
         drawn_arrows(eng, layout)
             .into_iter()
-            .map(|a| ArrowLine {
-                labels: a.look.label_rects(eng.measure()),
-                bend: Some(Bend {
-                    id: a.id.clone(),
-                    line: a.bend,
-                }),
-                id: a.id,
-                from: a.look.from,
-                to: a.look.to,
-                boxes: Vec::new(),
-            })
+            .map(|a| ArrowLine::with_labels(a, eng.measure()))
             .collect()
     }
 

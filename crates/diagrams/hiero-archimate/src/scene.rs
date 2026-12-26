@@ -5,14 +5,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use hiero_core::archimate::{ArchimateFigure, ArchimateShape, edge_point};
-use hiero_core::arrow_path::{AnchorContext, Bendable, End, point_along_polyline};
+use hiero_core::arrow_path::{Bendable, point_along_polyline};
+use hiero_core::drawn_arrow::{DrawnArrow, bend_on_outlines, draw_with_arrows, ends_of, rects_of};
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
-use hiero_core::geometry::{Point, Rect, round2};
-use hiero_core::look::{
-    ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, Shape, draw_diagram,
-};
-use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::routing::{ConnectionEnds, Side, route_connections_centred};
+use hiero_core::geometry::{Point, round2};
+use hiero_core::look::{ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, Shape};
+use hiero_core::model::ElementId;
+use hiero_core::routing::{Side, route_connections_centred};
 use hiero_core::scene::Scene;
 
 use crate::model::{Archimate, ArchimateKind, LINES, LineStyle};
@@ -92,37 +91,15 @@ fn on_outline(element: Option<&Laid<Archimate>>, side: Side, point: Point) -> Po
     }
 }
 
-/// A relationship as it's drawn.
-#[derive(Debug, Clone)]
-pub struct DrawnArrow {
-    pub id: ConnectionId,
-    pub source_id: ElementId,
-    pub target_id: ElementId,
-    pub look: ArrowLook,
-    /// Its line, and its ends as routed without corners, for bending it.
-    pub bend: Bendable,
-}
-
 /// Every relationship: between its elements' facing sides, or, for one on another
 /// relationship, from its element to the middle of that one's line, so the two meet in a T.
 pub fn drawn_arrows(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<DrawnArrow> {
-    let rects: std::collections::HashMap<ElementId, Rect> =
-        layout.iter().map(|e| (e.el.id.clone(), e.rect)).collect();
+    let rects = rects_of(layout);
     let by_id: BTreeMap<&ElementId, &Laid<Archimate>> =
         layout.iter().map(|e| (&e.el.id, e)).collect();
     let between_elements =
         |c: &&Conn<Archimate>| by_id.contains_key(&c.source_id) && by_id.contains_key(&c.target_id);
-    let ends: Vec<ConnectionEnds> = eng
-        .connections()
-        .iter()
-        .filter(between_elements)
-        .map(|c| ConnectionEnds {
-            id: c.id.clone(),
-            source_id: c.source_id.clone(),
-            target_id: c.target_id.clone(),
-            manual_offset: None,
-        })
-        .collect();
+    let ends = ends_of(eng.connections().iter().filter(between_elements));
     let routes = route_connections_centred(&rects, &ends, &std::collections::HashSet::new());
     let mut drawn: BTreeMap<String, DrawnArrow> = BTreeMap::new();
     for c in eng.connections().iter().filter(between_elements) {
@@ -130,21 +107,7 @@ pub fn drawn_arrows(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<
             continue;
         };
         let (s, t) = (by_id[&c.source_id], by_id[&c.target_id]);
-        let context = {
-            let (s, t) = (s.clone(), t.clone());
-            AnchorContext::new(s.rect, t.rect).resolving(move |which, side, point| {
-                on_outline(Some(if which == End::From { &s } else { &t }), side, point)
-            })
-        };
-        let bend = Bendable::new(
-            (
-                on_outline(Some(s), route.from_side, route.from),
-                route.from_side,
-            ),
-            (on_outline(Some(t), route.to_side, route.to), route.to_side),
-            Some(context),
-            &eng.route_of(c),
-        );
+        let bend = bend_on_outlines(eng, c, route, (Some(s), Some(t)), on_outline);
         drawn.insert(c.id.0.clone(), drawn_arrow(eng, c, bend));
     }
     // Then those on another relationship, which has its line by now.
@@ -180,18 +143,14 @@ pub fn drawn_arrows(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Vec<
 /// A relationship as drawn along `bend`.
 fn drawn_arrow(eng: &Engine<Archimate>, c: &Conn<Archimate>, bend: Bendable) -> DrawnArrow {
     let (style, start, end) = c.props.visual();
-    DrawnArrow {
-        id: c.id.clone(),
-        source_id: c.source_id.clone(),
-        target_id: c.target_id.clone(),
-        look: ArrowLook {
-            from: bend.geometry.from,
-            to: bend.geometry.to,
+    DrawnArrow::new(
+        c,
+        bend,
+        ArrowLook {
             dashed: style == LineStyle::Dashed,
             dotted: style == LineStyle::Dotted,
             label: c.props.shown_label(),
             label_position: Some(eng.label_position_of(c, LabelPart::Label).unwrap_or(50)),
-            geometry: bend.shown(),
             ends: Some((start, end)),
             end_texts: (
                 c.props.source_multiplicity.clone(),
@@ -208,8 +167,7 @@ fn drawn_arrow(eng: &Engine<Archimate>, c: &Conn<Archimate>, bend: Bendable) -> 
             )),
             ..ArrowLook::default()
         },
-        bend,
-    }
+    )
 }
 
 /// Where a relationship ends on the line through `points`: halfway along it, wherever the
@@ -264,18 +222,10 @@ fn element_anchor(element: &Laid<Archimate>, toward: Point) -> (Point, Side) {
 /// The diagram drawn from `layout`, such as the engine's, or one being dragged.
 pub fn scene_of(eng: &Engine<Archimate>, layout: &[Laid<Archimate>]) -> Scene {
     let elements = looks(eng, layout);
-    let arrows: Vec<ArrowLook> = drawn_arrows(eng, layout)
+    let arrows = drawn_arrows(eng, layout)
         .into_iter()
-        .filter(|a| eng.draws_arrow(&a.id))
-        .map(|a| a.look)
-        .collect();
-    draw_diagram(
-        &elements,
-        &arrows,
-        eng.measure(),
-        &colors(),
-        eng.line_weight(),
-    )
+        .map(|a| (a.id, a.look));
+    draw_with_arrows(eng, &elements, arrows, &colors())
 }
 
 pub fn scene(eng: &Engine<Archimate>) -> Scene {

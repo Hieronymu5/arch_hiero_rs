@@ -13,7 +13,7 @@ use hiero_editor::formatting::{
     ArrowChoice, ArrowFormatting, ArrowMenu, ElementFormatting, Format,
 };
 use hiero_editor::widgets::{self, text_field};
-use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
+use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
 use crate::model::{
     AccessType, Archimate, ArchimateArrow, ArchimateKind, INFLUENCE_MAX, JunctionType, LABEL_MAX,
@@ -224,17 +224,7 @@ impl DiagramView for Archimate {
     ) -> Vec<ArrowLine> {
         drawn_arrows(eng, layout)
             .into_iter()
-            .map(|a| ArrowLine {
-                bend: Some(Bend {
-                    id: a.id.clone(),
-                    line: a.bend,
-                }),
-                id: a.id,
-                from: a.look.from,
-                to: a.look.to,
-                boxes: Vec::new(),
-                labels: Vec::new(),
-            })
+            .map(ArrowLine::plain)
             .collect()
     }
 

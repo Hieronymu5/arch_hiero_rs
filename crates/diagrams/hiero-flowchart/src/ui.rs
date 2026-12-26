@@ -9,7 +9,7 @@ use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format, TextAlign};
 use hiero_editor::widgets::{self, text_field};
-use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
+use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
 use crate::model::{
     CONNECTOR_NAME_MAX, FlowColor, Flowchart, FlowchartKind, LABEL_MAX, NameAlign, Orientation,
@@ -117,17 +117,7 @@ impl DiagramView for Flowchart {
     ) -> Vec<ArrowLine> {
         drawn_arrows(eng, layout)
             .into_iter()
-            .map(|a| ArrowLine {
-                bend: Some(Bend {
-                    id: a.id.clone(),
-                    line: a.bend,
-                }),
-                id: a.id,
-                from: a.look.from,
-                to: a.look.to,
-                boxes: Vec::new(),
-                labels: Vec::new(),
-            })
+            .map(ArrowLine::plain)
             .collect()
     }
 

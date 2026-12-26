@@ -2,6 +2,7 @@ use super::*;
 use crate::drawio::to_drawio;
 use crate::model::PERSON_SIZE;
 use hiero_core::export::svg::scene_to_svg;
+use hiero_core::model::ConnectionId;
 use hiero_core::model::NoColors;
 use hiero_core::text::EstimateText;
 

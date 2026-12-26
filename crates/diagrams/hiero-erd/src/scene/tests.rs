@@ -116,9 +116,9 @@ fn a_curved_loop_keeps_its_corner_in_draw_io() {
     ]));
     // 30 px out from the table's top right corner, before draw.io's own offset.
     let table = e.laid(&"order".into()).unwrap().rect;
-    let a = drawn(&e, "a");
+    let (a, corner) = drawn_with_corners(&e, e.layout()).remove(0);
     assert_eq!(
-        a.corner,
+        corner,
         Some(Point::new(table.right() + 30.0, table.y - 30.0))
     );
     assert!(a.bend.geometry.vertices.is_empty());

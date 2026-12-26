@@ -1,5 +1,6 @@
 //! Exporting an ArchiMate 4 diagram to draw.io.
 
+use hiero_core::drawn_arrow::DrawnArrow;
 use hiero_core::engine::Engine;
 use hiero_core::export::drawio::{Heading, engine_to_drawio};
 
@@ -11,6 +12,6 @@ pub fn to_drawio(eng: &Engine<Archimate>, title: &str, heading: Option<&Heading>
     let elements = looks(eng, eng.layout());
     let arrows = drawn_arrows(eng, eng.layout())
         .into_iter()
-        .map(|a| (a.id, (a.source_id, a.target_id), a.look));
+        .map(DrawnArrow::exported);
     engine_to_drawio(eng, (title, heading), &elements, arrows, &colors(), None)
 }

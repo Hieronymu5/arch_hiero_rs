@@ -39,6 +39,8 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 - `arrow_style.rs`: generic arrow end markers (`RelationEnd`), line previews (`LinePreview`),
   and end-text placement (`end_text_at`, `end_nodes`).
 - `routing.rs`: where arrows run (`route_connections`).
+- `drawn_arrow.rs`: what types do alike to draw theirs (`DrawnArrow`, `bend_on_outlines`,
+  `draw_with_arrows`); `ArrowLine::plain` and `with_labels` in the editor make them pickable.
 - `arrow_labels.rs`: where what's on them goes: labels, payload icons, tags, return arrows, and
   connector and transformation boxes.
 - `arrow_jumps.rs`: hops where lines cross (`crossings`, `jumped_pieces`).

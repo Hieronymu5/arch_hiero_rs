@@ -3,6 +3,7 @@
 
 use egui::{Pos2, Ui};
 use hiero_core::arrow_path::Bendable;
+use hiero_core::drawn_arrow::DrawnArrow;
 use hiero_core::engine::{Conn, DiagramType, Dir, El, Engine, LabelPart, Laid};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LegendBeside, Stamp};
@@ -10,6 +11,7 @@ use hiero_core::look::{ArrowText, link_mark_corner};
 use hiero_core::model::{ConnectionId, KindInfo};
 use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene};
+use hiero_core::text::MeasureText;
 
 use super::PropsCx;
 use crate::formatting::{ArrowFormatting, ElementFormatting, Format};
@@ -39,6 +41,30 @@ pub struct Bend {
 }
 
 impl ArrowLine {
+    /// `arrow`'s line, to select and bend it by.
+    pub fn plain(arrow: DrawnArrow) -> Self {
+        Self {
+            bend: Some(Bend {
+                id: arrow.id.clone(),
+                line: arrow.bend,
+            }),
+            id: arrow.id,
+            from: arrow.look.from,
+            to: arrow.look.to,
+            boxes: Vec::new(),
+            labels: Vec::new(),
+        }
+    }
+
+    /// `arrow`'s line, and its labels to drag along it.
+    pub fn with_labels(arrow: DrawnArrow, measure: &dyn MeasureText) -> Self {
+        let labels = arrow.look.label_rects(measure);
+        Self {
+            labels,
+            ..Self::plain(arrow)
+        }
+    }
+
     /// Points along the line, from its start to its end.
     pub fn points(&self) -> Vec<Point> {
         self.bend.as_ref().map_or_else(
@@ -313,7 +339,7 @@ pub trait DiagramView: DiagramType {
 /// Where each arrow's texts are drawn, for `DiagramView::arrow_texts`, from the arrows as drawn.
 pub fn texts_of<'a>(
     arrows: impl IntoIterator<Item = (&'a ConnectionId, &'a hiero_core::look::ArrowLook)>,
-    measure: &dyn hiero_core::text::MeasureText,
+    measure: &dyn MeasureText,
 ) -> Vec<(ConnectionId, ArrowText, Rect)> {
     arrows
         .into_iter()

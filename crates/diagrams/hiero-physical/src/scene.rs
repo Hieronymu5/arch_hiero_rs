@@ -10,15 +10,16 @@ use hiero_core::arrow_path::{
     point_along_polyline, polyline_length,
 };
 use hiero_core::color::{black_or_white, border_for, readable_text};
+use hiero_core::drawn_arrow::{draw_with_arrows, ends_of};
 use hiero_core::engine::{Engine, LabelPart, Laid};
 use hiero_core::figures::{PhysicalFigure, figure_rect};
 use hiero_core::geometry::{Point, Rect, round2};
 use hiero_core::look::{
-    ArrowJoin, ArrowLook, ArrowTag, DiagramColors, Look, LookElement, NameAt, Shape, draw_diagram,
-    draw_element, figure_badge_rect, figure_name_bottom, physical_figure_bounds,
+    ArrowJoin, ArrowLook, ArrowTag, DiagramColors, Look, LookElement, NameAt, Shape, draw_element,
+    figure_badge_rect, figure_name_bottom, physical_figure_bounds,
 };
 use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::routing::{ConnectionEnds, Route, Side, route_connections};
+use hiero_core::routing::{Route, Side, route_connections};
 use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};
 
@@ -251,17 +252,11 @@ pub fn drawn_arrows(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Vec<Dr
     let drawn_by = reverses(eng);
     let reverse_of: HashMap<&ConnectionId, &ConnectionId> =
         drawn_by.iter().map(|(c, d)| (d, c)).collect();
-    let ends: Vec<ConnectionEnds> = eng
-        .connections()
-        .iter()
-        .filter(|c| !drawn_by.contains_key(&c.id))
-        .map(|c| ConnectionEnds {
-            id: c.id.clone(),
-            source_id: c.source_id.clone(),
-            target_id: c.target_id.clone(),
-            manual_offset: None,
-        })
-        .collect();
+    let ends = ends_of(
+        eng.connections()
+            .iter()
+            .filter(|c| !drawn_by.contains_key(&c.id)),
+    );
     let routes = route_connections(&rects, &ends);
     let colors = eng.colors();
     let measure = eng.measure();
@@ -561,14 +556,10 @@ pub fn scene_of(eng: &Engine<Physical>, layout: &[Laid<Physical>]) -> Scene {
     let elements: Vec<LookElement> = layout.iter().map(|e| look_of(eng, e)).collect();
     let drawn = drawn_arrows(eng, layout);
     let firewalls = edge_firewalls(eng, layout, &drawn);
-    let arrows: Vec<ArrowLook> = drawn
-        .into_iter()
-        .filter(|a| eng.draws_arrow(&a.id))
-        .map(|a| a.look)
-        .collect();
+    let arrows = drawn.into_iter().map(|a| (a.id, a.look));
     let colors = base_colors(eng);
     let weight = eng.line_weight();
-    let mut scene = draw_diagram(&elements, &arrows, eng.measure(), &colors, weight);
+    let mut scene = draw_with_arrows(eng, &elements, arrows, &colors);
     for firewall in &firewalls {
         scene
             .nodes

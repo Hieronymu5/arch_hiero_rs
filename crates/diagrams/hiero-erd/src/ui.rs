@@ -11,7 +11,7 @@ use hiero_core::scene::{Node, Paint, Scene};
 use hiero_editor::attributes_field::attributes_field;
 use hiero_editor::formatting::{ArrowChoice, ArrowFormatting, ArrowMenu, Format};
 use hiero_editor::widgets::{self, text_field};
-use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx, Slide};
+use hiero_editor::{ArrowLine, DiagramView, PropsCx, Slide};
 
 use crate::model::{Erd, ErdKind, LABEL_MAX, Relationship};
 use crate::rules::{arrow_title, normalized_arrow};
@@ -164,18 +164,7 @@ impl DiagramView for Erd {
     ) -> Vec<ArrowLine> {
         drawn_arrows(eng, layout)
             .into_iter()
-            .map(|a| ArrowLine {
-                // Its text, to drag along it.
-                labels: a.look.label_rects(eng.measure()),
-                bend: Some(Bend {
-                    id: a.id.clone(),
-                    line: a.bend,
-                }),
-                id: a.id,
-                from: a.look.from,
-                to: a.look.to,
-                boxes: Vec::new(),
-            })
+            .map(|a| ArrowLine::with_labels(a, eng.measure()))
             .collect()
     }
 

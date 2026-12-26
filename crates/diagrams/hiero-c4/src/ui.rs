@@ -9,7 +9,7 @@ use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
 use hiero_editor::widgets::{self, text_field};
-use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
+use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
 use hiero_core::count::InstanceCount;
 
@@ -106,18 +106,7 @@ impl DiagramView for C4 {
     ) -> Vec<ArrowLine> {
         drawn_arrows(eng, layout)
             .into_iter()
-            .map(|a| ArrowLine {
-                bend: Some(Bend {
-                    id: a.id.clone(),
-                    line: a.bend,
-                }),
-                id: a.id,
-                from: a.look.from,
-                to: a.look.to,
-                boxes: Vec::new(),
-                // Its caption, to drag along it.
-                labels: a.look.label_rects(eng.measure()),
-            })
+            .map(|a| ArrowLine::with_labels(a, eng.measure()))
             .collect()
     }
 

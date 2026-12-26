@@ -15,6 +15,7 @@ pub mod color_schemes;
 pub mod count;
 pub mod crows_foot;
 pub mod dark;
+pub mod drawn_arrow;
 pub mod engine;
 pub mod entity_attributes;
 pub mod export;

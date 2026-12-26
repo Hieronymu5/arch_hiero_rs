@@ -12,6 +12,7 @@ use hiero_core::arrow_path::{
     point_along_polyline,
 };
 use hiero_core::color::{border_for, readable_text};
+use hiero_core::drawn_arrow::draw_with_arrows;
 use hiero_core::engine::{Engine, LabelPart, Laid};
 use hiero_core::export::drawio::{Legend, LegendBeside, LegendLine, Stamp, Swatch};
 use hiero_core::figures::cloud_edge_point;
@@ -20,7 +21,6 @@ use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LEGEND_GAP, LEGEND_WIDTH};
 use hiero_core::look::{
     ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, NameAt, Shape, component_name_bottom,
-    draw_diagram,
 };
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::name_size::description_size;
@@ -558,18 +558,10 @@ pub fn scene_of(
     moving: Option<(&ConnectionId, f64)>,
 ) -> Scene {
     let elements: Vec<LookElement> = layout.iter().map(|e| look_of(eng, e)).collect();
-    let arrows: Vec<ArrowLook> = drawn_arrows(eng, layout, moving)
+    let arrows = drawn_arrows(eng, layout, moving)
         .into_iter()
-        .filter(|a| eng.draws_arrow(&a.id))
-        .map(|a| a.look)
-        .collect();
-    draw_diagram(
-        &elements,
-        &arrows,
-        eng.measure(),
-        eng.colors(),
-        eng.line_weight(),
-    )
+        .map(|a| (a.id, a.look));
+    draw_with_arrows(eng, &elements, arrows, eng.colors())
 }
 
 /// The diagram as it's stored, drawn.

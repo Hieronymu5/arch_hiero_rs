@@ -9,11 +9,12 @@ use hiero_core::arrow_path::{
     build_arrow_geometry,
 };
 use hiero_core::arrow_style::RelationEnd;
+use hiero_core::drawn_arrow::{DrawnArrow, draw_with_arrows, ends_of, rects_of};
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
 use hiero_core::geometry::{Point, Rect};
-use hiero_core::look::{ArrowLook, DiagramColors, Look, LookElement, Shape, TEXT, draw_diagram};
+use hiero_core::look::{ArrowLook, DiagramColors, Look, LookElement, Shape, TEXT};
 use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::routing::{ConnectionEnds, Route, Side, route_connections};
+use hiero_core::routing::{Route, Side, route_connections};
 use hiero_core::scene::Scene;
 
 use crate::model::{Erd, Relationship};
@@ -203,33 +204,20 @@ fn parallel_bends<'a>(
     bends
 }
 
-/// A relationship as it's drawn.
-#[derive(Debug, Clone)]
-pub struct DrawnArrow {
-    pub id: ConnectionId,
-    pub source_id: ElementId,
-    pub target_id: ElementId,
-    pub look: ArrowLook,
-    /// Its line, and its ends as routed without corners, for bending it.
-    pub bend: Bendable,
-    /// The corner a table's relationship to itself goes round of its own accord.
-    pub corner: Option<Point>,
-}
-
 /// Every relationship whose tables are laid out.
 pub fn drawn_arrows(eng: &Engine<Erd>, layout: &[Laid<Erd>]) -> Vec<DrawnArrow> {
-    let rects: HashMap<ElementId, Rect> =
-        layout.iter().map(|e| (e.el.id.clone(), e.rect)).collect();
-    let ends: Vec<ConnectionEnds> = eng
-        .connections()
-        .iter()
-        .map(|c| ConnectionEnds {
-            id: c.id.clone(),
-            source_id: c.source_id.clone(),
-            target_id: c.target_id.clone(),
-            manual_offset: None,
-        })
-        .collect();
+    let drawn = drawn_with_corners(eng, layout);
+    drawn.into_iter().map(|(arrow, _)| arrow).collect()
+}
+
+/// Every relationship whose tables are laid out, a table's to itself with the corner it goes
+/// round of its own accord.
+pub fn drawn_with_corners(
+    eng: &Engine<Erd>,
+    layout: &[Laid<Erd>],
+) -> Vec<(DrawnArrow, Option<Point>)> {
+    let rects = rects_of(layout);
+    let ends = ends_of(eng.connections());
     let routes = route_connections(&rects, &ends);
     let bends = parallel_bends(eng.connections(), &routes);
     let mut loops: HashMap<&ElementId, usize> = HashMap::new();
@@ -241,10 +229,7 @@ pub fn drawn_arrows(eng: &Engine<Erd>, layout: &[Laid<Erd>]) -> Vec<DrawnArrow> 
                 let index = loops.entry(&c.source_id).or_default();
                 let (bend, corner) = self_relationship(&c.props, source, *index);
                 *index += 1;
-                return Some(DrawnArrow {
-                    corner,
-                    ..drawn_arrow(eng, c, bend)
-                });
+                return Some((drawn_arrow(eng, c, bend), corner));
             }
             let route = routes.get(&c.id)?;
             let mut bend = Bendable::new(
@@ -265,7 +250,7 @@ pub fn drawn_arrows(eng: &Engine<Erd>, layout: &[Laid<Erd>]) -> Vec<DrawnArrow> 
                     None,
                 ));
             }
-            Some(drawn_arrow(eng, c, bend))
+            Some((drawn_arrow(eng, c, bend), None))
         })
         .collect()
 }
@@ -273,42 +258,28 @@ pub fn drawn_arrows(eng: &Engine<Erd>, layout: &[Laid<Erd>]) -> Vec<DrawnArrow> 
 /// A relationship as drawn along `bend`.
 fn drawn_arrow(eng: &Engine<Erd>, c: &Conn<Erd>, bend: Bendable) -> DrawnArrow {
     let foot = |cardinality| Some(RelationEnd::CrowsFoot(cardinality));
-    DrawnArrow {
-        id: c.id.clone(),
-        source_id: c.source_id.clone(),
-        target_id: c.target_id.clone(),
-        look: ArrowLook {
-            from: bend.geometry.from,
-            to: bend.geometry.to,
+    DrawnArrow::new(
+        c,
+        bend,
+        ArrowLook {
             label: c.props.label.clone(),
             label_position: Some(eng.label_position_of(c, LabelPart::Label).unwrap_or(50)),
-            geometry: bend.shown(),
             ends: Some((
                 foot(c.props.source_cardinality),
                 foot(c.props.target_cardinality),
             )),
             ..ArrowLook::default()
         },
-        bend,
-        corner: None,
-    }
+    )
 }
 
 /// The diagram drawn from `layout`, such as the engine's, or one being dragged.
 pub fn scene_of(eng: &Engine<Erd>, layout: &[Laid<Erd>]) -> Scene {
     let elements: Vec<LookElement> = layout.iter().map(look_of).collect();
-    let arrows: Vec<ArrowLook> = drawn_arrows(eng, layout)
+    let arrows = drawn_arrows(eng, layout)
         .into_iter()
-        .filter(|a| eng.draws_arrow(&a.id))
-        .map(|a| a.look)
-        .collect();
-    draw_diagram(
-        &elements,
-        &arrows,
-        eng.measure(),
-        &colors(),
-        eng.line_weight(),
-    )
+        .map(|a| (a.id, a.look));
+    draw_with_arrows(eng, &elements, arrows, &colors())
 }
 
 pub fn scene(eng: &Engine<Erd>) -> Scene {
