@@ -1,0 +1,54 @@
+//! The type's rules: what's allowed, and how elements and arrows are stored and checked.
+
+use hiero_core::engine::{DiagramType, El, MovableLabel, validate_label, validate_length};
+use hiero_core::file_check::{Field, FieldRule, LABEL_POSITION_FIELD};
+use hiero_core::model::{DiagramTypeId, KindInfo, NoColors};
+
+use crate::model::{@TYPE@, @TYPE@Arrow, @TYPE@Kind, @TYPE@Props, LABEL_MAX, PALETTE};
+
+const ARROW_FIELDS: &[Field] = &[
+    Field {
+        key: "label",
+        rule: FieldRule::Text {
+            name: "Label",
+            max: LABEL_MAX,
+        },
+    },
+    LABEL_POSITION_FIELD,
+];
+
+impl DiagramType for @TYPE@ {
+    const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
+    const ID: DiagramTypeId = DiagramTypeId::@TYPE@;
+    type Kind = @TYPE@Kind;
+    type Props = @TYPE@Props;
+    type Arrow = @TYPE@Arrow;
+    type Colors = NoColors;
+
+    const ARROW_FIELDS: &'static [Field] = ARROW_FIELDS;
+
+    hiero_core::arrow_route_methods!(@TYPE@Arrow);
+
+    hiero_core::arrow_label_position_methods!(@TYPE@Arrow);
+
+    fn palette() -> &'static [KindInfo<@TYPE@Kind>] {
+        &PALETTE
+    }
+
+    fn file_fields(_kind: @TYPE@Kind) -> &'static [Field] {
+        &[]
+    }
+
+    fn movable_labels(arrow: &@TYPE@Arrow) -> Vec<MovableLabel> {
+        MovableLabel::caption(arrow.label.is_some())
+    }
+
+    fn validate_element(element: &El<Self>) -> Result<(), String> {
+        validate_label(&element.label)
+    }
+
+    fn validate_arrow(arrow: &@TYPE@Arrow) -> Result<(), String> {
+        let label = arrow.label.as_deref().unwrap_or_default();
+        validate_length("Label", label, LABEL_MAX)
+    }
+}

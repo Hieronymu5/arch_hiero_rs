@@ -1,0 +1,61 @@
+//! The type, its kinds of element, and what they and its arrows have.
+
+use hiero_core::arrow_path::{ConnectionAnchor, Routing};
+use hiero_core::geometry::{Point, Size};
+use hiero_core::model::{KindInfo, Resizable};
+use serde::{Deserialize, Serialize};
+
+/// The @LABEL@ diagram type.
+pub struct @TYPE@;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum @TYPE@Kind {
+    Box,
+}
+
+/// The most characters an arrow's label can have.
+pub const LABEL_MAX: usize = 40;
+
+/// What an element has beyond the common fields.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct @TYPE@Props {}
+
+/// An arrow: its label and its line.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct @TYPE@Arrow {
+    /// Shown along the line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label: Option<String>,
+    /// How the line is shaped. Unset means straight.
+    #[serde(default, skip_serializing_if = "Routing::is_straight")]
+    pub routing: Routing,
+    /// The corners the line passes through, set by hand, in canvas pixels, from its start.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub vertices: Vec<Point>,
+    /// Where its start was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_anchor: Option<ConnectionAnchor>,
+    /// Where its end was moved to on its element's border. Unset means where it's routed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub target_anchor: Option<ConnectionAnchor>,
+    /// How far along the line its label has been moved; unset, the middle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub label_position: Option<u8>,
+}
+
+pub static PALETTE: [KindInfo<@TYPE@Kind>; 1] = [KindInfo {
+    size: Some(Size::new(160.0, 80.0)),
+    connects_to: &[@TYPE@Kind::Box],
+    resizable: Resizable::Both,
+    ..KindInfo::new(@TYPE@Kind::Box, "Box")
+}];
+
+/// What agents can put in an element's and an arrow's `props`.
+pub const PROPS_DOC: &str = concat!(
+    "Elements have no props. ",
+    "Arrow props: {label (≤ 40, shown along the line), labelPosition (0–100 along the line; omit for the middle)}. ",
+    hiero_core::arrow_routing_doc!(),
+);

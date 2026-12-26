@@ -7,6 +7,7 @@ import sys
 import uuid
 import zipfile
 from datetime import datetime, timezone
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("entity_views", os.path.join(HERE, "entity_views.py"))
@@ -155,14 +156,13 @@ def commits_perspective(key):
 
 # The crates each component's code is in, as its "Crate" perspective: (value, description).
 # The entities' come from where their types are defined, as in the entity diagrams.
-DIAGRAM_CRATES = ["hiero-conceptual", "hiero-physical", "hiero-deployed", "hiero-c4",
-                  "hiero-flowchart", "hiero-sequence", "hiero-high-level", "hiero-archimate",
-                  "hiero-erd"]
+DIAGRAM_CRATES = sorted(p.name for p in (Path(__file__).resolve().parents[2]
+                                         / "crates" / "diagrams").iterdir() if p.is_dir())
 CRATES = {
     "pages": ("hiero-app", "The app's pages, toolbar, and settings, in hiero-app"),
     "editor": ("hiero-editor", "The generic egui editor, in hiero-editor"),
     "engine": ("hiero-core", "Its engine, model, history, clipboard, and tags, in hiero-core"),
-    "types": ("9 diagram crates", "One crate per type, in crates/diagrams: "
+    "types": (f"{len(DIAGRAM_CRATES)} diagram crates", "One crate per type, in crates/diagrams: "
               + ", ".join(DIAGRAM_CRATES)),
     "layout": ("hiero-core", "Its layout, auto_layout, routing, arrow_path, and arrow_jumps, "
                "in hiero-core"),

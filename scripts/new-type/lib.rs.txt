@@ -1,0 +1,21 @@
+//! @LABEL@ diagrams. See `docs/diagrams/@ID@.md`.
+
+pub mod drawio;
+pub mod model;
+pub mod rules;
+pub mod scene;
+#[cfg(feature = "ui")]
+pub mod ui;
+
+pub use model::{@TYPE@, @TYPE@Arrow, @TYPE@Kind, @TYPE@Props};
+
+/// The editor's instructions, shown above the canvas: the main ways to add, move, edit,
+/// connect, select, and scroll, one per line.
+pub const HELP: &str = concat!(
+    "• Drag an element onto the canvas, or select it to add it. Or press its number, shown beside it in the palette, to add it where the pointer is.\n",
+    "• Drag from the round handle on the selected element onto another to draw an arrow. Double-click an arrow to type its label.\n",
+    "• Drag an element, or use the arrow keys, to move it. Resize it with its handles.\n",
+    "• Double-click an element's name, or press F2, to type it in place. Press Enter to edit it, and Delete to remove it.\n",
+    "• Drag an empty part of the canvas to draw a box around elements and select them, holding Shift, Ctrl, or Cmd to add them to the selection.\n",
+    "• Drag with the right or middle mouse button, or scroll (with Shift to scroll sideways), to move around. Scroll with Cmd or Ctrl held, or pinch on a trackpad, to zoom.",
+);

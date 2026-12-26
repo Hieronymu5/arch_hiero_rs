@@ -129,3 +129,8 @@ debug = "line-tables-only"
 [profile.dev.package."*"]
 opt-level = 2
 debug = false
+
+# The layout and routing are slow enough unoptimized to hold up the tests, and the app's debug
+# builds. Overflow and debug assertions stay on.
+[profile.dev.package.hiero-core]
+opt-level = 1

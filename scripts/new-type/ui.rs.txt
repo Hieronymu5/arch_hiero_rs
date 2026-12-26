@@ -1,0 +1,91 @@
+//! The type's properties panels and its place in the shared editor.
+
+use egui::Ui;
+use hiero_core::engine::{Conn, Engine, Laid, validate_length};
+use hiero_core::geometry::Rect;
+use hiero_core::look::ArrowText;
+use hiero_core::model::ConnectionId;
+use hiero_core::scene::Scene;
+use hiero_editor::widgets::text_field;
+use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx, Slide};
+
+use crate::model::{@TYPE@, @TYPE@Arrow, LABEL_MAX};
+use crate::scene::{drawn_arrows, scene_of};
+
+impl DiagramView for @TYPE@ {
+    const HELP: &'static str = crate::HELP;
+
+    fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {
+        scene_of(eng, layout)
+    }
+
+    const ARROW_TEXT_WRAPS: bool = true;
+
+    hiero_editor::arrow_text_methods!(@TYPE@Arrow, label, Label);
+
+    fn arrow_texts(
+        eng: &Engine<Self>,
+        layout: &[Laid<Self>],
+    ) -> Vec<(ConnectionId, ArrowText, Rect)> {
+        let arrows = drawn_arrows(eng, layout);
+        hiero_editor::texts_of(arrows.iter().map(|a| (&a.id, &a.look)), eng.measure())
+    }
+
+    fn arrow_lines(
+        eng: &Engine<Self>,
+        layout: &[Laid<Self>],
+        _slide: Option<Slide<'_>>,
+    ) -> Vec<ArrowLine> {
+        drawn_arrows(eng, layout)
+            .into_iter()
+            .map(|a| ArrowLine {
+                labels: a.look.label_rects(eng.measure()),
+                bend: Some(Bend {
+                    id: a.id.clone(),
+                    line: a.bend,
+                }),
+                id: a.id,
+                from: a.look.from,
+                to: a.look.to,
+                boxes: Vec::new(),
+            })
+            .collect()
+    }
+
+    fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {
+        let mut with = element.el.clone();
+        if cx.name_field(ui, element, &mut with) {
+            cx.commit(element, with, None, "label");
+        }
+    }
+
+    fn arrow_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, connection: &Conn<Self>) {
+        let id = connection.id.clone();
+        let label = connection.props.label.as_deref().unwrap_or_default();
+        let field = cx.arrow_field_id(&id, "label");
+        if let Some(text) = text_field(ui, field, "Label", label, true, |t| {
+            validate_length("Label", t, LABEL_MAX)
+        }) {
+            let arrow = Self::with_arrow_text(&connection.props, ArrowText::Label, &text);
+            if arrow != connection.props {
+                cx.apply(Some(format!("{id}:label")), move |eng| {
+                    eng.set_connection_props(&id, arrow);
+                });
+            }
+        }
+        cx.routing_field(ui, connection);
+    }
+
+    fn arrow_title(
+        _eng: &Engine<Self>,
+        connection: &Conn<Self>,
+        outgoing: bool,
+        other: &str,
+    ) -> String {
+        let title = format!("{} {other}", if outgoing { "To" } else { "From" });
+        match &connection.props.label {
+            Some(label) => format!("{title} ({label})"),
+            None => title,
+        }
+    }
+}

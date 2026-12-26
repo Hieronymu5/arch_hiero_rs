@@ -1,0 +1,19 @@
+# @LABEL@ diagram
+
+**Type id:** `@ID@` · **Has arrows:** yes · **Custom colors:** no · **Line weight:** medium by default
+**Rust crate:** `crates/diagrams/@CRATE@`
+
+TODO: what it shows.
+
+## Elements
+
+TODO: each kind's size, colours, and what it holds and connects to.
+
+## Arrows
+
+TODO: what they mean, and what they can have.
+
+## Data
+
+What `props` hold is in
+[the generated reference](../../.agents/skills/arch-hiero-app/references/types/@ID@.md).

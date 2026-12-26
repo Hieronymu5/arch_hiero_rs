@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs every check CI runs, printing only what fails and a one-line summary.
 #
-#   scripts/check.sh            fmt (fixing), clippy, tests, no-UI tests, dependency rules
+#   scripts/check.sh            fmt (fixing), file sizes, clippy, tests, no-UI tests,
+#                               dependency rules
 #   scripts/check.sh --quick    fmt, clippy, and the workspace tests only
 #   scripts/check.sh --changed  fmt, then clippy and tests of only the crates changed since HEAD
 #                               and those depending on them: for steps while working, not
@@ -40,15 +41,16 @@ check() {
   fi
 }
 
-count() { passed=$((passed + $(awk '/test result/ {n += $4} END {print n + 0}' "$log"))); }
+count() { passed=$((passed + $(sed -n 's/^\([0-9]*\) passed$/\1/p' "$log"))); }
 
 check "fmt" cargo fmt --all
+check "file sizes" python3 -I scripts/file-sizes.py
 
 if [ "$mode" = "-p" ] || [ "$mode" = "--pkg" ]; then
   args=()
   for c in "${pkg_crates[@]}"; do args+=(-p "$c"); done
   check "clippy" cargo clippy "${args[@]}" --all-targets --examples --quiet -- -D warnings
-  check "tests" cargo test "${args[@]}" --quiet
+  check "tests" python3 -I scripts/test.py "${args[@]}"
   count
   scope="${pkg_crates[*]}"
 elif [ "$mode" = "--changed" ]; then
@@ -60,12 +62,12 @@ elif [ "$mode" = "--changed" ]; then
   args=()
   for c in "${crates[@]}"; do args+=(-p "$c"); done
   check "clippy" cargo clippy "${args[@]}" --all-targets --examples --quiet -- -D warnings
-  check "tests" cargo test "${args[@]}" --quiet
+  check "tests" python3 -I scripts/test.py "${args[@]}"
   count
   scope="${crates[*]}"
 else
   check "clippy" cargo clippy --workspace --all-targets --examples --quiet -- -D warnings
-  check "tests" cargo test --workspace --quiet
+  check "tests" python3 -I scripts/test.py --workspace
   count
   scope="the workspace"
 fi
@@ -74,7 +76,7 @@ if [ "$mode" = "all" ]; then
   # Each diagram type's rules build and pass without its UI: one build for them all.
   args=()
   for c in "${diagrams[@]}"; do args+=(-p "$c"); done
-  check "tests without ui" cargo test "${args[@]}" --no-default-features --quiet
+  check "tests without ui" python3 -I scripts/test.py "${args[@]}" --no-default-features
   for c in hiero-mcp hiero-registry hiero-core hiero-structurizr hiero-store; do
     if cargo tree -p "$c" -e normal -i egui >/dev/null 2>&1; then
       failed+=("$c depends on egui")
