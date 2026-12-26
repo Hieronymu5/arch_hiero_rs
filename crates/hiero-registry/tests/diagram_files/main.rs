@@ -1,0 +1,512 @@
+//! The rules diagram files must follow to be imported, with the message for each. The
+//! prototype applies the same rules with the same messages (its `import-file-sync.md`).
+
+use hiero_core::file::{diagram_file_json, diagram_to_zip};
+use hiero_core::model::{DiagramTypeId, LineWeight};
+use hiero_registry::edit::EditOp;
+use hiero_registry::{diagram_from_file, new_diagram, ops, read_diagram_file};
+use serde_json::{Value, json};
+
+mod arrows;
+mod elements;
+mod tags;
+
+fn file(diagram: Value) -> Value {
+    json!({"format": "arch-hiero-diagram", "version": 1, "diagram": diagram})
+}
+
+fn conceptual() -> Value {
+    file(json!({
+        "id": "11111111-1111-4111-8111-111111111111",
+        "name": "Conceptual",
+        "type": "conceptual",
+        "description": "Line one\nline two",
+        "colors": {"domains": "#eeeeee"},
+        "elements": [
+            {"id": "a1", "kind": "actor", "label": "Bot", "agent": true, "x": 40, "y": 40},
+            {"id": "d1", "kind": "domain", "label": "Sales", "x": 200, "y": 40,
+             "width": 600, "height": 400},
+            {"id": "p1", "kind": "application", "label": "CRM", "description": "Customer\ndata",
+             "cloudHosted": true, "parentId": "d1", "x": 220, "y": 100,
+             "perspectives": [{"name": "Security", "value": "High",
+                               "description": "Holds customer data",
+                               "url": "https://example.com/security"}]},
+            {"id": "c1", "kind": "component", "label": "DB", "componentType": "database",
+             "parentId": "p1", "x": 240, "y": 160},
+            {"id": "r1", "kind": "process", "label": "Billing", "parentId": "c1", "x": 260, "y": 200.5},
+            {"id": "e1", "kind": "entity", "label": "Order", "parentId": "p1", "x": 400, "y": 160},
+            {"id": "f1", "kind": "file", "label": "Export", "x": 40, "y": 300},
+            {"id": "j1", "kind": "job", "label": "Nightly", "x": 40, "y": 400},
+            {"id": "s1", "kind": "section", "label": "Back office", "x": 40, "y": 600, "width": 800}
+        ],
+        "connections": [
+            {"id": "k1", "sourceId": "a1", "targetId": "p1", "mode": "manual", "label": "uses",
+             "bidirectional": true, "payload": "email", "connector": "Web",
+             "transformation": "Map fields", "manualOffset": 12},
+            {"id": "k2", "sourceId": "j1", "targetId": "e1"}
+        ],
+        "createdAt": "2026-10-01T09:00:00.000Z",
+        "updatedAt": "2026-10-02T09:00:00Z"
+    }))
+}
+
+fn physical() -> Value {
+    file(json!({
+        "id": "22222222-2222-4222-8222-222222222222",
+        "name": "Physical",
+        "type": "physical",
+        "physicalColors": {"servers": "#00ff00"},
+        "elements": [
+            {"id": "n1", "kind": "network", "label": "Intranet", "x": 40, "y": 300},
+            {"id": "z1", "kind": "zone", "label": "App", "parentId": "n1", "x": 60, "y": 340},
+            {"id": "z0", "kind": "zone", "label": "DMZ", "zoneColor": "red", "x": 40, "y": 40},
+            {"id": "sv", "kind": "server", "label": "Web", "serverType": "container",
+             "instanceCount": 3, "parentId": "z1", "x": 80, "y": 380,
+             "perspectives": [{"name": "Cost", "value": "$200/month"}]},
+            {"id": "db", "kind": "database", "label": "Main", "databaseType": "postgresql",
+             "instanceCount": 2, "parentId": "z1", "x": 200, "y": 380},
+            {"id": "u1", "kind": "user", "label": "Staff", "x": 600, "y": 40},
+            {"id": "fw", "kind": "firewall", "label": "FW", "x": 700, "y": 40}
+        ],
+        "connections": [
+            {"id": "q1", "sourceId": "sv", "targetId": "db", "protocol": "TCP", "port": "5432"},
+            {"id": "q2", "sourceId": "u1", "targetId": "fw", "protocol": "HTTPS", "port": "443"}
+        ],
+        "createdAt": "2026-10-01T09:00:00.000Z",
+        "updatedAt": "2026-10-02T09:00:00.000Z"
+    }))
+}
+
+fn deployed() -> Value {
+    file(json!({
+        "id": "33333333-3333-4333-8333-333333333333",
+        "name": "Deployed",
+        "type": "deployed-component",
+        "elements": [
+            {"id": "l1", "kind": "layer", "label": "Web",
+             "characteristics": ["Internet facing", "PCI DSS"], "x": 20, "y": 20},
+            {"id": "m1", "kind": "component", "label": "Portal", "description": "Angular\nSPA",
+             "instanceCount": 2, "protocols": ["HTTPS", "JWT"], "techStack": ["aws", "angular"],
+             "dependency": "external", "parentId": "l1", "x": 40, "y": 70},
+            {"id": "m2", "kind": "component", "label": "API", "parentId": "l1", "x": 320, "y": 70}
+        ],
+        "createdAt": "2026-10-01T09:00:00.000Z",
+        "updatedAt": "2026-10-02T09:00:00.000Z"
+    }))
+}
+
+/// The message for `base` after `edit`.
+fn refused(mut base: Value, edit: impl FnOnce(&mut Value)) -> String {
+    edit(&mut base);
+    match diagram_from_file(&base) {
+        Ok(_) => panic!("accepted: {base:#}"),
+        Err(e) => e.0,
+    }
+}
+
+fn at<'a>(file: &'a mut Value, pointer: &str) -> &'a mut serde_json::Map<String, Value> {
+    file.pointer_mut(pointer)
+        .and_then(Value::as_object_mut)
+        .unwrap_or_else(|| panic!("no object at {pointer}"))
+}
+
+fn set(pointer: &str, key: &str, value: Value) -> impl FnOnce(&mut Value) {
+    move |file| {
+        at(file, pointer).insert(key.to_owned(), value);
+    }
+}
+
+fn remove(pointer: &str, key: &str) -> impl FnOnce(&mut Value) {
+    move |file| {
+        at(file, pointer).remove(key);
+    }
+}
+
+const D: &str = "/diagram";
+
+#[test]
+fn valid_files_import_and_export_unchanged() {
+    for valid in [conceptual(), physical(), deployed()] {
+        let diagram = diagram_from_file(&valid).unwrap_or_else(|e| panic!("{e}"));
+        let back = read_diagram_file(&diagram_to_zip(&diagram)).unwrap();
+        assert_eq!(back, diagram);
+        let mut written: Value = serde_json::from_str(&diagram_file_json(&diagram)).unwrap();
+        let mut expected = valid.clone();
+        // A file without a line weight gets medium lines, and the export says so.
+        at(&mut expected, D).insert("lineWeight".into(), json!("medium"));
+        // Numbers come back as written, and ids, keys, and order are kept.
+        for v in [&mut written, &mut expected] {
+            at(v, D).remove("createdAt");
+            at(v, D).remove("updatedAt");
+        }
+        assert_eq!(written, expected);
+    }
+}
+
+#[test]
+fn the_file_must_be_an_arch_hiero_diagram() {
+    let not_ours = "The file isn’t an ArchHiero diagram.";
+    assert_eq!(
+        refused(conceptual(), set("", "format", json!("x"))),
+        not_ours
+    );
+    for version in [json!(0), json!(1.5), json!("1"), Value::Null] {
+        assert_eq!(refused(conceptual(), set("", "version", version)), not_ours);
+    }
+    assert_eq!(
+        refused(conceptual(), set("", "version", json!(2))),
+        "The diagram was saved by a newer version of ArchHiero. Update it and try again."
+    );
+    assert_eq!(
+        refused(conceptual(), set("", "zeta", json!(1))),
+        "The file has a field “zeta” that isn’t known."
+    );
+    assert_eq!(
+        refused(conceptual(), set("", "diagram", json!([]))),
+        not_ours
+    );
+}
+
+#[test]
+fn the_diagram_s_own_fields() {
+    let c = conceptual;
+    assert_eq!(
+        refused(c(), remove(D, "id")),
+        "The diagram: “id” is missing."
+    );
+    assert_eq!(
+        refused(c(), set(D, "id", json!(" "))),
+        "The diagram: “id” must not be blank."
+    );
+    assert_eq!(
+        refused(c(), set(D, "name", json!(" "))),
+        "The diagram: Enter a name."
+    );
+    assert_eq!(
+        refused(c(), set(D, "name", json!("😀".repeat(101)))),
+        "The diagram: Name must be 100 characters or fewer."
+    );
+    assert!(
+        diagram_from_file(&{
+            let mut f = c();
+            set(D, "name", json!("😀".repeat(100)))(&mut f);
+            f
+        })
+        .is_ok()
+    );
+    assert_eq!(
+        refused(c(), set(D, "type", json!("gantt"))),
+        format!(
+            "The diagram: “type” must be one of: {}.",
+            hiero_core::model::DiagramTypeId::ALL
+                .map(hiero_core::model::DiagramTypeId::as_str)
+                .join(", ")
+        )
+    );
+    // A sub type: one of the type's, left out at its first, and not on a type without them.
+    let c4 = || {
+        let mut f = c();
+        set(D, "type", json!("c4"))(&mut f);
+        set(D, "elements", json!([]))(&mut f);
+        set(D, "connections", json!([]))(&mut f);
+        remove(D, "colors")(&mut f);
+        f
+    };
+    let read = |f: Value| diagram_from_file(&f).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(read(c4()).subtype(), "context");
+    let component = read({
+        let mut f = c4();
+        set(D, "subtype", json!("component"))(&mut f);
+        f
+    });
+    assert_eq!(component.type_label(), "C4 - Component");
+    assert_eq!(
+        refused(c4(), set(D, "subtype", json!("context"))),
+        "The diagram: “subtype” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(c4(), set(D, "subtype", json!("system"))),
+        "The diagram: “subtype” must be one of: container, component, landscape, deployment, dynamic."
+    );
+    assert_eq!(
+        refused(c(), set(D, "subtype", json!("container"))),
+        "The diagram: “subtype” isn’t a field a diagram has."
+    );
+    assert_eq!(
+        refused(c(), set(D, "description", json!(""))),
+        "The diagram: “description” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(c(), set(D, "description", json!("x".repeat(1001)))),
+        "The diagram: Description must be 1000 characters or fewer."
+    );
+    assert_eq!(
+        refused(c(), set(D, "createdAt", json!("yesterday"))),
+        "The diagram: “createdAt” must be a date and time."
+    );
+    assert_eq!(
+        refused(c(), remove(D, "updatedAt")),
+        "The diagram: “updatedAt” is missing."
+    );
+    assert_eq!(
+        refused(c(), remove(D, "elements")),
+        "The diagram: “elements” is missing."
+    );
+    assert_eq!(
+        refused(c(), remove(D, "connections")),
+        "The diagram: “connections” is missing."
+    );
+    assert_eq!(
+        refused(deployed(), set(D, "connections", json!([]))),
+        "The diagram: “connections” isn’t a field a diagram has."
+    );
+    assert_eq!(
+        refused(c(), set(D, "createdBy", json!("hiero"))),
+        "The diagram: “createdBy” isn’t a field a diagram has."
+    );
+    assert_eq!(
+        refused(c(), |f| {
+            set(D, "zeta", json!(1))(f);
+            set(D, "alpha", json!(1))(f);
+        }),
+        "The diagram: “alpha” isn’t a field a diagram has."
+    );
+}
+
+#[test]
+fn colours() {
+    let c = conceptual;
+    assert_eq!(
+        refused(c(), set(D, "colors", json!({}))),
+        "The diagram: “colors” must be left out when it’s empty or the default."
+    );
+    assert_eq!(
+        refused(c(), set(D, "colors", json!("blue"))),
+        "The diagram: “colors” must be an object."
+    );
+    assert_eq!(
+        refused(c(), set(D, "colors", json!({"nope": "#000000"}))),
+        "The diagram: The color “nope” isn’t one this type has."
+    );
+    assert_eq!(
+        refused(c(), set(D, "colors", json!({"lines": "#FF0000"}))),
+        "The diagram: The color “lines” must be written as #rrggbb."
+    );
+    assert_eq!(
+        refused(c(), set(D, "colors", json!({"domains": "#f5f5f5"}))),
+        "The diagram: The color “domains” must be left out when it’s the default."
+    );
+    assert_eq!(
+        refused(physical(), set(D, "colors", json!({"servers": "#00ff00"}))),
+        "The diagram: “colors” isn’t a field a diagram has."
+    );
+    assert_eq!(
+        refused(deployed(), set(D, "colors", json!({"lines": "#000000"}))),
+        "The diagram: “colors” isn’t a field a diagram has."
+    );
+}
+
+#[test]
+fn line_weights() {
+    assert_eq!(
+        refused(conceptual(), set(D, "lineWeight", json!("heavy"))),
+        "The diagram: “lineWeight” must be “thin”, “medium”, or “thick”."
+    );
+    // A file that doesn't say, such as the prototype's, gets medium lines.
+    for valid in [conceptual(), physical(), deployed()] {
+        let diagram = diagram_from_file(&valid).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(diagram.line_weight(), LineWeight::Medium);
+    }
+    for (mut valid, weight) in [
+        (conceptual(), "thin"),
+        (conceptual(), "thick"),
+        (physical(), "medium"),
+        (deployed(), "thin"),
+        (deployed(), "thick"),
+    ] {
+        at(&mut valid, D).insert("lineWeight".into(), json!(weight));
+        let diagram = diagram_from_file(&valid).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(diagram.line_weight().as_str(), weight);
+    }
+}
+
+#[test]
+fn canvas_sizes_from_before_are_ignored() {
+    let mut bigger = deployed();
+    at(&mut bigger, D).insert("canvasWidth".into(), json!(4800));
+    at(&mut bigger, D).insert("canvasHeight".into(), json!("anything"));
+    let diagram = diagram_from_file(&bigger).unwrap_or_else(|e| panic!("{e}"));
+    let written: Value = serde_json::from_str(&diagram_file_json(&diagram)).unwrap();
+    assert!(written["diagram"].get("canvasWidth").is_none());
+    assert!(written["diagram"].get("canvasHeight").is_none());
+}
+
+#[test]
+fn a_bend_from_a_prototype_build_before_corners_is_ignored() {
+    let mut bent = physical();
+    let arrow = at(&mut bent, "/diagram/connections/0");
+    arrow.insert("bend".into(), json!({"x": -120, "y": 0}));
+    arrow.insert("routing".into(), json!("curved"));
+    arrow.insert("vertices".into(), json!([{"x": 170, "y": 200}]));
+    let diagram = diagram_from_file(&bent).unwrap_or_else(|e| panic!("{e}"));
+    let written: Value = serde_json::from_str(&diagram_file_json(&diagram)).unwrap();
+    let arrow = &written["diagram"]["connections"][0];
+    assert!(arrow.get("bend").is_none());
+    assert_eq!(arrow["routing"], json!("curved"));
+    assert_eq!(arrow["vertices"], json!([{"x": 170, "y": 200}]));
+}
+
+#[test]
+fn seeds_are_valid_files() {
+    for sample in hiero_store::SAMPLES {
+        let sample: Value = serde_json::from_str(sample).unwrap();
+        diagram_from_file(&file(sample)).unwrap_or_else(|e| panic!("{e}"));
+    }
+}
+
+/// A high level diagram's blocks were once applications: a file from then still imports,
+/// and exports with them as blocks.
+#[test]
+fn a_high_level_file_with_applications_imports_them_as_blocks() {
+    let old = file(json!({
+        "id": "22222222-2222-4222-8222-222222222222",
+        "name": "Landscape",
+        "type": "high-level-conceptual",
+        "elements": [
+            {"id": "g", "kind": "group", "label": "Business", "x": 0, "y": 0,
+             "width": 400, "height": 240},
+            {"id": "a", "kind": "application", "label": "CRM", "parentId": "g",
+             "x": 20, "y": 60, "width": 160, "height": 80}
+        ],
+        "connections": [],
+        "createdAt": "2026-10-01T09:00:00.000Z",
+        "updatedAt": "2026-10-01T09:00:00.000Z"
+    }));
+    let diagram = diagram_from_file(&old).unwrap_or_else(|e| panic!("{e}"));
+    let saved: Value = serde_json::from_str(&diagram_file_json(&diagram)).unwrap();
+    let kinds: Vec<&str> = saved["diagram"]["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["kind"].as_str().unwrap())
+        .collect();
+    assert_eq!(kinds, ["group", "block"]);
+}
+
+/// Diagrams built by edits, with values given in forms that aren't canonical, export as
+/// files that import.
+#[test]
+fn edited_diagrams_export_valid_files() {
+    let fresh = |diagram_type| {
+        let mut diagram = new_diagram(diagram_type, "Edited", None);
+        diagram.meta.created_at = "2026-10-01T09:00:00.000Z".into();
+        diagram.meta.updated_at = diagram.meta.created_at.clone();
+        diagram
+    };
+    let build = |mut diagram: hiero_core::stored::StoredDiagram, edits: Value| {
+        let diagram_type = diagram.meta.diagram_type;
+        let edits: Vec<EditOp> = serde_json::from_value(edits).unwrap();
+        diagram.content = ops(diagram_type)
+            .apply(&diagram, &edits)
+            .unwrap_or_else(|e| panic!("{e:?}"))
+            .content;
+        diagram
+    };
+    let conceptual = build(
+        fresh(DiagramTypeId::Conceptual),
+        json!([
+            {"op": "add_element", "ref": "a", "kind": "actor", "label": "User",
+             "props": {"agent": false}},
+            {"op": "add_element", "ref": "p", "kind": "application", "label": "CRM",
+             "description": "  ", "props": {"cloudHosted": false}},
+            {"op": "add_connection", "source_id": "a", "target_id": "p",
+             "props": {"mode": "automated", "label": " ", "connector": "", "bidirectional": false}}
+        ]),
+    );
+    let physical = {
+        let diagram = fresh(DiagramTypeId::Physical);
+        let zone = diagram.content.elements[2].id.0.clone();
+        build(
+            diagram,
+            json!([
+                {"op": "add_element", "ref": "s", "kind": "server", "label": "Web",
+                 "parent_id": zone, "props": {"instanceCount": 1}},
+                {"op": "add_element", "ref": "d", "kind": "database", "label": "DB",
+                 "parent_id": zone},
+                {"op": "add_connection", "source_id": "s", "target_id": "d"}
+            ]),
+        )
+    };
+    let deployed = build(
+        fresh(DiagramTypeId::DeployedComponent),
+        json!([
+            {"op": "add_element", "ref": "l", "kind": "layer", "label": "Web",
+             "props": {"characteristics": [" ", "PCI DSS "]}},
+            {"op": "add_element", "kind": "component", "label": "API", "parent_id": "l",
+             "description": "", "props": {"instanceCount": 1, "protocols": ["", "HTTPS"],
+             "techStack": ["java", "docker", "java"]}}
+        ]),
+    );
+    // A C4 container diagram, with what doesn't apply to an element given anyway: a
+    // technology on a system, a container type on a component, and a type name on a
+    // container. Each is dropped.
+    let c4 = build(
+        {
+            let mut d = fresh(DiagramTypeId::C4);
+            d.set_subtype("container");
+            d
+        },
+        json!([
+            {"op": "add_element", "ref": "u", "kind": "person", "label": "Customer",
+             "props": {"typeName": " Shopper "}},
+            {"op": "add_element", "ref": "b", "kind": "boundary", "label": "Bank"},
+            {"op": "add_element", "ref": "k", "kind": "boundary", "label": "API",
+             "parent_id": "b", "props": {"boundaryType": "container"}},
+            {"op": "add_element", "ref": "w", "kind": "container", "label": "UI",
+             "parent_id": "b", "props": {"containerType": "web-application",
+             "technology": " Angular ", "color": "orange", "typeName": "App"}},
+            {"op": "add_element", "ref": "d", "kind": "container", "label": "DB",
+             "parent_id": "k", "props": {"containerType": "database", "technology": ""}},
+            {"op": "add_element", "ref": "c", "kind": "component", "label": "Sign In",
+             "parent_id": "k", "props": {"technology": "Spring MVC", "containerType": "queue"}},
+            {"op": "add_element", "ref": "s", "kind": "system", "label": "Mail",
+             "description": " ", "props": {"color": "red", "technology": "Java"}},
+            {"op": "add_connection", "source_id": "u", "target_id": "w",
+             "props": {"description": " Uses ", "technology": "HTTPS"}},
+            {"op": "add_connection", "source_id": "c", "target_id": "s"}
+        ]),
+    );
+    let json = diagram_file_json(&c4);
+    assert!(json.contains(r#""subtype": "container""#));
+    assert!(json.contains(r#""typeName": "Shopper""#));
+    assert!(json.contains(r#""color": "orange""#));
+    for dropped in [
+        "Java",
+        r#""typeName": "App""#,
+        r#""containerType": "queue""#,
+    ] {
+        assert!(!json.contains(dropped), "{dropped}: {json}");
+    }
+    // A boundary can't go inside what it holds.
+    let error = ops(DiagramTypeId::C4)
+        .apply(
+            &c4,
+            &serde_json::from_value::<Vec<EditOp>>(json!([
+                {"op": "update_element", "id": c4.content.elements[1].id.0, "parent_id":
+                 c4.content.elements[2].id.0}
+            ]))
+            .unwrap(),
+        )
+        .unwrap_err();
+    assert!(
+        error
+            .message
+            .contains("can't go inside itself or something it holds"),
+        "{error}"
+    );
+    for diagram in [conceptual, physical, deployed, c4] {
+        read_diagram_file(&diagram_to_zip(&diagram)).unwrap_or_else(|e| {
+            panic!("{e}\n{}", diagram_file_json(&diagram));
+        });
+    }
+}

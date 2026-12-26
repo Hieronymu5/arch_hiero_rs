@@ -46,9 +46,6 @@ crates/hiero-registry/src/structurizr_export/model.rs
 crates/hiero-registry/src/structurizr_export/views.rs
 crates/hiero-registry/src/structurizr_import/views.rs
 crates/hiero-registry/src/structurizr_import/workspace.rs
-crates/hiero-registry/tests/diagram_files.rs
-crates/hiero-registry/tests/structurizr_export.rs
-crates/hiero-registry/tests/structurizr_import.rs
 crates/hiero-store/src/migrations.rs
 crates/hiero-store/src/tests.rs
 crates/hiero-structurizr/src/dsl/model.rs
