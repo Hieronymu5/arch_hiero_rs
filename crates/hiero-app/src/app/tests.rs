@@ -92,6 +92,70 @@ fn cancel_puts_back_the_diagram_as_it_was_when_editing_started() {
     assert_eq!(elements(&app), count - 2);
 }
 
+/// Saves a conceptual diagram whose one element opens `opens` and has `perspectives`.
+fn linked(app: &mut App, opens: Option<&DiagramId>, perspectives: &[&str]) -> DiagramId {
+    let mut diagram = hiero_registry::new_diagram(DiagramTypeId::Conceptual, "Linked", None);
+    let perspectives: Vec<_> = perspectives
+        .iter()
+        .map(|name| serde_json::json!({ "name": name }))
+        .collect();
+    let mut props = serde_json::Map::new();
+    props.insert("perspectives".into(), perspectives.into());
+    if let Some(opens) = opens {
+        props.insert("subDiagramId".into(), opens.0.clone().into());
+    }
+    diagram.content.elements = vec![hiero_core::stored::StoredElement {
+        id: "crm".into(),
+        kind: "actor".into(),
+        label: "CRM".into(),
+        description: None,
+        parent_id: None,
+        x: 40.0,
+        y: 40.0,
+        width: None,
+        height: None,
+        props,
+    }];
+    app.store.create(&diagram).unwrap().diagram.meta.id
+}
+
+#[test]
+fn a_perspective_is_kept_between_linked_diagrams_and_on_coming_back() {
+    let (mut app, _dir) = app_viewing();
+    let last = linked(&mut app, None, &["Owner"]);
+    let middle = linked(&mut app, Some(&last), &["Owner", "Security"]);
+    let top = linked(&mut app, Some(&middle), &["Cost", "Security"]);
+    let shown = |app: &App| app.open.as_ref().unwrap().editor.perspective();
+    let choose = |app: &mut App, name: Option<&str>| {
+        app.open.as_mut().unwrap().editor.set_perspective(name);
+    };
+    let follow = |app: &mut App, id: &DiagramId| {
+        app.follow(id, true);
+        assert_eq!(open_id(app), *id);
+    };
+    app.open_diagram(&top, true);
+    choose(&mut app, Some("Security"));
+    follow(&mut app, &middle);
+    assert_eq!(shown(&app).as_deref(), Some("Security"));
+    // One it doesn't have isn't shown.
+    follow(&mut app, &last);
+    assert_eq!(shown(&app), None);
+    app.go_back();
+    assert_eq!(shown(&app).as_deref(), Some("Security"));
+    // Coming back shows each as it was left, with none too.
+    choose(&mut app, None);
+    follow(&mut app, &last);
+    app.go_back();
+    assert_eq!((open_id(&app), shown(&app)), (middle, None));
+    app.go_back();
+    assert_eq!(open_id(&app), top);
+    assert_eq!(shown(&app).as_deref(), Some("Security"));
+    // Opened from the list, a diagram shows none.
+    app.open_diagram(&last, true);
+    app.open_diagram(&top, true);
+    assert_eq!(shown(&app), None);
+}
+
 #[test]
 fn settings_changes_are_part_of_the_edit() {
     let (mut app, _dir) = app_viewing();

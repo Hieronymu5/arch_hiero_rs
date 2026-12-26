@@ -1,9 +1,8 @@
 //! Opening a diagram, editing and saving it, undo and redo, and reloading changes made elsewhere.
 
 use super::{
-    App, DetailsForm, DetailsTab, DiagramId, DiagramRequest, DiagramSnapshot, Dialog, Duration,
-    Event, Instant, Kind, OpenDiagram, OpenError, Outcome, Page, Record, Request, StoreError,
-    TYPING_DELAY, UndoStack, editor_for,
+    App, DiagramId, DiagramSnapshot, Dialog, Duration, Event, Instant, Kind, LeftAs, OpenDiagram,
+    OpenError, Outcome, Page, Record, Request, StoreError, TYPING_DELAY, UndoStack, editor_for,
 };
 
 impl App {
@@ -36,8 +35,11 @@ impl App {
         let mut open = self.load(id).map_err(OpenError::Load)?;
         open.editor.set_viewing(viewing);
         if let Some(before) = &self.open {
-            self.viewed
-                .insert(before.record.meta.id.clone(), before.editor.viewing());
+            let left = LeftAs {
+                viewing: before.editor.viewing(),
+                perspective: before.editor.perspective(),
+            };
+            self.left.insert(before.record.meta.id.clone(), left);
         }
         self.worker.send(Request::Reloaded {
             id: id.clone(),
@@ -81,61 +83,6 @@ impl App {
                 open.saving = false;
                 open.save_failed = Some(e.to_string());
                 false
-            }
-        }
-    }
-
-    /// Does what the open diagram's editor asked: opens the diagram an element opens, or
-    /// starts adding one for an element.
-    pub fn editor_request(&mut self) {
-        let Some(open) = &mut self.open else {
-            return;
-        };
-        let Some(request) = open.editor.take_request() else {
-            return;
-        };
-        let from = open.record.meta.id.clone();
-        let diagram_type = open.record.meta.diagram_type;
-        match request {
-            DiagramRequest::Open { diagram, viewing } => self.open_diagram(&diagram, viewing),
-            DiagramRequest::EditTags => {
-                self.start_details();
-                self.form.tab = DetailsTab::Tags;
-            }
-            DiagramRequest::Add { element, name } => {
-                // A sub diagram starts as the same type as the diagram it's in. Its type may
-                // say what it starts as for this element, such as a C4 container diagram with a
-                // boundary round a system; otherwise it's one level more detailed, where the
-                // type has levels.
-                let start = open
-                    .editor
-                    .content()
-                    .elements
-                    .iter()
-                    .find(|e| e.id == element)
-                    .and_then(|e| hiero_registry::ops(diagram_type).sub_diagram_start(e));
-                let subtypes = diagram_type.subtypes();
-                let current = subtypes
-                    .iter()
-                    .position(|s| s.id == open.record.subtype())
-                    .unwrap_or_default();
-                let subtype = match &start {
-                    Some(start) => Some(start.subtype.to_owned()),
-                    None => subtypes
-                        .get(current + 1)
-                        .or_else(|| subtypes.get(current))
-                        .map(|s| s.id.to_owned()),
-                };
-                self.form = DetailsForm {
-                    name,
-                    diagram_type: Some(diagram_type),
-                    subtype,
-                    starting: start.map(|s| (diagram_type, s.content)),
-                    opened_from: Some((from, element)),
-                    focus_name: true,
-                    ..DetailsForm::default()
-                };
-                self.go(Page::New);
             }
         }
     }

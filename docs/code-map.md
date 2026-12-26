@@ -82,7 +82,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 
 ### App (`hiero-app/src/`)
 - `main.rs`: the window, eframe's options, and the frame loop. `app.rs`: `App`'s state. Its
-  sections are in `app/`: `opening.rs` (open, edit, save, undo), `diagrams.rs` (create,
+  sections are in `app/`: `opening.rs` (open, edit, save, undo), `linked.rs` (the diagrams elements open), `diagrams.rs` (create,
   import, delete, settings), `databases.rs`, `versions.rs`, `exports.rs`, `snapshot.rs` (a C4 model's), `forms.rs`
   (the Add diagram and Settings forms), and `look.rs` (what the toolbar offers of a diagram's look).
 - `format_bar.rs`: the toolbar's formatting controls. In `format_bar/`: `arrows.rs` (arrow menus),

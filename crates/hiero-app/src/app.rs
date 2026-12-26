@@ -106,6 +106,24 @@ impl OpenDiagram {
     }
 }
 
+/// How a diagram was shown when another took its place.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LeftAs {
+    /// Whether it was viewed rather than edited.
+    pub viewing: bool,
+    /// The perspective shown, if any.
+    pub perspective: Option<String>,
+}
+
+impl Default for LeftAs {
+    fn default() -> Self {
+        Self {
+            viewing: true,
+            perspective: None,
+        }
+    }
+}
+
 /// A dialog over the page.
 pub enum Dialog {
     DeleteDiagram {
@@ -205,9 +223,8 @@ pub struct App {
     /// offered. Kept with the theme.
     pub new_type: DiagramTypeId,
     pub databases: Databases,
-    /// Whether each diagram was last viewed rather than edited, to open it the same way when
-    /// going back to it.
-    pub viewed: HashMap<DiagramId, bool>,
+    /// How each diagram was left, to show it the same way when going back to it.
+    pub left: HashMap<DiagramId, LeftAs>,
     /// The diagrams whose sub diagrams the list shows.
     pub expanded: BTreeSet<DiagramId>,
 }
@@ -240,7 +257,7 @@ impl App {
             background_brightness: Brightness::default(),
             new_type,
             databases,
-            viewed: HashMap::new(),
+            left: HashMap::new(),
             expanded: BTreeSet::new(),
         };
         app.refresh_list();
@@ -296,9 +313,9 @@ impl App {
         if let Page::Editor(id) = &target
             && self.open.as_ref().is_none_or(|o| o.record.meta.id != *id)
         {
-            let viewing = self.viewed.get(id).copied().unwrap_or(true);
-            match self.load_open(id, viewing) {
-                Ok(()) => {}
+            let left = self.left.get(id).cloned().unwrap_or_default();
+            match self.load_open(id, left.viewing) {
+                Ok(()) => self.keep_perspective(left.perspective.as_deref()),
                 // The diagram being left couldn't be saved: stay on it, showing why.
                 Err(OpenError::Unsaved) => {
                     self.back.push(target);
@@ -343,6 +360,7 @@ mod databases;
 mod diagrams;
 mod exports;
 mod forms;
+mod linked;
 mod look;
 mod opening;
 mod snapshot;

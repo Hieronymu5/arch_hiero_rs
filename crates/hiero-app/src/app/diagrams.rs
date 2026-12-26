@@ -315,7 +315,7 @@ impl App {
                     for gone in &deleted {
                         self.undo.remove(gone);
                         self.expanded.remove(gone);
-                        self.viewed.remove(gone);
+                        self.left.remove(gone);
                     }
                     if let Some(open) = &mut self.open {
                         open.removals.retain(|r| r.id != child.id);
@@ -352,7 +352,7 @@ impl App {
                 for gone in &deleted {
                     self.undo.remove(gone);
                     self.expanded.remove(gone);
-                    self.viewed.remove(gone);
+                    self.left.remove(gone);
                 }
                 let message = match deleted.len() - 1 {
                     0 => format!("Deleted “{name}”."),
@@ -394,7 +394,7 @@ impl App {
         self.open = None;
         self.save_due = None;
         self.expanded.clear();
-        self.viewed.clear();
+        self.left.clear();
         self.theme = egui::ThemePreference::System;
         ctx.set_theme(self.theme);
         self.accent_brightness = hiero_editor::theme::Brightness::default();
