@@ -1,0 +1,8 @@
+{
+  "name": "multi-line-with-error",
+  "path": "multi-line-with-error.dsl",
+  "dsl": "workspace {\n\n    model {\n        softwareSystem = \\\n            softwareSystem \\\n            \"Software \\\n            System\" {\n                component \"Component\" // components not permitted inside software systems\n            }\n    }\n    \n}",
+  "files": {},
+  "error": "Unexpected tokens (expected: !docs, !decisions, group, container, description, tags, url, properties, perspectives, ->)",
+  "line": 8
+}

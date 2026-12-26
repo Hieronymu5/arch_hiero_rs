@@ -1,6 +1,6 @@
 use super::*;
-use hiero_core::structurizr::model::edits::relationship_in;
-use hiero_core::structurizr::workspace::Routing as StructurizrRouting;
+use hiero_structurizr::model::edits::relationship_in;
+use hiero_structurizr::workspace::Routing as StructurizrRouting;
 
 const NOW: &str = "2026-12-01T09:00:00.000Z";
 
@@ -48,7 +48,7 @@ fn keeps_where_elements_were_put_and_places_the_rest_below() {
     let mut moved = drawn.diagram.clone();
     moved.content.elements[0].x += 400.0;
     let places = places_of(&drawn, &moved);
-    let placed = hiero_core::structurizr::model::views::with_view_places(&w, &choice, &places);
+    let placed = hiero_structurizr::model::views::with_view_places(&w, &choice, &places);
     let again = model_view(&placed, &choice, NOW).unwrap();
     let x = |d: &StoredDiagram| {
         d.content
@@ -252,7 +252,7 @@ fn turns_a_views_edits_into_the_models() {
 
 #[test]
 fn adds_an_instance_dropped_in_a_deployment_node() {
-    use hiero_core::structurizr::model::edits::with_new_environment;
+    use hiero_structurizr::model::edits::with_new_environment;
     let (w, _) = with_new_environment(&starter_workspace(), "Live");
     let choice = ModelViewChoice::deployment("Live");
     let drawn = model_view(&w, &choice, NOW).unwrap();

@@ -235,7 +235,7 @@ impl App {
         // A C4 model's Compact and line thickness are its workspace's.
         if meta.diagram_type == hiero_core::model::DiagramTypeId::C4Model {
             let workspace = hiero_registry::c4_model::workspace_of(&open.record);
-            let display = hiero_core::structurizr::model::display::display_of(&workspace);
+            let display = hiero_structurizr::model::display::display_of(&workspace);
             self.form.line_weight = Some(display.line_weight);
             self.form.c4.compact = display.compact;
         }

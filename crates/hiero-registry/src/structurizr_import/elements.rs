@@ -339,8 +339,8 @@ pub(super) fn participant(entry: &ModelEntry, context: &mut Context<'_, '_>) -> 
     let style = context.style_of(&entry.tags);
     let color = nearest_c4_color(style.background.as_deref());
     let storage = match style.shape {
-        Some(hiero_core::structurizr::workspace::Shape::Cylinder) => Some("database"),
-        Some(hiero_core::structurizr::workspace::Shape::Bucket) => Some("storage"),
+        Some(hiero_structurizr::workspace::Shape::Cylinder) => Some("database"),
+        Some(hiero_structurizr::workspace::Shape::Bucket) => Some("storage"),
         _ => None,
     };
     let kind = if entry.model_type == ModelType::Person {

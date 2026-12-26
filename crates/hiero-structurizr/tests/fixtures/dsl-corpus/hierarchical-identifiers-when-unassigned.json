@@ -1,0 +1,80 @@
+{
+  "name": "hierarchical-identifiers-when-unassigned",
+  "path": "hierarchical-identifiers-when-unassigned.dsl",
+  "dsl": "workspace {\n\n    !identifiers hierarchical\n\n    model {\n        softwareSystem \"A\" {\n            container \"B\" {\n                component \"C\"\n            }\n        }\n\n        deploymentEnvironment \"Environment\" {\n            deploymentNode \"Deployment Node\" {\n                infrastructureNode \"Infrastructure Node\"\n            }\n        }\n\n    }\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "deploymentNodes": [
+        {
+          "environment": "Environment",
+          "id": "4",
+          "infrastructureNodes": [
+            {
+              "environment": "Environment",
+              "id": "5",
+              "name": "Infrastructure Node",
+              "properties": {
+                "structurizr.dsl.identifier": "a1fa9749-3c74-48f2-8522-407569bd749c.d49916f9-d822-4b04-9b24-0fc4c072417e.4e7c3a71-3471-4a87-913a-44ae253d30ae"
+              },
+              "tags": "Element,Infrastructure Node"
+            }
+          ],
+          "instances": "1",
+          "name": "Deployment Node",
+          "properties": {
+            "structurizr.dsl.identifier": "a1fa9749-3c74-48f2-8522-407569bd749c.d49916f9-d822-4b04-9b24-0fc4c072417e"
+          },
+          "tags": "Element,Deployment Node"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "components": [
+                {
+                  "documentation": {},
+                  "id": "3",
+                  "name": "C",
+                  "properties": {
+                    "structurizr.dsl.identifier": "7ac123a4-644e-4532-936e-cbdbe58def21.e552effb-4a3d-4938-9e6a-5f2365681ff1.bcc54cd1-4a00-4442-a308-b5ef8f44c2da"
+                  },
+                  "tags": "Element,Component"
+                }
+              ],
+              "documentation": {},
+              "id": "2",
+              "name": "B",
+              "properties": {
+                "structurizr.dsl.identifier": "7ac123a4-644e-4532-936e-cbdbe58def21.e552effb-4a3d-4938-9e6a-5f2365681ff1"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "7ac123a4-644e-4532-936e-cbdbe58def21"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgbW9kZWwgewogICAgICAgIHNvZnR3YXJlU3lzdGVtICJBIiB7CiAgICAgICAgICAgIGNvbnRhaW5lciAiQiIgewogICAgICAgICAgICAgICAgY29tcG9uZW50ICJDIgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBkZXBsb3ltZW50RW52aXJvbm1lbnQgIkVudmlyb25tZW50IiB7CiAgICAgICAgICAgIGRlcGxveW1lbnROb2RlICJEZXBsb3ltZW50IE5vZGUiIHsKICAgICAgICAgICAgICAgIGluZnJhc3RydWN0dXJlTm9kZSAiSW5mcmFzdHJ1Y3R1cmUgTm9kZSIKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICB9Cn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

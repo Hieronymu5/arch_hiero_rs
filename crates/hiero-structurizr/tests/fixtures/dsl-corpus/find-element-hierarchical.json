@@ -1,0 +1,60 @@
+{
+  "name": "find-element-hierarchical",
+  "path": "find-element-hierarchical.dsl",
+  "dsl": "workspace {\n\n    !identifiers hierarchical\n\n    model {\n         a = softwareSystem \"A\" {\n            b = container \"B\" {\n                c = component \"C\"\n\n                !element c {\n                    properties {\n                        \"Name1\" \"Value1\"\n                    }\n                }\n            }\n\n            !element b.c {\n                properties {\n                    \"Name2\" \"Value2\"\n                }\n            }\n        }\n\n        !element a.b.c {\n            properties {\n                \"Name3\" \"Value3\"\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "components": [
+                {
+                  "documentation": {},
+                  "id": "3",
+                  "name": "C",
+                  "properties": {
+                    "structurizr.dsl.identifier": "a.b.c",
+                    "Name3": "Value3",
+                    "Name1": "Value1",
+                    "Name2": "Value2"
+                  },
+                  "tags": "Element,Component"
+                }
+              ],
+              "documentation": {},
+              "id": "2",
+              "name": "B",
+              "properties": {
+                "structurizr.dsl.identifier": "a.b"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgbW9kZWwgewogICAgICAgICBhID0gc29mdHdhcmVTeXN0ZW0gIkEiIHsKICAgICAgICAgICAgYiA9IGNvbnRhaW5lciAiQiIgewogICAgICAgICAgICAgICAgYyA9IGNvbXBvbmVudCAiQyIKCiAgICAgICAgICAgICAgICAhZWxlbWVudCBjIHsKICAgICAgICAgICAgICAgICAgICBwcm9wZXJ0aWVzIHsKICAgICAgICAgICAgICAgICAgICAgICAgIk5hbWUxIiAiVmFsdWUxIgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgIWVsZW1lbnQgYi5jIHsKICAgICAgICAgICAgICAgIHByb3BlcnRpZXMgewogICAgICAgICAgICAgICAgICAgICJOYW1lMiIgIlZhbHVlMiIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgIWVsZW1lbnQgYS5iLmMgewogICAgICAgICAgICBwcm9wZXJ0aWVzIHsKICAgICAgICAgICAgICAgICJOYW1lMyIgIlZhbHVlMyIKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

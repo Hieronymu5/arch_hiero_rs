@@ -1,0 +1,122 @@
+{
+  "name": "dynamic",
+  "path": "dynamic.dsl",
+  "dsl": "workspace {\n\n    model {\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\"\n\n        a -> b \"Sends data to\"\n    }\n\n    views {\n        dynamic * {\n            // with this example, the relationship uses the same description as defined in the static model\n            a -> b\n            autoLayout\n        }\n\n        dynamic * {\n            // with this example, the relationship description is overriden to describe a particular feature/use case/etc\n            a -> b \"Sends customer data to\"\n            autoLayout\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "description": "Sends data to",
+              "destinationId": "2",
+              "id": "3",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYSA9IHNvZnR3YXJlU3lzdGVtICJBIgogICAgICAgIGIgPSBzb2Z0d2FyZVN5c3RlbSAiQiIKCiAgICAgICAgYSAtPiBiICJTZW5kcyBkYXRhIHRvIgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBkeW5hbWljICogewogICAgICAgICAgICAvLyB3aXRoIHRoaXMgZXhhbXBsZSwgdGhlIHJlbGF0aW9uc2hpcCB1c2VzIHRoZSBzYW1lIGRlc2NyaXB0aW9uIGFzIGRlZmluZWQgaW4gdGhlIHN0YXRpYyBtb2RlbAogICAgICAgICAgICBhIC0+IGIKICAgICAgICAgICAgYXV0b0xheW91dAogICAgICAgIH0KCiAgICAgICAgZHluYW1pYyAqIHsKICAgICAgICAgICAgLy8gd2l0aCB0aGlzIGV4YW1wbGUsIHRoZSByZWxhdGlvbnNoaXAgZGVzY3JpcHRpb24gaXMgb3ZlcnJpZGVuIHRvIGRlc2NyaWJlIGEgcGFydGljdWxhciBmZWF0dXJlL3VzZSBjYXNlL2V0YwogICAgICAgICAgICBhIC0+IGIgIlNlbmRzIGN1c3RvbWVyIGRhdGEgdG8iCiAgICAgICAgICAgIGF1dG9MYXlvdXQKICAgICAgICB9CiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "dynamicViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "externalBoundariesVisible": false,
+          "generatedKey": true,
+          "key": "Dynamic-001",
+          "name": "Dynamic View",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "3",
+              "order": "1",
+              "response": false
+            }
+          ]
+        },
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "externalBoundariesVisible": false,
+          "generatedKey": true,
+          "key": "Dynamic-002",
+          "name": "Dynamic View",
+          "order": 2,
+          "relationships": [
+            {
+              "description": "Sends customer data to",
+              "id": "3",
+              "order": "1",
+              "response": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

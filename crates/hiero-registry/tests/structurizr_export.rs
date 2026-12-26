@@ -5,21 +5,30 @@
 use std::collections::BTreeMap;
 
 use hiero_core::stored::StoredDiagram;
-use hiero_core::structurizr::dsl::{parse_dsl, write_dsl};
-use hiero_core::structurizr::{Workspace, read_workspace_json};
 use hiero_registry::DiagramFile;
 use hiero_registry::structurizr_export::{diagrams_to_workspace, structurizr_export};
 use hiero_registry::structurizr_import::{ImportOptions, workspace_to_diagrams};
+use hiero_structurizr::dsl::{parse_dsl, write_dsl};
+use hiero_structurizr::{Workspace, read_workspace_json};
 use serde_json::{Value, json};
 
 const NOW: &str = "2026-11-26T09:00:00.000Z";
 
 fn corpus() -> Vec<Value> {
-    let path = format!(
-        "{}/../hiero-core/tests/fixtures/dsl-corpus.json",
+    let dir = format!(
+        "{}/../hiero-structurizr/tests/fixtures/dsl-corpus",
         env!("CARGO_MANIFEST_DIR")
     );
-    serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
+    let mut paths: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    paths.sort();
+    assert!(!paths.is_empty());
+    paths
+        .into_iter()
+        .map(|p| serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap())
+        .collect()
 }
 
 fn import(workspace: &Workspace, from_json: bool) -> Option<DiagramFile> {
@@ -95,7 +104,7 @@ fn drawn(files: &DiagramFile) -> Vec<Value> {
 
 /// `workspace` as its `workspace.json` holds it, numbers whole where they are.
 fn as_written(workspace: &Workspace) -> Value {
-    serde_json::from_str(&hiero_core::structurizr::write_workspace_json(workspace)).unwrap()
+    serde_json::from_str(&hiero_structurizr::write_workspace_json(workspace)).unwrap()
 }
 
 /// `files` exported, written as DSL, and read back as Structurizr would.

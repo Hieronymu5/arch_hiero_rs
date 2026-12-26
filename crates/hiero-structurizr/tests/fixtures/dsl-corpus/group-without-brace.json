@@ -1,0 +1,8 @@
+{
+  "name": "group-without-brace",
+  "path": "group-without-brace.dsl",
+  "dsl": "workspace {\n\n    model {\n        group \"Name\"\n    }\n\n}",
+  "files": {},
+  "error": "Expected: group <name> {",
+  "line": 4
+}

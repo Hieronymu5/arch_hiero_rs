@@ -1,5 +1,9 @@
 use super::*;
 use crate::export::svg::scene_to_svg;
+use crate::figures::PhysicalFigure;
+use crate::geometry::Point;
+use crate::model::ArrowPayload;
+use crate::routing::{Align, Vertical, label_placement, label_text_position};
 use crate::text::EstimateText;
 
 /// Whether any line drawn for `arrows` hops over another.

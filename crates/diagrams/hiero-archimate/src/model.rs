@@ -1,8 +1,9 @@
 //! The ArchiMate 4 type: its kinds of element, in seven domains, and its eleven kinds of
 //! relationship. A port of the prototype's `model/archimate-diagram.ts`.
 
-use hiero_core::archimate::{ArchimateIcon, ArchimateShape, LinePreview, RelationEnd, Symbol};
+use hiero_core::archimate::{ArchimateIcon, ArchimateShape, Symbol};
 use hiero_core::arrow_path::{ConnectionAnchor, Routing};
+use hiero_core::arrow_style::{LinePreview, RelationEnd};
 use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
 use serde::{Deserialize, Serialize};
@@ -988,132 +989,28 @@ pub static PALETTE: [KindInfo<ArchimateKind>; 43] = [
     entry(K::CourseOfAction, "Course of Action", None),
 ];
 
+/// What agents can put in an element's and an arrow's `props`.
+pub const PROPS_DOC: &str = concat!(
+    "An ArchiMate 4 diagram shows an enterprise architecture in ArchiMate 4's notation. ",
+    "Elements (160 × 80; a grouping 280 × 180, a junction 20 × 20) are coloured by their domain and drawn in their aspect's outline (square for structure, rounded for behaviour, cut corners for motivation), with their type's symbol in the top-right corner. ",
+    "Kinds, by domain: common: role, collaboration, path, process, function, service, event, grouping (a dashed frame), location, junction; business: business-actor, business-interface, business-object, product; ",
+    "application: application-component, application-interface, data-object; ",
+    "technology: node, technology-interface, device, system-software, equipment, facility, communication-network, distribution-network, artifact, material; implementation & migration: work-package, deliverable, plateau; ",
+    "motivation: stakeholder, driver, assessment, goal, outcome, principle, requirement, meaning, value; strategy: resource, capability, value-stream, course-of-action. ",
+    "Nest an element inside another with parent_id to show it's part of it, such as system-software in a node: the outer one grows to hold it, lightens, and its name moves to its top. ",
+    "A grouping, a location, or a plateau holds any element but a grouping; any other element holds any but a grouping or a junction; a junction holds nothing and shows no name. ",
+    "Junction props: {junctionType: \"or\" (an open dot; omit for And, a filled one)}. ",
+    "Element props: {notation: \"symbol\" (omit for a box)}: draws the element as its kind's ArchiMate symbol in place of a box with a corner symbol, for role, collaboration, process, function, service, event, grouping (a dashed frame named in a tab), location, business-actor, the three interfaces, business-object, data-object, product, application-component, node, device, system-software, facility, artifact, deliverable, meaning (a cloud), value (an oval), and value-stream; ",
+    "an actor, interface, location, collaboration, or system software symbol is a small figure with its name under it, and is drawn as a box again while it holds other elements. ",
+    "Relationships join any two elements. ",
+    "Arrow props: {relationType: \"composition\" | \"aggregation\" | \"assignment\" | \"realization\" | \"serving\" | \"access\" | \"influence\" | \"triggering\" | \"flow\" | \"specialization\" (omit for association); ",
+    "a new one starts as the one ArchiMate most often means between its kinds, such as serving from a node to an application component, assignment from an active element to behaviour, access from behaviour to a passive element, realization into motivation, and influence between motivation elements, accessType (access only): \"read\" | \"read-write\" | \"none\" (omit for write), influenceStrength (influence only, ≤ 12, such as \"+\" or \"--\", shown before the label), directed: true (association only: a half arrowhead at the target), label (≤ 60), labelPosition (0–100 along the line; ",
+    "omit for the middle), sourceMultiplicity, targetMultiplicity (≤ 12 each, such as \"1\" or \"0..*\", shown beside each end), routing: \"elbow\" | \"curved\" (omit for straight), vertices: [{x, y}] (corners the line passes through, in canvas pixels, from its start), ",
+    hiero_core::anchors_doc!(),
+    "}. ",
+    "A relationship can start or end on another relationship between two elements: give that relationship's id (or ref) as its source_id or target_id, such as an association from a business object to the flow carrying it; it meets the other's line in a T, and goes when that one does. ",
+    "update_diagram's show_domain_letters: true shows each element's domain letter (M, S, C, B, A, T, I) in its corner. ",
+    "Each kind is drawn as ArchiMate draws it: composition a filled diamond at the source, aggregation an open one, assignment a dot at the source and a filled head, realization dashed with an open triangle, serving an open arrowhead, access dotted with open arrowheads in the data's direction, influence dashed with an open arrowhead, triggering a filled head, flow dashed with a filled head, specialization an open triangle.",
+);
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn every_kind_is_in_the_palette_once() {
-        assert_eq!(ALL.len(), PALETTE.len());
-        for kind in ALL {
-            assert_eq!(
-                PALETTE.iter().filter(|e| e.kind == *kind).count(),
-                1,
-                "{kind:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn shapes_follow_aspect_and_domain() {
-        assert_eq!(K::Goal.shape(None), ArchimateShape::Chamfered);
-        assert_eq!(K::Process.shape(None), ArchimateShape::Rounded);
-        assert_eq!(K::Node.shape(None), ArchimateShape::Square);
-        assert_eq!(K::Junction.shape(None), ArchimateShape::JunctionAnd);
-        assert_eq!(
-            K::Junction.shape(Some(JunctionType::Or)),
-            ArchimateShape::JunctionOr
-        );
-        assert_eq!(K::Grouping.shape(None), ArchimateShape::Grouping);
-    }
-
-    #[test]
-    fn the_relationship_drawn_by_default_reads_as_archimate_means() {
-        use Relation as R;
-        for (source, target, relation) in [
-            (K::Grouping, K::Node, R::Aggregation),
-            (K::Junction, K::Process, R::Triggering),
-            (K::Goal, K::Outcome, R::Influence),
-            (K::ApplicationComponent, K::Requirement, R::Realization),
-            (K::WorkPackage, K::ApplicationComponent, R::Realization),
-            (K::Node, K::ApplicationComponent, R::Serving),
-            (K::Artifact, K::DataObject, R::Realization),
-            (K::BusinessActor, K::Process, R::Assignment),
-            (K::Process, K::BusinessObject, R::Access),
-            (K::Process, K::Event, R::Triggering),
-            (K::Process, K::Service, R::Serving),
-            (K::Node, K::Node, R::Composition),
-            (K::BusinessObject, K::BusinessActor, R::Serving),
-        ] {
-            assert_eq!(
-                default_relation(source, target),
-                relation,
-                "{source:?} → {target:?}"
-            );
-        }
-    }
-
-    #[test]
-    fn each_relationship_has_its_line_and_ends() {
-        let arrow = |relation_type| ArchimateArrow {
-            relation_type,
-            ..ArchimateArrow::default()
-        };
-        assert_eq!(
-            arrow(Relation::Composition).visual(),
-            (LineStyle::Solid, Some(RelationEnd::DiamondFilled), None)
-        );
-        assert_eq!(
-            arrow(Relation::Realization).visual(),
-            (LineStyle::Dashed, None, Some(RelationEnd::TriangleOpen))
-        );
-        let read_write = ArchimateArrow {
-            access_type: AccessType::ReadWrite,
-            ..arrow(Relation::Access)
-        };
-        assert_eq!(
-            read_write.visual(),
-            (
-                LineStyle::Dotted,
-                Some(RelationEnd::OpenArrow),
-                Some(RelationEnd::OpenArrow)
-            )
-        );
-        assert_eq!(arrow(Relation::Association).visual().2, None);
-        let directed = ArchimateArrow {
-            directed: true,
-            ..ArchimateArrow::default()
-        };
-        assert_eq!(directed.visual().2, Some(RelationEnd::HalfArrow));
-    }
-
-    #[test]
-    fn the_menus_groups_list_every_relationship_once_in_order() {
-        let grouped: Vec<Relation> = Relation::GROUPS
-            .iter()
-            .flat_map(|(_, kinds)| kinds.iter().copied())
-            .collect();
-        assert_eq!(grouped, Relation::ALL);
-        for (heading, kinds) in Relation::GROUPS {
-            assert!(kinds.iter().all(|k| k.category() == heading));
-        }
-    }
-
-    #[test]
-    fn an_influences_strength_comes_before_its_label() {
-        let arrow = ArchimateArrow {
-            relation_type: Relation::Influence,
-            influence_strength: Some("++".into()),
-            label: Some("adds".into()),
-            ..ArchimateArrow::default()
-        };
-        assert_eq!(arrow.shown_label().as_deref(), Some("++ adds"));
-        // On another kind, the strength isn't shown.
-        let serving = ArchimateArrow {
-            relation_type: Relation::Serving,
-            ..arrow
-        };
-        assert_eq!(serving.shown_label().as_deref(), Some("adds"));
-    }
-
-    #[test]
-    fn stored_relationships_leave_out_their_defaults() {
-        let json = serde_json::to_value(ArchimateArrow::default()).unwrap();
-        assert_eq!(json, serde_json::json!({}));
-        let access: ArchimateArrow = serde_json::from_value(serde_json::json!({
-            "relationType": "access", "accessType": "read-write"
-        }))
-        .unwrap();
-        assert_eq!(access.access_type, AccessType::ReadWrite);
-    }
-}
+mod tests;

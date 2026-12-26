@@ -1,0 +1,8 @@
+{
+  "name": "image-view",
+  "path": "image-view.dsl",
+  "dsl": "workspace {\n\n    views {\n        image * \"Image\" {\n            image image.png\n        }\n    }\n\n}",
+  "files": {},
+  "error": "The file at image.png does not exist",
+  "line": 5
+}

@@ -1,0 +1,56 @@
+{
+  "name": "archetypes-for-extension",
+  "path": "archetypes-for-extension.dsl",
+  "dsl": "workspace {\n\n    model {\n        archetypes {\n            softwaresystem {\n                tag \"Default Tag\"\n            }\n\n            externalSoftwareSystem = softwareSystem {\n                tag \"External Software System\"\n            }\n\n            -> {\n                technology \"Default Technology\"\n                tag \"Default Tag\"\n            }\n\n            sync = -> {\n                tag \"Synchronous\"\n            }\n\n            https = --sync-> {\n                technology \"HTTPS\"\n                tag \"HTTPS\"\n            }\n        }\n\n        a = softwareSystem \"A\" \"Description of A.\"\n        b = externalSoftwareSystem \"B\" \"Description of B.\"\n        a --https-> b \"Makes API calls to\"\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "description": "Description of A.",
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "description": "Makes API calls to",
+              "destinationId": "2",
+              "id": "3",
+              "sourceId": "1",
+              "tags": "Relationship,Default Tag,Synchronous,HTTPS",
+              "technology": "HTTPS"
+            }
+          ],
+          "tags": "Element,Software System,Default Tag"
+        },
+        {
+          "description": "Description of B.",
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "tags": "Element,Software System,Default Tag,External Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYXJjaGV0eXBlcyB7CiAgICAgICAgICAgIHNvZnR3YXJlc3lzdGVtIHsKICAgICAgICAgICAgICAgIHRhZyAiRGVmYXVsdCBUYWciCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGV4dGVybmFsU29mdHdhcmVTeXN0ZW0gPSBzb2Z0d2FyZVN5c3RlbSB7CiAgICAgICAgICAgICAgICB0YWcgIkV4dGVybmFsIFNvZnR3YXJlIFN5c3RlbSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgLT4gewogICAgICAgICAgICAgICAgdGVjaG5vbG9neSAiRGVmYXVsdCBUZWNobm9sb2d5IgogICAgICAgICAgICAgICAgdGFnICJEZWZhdWx0IFRhZyIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgc3luYyA9IC0+IHsKICAgICAgICAgICAgICAgIHRhZyAiU3luY2hyb25vdXMiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGh0dHBzID0gLS1zeW5jLT4gewogICAgICAgICAgICAgICAgdGVjaG5vbG9neSAiSFRUUFMiCiAgICAgICAgICAgICAgICB0YWcgIkhUVFBTIgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBhID0gc29mdHdhcmVTeXN0ZW0gIkEiICJEZXNjcmlwdGlvbiBvZiBBLiIKICAgICAgICBiID0gZXh0ZXJuYWxTb2Z0d2FyZVN5c3RlbSAiQiIgIkRlc2NyaXB0aW9uIG9mIEIuIgogICAgICAgIGEgLS1odHRwcy0+IGIgIk1ha2VzIEFQSSBjYWxscyB0byIKICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "unexpected-tokens-before-workspace",
+  "path": "unexpected-tokens-before-workspace.dsl",
+  "dsl": "hello world\n\nworkspace {\n}",
+  "files": {},
+  "error": "Unexpected tokens (expected: workspace)",
+  "line": 1
+}

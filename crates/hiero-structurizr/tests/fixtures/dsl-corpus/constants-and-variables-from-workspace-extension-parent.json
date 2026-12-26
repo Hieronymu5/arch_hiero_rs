@@ -1,0 +1,23 @@
+{
+  "name": "constants-and-variables-from-workspace-extension-parent",
+  "path": "constants-and-variables-from-workspace-extension-parent.dsl",
+  "dsl": "workspace {\n\n    !const \"NAME\" \"Name\"\n    !var \"DESCRIPTION\" \"Description\"\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {},
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICAhY29uc3QgIk5BTUUiICJOYW1lIgogICAgIXZhciAiREVTQ1JJUFRJT04iICJEZXNjcmlwdGlvbiIKCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

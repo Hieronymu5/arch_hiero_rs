@@ -1,0 +1,34 @@
+{
+  "name": "text-block",
+  "path": "text-block.dsl",
+  "dsl": "workspace {\n\n    views {\n        properties {\n            \"plantuml.url\" \"https://plantuml.com/plantuml\"\n        }\n\n        !const SOURCE \"\"\"\n            class MyClass\n            \"\"\"\n\n        !var STYLES \"\"\"\n            <style>\n            root {\n                BackgroundColor: #ffffff;\n            }\n            </style>\n        \"\"\"\n\n        image * \"image\" {\n            plantuml \"\"\"\n                 @startuml\n\n                 ${STYLES}\n\n                 ${SOURCE}\n                 @enduml\n             \"\"\"\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {},
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICB2aWV3cyB7CiAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICJwbGFudHVtbC51cmwiICJodHRwczovL3BsYW50dW1sLmNvbS9wbGFudHVtbCIKICAgICAgICB9CgogICAgICAgICFjb25zdCBTT1VSQ0UgIiIiCiAgICAgICAgICAgIGNsYXNzIE15Q2xhc3MKICAgICAgICAgICAgIiIiCgogICAgICAgICF2YXIgU1RZTEVTICIiIgogICAgICAgICAgICA8c3R5bGU+CiAgICAgICAgICAgIHJvb3QgewogICAgICAgICAgICAgICAgQmFja2dyb3VuZENvbG9yOiAjZmZmZmZmOwogICAgICAgICAgICB9CiAgICAgICAgICAgIDwvc3R5bGU+CiAgICAgICAgIiIiCgogICAgICAgIGltYWdlICogImltYWdlIiB7CiAgICAgICAgICAgIHBsYW50dW1sICIiIgogICAgICAgICAgICAgICAgIEBzdGFydHVtbAoKICAgICAgICAgICAgICAgICAke1NUWUxFU30KCiAgICAgICAgICAgICAgICAgJHtTT1VSQ0V9CiAgICAgICAgICAgICAgICAgQGVuZHVtbAogICAgICAgICAgICAgIiIiCiAgICAgICAgfQogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "properties": {
+          "plantuml.url": "https://plantuml.com/plantuml"
+        },
+        "styles": {},
+        "terminology": {}
+      },
+      "imageViews": [
+        {
+          "content": "https://plantuml.com/plantuml/svg/SoWkIImgAStDuUAoAIwfp4cruohApozHgEPI00AdnEJizAByqhmKv_oS_28h1UKqCB3cgkMoqOUgvqhEIImkLl2jT0RHN0wfUIb0ym00",
+          "contentType": "image/svg+xml",
+          "key": "image",
+          "order": 1
+        }
+      ]
+    }
+  }
+}

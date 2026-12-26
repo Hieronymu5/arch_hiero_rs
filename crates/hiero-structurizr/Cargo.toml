@@ -1,0 +1,18 @@
+[package]
+name = "hiero-structurizr"
+description = "Structurizr workspaces, DSL parser/writer, JSON format, and workspace model edits for Arch Hiero"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+hiero-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+uuid.workspace = true
+flate2.workspace = true
+
+[lints]
+workspace = true

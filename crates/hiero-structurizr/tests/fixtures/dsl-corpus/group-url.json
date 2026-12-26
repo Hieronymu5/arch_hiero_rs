@@ -1,0 +1,8 @@
+{
+  "name": "group-url",
+  "path": "group-url.dsl",
+  "dsl": "workspace {\n\n    model {\n        softwareSystem \"Software System\" {\n            group \"Name\" {\n                url \"https://example.com\"\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "error": "Unexpected tokens (expected: !docs, !decisions, group, container, description, tags, url, properties, perspectives, ->)",
+  "line": 6
+}

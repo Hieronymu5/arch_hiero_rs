@@ -423,13 +423,13 @@ pub fn paint_line_preview(
     left_center: egui::Pos2,
     zoom: f32,
     length: f64,
-    preview: &hiero_core::archimate::LinePreview,
+    preview: &hiero_core::arrow_style::LinePreview,
     color: egui::Color32,
 ) {
     let [r, g, b, _] = color.to_srgba_unmultiplied();
     let nodes = preview.nodes(&format!("#{r:02x}{g:02x}{b:02x}"), 1.5, length);
     #[expect(clippy::cast_possible_truncation, reason = "14 px")]
-    let half = (hiero_core::archimate::LinePreview::HEIGHT / 2.0) as f32 * zoom;
+    let half = (hiero_core::arrow_style::LinePreview::HEIGHT / 2.0) as f32 * zoom;
     paint_icon(painter, left_center - egui::vec2(0.0, half), zoom, &nodes);
 }
 

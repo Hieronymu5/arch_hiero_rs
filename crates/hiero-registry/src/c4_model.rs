@@ -13,19 +13,19 @@ use hiero_core::geometry::{GRID, Rect};
 use hiero_core::model::{DiagramId, DiagramTypeId, ElementId, LineWeight};
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent, StoredDiagram};
-use hiero_core::structurizr::dsl::{parse_dsl, write_dsl};
-use hiero_core::structurizr::index::{ModelType, index_model};
-use hiero_core::structurizr::model::display::display_of;
-use hiero_core::structurizr::model::views::RouteEdit;
-use hiero_core::structurizr::model::views::{
+use hiero_structurizr::dsl::{parse_dsl, write_dsl};
+use hiero_structurizr::index::{ModelType, index_model};
+use hiero_structurizr::model::display::display_of;
+use hiero_structurizr::model::views::RouteEdit;
+use hiero_structurizr::model::views::{
     ModelViewChoice, ModelViewKind, all_views, as_shown, hidden_relationships, shown_elements,
     stored_view, view_key, view_name, with_implied_relationships,
 };
-use hiero_core::structurizr::model::{
+use hiero_structurizr::model::{
     MAX_WORKSPACE_LENGTH, STARTER_DSL, WORKSPACE_FIELD, from_stored, to_stored,
 };
-use hiero_core::structurizr::workspace::{ElementView, ModelView, RelationshipView, Vertex, View};
-use hiero_core::structurizr::{Workspace, write_workspace_json};
+use hiero_structurizr::workspace::{ElementView, ModelView, RelationshipView, Vertex, View};
+use hiero_structurizr::{Workspace, write_workspace_json};
 use serde_json::{Map, Value, json};
 
 use crate::structurizr_import::{JSON_SCALE, ViewKind, model_view_diagram};
@@ -387,13 +387,13 @@ pub fn apply_view_edit(
     drawn: &DrawnModelView,
     after: &StoredDiagram,
 ) -> ViewEdit {
-    use hiero_core::structurizr::model::edits::{
+    use hiero_structurizr::model::edits::{
         AddableType, ElementFields, NodePlace, RelationshipFields, element_in, first_deployable,
         relationship_in, with_element_fields, with_moved_deployment, with_new_deployment_node,
         with_new_element, with_new_infrastructure_node, with_new_instance, with_new_relationship,
         with_reconnected_relationship, with_relationship_fields, without_items,
     };
-    use hiero_core::structurizr::model::views::{
+    use hiero_structurizr::model::views::{
         relationship_between, with_hidden_in_deployment, with_view_places,
         with_view_relationship_routes,
     };
@@ -508,8 +508,7 @@ pub fn apply_view_edit(
                 technology: prop(e, technology_key).map(str::to_owned),
                 group: current.fields.group.clone(),
             };
-            match hiero_core::structurizr::model::edits::element_name_problem(&ws, &model, &e.label)
-            {
+            match hiero_structurizr::model::edits::element_name_problem(&ws, &model, &e.label) {
                 Some(problem) if old.label != e.label => notices.push(problem),
                 _ => ws = with_element_fields(&ws, &model, &fields),
             }
@@ -590,8 +589,7 @@ pub fn apply_view_edit(
         if !instance
             && let Some(current) = element_in(&ws, &id)
             && (current.fields.name != e.label || e.description.is_some())
-            && hiero_core::structurizr::model::edits::element_name_problem(&ws, &id, &e.label)
-                .is_none()
+            && hiero_structurizr::model::edits::element_name_problem(&ws, &id, &e.label).is_none()
         {
             ws = with_element_fields(
                 &ws,
@@ -903,7 +901,7 @@ pub fn workspace_to_model(
         hiero_core::model::DESCRIPTION_MAX,
     );
     let mut diagram = json!({
-        "id": hiero_core::structurizr::ids::model_id(workspace),
+        "id": hiero_structurizr::ids::model_id(workspace),
         "name": if name.is_empty() { "C4 Model".to_owned() } else { name },
         "type": "c4-model",
         "workspace": stored,
@@ -1081,7 +1079,7 @@ impl TypeOps for C4ModelOps {
     fn rename_kinds(&self, _: &mut StoredContent) {}
 
     fn check_file_diagram(&self, diagram: &Map<String, Value>) -> Result<(), String> {
-        file_check::check_workspace_diagram(diagram)
+        file_check::check_workspace_diagram(diagram, hiero_structurizr::check_workspace_value)
     }
 
     fn arranged(
@@ -1151,7 +1149,7 @@ impl TypeOps for C4ModelOps {
         if text.len() > MAX_WORKSPACE_LENGTH {
             return Err("“workspace” is too big: it can be at most 5 MB.".into());
         }
-        hiero_core::structurizr::read_workspace_json(&text)
+        hiero_structurizr::read_workspace_json(&text)
             .map(|_| ())
             .map_err(|e| format!("“workspace” isn’t a Structurizr workspace: {}", e.0))
     }

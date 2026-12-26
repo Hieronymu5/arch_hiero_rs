@@ -253,9 +253,8 @@ pub struct RemovedSubDiagram {
     pub sub_diagrams: usize,
 }
 
-/// An ArchiMate diagram's field saying it shows its elements' domain letters.
-pub const DOMAIN_LETTERS: &str = "showDomainLetters";
 pub use hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
+pub use hiero_core::model::DOMAIN_LETTERS_FIELD as DOMAIN_LETTERS;
 
 /// The fields of the Add diagram and Settings forms.
 #[derive(Debug, Clone, Default)]
@@ -494,7 +493,7 @@ impl App {
                     })
                     .flatten();
                 let drawn = showing.or_else(|| {
-                    let choice = hiero_core::structurizr::model::views::all_views(&workspace)
+                    let choice = hiero_structurizr::model::views::all_views(&workspace)
                         .into_iter()
                         .next()?;
                     hiero_registry::c4_model::model_view(
@@ -521,7 +520,7 @@ impl App {
             }
             ExportFormat::StructurizrJson => Ok((
                 name.to_owned(),
-                hiero_core::structurizr::write_workspace_json(&workspace).into_bytes(),
+                hiero_structurizr::write_workspace_json(&workspace).into_bytes(),
                 Vec::new(),
             )),
             ExportFormat::Zip | ExportFormat::SequenceDsl => return,
@@ -724,7 +723,7 @@ pub fn diagram_look(
 ) -> crate::format_bar::DiagramLook {
     let line_weight = if record.meta.diagram_type == DiagramTypeId::C4Model {
         let workspace = hiero_registry::c4_model::workspace_of(record);
-        hiero_core::structurizr::model::display::display_of(&workspace).line_weight
+        hiero_structurizr::model::display::display_of(&workspace).line_weight
     } else {
         record.line_weight()
     };

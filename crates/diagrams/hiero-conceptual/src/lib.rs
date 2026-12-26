@@ -3,6 +3,7 @@
 //! See `docs/diagrams/conceptual.md`.
 
 pub mod arrows;
+pub mod drawio;
 pub mod model;
 pub mod rules;
 pub mod scene;

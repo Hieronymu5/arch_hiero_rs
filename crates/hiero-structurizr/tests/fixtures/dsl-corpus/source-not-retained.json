@@ -1,0 +1,35 @@
+{
+  "name": "source-not-retained",
+  "path": "source-not-retained.dsl",
+  "dsl": "workspace {\n\n    properties {\n        structurizr.dsl.source false\n    }\n\n    model {\n        a = softwareSystem \"A\"\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl.source": "false"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

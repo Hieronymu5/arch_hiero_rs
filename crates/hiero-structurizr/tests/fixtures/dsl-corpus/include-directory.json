@@ -1,0 +1,84 @@
+{
+  "name": "include-directory",
+  "path": "include-directory.dsl",
+  "dsl": "workspace {\n\n    model {\n        !var SOFTWARE_SYSTEM_NAME \"Software System 1\"\n        !include include/model/software-system/model.dsl\n\n        !var SOFTWARE_SYSTEM_NAME \"Software System 2\"\n        !include include/model/software-system\n\n        !var SOFTWARE_SYSTEM_NAME \"Software System 3\"\n        !include include/model\n    }\n\n}",
+  "files": {
+    "include/model/software-system/model.dsl": {
+      "text": "softwareSystem \"${SOFTWARE_SYSTEM_NAME}\" {\n    !docs ../../docs\n}"
+    }
+  },
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {
+            "sections": [
+              {
+                "content": "## Heading\n\nText...",
+                "filename": "section.md",
+                "format": "Markdown",
+                "order": 1,
+                "title": ""
+              }
+            ]
+          },
+          "id": "1",
+          "name": "Software System 1",
+          "properties": {
+            "structurizr.dsl.identifier": "266db973-7766-4916-8c5a-d0eace2635f5"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {
+            "sections": [
+              {
+                "content": "## Heading\n\nText...",
+                "filename": "section.md",
+                "format": "Markdown",
+                "order": 1,
+                "title": ""
+              }
+            ]
+          },
+          "id": "2",
+          "name": "Software System 2",
+          "properties": {
+            "structurizr.dsl.identifier": "a7530120-dc3c-440d-a040-d5e7a669c301"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {
+            "sections": [
+              {
+                "content": "## Heading\n\nText...",
+                "filename": "section.md",
+                "format": "Markdown",
+                "order": 1,
+                "title": ""
+              }
+            ]
+          },
+          "id": "3",
+          "name": "Software System 3",
+          "properties": {
+            "structurizr.dsl.identifier": "0993cfc1-2694-40f2-91f1-cb932f2eef74"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

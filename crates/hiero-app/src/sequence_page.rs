@@ -10,7 +10,6 @@ use egui::{RichText, Ui};
 use hiero_core::model::{DiagramId, ElementId, LineWeight};
 use hiero_core::scene::Scene;
 use hiero_core::stored::{ContentError, StoredContent};
-use hiero_core::structurizr::model::MAX_WORKSPACE_LENGTH;
 use hiero_editor::formatting::{Format, Formatting};
 use hiero_editor::theme::{bar_tab, copy_button, page_button, palette};
 use hiero_editor::{Change, DiagramEditor, DiagramRequest, Editor};
@@ -18,6 +17,7 @@ use hiero_registry::sequence_dsl::{
     DashedFilled, DslError, ParsedDsl, apply, find_dashed_filled, highlight, parse_dsl, write_dsl,
 };
 use hiero_sequence::Sequence;
+use hiero_structurizr::model::MAX_WORKSPACE_LENGTH;
 
 use crate::c4_model::source::{job_of, source_editor};
 

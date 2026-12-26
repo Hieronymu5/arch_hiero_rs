@@ -2,6 +2,7 @@
 //! with a lifeline running down from it and the messages going across between them, the first
 //! at the top. See `docs/diagrams/sequence.md`.
 
+pub mod drawio;
 pub mod dsl;
 pub mod model;
 pub mod rules;

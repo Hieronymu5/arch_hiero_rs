@@ -6,12 +6,22 @@
 #   scripts/check.sh --changed  fmt, then clippy and tests of only the crates changed since HEAD
 #                               and those depending on them: for steps while working, not
 #                               before a commit
+#   scripts/check.sh -p <crates...>  fmt, then clippy and tests of only the named crate(s)
 #
 # Exits non-zero when any check fails. Each failing check's output is shown in full.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
 mode=${1:-all}
+shift || true
+pkg_crates=()
+if [ "$mode" = "-p" ] || [ "$mode" = "--pkg" ]; then
+  pkg_crates=("$@")
+  if [ ${#pkg_crates[@]} -eq 0 ]; then
+    echo "usage: scripts/check.sh -p <crate>..." >&2
+    exit 2
+  fi
+fi
 read -r -a diagrams <<<"$(python3 -I scripts/crates.py diagrams)"
 failed=()
 passed=0
@@ -34,7 +44,14 @@ count() { passed=$((passed + $(awk '/test result/ {n += $4} END {print n + 0}' "
 
 check "fmt" cargo fmt --all
 
-if [ "$mode" = "--changed" ]; then
+if [ "$mode" = "-p" ] || [ "$mode" = "--pkg" ]; then
+  args=()
+  for c in "${pkg_crates[@]}"; do args+=(-p "$c"); done
+  check "clippy" cargo clippy "${args[@]}" --all-targets --examples --quiet -- -D warnings
+  check "tests" cargo test "${args[@]}" --quiet
+  count
+  scope="${pkg_crates[*]}"
+elif [ "$mode" = "--changed" ]; then
   read -r -a crates <<<"$(python3 -I scripts/crates.py changed)"
   if [ ${#crates[@]} -eq 0 ]; then
     echo "no crate has changed since HEAD"
@@ -58,7 +75,7 @@ if [ "$mode" = "all" ]; then
   args=()
   for c in "${diagrams[@]}"; do args+=(-p "$c"); done
   check "tests without ui" cargo test "${args[@]}" --no-default-features --quiet
-  for c in hiero-mcp hiero-registry hiero-core hiero-store; do
+  for c in hiero-mcp hiero-registry hiero-core hiero-structurizr hiero-store; do
     if cargo tree -p "$c" -e normal -i egui >/dev/null 2>&1; then
       failed+=("$c depends on egui")
       echo "--- FAILED: $c depends on egui"

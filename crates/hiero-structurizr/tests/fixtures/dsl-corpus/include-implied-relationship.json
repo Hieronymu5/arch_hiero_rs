@@ -1,0 +1,123 @@
+{
+  "name": "include-implied-relationship",
+  "path": "include-implied-relationship.dsl",
+  "dsl": "workspace {\n\n    model {\n        softwareSystem \"A\" {\n            a = container \"A\"\n        }\n\n        softwareSystem \"B\" {\n            b = container \"B\"\n        }\n\n        r = a -> b\n    }\n\n    views {\n        systemLandscape {\n            include *\n            exclude *->*\n            include r\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "2",
+              "name": "A",
+              "properties": {
+                "structurizr.dsl.identifier": "a"
+              },
+              "relationships": [
+                {
+                  "destinationId": "4",
+                  "id": "5",
+                  "properties": {
+                    "structurizr.dsl.identifier": "r"
+                  },
+                  "sourceId": "2",
+                  "tags": "Relationship"
+                },
+                {
+                  "destinationId": "3",
+                  "id": "6",
+                  "linkedRelationshipId": "5",
+                  "sourceId": "2"
+                }
+              ],
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "b907bf65-f5cd-49ee-bb0b-d36679bf32d0"
+          },
+          "relationships": [
+            {
+              "destinationId": "4",
+              "id": "7",
+              "linkedRelationshipId": "5",
+              "sourceId": "1"
+            },
+            {
+              "destinationId": "3",
+              "id": "8",
+              "linkedRelationshipId": "5",
+              "sourceId": "1"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "4",
+              "name": "B",
+              "properties": {
+                "structurizr.dsl.identifier": "b"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "3",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "d6596712-82f1-4441-87d8-41ee634f58fe"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIkEiIHsKICAgICAgICAgICAgYSA9IGNvbnRhaW5lciAiQSIKICAgICAgICB9CgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJCIiB7CiAgICAgICAgICAgIGIgPSBjb250YWluZXIgIkIiCiAgICAgICAgfQoKICAgICAgICByID0gYSAtPiBiCiAgICB9CgogICAgdmlld3MgewogICAgICAgIHN5c3RlbUxhbmRzY2FwZSB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBleGNsdWRlICotPioKICAgICAgICAgICAgaW5jbHVkZSByCiAgICAgICAgfQogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "systemLandscapeViews": [
+        {
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-001",
+          "name": "System Landscape View",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "8"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

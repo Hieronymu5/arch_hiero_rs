@@ -1,0 +1,154 @@
+{
+  "name": "filteredviews",
+  "path": "filteredviews.dsl",
+  "dsl": "workspace \"FilteredDemo\" \"This is an example of Filtered views\" {\n\n    # This will render the two diagrams at https://structurizr.com/help/filtered-views\n\n    model {\n\n        user = person \"Customer\" \"A description of the user.\"\n        sysa = softwareSystem \"Software System A\" \"A description of software system A.\"\n\n        user -> sysa \"Uses for tasks 1 and 2\" \"\" Current\n\n        sysb = softwareSystem \"Software System B\" \"A description of software system B.\" Future\n\n        user -> sysa \"Uses for task 1\" \"\" Future\n        user -> sysb \"Uses for task 2\" \"\" Future\n\n    }\n\n    views {\n\n        systemLandscape FullLandscape \"System Landscape, current and future\" {\n            include *\n        }\n\n        filtered FullLandscape exclude Future CurrentLandscape \"The current system landscape.\"\n        filtered FullLandscape exclude Current FutureLandscape \"The future state system landscape after Software System B is live.\"\n\n        styles {\n            element \"Software System\" {\n                background #91a437\n                shape RoundedBox\n            }\n\n            element \"Person\" {\n                background #6a7b15\n                shape Person\n            }\n        }\n\n    }\n}\n",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "This is an example of Filtered views",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "description": "A description of the user.",
+          "id": "1",
+          "name": "Customer",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Uses for tasks 1 and 2",
+              "destinationId": "2",
+              "id": "3",
+              "sourceId": "1",
+              "tags": "Relationship,Current"
+            },
+            {
+              "description": "Uses for task 1",
+              "destinationId": "2",
+              "id": "5",
+              "sourceId": "1",
+              "tags": "Relationship,Future"
+            },
+            {
+              "description": "Uses for task 2",
+              "destinationId": "4",
+              "id": "6",
+              "sourceId": "1",
+              "tags": "Relationship,Future"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "description": "A description of software system A.",
+          "documentation": {},
+          "id": "2",
+          "name": "Software System A",
+          "properties": {
+            "structurizr.dsl.identifier": "sysa"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "description": "A description of software system B.",
+          "documentation": {},
+          "id": "4",
+          "name": "Software System B",
+          "properties": {
+            "structurizr.dsl.identifier": "sysb"
+          },
+          "tags": "Element,Software System,Future"
+        }
+      ]
+    },
+    "name": "FilteredDemo",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlICJGaWx0ZXJlZERlbW8iICJUaGlzIGlzIGFuIGV4YW1wbGUgb2YgRmlsdGVyZWQgdmlld3MiIHsKCiAgICAjIFRoaXMgd2lsbCByZW5kZXIgdGhlIHR3byBkaWFncmFtcyBhdCBodHRwczovL3N0cnVjdHVyaXpyLmNvbS9oZWxwL2ZpbHRlcmVkLXZpZXdzCgogICAgbW9kZWwgewoKICAgICAgICB1c2VyID0gcGVyc29uICJDdXN0b21lciIgIkEgZGVzY3JpcHRpb24gb2YgdGhlIHVzZXIuIgogICAgICAgIHN5c2EgPSBzb2Z0d2FyZVN5c3RlbSAiU29mdHdhcmUgU3lzdGVtIEEiICJBIGRlc2NyaXB0aW9uIG9mIHNvZnR3YXJlIHN5c3RlbSBBLiIKCiAgICAgICAgdXNlciAtPiBzeXNhICJVc2VzIGZvciB0YXNrcyAxIGFuZCAyIiAiIiBDdXJyZW50CgogICAgICAgIHN5c2IgPSBzb2Z0d2FyZVN5c3RlbSAiU29mdHdhcmUgU3lzdGVtIEIiICJBIGRlc2NyaXB0aW9uIG9mIHNvZnR3YXJlIHN5c3RlbSBCLiIgRnV0dXJlCgogICAgICAgIHVzZXIgLT4gc3lzYSAiVXNlcyBmb3IgdGFzayAxIiAiIiBGdXR1cmUKICAgICAgICB1c2VyIC0+IHN5c2IgIlVzZXMgZm9yIHRhc2sgMiIgIiIgRnV0dXJlCgogICAgfQoKICAgIHZpZXdzIHsKCiAgICAgICAgc3lzdGVtTGFuZHNjYXBlIEZ1bGxMYW5kc2NhcGUgIlN5c3RlbSBMYW5kc2NhcGUsIGN1cnJlbnQgYW5kIGZ1dHVyZSIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICB9CgogICAgICAgIGZpbHRlcmVkIEZ1bGxMYW5kc2NhcGUgZXhjbHVkZSBGdXR1cmUgQ3VycmVudExhbmRzY2FwZSAiVGhlIGN1cnJlbnQgc3lzdGVtIGxhbmRzY2FwZS4iCiAgICAgICAgZmlsdGVyZWQgRnVsbExhbmRzY2FwZSBleGNsdWRlIEN1cnJlbnQgRnV0dXJlTGFuZHNjYXBlICJUaGUgZnV0dXJlIHN0YXRlIHN5c3RlbSBsYW5kc2NhcGUgYWZ0ZXIgU29mdHdhcmUgU3lzdGVtIEIgaXMgbGl2ZS4iCgogICAgICAgIHN0eWxlcyB7CiAgICAgICAgICAgIGVsZW1lbnQgIlNvZnR3YXJlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjOTFhNDM3CiAgICAgICAgICAgICAgICBzaGFwZSBSb3VuZGVkQm94CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGVsZW1lbnQgIlBlcnNvbiIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNmE3YjE1CiAgICAgICAgICAgICAgICBzaGFwZSBQZXJzb24KICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICB9Cn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {
+          "elements": [
+            {
+              "background": "#6a7b15",
+              "shape": "Person",
+              "tag": "Person"
+            },
+            {
+              "background": "#91a437",
+              "shape": "RoundedBox",
+              "tag": "Software System"
+            }
+          ]
+        },
+        "terminology": {}
+      },
+      "filteredViews": [
+        {
+          "baseViewKey": "FullLandscape",
+          "description": "The current system landscape.",
+          "key": "CurrentLandscape",
+          "mode": "Exclude",
+          "name": "Filtered: System Landscape View",
+          "order": 2,
+          "tags": [
+            "Future"
+          ]
+        },
+        {
+          "baseViewKey": "FullLandscape",
+          "description": "The future state system landscape after Software System B is live.",
+          "key": "FutureLandscape",
+          "mode": "Exclude",
+          "name": "Filtered: System Landscape View",
+          "order": 3,
+          "tags": [
+            "Current"
+          ]
+        }
+      ],
+      "systemLandscapeViews": [
+        {
+          "description": "System Landscape, current and future",
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "4",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "key": "FullLandscape",
+          "name": "System Landscape View",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "3"
+            },
+            {
+              "id": "5"
+            },
+            {
+              "id": "6"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

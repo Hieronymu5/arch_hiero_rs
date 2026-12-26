@@ -1,0 +1,54 @@
+{
+  "name": "archetypes-for-implicit-relationships",
+  "path": "archetypes-for-implicit-relationships.dsl",
+  "dsl": "workspace {\n    model {\n        archetypes {\n            https = -> {\n                technology \"HTTPS\"\n                tag \"HTTPS\"\n            }\n        }\n\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\" {\n            --https-> a \"Makes API calls to\"\n        }\n    }\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "relationships": [
+            {
+              "description": "Makes API calls to",
+              "destinationId": "1",
+              "id": "3",
+              "sourceId": "2",
+              "tags": "Relationship,HTTPS",
+              "technology": "HTTPS"
+            }
+          ],
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKICAgIG1vZGVsIHsKICAgICAgICBhcmNoZXR5cGVzIHsKICAgICAgICAgICAgaHR0cHMgPSAtPiB7CiAgICAgICAgICAgICAgICB0ZWNobm9sb2d5ICJIVFRQUyIKICAgICAgICAgICAgICAgIHRhZyAiSFRUUFMiCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIGEgPSBzb2Z0d2FyZVN5c3RlbSAiQSIKICAgICAgICBiID0gc29mdHdhcmVTeXN0ZW0gIkIiIHsKICAgICAgICAgICAgLS1odHRwcy0+IGEgIk1ha2VzIEFQSSBjYWxscyB0byIKICAgICAgICB9CiAgICB9Cn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

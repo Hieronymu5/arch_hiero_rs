@@ -1,0 +1,8 @@
+{
+  "name": "multiple-model-tokens",
+  "path": "multiple-model-tokens.dsl",
+  "dsl": "workspace {\n\n    model {\n        person \"User 1\"\n    }\n\n    model {\n        person \"User 2\"\n    }\n\n}",
+  "files": {},
+  "error": "Multiple models are not permitted in a DSL definition",
+  "line": 7
+}

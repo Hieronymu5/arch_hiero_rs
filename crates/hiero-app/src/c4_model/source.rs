@@ -8,12 +8,12 @@ use std::sync::Arc;
 
 use egui::text::{LayoutJob, TextFormat};
 use egui::{Color32, RichText, Ui};
-use hiero_core::structurizr::dsl::highlight::{Token, TokenKind, highlight_dsl, highlight_json};
-use hiero_core::structurizr::dsl::parse_dsl;
-use hiero_core::structurizr::layout::merge_layout;
-use hiero_core::structurizr::model::{MAX_WORKSPACE_LENGTH, to_stored};
-use hiero_core::structurizr::{Workspace, read_workspace_json, write_workspace_json};
 use hiero_editor::theme::{copy_button, page_button, palette};
+use hiero_structurizr::dsl::highlight::{Token, TokenKind, highlight_dsl, highlight_json};
+use hiero_structurizr::dsl::parse_dsl;
+use hiero_structurizr::layout::merge_layout;
+use hiero_structurizr::model::{MAX_WORKSPACE_LENGTH, to_stored};
+use hiero_structurizr::{Workspace, read_workspace_json, write_workspace_json};
 
 use super::{ModelEditor, Tab};
 

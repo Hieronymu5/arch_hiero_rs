@@ -7,7 +7,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use hiero_core::archimate::{ArchimateFigure, ArchimateShape, edge_point};
 use hiero_core::arrow_path::{AnchorContext, Bendable, End, point_along_polyline};
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
-use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
 use hiero_core::geometry::{Point, Rect, round2};
 use hiero_core::look::{
     ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, Shape, draw_diagram,
@@ -283,38 +282,10 @@ pub fn scene(eng: &Engine<Archimate>) -> Scene {
     scene_of(eng, eng.layout())
 }
 
-/// The diagram as a draw.io file, in draw.io's own ArchiMate 3 shapes.
-pub fn to_drawio(eng: &Engine<Archimate>, title: &str, heading: Option<&Heading>) -> String {
-    let elements = looks(eng, eng.layout());
-    let arrows: Vec<DrawioArrow> = drawn_arrows(eng, eng.layout())
-        .into_iter()
-        .map(|a| DrawioArrow {
-            id: a.id,
-            source_id: a.source_id,
-            target_id: a.target_id,
-            label_lines: a
-                .look
-                .label
-                .as_deref()
-                .map(|l| hiero_core::look::arrow_label_lines(l, eng.measure()))
-                .unwrap_or_default(),
-            look: a.look,
-        })
-        .collect();
-    diagram_to_drawio(
-        title,
-        &elements,
-        &arrows,
-        heading,
-        None,
-        &colors(),
-        eng.line_weight(),
-    )
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::drawio::to_drawio;
     use hiero_core::export::svg::scene_to_svg;
     use hiero_core::model::NoColors;
     use hiero_core::text::EstimateText;

@@ -1,0 +1,109 @@
+{
+  "name": "find-elements-in-nested-group",
+  "path": "find-elements-in-nested-group.dsl",
+  "dsl": "workspace {\n\n    model {\n        properties {\n            \"structurizr.groupSeparator\" \"/\"\n        }\n\n        user1 = person \"User 1\"\n        user2 = person \"User 2\"\n\n        department1 = group \"Department 1\" {\n            team1 = group \"Team 1\" {\n                softwareSystem \"A\"\n            }\n\n            team2 = group \"Team 2\" {\n                softwareSystem \"B\"\n            }\n\n            team3 = group \"Team 3\" {\n                softwareSystem \"C\"\n            }\n        }\n\n        !elements department1 {\n            user1 -> this \"Uses\"\n        }\n\n        !elements team1 {\n            user2 -> this \"Uses\"\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User 1",
+          "properties": {
+            "structurizr.dsl.identifier": "user1"
+          },
+          "relationships": [
+            {
+              "description": "Uses",
+              "destinationId": "3",
+              "id": "6",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "4",
+              "id": "7",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "5",
+              "id": "8",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        },
+        {
+          "id": "2",
+          "name": "User 2",
+          "properties": {
+            "structurizr.dsl.identifier": "user2"
+          },
+          "relationships": [
+            {
+              "description": "Uses",
+              "destinationId": "3",
+              "id": "9",
+              "sourceId": "2",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "properties": {
+        "structurizr.groupSeparator": "/"
+      },
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "group": "Department 1/Team 1",
+          "id": "3",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "8ab98528-e437-40fc-8347-ccdb779b2269"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "group": "Department 1/Team 2",
+          "id": "4",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "0edc56b3-3995-4531-b417-ec810b1d8c91"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "group": "Department 1/Team 3",
+          "id": "5",
+          "name": "C",
+          "properties": {
+            "structurizr.dsl.identifier": "f57f2246-e968-478b-bd66-be79b4fad8b6"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICJzdHJ1Y3R1cml6ci5ncm91cFNlcGFyYXRvciIgIi8iCiAgICAgICAgfQoKICAgICAgICB1c2VyMSA9IHBlcnNvbiAiVXNlciAxIgogICAgICAgIHVzZXIyID0gcGVyc29uICJVc2VyIDIiCgogICAgICAgIGRlcGFydG1lbnQxID0gZ3JvdXAgIkRlcGFydG1lbnQgMSIgewogICAgICAgICAgICB0ZWFtMSA9IGdyb3VwICJUZWFtIDEiIHsKICAgICAgICAgICAgICAgIHNvZnR3YXJlU3lzdGVtICJBIgogICAgICAgICAgICB9CgogICAgICAgICAgICB0ZWFtMiA9IGdyb3VwICJUZWFtIDIiIHsKICAgICAgICAgICAgICAgIHNvZnR3YXJlU3lzdGVtICJCIgogICAgICAgICAgICB9CgogICAgICAgICAgICB0ZWFtMyA9IGdyb3VwICJUZWFtIDMiIHsKICAgICAgICAgICAgICAgIHNvZnR3YXJlU3lzdGVtICJDIgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICAhZWxlbWVudHMgZGVwYXJ0bWVudDEgewogICAgICAgICAgICB1c2VyMSAtPiB0aGlzICJVc2VzIgogICAgICAgIH0KCiAgICAgICAgIWVsZW1lbnRzIHRlYW0xIHsKICAgICAgICAgICAgdXNlcjIgLT4gdGhpcyAiVXNlcyIKICAgICAgICB9CiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

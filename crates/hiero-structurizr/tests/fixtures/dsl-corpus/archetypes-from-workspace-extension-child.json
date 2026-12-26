@@ -1,0 +1,80 @@
+{
+  "name": "archetypes-from-workspace-extension-child",
+  "path": "archetypes-from-workspace-extension-child.dsl",
+  "dsl": "workspace extends archetypes-from-workspace-extension-parent.dsl {\n\n    model {\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\"\n        a -> b\n    }\n\n}",
+  "files": {
+    "archetypes-from-workspace-extension-parent.dsl": {
+      "text": "workspace {\n\n    model {\n        archetypes {\n            softwaresystem {\n                description \"Default Description\"\n                tag \"Default Tag\"\n\n                properties {\n                    \"Default Property Name\" \"Default Property Value\"\n                }\n\n                perspectives {\n                    \"Default Perspective Name\" \"Default Perspective Description\"\n                }\n            }\n\n            -> {\n                description \"Default Description\"\n                technology \"Default Technology\"\n                tag \"Default Tag\"\n\n                properties {\n                    \"Default Property Name\" \"Default Property Value\"\n                }\n\n                perspectives {\n                    \"Default Perspective Name\" \"Default Perspective Description\"\n                }\n            }\n        }\n    }\n\n}"
+    }
+  },
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "description": "Default Description",
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "perspectives": [
+            {
+              "description": "Default Perspective Description",
+              "name": "Default Perspective Name"
+            }
+          ],
+          "properties": {
+            "structurizr.dsl.identifier": "a",
+            "Default Property Name": "Default Property Value"
+          },
+          "relationships": [
+            {
+              "description": "Default Description",
+              "destinationId": "2",
+              "id": "3",
+              "perspectives": [
+                {
+                  "description": "Default Perspective Description",
+                  "name": "Default Perspective Name"
+                }
+              ],
+              "properties": {
+                "Default Property Name": "Default Property Value"
+              },
+              "sourceId": "1",
+              "tags": "Relationship,Default Tag",
+              "technology": "Default Technology"
+            }
+          ],
+          "tags": "Element,Software System,Default Tag"
+        },
+        {
+          "description": "Default Description",
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "perspectives": [
+            {
+              "description": "Default Perspective Description",
+              "name": "Default Perspective Name"
+            }
+          ],
+          "properties": {
+            "structurizr.dsl.identifier": "b",
+            "Default Property Name": "Default Property Value"
+          },
+          "tags": "Element,Software System,Default Tag"
+        }
+      ]
+    },
+    "name": "Name",
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

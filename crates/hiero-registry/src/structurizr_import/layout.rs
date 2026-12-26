@@ -385,7 +385,7 @@ pub(super) fn generated_landscape(context: &mut Context<'_, '_>) -> Converted {
             },
             elements: Some(
                 ids.into_iter()
-                    .map(|id| hiero_core::structurizr::workspace::ElementView {
+                    .map(|id| hiero_structurizr::workspace::ElementView {
                         id,
                         x: None,
                         y: None,

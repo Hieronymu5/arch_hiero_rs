@@ -49,7 +49,7 @@ pub fn workspace_to_diagrams(
             .is_none_or(|v| v.iter().any(|k| k == key))
     };
     let mut planned: Vec<Planned> = Vec::new();
-    let empty = hiero_core::structurizr::workspace::Views::default();
+    let empty = hiero_structurizr::workspace::Views::default();
     let views = workspace.views.as_ref().unwrap_or(&empty);
     let plan = |view: ViewIn,
                 kind: ViewKind,
@@ -447,7 +447,7 @@ pub(super) fn linked(all: &mut [Planned], index: &ModelIndex, default_key: Optio
 /// view, with the elements the filter keeps, by their tags, and the relationships between
 /// them. Deployment nodes are kept, as what's deployed on them is what's filtered.
 pub(super) fn filtered_diagrams(
-    filters: &[hiero_core::structurizr::workspace::FilteredView],
+    filters: &[hiero_structurizr::workspace::FilteredView],
     planned: &[Planned],
     context: &mut Context<'_, '_>,
 ) -> Vec<Planned> {
@@ -543,7 +543,7 @@ pub(super) fn filtered_diagrams(
 /// tag are put in a tag of their own, so the scene hides them. A last scene, Everything, shows
 /// the whole view, as viewing starts on the last scene.
 pub(super) fn add_filtered_scenes(
-    filters: &[hiero_core::structurizr::workspace::FilteredView],
+    filters: &[hiero_structurizr::workspace::FilteredView],
     all: &mut [Planned],
     context: &mut Context<'_, '_>,
 ) {
@@ -695,7 +695,7 @@ pub(super) fn unique_name(name: &str, taken: &[Value]) -> String {
 }
 
 pub(super) fn has_documentation(workspace: &Workspace) -> bool {
-    let some = |d: Option<&hiero_core::structurizr::workspace::Documentation>| {
+    let some = |d: Option<&hiero_structurizr::workspace::Documentation>| {
         d.is_some_and(|d| {
             d.sections.as_ref().is_some_and(|s| !s.is_empty())
                 || d.decisions.as_ref().is_some_and(|s| !s.is_empty())
@@ -718,5 +718,5 @@ pub(super) fn has_documentation(workspace: &Workspace) -> bool {
 /// Ids made from each view's key and the workspace, the same each time it's imported, so
 /// importing it again updates its diagrams.
 pub fn stable_ids(workspace: &Workspace) -> impl FnMut(&str, &str) -> String + '_ {
-    move |key, diagram_type| hiero_core::structurizr::ids::import_id(workspace, key, diagram_type)
+    move |key, diagram_type| hiero_structurizr::ids::import_id(workspace, key, diagram_type)
 }

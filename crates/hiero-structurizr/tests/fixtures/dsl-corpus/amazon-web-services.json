@@ -1,0 +1,353 @@
+{
+  "name": "amazon-web-services",
+  "path": "amazon-web-services.dsl",
+  "dsl": "workspace \"Amazon Web Services Example\" \"An example AWS deployment architecture.\" {\n\n    model {\n        springPetClinic = softwaresystem \"Spring PetClinic\" \"Allows employees to view and manage information regarding the veterinarians, the clients, and their pets.\" \"Spring Boot Application\" {\n            webApplication = container \"Web Application\" \"Allows employees to view and manage information regarding the veterinarians, the clients, and their pets.\" \"Java and Spring Boot\"\n            database = container \"Database\" \"Stores information regarding the veterinarians, the clients, and their pets.\" \"Relational database schema\" \"Database\"\n        }\n\n        webApplication -> database \"Reads from and writes to\" \"MySQL Protocol/SSL\"\n\n        live = deploymentEnvironment \"Live\" {\n\n            deploymentNode \"Amazon Web Services\" {\n                tags \"Amazon Web Services - Cloud\"\n\n                region = deploymentNode \"US-East-1\" {\n                    tags \"Amazon Web Services - Region\"\n\n                    route53 = infrastructureNode \"Route 53\" {\n                        tags \"Amazon Web Services - Route 53\"\n                    }\n\n                    elb = infrastructureNode \"Elastic Load Balancer\" {\n                        tags \"Amazon Web Services - Elastic Load Balancing\"\n                    }\n\n                    deploymentNode \"Autoscaling group\" {\n                        tags \"Amazon Web Services - Auto Scaling\"\n\n                        deploymentNode \"Amazon EC2\" {\n                            tags \"Amazon Web Services - EC2\"\n\n                            webApplicationInstance = containerInstance webApplication\n                        }\n                    }\n\n                    deploymentNode \"Amazon RDS\" {\n                        tags \"Amazon Web Services - RDS\"\n\n                        deploymentNode \"MySQL\" {\n                            tags \"Amazon Web Services - RDS MySQL instance\"\n\n                            databaseInstance = containerInstance database\n                        }\n                    }\n\n                }\n            }\n\n            route53 -> elb \"Forwards requests to\" \"HTTPS\"\n            elb -> webApplicationInstance \"Forwards requests to\" \"HTTPS\"\n        }\n    }\n         \n    views {\n        deployment springPetClinic \"Live\" \"AmazonWebServicesDeployment\" {\n            include *\n            autolayout lr\n\n            animation {\n                route53\n                elb\n                webApplicationInstance\n                databaseInstance\n            }\n        }\n\n        styles {\n            element \"Element\" {\n                shape roundedbox\n                background #ffffff\n            }\n            element \"Database\" {\n                shape cylinder\n            }\n            element \"Infrastructure Node\" {\n                shape roundedbox\n            }\n        }\n\n        themes https://static.structurizr.com/themes/amazon-web-services-2020.04.30/theme.json\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "An example AWS deployment architecture.",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "deploymentNodes": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "containerInstances": [
+                        {
+                          "containerId": "2",
+                          "environment": "Live",
+                          "id": "11",
+                          "instanceId": 1,
+                          "properties": {
+                            "structurizr.dsl.identifier": "webApplicationInstance"
+                          },
+                          "relationships": [
+                            {
+                              "description": "Reads from and writes to",
+                              "destinationId": "14",
+                              "id": "15",
+                              "linkedRelationshipId": "4",
+                              "sourceId": "11",
+                              "technology": "MySQL Protocol/SSL"
+                            }
+                          ],
+                          "tags": "Container Instance"
+                        }
+                      ],
+                      "environment": "Live",
+                      "id": "10",
+                      "instances": "1",
+                      "name": "Amazon EC2",
+                      "properties": {
+                        "structurizr.dsl.identifier": "b4557036-d89a-4b1d-b2b7-a63e346fb0b5"
+                      },
+                      "tags": "Element,Deployment Node,Amazon Web Services - EC2"
+                    }
+                  ],
+                  "environment": "Live",
+                  "id": "9",
+                  "instances": "1",
+                  "name": "Autoscaling group",
+                  "properties": {
+                    "structurizr.dsl.identifier": "e9ca2e6c-3265-4b89-99e3-e0500246aa75"
+                  },
+                  "tags": "Element,Deployment Node,Amazon Web Services - Auto Scaling"
+                },
+                {
+                  "children": [
+                    {
+                      "containerInstances": [
+                        {
+                          "containerId": "3",
+                          "environment": "Live",
+                          "id": "14",
+                          "instanceId": 1,
+                          "properties": {
+                            "structurizr.dsl.identifier": "databaseInstance"
+                          },
+                          "tags": "Container Instance"
+                        }
+                      ],
+                      "environment": "Live",
+                      "id": "13",
+                      "instances": "1",
+                      "name": "MySQL",
+                      "properties": {
+                        "structurizr.dsl.identifier": "235f1c13-5299-4931-8211-7d757ac64975"
+                      },
+                      "tags": "Element,Deployment Node,Amazon Web Services - RDS MySQL instance"
+                    }
+                  ],
+                  "environment": "Live",
+                  "id": "12",
+                  "instances": "1",
+                  "name": "Amazon RDS",
+                  "properties": {
+                    "structurizr.dsl.identifier": "acd6190f-d3ed-4de3-b86f-f18c8cb0b83a"
+                  },
+                  "tags": "Element,Deployment Node,Amazon Web Services - RDS"
+                }
+              ],
+              "environment": "Live",
+              "id": "6",
+              "infrastructureNodes": [
+                {
+                  "environment": "Live",
+                  "id": "7",
+                  "name": "Route 53",
+                  "properties": {
+                    "structurizr.dsl.identifier": "route53"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Forwards requests to",
+                      "destinationId": "8",
+                      "id": "16",
+                      "sourceId": "7",
+                      "tags": "Relationship",
+                      "technology": "HTTPS"
+                    }
+                  ],
+                  "tags": "Element,Infrastructure Node,Amazon Web Services - Route 53"
+                },
+                {
+                  "environment": "Live",
+                  "id": "8",
+                  "name": "Elastic Load Balancer",
+                  "properties": {
+                    "structurizr.dsl.identifier": "elb"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Forwards requests to",
+                      "destinationId": "11",
+                      "id": "17",
+                      "sourceId": "8",
+                      "tags": "Relationship",
+                      "technology": "HTTPS"
+                    }
+                  ],
+                  "tags": "Element,Infrastructure Node,Amazon Web Services - Elastic Load Balancing"
+                }
+              ],
+              "instances": "1",
+              "name": "US-East-1",
+              "properties": {
+                "structurizr.dsl.identifier": "region"
+              },
+              "tags": "Element,Deployment Node,Amazon Web Services - Region"
+            }
+          ],
+          "environment": "Live",
+          "id": "5",
+          "instances": "1",
+          "name": "Amazon Web Services",
+          "properties": {
+            "structurizr.dsl.identifier": "1005f81a-8dea-4e1e-8850-cc8c53e69a71"
+          },
+          "tags": "Element,Deployment Node,Amazon Web Services - Cloud"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "description": "Allows employees to view and manage information regarding the veterinarians, the clients, and their pets.",
+              "documentation": {},
+              "id": "2",
+              "name": "Web Application",
+              "properties": {
+                "structurizr.dsl.identifier": "webApplication"
+              },
+              "relationships": [
+                {
+                  "description": "Reads from and writes to",
+                  "destinationId": "3",
+                  "id": "4",
+                  "sourceId": "2",
+                  "tags": "Relationship",
+                  "technology": "MySQL Protocol/SSL"
+                }
+              ],
+              "tags": "Element,Container",
+              "technology": "Java and Spring Boot"
+            },
+            {
+              "description": "Stores information regarding the veterinarians, the clients, and their pets.",
+              "documentation": {},
+              "id": "3",
+              "name": "Database",
+              "properties": {
+                "structurizr.dsl.identifier": "database"
+              },
+              "tags": "Element,Container,Database",
+              "technology": "Relational database schema"
+            }
+          ],
+          "description": "Allows employees to view and manage information regarding the veterinarians, the clients, and their pets.",
+          "documentation": {},
+          "id": "1",
+          "name": "Spring PetClinic",
+          "properties": {
+            "structurizr.dsl.identifier": "springPetClinic"
+          },
+          "tags": "Element,Software System,Spring Boot Application"
+        }
+      ]
+    },
+    "name": "Amazon Web Services Example",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlICJBbWF6b24gV2ViIFNlcnZpY2VzIEV4YW1wbGUiICJBbiBleGFtcGxlIEFXUyBkZXBsb3ltZW50IGFyY2hpdGVjdHVyZS4iIHsKCiAgICBtb2RlbCB7CiAgICAgICAgc3ByaW5nUGV0Q2xpbmljID0gc29mdHdhcmVzeXN0ZW0gIlNwcmluZyBQZXRDbGluaWMiICJBbGxvd3MgZW1wbG95ZWVzIHRvIHZpZXcgYW5kIG1hbmFnZSBpbmZvcm1hdGlvbiByZWdhcmRpbmcgdGhlIHZldGVyaW5hcmlhbnMsIHRoZSBjbGllbnRzLCBhbmQgdGhlaXIgcGV0cy4iICJTcHJpbmcgQm9vdCBBcHBsaWNhdGlvbiIgewogICAgICAgICAgICB3ZWJBcHBsaWNhdGlvbiA9IGNvbnRhaW5lciAiV2ViIEFwcGxpY2F0aW9uIiAiQWxsb3dzIGVtcGxveWVlcyB0byB2aWV3IGFuZCBtYW5hZ2UgaW5mb3JtYXRpb24gcmVnYXJkaW5nIHRoZSB2ZXRlcmluYXJpYW5zLCB0aGUgY2xpZW50cywgYW5kIHRoZWlyIHBldHMuIiAiSmF2YSBhbmQgU3ByaW5nIEJvb3QiCiAgICAgICAgICAgIGRhdGFiYXNlID0gY29udGFpbmVyICJEYXRhYmFzZSIgIlN0b3JlcyBpbmZvcm1hdGlvbiByZWdhcmRpbmcgdGhlIHZldGVyaW5hcmlhbnMsIHRoZSBjbGllbnRzLCBhbmQgdGhlaXIgcGV0cy4iICJSZWxhdGlvbmFsIGRhdGFiYXNlIHNjaGVtYSIgIkRhdGFiYXNlIgogICAgICAgIH0KCiAgICAgICAgd2ViQXBwbGljYXRpb24gLT4gZGF0YWJhc2UgIlJlYWRzIGZyb20gYW5kIHdyaXRlcyB0byIgIk15U1FMIFByb3RvY29sL1NTTCIKCiAgICAgICAgbGl2ZSA9IGRlcGxveW1lbnRFbnZpcm9ubWVudCAiTGl2ZSIgewoKICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgIkFtYXpvbiBXZWIgU2VydmljZXMiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIkFtYXpvbiBXZWIgU2VydmljZXMgLSBDbG91ZCIKCiAgICAgICAgICAgICAgICByZWdpb24gPSBkZXBsb3ltZW50Tm9kZSAiVVMtRWFzdC0xIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiQW1hem9uIFdlYiBTZXJ2aWNlcyAtIFJlZ2lvbiIKCiAgICAgICAgICAgICAgICAgICAgcm91dGU1MyA9IGluZnJhc3RydWN0dXJlTm9kZSAiUm91dGUgNTMiIHsKICAgICAgICAgICAgICAgICAgICAgICAgdGFncyAiQW1hem9uIFdlYiBTZXJ2aWNlcyAtIFJvdXRlIDUzIgogICAgICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAgICAgZWxiID0gaW5mcmFzdHJ1Y3R1cmVOb2RlICJFbGFzdGljIExvYWQgQmFsYW5jZXIiIHsKICAgICAgICAgICAgICAgICAgICAgICAgdGFncyAiQW1hem9uIFdlYiBTZXJ2aWNlcyAtIEVsYXN0aWMgTG9hZCBCYWxhbmNpbmciCiAgICAgICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAiQXV0b3NjYWxpbmcgZ3JvdXAiIHsKICAgICAgICAgICAgICAgICAgICAgICAgdGFncyAiQW1hem9uIFdlYiBTZXJ2aWNlcyAtIEF1dG8gU2NhbGluZyIKCiAgICAgICAgICAgICAgICAgICAgICAgIGRlcGxveW1lbnROb2RlICJBbWF6b24gRUMyIiB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJBbWF6b24gV2ViIFNlcnZpY2VzIC0gRUMyIgoKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHdlYkFwcGxpY2F0aW9uSW5zdGFuY2UgPSBjb250YWluZXJJbnN0YW5jZSB3ZWJBcHBsaWNhdGlvbgogICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAiQW1hem9uIFJEUyIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJBbWF6b24gV2ViIFNlcnZpY2VzIC0gUkRTIgoKICAgICAgICAgICAgICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgIk15U1FMIiB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJBbWF6b24gV2ViIFNlcnZpY2VzIC0gUkRTIE15U1FMIGluc3RhbmNlIgoKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGRhdGFiYXNlSW5zdGFuY2UgPSBjb250YWluZXJJbnN0YW5jZSBkYXRhYmFzZQogICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgcm91dGU1MyAtPiBlbGIgIkZvcndhcmRzIHJlcXVlc3RzIHRvIiAiSFRUUFMiCiAgICAgICAgICAgIGVsYiAtPiB3ZWJBcHBsaWNhdGlvbkluc3RhbmNlICJGb3J3YXJkcyByZXF1ZXN0cyB0byIgIkhUVFBTIgogICAgICAgIH0KICAgIH0KICAgICAgICAgCiAgICB2aWV3cyB7CiAgICAgICAgZGVwbG95bWVudCBzcHJpbmdQZXRDbGluaWMgIkxpdmUiICJBbWF6b25XZWJTZXJ2aWNlc0RlcGxveW1lbnQiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9sYXlvdXQgbHIKCiAgICAgICAgICAgIGFuaW1hdGlvbiB7CiAgICAgICAgICAgICAgICByb3V0ZTUzCiAgICAgICAgICAgICAgICBlbGIKICAgICAgICAgICAgICAgIHdlYkFwcGxpY2F0aW9uSW5zdGFuY2UKICAgICAgICAgICAgICAgIGRhdGFiYXNlSW5zdGFuY2UKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiRWxlbWVudCIgewogICAgICAgICAgICAgICAgc2hhcGUgcm91bmRlZGJveAogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRGF0YWJhc2UiIHsKICAgICAgICAgICAgICAgIHNoYXBlIGN5bGluZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiSW5mcmFzdHJ1Y3R1cmUgTm9kZSIgewogICAgICAgICAgICAgICAgc2hhcGUgcm91bmRlZGJveAogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICB0aGVtZXMgaHR0cHM6Ly9zdGF0aWMuc3RydWN0dXJpenIuY29tL3RoZW1lcy9hbWF6b24td2ViLXNlcnZpY2VzLTIwMjAuMDQuMzAvdGhlbWUuanNvbgogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {
+          "elements": [
+            {
+              "shape": "Cylinder",
+              "tag": "Database"
+            },
+            {
+              "background": "#ffffff",
+              "shape": "RoundedBox",
+              "tag": "Element"
+            },
+            {
+              "shape": "RoundedBox",
+              "tag": "Infrastructure Node"
+            }
+          ]
+        },
+        "terminology": {},
+        "themes": [
+          "https://static.structurizr.com/themes/amazon-web-services-2020.04.30/theme.json"
+        ]
+      },
+      "deploymentViews": [
+        {
+          "animations": [
+            {
+              "elements": [
+                "5",
+                "6",
+                "7"
+              ],
+              "order": 1
+            },
+            {
+              "elements": [
+                "8"
+              ],
+              "order": 2,
+              "relationships": [
+                "16"
+              ]
+            },
+            {
+              "elements": [
+                "10",
+                "11",
+                "9"
+              ],
+              "order": 3,
+              "relationships": [
+                "17"
+              ]
+            },
+            {
+              "elements": [
+                "12",
+                "13",
+                "14"
+              ],
+              "order": 4,
+              "relationships": [
+                "15"
+              ]
+            }
+          ],
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "5",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "6",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "7",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "8",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "9",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "10",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "11",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "12",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "13",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "14",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "environment": "Live",
+          "key": "AmazonWebServicesDeployment",
+          "name": "Deployment View: Spring PetClinic - Live",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "15"
+            },
+            {
+              "id": "16"
+            },
+            {
+              "id": "17"
+            }
+          ],
+          "softwareSystemId": "1"
+        }
+      ]
+    }
+  }
+}

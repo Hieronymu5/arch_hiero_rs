@@ -1,0 +1,8 @@
+{
+  "name": "script-inline",
+  "path": "script-inline.dsl",
+  "dsl": "workspace {\n\n    !script groovy {\n        workspace.model.addPerson(\"Groovy\");\n    }\n\n    !script kotlin {\n        workspace.model.addPerson(\"Kotlin\");\n    }\n\n    !script ruby {\n        workspace.model.addPerson(\"Ruby\");\n    }\n\n    model {\n        user = person \"User\" {\n            !script groovy {\n                element.addTags(\"Groovy\")\n            }\n        }\n\n        softwareSystem \"Software System\" {\n            user -> this {\n                !script groovy {\n                    relationship.addTags(\"Groovy\")\n                }\n            }\n        }\n    }\n\n    views {\n        systemLandscape {\n            !script groovy {\n                view.description = \"Groovy\"\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "error": "Error running inline script, caused by java.lang.RuntimeException: Could not load a scripting engine for extension \"groovy\"",
+  "line": 5
+}

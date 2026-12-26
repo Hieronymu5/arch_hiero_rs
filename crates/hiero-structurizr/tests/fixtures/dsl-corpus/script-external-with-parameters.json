@@ -1,0 +1,8 @@
+{
+  "name": "script-external-with-parameters",
+  "path": "script-external-with-parameters.dsl",
+  "dsl": "workspace {\n\n    !script test.groovy {\n        \"name\" \"Groovy\"\n    }\n\n}",
+  "files": {},
+  "error": "Error running script at test.groovy, caused by java.lang.RuntimeException: Could not load a scripting engine for extension \"groovy\"",
+  "line": 5
+}

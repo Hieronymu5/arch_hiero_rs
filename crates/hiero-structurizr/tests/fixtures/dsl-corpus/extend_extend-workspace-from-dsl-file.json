@@ -1,0 +1,112 @@
+{
+  "name": "extend/extend-workspace-from-dsl-file",
+  "path": "extend/extend-workspace-from-dsl-file.dsl",
+  "dsl": "workspace extends workspace.dsl {\n\n    model {\n        !element softwareSystem1 {\n            webapp = container \"Web Application\"\n        }\n\n        user -> softwareSystem1 \"Uses\"\n        softwareSystem3.webapp -> softwareSystem3.db\n    }\n\n}",
+  "files": {
+    "extend/workspace.dsl": {
+      "text": "workspace {\n\n    !identifiers hierarchical\n\n    model {\n        user = person \"User\"\n\n        softwareSystem1 = softwareSystem \"Software System 1\"\n\n        softwareSystem \"Software System 2\"\n\n        softwareSystem3 = softwareSystem \"Software System 3\" {\n            webapp = container \"Web Application\"\n            db = container \"Database\"\n        }\n    }\n\n}"
+    }
+  },
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Uses",
+              "destinationId": "2",
+              "id": "8",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "7",
+              "name": "Web Application",
+              "properties": {
+                "structurizr.dsl.identifier": "softwareSystem1.webapp"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "2",
+          "name": "Software System 1",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem1"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "3",
+          "name": "Software System 2",
+          "properties": {
+            "structurizr.dsl.identifier": "26cf19ff-b05e-4d02-bdd3-5b186efacb0a"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "5",
+              "name": "Web Application",
+              "properties": {
+                "structurizr.dsl.identifier": "softwareSystem3.webapp"
+              },
+              "relationships": [
+                {
+                  "destinationId": "6",
+                  "id": "9",
+                  "sourceId": "5",
+                  "tags": "Relationship"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "6",
+              "name": "Database",
+              "properties": {
+                "structurizr.dsl.identifier": "softwareSystem3.db"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "4",
+          "name": "Software System 3",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem3"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

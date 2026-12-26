@@ -1,0 +1,392 @@
+{
+  "name": "shapes",
+  "path": "shapes.dsl",
+  "dsl": "workspace \"Shapes\" \"An example of all shapes available in Structurizr.\" {\n\n    model {\n        softwareSystem \"Box\" \"\" \"Box\" \n        softwareSystem \"Rounded Box\" \"\" \"RoundedBox\"\n        softwareSystem \"Circle\" \"\" \"Circle\"\n        softwareSystem \"Ellipse\" \"\" \"Ellipse\"\n        softwareSystem \"Hexagon\" \"\" \"Hexagon\"\n        softwareSystem \"Diamond\" \"\" \"Diamond\"\n        softwareSystem \"Component\" \"\" \"Component\"\n        softwareSystem \"Cylinder\" \"\" \"Cylinder\"\n        softwareSystem \"Bucket\" \"\" \"Bucket\"\n        softwareSystem \"Folder\" \"\" \"Folder\"\n        softwareSystem \"Pipe\" \"\" \"Pipe\"\n        softwareSystem \"Web Browser\" \"\" \"Web Browser\"\n        softwareSystem \"Window\" \"\" \"Window\"\n        softwareSystem \"Shell\" \"\" \"Shell\"\n        softwareSystem \"Terminal\" \"\" \"Terminal\"\n        softwareSystem \"Mobile Device Portrait\" \"\" \"Mobile Device Portrait\"\n        softwareSystem \"Mobile Device Landscape\" \"\" \"Mobile Device Landscape\"\n\t    person \"Person\"\n        softwareSystem \"Robot\" \"\" \"Robot\"\n    }\n\n    views {\n        systemLandscape \"shapes\" \"An example of all shapes available in Structurizr.\" {\n            include *\n        }\n\n        styles {\n            element \"Element\" {\n                color #000000\n                stroke #000000\n                strokeWidth 7\n                fontsize 35\n                description false\n                metadata false\n            }\n\n            element \"Box\" {\n                shape \"Box\"\n            }\n            element \"RoundedBox\" {\n                shape \"RoundedBox\"\n            }\n            element \"Circle\" {\n                shape \"Circle\"\n            }\n            element \"Ellipse\" {\n                shape \"Ellipse\"\n            }\n            element \"Hexagon\" {\n                shape \"Hexagon\"\n            }\n            element \"Diamond\" {\n                shape \"Diamond\"\n            }\n            element \"Component\" {\n                shape \"Component\"\n            }\n            element \"Cylinder\" {\n                shape \"Cylinder\"\n            }\n            element \"Bucket\" {\n                shape bucket\n            }\n            element \"Folder\" {\n                shape \"Folder\"\n            }\n            element \"Pipe\" {\n                shape \"Pipe\"\n            }\n\n            element \"Web Browser\" {\n                shape \"WebBrowser\"\n            }\n            element \"Window\" {\n                shape \"Window\"\n            }\n            element \"Shell\" {\n                shape shell\n            }\n            element \"Terminal\" {\n                shape terminal\n            }\n\n            element \"Mobile Device Portrait\" {\n                shape \"MobileDevicePortrait\"\n            }\n            element \"Mobile Device Landscape\" {\n                shape \"MobileDeviceLandscape\"\n            }\n\n            element \"Person\" {\n                shape \"Person\"\n            }\n            element \"Robot\" {\n                shape \"Robot\"\n            }\n        }\n\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "An example of all shapes available in Structurizr.",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "18",
+          "name": "Person",
+          "properties": {
+            "structurizr.dsl.identifier": "554d8fef-bc8b-4e15-bf2a-1887f4b6a62c"
+          },
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "Box",
+          "properties": {
+            "structurizr.dsl.identifier": "b848af9f-50d8-42c1-9e51-2bfc47f99530"
+          },
+          "tags": "Element,Software System,Box"
+        },
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "Rounded Box",
+          "properties": {
+            "structurizr.dsl.identifier": "8901592c-7fa0-4f88-9366-37d174bcdc3c"
+          },
+          "tags": "Element,Software System,RoundedBox"
+        },
+        {
+          "documentation": {},
+          "id": "3",
+          "name": "Circle",
+          "properties": {
+            "structurizr.dsl.identifier": "929c83c7-e793-43c7-a6db-706e1500460d"
+          },
+          "tags": "Element,Software System,Circle"
+        },
+        {
+          "documentation": {},
+          "id": "4",
+          "name": "Ellipse",
+          "properties": {
+            "structurizr.dsl.identifier": "358e9c28-b67c-4f4d-9458-e9505daf9ea3"
+          },
+          "tags": "Element,Software System,Ellipse"
+        },
+        {
+          "documentation": {},
+          "id": "5",
+          "name": "Hexagon",
+          "properties": {
+            "structurizr.dsl.identifier": "ba0692cc-ce44-4162-81d4-127992f0d707"
+          },
+          "tags": "Element,Software System,Hexagon"
+        },
+        {
+          "documentation": {},
+          "id": "6",
+          "name": "Diamond",
+          "properties": {
+            "structurizr.dsl.identifier": "7d67d4be-1621-4ed5-88b5-f86e3ae44c59"
+          },
+          "tags": "Element,Software System,Diamond"
+        },
+        {
+          "documentation": {},
+          "id": "7",
+          "name": "Component",
+          "properties": {
+            "structurizr.dsl.identifier": "98f05abd-9a01-4bc3-a20f-63e603befd40"
+          },
+          "tags": "Element,Software System,Component"
+        },
+        {
+          "documentation": {},
+          "id": "8",
+          "name": "Cylinder",
+          "properties": {
+            "structurizr.dsl.identifier": "b537b221-a91e-48f7-a484-4bd4eb548b84"
+          },
+          "tags": "Element,Software System,Cylinder"
+        },
+        {
+          "documentation": {},
+          "id": "9",
+          "name": "Bucket",
+          "properties": {
+            "structurizr.dsl.identifier": "b04b0393-1724-4d73-a075-74cb30c55406"
+          },
+          "tags": "Element,Software System,Bucket"
+        },
+        {
+          "documentation": {},
+          "id": "10",
+          "name": "Folder",
+          "properties": {
+            "structurizr.dsl.identifier": "6b62400e-50bc-49af-a17a-f8661156964d"
+          },
+          "tags": "Element,Software System,Folder"
+        },
+        {
+          "documentation": {},
+          "id": "11",
+          "name": "Pipe",
+          "properties": {
+            "structurizr.dsl.identifier": "9d51a7dc-019b-4526-b544-f86b6203e54f"
+          },
+          "tags": "Element,Software System,Pipe"
+        },
+        {
+          "documentation": {},
+          "id": "12",
+          "name": "Web Browser",
+          "properties": {
+            "structurizr.dsl.identifier": "02e07544-a88c-462c-a387-6894a1f57c6a"
+          },
+          "tags": "Element,Software System,Web Browser"
+        },
+        {
+          "documentation": {},
+          "id": "13",
+          "name": "Window",
+          "properties": {
+            "structurizr.dsl.identifier": "b20a8ccb-0d25-41ef-8257-21aff2429f61"
+          },
+          "tags": "Element,Software System,Window"
+        },
+        {
+          "documentation": {},
+          "id": "14",
+          "name": "Shell",
+          "properties": {
+            "structurizr.dsl.identifier": "8396875f-1769-448d-8266-0ebaa85d1a75"
+          },
+          "tags": "Element,Software System,Shell"
+        },
+        {
+          "documentation": {},
+          "id": "15",
+          "name": "Terminal",
+          "properties": {
+            "structurizr.dsl.identifier": "8e837d18-58f7-48ec-95cf-bba29bd32484"
+          },
+          "tags": "Element,Software System,Terminal"
+        },
+        {
+          "documentation": {},
+          "id": "16",
+          "name": "Mobile Device Portrait",
+          "properties": {
+            "structurizr.dsl.identifier": "daa39882-997e-45b8-863c-6c82629f4fa4"
+          },
+          "tags": "Element,Software System,Mobile Device Portrait"
+        },
+        {
+          "documentation": {},
+          "id": "17",
+          "name": "Mobile Device Landscape",
+          "properties": {
+            "structurizr.dsl.identifier": "3969e212-7d8f-41ef-8374-b4282b17b22c"
+          },
+          "tags": "Element,Software System,Mobile Device Landscape"
+        },
+        {
+          "documentation": {},
+          "id": "19",
+          "name": "Robot",
+          "properties": {
+            "structurizr.dsl.identifier": "e1b33b21-cb31-483b-a27f-3677e370b2e5"
+          },
+          "tags": "Element,Software System,Robot"
+        }
+      ]
+    },
+    "name": "Shapes",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlICJTaGFwZXMiICJBbiBleGFtcGxlIG9mIGFsbCBzaGFwZXMgYXZhaWxhYmxlIGluIFN0cnVjdHVyaXpyLiIgewoKICAgIG1vZGVsIHsKICAgICAgICBzb2Z0d2FyZVN5c3RlbSAiQm94IiAiIiAiQm94IiAKICAgICAgICBzb2Z0d2FyZVN5c3RlbSAiUm91bmRlZCBCb3giICIiICJSb3VuZGVkQm94IgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJDaXJjbGUiICIiICJDaXJjbGUiCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIkVsbGlwc2UiICIiICJFbGxpcHNlIgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJIZXhhZ29uIiAiIiAiSGV4YWdvbiIKICAgICAgICBzb2Z0d2FyZVN5c3RlbSAiRGlhbW9uZCIgIiIgIkRpYW1vbmQiCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIkNvbXBvbmVudCIgIiIgIkNvbXBvbmVudCIKICAgICAgICBzb2Z0d2FyZVN5c3RlbSAiQ3lsaW5kZXIiICIiICJDeWxpbmRlciIKICAgICAgICBzb2Z0d2FyZVN5c3RlbSAiQnVja2V0IiAiIiAiQnVja2V0IgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJGb2xkZXIiICIiICJGb2xkZXIiCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIlBpcGUiICIiICJQaXBlIgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJXZWIgQnJvd3NlciIgIiIgIldlYiBCcm93c2VyIgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJXaW5kb3ciICIiICJXaW5kb3ciCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIlNoZWxsIiAiIiAiU2hlbGwiCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIlRlcm1pbmFsIiAiIiAiVGVybWluYWwiCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIk1vYmlsZSBEZXZpY2UgUG9ydHJhaXQiICIiICJNb2JpbGUgRGV2aWNlIFBvcnRyYWl0IgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJNb2JpbGUgRGV2aWNlIExhbmRzY2FwZSIgIiIgIk1vYmlsZSBEZXZpY2UgTGFuZHNjYXBlIgoJICAgIHBlcnNvbiAiUGVyc29uIgogICAgICAgIHNvZnR3YXJlU3lzdGVtICJSb2JvdCIgIiIgIlJvYm90IgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBzeXN0ZW1MYW5kc2NhcGUgInNoYXBlcyIgIkFuIGV4YW1wbGUgb2YgYWxsIHNoYXBlcyBhdmFpbGFibGUgaW4gU3RydWN0dXJpenIuIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgIH0KCiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiRWxlbWVudCIgewogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICAgICAgc3Ryb2tlICMwMDAwMDAKICAgICAgICAgICAgICAgIHN0cm9rZVdpZHRoIDcKICAgICAgICAgICAgICAgIGZvbnRzaXplIDM1CiAgICAgICAgICAgICAgICBkZXNjcmlwdGlvbiBmYWxzZQogICAgICAgICAgICAgICAgbWV0YWRhdGEgZmFsc2UKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZWxlbWVudCAiQm94IiB7CiAgICAgICAgICAgICAgICBzaGFwZSAiQm94IgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlJvdW5kZWRCb3giIHsKICAgICAgICAgICAgICAgIHNoYXBlICJSb3VuZGVkQm94IgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkNpcmNsZSIgewogICAgICAgICAgICAgICAgc2hhcGUgIkNpcmNsZSIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJFbGxpcHNlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSAiRWxsaXBzZSIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJIZXhhZ29uIiB7CiAgICAgICAgICAgICAgICBzaGFwZSAiSGV4YWdvbiIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJEaWFtb25kIiB7CiAgICAgICAgICAgICAgICBzaGFwZSAiRGlhbW9uZCIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb21wb25lbnQiIHsKICAgICAgICAgICAgICAgIHNoYXBlICJDb21wb25lbnQiCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ3lsaW5kZXIiIHsKICAgICAgICAgICAgICAgIHNoYXBlICJDeWxpbmRlciIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJCdWNrZXQiIHsKICAgICAgICAgICAgICAgIHNoYXBlIGJ1Y2tldAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkZvbGRlciIgewogICAgICAgICAgICAgICAgc2hhcGUgIkZvbGRlciIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJQaXBlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSAiUGlwZSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZWxlbWVudCAiV2ViIEJyb3dzZXIiIHsKICAgICAgICAgICAgICAgIHNoYXBlICJXZWJCcm93c2VyIgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIldpbmRvdyIgewogICAgICAgICAgICAgICAgc2hhcGUgIldpbmRvdyIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTaGVsbCIgewogICAgICAgICAgICAgICAgc2hhcGUgc2hlbGwKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJUZXJtaW5hbCIgewogICAgICAgICAgICAgICAgc2hhcGUgdGVybWluYWwKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZWxlbWVudCAiTW9iaWxlIERldmljZSBQb3J0cmFpdCIgewogICAgICAgICAgICAgICAgc2hhcGUgIk1vYmlsZURldmljZVBvcnRyYWl0IgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIk1vYmlsZSBEZXZpY2UgTGFuZHNjYXBlIiB7CiAgICAgICAgICAgICAgICBzaGFwZSAiTW9iaWxlRGV2aWNlTGFuZHNjYXBlIgogICAgICAgICAgICB9CgogICAgICAgICAgICBlbGVtZW50ICJQZXJzb24iIHsKICAgICAgICAgICAgICAgIHNoYXBlICJQZXJzb24iCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiUm9ib3QiIHsKICAgICAgICAgICAgICAgIHNoYXBlICJSb2JvdCIKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {
+          "elements": [
+            {
+              "shape": "Box",
+              "tag": "Box"
+            },
+            {
+              "shape": "Bucket",
+              "tag": "Bucket"
+            },
+            {
+              "shape": "Circle",
+              "tag": "Circle"
+            },
+            {
+              "shape": "Component",
+              "tag": "Component"
+            },
+            {
+              "shape": "Cylinder",
+              "tag": "Cylinder"
+            },
+            {
+              "shape": "Diamond",
+              "tag": "Diamond"
+            },
+            {
+              "color": "#000000",
+              "description": false,
+              "fontSize": 35,
+              "metadata": false,
+              "stroke": "#000000",
+              "strokeWidth": 7,
+              "tag": "Element"
+            },
+            {
+              "shape": "Ellipse",
+              "tag": "Ellipse"
+            },
+            {
+              "shape": "Folder",
+              "tag": "Folder"
+            },
+            {
+              "shape": "Hexagon",
+              "tag": "Hexagon"
+            },
+            {
+              "shape": "MobileDeviceLandscape",
+              "tag": "Mobile Device Landscape"
+            },
+            {
+              "shape": "MobileDevicePortrait",
+              "tag": "Mobile Device Portrait"
+            },
+            {
+              "shape": "Person",
+              "tag": "Person"
+            },
+            {
+              "shape": "Pipe",
+              "tag": "Pipe"
+            },
+            {
+              "shape": "Robot",
+              "tag": "Robot"
+            },
+            {
+              "shape": "RoundedBox",
+              "tag": "RoundedBox"
+            },
+            {
+              "shape": "Shell",
+              "tag": "Shell"
+            },
+            {
+              "shape": "Terminal",
+              "tag": "Terminal"
+            },
+            {
+              "shape": "WebBrowser",
+              "tag": "Web Browser"
+            },
+            {
+              "shape": "Window",
+              "tag": "Window"
+            }
+          ]
+        },
+        "terminology": {}
+      },
+      "systemLandscapeViews": [
+        {
+          "description": "An example of all shapes available in Structurizr.",
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "4",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "5",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "6",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "7",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "8",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "9",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "10",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "11",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "12",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "13",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "14",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "15",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "16",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "17",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "18",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "19",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "key": "shapes",
+          "name": "System Landscape View",
+          "order": 1
+        }
+      ]
+    }
+  }
+}

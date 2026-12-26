@@ -10,33 +10,35 @@ topic's code is.
 Cargo.toml                 workspace: shared deps, lints, profiles
 crates/
   hiero-core/              UI-free: geometry, model, the editing engine (`engine.rs`, the
-                           `DiagramType` trait), layout, arrow routing, scenes, SVG and
-                           draw.io export, the .zip file format, history and hashing,
-                           text measurement with the bundled Inter font, the layered
-                           auto-layout, and Structurizr workspaces: their JSON and DSL
+                           `DiagramType` trait), layout, arrow routing and styling, scenes,
+                           SVG and draw.io export, the .zip file format, history and hashing,
+                           text measurement with the bundled Inter font, and the layered
+                           auto-layout
+  hiero-structurizr/       UI-free: Structurizr workspaces, JSON format, DSL parser/writer,
+                           and workspace model edits and views
   hiero-store/             SQLite: diagrams, elements, connections, versions; migrations
   hiero-editor/            egui: scene painter, canvas, palette, interaction, `DiagramView`
   diagrams/
-    hiero-conceptual/      model.rs, rules.rs, scene.rs, arrows.rs (UI-free) + ui.rs
-    hiero-physical/        model.rs, rules.rs (networks and zones), scene.rs + ui.rs
+    hiero-conceptual/      model.rs, rules.rs, scene.rs, drawio.rs, arrows.rs (UI-free) + ui.rs
+    hiero-physical/        model.rs, rules.rs (networks and zones), scene.rs, drawio.rs + ui.rs
     hiero-deployed/        model.rs, layout.rs, rules.rs, scene.rs, drawio.rs,
                            tech_stack(_data).rs + assets/tech/*.png (generated) + ui.rs
     hiero-c4/              the C4 type (context, container, and component diagrams as its
-                           sub types): model.rs, rules.rs, scene.rs (UI-free) + ui.rs; its
-                           shapes are in hiero-core's c4.rs
-    hiero-flowchart/       model.rs, rules.rs, scene.rs (UI-free) + ui.rs; its shapes are in
-                           hiero-core's flowchart.rs
+                           sub types): model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs;
+                           its shapes are in hiero-core's c4.rs
+    hiero-flowchart/       model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs; its shapes
+                           are in hiero-core's flowchart.rs
     hiero-sequence/        model.rs, rules.rs, timeline.rs (lifelines, activations, and
-                           message places), scene.rs (UI-free, with draw.io) + ui.rs
-    hiero-high-level/      the Conceptual - High Level type: model.rs, rules.rs, scene.rs
-                           (UI-free, with draw.io) + ui.rs
-    hiero-archimate/       the ArchiMate 4 type: model.rs, rules.rs, scene.rs (UI-free, with
-                           draw.io) + ui.rs; its shapes are in hiero-core's archimate.rs
+                           message places), scene.rs, drawio.rs (UI-free) + ui.rs
+    hiero-high-level/      the Conceptual - High Level type: model.rs, rules.rs, scene.rs,
+                           drawio.rs (UI-free) + ui.rs
+    hiero-archimate/       the ArchiMate 4 type: model.rs, rules.rs, scene.rs, drawio.rs
+                           (UI-free) + ui.rs; its shapes are in hiero-core's archimate.rs
   hiero-registry/          UI-free table of types (`TypeOps`) and agent edits (`EditOp`); the
                            C4 Model type (`c4_model.rs`, `c4_model_edit.rs`), which has no crate
                            of its own: its views are drawn by the C4 type, so it lives here, its
-                           workspace logic in hiero-core's `structurizr/model/`, and its page in
-                           hiero-app's `c4_model/`
+                           workspace logic in `hiero-structurizr`, and its page in hiero-app's
+                           `c4_model/`
   hiero-app/               the GUI binary `arch-hiero`: pages, store thread, dev hooks
   hiero-mcp/               the MCP server binary `arch-hiero-mcp` (stdio)
 scripts/
@@ -46,6 +48,7 @@ scripts/
   render.sh                draws a diagram file as SVG and PNG, without the app
   shot.sh                  a screenshot of the app on a fresh scratch database
   check.sh                 every CI check, printing only failures
+  regen.sh                 regenerates agent type references, MCP tools.json, and/or goldens
   prototype-changes.sh     the prototype's commits since docs/prototype-sync.md
 tools/arch-diagrams/       generates this app's own architecture as an Arch Hiero diagram zip
 docs/                      each diagram type's spec
@@ -101,7 +104,7 @@ Crate boundaries:
   Exporting the current diagram includes its sub diagrams; a saved version's comes alone.
 - MCP edits must go through `hiero-registry`, so each type's rules apply. Never write element
   rows directly from `hiero-mcp`. When you add or change a feature, update the matching MCP tool
-  and its schema too, and the type's `PROPS_DOC` (`hiero-registry`): `props_doc_tests.rs` fails
+  and its schema too, and the type's `PROPS_DOC` (in its `model.rs`): `props_doc_tests.rs` fails
   while a props field is missing from it.
 - A diagram's **type is fixed at creation**. Never add a code path that changes it. The
   database enforces this with a trigger.

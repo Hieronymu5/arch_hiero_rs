@@ -1,0 +1,34 @@
+{
+  "name": "utf8",
+  "path": "utf8.dsl",
+  "dsl": "workspace {\n\n    model {\n        user = person \"\u4f60\u597d Us\u00e9r \ud83d\ude42\"\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "\u4f60\u597d Us\u00e9r \ud83d\ude42",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "tags": "Element,Person"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlciA9IHBlcnNvbiAi5L2g5aW9IFVzw6lyIPCfmYIiCiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

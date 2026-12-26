@@ -3,17 +3,13 @@
 
 use std::collections::HashMap;
 
-use hiero_core::arrow_path::ArrowRoute;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{
     Created, DiagramType, Dir, El, Engine, LabelPart, Laid, MovableLabel, Placement, ResizeLimits,
     descendant_ids, validate_label, validate_length,
 };
 use hiero_core::figures::figure_rect;
-use hiero_core::file_check::{
-    Field, FieldRule, LABEL_POSITION_FIELD, ROUTING_FIELD, SOURCE_ANCHOR_FIELD,
-    TARGET_ANCHOR_FIELD, VERTICES_FIELD,
-};
+use hiero_core::file_check::{Field, FieldRule, LABEL_POSITION_FIELD};
 use hiero_core::geometry::{GRID, Point, Rect, Size, max_of, min_of};
 use hiero_core::layout::{
     CONTAINER_HEADER, ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container,
@@ -576,6 +572,7 @@ fn new_element(
 }
 
 impl DiagramType for Physical {
+    const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
     const ID: DiagramTypeId = DiagramTypeId::Physical;
     type Kind = PhysicalKind;
     type Props = PhysicalProps;
@@ -599,10 +596,6 @@ impl DiagramType for Physical {
                 blank: "Enter a port.",
             },
         },
-        ROUTING_FIELD,
-        VERTICES_FIELD,
-        SOURCE_ANCHOR_FIELD,
-        TARGET_ANCHOR_FIELD,
         LABEL_POSITION_FIELD,
     ];
 
@@ -1218,23 +1211,16 @@ impl DiagramType for Physical {
         parts
     }
 
-    fn arrow_route(arrow: &PhysicalArrow) -> Option<ArrowRoute> {
-        Some(ArrowRoute {
-            routing: arrow.routing,
-            vertices: arrow.vertices.clone(),
-            source_anchor: arrow.source_anchor,
-            target_anchor: arrow.target_anchor,
-        })
+    hiero_core::arrow_route_methods!(PhysicalArrow);
+
+    const HAS_PERSPECTIVES: bool = true;
+
+    fn element_perspectives(props: &PhysicalProps) -> &[hiero_core::perspectives::Perspective] {
+        &props.perspectives
     }
 
-    fn with_arrow_route(arrow: &PhysicalArrow, route: ArrowRoute) -> PhysicalArrow {
-        PhysicalArrow {
-            routing: route.routing,
-            vertices: route.vertices,
-            source_anchor: route.source_anchor,
-            target_anchor: route.target_anchor,
-            ..arrow.clone()
-        }
+    fn fades_without_perspective(kind: PhysicalKind) -> bool {
+        !matches!(kind, PhysicalKind::Network | PhysicalKind::Zone)
     }
 
     /// Its protocol and port.

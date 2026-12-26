@@ -150,51 +150,34 @@ impl HieroServer {
                     .collect();
                 hiero_core::tags::replace_tags(d, &given).map_err(StoreError::Corrupt)?;
             }
+            let mut field_updates = serde_json::Map::new();
             if let Some(compact) = p.compact {
-                if compact {
-                    d.fields.insert("compact".into(), Value::Bool(true));
-                } else {
-                    d.fields.remove("compact");
-                }
+                field_updates.insert(
+                    hiero_core::model::COMPACT_FIELD.into(),
+                    Value::Bool(compact),
+                );
             }
             if let Some(show) = p.show_domain_letters {
-                if d.meta.diagram_type != DiagramTypeId::Archimate {
-                    return Err(StoreError::Corrupt(
-                        "Only an ArchiMate diagram has domain letters.".into(),
-                    ));
-                }
-                if show {
-                    d.fields
-                        .insert("showDomainLetters".into(), Value::Bool(true));
-                } else {
-                    d.fields.remove("showDomainLetters");
-                }
+                field_updates.insert(
+                    hiero_core::model::DOMAIN_LETTERS_FIELD.into(),
+                    Value::Bool(show),
+                );
             }
             if let Some(show) = p.show_entity_attributes {
-                if d.meta.diagram_type != DiagramTypeId::Conceptual {
-                    return Err(StoreError::Corrupt(
-                        "Only a conceptual diagram shows entity attributes.".into(),
-                    ));
-                }
-                if show {
-                    d.fields
-                        .insert("showEntityAttributes".into(), Value::Bool(true));
-                } else {
-                    d.fields.remove("showEntityAttributes");
-                }
+                field_updates.insert(
+                    hiero_core::model::ENTITY_ATTRIBUTES_FIELD.into(),
+                    Value::Bool(show),
+                );
             }
             if let Some(view) = &p.structurizr_view {
-                if hiero_core::file_check::is_empty(view) {
-                    d.fields.remove("structurizrView");
-                } else {
-                    d.fields.insert("structurizrView".into(), view.clone());
-                }
+                field_updates.insert(
+                    hiero_core::model::STRUCTURIZR_VIEW_FIELD.into(),
+                    view.clone(),
+                );
             }
-            if p.compact.is_some() || p.structurizr_view.is_some() {
-                ops(d.meta.diagram_type)
-                    .check_fields(d)
-                    .map_err(StoreError::Corrupt)?;
-            }
+            ops(d.meta.diagram_type)
+                .apply_fields(d, &field_updates)
+                .map_err(StoreError::Corrupt)?;
             if let Some(scenes) = &p.scenes {
                 let given: Vec<_> = scenes
                     .iter()

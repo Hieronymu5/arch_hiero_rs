@@ -54,7 +54,7 @@ impl HieroServer {
             }
             "dsl" => {
                 let made = diagrams_to_workspace(&files, true);
-                let written = hiero_core::structurizr::dsl::write_dsl(&made.workspace);
+                let written = hiero_structurizr::dsl::write_dsl(&made.workspace);
                 let mut report = made.report;
                 report.extend(written.warnings);
                 (
@@ -66,7 +66,7 @@ impl HieroServer {
             }
             "json" => {
                 let made = diagrams_to_workspace(&files, false);
-                let json = hiero_core::structurizr::write_workspace_json(&made.workspace);
+                let json = hiero_structurizr::write_workspace_json(&made.workspace);
                 (json.clone().into_bytes(), "json", Some(json), made.report)
             }
             _ => return Ok(failure("The format must be \"dsl\", \"json\", or \"zip\".")),

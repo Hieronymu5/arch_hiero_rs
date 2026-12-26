@@ -1,0 +1,107 @@
+{
+  "name": "dynamic-view-with-explicit-ordering",
+  "path": "dynamic-view-with-explicit-ordering.dsl",
+  "dsl": "workspace {\n\n    model {\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\"\n        c = softwareSystem \"C\"\n\n        a -> b\n        b -> c\n    }\n\n    views {\n        dynamic * {\n            2: a -> b\n            3: b -> c\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "destinationId": "2",
+              "id": "4",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "relationships": [
+            {
+              "destinationId": "3",
+              "id": "5",
+              "sourceId": "2",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "3",
+          "name": "C",
+          "properties": {
+            "structurizr.dsl.identifier": "c"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYSA9IHNvZnR3YXJlU3lzdGVtICJBIgogICAgICAgIGIgPSBzb2Z0d2FyZVN5c3RlbSAiQiIKICAgICAgICBjID0gc29mdHdhcmVTeXN0ZW0gIkMiCgogICAgICAgIGEgLT4gYgogICAgICAgIGIgLT4gYwogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBkeW5hbWljICogewogICAgICAgICAgICAyOiBhIC0+IGIKICAgICAgICAgICAgMzogYiAtPiBjCiAgICAgICAgfQogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "dynamicViews": [
+        {
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "externalBoundariesVisible": false,
+          "generatedKey": true,
+          "key": "Dynamic-001",
+          "name": "Dynamic View",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "4",
+              "order": "2",
+              "response": false
+            },
+            {
+              "id": "5",
+              "order": "3",
+              "response": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

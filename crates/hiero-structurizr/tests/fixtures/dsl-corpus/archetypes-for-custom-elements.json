@@ -1,0 +1,55 @@
+{
+  "name": "archetypes-for-custom-elements",
+  "path": "archetypes-for-custom-elements.dsl",
+  "dsl": "workspace {\n\n    model {\n        archetypes {\n            hardwareSystem = element {\n                metadata \"Hardware System\"\n                tag \"Hardware System\"\n            }\n        }\n\n        a = softwareSystem \"A\"\n        b = hardwareSystem \"B\"\n\n        a -> b \"Gets data from\"\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "customElements": [
+        {
+          "id": "2",
+          "metadata": "Hardware System",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "tags": "Element,Hardware System"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "description": "Gets data from",
+              "destinationId": "2",
+              "id": "3",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYXJjaGV0eXBlcyB7CiAgICAgICAgICAgIGhhcmR3YXJlU3lzdGVtID0gZWxlbWVudCB7CiAgICAgICAgICAgICAgICBtZXRhZGF0YSAiSGFyZHdhcmUgU3lzdGVtIgogICAgICAgICAgICAgICAgdGFnICJIYXJkd2FyZSBTeXN0ZW0iCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIGEgPSBzb2Z0d2FyZVN5c3RlbSAiQSIKICAgICAgICBiID0gaGFyZHdhcmVTeXN0ZW0gIkIiCgogICAgICAgIGEgLT4gYiAiR2V0cyBkYXRhIGZyb20iCiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

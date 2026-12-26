@@ -5,6 +5,7 @@
 //! deployment diagrams deployment and infrastructure nodes. Elements and relationships can
 //! carry what Structurizr has about them. See `docs/diagrams/c4.md`.
 
+pub mod drawio;
 pub mod file_rules;
 pub mod model;
 pub mod rules;

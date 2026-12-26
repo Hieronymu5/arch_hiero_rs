@@ -1,7 +1,8 @@
 //! The ArchiMate 4 properties panels and its place in the shared editor.
 
 use egui::Ui;
-use hiero_core::archimate::{ArchimateShape, LinePreview};
+use hiero_core::archimate::ArchimateShape;
+use hiero_core::arrow_style::LinePreview;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::ArrowText;

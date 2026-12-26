@@ -451,3 +451,23 @@ const LANE_HOLDS: &[FlowchartKind] = &[
     K::Connector,
     K::Note,
 ];
+
+/// What agents can put in an element's and an arrow's `props`.
+pub const PROPS_DOC: &str = concat!(
+    "A flowchart maps out a process. ",
+    "A new one starts with a start and an end. ",
+    "Elements have a name, drawn inside their shape: start and end (pills; nothing leads into a start or out of an end), process (box), decision (diamond; ",
+    "its name is a question, and each arrow out is labelled), input-output (parallelogram), subprocess (box with doubled sides; ",
+    "it can open another flowchart), document (wavy bottom), data-store (cylinder), manual (trapezoid), delay (D shape), connector (40 × 40 circle; ",
+    "its name is at most 3 characters, such as \"A\", and matches its other end), note (folded corner; linked to at most one element). ",
+    "For swimlanes, add a pool (a frame named after the process; it starts with two lanes, \"Lane 1\" and \"Lane 2\") and name its lanes after who does the steps; put each step in its lane with parent_id. ",
+    "A lane added with parent_id of a pool goes after its last lane; lanes fill their pool and stack in order, so positions only set their order. ",
+    "Pool props: {orientation: \"vertical\" (lanes are columns and the flow goes down; omit for rows, the flow going right)}; changing it turns the lanes and keeps each step's place along the flow. ",
+    "Pool and lane props: {nameAlign: \"center\" | \"right\" (how the title is aligned across its top; omit, or \"left\", for left)}. ",
+    "Step props: {color: \"blue\" | \"green\" | \"red\" | \"yellow\" | \"orange\" | \"purple\" | \"teal\" | \"cream\" | \"grey\" | \"white\" (omit for the kind's own: green for a start, red for an end, yellow for a decision, purple for input-output, teal for a document or data store, white for a connector, cream for a note, and blue for the others)}; ",
+    "a flowchart can mix steps in lanes with steps outside any pool. ",
+    "Pools and lanes take no arrows. ",
+    "Arrow props: {label (≤ 40), such as \"Yes\" or \"No\"}; a decision's first two arrows out start as Yes and No, and a decision's arrows meet its diamond at its points. ",
+    hiero_core::arrow_routing_doc!(),
+    " Arrows to or from a data store or document are drawn dashed (data), and a note's dotted with no head.",
+);

@@ -1,0 +1,2331 @@
+[
+  {
+    "name": "C4 sub type: the default",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "context",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "The diagram: \u201csubtype\u201d must be left out when it\u2019s empty or the default."
+  },
+  {
+    "name": "C4 sub type: unknown",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "code",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "The diagram: \u201csubtype\u201d must be one of: container, component, landscape, deployment, dynamic."
+  },
+  {
+    "name": "C4 colour: the default",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "blue",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cE-mail System\u201d: \u201ccolor\u201d must be left out when it\u2019s empty or the default."
+  },
+  {
+    "name": "C4 colour: unknown",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "purple",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cE-mail System\u201d: \u201ccolor\u201d must be one of: green, orange, red."
+  },
+  {
+    "name": "C4 container type: the default",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440,
+            "containerType": "default"
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cDatabase\u201d: \u201ccontainerType\u201d must be left out when it\u2019s empty or the default."
+  },
+  {
+    "name": "C4 container type: unknown",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440,
+            "containerType": "mainframe"
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cDatabase\u201d: \u201ccontainerType\u201d must be one of: web-application, static-content, backend, service, queue, topic, store, database."
+  },
+  {
+    "name": "C4 container type: on a system",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240,
+            "containerType": "database"
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cE-mail System\u201d: \u201ccontainerType\u201d isn\u2019t a field a System has."
+  },
+  {
+    "name": "C4 boundary type: the default",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400,
+            "boundaryType": "system"
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cInternet Banking\u201d: \u201cboundaryType\u201d must be left out when it\u2019s empty or the default."
+  },
+  {
+    "name": "C4 type name: too long",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cCustomer\u201d: Type must be 40 characters or fewer."
+  },
+  {
+    "name": "C4 type name: on a container",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440,
+            "typeName": "Store"
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cDatabase\u201d: \u201ctypeName\u201d isn\u2019t a field a Container has."
+  },
+  {
+    "name": "C4 technology: on a system",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240,
+            "technology": "Exchange"
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cE-mail System\u201d: \u201ctechnology\u201d isn\u2019t a field a System has."
+  },
+  {
+    "name": "C4 technology: too long",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cAccounts API\u201d: Technology must be 60 characters or fewer."
+  },
+  {
+    "name": "C4 description: too long",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cWeb Application\u201d: Description must be 500 characters or fewer."
+  },
+  {
+    "name": "C4 parent: a container can\u2019t hold a component",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "db",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "\u201cSign In\u201d: A Container can\u2019t hold a Component."
+  },
+  {
+    "name": "C4 relationship: to a boundary",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "bank",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "The relationship from \u201cCustomer\u201d to \u201cInternet Banking\u201d: A Person can\u2019t have a relationship to a Boundary."
+  },
+  {
+    "name": "C4 relationship description: too long",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "The relationship from \u201cCustomer\u201d to \u201cWeb Application\u201d: Description must be 150 characters or fewer."
+  },
+  {
+    "name": "C4 relationship technology: too long",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "The relationship from \u201cWeb Application\u201d to \u201cAccounts API\u201d: Technology must be 60 characters or fewer."
+  },
+  {
+    "name": "C4 relationship: a manual offset",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4",
+        "subtype": "container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits",
+            "manualOffset": 20
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "The relationship from \u201cCustomer\u201d to \u201cWeb Application\u201d: \u201cmanualOffset\u201d isn\u2019t a field a relationship has."
+  }
+]

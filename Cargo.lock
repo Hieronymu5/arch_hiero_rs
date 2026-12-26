@@ -1711,6 +1711,7 @@ dependencies = [
  "hiero-registry",
  "hiero-sequence",
  "hiero-store",
+ "hiero-structurizr",
  "image",
  "indexmap",
  "jiff",
@@ -1823,6 +1824,7 @@ dependencies = [
  "hiero-core",
  "hiero-registry",
  "hiero-store",
+ "hiero-structurizr",
  "rmcp",
  "schemars",
  "serde",
@@ -1855,6 +1857,7 @@ dependencies = [
  "hiero-physical",
  "hiero-sequence",
  "hiero-store",
+ "hiero-structurizr",
  "roxmltree 0.20.0",
  "serde",
  "serde_json",
@@ -1881,6 +1884,17 @@ dependencies = [
  "rusqlite",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "hiero-structurizr"
+version = "1.11.7"
+dependencies = [
+ "flate2",
+ "hiero-core",
+ "serde",
+ "serde_json",
+ "uuid",
 ]
 
 [[package]]

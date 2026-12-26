@@ -9,7 +9,27 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::file_check::{Fields, chars, must_be, one_of};
-pub use crate::structurizr::workspace::Perspective;
+
+/// A view of an element or relationship from one angle, such as "Security". One with a `url`
+/// is dynamic: its value is fetched from there.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Perspective {
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub description: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    /// The colour of its badge while it's shown, left out for the usual accent badge. Only a
+    /// conceptual, high level, or physical element's has one, not Structurizr's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub color: Option<PerspectiveColor>,
+    /// Whether its badge has a dashed border, left out when solid. Not Structurizr's either.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dashed: bool,
+}
 
 /// The colour of a perspective's badge, when it isn't the usual accent badge.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

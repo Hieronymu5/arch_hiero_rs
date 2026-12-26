@@ -1,0 +1,661 @@
+[
+  {
+    "name": "file: a list",
+    "file": [
+      {
+        "format": "arch-hiero-diagram",
+        "version": 1,
+        "diagram": {
+          "id": "conceptual-1",
+          "name": "Sales",
+          "type": "conceptual",
+          "description": "How customers buy.\nAnd how orders are billed.",
+          "colors": {
+            "domains": "#eeeeee",
+            "lines": "#003366"
+          },
+          "elements": [
+            {
+              "id": "section",
+              "kind": "section",
+              "label": "Front office",
+              "x": 40,
+              "y": 20,
+              "width": 720
+            },
+            {
+              "id": "customer",
+              "kind": "actor",
+              "label": "Customer",
+              "x": 40,
+              "y": 120
+            },
+            {
+              "id": "assistant",
+              "kind": "actor",
+              "label": "Assistant",
+              "agent": true,
+              "x": 40,
+              "y": 300
+            },
+            {
+              "id": "sales-domain",
+              "kind": "domain",
+              "label": "Sales",
+              "x": 220,
+              "y": 80,
+              "width": 540,
+              "height": 400
+            },
+            {
+              "id": "shop",
+              "kind": "application",
+              "label": "Web shop",
+              "description": "Where customers order.\nRuns in the cloud.",
+              "cloudHosted": true,
+              "parentId": "sales-domain",
+              "x": 240,
+              "y": 120,
+              "width": 500,
+              "height": 340
+            },
+            {
+              "id": "checkout",
+              "kind": "component",
+              "label": "Checkout",
+              "parentId": "shop",
+              "x": 260,
+              "y": 200,
+              "width": 220,
+              "height": 160
+            },
+            {
+              "id": "pay",
+              "kind": "process",
+              "label": "Take payment",
+              "parentId": "checkout",
+              "x": 280,
+              "y": 260
+            },
+            {
+              "id": "orders-db",
+              "kind": "component",
+              "label": "Orders",
+              "componentType": "database",
+              "parentId": "shop",
+              "x": 520,
+              "y": 200
+            },
+            {
+              "id": "files",
+              "kind": "component",
+              "label": "Files",
+              "componentType": "storage",
+              "parentId": "shop",
+              "x": 520,
+              "y": 320
+            },
+            {
+              "id": "invoice",
+              "kind": "process",
+              "label": "Send invoice",
+              "x": 820,
+              "y": 120
+            },
+            {
+              "id": "nightly",
+              "kind": "job",
+              "label": "Nightly export",
+              "x": 820,
+              "y": 240
+            },
+            {
+              "id": "order",
+              "kind": "entity",
+              "label": "Order \ud83d\udce6 \ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6",
+              "x": 820,
+              "y": 360
+            },
+            {
+              "id": "export",
+              "kind": "file",
+              "label": "Export",
+              "x": 1040,
+              "y": 220
+            }
+          ],
+          "connections": [
+            {
+              "id": "a1",
+              "sourceId": "customer",
+              "targetId": "shop",
+              "label": "Places orders",
+              "connector": "Web browser (HTTPS)!",
+              "bidirectional": true
+            },
+            {
+              "id": "a2",
+              "sourceId": "assistant",
+              "targetId": "customer",
+              "mode": "manual"
+            },
+            {
+              "id": "a3",
+              "sourceId": "shop",
+              "targetId": "nightly",
+              "transformation": "Map order lines to export rows, by date",
+              "manualOffset": 40
+            },
+            {
+              "id": "a4",
+              "sourceId": "nightly",
+              "targetId": "export"
+            },
+            {
+              "id": "a5",
+              "sourceId": "checkout",
+              "targetId": "invoice"
+            },
+            {
+              "id": "a6",
+              "sourceId": "invoice",
+              "targetId": "order"
+            }
+          ],
+          "createdAt": "2026-10-01T09:00:00.000Z",
+          "updatedAt": "2026-10-02T10:30:00.000Z"
+        }
+      }
+    ],
+    "message": "The file isn\u2019t an ArchHiero diagram."
+  },
+  {
+    "name": "diagram: missing",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1
+    },
+    "message": "The file isn\u2019t an ArchHiero diagram."
+  },
+  {
+    "name": "diagram: a list",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": []
+    },
+    "message": "The file isn\u2019t an ArchHiero diagram."
+  },
+  {
+    "name": "diagram: null",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": null
+    },
+    "message": "The file isn\u2019t an ArchHiero diagram."
+  },
+  {
+    "name": "diagram type: missing",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "conceptual-1",
+        "name": "Sales",
+        "description": "How customers buy.\nAnd how orders are billed.",
+        "colors": {
+          "domains": "#eeeeee",
+          "lines": "#003366"
+        },
+        "elements": [
+          {
+            "id": "section",
+            "kind": "section",
+            "label": "Front office",
+            "x": 40,
+            "y": 20,
+            "width": 720
+          },
+          {
+            "id": "customer",
+            "kind": "actor",
+            "label": "Customer",
+            "x": 40,
+            "y": 120
+          },
+          {
+            "id": "assistant",
+            "kind": "actor",
+            "label": "Assistant",
+            "agent": true,
+            "x": 40,
+            "y": 300
+          },
+          {
+            "id": "sales-domain",
+            "kind": "domain",
+            "label": "Sales",
+            "x": 220,
+            "y": 80,
+            "width": 540,
+            "height": 400
+          },
+          {
+            "id": "shop",
+            "kind": "application",
+            "label": "Web shop",
+            "description": "Where customers order.\nRuns in the cloud.",
+            "cloudHosted": true,
+            "parentId": "sales-domain",
+            "x": 240,
+            "y": 120,
+            "width": 500,
+            "height": 340
+          },
+          {
+            "id": "checkout",
+            "kind": "component",
+            "label": "Checkout",
+            "parentId": "shop",
+            "x": 260,
+            "y": 200,
+            "width": 220,
+            "height": 160
+          },
+          {
+            "id": "pay",
+            "kind": "process",
+            "label": "Take payment",
+            "parentId": "checkout",
+            "x": 280,
+            "y": 260
+          },
+          {
+            "id": "orders-db",
+            "kind": "component",
+            "label": "Orders",
+            "componentType": "database",
+            "parentId": "shop",
+            "x": 520,
+            "y": 200
+          },
+          {
+            "id": "files",
+            "kind": "component",
+            "label": "Files",
+            "componentType": "storage",
+            "parentId": "shop",
+            "x": 520,
+            "y": 320
+          },
+          {
+            "id": "invoice",
+            "kind": "process",
+            "label": "Send invoice",
+            "x": 820,
+            "y": 120
+          },
+          {
+            "id": "nightly",
+            "kind": "job",
+            "label": "Nightly export",
+            "x": 820,
+            "y": 240
+          },
+          {
+            "id": "order",
+            "kind": "entity",
+            "label": "Order \ud83d\udce6 \ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6",
+            "x": 820,
+            "y": 360
+          },
+          {
+            "id": "export",
+            "kind": "file",
+            "label": "Export",
+            "x": 1040,
+            "y": 220
+          }
+        ],
+        "connections": [
+          {
+            "id": "a1",
+            "sourceId": "customer",
+            "targetId": "shop",
+            "label": "Places orders",
+            "connector": "Web browser (HTTPS)!",
+            "bidirectional": true
+          },
+          {
+            "id": "a2",
+            "sourceId": "assistant",
+            "targetId": "customer",
+            "mode": "manual"
+          },
+          {
+            "id": "a3",
+            "sourceId": "shop",
+            "targetId": "nightly",
+            "transformation": "Map order lines to export rows, by date",
+            "manualOffset": 40
+          },
+          {
+            "id": "a4",
+            "sourceId": "nightly",
+            "targetId": "export"
+          },
+          {
+            "id": "a5",
+            "sourceId": "checkout",
+            "targetId": "invoice"
+          },
+          {
+            "id": "a6",
+            "sourceId": "invoice",
+            "targetId": "order"
+          }
+        ],
+        "createdAt": "2026-10-01T09:00:00.000Z",
+        "updatedAt": "2026-10-02T10:30:00.000Z"
+      }
+    },
+    "message": "The diagram: \u201ctype\u201d is missing."
+  },
+  {
+    "name": "diagram type: unknown",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "conceptual-1",
+        "name": "Sales",
+        "type": "sketch",
+        "description": "How customers buy.\nAnd how orders are billed.",
+        "colors": {
+          "domains": "#eeeeee",
+          "lines": "#003366"
+        },
+        "elements": [
+          {
+            "id": "section",
+            "kind": "section",
+            "label": "Front office",
+            "x": 40,
+            "y": 20,
+            "width": 720
+          },
+          {
+            "id": "customer",
+            "kind": "actor",
+            "label": "Customer",
+            "x": 40,
+            "y": 120
+          },
+          {
+            "id": "assistant",
+            "kind": "actor",
+            "label": "Assistant",
+            "agent": true,
+            "x": 40,
+            "y": 300
+          },
+          {
+            "id": "sales-domain",
+            "kind": "domain",
+            "label": "Sales",
+            "x": 220,
+            "y": 80,
+            "width": 540,
+            "height": 400
+          },
+          {
+            "id": "shop",
+            "kind": "application",
+            "label": "Web shop",
+            "description": "Where customers order.\nRuns in the cloud.",
+            "cloudHosted": true,
+            "parentId": "sales-domain",
+            "x": 240,
+            "y": 120,
+            "width": 500,
+            "height": 340
+          },
+          {
+            "id": "checkout",
+            "kind": "component",
+            "label": "Checkout",
+            "parentId": "shop",
+            "x": 260,
+            "y": 200,
+            "width": 220,
+            "height": 160
+          },
+          {
+            "id": "pay",
+            "kind": "process",
+            "label": "Take payment",
+            "parentId": "checkout",
+            "x": 280,
+            "y": 260
+          },
+          {
+            "id": "orders-db",
+            "kind": "component",
+            "label": "Orders",
+            "componentType": "database",
+            "parentId": "shop",
+            "x": 520,
+            "y": 200
+          },
+          {
+            "id": "files",
+            "kind": "component",
+            "label": "Files",
+            "componentType": "storage",
+            "parentId": "shop",
+            "x": 520,
+            "y": 320
+          },
+          {
+            "id": "invoice",
+            "kind": "process",
+            "label": "Send invoice",
+            "x": 820,
+            "y": 120
+          },
+          {
+            "id": "nightly",
+            "kind": "job",
+            "label": "Nightly export",
+            "x": 820,
+            "y": 240
+          },
+          {
+            "id": "order",
+            "kind": "entity",
+            "label": "Order \ud83d\udce6 \ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6\ud83d\udce6",
+            "x": 820,
+            "y": 360
+          },
+          {
+            "id": "export",
+            "kind": "file",
+            "label": "Export",
+            "x": 1040,
+            "y": 220
+          }
+        ],
+        "connections": [
+          {
+            "id": "a1",
+            "sourceId": "customer",
+            "targetId": "shop",
+            "label": "Places orders",
+            "connector": "Web browser (HTTPS)!",
+            "bidirectional": true
+          },
+          {
+            "id": "a2",
+            "sourceId": "assistant",
+            "targetId": "customer",
+            "mode": "manual"
+          },
+          {
+            "id": "a3",
+            "sourceId": "shop",
+            "targetId": "nightly",
+            "transformation": "Map order lines to export rows, by date",
+            "manualOffset": 40
+          },
+          {
+            "id": "a4",
+            "sourceId": "nightly",
+            "targetId": "export"
+          },
+          {
+            "id": "a5",
+            "sourceId": "checkout",
+            "targetId": "invoice"
+          },
+          {
+            "id": "a6",
+            "sourceId": "invoice",
+            "targetId": "order"
+          }
+        ],
+        "createdAt": "2026-10-01T09:00:00.000Z",
+        "updatedAt": "2026-10-02T10:30:00.000Z"
+      }
+    },
+    "message": "The diagram: \u201ctype\u201d must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate."
+  },
+  {
+    "name": "C4 type: one of the old ones",
+    "file": {
+      "format": "arch-hiero-diagram",
+      "version": 1,
+      "diagram": {
+        "id": "c4-container-1",
+        "name": "Internet banking",
+        "type": "c4-container",
+        "description": "The containers of the internet banking system.",
+        "elements": [
+          {
+            "id": "customer",
+            "kind": "person",
+            "label": "Customer",
+            "typeName": "Bank Customer",
+            "description": "Banks online.",
+            "x": 40,
+            "y": 40
+          },
+          {
+            "id": "bank",
+            "kind": "boundary",
+            "label": "Internet Banking",
+            "description": "Lets customers bank online.",
+            "x": 20,
+            "y": 240,
+            "width": 600,
+            "height": 400
+          },
+          {
+            "id": "web",
+            "kind": "container",
+            "label": "Web Application",
+            "containerType": "web-application",
+            "technology": "Java and Spring MVC",
+            "description": "Delivers the single-page app.",
+            "parentId": "bank",
+            "x": 40,
+            "y": 260
+          },
+          {
+            "id": "api",
+            "kind": "container",
+            "label": "Accounts API",
+            "containerType": "service",
+            "technology": "Java",
+            "parentId": "bank",
+            "x": 320,
+            "y": 260
+          },
+          {
+            "id": "queue",
+            "kind": "container",
+            "label": "Statements",
+            "containerType": "queue",
+            "parentId": "bank",
+            "color": "green",
+            "x": 40,
+            "y": 440
+          },
+          {
+            "id": "db",
+            "kind": "container",
+            "label": "Database",
+            "technology": "Oracle",
+            "parentId": "bank",
+            "x": 320,
+            "y": 440
+          },
+          {
+            "id": "api-box",
+            "kind": "boundary",
+            "label": "API",
+            "boundaryType": "container",
+            "x": 700,
+            "y": 600
+          },
+          {
+            "id": "sign-in",
+            "kind": "component",
+            "label": "Sign In",
+            "technology": "Spring MVC",
+            "parentId": "api-box",
+            "x": 720,
+            "y": 640
+          },
+          {
+            "id": "mail",
+            "kind": "system",
+            "label": "E-mail System",
+            "color": "red",
+            "x": 700,
+            "y": 240
+          }
+        ],
+        "connections": [
+          {
+            "id": "r1",
+            "sourceId": "customer",
+            "targetId": "web",
+            "description": "Visits"
+          },
+          {
+            "id": "r2",
+            "sourceId": "web",
+            "targetId": "api",
+            "description": "Makes API calls to",
+            "technology": "JSON/HTTPS"
+          },
+          {
+            "id": "r3",
+            "sourceId": "api",
+            "targetId": "db",
+            "technology": "SQL/TCP"
+          },
+          {
+            "id": "r4",
+            "sourceId": "api",
+            "targetId": "mail"
+          }
+        ],
+        "createdAt": "2026-11-02T10:00:00.000Z",
+        "updatedAt": "2026-11-02T10:30:00.000Z"
+      }
+    },
+    "message": "The diagram: \u201ctype\u201d must be one of: conceptual, deployed-component, physical, c4, flowchart, sequence, high-level-conceptual, c4-model, archimate."
+  }
+]

@@ -5,10 +5,10 @@
 use std::collections::{BTreeMap, HashMap};
 
 use hiero_core::model::LineWeight;
-use hiero_core::structurizr::Workspace;
-use hiero_core::structurizr::index::{ModelType, index_model};
-use hiero_core::structurizr::model::display::{ModelDisplay, display_of, with_display};
-use hiero_core::structurizr::model::edits::{
+use hiero_structurizr::Workspace;
+use hiero_structurizr::index::{ModelType, index_model};
+use hiero_structurizr::model::display::{ModelDisplay, display_of, with_display};
+use hiero_structurizr::model::edits::{
     AddableType, Details, ElementFields, NodePlace, RelationshipFields, copy_environment_name,
     element_in, element_name_problem, environment_name_problem, new_environment_name,
     relationship_in, with_details, with_duplicated_environment, with_element_fields,
@@ -17,13 +17,13 @@ use hiero_core::structurizr::model::edits::{
     with_new_relationship, with_reconnected_relationship, with_relationship_fields,
     without_environment, without_items,
 };
-use hiero_core::structurizr::model::styles::{
+use hiero_structurizr::model::styles::{
     StyleKey, with_default_element_styles, with_element_style, with_relationship_style,
 };
-use hiero_core::structurizr::model::views::{
+use hiero_structurizr::model::views::{
     environments_of, with_all_shown_in_deployment, with_hidden_in_deployment,
 };
-use hiero_core::structurizr::workspace::{ElementStyle, InteractionStyle, RelationshipStyle};
+use hiero_structurizr::workspace::{ElementStyle, InteractionStyle, RelationshipStyle};
 use serde::Deserialize;
 
 /// The kinds of element added outside deployment.

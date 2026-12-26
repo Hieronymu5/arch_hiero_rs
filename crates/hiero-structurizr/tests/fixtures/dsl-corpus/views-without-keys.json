@@ -1,0 +1,57 @@
+{
+  "name": "views-without-keys",
+  "path": "views-without-keys.dsl",
+  "dsl": "workspace {\n\n    model {\n        person \"User\"\n    }\n\n    views {\n        systemLandscape {\n        }\n\n        systemLandscape {\n        }\n\n        systemLandscape {\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "99e77ccc-a9c0-4802-aecf-7f204038a825"
+          },
+          "tags": "Element,Person"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgcGVyc29uICJVc2VyIgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBzeXN0ZW1MYW5kc2NhcGUgewogICAgICAgIH0KCiAgICAgICAgc3lzdGVtTGFuZHNjYXBlIHsKICAgICAgICB9CgogICAgICAgIHN5c3RlbUxhbmRzY2FwZSB7CiAgICAgICAgfQogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "systemLandscapeViews": [
+        {
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-001",
+          "name": "System Landscape View",
+          "order": 1
+        },
+        {
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-002",
+          "name": "System Landscape View",
+          "order": 2
+        },
+        {
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-003",
+          "name": "System Landscape View",
+          "order": 3
+        }
+      ]
+    }
+  }
+}

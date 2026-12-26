@@ -1,0 +1,156 @@
+{
+  "name": "groups-nested",
+  "path": "groups-nested.dsl",
+  "dsl": "workspace {\n\n    model {\n        properties {\n            structurizr.groupSeparator /\n        }\n\n        group \"Organisation\" {\n            group \"Department A\" {\n                a = softwareSystem \"A\" {\n                    group \"Capability 1\" {\n                        group \"Service A\" {\n                            container \"A API\" {\n                                group \"a-api.jar\" {\n                                    component \"API Endpoint\" {\n                                        group \"API Layer\"\n                                    }\n                                    component \"Repository\" {\n                                        group \"Data Layer\"\n                                    }\n                                }\n                            }\n                            container \"A Database\"\n                        }\n                        group \"Service B\" {\n                            container \"B API\"\n                            container \"B Database\"\n                        }\n                    }\n                }\n            }\n\n            group \"Department B\" {\n                b = softwareSystem \"B\"\n            }\n\n            c = softwareSystem \"C\"\n        }\n    }\n\n    views {\n        systemLandscape {\n            include *\n            autolayout\n        }\n    }\n    \n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "properties": {
+        "structurizr.groupSeparator": "/"
+      },
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "components": [
+                {
+                  "documentation": {},
+                  "group": "a-api.jar/API Layer",
+                  "id": "3",
+                  "name": "API Endpoint",
+                  "properties": {
+                    "structurizr.dsl.identifier": "6b743fee-18d1-4e63-b0a9-a39ee89abbd6"
+                  },
+                  "tags": "Element,Component"
+                },
+                {
+                  "documentation": {},
+                  "group": "a-api.jar/Data Layer",
+                  "id": "4",
+                  "name": "Repository",
+                  "properties": {
+                    "structurizr.dsl.identifier": "f3527c37-994a-49ec-8517-f2e32a1bf310"
+                  },
+                  "tags": "Element,Component"
+                }
+              ],
+              "documentation": {},
+              "group": "Capability 1/Service A",
+              "id": "2",
+              "name": "A API",
+              "properties": {
+                "structurizr.dsl.identifier": "a9617c2a-6546-47dc-96ad-5e6f7cc49598"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "group": "Capability 1/Service A",
+              "id": "5",
+              "name": "A Database",
+              "properties": {
+                "structurizr.dsl.identifier": "ddac9d3a-8696-448e-a1b0-bfeeb3d11954"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "group": "Capability 1/Service B",
+              "id": "6",
+              "name": "B API",
+              "properties": {
+                "structurizr.dsl.identifier": "d1c57089-094a-4cb9-856b-62b14d665a56"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "group": "Capability 1/Service B",
+              "id": "7",
+              "name": "B Database",
+              "properties": {
+                "structurizr.dsl.identifier": "c4e2a599-3fa9-41b9-869e-45b17d6a50bf"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "group": "Organisation/Department A",
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "group": "Organisation/Department B",
+          "id": "8",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "group": "Organisation",
+          "id": "9",
+          "name": "C",
+          "properties": {
+            "structurizr.dsl.identifier": "c"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgIHN0cnVjdHVyaXpyLmdyb3VwU2VwYXJhdG9yIC8KICAgICAgICB9CgogICAgICAgIGdyb3VwICJPcmdhbmlzYXRpb24iIHsKICAgICAgICAgICAgZ3JvdXAgIkRlcGFydG1lbnQgQSIgewogICAgICAgICAgICAgICAgYSA9IHNvZnR3YXJlU3lzdGVtICJBIiB7CiAgICAgICAgICAgICAgICAgICAgZ3JvdXAgIkNhcGFiaWxpdHkgMSIgewogICAgICAgICAgICAgICAgICAgICAgICBncm91cCAiU2VydmljZSBBIiB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb250YWluZXIgIkEgQVBJIiB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZ3JvdXAgImEtYXBpLmphciIgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb21wb25lbnQgIkFQSSBFbmRwb2ludCIgewogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgZ3JvdXAgIkFQSSBMYXllciIKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb21wb25lbnQgIlJlcG9zaXRvcnkiIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGdyb3VwICJEYXRhIExheWVyIgogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgICAgICAgICAgY29udGFpbmVyICJBIERhdGFiYXNlIgogICAgICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgICAgIGdyb3VwICJTZXJ2aWNlIEIiIHsKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbnRhaW5lciAiQiBBUEkiCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBjb250YWluZXIgIkIgRGF0YWJhc2UiCiAgICAgICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGdyb3VwICJEZXBhcnRtZW50IEIiIHsKICAgICAgICAgICAgICAgIGIgPSBzb2Z0d2FyZVN5c3RlbSAiQiIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgYyA9IHNvZnR3YXJlU3lzdGVtICJDIgogICAgICAgIH0KICAgIH0KCiAgICB2aWV3cyB7CiAgICAgICAgc3lzdGVtTGFuZHNjYXBlIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9sYXlvdXQKICAgICAgICB9CiAgICB9CiAgICAKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "systemLandscapeViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "8",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "9",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-001",
+          "name": "System Landscape View",
+          "order": 1
+        }
+      ]
+    }
+  }
+}

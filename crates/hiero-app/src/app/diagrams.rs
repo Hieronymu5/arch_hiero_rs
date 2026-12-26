@@ -87,8 +87,8 @@ impl App {
         }
         // A C4 model's Compact and line thickness are kept in its workspace.
         if record.meta.diagram_type == DiagramTypeId::C4Model {
-            use hiero_core::structurizr::model::display::{ModelDisplay, with_display};
-            use hiero_core::structurizr::model::{WORKSPACE_FIELD, to_stored};
+            use hiero_structurizr::model::display::{ModelDisplay, with_display};
+            use hiero_structurizr::model::{WORKSPACE_FIELD, to_stored};
             let workspace = hiero_registry::c4_model::workspace_of(&record);
             let display = ModelDisplay {
                 compact: form.c4.compact,
@@ -118,22 +118,10 @@ impl App {
             record.fields = fields;
         }
         if let Some(shown) = form.entity_attributes {
-            if shown {
-                record
-                    .fields
-                    .insert(SHOW_ENTITY_ATTRIBUTES.into(), serde_json::Value::Bool(true));
-            } else {
-                record.fields.remove(SHOW_ENTITY_ATTRIBUTES);
-            }
+            record.set_flag(SHOW_ENTITY_ATTRIBUTES, shown);
         }
         if record.meta.diagram_type == DiagramTypeId::Archimate {
-            if form.domain_letters {
-                record
-                    .fields
-                    .insert(DOMAIN_LETTERS.into(), serde_json::Value::Bool(true));
-            } else {
-                record.fields.remove(DOMAIN_LETTERS);
-            }
+            record.set_flag(DOMAIN_LETTERS, form.domain_letters);
         }
         for gone in open
             .record
@@ -266,13 +254,13 @@ impl App {
         let mut record = open.record.clone();
         match restyle {
             Restyle::LineWeight(weight) if record.meta.diagram_type == DiagramTypeId::C4Model => {
-                use hiero_core::structurizr::model::display::{display_of, with_display};
-                use hiero_core::structurizr::model::{WORKSPACE_FIELD, to_stored};
+                use hiero_structurizr::model::display::{display_of, with_display};
+                use hiero_structurizr::model::{WORKSPACE_FIELD, to_stored};
                 let workspace = hiero_registry::c4_model::workspace_of(&record);
                 let display = display_of(&workspace);
                 let next = with_display(
                     &workspace,
-                    hiero_core::structurizr::model::display::ModelDisplay {
+                    hiero_structurizr::model::display::ModelDisplay {
                         line_weight: weight,
                         ..display
                     },
@@ -286,24 +274,8 @@ impl App {
                 record.colors =
                     hiero_registry::ops(record.meta.diagram_type).normalize_colors(&colors);
             }
-            Restyle::DomainLetters(shown) => {
-                if shown {
-                    record
-                        .fields
-                        .insert(DOMAIN_LETTERS.into(), serde_json::Value::Bool(true));
-                } else {
-                    record.fields.remove(DOMAIN_LETTERS);
-                }
-            }
-            Restyle::EntityAttributes(shown) => {
-                if shown {
-                    record
-                        .fields
-                        .insert(SHOW_ENTITY_ATTRIBUTES.into(), serde_json::Value::Bool(true));
-                } else {
-                    record.fields.remove(SHOW_ENTITY_ATTRIBUTES);
-                }
-            }
+            Restyle::DomainLetters(shown) => record.set_flag(DOMAIN_LETTERS, shown),
+            Restyle::EntityAttributes(shown) => record.set_flag(SHOW_ENTITY_ATTRIBUTES, shown),
         }
         if DiagramSnapshot::of(&record) == before {
             return;

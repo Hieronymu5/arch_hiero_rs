@@ -3,6 +3,7 @@
 //! they're needed. Each element has its own colour and font size, and each block and
 //! group a solid or dashed border. See `docs/diagrams/high-level-conceptual.md`.
 
+pub mod drawio;
 pub mod model;
 pub mod rules;
 pub mod scene;

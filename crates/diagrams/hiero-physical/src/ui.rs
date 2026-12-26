@@ -5,8 +5,6 @@ use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::link_mark_corner;
-use hiero_core::perspectives;
-use hiero_core::perspectives::Perspective;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
@@ -14,8 +12,8 @@ use hiero_editor::widgets::{self, checkbox, select, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
 use crate::model::{
-    DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, Physical, PhysicalArrow, PhysicalKind,
-    ServerType, ZoneColor,
+    DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, Physical, PhysicalArrow, ServerType,
+    ZoneColor,
 };
 use crate::rules::{is_stacked, stack_holder_of};
 use crate::scene::{drawn_arrows, scene_of, selection_box};
@@ -125,16 +123,6 @@ impl DiagramView for Physical {
             .collect()
     }
 
-    fn perspectives(eng: &Engine<Self>) -> Vec<String> {
-        perspectives::names(
-            eng.elements()
-                .iter()
-                .map(|e| e.props.perspectives.as_slice()),
-        )
-    }
-
-    /// A network or zone, round what it holds, shows its value from the perspective when it has one, but isn't faded
-    /// when it hasn't.
     fn drawn_rect(eng: &Engine<Self>, element: &Laid<Self>) -> Rect {
         selection_box(eng, element)
     }
@@ -151,15 +139,6 @@ impl DiagramView for Physical {
     fn badge_corner(eng: &Engine<Self>, element: &Laid<Self>) -> Point {
         let r = selection_box(eng, element);
         Point::new(r.right(), r.y)
-    }
-
-    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<Perspective>> {
-        let shown = perspectives::shown(&element.el.props.perspectives, name);
-        if shown.is_none() && matches!(element.el.kind, PhysicalKind::Network | PhysicalKind::Zone)
-        {
-            return None;
-        }
-        Some(shown)
     }
 
     fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {

@@ -1,0 +1,8 @@
+{
+  "name": "workspace-with-bom-model",
+  "path": "workspace-with-bom-model.dsl",
+  "dsl": "\ufeff    model {\n        user = person \"User\" \"A user of my software system.\"\n        softwareSystem = softwareSystem \"Software System\" \"My software system, code-named \\\"X\\\".\"\n\n        user -> softwareSystem \"Uses\"\n    }",
+  "files": {},
+  "error": "Unexpected tokens (expected: workspace)",
+  "line": 1
+}

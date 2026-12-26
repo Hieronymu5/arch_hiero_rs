@@ -1,0 +1,139 @@
+{
+  "name": "archetypes",
+  "path": "archetypes.dsl",
+  "dsl": "workspace {\n\n    model {\n        archetypes {\n            application = container {\n                tag \"Application\"\n            }\n            datastore = container {\n                tag \"Datastore\"\n            }\n\n            microservice = group\n\n            springBootApplication = application {\n                technology \"Spring Boot\"\n                tags \"Spring Boot\"\n            }\n\n            restController = component {\n                technology \"Spring MVC REST Controller\"\n                tag \"Spring MVC REST Controller\"\n            }\n            repository = component {\n                technology \"Spring Data Repository\"\n                tag \"Spring Data Repository\"\n            }\n\n            https = -> {\n                technology \"HTTPS\"\n            }\n        }\n\n        a = softwareSystem \"A\"\n\n        x = softwareSystem \"X\" {\n            customerService = microservice \"Customer Service\" {\n                db = datastore \"Customer database\"\n                api = springBootApplication \"Customer API\" {\n                    customerController = restController \"Customer Controller\" {\n                        a --https-> this \"Makes API calls using\"\n                    }\n                    customerRepository = repository \"Customer Repository\" {\n                        customerController -> this\n                        this -> db\n                    }\n                }\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "description": "Makes API calls using",
+              "destinationId": "5",
+              "id": "6",
+              "sourceId": "1",
+              "tags": "Relationship",
+              "technology": "HTTPS"
+            },
+            {
+              "description": "Makes API calls using",
+              "destinationId": "4",
+              "id": "7",
+              "linkedRelationshipId": "6",
+              "sourceId": "1",
+              "technology": "HTTPS"
+            },
+            {
+              "description": "Makes API calls using",
+              "destinationId": "2",
+              "id": "8",
+              "linkedRelationshipId": "6",
+              "sourceId": "1",
+              "technology": "HTTPS"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "group": "Customer Service",
+              "id": "3",
+              "name": "Customer database",
+              "properties": {
+                "structurizr.dsl.identifier": "db"
+              },
+              "tags": "Element,Container,Datastore"
+            },
+            {
+              "components": [
+                {
+                  "documentation": {},
+                  "id": "5",
+                  "name": "Customer Controller",
+                  "properties": {
+                    "structurizr.dsl.identifier": "customerController"
+                  },
+                  "relationships": [
+                    {
+                      "destinationId": "9",
+                      "id": "10",
+                      "sourceId": "5",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "tags": "Element,Component,Spring MVC REST Controller",
+                  "technology": "Spring MVC REST Controller"
+                },
+                {
+                  "documentation": {},
+                  "id": "9",
+                  "name": "Customer Repository",
+                  "properties": {
+                    "structurizr.dsl.identifier": "customerRepository"
+                  },
+                  "relationships": [
+                    {
+                      "destinationId": "3",
+                      "id": "11",
+                      "sourceId": "9",
+                      "tags": "Relationship"
+                    }
+                  ],
+                  "tags": "Element,Component,Spring Data Repository",
+                  "technology": "Spring Data Repository"
+                }
+              ],
+              "documentation": {},
+              "group": "Customer Service",
+              "id": "4",
+              "name": "Customer API",
+              "properties": {
+                "structurizr.dsl.identifier": "api"
+              },
+              "relationships": [
+                {
+                  "destinationId": "3",
+                  "id": "12",
+                  "linkedRelationshipId": "11",
+                  "sourceId": "4"
+                }
+              ],
+              "tags": "Element,Container,Application,Spring Boot",
+              "technology": "Spring Boot"
+            }
+          ],
+          "documentation": {},
+          "id": "2",
+          "name": "X",
+          "properties": {
+            "structurizr.dsl.identifier": "x"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYXJjaGV0eXBlcyB7CiAgICAgICAgICAgIGFwcGxpY2F0aW9uID0gY29udGFpbmVyIHsKICAgICAgICAgICAgICAgIHRhZyAiQXBwbGljYXRpb24iCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZGF0YXN0b3JlID0gY29udGFpbmVyIHsKICAgICAgICAgICAgICAgIHRhZyAiRGF0YXN0b3JlIgogICAgICAgICAgICB9CgogICAgICAgICAgICBtaWNyb3NlcnZpY2UgPSBncm91cAoKICAgICAgICAgICAgc3ByaW5nQm9vdEFwcGxpY2F0aW9uID0gYXBwbGljYXRpb24gewogICAgICAgICAgICAgICAgdGVjaG5vbG9neSAiU3ByaW5nIEJvb3QiCiAgICAgICAgICAgICAgICB0YWdzICJTcHJpbmcgQm9vdCIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgcmVzdENvbnRyb2xsZXIgPSBjb21wb25lbnQgewogICAgICAgICAgICAgICAgdGVjaG5vbG9neSAiU3ByaW5nIE1WQyBSRVNUIENvbnRyb2xsZXIiCiAgICAgICAgICAgICAgICB0YWcgIlNwcmluZyBNVkMgUkVTVCBDb250cm9sbGVyIgogICAgICAgICAgICB9CiAgICAgICAgICAgIHJlcG9zaXRvcnkgPSBjb21wb25lbnQgewogICAgICAgICAgICAgICAgdGVjaG5vbG9neSAiU3ByaW5nIERhdGEgUmVwb3NpdG9yeSIKICAgICAgICAgICAgICAgIHRhZyAiU3ByaW5nIERhdGEgUmVwb3NpdG9yeSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgaHR0cHMgPSAtPiB7CiAgICAgICAgICAgICAgICB0ZWNobm9sb2d5ICJIVFRQUyIKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgYSA9IHNvZnR3YXJlU3lzdGVtICJBIgoKICAgICAgICB4ID0gc29mdHdhcmVTeXN0ZW0gIlgiIHsKICAgICAgICAgICAgY3VzdG9tZXJTZXJ2aWNlID0gbWljcm9zZXJ2aWNlICJDdXN0b21lciBTZXJ2aWNlIiB7CiAgICAgICAgICAgICAgICBkYiA9IGRhdGFzdG9yZSAiQ3VzdG9tZXIgZGF0YWJhc2UiCiAgICAgICAgICAgICAgICBhcGkgPSBzcHJpbmdCb290QXBwbGljYXRpb24gIkN1c3RvbWVyIEFQSSIgewogICAgICAgICAgICAgICAgICAgIGN1c3RvbWVyQ29udHJvbGxlciA9IHJlc3RDb250cm9sbGVyICJDdXN0b21lciBDb250cm9sbGVyIiB7CiAgICAgICAgICAgICAgICAgICAgICAgIGEgLS1odHRwcy0+IHRoaXMgIk1ha2VzIEFQSSBjYWxscyB1c2luZyIKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgY3VzdG9tZXJSZXBvc2l0b3J5ID0gcmVwb3NpdG9yeSAiQ3VzdG9tZXIgUmVwb3NpdG9yeSIgewogICAgICAgICAgICAgICAgICAgICAgICBjdXN0b21lckNvbnRyb2xsZXIgLT4gdGhpcwogICAgICAgICAgICAgICAgICAgICAgICB0aGlzIC0+IGRiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

@@ -8,10 +8,7 @@ use hiero_core::engine::{
 };
 use hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
 use hiero_core::figures::component::FIGURE_SIZE;
-use hiero_core::file_check::{
-    DescriptionRule, Field, FieldRule, ROUTING_FIELD, SOURCE_ANCHOR_FIELD, TARGET_ANCHOR_FIELD,
-    VERTICES_FIELD,
-};
+use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
 use hiero_core::geometry::{GRID, Size};
 use hiero_core::layout::{CONTAINER_HEADER, CONTAINER_PADDING, MIN_ELEMENT_SIZE};
 use hiero_core::look::{
@@ -317,6 +314,7 @@ pub fn arrow_title(arrow: &ConceptualArrow, entities: bool, outgoing: bool, othe
 }
 
 impl DiagramType for Conceptual {
+    const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
     const ID: DiagramTypeId = DiagramTypeId::Conceptual;
     type Kind = ConceptualKind;
     type Props = ConceptualProps;
@@ -374,10 +372,6 @@ impl DiagramType for Conceptual {
             key: "manualOffset",
             rule: FieldRule::Number,
         },
-        ROUTING_FIELD,
-        VERTICES_FIELD,
-        SOURCE_ANCHOR_FIELD,
-        TARGET_ANCHOR_FIELD,
         // Its text has no position of its own, beside the start, so any can be kept.
         Field {
             key: "labelPosition",
@@ -452,20 +446,6 @@ impl DiagramType for Conceptual {
             hiero_core::entity_attributes::check_attributes(&fields)?;
         }
         Ok(())
-    }
-
-    /// Whether it shows its entities' attributes: `true`, or left out.
-    fn check_file_diagram(
-        diagram: &serde_json::Map<String, serde_json::Value>,
-        _elements: &[serde_json::Value],
-    ) -> Result<(), String> {
-        match diagram.get(SHOW_ENTITY_ATTRIBUTES) {
-            None | Some(serde_json::Value::Bool(true)) => Ok(()),
-            Some(_) => Err(format!(
-                "The diagram: “{SHOW_ENTITY_ATTRIBUTES}” must be true, or left out when it's \
-                 false."
-            )),
-        }
     }
 
     /// While the diagram shows them, an entity with attributes grows to fit them, as wide as
@@ -684,6 +664,17 @@ impl DiagramType for Conceptual {
 
     fn manual_offset(arrow: &ConceptualArrow) -> Option<f64> {
         arrow.manual_offset
+    }
+
+    const HAS_ARROW_ROUTING: bool = true;
+    const HAS_PERSPECTIVES: bool = true;
+
+    fn element_perspectives(props: &ConceptualProps) -> &[hiero_core::perspectives::Perspective] {
+        &props.perspectives
+    }
+
+    fn fades_without_perspective(kind: ConceptualKind) -> bool {
+        !matches!(kind, ConceptualKind::Domain | ConceptualKind::Section)
     }
 
     fn arrow_route(arrow: &ConceptualArrow) -> Option<ArrowRoute> {

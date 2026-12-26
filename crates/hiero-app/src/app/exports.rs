@@ -90,13 +90,11 @@ impl App {
                     );
                     report = export.report;
                     if dsl {
-                        let written =
-                            hiero_core::structurizr::dsl::writer::write_dsl(&export.workspace);
+                        let written = hiero_structurizr::dsl::writer::write_dsl(&export.workspace);
                         report.extend(written.warnings);
                         written.dsl.into_bytes()
                     } else {
-                        hiero_core::structurizr::write_workspace_json(&export.workspace)
-                            .into_bytes()
+                        hiero_structurizr::write_workspace_json(&export.workspace).into_bytes()
                     }
                 })
             }

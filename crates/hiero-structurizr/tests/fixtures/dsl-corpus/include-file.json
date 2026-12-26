@@ -1,0 +1,36 @@
+{
+  "name": "include-file",
+  "path": "include-file.dsl",
+  "dsl": "workspace {\n\n    model {\n        !include include/model.dsl\n    }\n\n}",
+  "files": {
+    "include/model.dsl": {
+      "text": "softwareSystem = softwareSystem \"Software System\""
+    }
+  },
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

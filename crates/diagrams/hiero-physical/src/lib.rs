@@ -2,6 +2,7 @@
 //! databases, appliances, and storage inside them, and the traffic between them with its
 //! protocol and port. See `docs/diagrams/physical.md`.
 
+pub mod drawio;
 pub mod model;
 pub mod rules;
 pub mod scene;

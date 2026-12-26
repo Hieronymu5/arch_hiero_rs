@@ -1,0 +1,190 @@
+{
+  "name": "parallel1",
+  "path": "parallel1.dsl",
+  "dsl": "workspace {\n\n    model {\n        user = person \"User\"\n        softwareSystem = softwareSystem \"Software System\" {\n            webapp = container \"Web Application\"\n            bus = container \"Message Bus\"\n            app1 = container \"App 1\"\n            app2 = container \"App 2\"\n        }\n\n        user -> webapp \"Updates details\"\n        webapp -> bus \"Sends update event\"\n        bus -> app1 \"Broadcasts update event\"\n        bus -> app2 \"Broadcasts update event\"\n    }\n\n    views {\n        dynamic softwareSystem {\n            user -> webapp\n            webapp -> bus\n            {\n                bus -> app1\n            }\n            {\n                bus -> app2\n            }\n\n            autoLayout\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Updates details",
+              "destinationId": "3",
+              "id": "7",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Updates details",
+              "destinationId": "2",
+              "id": "8",
+              "linkedRelationshipId": "7",
+              "sourceId": "1"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "3",
+              "name": "Web Application",
+              "properties": {
+                "structurizr.dsl.identifier": "webapp"
+              },
+              "relationships": [
+                {
+                  "description": "Sends update event",
+                  "destinationId": "4",
+                  "id": "9",
+                  "sourceId": "3",
+                  "tags": "Relationship"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "4",
+              "name": "Message Bus",
+              "properties": {
+                "structurizr.dsl.identifier": "bus"
+              },
+              "relationships": [
+                {
+                  "description": "Broadcasts update event",
+                  "destinationId": "5",
+                  "id": "10",
+                  "sourceId": "4",
+                  "tags": "Relationship"
+                },
+                {
+                  "description": "Broadcasts update event",
+                  "destinationId": "6",
+                  "id": "11",
+                  "sourceId": "4",
+                  "tags": "Relationship"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "5",
+              "name": "App 1",
+              "properties": {
+                "structurizr.dsl.identifier": "app1"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "6",
+              "name": "App 2",
+              "properties": {
+                "structurizr.dsl.identifier": "app2"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "2",
+          "name": "Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlciA9IHBlcnNvbiAiVXNlciIKICAgICAgICBzb2Z0d2FyZVN5c3RlbSA9IHNvZnR3YXJlU3lzdGVtICJTb2Z0d2FyZSBTeXN0ZW0iIHsKICAgICAgICAgICAgd2ViYXBwID0gY29udGFpbmVyICJXZWIgQXBwbGljYXRpb24iCiAgICAgICAgICAgIGJ1cyA9IGNvbnRhaW5lciAiTWVzc2FnZSBCdXMiCiAgICAgICAgICAgIGFwcDEgPSBjb250YWluZXIgIkFwcCAxIgogICAgICAgICAgICBhcHAyID0gY29udGFpbmVyICJBcHAgMiIKICAgICAgICB9CgogICAgICAgIHVzZXIgLT4gd2ViYXBwICJVcGRhdGVzIGRldGFpbHMiCiAgICAgICAgd2ViYXBwIC0+IGJ1cyAiU2VuZHMgdXBkYXRlIGV2ZW50IgogICAgICAgIGJ1cyAtPiBhcHAxICJCcm9hZGNhc3RzIHVwZGF0ZSBldmVudCIKICAgICAgICBidXMgLT4gYXBwMiAiQnJvYWRjYXN0cyB1cGRhdGUgZXZlbnQiCiAgICB9CgogICAgdmlld3MgewogICAgICAgIGR5bmFtaWMgc29mdHdhcmVTeXN0ZW0gewogICAgICAgICAgICB1c2VyIC0+IHdlYmFwcAogICAgICAgICAgICB3ZWJhcHAgLT4gYnVzCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIGJ1cyAtPiBhcHAxCiAgICAgICAgICAgIH0KICAgICAgICAgICAgewogICAgICAgICAgICAgICAgYnVzIC0+IGFwcDIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgYXV0b0xheW91dAogICAgICAgIH0KICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "dynamicViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elementId": "2",
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "4",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "5",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "6",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "externalBoundariesVisible": false,
+          "generatedKey": true,
+          "key": "Dynamic-001",
+          "name": "Dynamic View: Software System",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "7",
+              "order": "1",
+              "response": false
+            },
+            {
+              "id": "9",
+              "order": "2",
+              "response": false
+            },
+            {
+              "id": "10",
+              "order": "3",
+              "response": false
+            },
+            {
+              "id": "11",
+              "order": "3",
+              "response": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

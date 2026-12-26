@@ -1,0 +1,326 @@
+{
+  "name": "financial-risk-system",
+  "path": "financial-risk-system.dsl",
+  "dsl": "workspace \"Financial Risk System\" \"This is a simple (incomplete) example C4 model based upon the financial risk system architecture kata, which can be found at http://bit.ly/sa4d-risksystem\" {\n\n    model {\n        businessUser = person \"Business User\" \"A regular business user.\"\n        configurationUser = person \"Configuration User\" \"A regular business user who can also configure the parameters used in the risk calculations.\"\n\n        financialRiskSystem = softwareSystem \"Financial Risk System\" \"Calculates the bank's exposure to risk for product X.\" \"Financial Risk System\"\n        tradeDataSystem = softwareSystem \"Trade Data System\" \"The system of record for trades of type X.\"\n        referenceDataSystem = softwareSystem \"Reference Data System\" \"Manages reference data for all counterparties the bank interacts with.\"\n        referenceDataSystemV2 = softwareSystem \"Reference Data System v2.0\" \"Manages reference data for all counterparties the bank interacts with.\" \"Future State\"\n        emailSystem = softwareSystem \"E-mail system\" \"The bank's Microsoft Exchange system.\"\n        centralMonitoringService = softwareSystem \"Central Monitoring Service\" \"The bank's central monitoring and alerting dashboard.\"\n        activeDirectory = softwareSystem \"Active Directory\" \"The bank's authentication and authorisation system.\"\n\n        businessUser -> financialRiskSystem \"Views reports using\"\n        financialRiskSystem -> tradeDataSystem \"Gets trade data from\"\n        financialRiskSystem -> referenceDataSystem \"Gets counterparty data from\"\n        financialRiskSystem -> referenceDataSystemV2 \"Gets counterparty data from\" \"\" \"Future State\"\n        configurationUser -> financialRiskSystem \"Configures parameters using\"\n        financialRiskSystem -> emailSystem \"Sends a notification that a report is ready to\"\n        emailSystem -> businessUser \"Sends a notification that a report is ready to\" \"E-mail message\" \"Asynchronous\"\n        financialRiskSystem -> centralMonitoringService \"Sends critical failure alerts to\" \"SNMP\" \"Asynchronous, Alert\"\n        financialRiskSystem -> activeDirectory \"Uses for user authentication and authorisation\"\n    }\n         \n    views {\n\n        systemContext financialRiskSystem \"Context\" \"An example System Context diagram for the Financial Risk System architecture kata.\" {\n            include *\n            autoLayout\n        }\n\n        styles {\n            element \"Element\" {\n                color #ffffff\n            }\n            element \"Software System\" {\n                background #801515\n                shape RoundedBox\n            }\n            element \"Financial Risk System\" {\n                background #550000\n                color #ffffff\n            }\n            element \"Future State\" {\n                opacity 30\n            }\n            element \"Person\" {\n                background #d46a6a\n                shape Person\n            }\n            relationship \"Relationship\" {\n                dashed false\n            }\n            relationship \"Asynchronous\" {\n                dashed true\n            }\n            relationship \"Alert\" {\n                color #ff0000\n            }\n            relationship \"Future State\" {\n                opacity 30\n            }\n       }\n\n    }\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "This is a simple (incomplete) example C4 model based upon the financial risk system architecture kata, which can be found at http://bit.ly/sa4d-risksystem",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "description": "A regular business user.",
+          "id": "1",
+          "name": "Business User",
+          "properties": {
+            "structurizr.dsl.identifier": "businessUser"
+          },
+          "relationships": [
+            {
+              "description": "Views reports using",
+              "destinationId": "3",
+              "id": "10",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        },
+        {
+          "description": "A regular business user who can also configure the parameters used in the risk calculations.",
+          "id": "2",
+          "name": "Configuration User",
+          "properties": {
+            "structurizr.dsl.identifier": "configurationUser"
+          },
+          "relationships": [
+            {
+              "description": "Configures parameters using",
+              "destinationId": "3",
+              "id": "14",
+              "sourceId": "2",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "description": "Calculates the bank's exposure to risk for product X.",
+          "documentation": {},
+          "id": "3",
+          "name": "Financial Risk System",
+          "properties": {
+            "structurizr.dsl.identifier": "financialRiskSystem"
+          },
+          "relationships": [
+            {
+              "description": "Gets trade data from",
+              "destinationId": "4",
+              "id": "11",
+              "sourceId": "3",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Gets counterparty data from",
+              "destinationId": "5",
+              "id": "12",
+              "sourceId": "3",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Gets counterparty data from",
+              "destinationId": "6",
+              "id": "13",
+              "sourceId": "3",
+              "tags": "Relationship,Future State"
+            },
+            {
+              "description": "Sends a notification that a report is ready to",
+              "destinationId": "7",
+              "id": "15",
+              "sourceId": "3",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Sends critical failure alerts to",
+              "destinationId": "8",
+              "id": "17",
+              "sourceId": "3",
+              "tags": "Relationship,Asynchronous,Alert",
+              "technology": "SNMP"
+            },
+            {
+              "description": "Uses for user authentication and authorisation",
+              "destinationId": "9",
+              "id": "18",
+              "sourceId": "3",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System,Financial Risk System"
+        },
+        {
+          "description": "The system of record for trades of type X.",
+          "documentation": {},
+          "id": "4",
+          "name": "Trade Data System",
+          "properties": {
+            "structurizr.dsl.identifier": "tradeDataSystem"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "description": "Manages reference data for all counterparties the bank interacts with.",
+          "documentation": {},
+          "id": "5",
+          "name": "Reference Data System",
+          "properties": {
+            "structurizr.dsl.identifier": "referenceDataSystem"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "description": "Manages reference data for all counterparties the bank interacts with.",
+          "documentation": {},
+          "id": "6",
+          "name": "Reference Data System v2.0",
+          "properties": {
+            "structurizr.dsl.identifier": "referenceDataSystemV2"
+          },
+          "tags": "Element,Software System,Future State"
+        },
+        {
+          "description": "The bank's Microsoft Exchange system.",
+          "documentation": {},
+          "id": "7",
+          "name": "E-mail system",
+          "properties": {
+            "structurizr.dsl.identifier": "emailSystem"
+          },
+          "relationships": [
+            {
+              "description": "Sends a notification that a report is ready to",
+              "destinationId": "1",
+              "id": "16",
+              "sourceId": "7",
+              "tags": "Relationship,Asynchronous",
+              "technology": "E-mail message"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "description": "The bank's central monitoring and alerting dashboard.",
+          "documentation": {},
+          "id": "8",
+          "name": "Central Monitoring Service",
+          "properties": {
+            "structurizr.dsl.identifier": "centralMonitoringService"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "description": "The bank's authentication and authorisation system.",
+          "documentation": {},
+          "id": "9",
+          "name": "Active Directory",
+          "properties": {
+            "structurizr.dsl.identifier": "activeDirectory"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Financial Risk System",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlICJGaW5hbmNpYWwgUmlzayBTeXN0ZW0iICJUaGlzIGlzIGEgc2ltcGxlIChpbmNvbXBsZXRlKSBleGFtcGxlIEM0IG1vZGVsIGJhc2VkIHVwb24gdGhlIGZpbmFuY2lhbCByaXNrIHN5c3RlbSBhcmNoaXRlY3R1cmUga2F0YSwgd2hpY2ggY2FuIGJlIGZvdW5kIGF0IGh0dHA6Ly9iaXQubHkvc2E0ZC1yaXNrc3lzdGVtIiB7CgogICAgbW9kZWwgewogICAgICAgIGJ1c2luZXNzVXNlciA9IHBlcnNvbiAiQnVzaW5lc3MgVXNlciIgIkEgcmVndWxhciBidXNpbmVzcyB1c2VyLiIKICAgICAgICBjb25maWd1cmF0aW9uVXNlciA9IHBlcnNvbiAiQ29uZmlndXJhdGlvbiBVc2VyIiAiQSByZWd1bGFyIGJ1c2luZXNzIHVzZXIgd2hvIGNhbiBhbHNvIGNvbmZpZ3VyZSB0aGUgcGFyYW1ldGVycyB1c2VkIGluIHRoZSByaXNrIGNhbGN1bGF0aW9ucy4iCgogICAgICAgIGZpbmFuY2lhbFJpc2tTeXN0ZW0gPSBzb2Z0d2FyZVN5c3RlbSAiRmluYW5jaWFsIFJpc2sgU3lzdGVtIiAiQ2FsY3VsYXRlcyB0aGUgYmFuaydzIGV4cG9zdXJlIHRvIHJpc2sgZm9yIHByb2R1Y3QgWC4iICJGaW5hbmNpYWwgUmlzayBTeXN0ZW0iCiAgICAgICAgdHJhZGVEYXRhU3lzdGVtID0gc29mdHdhcmVTeXN0ZW0gIlRyYWRlIERhdGEgU3lzdGVtIiAiVGhlIHN5c3RlbSBvZiByZWNvcmQgZm9yIHRyYWRlcyBvZiB0eXBlIFguIgogICAgICAgIHJlZmVyZW5jZURhdGFTeXN0ZW0gPSBzb2Z0d2FyZVN5c3RlbSAiUmVmZXJlbmNlIERhdGEgU3lzdGVtIiAiTWFuYWdlcyByZWZlcmVuY2UgZGF0YSBmb3IgYWxsIGNvdW50ZXJwYXJ0aWVzIHRoZSBiYW5rIGludGVyYWN0cyB3aXRoLiIKICAgICAgICByZWZlcmVuY2VEYXRhU3lzdGVtVjIgPSBzb2Z0d2FyZVN5c3RlbSAiUmVmZXJlbmNlIERhdGEgU3lzdGVtIHYyLjAiICJNYW5hZ2VzIHJlZmVyZW5jZSBkYXRhIGZvciBhbGwgY291bnRlcnBhcnRpZXMgdGhlIGJhbmsgaW50ZXJhY3RzIHdpdGguIiAiRnV0dXJlIFN0YXRlIgogICAgICAgIGVtYWlsU3lzdGVtID0gc29mdHdhcmVTeXN0ZW0gIkUtbWFpbCBzeXN0ZW0iICJUaGUgYmFuaydzIE1pY3Jvc29mdCBFeGNoYW5nZSBzeXN0ZW0uIgogICAgICAgIGNlbnRyYWxNb25pdG9yaW5nU2VydmljZSA9IHNvZnR3YXJlU3lzdGVtICJDZW50cmFsIE1vbml0b3JpbmcgU2VydmljZSIgIlRoZSBiYW5rJ3MgY2VudHJhbCBtb25pdG9yaW5nIGFuZCBhbGVydGluZyBkYXNoYm9hcmQuIgogICAgICAgIGFjdGl2ZURpcmVjdG9yeSA9IHNvZnR3YXJlU3lzdGVtICJBY3RpdmUgRGlyZWN0b3J5IiAiVGhlIGJhbmsncyBhdXRoZW50aWNhdGlvbiBhbmQgYXV0aG9yaXNhdGlvbiBzeXN0ZW0uIgoKICAgICAgICBidXNpbmVzc1VzZXIgLT4gZmluYW5jaWFsUmlza1N5c3RlbSAiVmlld3MgcmVwb3J0cyB1c2luZyIKICAgICAgICBmaW5hbmNpYWxSaXNrU3lzdGVtIC0+IHRyYWRlRGF0YVN5c3RlbSAiR2V0cyB0cmFkZSBkYXRhIGZyb20iCiAgICAgICAgZmluYW5jaWFsUmlza1N5c3RlbSAtPiByZWZlcmVuY2VEYXRhU3lzdGVtICJHZXRzIGNvdW50ZXJwYXJ0eSBkYXRhIGZyb20iCiAgICAgICAgZmluYW5jaWFsUmlza1N5c3RlbSAtPiByZWZlcmVuY2VEYXRhU3lzdGVtVjIgIkdldHMgY291bnRlcnBhcnR5IGRhdGEgZnJvbSIgIiIgIkZ1dHVyZSBTdGF0ZSIKICAgICAgICBjb25maWd1cmF0aW9uVXNlciAtPiBmaW5hbmNpYWxSaXNrU3lzdGVtICJDb25maWd1cmVzIHBhcmFtZXRlcnMgdXNpbmciCiAgICAgICAgZmluYW5jaWFsUmlza1N5c3RlbSAtPiBlbWFpbFN5c3RlbSAiU2VuZHMgYSBub3RpZmljYXRpb24gdGhhdCBhIHJlcG9ydCBpcyByZWFkeSB0byIKICAgICAgICBlbWFpbFN5c3RlbSAtPiBidXNpbmVzc1VzZXIgIlNlbmRzIGEgbm90aWZpY2F0aW9uIHRoYXQgYSByZXBvcnQgaXMgcmVhZHkgdG8iICJFLW1haWwgbWVzc2FnZSIgIkFzeW5jaHJvbm91cyIKICAgICAgICBmaW5hbmNpYWxSaXNrU3lzdGVtIC0+IGNlbnRyYWxNb25pdG9yaW5nU2VydmljZSAiU2VuZHMgY3JpdGljYWwgZmFpbHVyZSBhbGVydHMgdG8iICJTTk1QIiAiQXN5bmNocm9ub3VzLCBBbGVydCIKICAgICAgICBmaW5hbmNpYWxSaXNrU3lzdGVtIC0+IGFjdGl2ZURpcmVjdG9yeSAiVXNlcyBmb3IgdXNlciBhdXRoZW50aWNhdGlvbiBhbmQgYXV0aG9yaXNhdGlvbiIKICAgIH0KICAgICAgICAgCiAgICB2aWV3cyB7CgogICAgICAgIHN5c3RlbUNvbnRleHQgZmluYW5jaWFsUmlza1N5c3RlbSAiQ29udGV4dCIgIkFuIGV4YW1wbGUgU3lzdGVtIENvbnRleHQgZGlhZ3JhbSBmb3IgdGhlIEZpbmFuY2lhbCBSaXNrIFN5c3RlbSBhcmNoaXRlY3R1cmUga2F0YS4iIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQKICAgICAgICB9CgogICAgICAgIHN0eWxlcyB7CiAgICAgICAgICAgIGVsZW1lbnQgIkVsZW1lbnQiIHsKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTb2Z0d2FyZSBTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzgwMTUxNQogICAgICAgICAgICAgICAgc2hhcGUgUm91bmRlZEJveAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkZpbmFuY2lhbCBSaXNrIFN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNTUwMDAwCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRnV0dXJlIFN0YXRlIiB7CiAgICAgICAgICAgICAgICBvcGFjaXR5IDMwCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiUGVyc29uIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkNDZhNmEKICAgICAgICAgICAgICAgIHNoYXBlIFBlcnNvbgogICAgICAgICAgICB9CiAgICAgICAgICAgIHJlbGF0aW9uc2hpcCAiUmVsYXRpb25zaGlwIiB7CiAgICAgICAgICAgICAgICBkYXNoZWQgZmFsc2UKICAgICAgICAgICAgfQogICAgICAgICAgICByZWxhdGlvbnNoaXAgIkFzeW5jaHJvbm91cyIgewogICAgICAgICAgICAgICAgZGFzaGVkIHRydWUKICAgICAgICAgICAgfQogICAgICAgICAgICByZWxhdGlvbnNoaXAgIkFsZXJ0IiB7CiAgICAgICAgICAgICAgICBjb2xvciAjZmYwMDAwCiAgICAgICAgICAgIH0KICAgICAgICAgICAgcmVsYXRpb25zaGlwICJGdXR1cmUgU3RhdGUiIHsKICAgICAgICAgICAgICAgIG9wYWNpdHkgMzAKICAgICAgICAgICAgfQogICAgICAgfQoKICAgIH0KfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {
+          "elements": [
+            {
+              "color": "#ffffff",
+              "tag": "Element"
+            },
+            {
+              "background": "#550000",
+              "color": "#ffffff",
+              "tag": "Financial Risk System"
+            },
+            {
+              "opacity": 30,
+              "tag": "Future State"
+            },
+            {
+              "background": "#d46a6a",
+              "shape": "Person",
+              "tag": "Person"
+            },
+            {
+              "background": "#801515",
+              "shape": "RoundedBox",
+              "tag": "Software System"
+            }
+          ],
+          "relationships": [
+            {
+              "color": "#ff0000",
+              "tag": "Alert"
+            },
+            {
+              "dashed": true,
+              "tag": "Asynchronous"
+            },
+            {
+              "opacity": 30,
+              "tag": "Future State"
+            },
+            {
+              "dashed": false,
+              "tag": "Relationship"
+            }
+          ]
+        },
+        "terminology": {}
+      },
+      "systemContextViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "description": "An example System Context diagram for the Financial Risk System architecture kata.",
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "4",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "5",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "6",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "7",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "8",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "9",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "key": "Context",
+          "name": "System Context View: Financial Risk System",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "10"
+            },
+            {
+              "id": "11"
+            },
+            {
+              "id": "12"
+            },
+            {
+              "id": "13"
+            },
+            {
+              "id": "14"
+            },
+            {
+              "id": "15"
+            },
+            {
+              "id": "16"
+            },
+            {
+              "id": "17"
+            },
+            {
+              "id": "18"
+            }
+          ],
+          "softwareSystemId": "3"
+        }
+      ]
+    }
+  }
+}

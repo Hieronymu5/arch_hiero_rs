@@ -1,0 +1,8 @@
+{
+  "name": "script-in-dynamic-view",
+  "path": "script-in-dynamic-view.dsl",
+  "dsl": "workspace {\n\n    model {\n        user = person \"User\"\n        softwareSystem = softwareSystem \"Software System\"\n    }\n\n    views {\n        dynamic * \"key\" {\n            !script groovy {\n                view.description = \"Groovy\"\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "error": "Error running inline script, caused by java.lang.RuntimeException: Could not load a scripting engine for extension \"groovy\"",
+  "line": 12
+}

@@ -118,6 +118,14 @@ pub const TARGET_ANCHOR_FIELD: Field = Field {
     rule: FieldRule::Anchor,
 };
 
+/// The four routing fields shared by every diagram type with `HAS_ARROW_ROUTING = true`.
+pub const ARROW_ROUTING_FIELDS: &[Field] = &[
+    ROUTING_FIELD,
+    VERTICES_FIELD,
+    SOURCE_ANCHOR_FIELD,
+    TARGET_ANCHOR_FIELD,
+];
+
 /// How long an element's description can be.
 #[derive(Debug, Clone, Copy)]
 pub struct DescriptionRule {
@@ -634,8 +642,10 @@ pub fn check_diagram<T: DiagramType>(diagram: &Object) -> Result<(), String> {
     if let Some(key) = first_unknown(diagram, allowed) {
         return Err(at(format!("“{key}” isn’t a field a diagram has.")));
     }
-    // The type's own fields, such as a C4 diagram's Structurizr view.
+    // The type's own fields, such as a C4 diagram's Structurizr view, then every declared
+    // boolean flag field for this type.
     T::check_file_diagram(diagram, elements)?;
+    check_diagram_flags(diagram, T::ID)?;
     let subtype = diagram.get("subtype").and_then(Value::as_str);
     check_content_of::<T>(elements, connections, subtype)?;
     check_element_tags(elements, &tag_ids)?;
@@ -645,11 +655,31 @@ pub fn check_diagram<T: DiagramType>(diagram: &Object) -> Result<(), String> {
     Ok(())
 }
 
+/// Checks every boolean flag field declared on `diagram_type`: `true`, or left out when false.
+pub fn check_diagram_flags(diagram: &Object, diagram_type: DiagramTypeId) -> Result<(), String> {
+    for spec in diagram_type.diagram_field_specs() {
+        if spec.kind == crate::model::DiagramFieldKind::BoolFlag {
+            match diagram.get(spec.key) {
+                None | Some(Value::Bool(true)) => {}
+                Some(_) => {
+                    return Err(format!(
+                        "The diagram: “{}” must be true, or left out when it's false.",
+                        spec.key
+                    ));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Checks a file's C4 model, from its description on: a C4 model's elements are in its
-/// model, so it has none of its own, nor arrows, and its workspace, when it has one, is one
-/// Structurizr could read, not too big to keep.
-pub fn check_workspace_diagram(diagram: &Object) -> Result<(), String> {
-    use crate::structurizr::model::MAX_WORKSPACE_LENGTH;
+/// model, so it has none of its own, nor arrows, and its workspace, when it has one, is checked
+/// by `check_workspace`.
+pub fn check_workspace_diagram(
+    diagram: &Object,
+    check_workspace: impl FnOnce(&Value) -> Result<(), String>,
+) -> Result<(), String> {
     let at = |message: String| format!("The diagram: {message}");
     if let Some(value) = diagram.get("description") {
         if is_empty(value) {
@@ -705,16 +735,7 @@ pub fn check_workspace_diagram(diagram: &Object) -> Result<(), String> {
     let Some(workspace) = diagram.get("workspace") else {
         return Ok(());
     };
-    let text = workspace.to_string();
-    if text.len() > MAX_WORKSPACE_LENGTH {
-        return Err(at("“workspace” is too big: it can be at most 5 MB.".into()));
-    }
-    crate::structurizr::read_workspace_json(&text).map_err(|e| {
-        at(format!(
-            "“workspace” isn’t a Structurizr workspace: {}",
-            e.0
-        ))
-    })?;
+    check_workspace(workspace).map_err(at)?;
     Ok(())
 }
 
@@ -1200,9 +1221,11 @@ fn check_arrow_fields<T: DiagramType>(
             || (T::ID.tags_hold_arrows() && k == "tags")
             || T::ARROW_FIELDS.iter().any(|f| f.key == k)
             || T::ARROW_CHECKED_KEYS.contains(&k)
-            // A line's bend, from a prototype build before its corners (`vertices`), which
-            // hold its shape: ignored.
-            || (k == "bend" && T::ARROW_FIELDS.iter().any(|f| f.key == ROUTING_FIELD.key))
+            || (T::HAS_ARROW_ROUTING
+                && (ARROW_ROUTING_FIELDS.iter().any(|f| f.key == k)
+                    // A line's bend, from a prototype build before its corners (`vertices`),
+                    // which hold its shape: ignored.
+                    || k == "bend"))
     };
     if let Some(key) = first_unknown(object, allowed) {
         return Err(at(format!(
@@ -1216,6 +1239,11 @@ fn check_arrow_fields<T: DiagramType>(
     // 32.
     for f in T::ARROW_FIELDS {
         field(object, f).map_err(&at)?;
+    }
+    if T::HAS_ARROW_ROUTING {
+        for f in ARROW_ROUTING_FIELDS {
+            field(object, f).map_err(&at)?;
+        }
     }
     Ok(())
 }

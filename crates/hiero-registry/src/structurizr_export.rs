@@ -17,12 +17,12 @@ use hiero_core::arrow_path::Routing;
 use hiero_core::count::InstanceCount;
 use hiero_core::file::{diagram_to_json, files_to_zip};
 use hiero_core::palette::{GREEN, ORANGE, RED};
-use hiero_core::structurizr::dsl::write_dsl;
-use hiero_core::structurizr::dsl::writer::fold_accents;
-use hiero_core::structurizr::report::ImportReport;
-use hiero_core::structurizr::style::structurizr_routing;
-use hiero_core::structurizr::workspace::{ENVIRONMENT_PROPERTY, Workspace, built_in_tags};
-use hiero_core::structurizr::write_workspace_json;
+use hiero_structurizr::dsl::write_dsl;
+use hiero_structurizr::dsl::writer::fold_accents;
+use hiero_structurizr::report::ImportReport;
+use hiero_structurizr::style::structurizr_routing;
+use hiero_structurizr::workspace::{ENVIRONMENT_PROPERTY, Workspace, built_in_tags};
+use hiero_structurizr::write_workspace_json;
 use serde_json::{Map, Value, json};
 
 use crate::DiagramFile;

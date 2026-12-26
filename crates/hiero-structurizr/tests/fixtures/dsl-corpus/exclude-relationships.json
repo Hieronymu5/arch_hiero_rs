@@ -1,0 +1,86 @@
+{
+  "name": "exclude-relationships",
+  "path": "exclude-relationships.dsl",
+  "dsl": "workspace {\n\n    model {\n        user = person \"User\"\n        softwareSystem = softwareSystem \"Software System\"\n\n        user -> softwareSystem \"Uses\"\n    }\n\n    views {\n        systemContext softwareSystem {\n            include *\n            exclude \"* -> element.tag==Software System\"\n            autolayout\n        }\n\n        theme default\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Uses",
+              "destinationId": "2",
+              "id": "3",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlciA9IHBlcnNvbiAiVXNlciIKICAgICAgICBzb2Z0d2FyZVN5c3RlbSA9IHNvZnR3YXJlU3lzdGVtICJTb2Z0d2FyZSBTeXN0ZW0iCgogICAgICAgIHVzZXIgLT4gc29mdHdhcmVTeXN0ZW0gIlVzZXMiCiAgICB9CgogICAgdmlld3MgewogICAgICAgIHN5c3RlbUNvbnRleHQgc29mdHdhcmVTeXN0ZW0gewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgZXhjbHVkZSAiKiAtPiBlbGVtZW50LnRhZz09U29mdHdhcmUgU3lzdGVtIgogICAgICAgICAgICBhdXRvbGF5b3V0CiAgICAgICAgfQoKICAgICAgICB0aGVtZSBkZWZhdWx0CiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {},
+        "themes": [
+          "https://static.structurizr.com/themes/default/theme.json"
+        ]
+      },
+      "systemContextViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemContext-001",
+          "name": "System Context View: Software System",
+          "order": 1,
+          "softwareSystemId": "2"
+        }
+      ]
+    }
+  }
+}

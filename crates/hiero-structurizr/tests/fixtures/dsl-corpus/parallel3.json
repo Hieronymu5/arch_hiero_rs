@@ -1,0 +1,168 @@
+{
+  "name": "parallel3",
+  "path": "parallel3.dsl",
+  "dsl": "workspace {\n\n    model {\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\"\n        c = softwareSystem \"C\"\n        d = softwareSystem \"D\"\n        e = softwareSystem \"E\"\n\n        a -> b\n        b -> c\n        b -> d\n        b -> e\n    }\n\n    views {\n\n        dynamic * {\n            1: a -> b \"Makes a request to\"\n            2: b -> c \"Gets data from\"\n            2: b -> d \"Gets data from\"\n            3: b -> e \"Sends data to\"\n\n            autoLayout\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "destinationId": "2",
+              "id": "6",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "relationships": [
+            {
+              "destinationId": "3",
+              "id": "7",
+              "sourceId": "2",
+              "tags": "Relationship"
+            },
+            {
+              "destinationId": "4",
+              "id": "8",
+              "sourceId": "2",
+              "tags": "Relationship"
+            },
+            {
+              "destinationId": "5",
+              "id": "9",
+              "sourceId": "2",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "3",
+          "name": "C",
+          "properties": {
+            "structurizr.dsl.identifier": "c"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "4",
+          "name": "D",
+          "properties": {
+            "structurizr.dsl.identifier": "d"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "5",
+          "name": "E",
+          "properties": {
+            "structurizr.dsl.identifier": "e"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYSA9IHNvZnR3YXJlU3lzdGVtICJBIgogICAgICAgIGIgPSBzb2Z0d2FyZVN5c3RlbSAiQiIKICAgICAgICBjID0gc29mdHdhcmVTeXN0ZW0gIkMiCiAgICAgICAgZCA9IHNvZnR3YXJlU3lzdGVtICJEIgogICAgICAgIGUgPSBzb2Z0d2FyZVN5c3RlbSAiRSIKCiAgICAgICAgYSAtPiBiCiAgICAgICAgYiAtPiBjCiAgICAgICAgYiAtPiBkCiAgICAgICAgYiAtPiBlCiAgICB9CgogICAgdmlld3MgewoKICAgICAgICBkeW5hbWljICogewogICAgICAgICAgICAxOiBhIC0+IGIgIk1ha2VzIGEgcmVxdWVzdCB0byIKICAgICAgICAgICAgMjogYiAtPiBjICJHZXRzIGRhdGEgZnJvbSIKICAgICAgICAgICAgMjogYiAtPiBkICJHZXRzIGRhdGEgZnJvbSIKICAgICAgICAgICAgMzogYiAtPiBlICJTZW5kcyBkYXRhIHRvIgoKICAgICAgICAgICAgYXV0b0xheW91dAogICAgICAgIH0KICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "dynamicViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "4",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "5",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "externalBoundariesVisible": false,
+          "generatedKey": true,
+          "key": "Dynamic-001",
+          "name": "Dynamic View",
+          "order": 1,
+          "relationships": [
+            {
+              "description": "Makes a request to",
+              "id": "6",
+              "order": "1",
+              "response": false
+            },
+            {
+              "description": "Gets data from",
+              "id": "7",
+              "order": "2",
+              "response": false
+            },
+            {
+              "description": "Gets data from",
+              "id": "8",
+              "order": "2",
+              "response": false
+            },
+            {
+              "description": "Sends data to",
+              "id": "9",
+              "order": "3",
+              "response": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "name": "static-view-animation",
+  "path": "static-view-animation.dsl",
+  "dsl": "workspace {\n\n    model {\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\"\n\n        a -> b\n    }\n         \n    views {\n        systemLandscape {\n            include *\n\n            // add animation steps via element identifiers\n            animation {\n                a\n                b\n            }\n        }\n\n        systemLandscape {\n            include *\n\n            // add animation steps via element expressions\n            animation {\n                a\n                a->\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "destinationId": "2",
+              "id": "3",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYSA9IHNvZnR3YXJlU3lzdGVtICJBIgogICAgICAgIGIgPSBzb2Z0d2FyZVN5c3RlbSAiQiIKCiAgICAgICAgYSAtPiBiCiAgICB9CiAgICAgICAgIAogICAgdmlld3MgewogICAgICAgIHN5c3RlbUxhbmRzY2FwZSB7CiAgICAgICAgICAgIGluY2x1ZGUgKgoKICAgICAgICAgICAgLy8gYWRkIGFuaW1hdGlvbiBzdGVwcyB2aWEgZWxlbWVudCBpZGVudGlmaWVycwogICAgICAgICAgICBhbmltYXRpb24gewogICAgICAgICAgICAgICAgYQogICAgICAgICAgICAgICAgYgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBzeXN0ZW1MYW5kc2NhcGUgewogICAgICAgICAgICBpbmNsdWRlICoKCiAgICAgICAgICAgIC8vIGFkZCBhbmltYXRpb24gc3RlcHMgdmlhIGVsZW1lbnQgZXhwcmVzc2lvbnMKICAgICAgICAgICAgYW5pbWF0aW9uIHsKICAgICAgICAgICAgICAgIGEKICAgICAgICAgICAgICAgIGEtPgogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "systemLandscapeViews": [
+        {
+          "animations": [
+            {
+              "elements": [
+                "1"
+              ],
+              "order": 1
+            },
+            {
+              "elements": [
+                "2"
+              ],
+              "order": 2,
+              "relationships": [
+                "3"
+              ]
+            }
+          ],
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-001",
+          "name": "System Landscape View",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "3"
+            }
+          ]
+        },
+        {
+          "animations": [
+            {
+              "elements": [
+                "1"
+              ],
+              "order": 1
+            },
+            {
+              "elements": [
+                "2"
+              ],
+              "order": 2,
+              "relationships": [
+                "3"
+              ]
+            }
+          ],
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-002",
+          "name": "System Landscape View",
+          "order": 2,
+          "relationships": [
+            {
+              "id": "3"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

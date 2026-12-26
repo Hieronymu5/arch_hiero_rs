@@ -165,6 +165,55 @@ const _: () = {
     }
 };
 
+/// Canonical keys for diagram-level fields stored in [`StoredDiagram::fields`](crate::stored::StoredDiagram::fields).
+pub const COMPACT_FIELD: &str = "compact";
+pub const STRUCTURIZR_VIEW_FIELD: &str = "structurizrView";
+pub const WORKSPACE_FIELD: &str = "workspace";
+pub const DOMAIN_LETTERS_FIELD: &str = "showDomainLetters";
+pub const ENTITY_ATTRIBUTES_FIELD: &str = crate::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
+
+/// What kind of value a diagram-level field holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DiagramFieldKind {
+    /// A boolean toggle stored as `true` when on and omitted when off.
+    BoolFlag,
+    /// A structured JSON object omitted when empty/null.
+    Object,
+}
+
+/// Declarative descriptor for a diagram-level field owned by a diagram type.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DiagramFieldSpec {
+    pub key: &'static str,
+    pub kind: DiagramFieldKind,
+}
+
+const C4_FIELDS: &[DiagramFieldSpec] = &[
+    DiagramFieldSpec {
+        key: COMPACT_FIELD,
+        kind: DiagramFieldKind::BoolFlag,
+    },
+    DiagramFieldSpec {
+        key: STRUCTURIZR_VIEW_FIELD,
+        kind: DiagramFieldKind::Object,
+    },
+];
+
+const C4_MODEL_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
+    key: WORKSPACE_FIELD,
+    kind: DiagramFieldKind::Object,
+}];
+
+const ARCHIMATE_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
+    key: DOMAIN_LETTERS_FIELD,
+    kind: DiagramFieldKind::BoolFlag,
+}];
+
+const CONCEPTUAL_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
+    key: ENTITY_ATTRIBUTES_FIELD,
+    kind: DiagramFieldKind::BoolFlag,
+}];
+
 impl DiagramTypeId {
     /// Every diagram type, in menu order.
     pub const ALL: [Self; 9] = [
@@ -251,15 +300,27 @@ impl DiagramTypeId {
         matches!(self, Self::C4Model)
     }
 
+    /// Declarative descriptors for the diagram-level fields the type owns beyond the common
+    /// diagram metadata.
+    pub const fn diagram_field_specs(self) -> &'static [DiagramFieldSpec] {
+        match self {
+            Self::C4 => C4_FIELDS,
+            Self::C4Model => C4_MODEL_FIELDS,
+            Self::Archimate => ARCHIMATE_FIELDS,
+            Self::Conceptual => CONCEPTUAL_FIELDS,
+            _ => &[],
+        }
+    }
+
     /// The diagram-level fields the type has of its own, beyond those every diagram has, as a
     /// file names them: a C4 diagram's `compact` and `structurizrView` (see
     /// [`StoredDiagram::fields`](crate::stored::StoredDiagram::fields)).
     pub const fn diagram_fields(self) -> &'static [&'static str] {
         match self {
-            Self::C4 => &["compact", "structurizrView"],
-            Self::C4Model => &["workspace"],
-            Self::Archimate => &["showDomainLetters"],
-            Self::Conceptual => &["showEntityAttributes"],
+            Self::C4 => &[COMPACT_FIELD, STRUCTURIZR_VIEW_FIELD],
+            Self::C4Model => &[WORKSPACE_FIELD],
+            Self::Archimate => &[DOMAIN_LETTERS_FIELD],
+            Self::Conceptual => &[ENTITY_ATTRIBUTES_FIELD],
             _ => &[],
         }
     }
@@ -736,154 +797,4 @@ fn capitalized(word: &str) -> String {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-    #[serde(rename_all = "kebab-case")]
-    enum Kind {
-        Box,
-        BigBox,
-    }
-
-    #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
-    #[serde(rename_all = "camelCase")]
-    struct Props {
-        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-        agent: bool,
-    }
-
-    #[test]
-    fn types_are_offered_alphabetically() {
-        let labels = DiagramTypeId::by_label().map(DiagramTypeId::label);
-        assert_eq!(
-            labels,
-            [
-                "ArchiMate 4",
-                "C4",
-                "C4 Model",
-                "Conceptual",
-                "Conceptual - High Level",
-                "Deployed Component",
-                "Flowchart",
-                "Physical",
-                "Sequence",
-            ]
-        );
-    }
-
-    #[test]
-    fn elements_serialise_flat_like_the_prototype() {
-        let element: Element<Kind, Props> = Element {
-            id: "e1".into(),
-            kind: Kind::BigBox,
-            label: "A".into(),
-            description: None,
-            parent_id: Some("p".into()),
-            sub_diagram_id: None,
-            tags: Vec::new(),
-            props: Props { agent: true },
-            width: None,
-            height: Some(120.0),
-            x: 40.0,
-            y: 60.5,
-        };
-        let json = serde_json::to_value(&element).unwrap();
-        assert_eq!(
-            json,
-            serde_json::json!({
-                "id": "e1", "kind": "big-box", "label": "A", "parentId": "p",
-                "agent": true, "height": 120, "x": 40, "y": 60.5
-            })
-        );
-        let back: Element<Kind, Props> = serde_json::from_value(json).unwrap();
-        assert_eq!(back, element);
-    }
-
-    #[test]
-    fn unknown_fields_are_ignored() {
-        let json = serde_json::json!({
-            "id": "e1", "kind": "box", "label": "A", "x": 0, "y": 0, "zoneColor": "red"
-        });
-        let element: Element<Kind, Props> = serde_json::from_value(json).unwrap();
-        assert_eq!(element.props, Props::default());
-    }
-
-    #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-    struct TwoColors {
-        fill: String,
-        line: String,
-    }
-
-    impl Default for TwoColors {
-        fn default() -> Self {
-            Self {
-                fill: "#ffffff".into(),
-                line: "#000000".into(),
-            }
-        }
-    }
-
-    impl ColorScheme for TwoColors {
-        const FIELDS: &'static [(&'static str, &'static str)] =
-            &[("fill", "Fill"), ("line", "Line")];
-    }
-
-    #[test]
-    fn color_overrides_round_trip() {
-        let mut overrides = BTreeMap::new();
-        overrides.insert("line".to_owned(), "#FF0000".to_owned());
-        overrides.insert("bogus".to_owned(), "#00ff00".to_owned());
-        overrides.insert("fill".to_owned(), "red".to_owned());
-        let colors = TwoColors::from_overrides(&overrides);
-        assert_eq!(colors.line, "#ff0000");
-        assert_eq!(colors.fill, "#ffffff");
-        let expected: BTreeMap<String, String> = [("line".to_owned(), "#ff0000".to_owned())].into();
-        assert_eq!(colors.overrides(), expected);
-    }
-
-    #[test]
-    fn type_ids_parse() {
-        assert_eq!(
-            DiagramTypeId::parse("deployed-component"),
-            Some(DiagramTypeId::DeployedComponent)
-        );
-        assert_eq!(DiagramTypeId::parse("nope"), None);
-        assert_eq!(DiagramTypeId::parse("c4"), Some(DiagramTypeId::C4));
-        assert_eq!(DiagramTypeId::parse("c4-container"), None);
-        assert_eq!(
-            DiagramTypeId::parse("flowchart"),
-            Some(DiagramTypeId::Flowchart)
-        );
-        assert_eq!(DiagramTypeId::Flowchart.label_with(None), "Flowchart");
-        assert_eq!(
-            DiagramTypeId::parse("sequence"),
-            Some(DiagramTypeId::Sequence)
-        );
-        assert_eq!(
-            DiagramTypeId::Sequence.arrow_noun().one_capitalized(),
-            "Message"
-        );
-        assert_eq!(
-            DiagramTypeId::parse("high-level-conceptual"),
-            Some(DiagramTypeId::HighLevelConceptual)
-        );
-        assert_eq!(
-            DiagramTypeId::HighLevelConceptual.label(),
-            "Conceptual - High Level"
-        );
-        // A C4 diagram is named after its level, the first the default.
-        let c4 = DiagramTypeId::C4;
-        assert_eq!(c4.label_with(Some("container")), "C4 - Container");
-        assert_eq!(c4.label_with(None), "C4 - Context");
-        assert_eq!(c4.label_with(Some("nope")), "C4 - Context");
-        assert_eq!(c4.arrow_noun().one_capitalized(), "Relationship");
-        assert_eq!(
-            DiagramTypeId::Physical.arrow_noun().many_capitalized(),
-            "Arrows"
-        );
-        assert_eq!(DiagramTypeId::Physical.label_with(None), "Physical");
-        assert!(DiagramTypeId::Conceptual.subtypes().is_empty());
-        assert!(!DiagramTypeId::DeployedComponent.has_arrows());
-    }
-}
+mod tests;

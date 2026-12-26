@@ -1,0 +1,8 @@
+{
+  "name": "constant",
+  "path": "constant.dsl",
+  "dsl": "workspace {\n\n    !constant NAME VALUE\n\n}",
+  "files": {},
+  "error": "!constant was previously deprecated, and has now been removed - please use !const or !var instead",
+  "line": 3
+}

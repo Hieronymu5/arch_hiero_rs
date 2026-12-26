@@ -1,0 +1,299 @@
+{
+  "name": "groups",
+  "path": "groups.dsl",
+  "dsl": "workspace {\n\n    model {\n        softwareSystem = softwareSystem \"Software System\" {\n            service1 = group \"Service 1\" {\n                service1Api = container \"Service 1 API\"\n                service1Database = container \"Service 1 Database\"\n\n                service1Api -> service1Database \"Reads from and writes to\"\n            }\n            service2 = group \"Service 2\" {\n                service2Api = container \"Service 2 API\"\n                service2Database = container \"Service 2 Database\"\n\n                service2Api -> service2Database \"Reads from and writes to\"\n            }\n        }\n\n        live = deploymentEnvironment \"Live\" {\n            group \"Servers\" {\n                deploymentNode \"Server 1\" {\n                    group \"Service 1\" {\n                        containerInstance service1Api\n                        containerInstance service1Database\n                    }\n                }\n                deploymentNode \"Server 2\" {\n                    group \"Service 2\" {\n                        containerInstance service2Api\n                        containerInstance service2Database\n                    }\n                }\n            }\n        }\n\n        service1Api -> service2Api \"Uses\"\n    }\n\n    views {\n        container softwareSystem {\n            include service1 service2\n            autolayout\n        }\n\n        deployment softwareSystem live {\n            include service1 service2\n            autolayout\n        }\n    }\n    \n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "deploymentNodes": [
+        {
+          "containerInstances": [
+            {
+              "containerId": "2",
+              "environment": "Live",
+              "group": "Service 1",
+              "id": "9",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "b6a2cc3c-0a40-4b84-a6e7-cf7bd19951e7"
+              },
+              "relationships": [
+                {
+                  "description": "Reads from and writes to",
+                  "destinationId": "10",
+                  "id": "11",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "9"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "3",
+              "environment": "Live",
+              "group": "Service 1",
+              "id": "10",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "27150632-9c06-4118-8f90-49120d2c2fdf"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "environment": "Live",
+          "group": "Servers",
+          "id": "8",
+          "instances": "1",
+          "name": "Server 1",
+          "properties": {
+            "structurizr.dsl.identifier": "7a87f55c-8e6e-4adf-918a-9c7d441c794e"
+          },
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "containerInstances": [
+            {
+              "containerId": "5",
+              "environment": "Live",
+              "group": "Service 2",
+              "id": "13",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "331a709e-9b7e-4dee-ad24-2f89897c29d8"
+              },
+              "relationships": [
+                {
+                  "description": "Reads from and writes to",
+                  "destinationId": "14",
+                  "id": "15",
+                  "linkedRelationshipId": "7",
+                  "sourceId": "13"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "6",
+              "environment": "Live",
+              "group": "Service 2",
+              "id": "14",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "ba4bdb22-8f5e-4587-9a2a-18468dbf7357"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "environment": "Live",
+          "group": "Servers",
+          "id": "12",
+          "instances": "1",
+          "name": "Server 2",
+          "properties": {
+            "structurizr.dsl.identifier": "610d6df9-ea1f-41c3-9342-cdf535179c37"
+          },
+          "tags": "Element,Deployment Node"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "group": "Service 1",
+              "id": "2",
+              "name": "Service 1 API",
+              "properties": {
+                "structurizr.dsl.identifier": "service1Api"
+              },
+              "relationships": [
+                {
+                  "description": "Reads from and writes to",
+                  "destinationId": "3",
+                  "id": "4",
+                  "sourceId": "2",
+                  "tags": "Relationship"
+                },
+                {
+                  "description": "Uses",
+                  "destinationId": "5",
+                  "id": "16",
+                  "sourceId": "2",
+                  "tags": "Relationship"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "group": "Service 1",
+              "id": "3",
+              "name": "Service 1 Database",
+              "properties": {
+                "structurizr.dsl.identifier": "service1Database"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "group": "Service 2",
+              "id": "5",
+              "name": "Service 2 API",
+              "properties": {
+                "structurizr.dsl.identifier": "service2Api"
+              },
+              "relationships": [
+                {
+                  "description": "Reads from and writes to",
+                  "destinationId": "6",
+                  "id": "7",
+                  "sourceId": "5",
+                  "tags": "Relationship"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "group": "Service 2",
+              "id": "6",
+              "name": "Service 2 Database",
+              "properties": {
+                "structurizr.dsl.identifier": "service2Database"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "1",
+          "name": "Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgc29mdHdhcmVTeXN0ZW0gPSBzb2Z0d2FyZVN5c3RlbSAiU29mdHdhcmUgU3lzdGVtIiB7CiAgICAgICAgICAgIHNlcnZpY2UxID0gZ3JvdXAgIlNlcnZpY2UgMSIgewogICAgICAgICAgICAgICAgc2VydmljZTFBcGkgPSBjb250YWluZXIgIlNlcnZpY2UgMSBBUEkiCiAgICAgICAgICAgICAgICBzZXJ2aWNlMURhdGFiYXNlID0gY29udGFpbmVyICJTZXJ2aWNlIDEgRGF0YWJhc2UiCgogICAgICAgICAgICAgICAgc2VydmljZTFBcGkgLT4gc2VydmljZTFEYXRhYmFzZSAiUmVhZHMgZnJvbSBhbmQgd3JpdGVzIHRvIgogICAgICAgICAgICB9CiAgICAgICAgICAgIHNlcnZpY2UyID0gZ3JvdXAgIlNlcnZpY2UgMiIgewogICAgICAgICAgICAgICAgc2VydmljZTJBcGkgPSBjb250YWluZXIgIlNlcnZpY2UgMiBBUEkiCiAgICAgICAgICAgICAgICBzZXJ2aWNlMkRhdGFiYXNlID0gY29udGFpbmVyICJTZXJ2aWNlIDIgRGF0YWJhc2UiCgogICAgICAgICAgICAgICAgc2VydmljZTJBcGkgLT4gc2VydmljZTJEYXRhYmFzZSAiUmVhZHMgZnJvbSBhbmQgd3JpdGVzIHRvIgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBsaXZlID0gZGVwbG95bWVudEVudmlyb25tZW50ICJMaXZlIiB7CiAgICAgICAgICAgIGdyb3VwICJTZXJ2ZXJzIiB7CiAgICAgICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAiU2VydmVyIDEiIHsKICAgICAgICAgICAgICAgICAgICBncm91cCAiU2VydmljZSAxIiB7CiAgICAgICAgICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIHNlcnZpY2UxQXBpCiAgICAgICAgICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIHNlcnZpY2UxRGF0YWJhc2UKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAiU2VydmVyIDIiIHsKICAgICAgICAgICAgICAgICAgICBncm91cCAiU2VydmljZSAyIiB7CiAgICAgICAgICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIHNlcnZpY2UyQXBpCiAgICAgICAgICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIHNlcnZpY2UyRGF0YWJhc2UKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIHNlcnZpY2UxQXBpIC0+IHNlcnZpY2UyQXBpICJVc2VzIgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBjb250YWluZXIgc29mdHdhcmVTeXN0ZW0gewogICAgICAgICAgICBpbmNsdWRlIHNlcnZpY2UxIHNlcnZpY2UyCiAgICAgICAgICAgIGF1dG9sYXlvdXQKICAgICAgICB9CgogICAgICAgIGRlcGxveW1lbnQgc29mdHdhcmVTeXN0ZW0gbGl2ZSB7CiAgICAgICAgICAgIGluY2x1ZGUgc2VydmljZTEgc2VydmljZTIKICAgICAgICAgICAgYXV0b2xheW91dAogICAgICAgIH0KICAgIH0KICAgIAp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "containerViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "5",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "6",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "externalSoftwareSystemBoundariesVisible": false,
+          "generatedKey": true,
+          "key": "Container-001",
+          "name": "Container View: Software System",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "16"
+            },
+            {
+              "id": "4"
+            },
+            {
+              "id": "7"
+            }
+          ],
+          "softwareSystemId": "1"
+        }
+      ],
+      "deploymentViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "8",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "9",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "10",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "12",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "13",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "14",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "environment": "Live",
+          "generatedKey": true,
+          "key": "Deployment-001",
+          "name": "Deployment View: Software System - Live",
+          "order": 2,
+          "relationships": [
+            {
+              "id": "11"
+            },
+            {
+              "id": "15"
+            }
+          ],
+          "softwareSystemId": "1"
+        }
+      ]
+    }
+  }
+}

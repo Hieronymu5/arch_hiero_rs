@@ -9,6 +9,7 @@ authors.workspace = true
 
 [dependencies]
 hiero-core.workspace = true
+hiero-structurizr.workspace = true
 hiero-conceptual.workspace = true
 hiero-physical.workspace = true
 hiero-deployed.workspace = true

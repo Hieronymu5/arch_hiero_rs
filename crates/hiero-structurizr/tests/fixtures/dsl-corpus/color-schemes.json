@@ -1,0 +1,56 @@
+{
+  "name": "color-schemes",
+  "path": "color-schemes.dsl",
+  "dsl": "workspace {\n\n    views {\n        styles {\n            element \"Element\" {\n                shape roundedbox\n            }\n            relationship \"Relationship\" {\n                style solid\n            }\n\n            light {\n                element \"Element\" {\n                    colour #000000\n                }\n                relationship \"Relationship\" {\n                    colour #000000\n                }\n            }\n\n            dark {\n                element \"Element\" {\n                    colour #ffffff\n                }\n                relationship \"Relationship\" {\n                    colour #ffffff\n                }\n            }\n        }\n    }\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {},
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICB2aWV3cyB7CiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiRWxlbWVudCIgewogICAgICAgICAgICAgICAgc2hhcGUgcm91bmRlZGJveAogICAgICAgICAgICB9CiAgICAgICAgICAgIHJlbGF0aW9uc2hpcCAiUmVsYXRpb25zaGlwIiB7CiAgICAgICAgICAgICAgICBzdHlsZSBzb2xpZAogICAgICAgICAgICB9CgogICAgICAgICAgICBsaWdodCB7CiAgICAgICAgICAgICAgICBlbGVtZW50ICJFbGVtZW50IiB7CiAgICAgICAgICAgICAgICAgICAgY29sb3VyICMwMDAwMDAKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHJlbGF0aW9uc2hpcCAiUmVsYXRpb25zaGlwIiB7CiAgICAgICAgICAgICAgICAgICAgY29sb3VyICMwMDAwMDAKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgZGFyayB7CiAgICAgICAgICAgICAgICBlbGVtZW50ICJFbGVtZW50IiB7CiAgICAgICAgICAgICAgICAgICAgY29sb3VyICNmZmZmZmYKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHJlbGF0aW9uc2hpcCAiUmVsYXRpb25zaGlwIiB7CiAgICAgICAgICAgICAgICAgICAgY29sb3VyICNmZmZmZmYKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {
+          "elements": [
+            {
+              "shape": "RoundedBox",
+              "tag": "Element"
+            },
+            {
+              "color": "#ffffff",
+              "colorScheme": "Dark",
+              "tag": "Element"
+            },
+            {
+              "color": "#000000",
+              "colorScheme": "Light",
+              "tag": "Element"
+            }
+          ],
+          "relationships": [
+            {
+              "style": "Solid",
+              "tag": "Relationship"
+            },
+            {
+              "color": "#ffffff",
+              "colorScheme": "Dark",
+              "tag": "Relationship"
+            },
+            {
+              "color": "#000000",
+              "colorScheme": "Light",
+              "tag": "Relationship"
+            }
+          ]
+        },
+        "terminology": {}
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "archetypes-from-workspace-extension-parent",
+  "path": "archetypes-from-workspace-extension-parent.dsl",
+  "dsl": "workspace {\n\n    model {\n        archetypes {\n            softwaresystem {\n                description \"Default Description\"\n                tag \"Default Tag\"\n\n                properties {\n                    \"Default Property Name\" \"Default Property Value\"\n                }\n\n                perspectives {\n                    \"Default Perspective Name\" \"Default Perspective Description\"\n                }\n            }\n\n            -> {\n                description \"Default Description\"\n                technology \"Default Technology\"\n                tag \"Default Tag\"\n\n                properties {\n                    \"Default Property Name\" \"Default Property Value\"\n                }\n\n                perspectives {\n                    \"Default Perspective Name\" \"Default Perspective Description\"\n                }\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {},
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYXJjaGV0eXBlcyB7CiAgICAgICAgICAgIHNvZnR3YXJlc3lzdGVtIHsKICAgICAgICAgICAgICAgIGRlc2NyaXB0aW9uICJEZWZhdWx0IERlc2NyaXB0aW9uIgogICAgICAgICAgICAgICAgdGFnICJEZWZhdWx0IFRhZyIKCiAgICAgICAgICAgICAgICBwcm9wZXJ0aWVzIHsKICAgICAgICAgICAgICAgICAgICAiRGVmYXVsdCBQcm9wZXJ0eSBOYW1lIiAiRGVmYXVsdCBQcm9wZXJ0eSBWYWx1ZSIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICBwZXJzcGVjdGl2ZXMgewogICAgICAgICAgICAgICAgICAgICJEZWZhdWx0IFBlcnNwZWN0aXZlIE5hbWUiICJEZWZhdWx0IFBlcnNwZWN0aXZlIERlc2NyaXB0aW9uIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICAtPiB7CiAgICAgICAgICAgICAgICBkZXNjcmlwdGlvbiAiRGVmYXVsdCBEZXNjcmlwdGlvbiIKICAgICAgICAgICAgICAgIHRlY2hub2xvZ3kgIkRlZmF1bHQgVGVjaG5vbG9neSIKICAgICAgICAgICAgICAgIHRhZyAiRGVmYXVsdCBUYWciCgogICAgICAgICAgICAgICAgcHJvcGVydGllcyB7CiAgICAgICAgICAgICAgICAgICAgIkRlZmF1bHQgUHJvcGVydHkgTmFtZSIgIkRlZmF1bHQgUHJvcGVydHkgVmFsdWUiCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgcGVyc3BlY3RpdmVzIHsKICAgICAgICAgICAgICAgICAgICAiRGVmYXVsdCBQZXJzcGVjdGl2ZSBOYW1lIiAiRGVmYXVsdCBQZXJzcGVjdGl2ZSBEZXNjcmlwdGlvbiIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

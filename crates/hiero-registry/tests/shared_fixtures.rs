@@ -37,30 +37,40 @@ const NOT_YET: &[&str] = &[];
 
 #[test]
 fn the_prototypes_invalid_files_are_refused_with_its_messages() {
-    let cases = fixture("invalid.json");
+    let dir = format!("{}/tests/fixtures/invalid", env!("CARGO_MANIFEST_DIR"));
+    let mut names: Vec<_> = std::fs::read_dir(dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    assert!(!names.is_empty());
+    let mut total = 0;
     let mut wrong = Vec::new();
-    for case in cases.as_array().unwrap() {
-        let name = case["name"].as_str().unwrap();
-        if NOT_YET.contains(&name) {
-            continue;
-        }
-        let expected = case["message"].as_str().unwrap();
-        match diagram_from_file(&case["file"]) {
-            Ok(_) => wrong.push(format!("{name}: accepted; expected “{expected}”")),
-            Err(e) if e.0 != expected => {
-                wrong.push(format!(
-                    "{name}:\n    got      {}\n    expected {expected}",
-                    e.0
-                ));
+    for file_name in names {
+        let cases = fixture(&format!("invalid/{file_name}"));
+        for case in cases.as_array().unwrap() {
+            total += 1;
+            let name = case["name"].as_str().unwrap();
+            if NOT_YET.contains(&name) {
+                continue;
             }
-            Err(_) => {}
+            let expected = case["message"].as_str().unwrap();
+            match diagram_from_file(&case["file"]) {
+                Ok(_) => wrong.push(format!("{name}: accepted; expected “{expected}”")),
+                Err(e) if e.0 != expected => {
+                    wrong.push(format!(
+                        "{name}:\n    got      {}\n    expected {expected}",
+                        e.0
+                    ));
+                }
+                Err(_) => {}
+            }
         }
     }
     assert!(
         wrong.is_empty(),
-        "{} of {}:\n{}",
+        "{} of {total}:\n{}",
         wrong.len(),
-        cases.as_array().unwrap().len(),
         wrong.join("\n")
     );
 }

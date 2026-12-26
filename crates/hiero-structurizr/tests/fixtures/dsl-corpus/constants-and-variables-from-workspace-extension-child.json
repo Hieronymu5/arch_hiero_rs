@@ -1,0 +1,37 @@
+{
+  "name": "constants-and-variables-from-workspace-extension-child",
+  "path": "constants-and-variables-from-workspace-extension-child.dsl",
+  "dsl": "workspace extends constants-and-variables-from-workspace-extension-parent.dsl {\n\n    model {\n        softwareSystem \"${NAME}\" \"${DESCRIPTION}\"\n    }\n\n}",
+  "files": {
+    "constants-and-variables-from-workspace-extension-parent.dsl": {
+      "text": "workspace {\n\n    !const \"NAME\" \"Name\"\n    !var \"DESCRIPTION\" \"Description\"\n\n}"
+    }
+  },
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "description": "Description",
+          "documentation": {},
+          "id": "1",
+          "name": "Name",
+          "properties": {
+            "structurizr.dsl.identifier": "1ec5d062-0021-46ae-b704-f9662f09db1c"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

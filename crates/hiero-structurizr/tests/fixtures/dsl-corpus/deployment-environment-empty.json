@@ -1,0 +1,36 @@
+{
+  "name": "deployment-environment-empty",
+  "path": "deployment-environment-empty.dsl",
+  "dsl": "workspace {\n    model {\n        de = deploymentEnvironment \"DeploymentEnvironment\"\n\n        !element de {\n            dn = deploymentNode \"DeploymentNode\"\n        }\n    }\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "deploymentNodes": [
+        {
+          "environment": "DeploymentEnvironment",
+          "id": "1",
+          "instances": "1",
+          "name": "DeploymentNode",
+          "properties": {
+            "structurizr.dsl.identifier": "dn"
+          },
+          "tags": "Element,Deployment Node"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKICAgIG1vZGVsIHsKICAgICAgICBkZSA9IGRlcGxveW1lbnRFbnZpcm9ubWVudCAiRGVwbG95bWVudEVudmlyb25tZW50IgoKICAgICAgICAhZWxlbWVudCBkZSB7CiAgICAgICAgICAgIGRuID0gZGVwbG95bWVudE5vZGUgIkRlcGxveW1lbnROb2RlIgogICAgICAgIH0KICAgIH0KfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

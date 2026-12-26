@@ -4,17 +4,17 @@
 
 use hiero_core::geometry::Rect;
 use hiero_core::stored::StoredDiagram;
-use hiero_core::structurizr::{Workspace, read_workspace_json};
 use hiero_registry::structurizr_import::{
     ImportOptions, ViewKind, WorkspaceImport, importable_views, workspace_to_diagrams,
 };
+use hiero_structurizr::{Workspace, read_workspace_json};
 use serde_json::{Value, json};
 
 const NOW: &str = "2026-11-26T09:00:00.000Z";
 
 fn fixture(name: &str) -> String {
     let path = format!(
-        "{}/../hiero-core/tests/fixtures/{name}",
+        "{}/../hiero-structurizr/tests/fixtures/{name}",
         env!("CARGO_MANIFEST_DIR")
     );
     std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
@@ -972,9 +972,8 @@ fn draws_a_dynamic_view_as_a_dynamic_c4_diagram_a_step_each_when_asked() {
 
 #[test]
 fn makes_the_same_diagrams_from_the_travel_dsl_as_from_its_json() {
-    use hiero_core::structurizr::dsl::parse_dsl;
-    let corpus: Vec<Value> = serde_json::from_str(&fixture("dsl-corpus.json")).unwrap();
-    let travel = corpus.iter().find(|c| c["name"] == "travel").unwrap();
+    use hiero_structurizr::dsl::parse_dsl;
+    let travel: Value = serde_json::from_str(&fixture("dsl-corpus/travel.json")).unwrap();
     let diagrams = |workspace: &Workspace| {
         workspace_to_diagrams(
             workspace,

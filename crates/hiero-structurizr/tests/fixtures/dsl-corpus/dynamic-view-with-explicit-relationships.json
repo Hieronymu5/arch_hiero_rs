@@ -1,0 +1,149 @@
+{
+  "name": "dynamic-view-with-explicit-relationships",
+  "path": "dynamic-view-with-explicit-relationships.dsl",
+  "dsl": "workspace {\n\n    model {\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\"\n\n        r1 = a -> b \"Sync\" {\n            tags \"Sync\"\n        }\n\n        r2 = a -> b \"Async\" {\n            tags \"Async\"\n        }\n    }\n\n    views {\n        systemLandscape {\n            include *\n            autoLayout\n        }\n\n        dynamic * {\n            r2 \"Async\"\n            autoLayout\n        }\n\n        styles {\n            relationship \"Sync\" {\n                style solid\n            }\n            relationship \"Async\" {\n                style dashed\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a"
+          },
+          "relationships": [
+            {
+              "description": "Sync",
+              "destinationId": "2",
+              "id": "3",
+              "properties": {
+                "structurizr.dsl.identifier": "r1"
+              },
+              "sourceId": "1",
+              "tags": "Relationship,Sync"
+            },
+            {
+              "description": "Async",
+              "destinationId": "2",
+              "id": "4",
+              "properties": {
+                "structurizr.dsl.identifier": "r2"
+              },
+              "sourceId": "1",
+              "tags": "Relationship,Async"
+            }
+          ],
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "b"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgYSA9IHNvZnR3YXJlU3lzdGVtICJBIgogICAgICAgIGIgPSBzb2Z0d2FyZVN5c3RlbSAiQiIKCiAgICAgICAgcjEgPSBhIC0+IGIgIlN5bmMiIHsKICAgICAgICAgICAgdGFncyAiU3luYyIKICAgICAgICB9CgogICAgICAgIHIyID0gYSAtPiBiICJBc3luYyIgewogICAgICAgICAgICB0YWdzICJBc3luYyIKICAgICAgICB9CiAgICB9CgogICAgdmlld3MgewogICAgICAgIHN5c3RlbUxhbmRzY2FwZSB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0CiAgICAgICAgfQoKICAgICAgICBkeW5hbWljICogewogICAgICAgICAgICByMiAiQXN5bmMiCiAgICAgICAgICAgIGF1dG9MYXlvdXQKICAgICAgICB9CgogICAgICAgIHN0eWxlcyB7CiAgICAgICAgICAgIHJlbGF0aW9uc2hpcCAiU3luYyIgewogICAgICAgICAgICAgICAgc3R5bGUgc29saWQKICAgICAgICAgICAgfQogICAgICAgICAgICByZWxhdGlvbnNoaXAgIkFzeW5jIiB7CiAgICAgICAgICAgICAgICBzdHlsZSBkYXNoZWQKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {
+          "relationships": [
+            {
+              "style": "Dashed",
+              "tag": "Async"
+            },
+            {
+              "style": "Solid",
+              "tag": "Sync"
+            }
+          ]
+        },
+        "terminology": {}
+      },
+      "dynamicViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "externalBoundariesVisible": false,
+          "generatedKey": true,
+          "key": "Dynamic-001",
+          "name": "Dynamic View",
+          "order": 2,
+          "relationships": [
+            {
+              "description": "Async",
+              "id": "4",
+              "order": "1",
+              "response": false
+            }
+          ]
+        }
+      ],
+      "systemLandscapeViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "generatedKey": true,
+          "key": "SystemLandscape-001",
+          "name": "System Landscape View",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "3"
+            },
+            {
+              "id": "4"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

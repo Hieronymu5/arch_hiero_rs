@@ -2,8 +2,9 @@
 //! text alignment, font size, colour, and an ArchiMate element's symbol notation, as its type
 //! offers them, and an arrow's line style, and its type's dropdowns and toggles.
 
-use hiero_core::archimate::{ArchimateIcon, LinePreview};
+use hiero_core::archimate::ArchimateIcon;
 use hiero_core::arrow_path::Routing;
+use hiero_core::arrow_style::LinePreview;
 use hiero_core::model::ArrowPayload;
 
 /// Where an element's name sits across it.

@@ -1,0 +1,8 @@
+{
+  "name": "multiple-workspace-tokens",
+  "path": "multiple-workspace-tokens.dsl",
+  "dsl": "workspace {\n\n    model {\n        person \"User 1\"\n    }\n\n}\n\nworkspace {\n\n    model {\n        person \"User 2\"\n    }\n\n}",
+  "files": {},
+  "error": "Multiple workspaces are not permitted in a DSL definition",
+  "line": 9
+}

@@ -1,0 +1,83 @@
+{
+  "name": "extend/workspace",
+  "path": "extend/workspace.dsl",
+  "dsl": "workspace {\n\n    !identifiers hierarchical\n\n    model {\n        user = person \"User\"\n\n        softwareSystem1 = softwareSystem \"Software System 1\"\n\n        softwareSystem \"Software System 2\"\n\n        softwareSystem3 = softwareSystem \"Software System 3\" {\n            webapp = container \"Web Application\"\n            db = container \"Database\"\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "2",
+          "name": "Software System 1",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem1"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "3",
+          "name": "Software System 2",
+          "properties": {
+            "structurizr.dsl.identifier": "0efda347-b7f6-4b48-ba30-7712dc6f1cce"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "5",
+              "name": "Web Application",
+              "properties": {
+                "structurizr.dsl.identifier": "softwareSystem3.webapp"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "6",
+              "name": "Database",
+              "properties": {
+                "structurizr.dsl.identifier": "softwareSystem3.db"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "4",
+          "name": "Software System 3",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem3"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgbW9kZWwgewogICAgICAgIHVzZXIgPSBwZXJzb24gIlVzZXIiCgogICAgICAgIHNvZnR3YXJlU3lzdGVtMSA9IHNvZnR3YXJlU3lzdGVtICJTb2Z0d2FyZSBTeXN0ZW0gMSIKCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIlNvZnR3YXJlIFN5c3RlbSAyIgoKICAgICAgICBzb2Z0d2FyZVN5c3RlbTMgPSBzb2Z0d2FyZVN5c3RlbSAiU29mdHdhcmUgU3lzdGVtIDMiIHsKICAgICAgICAgICAgd2ViYXBwID0gY29udGFpbmVyICJXZWIgQXBwbGljYXRpb24iCiAgICAgICAgICAgIGRiID0gY29udGFpbmVyICJEYXRhYmFzZSIKICAgICAgICB9CiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

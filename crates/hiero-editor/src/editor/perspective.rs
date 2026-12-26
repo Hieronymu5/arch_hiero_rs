@@ -1,9 +1,109 @@
 //! Perspectives: choosing one, badging the elements that have it, and fading those without it.
 
+use egui::Pos2;
+use hiero_core::perspectives::Perspective;
+
 use super::{
-    BADGE_BORDER, BADGE_TEXT, DiagramView, Editor, ElementId, Laid, PerspectiveMarks, Rect, Scene,
-    Transform, Ui, badge_height, badge_padding, paint_scene_hiding, palette, pill, tags, uncovered,
+    DiagramView, Editor, ElementId, Laid, Rect, Scene, Transform, Ui, paint_scene_hiding, palette,
+    tags,
 };
+
+/// The text on a perspective's badge of its own colour, as on the diagrams' coloured shapes.
+const BADGE_TEXT: &str = "#1b1f24";
+
+/// How thick a perspective badge's border is, in canvas pixels.
+const BADGE_BORDER: f64 = 2.0;
+
+/// A perspective badge's padding either side of its text, in canvas pixels, its border
+/// included.
+fn badge_padding() -> f64 {
+    hiero_core::look::ARROW_LABEL_SIZE * 0.5 + BADGE_BORDER
+}
+
+/// How tall a perspective badge is, in canvas pixels: a line of bold text at the arrows' text
+/// size, with its padding and border above and below.
+pub(super) fn badge_height() -> f64 {
+    let size = hiero_core::look::ARROW_LABEL_SIZE;
+    let metrics = hiero_core::text::font_metrics();
+    let weight = hiero_core::text::Weight::Bold;
+    (metrics.ascent(weight) - metrics.descent(weight)) * size + 2.0 * (size * 0.125 + BADGE_BORDER)
+}
+
+/// The outline of a pill filling `rect`, its ends half circles, as points round it, closed.
+fn pill(rect: egui::Rect) -> Vec<Pos2> {
+    let r = rect.height() / 2.0;
+    let steps = 12;
+    let mut points = Vec::with_capacity(2 * steps + 3);
+    for (center, from) in [
+        (
+            egui::pos2(rect.right() - r, rect.center().y),
+            -std::f32::consts::FRAC_PI_2,
+        ),
+        (
+            egui::pos2(rect.left() + r, rect.center().y),
+            std::f32::consts::FRAC_PI_2,
+        ),
+    ] {
+        for i in 0..=steps {
+            #[expect(clippy::cast_precision_loss, reason = "a few steps")]
+            let angle = from + std::f32::consts::PI * i as f32 / steps as f32;
+            points.push(center + r * egui::vec2(angle.cos(), angle.sin()));
+        }
+    }
+    points.push(points[0]);
+    points
+}
+
+/// The parts of `outer` that none of `holes` covers, as rectangles that meet without
+/// overlapping, so filling them all with one see-through colour shows no seams: `outer` cut
+/// by every edge of the holes into cells, each kept unless a hole covers it, and the cells
+/// left in a row joined.
+pub(super) fn uncovered(outer: egui::Rect, holes: &[egui::Rect]) -> Vec<egui::Rect> {
+    let cuts = |lo: f32, hi: f32, edges: &mut dyn Iterator<Item = f32>| {
+        let mut at: Vec<f32> = std::iter::once(lo)
+            .chain(edges.filter(|v| *v > lo && *v < hi))
+            .chain(std::iter::once(hi))
+            .collect();
+        at.sort_by(f32::total_cmp);
+        at.dedup();
+        at
+    };
+    let xs = cuts(
+        outer.min.x,
+        outer.max.x,
+        &mut holes.iter().flat_map(|h| [h.min.x, h.max.x]),
+    );
+    let ys = cuts(
+        outer.min.y,
+        outer.max.y,
+        &mut holes.iter().flat_map(|h| [h.min.y, h.max.y]),
+    );
+    let mut cells = Vec::new();
+    for row in ys.windows(2) {
+        let mut run: Option<(f32, f32)> = None;
+        for column in xs.windows(2) {
+            let middle = Pos2::new(
+                f32::midpoint(column[0], column[1]),
+                f32::midpoint(row[0], row[1]),
+            );
+            if holes.iter().any(|h| h.contains(middle)) {
+                if let Some((from, to)) = run.take() {
+                    cells.push(egui::Rect::from_x_y_ranges(from..=to, row[0]..=row[1]));
+                }
+            } else {
+                run = Some(run.map_or((column[0], column[1]), |(from, _)| (from, column[1])));
+            }
+        }
+        if let Some((from, to)) = run {
+            cells.push(egui::Rect::from_x_y_ranges(from..=to, row[0]..=row[1]));
+        }
+    }
+    cells
+}
+
+/// With a perspective shown, the elements faded for not having it, and those badged, each with
+/// its perspective and how opaque its badge is.
+type PerspectiveMarks<'a, T> = (Vec<&'a Laid<T>>, Vec<(&'a Laid<T>, Perspective, f32)>);
 
 impl<T: DiagramView> Editor<T> {
     /// The perspective shown, if any.

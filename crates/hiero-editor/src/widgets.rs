@@ -2,7 +2,7 @@
 //! the reason shown under it, and selects.
 
 use egui::{Id, RichText, Ui};
-use hiero_core::archimate::LinePreview;
+use hiero_core::arrow_style::LinePreview;
 
 use hiero_core::file_check::is_web_address;
 use hiero_core::perspectives::{Perspective, PerspectiveColor};

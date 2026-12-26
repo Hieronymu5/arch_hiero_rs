@@ -7,9 +7,9 @@
 use std::collections::BTreeMap;
 
 use hiero_core::file::{DIAGRAM_FILE_ENTRY, zip_entries};
-use hiero_core::structurizr::dsl::{DslFile, parse_dsl, text::to_base64};
-use hiero_core::structurizr::layout::merge_layout;
-use hiero_core::structurizr::{Workspace, read_workspace_json};
+use hiero_structurizr::dsl::{DslFile, parse_dsl, text::to_base64};
+use hiero_structurizr::layout::merge_layout;
+use hiero_structurizr::{Workspace, read_workspace_json};
 
 use crate::archimate_xml::{is_archimate_xml, read_archimate_xml};
 use crate::{DiagramFile, read_diagram_files};

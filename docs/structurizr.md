@@ -6,7 +6,7 @@ edit and take snapshots of, or as a tree of **C4 diagrams**, and exports a C4 mo
 diagram with the diagrams under it, as a workspace. This follows the prototype's Structurizr
 help page.
 
-The code: `hiero-core/src/structurizr/` (the workspace's types, its JSON, the DSL parser and
+The code: `hiero-structurizr/src/` (the workspace's types, its JSON, the DSL parser and
 writer, and the C4 model's `model/`), `hiero-registry/src/structurizr_import.rs`,
 `structurizr_export.rs`, `import_files.rs`, and `c4_model.rs`.
 

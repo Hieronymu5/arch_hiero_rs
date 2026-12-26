@@ -357,7 +357,7 @@ pub(super) fn with_groups(
 }
 
 /// Whether a relationship is asynchronous, by its interaction style or its tags.
-pub(super) fn is_async(entry: &hiero_core::structurizr::index::RelationshipEntry) -> bool {
+pub(super) fn is_async(entry: &hiero_structurizr::index::RelationshipEntry) -> bool {
     entry.relationship.interaction_style == Some(InteractionStyle::Asynchronous)
         || entry.tags.iter().any(|t| t == built_in_tags::ASYNCHRONOUS)
 }
@@ -365,7 +365,7 @@ pub(super) fn is_async(entry: &hiero_core::structurizr::index::RelationshipEntry
 /// A relationship's model details, its asynchronous tags left out when it's asynchronous,
 /// which its kind says instead.
 pub(super) fn relationship_details(
-    entry: &hiero_core::structurizr::index::RelationshipEntry,
+    entry: &hiero_structurizr::index::RelationshipEntry,
     context: &mut Context<'_, '_>,
 ) -> Map<String, Value> {
     let item = &entry.relationship.item;
@@ -397,7 +397,7 @@ pub(super) fn relationship_details(
 pub(super) fn route_of(
     map: &mut Map<String, Value>,
     shown: &RelationshipView,
-    entry: &hiero_core::structurizr::index::RelationshipEntry,
+    entry: &hiero_structurizr::index::RelationshipEntry,
     context: &Context<'_, '_>,
 ) {
     let style = relationship_style(
@@ -554,7 +554,7 @@ pub(super) fn ordered_steps<'a>(
     context: &Context<'_, '_>,
 ) -> Vec<(
     &'a RelationshipView,
-    hiero_core::structurizr::index::RelationshipEntry,
+    hiero_structurizr::index::RelationshipEntry,
 )> {
     let mut found: Vec<(usize, &RelationshipView, _)> = steps
         .iter()

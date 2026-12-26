@@ -22,6 +22,7 @@ fn the_link_mark_stays_clear_of_what_tops_a_shape() {
 use super::*;
 use crate::export::svg::scene_to_svg;
 use crate::look::{Look, Shape};
+use crate::routing::Side;
 use crate::scene::Scene;
 use crate::text::EstimateText;
 

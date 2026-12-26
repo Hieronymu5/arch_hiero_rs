@@ -6,16 +6,16 @@
 //! `model-styles.ts`.
 
 use egui::{RichText, Ui};
-use hiero_core::structurizr::Workspace;
-use hiero_core::structurizr::model::styles::{
+use hiero_editor::theme::{danger_button, page_button, row_button};
+use hiero_editor::widgets::{color_swatch, icon_field, panel_title, shown_color};
+use hiero_structurizr::Workspace;
+use hiero_structurizr::model::styles::{
     StyleKey, element_styles, relationship_styles, tagged_count, tags_in_use,
     with_default_element_styles, with_element_style, with_relationship_style,
 };
-use hiero_core::structurizr::workspace::{
+use hiero_structurizr::workspace::{
     ColorScheme, ElementStyle, LineStyle, RelationshipStyle, Routing, Shape,
 };
-use hiero_editor::theme::{danger_button, page_button, row_button};
-use hiero_editor::widgets::{color_swatch, icon_field, panel_title, shown_color};
 
 use super::ModelEditor;
 

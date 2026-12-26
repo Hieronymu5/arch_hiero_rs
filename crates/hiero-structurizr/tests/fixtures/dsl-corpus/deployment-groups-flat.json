@@ -1,0 +1,344 @@
+{
+  "name": "deployment-groups-flat",
+  "path": "deployment-groups-flat.dsl",
+  "dsl": "workspace {\n\n    model {\n        softwareSystem = softwareSystem \"Software System\" {\n            database = container \"DB\"\n            api = container \"API\" {\n                -> database \"Uses\"\n            }\n        }\n\n        deploymentEnvironment \"WithoutDeploymentGroups\" {\n            deploymentNode \"Server 1\" {\n                containerInstance api\n                containerInstance database\n            }\n            deploymentNode \"Server 2\" {\n                containerInstance api\n                containerInstance database\n            }\n        }\n\n        deploymentEnvironment \"WithSpecifiedDeploymentGroups\" {\n            serviceInstance1 = deploymentGroup \"Service Instance 1\"\n            serviceInstance2 = deploymentGroup \"Service Instance 2\"\n            deploymentNode \"Server 1\" {\n                containerInstance api serviceInstance1\n                containerInstance database serviceInstance1\n            }\n            deploymentNode \"Server 2\" {\n                containerInstance api serviceInstance2\n                containerInstance database serviceInstance2\n            }\n        }\n\n        deploymentEnvironment \"WithInheritedDeploymentGroups\" {\n            deploymentNode \"Server 1\" {\n                deploymentGroup serviceInstance1\n                containerInstance api\n                containerInstance database\n            }\n            deploymentNode \"Server 2\" {\n                deploymentGroup serviceInstance2\n                containerInstance api\n                containerInstance database\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "deploymentNodes": [
+        {
+          "containerInstances": [
+            {
+              "containerId": "3",
+              "environment": "WithoutDeploymentGroups",
+              "id": "6",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "1a41e5f3-3712-46f8-b9d2-c975e6b1806c"
+              },
+              "relationships": [
+                {
+                  "description": "Uses",
+                  "destinationId": "7",
+                  "id": "8",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "6"
+                },
+                {
+                  "description": "Uses",
+                  "destinationId": "12",
+                  "id": "13",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "6"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "2",
+              "environment": "WithoutDeploymentGroups",
+              "id": "7",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "1fb1347e-fbbe-414f-a730-2f53e6464aff"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "environment": "WithoutDeploymentGroups",
+          "id": "5",
+          "instances": "1",
+          "name": "Server 1",
+          "properties": {
+            "structurizr.dsl.identifier": "19266bd6-e5dc-4a7d-ba87-11d0f55cdf7e"
+          },
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "containerInstances": [
+            {
+              "containerId": "3",
+              "environment": "WithoutDeploymentGroups",
+              "id": "10",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "21b24d5b-6611-471d-8363-e0f4d005381e"
+              },
+              "relationships": [
+                {
+                  "description": "Uses",
+                  "destinationId": "7",
+                  "id": "11",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "10"
+                },
+                {
+                  "description": "Uses",
+                  "destinationId": "12",
+                  "id": "14",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "10"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "2",
+              "environment": "WithoutDeploymentGroups",
+              "id": "12",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "049248b5-71c0-4e43-93ab-7a81549a9cf5"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "environment": "WithoutDeploymentGroups",
+          "id": "9",
+          "instances": "1",
+          "name": "Server 2",
+          "properties": {
+            "structurizr.dsl.identifier": "1af02684-9471-43a8-9404-8caeffba93ed"
+          },
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "containerInstances": [
+            {
+              "containerId": "3",
+              "deploymentGroups": [
+                "Service Instance 1"
+              ],
+              "environment": "WithSpecifiedDeploymentGroups",
+              "id": "16",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "6ac9a28b-075b-4934-a79d-47042989434c"
+              },
+              "relationships": [
+                {
+                  "description": "Uses",
+                  "destinationId": "17",
+                  "id": "18",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "16"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "2",
+              "deploymentGroups": [
+                "Service Instance 1"
+              ],
+              "environment": "WithSpecifiedDeploymentGroups",
+              "id": "17",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "330bd580-1e47-440e-a4af-2e53b7d5817f"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "environment": "WithSpecifiedDeploymentGroups",
+          "id": "15",
+          "instances": "1",
+          "name": "Server 1",
+          "properties": {
+            "structurizr.dsl.identifier": "24a1b8f1-a746-43c5-972d-ec9bebef389a"
+          },
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "containerInstances": [
+            {
+              "containerId": "3",
+              "deploymentGroups": [
+                "Service Instance 2"
+              ],
+              "environment": "WithSpecifiedDeploymentGroups",
+              "id": "20",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "355fa441-7ce1-4dd5-bcdb-091409a2478a"
+              },
+              "relationships": [
+                {
+                  "description": "Uses",
+                  "destinationId": "21",
+                  "id": "22",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "20"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "2",
+              "deploymentGroups": [
+                "Service Instance 2"
+              ],
+              "environment": "WithSpecifiedDeploymentGroups",
+              "id": "21",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "f678ff8b-d7a7-45da-bfc8-51738e421553"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "environment": "WithSpecifiedDeploymentGroups",
+          "id": "19",
+          "instances": "1",
+          "name": "Server 2",
+          "properties": {
+            "structurizr.dsl.identifier": "a6db9e36-c2f6-4a5b-8fc2-562b950d6275"
+          },
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "containerInstances": [
+            {
+              "containerId": "3",
+              "environment": "WithInheritedDeploymentGroups",
+              "id": "24",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "964f6474-15dc-434a-89df-6d7cf7529194"
+              },
+              "relationships": [
+                {
+                  "description": "Uses",
+                  "destinationId": "25",
+                  "id": "26",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "24"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "2",
+              "environment": "WithInheritedDeploymentGroups",
+              "id": "25",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "e972e01b-b376-4973-9a24-07b25f8aadee"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "deploymentGroups": [
+            "Service Instance 1"
+          ],
+          "environment": "WithInheritedDeploymentGroups",
+          "id": "23",
+          "instances": "1",
+          "name": "Server 1",
+          "properties": {
+            "structurizr.dsl.identifier": "e77ce726-2cb5-4cdc-8a2e-96812d28c7d3"
+          },
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "containerInstances": [
+            {
+              "containerId": "3",
+              "environment": "WithInheritedDeploymentGroups",
+              "id": "28",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "5e20ffb7-a4ce-4ab2-bb26-1a048398aa65"
+              },
+              "relationships": [
+                {
+                  "description": "Uses",
+                  "destinationId": "29",
+                  "id": "30",
+                  "linkedRelationshipId": "4",
+                  "sourceId": "28"
+                }
+              ],
+              "tags": "Container Instance"
+            },
+            {
+              "containerId": "2",
+              "environment": "WithInheritedDeploymentGroups",
+              "id": "29",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "5f783250-6a71-42e2-915d-b89842fd24ce"
+              },
+              "tags": "Container Instance"
+            }
+          ],
+          "deploymentGroups": [
+            "Service Instance 2"
+          ],
+          "environment": "WithInheritedDeploymentGroups",
+          "id": "27",
+          "instances": "1",
+          "name": "Server 2",
+          "properties": {
+            "structurizr.dsl.identifier": "70688a86-07da-4cbf-8c28-7aed74dc0c82"
+          },
+          "tags": "Element,Deployment Node"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "2",
+              "name": "DB",
+              "properties": {
+                "structurizr.dsl.identifier": "database"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "3",
+              "name": "API",
+              "properties": {
+                "structurizr.dsl.identifier": "api"
+              },
+              "relationships": [
+                {
+                  "description": "Uses",
+                  "destinationId": "2",
+                  "id": "4",
+                  "sourceId": "3",
+                  "tags": "Relationship"
+                }
+              ],
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "1",
+          "name": "Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgc29mdHdhcmVTeXN0ZW0gPSBzb2Z0d2FyZVN5c3RlbSAiU29mdHdhcmUgU3lzdGVtIiB7CiAgICAgICAgICAgIGRhdGFiYXNlID0gY29udGFpbmVyICJEQiIKICAgICAgICAgICAgYXBpID0gY29udGFpbmVyICJBUEkiIHsKICAgICAgICAgICAgICAgIC0+IGRhdGFiYXNlICJVc2VzIgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBkZXBsb3ltZW50RW52aXJvbm1lbnQgIldpdGhvdXREZXBsb3ltZW50R3JvdXBzIiB7CiAgICAgICAgICAgIGRlcGxveW1lbnROb2RlICJTZXJ2ZXIgMSIgewogICAgICAgICAgICAgICAgY29udGFpbmVySW5zdGFuY2UgYXBpCiAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBkYXRhYmFzZQogICAgICAgICAgICB9CiAgICAgICAgICAgIGRlcGxveW1lbnROb2RlICJTZXJ2ZXIgMiIgewogICAgICAgICAgICAgICAgY29udGFpbmVySW5zdGFuY2UgYXBpCiAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBkYXRhYmFzZQogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBkZXBsb3ltZW50RW52aXJvbm1lbnQgIldpdGhTcGVjaWZpZWREZXBsb3ltZW50R3JvdXBzIiB7CiAgICAgICAgICAgIHNlcnZpY2VJbnN0YW5jZTEgPSBkZXBsb3ltZW50R3JvdXAgIlNlcnZpY2UgSW5zdGFuY2UgMSIKICAgICAgICAgICAgc2VydmljZUluc3RhbmNlMiA9IGRlcGxveW1lbnRHcm91cCAiU2VydmljZSBJbnN0YW5jZSAyIgogICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAiU2VydmVyIDEiIHsKICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIGFwaSBzZXJ2aWNlSW5zdGFuY2UxCiAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBkYXRhYmFzZSBzZXJ2aWNlSW5zdGFuY2UxCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZGVwbG95bWVudE5vZGUgIlNlcnZlciAyIiB7CiAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBhcGkgc2VydmljZUluc3RhbmNlMgogICAgICAgICAgICAgICAgY29udGFpbmVySW5zdGFuY2UgZGF0YWJhc2Ugc2VydmljZUluc3RhbmNlMgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBkZXBsb3ltZW50RW52aXJvbm1lbnQgIldpdGhJbmhlcml0ZWREZXBsb3ltZW50R3JvdXBzIiB7CiAgICAgICAgICAgIGRlcGxveW1lbnROb2RlICJTZXJ2ZXIgMSIgewogICAgICAgICAgICAgICAgZGVwbG95bWVudEdyb3VwIHNlcnZpY2VJbnN0YW5jZTEKICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIGFwaQogICAgICAgICAgICAgICAgY29udGFpbmVySW5zdGFuY2UgZGF0YWJhc2UKICAgICAgICAgICAgfQogICAgICAgICAgICBkZXBsb3ltZW50Tm9kZSAiU2VydmVyIDIiIHsKICAgICAgICAgICAgICAgIGRlcGxveW1lbnRHcm91cCBzZXJ2aWNlSW5zdGFuY2UyCiAgICAgICAgICAgICAgICBjb250YWluZXJJbnN0YW5jZSBhcGkKICAgICAgICAgICAgICAgIGNvbnRhaW5lckluc3RhbmNlIGRhdGFiYXNlCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

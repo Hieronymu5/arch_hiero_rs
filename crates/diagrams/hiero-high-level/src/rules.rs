@@ -175,6 +175,7 @@ fn apply_element(
 }
 
 impl DiagramType for HighLevel {
+    const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
     const ID: DiagramTypeId = DiagramTypeId::HighLevelConceptual;
     type Kind = HighLevelKind;
     type Props = HighLevelProps;
@@ -260,6 +261,16 @@ impl DiagramType for HighLevel {
         parent_id: Option<ElementId>,
     ) {
         apply_element(eng, id, with, parent_id);
+    }
+
+    const HAS_PERSPECTIVES: bool = true;
+
+    fn element_perspectives(props: &HighLevelProps) -> &[hiero_core::perspectives::Perspective] {
+        &props.perspectives
+    }
+
+    fn fades_without_perspective(kind: HighLevelKind) -> bool {
+        kind != HighLevelKind::Group
     }
 
     fn validate_element(element: &El<Self>) -> Result<(), String> {

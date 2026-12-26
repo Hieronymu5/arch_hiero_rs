@@ -1,5 +1,10 @@
-use super::*;
+use hiero_core::file::diagram_to_json;
+use hiero_core::model::{DiagramTypeId, ElementId, LineWeight};
+use hiero_core::stored::{StoredConnection, StoredElement};
 use serde_json::json;
+
+use super::*;
+use crate::codec::{insert_content, parent_of};
 
 fn diagram(id: &str, ty: DiagramTypeId) -> StoredDiagram {
     StoredDiagram {

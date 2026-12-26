@@ -1,6 +1,7 @@
 //! Flowcharts: a process mapped out step by step, from its start, through its steps and
 //! decisions, to where it ends, in the ISO 5807 shapes. See `docs/diagrams/flowchart.md`.
 
+pub mod drawio;
 pub mod lanes;
 pub mod model;
 pub mod rules;

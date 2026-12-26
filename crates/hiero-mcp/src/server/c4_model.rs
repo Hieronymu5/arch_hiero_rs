@@ -56,7 +56,7 @@ impl HieroServer {
         );
         let source = match p.format.as_deref().unwrap_or("dsl") {
             "dsl" => hiero_registry::c4_model::model_dsl(&workspace).0,
-            "json" => hiero_core::structurizr::write_workspace_json(&workspace),
+            "json" => hiero_structurizr::write_workspace_json(&workspace),
             _ => return Ok(failure("The format must be \"dsl\" or \"json\".")),
         };
         Ok(CallToolResult::success(vec![
@@ -76,23 +76,23 @@ impl HieroServer {
         let keep = p.keep_layout.unwrap_or(true);
         Ok(self.change_model(&id, p.expected_revision, |current| {
             let (workspace, left_out) = if p.text.trim_start().starts_with('{') {
-                let read = hiero_core::structurizr::read_workspace_json(&p.text)
+                let read = hiero_structurizr::read_workspace_json(&p.text)
                     .map_err(|e| format!("The JSON couldn’t be read: {}", e.0))?;
                 (read.workspace, read.ignored)
             } else {
-                let read = hiero_core::structurizr::dsl::parse_dsl(&p.text, None, &BTreeMap::new())
+                let read = hiero_structurizr::dsl::parse_dsl(&p.text, None, &BTreeMap::new())
                     .map_err(|e| format!("The DSL couldn’t be read: {e}."))?;
                 (read.workspace, read.warnings)
             };
             let workspace = if keep {
-                hiero_core::structurizr::layout::merge_layout(workspace, current)
+                hiero_structurizr::layout::merge_layout(workspace, current)
             } else {
                 workspace
             };
-            if hiero_core::structurizr::model::to_stored(&workspace)
+            if hiero_structurizr::model::to_stored(&workspace)
                 .to_string()
                 .len()
-                > hiero_core::structurizr::model::MAX_WORKSPACE_LENGTH
+                > hiero_structurizr::model::MAX_WORKSPACE_LENGTH
             {
                 return Err("The workspace is too big: it can be at most 5 MB.".into());
             }
@@ -108,7 +108,7 @@ impl HieroServer {
         &self,
         Parameters(p): Parameters<ModelViewParams>,
     ) -> ToolResult {
-        use hiero_core::structurizr::model::views::{
+        use hiero_structurizr::model::views::{
             all_views, choice_of_key, relationship_between, view_key, view_name,
         };
         let id = DiagramId(p.id);
@@ -139,7 +139,7 @@ impl HieroServer {
             .into_iter()
             .map(|(e, r)| (e.0, r))
             .collect();
-        let index = hiero_core::structurizr::index::index_model(&workspace);
+        let index = hiero_structurizr::index::index_model(&workspace);
         let elements: Vec<Value> = drawn
             .diagram
             .content
@@ -153,7 +153,7 @@ impl HieroServer {
                     "name": e.label,
                     "type": model
                         .and_then(|m| index.element(m))
-                        .map(|m| hiero_core::structurizr::model::edits::type_label(m.model_type)),
+                        .map(|m| hiero_structurizr::model::edits::type_label(m.model_type)),
                     // A group's or enterprise's boundary stands for no element of the model.
                     "drawnAs": e.props.get("boundaryType").and_then(Value::as_str).unwrap_or(&e.kind),
                     "in": e.parent_id.as_ref().and_then(|p| drawn.model_id(&p.0)),
@@ -197,7 +197,7 @@ impl HieroServer {
         &self,
         Parameters(p): Parameters<UpdateModelViewParams>,
     ) -> ToolResult {
-        use hiero_core::structurizr::model::views::{choice_of_key, with_view_places};
+        use hiero_structurizr::model::views::{choice_of_key, with_view_places};
         let id = DiagramId(p.id);
         let key = p.view.clone();
         Ok(self.change_model(&id, p.expected_revision, |workspace| {
@@ -251,7 +251,7 @@ impl HieroServer {
         &self,
         Parameters(p): Parameters<ExportModelViewParams>,
     ) -> ToolResult {
-        use hiero_core::structurizr::model::views::{ModelViewChoice, choice_of_key};
+        use hiero_structurizr::model::views::{ModelViewChoice, choice_of_key};
         let id = DiagramId(p.id);
         let record = match self.model_record(&id) {
             Ok(r) => r,

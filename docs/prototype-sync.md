@@ -22,7 +22,7 @@ search for its name: modules that port one say so in their docs ("A port of `uti
 | `common/notifications/`, `diagrams/about-dialog/`, `diagrams/structurizr-import-dialog/` | `hiero-app/src/notifications.rs`, `about.rs`, `structurizr_import.rs` |
 | `diagrams/c4-model/`, `common/model-styles/` | `hiero-app/src/c4_model/`, `hiero-registry/src/c4_model.rs` |
 | `services/` (storage), `services/web-mcp/` | `hiero-store`, `hiero-mcp` |
-| `utils/structurizr/` | `hiero-core/src/structurizr/` (DSL, model, JSON), `hiero-registry/src/structurizr_import/` and `structurizr_export/` |
+| `utils/structurizr/` | `hiero-structurizr/src/` (DSL, model, JSON), `hiero-registry/src/structurizr_import/` and `structurizr_export/` |
 | `utils/diagram-layout.ts` | `hiero-core/src/layout.rs` |
 | `utils/diagram-connections.ts`, `arrow-rules.ts` | `hiero-core/src/routing.rs` |
 | `utils/arrow-path.ts`, `arrow-jumps.ts` | `hiero-core/src/arrow_path.rs`, `arrow_jumps.rs` |

@@ -1,0 +1,8 @@
+{
+  "name": "relationship-already-exists",
+  "path": "relationship-already-exists.dsl",
+  "dsl": "workspace {\n\n  model {\n        a = softwareSystem \"A\"\n        b = softwareSystem \"B\" {\n            c = container \"C\"\n        }\n\n        c -> a\n        b -> a\n  }\n\n}",
+  "files": {},
+  "error": "A relationship between \"SoftwareSystem://B\" and \"SoftwareSystem://A\" already exists",
+  "line": 10
+}

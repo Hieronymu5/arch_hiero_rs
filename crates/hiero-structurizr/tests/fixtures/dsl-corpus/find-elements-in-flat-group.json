@@ -1,0 +1,89 @@
+{
+  "name": "find-elements-in-flat-group",
+  "path": "find-elements-in-flat-group.dsl",
+  "dsl": "workspace {\n\n    model {\n        user = person \"User\"\n\n        group = group \"Group\" {\n            softwareSystem \"A\"\n            softwareSystem \"B\"\n            softwareSystem \"C\"\n        }\n\n        !elements group {\n            user -> this \"Uses\"\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Uses",
+              "destinationId": "4",
+              "id": "5",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "2",
+              "id": "6",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "3",
+              "id": "7",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "group": "Group",
+          "id": "2",
+          "name": "A",
+          "properties": {
+            "structurizr.dsl.identifier": "a6fc58b0-0130-40d6-b1ca-a19a6adf5782"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "group": "Group",
+          "id": "3",
+          "name": "B",
+          "properties": {
+            "structurizr.dsl.identifier": "fa4e4c59-db21-4a93-817b-4c0a0bb2d6d5"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "group": "Group",
+          "id": "4",
+          "name": "C",
+          "properties": {
+            "structurizr.dsl.identifier": "b98e89e6-5d82-4d02-8132-5f0d945e6797"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlciA9IHBlcnNvbiAiVXNlciIKCiAgICAgICAgZ3JvdXAgPSBncm91cCAiR3JvdXAiIHsKICAgICAgICAgICAgc29mdHdhcmVTeXN0ZW0gIkEiCiAgICAgICAgICAgIHNvZnR3YXJlU3lzdGVtICJCIgogICAgICAgICAgICBzb2Z0d2FyZVN5c3RlbSAiQyIKICAgICAgICB9CgogICAgICAgICFlbGVtZW50cyBncm91cCB7CiAgICAgICAgICAgIHVzZXIgLT4gdGhpcyAiVXNlcyIKICAgICAgICB9CiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

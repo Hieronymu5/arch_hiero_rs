@@ -1,0 +1,105 @@
+{
+  "name": "workspace-with-bom",
+  "path": "workspace-with-bom.dsl",
+  "dsl": "\ufeffworkspace \"Getting Started\" \"This is a model of my software system.\" {\n\n    !include workspace-with-bom-model.dsl\n\n    views {\n        systemContext softwareSystem \"SystemContext\" \"An example of a System Context diagram.\" {\n            include *\n            autoLayout\n        }\n\n        styles {\n            element \"Software System\" {\n                background #1168bd\n                color #ffffff\n            }\n            element \"Person\" {\n                shape person\n                background #08427b\n                color #ffffff\n            }\n        }\n    }\n\n}",
+  "files": {
+    "workspace-with-bom-model.dsl": {
+      "text": "\ufeff    model {\n        user = person \"User\" \"A user of my software system.\"\n        softwareSystem = softwareSystem \"Software System\" \"My software system, code-named \\\"X\\\".\"\n\n        user -> softwareSystem \"Uses\"\n    }"
+    }
+  },
+  "json": {
+    "configuration": {},
+    "description": "This is a model of my software system.",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "description": "A user of my software system.",
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Uses",
+              "destinationId": "2",
+              "id": "3",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "description": "My software system, code-named \"X\".",
+          "documentation": {},
+          "id": "2",
+          "name": "Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Getting Started",
+    "views": {
+      "configuration": {
+        "styles": {
+          "elements": [
+            {
+              "background": "#08427b",
+              "color": "#ffffff",
+              "shape": "Person",
+              "tag": "Person"
+            },
+            {
+              "background": "#1168bd",
+              "color": "#ffffff",
+              "tag": "Software System"
+            }
+          ]
+        },
+        "terminology": {}
+      },
+      "systemContextViews": [
+        {
+          "automaticLayout": {
+            "edgeSeparation": 50,
+            "nodeSeparation": 50,
+            "rankDirection": "LeftRight",
+            "rankSeparation": 100,
+            "vertices": true
+          },
+          "description": "An example of a System Context diagram.",
+          "elements": [
+            {
+              "id": "1",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "enterpriseBoundaryVisible": true,
+          "key": "SystemContext",
+          "name": "System Context View: Software System",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "3"
+            }
+          ],
+          "softwareSystemId": "2"
+        }
+      ]
+    }
+  }
+}

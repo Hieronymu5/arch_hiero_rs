@@ -1,0 +1,8 @@
+{
+  "name": "unexpected-tokens-in-workspace",
+  "path": "unexpected-tokens-in-workspace.dsl",
+  "dsl": "workspace {\n\n    softwareSystem \"Name\"\n\n}",
+  "files": {},
+  "error": "Unexpected tokens (expected: name, description, properties, !docs, !decisions, !identifiers, !impliedRelationships, model, views, configuration)",
+  "line": 3
+}

@@ -24,9 +24,9 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot, etc.) an
 - `docs/checking.md`: rendering, golden drawings, screenshots, and every `ARCH_HIERO_*` dev hook.
 
 Crates: `hiero-core` (UI-free model, engine, layout, routing, scenes, exports, file format) ←
-`hiero-store` (SQLite) and `hiero-editor` (egui editor) ← `diagrams/hiero-*` (one per type) ←
-`hiero-registry` (UI-free table of types, agent edits) ← `hiero-app` (GUI) and `hiero-mcp` (MCP
-server).
+`hiero-structurizr` (UI-free Structurizr workspaces, DSL, JSON), `hiero-store` (SQLite), and
+`hiero-editor` (egui editor) ← `diagrams/hiero-*` (one per type) ← `hiero-registry` (UI-free
+table of types, agent edits) ← `hiero-app` (GUI) and `hiero-mcp` (MCP server).
 
 ## Rules
 
@@ -37,14 +37,13 @@ server).
 - **`hiero-store` knows no diagram types.** Type fields go in the JSON `props`, kept the same as
   the prototype's (camelCase, kebab-case kinds) so its `.zip` files import unchanged.
 - **MCP edits go through `hiero-registry`**, never straight to element rows. When a feature
-  changes, update its MCP tool and schema, the type's `PROPS_DOC` (`props_doc_tests.rs`
-  checks it, and the specs link to what it generates rather than repeat it), and its
-  `docs/diagrams/` spec. The skill's `references/types/` are generated from
-  the registry: rerun `cargo run -p hiero-registry --example agent_reference` (a test fails while
-  they're stale). `crates/hiero-mcp/tests/tools.json` holds every tool's description and schema:
-  read it rather than start the server, and rewrite it with
-  `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` when a tool changes. Edit the skill's own
-  text only when the way to build a diagram changes.
+  changes, update its MCP tool and schema, the type's `PROPS_DOC` in its `model.rs`
+  (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`, and the specs link
+  to what it generates rather than repeat it), and its `docs/diagrams/` spec. Run
+  `scripts/regen.sh` to regenerate the skill's `references/types/` and
+  `crates/hiero-mcp/tests/tools.json` (which holds every tool's description and schema: read it
+  rather than start the server). Edit the skill's own text only when the way to build a diagram
+  changes.
 - **A diagram's type is fixed at creation.** Never add a code path that changes it.
 - **History is append-only**, except for an explicit Delete; reverting records a new version.
   Snapshot types serialise deterministically: `Vec`/`BTreeMap`, never `HashMap`.
@@ -67,6 +66,8 @@ Architecture:
 ```sh
 scripts/check.sh                              # every CI check, printing only failures
 scripts/check.sh --changed                    # while working: only the crates changed since HEAD, and their users
+scripts/check.sh -p <crate>...                # fast inner loop: fmt, clippy, and tests of named crate(s)
+scripts/regen.sh [--refs|--tools|--golden|--all]  # regenerate agent type refs, MCP tools.json, and/or goldens
 scripts/render.sh <file.zip> <folder> [name]  # a diagram file as SVG and PNG, without the app
 scripts/shot.sh [-i file.zip] [-o name] [-c clicks] out.png   # an app screenshot on a scratch database
 cargo run -p hiero-app                        # run the app (debug); scripts/run.sh also cleans a big target/
@@ -84,7 +85,7 @@ Before you call a change done, run `scripts/check.sh`. It runs everything CI run
 - Keep egui crate versions in lockstep (`egui`, `eframe`, and any `egui_*` add-ons share a minor version).
 - Check the egui API against **0.37**, which changed a lot: `App::ui(&mut self, ui, frame)` replaced `App::update`, `egui::Panel::top/left/right` replaced `TopBottomPanel`/`SidePanel`, `Id::unique`/`IdSalt` replaced `Id::new`, and `egui::Role` replaced `WidgetType`. Read `~/.cargo/registry/src/*/egui-0.37*/` when unsure. The same goes for `rmcp` 3.6.
 - Generated files: `hiero-deployed/src/tech_stack_data.rs` and `assets/tech/` come from `scripts/extract-tech-stack.py`. `hiero-core/src/export/stencils.rs` holds draw.io stencils copied from the prototype.
-- Big modules keep their tests in a sibling `tests.rs`, and their sections in a folder of the same name (`engine/`, `editor/`, `pages/`). Follow that shape when a file grows past about 2,000 lines.
+- Modules keep their tests in a sibling `tests.rs` once a file grows past about 500 lines, and split their sections into a folder of the same name (`engine/`, `editor/`, `pages/`, `look/`, `arrow_path/`, `archimate/`, `c4/`) when a file grows past about 600–800 lines. Every diagram crate separates `drawio.rs` from `scene.rs`.
 - Commits: small, [Conventional Commits](https://www.conventionalcommits.org/), lower-case imperative subjects (`feat(editor): add edge selection`). The `commit` skill in `.agents/skills/commit/` has the steps.
 - Skills: put agent skills in `.agents/skills/<name>/SKILL.md` ([Agent Skills](https://agentskills.io/specification) format), with a symlink in `.claude/skills/`.
 

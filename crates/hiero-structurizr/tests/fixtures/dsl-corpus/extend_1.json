@@ -1,0 +1,34 @@
+{
+  "name": "extend/1",
+  "path": "extend/1.dsl",
+  "dsl": "workspace {\n\n    model {\n        user1 = person \"User 1\"\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User 1",
+          "properties": {
+            "structurizr.dsl.identifier": "user1"
+          },
+          "tags": "Element,Person"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlcjEgPSBwZXJzb24gIlVzZXIgMSIKICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

@@ -189,6 +189,23 @@ pub static PALETTE: [KindInfo<HighLevelKind>; 3] = [
     },
 ];
 
+/// What agents can put in an element's and an arrow's `props`.
+pub const PROPS_DOC: &str = concat!(
+    "A Conceptual - High Level diagram shows a landscape at a glance: blocks (boxes, 160 × 80: an application, a concept, a chapter, or anything else; ",
+    "the kind was called \"application\" before, which is still accepted) and actors (people, such as stakeholders or a team: three person figures, one in front of two, 160 × 120) in groups, and wide arrows between them where they're needed. ",
+    "A group holds blocks, actors, and other groups, set with parent_id, and grows to hold them; it can also be empty, as a boundary for something shown without its parts. ",
+    "Names are bold. ",
+    "A group's name sits at its top, or in its middle while it's empty; a block's is in its middle, and actors' under their figures; ",
+    "any element's optional description (at most 500 characters, keeping line breaks) is under the name in a smaller regular font; ",
+    "in a group's header it wraps to at most three lines, in a smaller font (down to 8 px) when it needs more, never cut short, and the header grows to fit it, moving what the group holds down; ",
+    "in an empty group it shrinks (down to 8 px) to fit under the name instead of being cut. ",
+    "Element props, for every kind: {color: \"blue\" | \"green\" | \"red\" | \"yellow\" | \"grey\" (omit for the kind's usual one: blue for a block or actors, grey for a group), fontSize: a whole number of pixels from 8 to 48 (omit for 14 on a block or actors, 16 on a group; ",
+    "a group's header grows to fit its name), dashed: true (omit for a solid border; not for actors, which have none)}. ",
+    "Arrows join any two elements except a group and anything inside it, and are drawn as wide grey block arrows between their facing sides. ",
+    "Arrow props: {twoWay: true (a head at each end; omit for one, at the target)}. ",
+    hiero_core::perspectives_doc!(),
+    "blocks and actors without it.",
+);
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1,0 +1,8 @@
+{
+  "name": "multiple-view-tokens",
+  "path": "multiple-view-tokens.dsl",
+  "dsl": "workspace {\n\n    model {\n        person \"User 1\"\n    }\n\n    views {\n        systemLandscape {\n            include *\n        }\n    }\n\n    views {\n        systemLandscape {\n            include *\n        }\n    }\n\n}",
+  "files": {},
+  "error": "Multiple view sets are not permitted in a DSL definition",
+  "line": 13
+}

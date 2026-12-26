@@ -1,7 +1,7 @@
 //! The conceptual diagram's properties panel and its place in the shared editor.
 
 use egui::Ui;
-use hiero_core::archimate::LinePreview;
+use hiero_core::arrow_style::LinePreview;
 use hiero_core::engine::{Conn, DiagramType, Dir, Engine, Laid, validate_length};
 use hiero_core::entity_attributes::EntityAttribute;
 use hiero_core::geometry::{Point, Rect};
@@ -9,8 +9,6 @@ use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::ArrowText;
 use hiero_core::model::{ArrowPayload, ConnectionId};
 use hiero_core::name_size::font_size_choices;
-use hiero_core::perspectives;
-use hiero_core::perspectives::Perspective;
 use hiero_core::routing::payload_icon_placement;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
@@ -286,29 +284,6 @@ impl DiagramView for Conceptual {
 
     fn is_section(element: &Laid<Self>) -> bool {
         element.el.kind == ConceptualKind::Section
-    }
-
-    fn perspectives(eng: &Engine<Self>) -> Vec<String> {
-        perspectives::names(
-            eng.elements()
-                .iter()
-                .map(|e| e.props.perspectives.as_slice()),
-        )
-    }
-
-    /// A domain, round the applications it holds, or a section, shows its value from the perspective when it has one, but isn't faded
-    /// when it hasn't.
-    fn perspective_of(element: &Laid<Self>, name: &str) -> Option<Option<Perspective>> {
-        let shown = perspectives::shown(&element.el.props.perspectives, name);
-        if shown.is_none()
-            && matches!(
-                element.el.kind,
-                ConceptualKind::Domain | ConceptualKind::Section
-            )
-        {
-            return None;
-        }
-        Some(shown)
     }
 
     fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {

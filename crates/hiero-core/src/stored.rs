@@ -120,6 +120,29 @@ impl StoredDiagram {
         }
     }
 
+    /// Whether boolean diagram field `key` is turned on.
+    pub fn flag(&self, key: &str) -> bool {
+        self.fields.get(key) == Some(&Value::Bool(true))
+    }
+
+    /// Turns boolean diagram field `key` on (`true`) or off (removed).
+    pub fn set_flag(&mut self, key: &str, on: bool) {
+        if on {
+            self.fields.insert(key.to_owned(), Value::Bool(true));
+        } else {
+            self.fields.remove(key);
+        }
+    }
+
+    /// Sets a structured diagram field `key`, removing it when `value` is empty/null.
+    pub fn set_field(&mut self, key: &str, value: Value) {
+        if crate::file_check::is_empty(&value) {
+            self.fields.remove(key);
+        } else {
+            self.fields.insert(key.to_owned(), value);
+        }
+    }
+
     /// The type's name with the diagram's sub type, such as "C4 - Container".
     pub fn type_label(&self) -> String {
         self.meta.diagram_type.label_with(self.subtype.as_deref())

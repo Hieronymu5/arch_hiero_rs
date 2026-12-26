@@ -2,6 +2,7 @@
 //! elements nested to show what's part of what, and joined by its eleven kinds of
 //! relationship. See `docs/diagrams/archimate.md`.
 
+pub mod drawio;
 pub mod model;
 pub mod rules;
 pub mod scene;

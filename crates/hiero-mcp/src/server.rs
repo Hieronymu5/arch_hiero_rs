@@ -552,7 +552,7 @@ impl HieroServer {
             &diagram.meta.name,
             diagram.meta.description.as_deref(),
         );
-        let shown = hiero_core::structurizr::model::views::as_shown(&workspace);
+        let shown = hiero_structurizr::model::views::as_shown(&workspace);
         let (bytes, extension, as_text, report) = match p.format.as_str() {
             "zip" => {
                 if p.path.is_none() {
@@ -568,7 +568,7 @@ impl HieroServer {
                 (zip, "zip", None, report)
             }
             "dsl" => {
-                let written = hiero_core::structurizr::dsl::write_dsl(&shown);
+                let written = hiero_structurizr::dsl::write_dsl(&shown);
                 (
                     written.dsl.clone().into_bytes(),
                     "dsl",
@@ -577,7 +577,7 @@ impl HieroServer {
                 )
             }
             "json" => {
-                let json = hiero_core::structurizr::write_workspace_json(&shown);
+                let json = hiero_structurizr::write_workspace_json(&shown);
                 (json.clone().into_bytes(), "json", Some(json), Vec::new())
             }
             _ => return failure("The format must be \"dsl\", \"json\", or \"zip\"."),
@@ -628,8 +628,8 @@ impl HieroServer {
         id: &DiagramId,
         expected: Option<i64>,
         change: impl FnOnce(
-            &hiero_core::structurizr::Workspace,
-        ) -> Result<(hiero_core::structurizr::Workspace, Value), String>,
+            &hiero_structurizr::Workspace,
+        ) -> Result<(hiero_structurizr::Workspace, Value), String>,
     ) -> CallToolResult {
         let record = match self.model_record(id) {
             Ok(r) => r,

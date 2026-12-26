@@ -4,9 +4,11 @@
 //! `instance-properties.ts`, and `environment-properties.ts`.
 
 use egui::{Id, RichText, Ui};
-use hiero_core::structurizr::Workspace;
-use hiero_core::structurizr::index::{ModelType, index_model};
-use hiero_core::structurizr::model::edits::{
+use hiero_editor::theme::page_button;
+use hiero_editor::widgets::{properties_header, properties_heading, select, text_field};
+use hiero_structurizr::Workspace;
+use hiero_structurizr::index::{ModelType, index_model};
+use hiero_structurizr::model::edits::{
     AddableType, Details, ElementFields, NodePlace, RelationshipFields, copy_environment_name,
     element_in, element_name_problem, environment_name_problem, first_deployable,
     new_environment_name, relationship_in, type_label, with_details, with_duplicated_environment,
@@ -14,13 +16,11 @@ use hiero_core::structurizr::model::edits::{
     with_new_element, with_new_environment, with_new_infrastructure_node, with_new_instance,
     with_new_relationship, with_relationship_fields, without_environment, without_items,
 };
-use hiero_core::structurizr::model::styles::element_styles;
-use hiero_core::structurizr::model::views::{
+use hiero_structurizr::model::styles::element_styles;
+use hiero_structurizr::model::views::{
     ModelViewChoice, ModelViewKind, environment_id, environment_of_id, view_name,
 };
-use hiero_core::structurizr::workspace::InteractionStyle;
-use hiero_editor::theme::page_button;
-use hiero_editor::widgets::{properties_header, properties_heading, select, text_field};
+use hiero_structurizr::workspace::InteractionStyle;
 
 use super::{ModelEditor, is_instance};
 
@@ -422,7 +422,7 @@ impl ModelEditor {
         &self,
         ui: &mut Ui,
         id: &str,
-        entry: &hiero_core::structurizr::index::ModelEntry,
+        entry: &hiero_structurizr::index::ModelEntry,
     ) -> Option<Edit> {
         let ws = &self.workspace;
         let index = index_model(ws);
@@ -519,7 +519,7 @@ impl ModelEditor {
         let ws = &self.workspace;
         let index = index_model(ws);
         let mut edit = None;
-        let own: Vec<&hiero_core::structurizr::workspace::Relationship> = index
+        let own: Vec<&hiero_structurizr::workspace::Relationship> = index
             .relationships()
             .iter()
             .map(|r| &r.relationship)
@@ -548,9 +548,8 @@ impl ModelEditor {
                 .map(|d| format!(": {d}"))
                 .unwrap_or_default();
             // One implied by another, or copied onto instances, is changed as that one.
-            let original =
-                hiero_core::structurizr::model::views::relationship_between(ws, &r.item.id)
-                    .unwrap_or_else(|| r.item.id.clone());
+            let original = hiero_structurizr::model::views::relationship_between(ws, &r.item.id)
+                .unwrap_or_else(|| r.item.id.clone());
             let implied = if original == r.item.id {
                 ""
             } else {
@@ -586,7 +585,7 @@ impl ModelEditor {
                 .iter()
                 .filter(|e| e.id != id)
                 .filter(|e| {
-                    hiero_core::structurizr::model::edits::can_relate(
+                    hiero_structurizr::model::edits::can_relate(
                         index
                             .element(id)
                             .map_or(ModelType::CustomElement, |x| x.model_type),

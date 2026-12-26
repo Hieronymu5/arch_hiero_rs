@@ -1,0 +1,217 @@
+{
+  "name": "hierarchical-identifiers-and-deployment-nodes-1",
+  "path": "hierarchical-identifiers-and-deployment-nodes-1.dsl",
+  "dsl": " workspace {\n\n    !identifiers hierarchical\n\n    model {\n        ss = softwareSystem \"Software System\"\n\n        deploymentEnvironment \"Live\" {\n\n            dn = deploymentNode \"DN\" {\n                dn1 = deploymentNode \"DN1\" {\n                    softwareSystemInstance ss\n                }\n\n                dn2 = deploymentNode \"DN2\" {\n                    softwareSystemInstance ss\n                }\n\n                dn1 -> dn2\n            }\n\n            dn1 = deploymentNode \"DN1\" {\n                softwareSystemInstance ss\n            }\n\n            dn2 = deploymentNode \"DN2\" {\n                softwareSystemInstance ss\n            }\n\n            dn1 -> dn2\n        }\n    }\n\n    views {\n        deployment * \"Live\" {\n            include *\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "deploymentNodes": [
+        {
+          "children": [
+            {
+              "environment": "Live",
+              "id": "3",
+              "instances": "1",
+              "name": "DN1",
+              "properties": {
+                "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn.dn1"
+              },
+              "relationships": [
+                {
+                  "destinationId": "5",
+                  "id": "7",
+                  "sourceId": "3",
+                  "tags": "Relationship"
+                }
+              ],
+              "softwareSystemInstances": [
+                {
+                  "environment": "Live",
+                  "id": "4",
+                  "instanceId": 1,
+                  "properties": {
+                    "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn.dn1.ef692dbd-d17e-4850-af0d-3e81942bc958"
+                  },
+                  "softwareSystemId": "1",
+                  "tags": "Software System Instance"
+                }
+              ],
+              "tags": "Element,Deployment Node"
+            },
+            {
+              "environment": "Live",
+              "id": "5",
+              "instances": "1",
+              "name": "DN2",
+              "properties": {
+                "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn.dn2"
+              },
+              "softwareSystemInstances": [
+                {
+                  "environment": "Live",
+                  "id": "6",
+                  "instanceId": 1,
+                  "properties": {
+                    "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn.dn2.05d651d2-dcb4-4200-82d8-83a4d15a4e45"
+                  },
+                  "softwareSystemId": "1",
+                  "tags": "Software System Instance"
+                }
+              ],
+              "tags": "Element,Deployment Node"
+            }
+          ],
+          "environment": "Live",
+          "id": "2",
+          "instances": "1",
+          "name": "DN",
+          "properties": {
+            "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn"
+          },
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "environment": "Live",
+          "id": "8",
+          "instances": "1",
+          "name": "DN1",
+          "properties": {
+            "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn1"
+          },
+          "relationships": [
+            {
+              "destinationId": "10",
+              "id": "12",
+              "sourceId": "8",
+              "tags": "Relationship"
+            }
+          ],
+          "softwareSystemInstances": [
+            {
+              "environment": "Live",
+              "id": "9",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn1.a7389e02-7726-4f06-81c4-740c79f96628"
+              },
+              "softwareSystemId": "1",
+              "tags": "Software System Instance"
+            }
+          ],
+          "tags": "Element,Deployment Node"
+        },
+        {
+          "environment": "Live",
+          "id": "10",
+          "instances": "1",
+          "name": "DN2",
+          "properties": {
+            "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn2"
+          },
+          "softwareSystemInstances": [
+            {
+              "environment": "Live",
+              "id": "11",
+              "instanceId": 1,
+              "properties": {
+                "structurizr.dsl.identifier": "762f134e-6e5c-4147-82a6-9c19a27a87b9.dn2.7dbcc93c-0674-4ceb-bbe0-df57f32636f4"
+              },
+              "softwareSystemId": "1",
+              "tags": "Software System Instance"
+            }
+          ],
+          "tags": "Element,Deployment Node"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "Software System",
+          "properties": {
+            "structurizr.dsl.identifier": "ss"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "IHdvcmtzcGFjZSB7CgogICAgIWlkZW50aWZpZXJzIGhpZXJhcmNoaWNhbAoKICAgIG1vZGVsIHsKICAgICAgICBzcyA9IHNvZnR3YXJlU3lzdGVtICJTb2Z0d2FyZSBTeXN0ZW0iCgogICAgICAgIGRlcGxveW1lbnRFbnZpcm9ubWVudCAiTGl2ZSIgewoKICAgICAgICAgICAgZG4gPSBkZXBsb3ltZW50Tm9kZSAiRE4iIHsKICAgICAgICAgICAgICAgIGRuMSA9IGRlcGxveW1lbnROb2RlICJETjEiIHsKICAgICAgICAgICAgICAgICAgICBzb2Z0d2FyZVN5c3RlbUluc3RhbmNlIHNzCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgZG4yID0gZGVwbG95bWVudE5vZGUgIkROMiIgewogICAgICAgICAgICAgICAgICAgIHNvZnR3YXJlU3lzdGVtSW5zdGFuY2Ugc3MKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICBkbjEgLT4gZG4yCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGRuMSA9IGRlcGxveW1lbnROb2RlICJETjEiIHsKICAgICAgICAgICAgICAgIHNvZnR3YXJlU3lzdGVtSW5zdGFuY2Ugc3MKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZG4yID0gZGVwbG95bWVudE5vZGUgIkROMiIgewogICAgICAgICAgICAgICAgc29mdHdhcmVTeXN0ZW1JbnN0YW5jZSBzcwogICAgICAgICAgICB9CgogICAgICAgICAgICBkbjEgLT4gZG4yCiAgICAgICAgfQogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBkZXBsb3ltZW50ICogIkxpdmUiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgfQogICAgfQoKfQ=="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      },
+      "deploymentViews": [
+        {
+          "elements": [
+            {
+              "id": "2",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "3",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "4",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "5",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "6",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "8",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "9",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "10",
+              "x": 0,
+              "y": 0
+            },
+            {
+              "id": "11",
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "environment": "Live",
+          "generatedKey": true,
+          "key": "Deployment-001",
+          "name": "Deployment View: Live",
+          "order": 1,
+          "relationships": [
+            {
+              "id": "12"
+            },
+            {
+              "id": "7"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

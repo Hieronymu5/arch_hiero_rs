@@ -1,0 +1,71 @@
+{
+  "name": "hierarchical-identifiers-and-deployment-nodes-2",
+  "path": "hierarchical-identifiers-and-deployment-nodes-2.dsl",
+  "dsl": "workspace {\n\n    !identifiers hierarchical\n\n    model {\n        ss = softwareSystem \"SS\"\n\n        live = deploymentEnvironment \"Environment\" {\n            dn = deploymentNode \"DN1\" {\n                ss = deploymentNode \"DN2\" {\n                    softwareSystemInstance ss\n                }\n            }\n        }\n\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "deploymentNodes": [
+        {
+          "children": [
+            {
+              "environment": "Environment",
+              "id": "3",
+              "instances": "1",
+              "name": "DN2",
+              "properties": {
+                "structurizr.dsl.identifier": "live.dn.ss"
+              },
+              "softwareSystemInstances": [
+                {
+                  "environment": "Environment",
+                  "id": "4",
+                  "instanceId": 1,
+                  "properties": {
+                    "structurizr.dsl.identifier": "live.dn.ss.56451f69-1e39-40f2-a0c3-d797f64d049d"
+                  },
+                  "softwareSystemId": "1",
+                  "tags": "Software System Instance"
+                }
+              ],
+              "tags": "Element,Deployment Node"
+            }
+          ],
+          "environment": "Environment",
+          "id": "2",
+          "instances": "1",
+          "name": "DN1",
+          "properties": {
+            "structurizr.dsl.identifier": "live.dn"
+          },
+          "tags": "Element,Deployment Node"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "documentation": {},
+          "id": "1",
+          "name": "SS",
+          "properties": {
+            "structurizr.dsl.identifier": "ss"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgbW9kZWwgewogICAgICAgIHNzID0gc29mdHdhcmVTeXN0ZW0gIlNTIgoKICAgICAgICBsaXZlID0gZGVwbG95bWVudEVudmlyb25tZW50ICJFbnZpcm9ubWVudCIgewogICAgICAgICAgICBkbiA9IGRlcGxveW1lbnROb2RlICJETjEiIHsKICAgICAgICAgICAgICAgIHNzID0gZGVwbG95bWVudE5vZGUgIkROMiIgewogICAgICAgICAgICAgICAgICAgIHNvZnR3YXJlU3lzdGVtSW5zdGFuY2Ugc3MKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICB9Cgp9"
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

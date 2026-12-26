@@ -1,0 +1,380 @@
+{
+  "name": "bulk-operations",
+  "path": "bulk-operations.dsl",
+  "dsl": "workspace {\n\n    model {\n        user = person \"User\"\n\n        !identifiers flat\n\n        softwareSystem1 = softwareSystem \"Software System 1\" {\n            application1 = container \"Application\" {\n                component \"ComponentA\"\n                component \"ComponentB\"\n                component \"ComponentC\"\n            }\n\n            databaseSchema1 = container \"Database Schema\"\n\n            !elements \"element.parent==application1\" {\n                tags \"Tag 1\"\n                user -> this \"Uses 1\"\n                this -> databaseSchema1 \"Uses 1\" {\n                    tags \"Tag\"\n                }\n            }\n\n            !elements \"element.parent==application1\" {\n                -> databaseSchema1 \"Uses 2\" {\n                    tags \"Tag\"\n                }\n            }\n        }\n\n        !identifiers hierarchical\n\n        softwareSystem2 = softwareSystem \"Software System 2\" {\n            application2 = container \"Application\" {\n                component \"ComponentA\"\n                component \"ComponentB\"\n                component \"ComponentC\"\n            }\n\n            databaseSchema2 = container \"Database Schema\"\n\n            !elements \"element.parent==application2\" {\n                tags \"Tag 1\"\n                user -> this \"Uses\"\n                this -> softwareSystem2.databaseSchema2 \"Uses 1\" {\n                    tags \"Tag\"\n                }\n            }\n\n            !elements \"element.parent==application2\" {\n                this -> databaseSchema2 \"Uses 2\" {\n                    tags \"Tag\"\n                }\n            }\n\n            !elements \"element.parent==application2\" {\n                -> softwareSystem2.databaseSchema2 \"Uses 3\" {\n                    tags \"Tag\"\n                }\n            }\n\n            !elements \"element.parent==application2\" {\n                -> databaseSchema2 \"Uses 4\" {\n                   tags \"Tag\"\n               }\n            }\n        }\n    }\n\n}",
+  "files": {},
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Uses 1",
+              "destinationId": "6",
+              "id": "8",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses 1",
+              "destinationId": "3",
+              "id": "9",
+              "linkedRelationshipId": "8",
+              "sourceId": "1"
+            },
+            {
+              "description": "Uses 1",
+              "destinationId": "2",
+              "id": "10",
+              "linkedRelationshipId": "8",
+              "sourceId": "1"
+            },
+            {
+              "description": "Uses 1",
+              "destinationId": "5",
+              "id": "11",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses 1",
+              "destinationId": "4",
+              "id": "12",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "24",
+              "id": "26",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "21",
+              "id": "27",
+              "linkedRelationshipId": "26",
+              "sourceId": "1"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "20",
+              "id": "28",
+              "linkedRelationshipId": "26",
+              "sourceId": "1"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "23",
+              "id": "29",
+              "sourceId": "1",
+              "tags": "Relationship"
+            },
+            {
+              "description": "Uses",
+              "destinationId": "22",
+              "id": "30",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "components": [
+                {
+                  "documentation": {},
+                  "id": "4",
+                  "name": "ComponentA",
+                  "properties": {
+                    "structurizr.dsl.identifier": "61d6c6cb-7f72-4a83-9ceb-595090312315"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Uses 1",
+                      "destinationId": "7",
+                      "id": "16",
+                      "sourceId": "4",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 2",
+                      "destinationId": "7",
+                      "id": "19",
+                      "sourceId": "4",
+                      "tags": "Relationship,Tag"
+                    }
+                  ],
+                  "tags": "Element,Component,Tag 1"
+                },
+                {
+                  "documentation": {},
+                  "id": "5",
+                  "name": "ComponentB",
+                  "properties": {
+                    "structurizr.dsl.identifier": "15b1ed47-d4bd-4403-8bd4-f647cb482cac"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Uses 1",
+                      "destinationId": "7",
+                      "id": "15",
+                      "sourceId": "5",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 2",
+                      "destinationId": "7",
+                      "id": "18",
+                      "sourceId": "5",
+                      "tags": "Relationship,Tag"
+                    }
+                  ],
+                  "tags": "Element,Component,Tag 1"
+                },
+                {
+                  "documentation": {},
+                  "id": "6",
+                  "name": "ComponentC",
+                  "properties": {
+                    "structurizr.dsl.identifier": "cebd89b6-1c33-4a6c-98a9-45ac76a634d8"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Uses 1",
+                      "destinationId": "7",
+                      "id": "13",
+                      "sourceId": "6",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 2",
+                      "destinationId": "7",
+                      "id": "17",
+                      "sourceId": "6",
+                      "tags": "Relationship,Tag"
+                    }
+                  ],
+                  "tags": "Element,Component,Tag 1"
+                }
+              ],
+              "documentation": {},
+              "id": "3",
+              "name": "Application",
+              "properties": {
+                "structurizr.dsl.identifier": "application1"
+              },
+              "relationships": [
+                {
+                  "description": "Uses 1",
+                  "destinationId": "7",
+                  "id": "14",
+                  "linkedRelationshipId": "13",
+                  "sourceId": "3"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "7",
+              "name": "Database Schema",
+              "properties": {
+                "structurizr.dsl.identifier": "databaseSchema1"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "2",
+          "name": "Software System 1",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem1"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "containers": [
+            {
+              "components": [
+                {
+                  "documentation": {},
+                  "id": "22",
+                  "name": "ComponentA",
+                  "properties": {
+                    "structurizr.dsl.identifier": "softwareSystem2.application2.df7455dc-e201-4dda-84e1-c83228a9a310"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Uses 1",
+                      "destinationId": "25",
+                      "id": "34",
+                      "sourceId": "22",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 2",
+                      "destinationId": "25",
+                      "id": "37",
+                      "sourceId": "22",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 3",
+                      "destinationId": "25",
+                      "id": "40",
+                      "sourceId": "22",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 4",
+                      "destinationId": "25",
+                      "id": "43",
+                      "sourceId": "22",
+                      "tags": "Relationship,Tag"
+                    }
+                  ],
+                  "tags": "Element,Component,Tag 1"
+                },
+                {
+                  "documentation": {},
+                  "id": "23",
+                  "name": "ComponentB",
+                  "properties": {
+                    "structurizr.dsl.identifier": "softwareSystem2.application2.b27e2dd6-5d66-4466-91a0-1d75811261b8"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Uses 1",
+                      "destinationId": "25",
+                      "id": "33",
+                      "sourceId": "23",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 2",
+                      "destinationId": "25",
+                      "id": "36",
+                      "sourceId": "23",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 3",
+                      "destinationId": "25",
+                      "id": "39",
+                      "sourceId": "23",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 4",
+                      "destinationId": "25",
+                      "id": "42",
+                      "sourceId": "23",
+                      "tags": "Relationship,Tag"
+                    }
+                  ],
+                  "tags": "Element,Component,Tag 1"
+                },
+                {
+                  "documentation": {},
+                  "id": "24",
+                  "name": "ComponentC",
+                  "properties": {
+                    "structurizr.dsl.identifier": "softwareSystem2.application2.3bcd1c2b-7673-47c0-b544-849dd7daef96"
+                  },
+                  "relationships": [
+                    {
+                      "description": "Uses 1",
+                      "destinationId": "25",
+                      "id": "31",
+                      "sourceId": "24",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 2",
+                      "destinationId": "25",
+                      "id": "35",
+                      "sourceId": "24",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 3",
+                      "destinationId": "25",
+                      "id": "38",
+                      "sourceId": "24",
+                      "tags": "Relationship,Tag"
+                    },
+                    {
+                      "description": "Uses 4",
+                      "destinationId": "25",
+                      "id": "41",
+                      "sourceId": "24",
+                      "tags": "Relationship,Tag"
+                    }
+                  ],
+                  "tags": "Element,Component,Tag 1"
+                }
+              ],
+              "documentation": {},
+              "id": "21",
+              "name": "Application",
+              "properties": {
+                "structurizr.dsl.identifier": "softwareSystem2.application2"
+              },
+              "relationships": [
+                {
+                  "description": "Uses 1",
+                  "destinationId": "25",
+                  "id": "32",
+                  "linkedRelationshipId": "31",
+                  "sourceId": "21"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "25",
+              "name": "Database Schema",
+              "properties": {
+                "structurizr.dsl.identifier": "softwareSystem2.databaseSchema2"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "20",
+          "name": "Software System 2",
+          "properties": {
+            "structurizr.dsl.identifier": "softwareSystem2"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "properties": {
+      "structurizr.dsl": "d29ya3NwYWNlIHsKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlciA9IHBlcnNvbiAiVXNlciIKCiAgICAgICAgIWlkZW50aWZpZXJzIGZsYXQKCiAgICAgICAgc29mdHdhcmVTeXN0ZW0xID0gc29mdHdhcmVTeXN0ZW0gIlNvZnR3YXJlIFN5c3RlbSAxIiB7CiAgICAgICAgICAgIGFwcGxpY2F0aW9uMSA9IGNvbnRhaW5lciAiQXBwbGljYXRpb24iIHsKICAgICAgICAgICAgICAgIGNvbXBvbmVudCAiQ29tcG9uZW50QSIKICAgICAgICAgICAgICAgIGNvbXBvbmVudCAiQ29tcG9uZW50QiIKICAgICAgICAgICAgICAgIGNvbXBvbmVudCAiQ29tcG9uZW50QyIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZGF0YWJhc2VTY2hlbWExID0gY29udGFpbmVyICJEYXRhYmFzZSBTY2hlbWEiCgogICAgICAgICAgICAhZWxlbWVudHMgImVsZW1lbnQucGFyZW50PT1hcHBsaWNhdGlvbjEiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlRhZyAxIgogICAgICAgICAgICAgICAgdXNlciAtPiB0aGlzICJVc2VzIDEiCiAgICAgICAgICAgICAgICB0aGlzIC0+IGRhdGFiYXNlU2NoZW1hMSAiVXNlcyAxIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiVGFnIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICAhZWxlbWVudHMgImVsZW1lbnQucGFyZW50PT1hcHBsaWNhdGlvbjEiIHsKICAgICAgICAgICAgICAgIC0+IGRhdGFiYXNlU2NoZW1hMSAiVXNlcyAyIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiVGFnIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgICAgIHNvZnR3YXJlU3lzdGVtMiA9IHNvZnR3YXJlU3lzdGVtICJTb2Z0d2FyZSBTeXN0ZW0gMiIgewogICAgICAgICAgICBhcHBsaWNhdGlvbjIgPSBjb250YWluZXIgIkFwcGxpY2F0aW9uIiB7CiAgICAgICAgICAgICAgICBjb21wb25lbnQgIkNvbXBvbmVudEEiCiAgICAgICAgICAgICAgICBjb21wb25lbnQgIkNvbXBvbmVudEIiCiAgICAgICAgICAgICAgICBjb21wb25lbnQgIkNvbXBvbmVudEMiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGRhdGFiYXNlU2NoZW1hMiA9IGNvbnRhaW5lciAiRGF0YWJhc2UgU2NoZW1hIgoKICAgICAgICAgICAgIWVsZW1lbnRzICJlbGVtZW50LnBhcmVudD09YXBwbGljYXRpb24yIiB7CiAgICAgICAgICAgICAgICB0YWdzICJUYWcgMSIKICAgICAgICAgICAgICAgIHVzZXIgLT4gdGhpcyAiVXNlcyIKICAgICAgICAgICAgICAgIHRoaXMgLT4gc29mdHdhcmVTeXN0ZW0yLmRhdGFiYXNlU2NoZW1hMiAiVXNlcyAxIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiVGFnIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICAhZWxlbWVudHMgImVsZW1lbnQucGFyZW50PT1hcHBsaWNhdGlvbjIiIHsKICAgICAgICAgICAgICAgIHRoaXMgLT4gZGF0YWJhc2VTY2hlbWEyICJVc2VzIDIiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJUYWciCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgICFlbGVtZW50cyAiZWxlbWVudC5wYXJlbnQ9PWFwcGxpY2F0aW9uMiIgewogICAgICAgICAgICAgICAgLT4gc29mdHdhcmVTeXN0ZW0yLmRhdGFiYXNlU2NoZW1hMiAiVXNlcyAzIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiVGFnIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICAhZWxlbWVudHMgImVsZW1lbnQucGFyZW50PT1hcHBsaWNhdGlvbjIiIHsKICAgICAgICAgICAgICAgIC0+IGRhdGFiYXNlU2NoZW1hMiAiVXNlcyA0IiB7CiAgICAgICAgICAgICAgICAgICB0YWdzICJUYWciCiAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCn0="
+    },
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

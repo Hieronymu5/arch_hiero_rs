@@ -26,13 +26,13 @@ use hiero_core::geometry::{GRID, Rect, Size};
 use hiero_core::layout::CONTAINER_PADDING;
 use hiero_core::model::DiagramId;
 use hiero_core::stored::StoredDiagram;
-use hiero_core::structurizr::index::{ModelEntry, ModelIndex, ModelType, index_model};
-use hiero_core::structurizr::report::ImportReport;
-use hiero_core::structurizr::style::{
+use hiero_structurizr::index::{ModelEntry, ModelIndex, ModelType, index_model};
+use hiero_structurizr::report::ImportReport;
+use hiero_structurizr::style::{
     arrow_routing, c4_shape_by_shape, container_type_by_shape, element_style, hex_color,
     label_position, nearest_c4_color, relationship_style,
 };
-use hiero_core::structurizr::workspace::{
+use hiero_structurizr::workspace::{
     AnimationStep, ColorScheme, DSL_IDENTIFIER_PROPERTY, ENVIRONMENT_PROPERTY, ElementStyle,
     FilterMode, GROUP_SEPARATOR_PROPERTY, InteractionStyle, LineStyle, ModelView, Perspective,
     Properties, RelationshipView, View, Workspace, built_in_tags,
@@ -307,7 +307,7 @@ struct Context<'w, 'f> {
 }
 
 impl Context<'_, '_> {
-    fn configuration(&self) -> Option<&hiero_core::structurizr::workspace::ViewConfiguration> {
+    fn configuration(&self) -> Option<&hiero_structurizr::workspace::ViewConfiguration> {
         self.workspace
             .views
             .as_ref()

@@ -1,0 +1,121 @@
+{
+  "name": "extend/extend-workspace-from-json-file",
+  "path": "extend/extend-workspace-from-json-file.dsl",
+  "dsl": "workspace extends workspace.json {\n\n    model {\n        // !element with DSL identifier\n        !element softwareSystem1 {\n            webapp1 = container \"Web Application 1\"\n        }\n\n        // !element with canonical name\n        !element \"SoftwareSystem://Software System 1\" {\n            webapp2 = container \"Web Application 2\"\n        }\n\n        user -> softwareSystem1 \"Uses\"\n        softwareSystem3.webapp -> softwareSystem3.db\n    }\n\n}",
+  "files": {
+    "extend/workspace.json": {
+      "text": "{\n  \"id\" : 0,\n  \"name\" : \"Name\",\n  \"description\" : \"Description\",\n  \"properties\" : {\n    \"structurizr.dsl\" : \"d29ya3NwYWNlIHsKCiAgICAhaWRlbnRpZmllcnMgaGllcmFyY2hpY2FsCgogICAgbW9kZWwgewogICAgICAgIHVzZXIgPSBwZXJzb24gIlVzZXIiCgogICAgICAgIHNvZnR3YXJlU3lzdGVtMSA9IHNvZnR3YXJlU3lzdGVtICJTb2Z0d2FyZSBTeXN0ZW0gMSIKCiAgICAgICAgc29mdHdhcmVTeXN0ZW0gIlNvZnR3YXJlIFN5c3RlbSAyIgoKICAgICAgICBzb2Z0d2FyZVN5c3RlbTMgPSBzb2Z0d2FyZVN5c3RlbSAiU29mdHdhcmUgU3lzdGVtIDMiIHsKICAgICAgICAgICAgd2ViYXBwID0gY29udGFpbmVyICJXZWIgQXBwbGljYXRpb24iCiAgICAgICAgICAgIGRiID0gY29udGFpbmVyICJEYXRhYmFzZSIKICAgICAgICB9CiAgICB9Cgp9Cg==\"\n  },\n  \"configuration\" : { },\n  \"model\" : {\n    \"people\" : [ {\n      \"id\" : \"1\",\n      \"tags\" : \"Element,Person\",\n      \"properties\" : {\n        \"structurizr.dsl.identifier\" : \"user\"\n      },\n      \"name\" : \"User\",\n      \"location\" : \"Unspecified\"\n    } ],\n    \"softwareSystems\" : [ {\n      \"id\" : \"2\",\n      \"tags\" : \"Element,Software System\",\n      \"properties\" : {\n        \"structurizr.dsl.identifier\" : \"softwaresystem1\"\n      },\n      \"name\" : \"Software System 1\",\n      \"location\" : \"Unspecified\",\n      \"documentation\" : { }\n    }, {\n      \"id\" : \"3\",\n      \"tags\" : \"Element,Software System\",\n      \"properties\" : {\n        \"structurizr.dsl.identifier\" : \"93ea2110-adec-4936-97aa-b55397325115\"\n      },\n      \"name\" : \"Software System 2\",\n      \"location\" : \"Unspecified\",\n      \"documentation\" : { }\n    }, {\n      \"id\" : \"4\",\n      \"tags\" : \"Element,Software System\",\n      \"properties\" : {\n        \"structurizr.dsl.identifier\" : \"softwaresystem3\"\n      },\n      \"name\" : \"Software System 3\",\n      \"location\" : \"Unspecified\",\n      \"containers\" : [ {\n        \"id\" : \"5\",\n        \"tags\" : \"Element,Container\",\n        \"properties\" : {\n          \"structurizr.dsl.identifier\" : \"softwaresystem3.webapp\"\n        },\n        \"name\" : \"Web Application\",\n        \"documentation\" : { }\n      }, {\n        \"id\" : \"6\",\n        \"tags\" : \"Element,Container\",\n        \"properties\" : {\n          \"structurizr.dsl.identifier\" : \"softwaresystem3.db\"\n        },\n        \"name\" : \"Database\",\n        \"documentation\" : { }\n      } ],\n      \"documentation\" : { }\n    } ]\n  },\n  \"documentation\" : { },\n  \"views\" : {\n    \"configuration\" : {\n      \"branding\" : { },\n      \"styles\" : { },\n      \"terminology\" : { }\n    }\n  }\n}"
+    }
+  },
+  "json": {
+    "configuration": {},
+    "description": "Description",
+    "documentation": {},
+    "id": 0,
+    "model": {
+      "people": [
+        {
+          "id": "1",
+          "name": "User",
+          "properties": {
+            "structurizr.dsl.identifier": "user"
+          },
+          "relationships": [
+            {
+              "description": "Uses",
+              "destinationId": "2",
+              "id": "9",
+              "sourceId": "1",
+              "tags": "Relationship"
+            }
+          ],
+          "tags": "Element,Person"
+        }
+      ],
+      "softwareSystems": [
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "7",
+              "name": "Web Application 1",
+              "properties": {
+                "structurizr.dsl.identifier": "webapp1"
+              },
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "8",
+              "name": "Web Application 2",
+              "properties": {
+                "structurizr.dsl.identifier": "webapp2"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "2",
+          "name": "Software System 1",
+          "properties": {
+            "structurizr.dsl.identifier": "softwaresystem1"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "documentation": {},
+          "id": "3",
+          "name": "Software System 2",
+          "properties": {
+            "structurizr.dsl.identifier": "93ea2110-adec-4936-97aa-b55397325115"
+          },
+          "tags": "Element,Software System"
+        },
+        {
+          "containers": [
+            {
+              "documentation": {},
+              "id": "5",
+              "name": "Web Application",
+              "properties": {
+                "structurizr.dsl.identifier": "softwaresystem3.webapp"
+              },
+              "relationships": [
+                {
+                  "destinationId": "6",
+                  "id": "10",
+                  "sourceId": "5",
+                  "tags": "Relationship"
+                }
+              ],
+              "tags": "Element,Container"
+            },
+            {
+              "documentation": {},
+              "id": "6",
+              "name": "Database",
+              "properties": {
+                "structurizr.dsl.identifier": "softwaresystem3.db"
+              },
+              "tags": "Element,Container"
+            }
+          ],
+          "documentation": {},
+          "id": "4",
+          "name": "Software System 3",
+          "properties": {
+            "structurizr.dsl.identifier": "softwaresystem3"
+          },
+          "tags": "Element,Software System"
+        }
+      ]
+    },
+    "name": "Name",
+    "views": {
+      "configuration": {
+        "styles": {},
+        "terminology": {}
+      }
+    }
+  }
+}

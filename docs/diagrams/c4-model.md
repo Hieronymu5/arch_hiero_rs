@@ -1,7 +1,7 @@
 # C4 Model
 
 **Type id:** `c4-model` · **Has arrows:** no (its relationships are in its model) · **Custom colors:** no (its workspace's styles) · **Line weight:** medium by default, set in Settings, under Appearance
-**Rust code:** `hiero-core/src/structurizr/model/` (UI-free), `hiero-registry/src/c4_model.rs` and `c4_model_edit.rs`, `hiero-app/src/c4_model/` (the page)
+**Rust code:** `hiero-structurizr/src/model/` (UI-free), `hiero-registry/src/c4_model.rs` and `c4_model_edit.rs`, `hiero-app/src/c4_model/` (the page)
 **Reference:** the prototype's `diagrams/c4-model/` and `utils/structurizr/model-*.ts`, and <https://docs.structurizr.com>
 
 A C4 model keeps a whole [Structurizr](https://structurizr.com) workspace, as the diagram's
