@@ -1,7 +1,7 @@
 //! The C4 type's properties panel and its place in the shared editor.
 
 use egui::Ui;
-use hiero_core::engine::{Conn, DiagramType, Engine, Laid, validate_length};
+use hiero_core::engine::{Conn, DiagramType, El, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::ArrowText;
 use hiero_core::model::ConnectionId;
@@ -20,10 +20,11 @@ use crate::model::{
 use crate::rules::{
     arrow_title, is_deployment_node, normalized_arrow, normalized_details, shape_of,
 };
+use crate::scene::{drawn_arrows, scene_of};
 use crate::structurizr_ui::{details_section, look_section};
 
 /// The shape an element's kind gives it, named, such as "Database", for the Look's Default.
-fn kind_shape(element: &hiero_core::engine::El<C4>) -> &'static str {
+fn kind_shape(element: &El<C4>) -> &'static str {
     match element.kind {
         C4Kind::Person => "Person",
         C4Kind::Component => "Component",
@@ -36,7 +37,154 @@ fn kind_shape(element: &hiero_core::engine::El<C4>) -> &'static str {
 
 /// The most an order can be, in characters.
 const ORDER_MAX: usize = 20;
-use crate::scene::{drawn_arrows, scene_of};
+
+/// The fields that say what an element is: a container's type, a boundary's, or for a person or
+/// a software system, a type of its own. Changes `with` and returns the field changed.
+fn type_fields(
+    ui: &mut Ui,
+    cx: &PropsCx<'_, C4>,
+    element: &Laid<C4>,
+    with: &mut El<C4>,
+) -> Option<&'static str> {
+    let props = &element.el.props;
+    let mut field = None;
+    if element.el.kind == C4Kind::Container {
+        let options: Vec<(ContainerType, String)> = ContainerType::CHOICES
+            .into_iter()
+            .flatten()
+            .map(|t| (t, ContainerType::label(Some(t)).to_owned()))
+            .collect();
+        if let Some(chosen) = widgets::select(
+            ui,
+            cx.field_id(element.id(), "container-type"),
+            "Container type",
+            &props.container_type,
+            Some(ContainerType::label(None)),
+            &options,
+        ) {
+            with.props.container_type = chosen;
+            field = Some("container-type");
+        }
+    }
+    if element.el.kind == C4Kind::Boundary {
+        widgets::label(ui, "Boundary type", false);
+        // An enterprise, which only comes from Structurizr, is offered only to one already.
+        let own = props
+            .boundary_type
+            .filter(|t| *t == BoundaryType::Enterprise);
+        ui.horizontal_wrapped(|ui| {
+            for value in BoundaryType::CHOICES.into_iter().chain(own.map(Some)) {
+                if ui
+                    .radio_value(
+                        &mut with.props.boundary_type,
+                        value,
+                        BoundaryType::label(value),
+                    )
+                    .changed()
+                {
+                    field = Some("boundary-type");
+                }
+            }
+        });
+    }
+    // Blank shows the usual type, which the label names.
+    if element.el.kind.has_custom_type()
+        && let Some(type_name) = text_field(
+            ui,
+            cx.field_id(element.id(), "type"),
+            if element.el.kind == C4Kind::Person {
+                "Type (blank for Person)"
+            } else {
+                "Type (blank for Software System)"
+            },
+            props.type_name.as_deref().unwrap_or_default(),
+            false,
+            |t| validate_length("Type", t, TYPE_NAME_MAX),
+        )
+    {
+        with.props.type_name = Some(type_name).filter(|t| !t.trim().is_empty());
+        field = Some("type");
+    }
+    field
+}
+
+/// An element's technology and description, and how many of a deployment node there are.
+/// Changes `with` and returns the field changed.
+fn text_fields(
+    ui: &mut Ui,
+    cx: &PropsCx<'_, C4>,
+    element: &Laid<C4>,
+    with: &mut El<C4>,
+) -> Option<&'static str> {
+    let props = &element.el.props;
+    let mut field = None;
+    let deployment_node = is_deployment_node(&element.el);
+    if (element.el.kind.has_technology() || deployment_node)
+        && let Some(technology) = text_field(
+            ui,
+            cx.field_id(element.id(), "technology"),
+            "Technology",
+            props.technology.as_deref().unwrap_or_default(),
+            false,
+            |t| validate_length("Technology", t, TECHNOLOGY_MAX),
+        )
+    {
+        with.props.technology = Some(technology).filter(|t| !t.trim().is_empty());
+        field = Some("technology");
+    }
+    // How many of a deployment node there are, such as 3 or "2-6".
+    if deployment_node
+        && let Some(count) = text_field(
+            ui,
+            cx.field_id(element.id(), "instances"),
+            "Instances",
+            &props
+                .instance_count
+                .map(|c| c.to_string())
+                .unwrap_or_default(),
+            false,
+            |t| {
+                if t.trim().is_empty() {
+                    Ok(())
+                } else {
+                    InstanceCount::parse(t, MAX_INSTANCE_COUNT).map(|_| ())
+                }
+            },
+        )
+    {
+        with.props.instance_count = InstanceCount::parse(&count, MAX_INSTANCE_COUNT)
+            .ok()
+            .filter(|c| !c.is_one());
+        field = Some("instances");
+    }
+    if let Some(description) = text_field(
+        ui,
+        cx.field_id(element.id(), "description"),
+        "Description",
+        element.el.description.as_deref().unwrap_or_default(),
+        true,
+        |t| validate_length("Description", t, DESCRIPTION_MAX),
+    ) {
+        with.description = Some(description).filter(|d| !d.trim().is_empty());
+        field = Some("description");
+    }
+    field
+}
+
+/// Whether `text` can be a dynamic diagram's step's order, such as "1.2".
+fn valid_order(text: &str) -> Result<(), String> {
+    let t = text.trim();
+    if t.chars().count() > ORDER_MAX {
+        Err(format!("An order must be {ORDER_MAX} characters or fewer."))
+    } else if !t
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+    {
+        Err("An order can only have letters, digits, dots, hyphens and underscores.".into())
+    } else {
+        Ok(())
+    }
+}
 
 impl DiagramView for C4 {
     fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
@@ -128,119 +276,13 @@ impl DiagramView for C4 {
 
     fn element_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, element: &Laid<Self>) {
         let mut with = element.el.clone();
-        let kind = element.el.kind;
         let props = &element.el.props;
         let mut field = None;
         if cx.name_field(ui, element, &mut with) {
             field = Some("label");
         }
-        if kind == C4Kind::Container {
-            let options: Vec<(ContainerType, String)> = ContainerType::CHOICES
-                .into_iter()
-                .flatten()
-                .map(|t| (t, ContainerType::label(Some(t)).to_owned()))
-                .collect();
-            if let Some(chosen) = widgets::select(
-                ui,
-                cx.field_id(element.id(), "container-type"),
-                "Container type",
-                &props.container_type,
-                Some(ContainerType::label(None)),
-                &options,
-            ) {
-                with.props.container_type = chosen;
-                field = Some("container-type");
-            }
-        }
-        if kind == C4Kind::Boundary {
-            widgets::label(ui, "Boundary type", false);
-            // An enterprise, which only comes from Structurizr, is offered only to one already.
-            let own = props
-                .boundary_type
-                .filter(|t| *t == BoundaryType::Enterprise);
-            ui.horizontal_wrapped(|ui| {
-                for value in BoundaryType::CHOICES.into_iter().chain(own.map(Some)) {
-                    if ui
-                        .radio_value(
-                            &mut with.props.boundary_type,
-                            value,
-                            BoundaryType::label(value),
-                        )
-                        .changed()
-                    {
-                        field = Some("boundary-type");
-                    }
-                }
-            });
-        }
-        // Blank shows the usual type, which the label names.
-        if kind.has_custom_type()
-            && let Some(type_name) = text_field(
-                ui,
-                cx.field_id(element.id(), "type"),
-                if kind == C4Kind::Person {
-                    "Type (blank for Person)"
-                } else {
-                    "Type (blank for Software System)"
-                },
-                props.type_name.as_deref().unwrap_or_default(),
-                false,
-                |t| validate_length("Type", t, TYPE_NAME_MAX),
-            )
-        {
-            with.props.type_name = Some(type_name).filter(|t| !t.trim().is_empty());
-            field = Some("type");
-        }
-        let deployment_node = is_deployment_node(&element.el);
-        if (kind.has_technology() || deployment_node)
-            && let Some(technology) = text_field(
-                ui,
-                cx.field_id(element.id(), "technology"),
-                "Technology",
-                props.technology.as_deref().unwrap_or_default(),
-                false,
-                |t| validate_length("Technology", t, TECHNOLOGY_MAX),
-            )
-        {
-            with.props.technology = Some(technology).filter(|t| !t.trim().is_empty());
-            field = Some("technology");
-        }
-        // How many of a deployment node there are, such as 3 or "2-6".
-        if deployment_node
-            && let Some(count) = text_field(
-                ui,
-                cx.field_id(element.id(), "instances"),
-                "Instances",
-                &props
-                    .instance_count
-                    .map(|c| c.to_string())
-                    .unwrap_or_default(),
-                false,
-                |t| {
-                    if t.trim().is_empty() {
-                        Ok(())
-                    } else {
-                        InstanceCount::parse(t, MAX_INSTANCE_COUNT).map(|_| ())
-                    }
-                },
-            )
-        {
-            with.props.instance_count = InstanceCount::parse(&count, MAX_INSTANCE_COUNT)
-                .ok()
-                .filter(|c| !c.is_one());
-            field = Some("instances");
-        }
-        if let Some(description) = text_field(
-            ui,
-            cx.field_id(element.id(), "description"),
-            "Description",
-            element.el.description.as_deref().unwrap_or_default(),
-            true,
-            |t| validate_length("Description", t, DESCRIPTION_MAX),
-        ) {
-            with.description = Some(description).filter(|d| !d.trim().is_empty());
-            field = Some("description");
-        }
+        field = type_fields(ui, cx, element, &mut with).or(field);
+        field = text_fields(ui, cx, element, &mut with).or(field);
         widgets::label(ui, "Color", false);
         ui.horizontal_wrapped(|ui| {
             for value in Color::CHOICES {
@@ -260,7 +302,7 @@ impl DiagramView for C4 {
             ui,
             cx.field_id(element.id(), "look"),
             &mut with.props,
-            kind != C4Kind::Boundary,
+            element.el.kind != C4Kind::Boundary,
             kind_shape(&element.el),
         ) {
             field = Some("look");
@@ -317,20 +359,7 @@ impl DiagramView for C4 {
                 "Order",
                 current.order.as_deref().unwrap_or_default(),
                 false,
-                |t| {
-                    let t = t.trim();
-                    if t.chars().count() > ORDER_MAX {
-                        Err(format!("An order must be {ORDER_MAX} characters or fewer."))
-                    } else if !t
-                        .chars()
-                        .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
-                    {
-                        Err("An order can only have letters, digits, dots, hyphens and underscores."
-                            .into())
-                    } else {
-                        Ok(())
-                    }
-                },
+                valid_order,
             )
         {
             arrow.order = Some(v);

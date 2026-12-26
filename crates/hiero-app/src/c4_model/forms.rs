@@ -3,26 +3,21 @@
 //! form shows, read-only. Follows the prototype's `model-properties.ts`,
 //! `instance-properties.ts`, and `environment-properties.ts`.
 
+mod element;
+mod relationships;
+
 use egui::{Id, RichText, Ui};
 use hiero_editor::theme::page_button;
-use hiero_editor::widgets::{properties_header, properties_heading, select, text_field};
+use hiero_editor::widgets::{properties_header, text_field};
 use hiero_structurizr::Workspace;
-use hiero_structurizr::index::{ModelType, index_model};
 use hiero_structurizr::model::edits::{
-    AddableType, Details, ElementFields, NodePlace, RelationshipFields, copy_environment_name,
-    element_in, element_name_problem, environment_name_problem, first_deployable,
-    new_environment_name, relationship_in, type_label, with_details, with_duplicated_environment,
-    with_element_fields, with_environment_name, with_instance_of, with_new_deployment_node,
-    with_new_element, with_new_environment, with_new_infrastructure_node, with_new_instance,
-    with_new_relationship, with_relationship_fields, without_environment, without_items,
+    AddableType, Details, NodePlace, copy_environment_name, environment_name_problem,
+    new_environment_name, with_details, with_duplicated_environment, with_environment_name,
+    with_new_deployment_node, with_new_element, with_new_environment, without_environment,
 };
-use hiero_structurizr::model::styles::element_styles;
-use hiero_structurizr::model::views::{
-    ModelViewChoice, ModelViewKind, environment_id, environment_of_id, view_name,
-};
-use hiero_structurizr::workspace::InteractionStyle;
+use hiero_structurizr::model::views::{ModelViewChoice, environment_id, environment_of_id};
 
-use super::{ModelEditor, is_instance};
+use super::ModelEditor;
 
 /// What a form did: a new model, typed into the field `group` when it's typing, and what to
 /// choose in the tree after.
@@ -61,29 +56,32 @@ impl Edit {
     }
 }
 
-/// The view a software system or container opens, of what's in it, when it holds something.
-fn opened_view(ws: &Workspace, id: &str) -> Option<ModelViewChoice> {
-    let index = index_model(ws);
-    let kind = match index.element(id)?.model_type {
-        ModelType::SoftwareSystem => ModelViewKind::Container,
-        ModelType::Container => ModelViewKind::Component,
-        _ => return None,
-    };
-    let holds = index.elements().iter().any(|e| {
-        e.parent_id.as_deref() == Some(id)
-            && matches!(e.model_type, ModelType::Container | ModelType::Component)
-    });
-    holds.then(|| ModelViewChoice::of(kind, id))
-}
-
-fn blank_none(text: &str) -> Option<String> {
-    let t = text.trim();
-    (!t.is_empty()).then(|| t.to_owned())
-}
-
 impl ModelEditor {
+    /// The id of the field `field` of the item `item`, new once something other than typing changes
+    /// the model, so what was typed gives way to what the model has.
     fn field_id(&self, item: &str, field: &str) -> Id {
         self.salt.with(("field", self.generation, item, field))
+    }
+
+    /// The text field `key` of the item `id`, which can be left empty. Returns what's typed, none
+    /// when it's blank.
+    fn optional_text(
+        &self,
+        ui: &mut Ui,
+        (id, key): (&str, &str),
+        label: &str,
+        current: Option<&str>,
+        multiline: bool,
+    ) -> Option<Option<String>> {
+        text_field(
+            ui,
+            self.field_id(id, key),
+            label,
+            current.unwrap_or_default(),
+            multiline,
+            |_| Ok(()),
+        )
+        .map(|text| Some(text.trim().to_owned()).filter(|t| !t.is_empty()))
     }
 
     /// While the model is edited, adding to its top, on the toolbar: a person, a software
@@ -222,270 +220,6 @@ impl ModelEditor {
         edit
     }
 
-    #[allow(clippy::too_many_lines)]
-    /// An element's properties; `header` with its type and what deletes it at the top, as on
-    /// the Properties tab, or without, under the header the view's sidebar draws.
-    pub(super) fn element_form(&self, ui: &mut Ui, id: &str, header: bool) -> Option<Edit> {
-        let ws = &self.workspace;
-        let index = index_model(ws);
-        let entry = index.element(id)?.clone();
-        let mut edit: Option<Edit> = None;
-        // Its name is in the Name field (an instance's in Instance of): its type heads the
-        // form, with what deletes it: an instance only leaves its environment, anything else
-        // leaves the model, with what it holds.
-        if header {
-            let (label, hint) = if is_instance(entry.model_type) {
-                (
-                    "Remove from Environment",
-                    "Remove it from this environment, keeping what it's an instance of in the model",
-                )
-            } else {
-                (
-                    "Delete from Model",
-                    "Delete it from the model, with what it holds, and so from every view",
-                )
-            };
-            let kind = type_label(entry.model_type);
-            if self.viewing {
-                ui.label(RichText::new(kind).weak());
-            } else if properties_header(
-                ui,
-                |ui| {
-                    ui.label(RichText::new(kind).weak());
-                },
-                label,
-                hint,
-            ) {
-                let deleted = without_items(ws, &[id.to_owned()], &[]);
-                let mut e = Edit::choosing(deleted.workspace.clone(), None);
-                e.notice = Some(deleted.summary());
-                return Some(e);
-            }
-        }
-        if is_instance(entry.model_type) {
-            return self.instance_form(ui, id, &entry);
-        }
-        let current = element_in(ws, id)?;
-        let fields = current.fields.clone();
-        let name_check = |name: &str| match element_name_problem(ws, id, name) {
-            Some(p) => Err(p),
-            None => Ok(()),
-        };
-        let with_fields = |f: ElementFields, field: &str| {
-            Edit::typed(with_element_fields(ws, id, &f), format!("{id}:{field}"))
-        };
-        if let Some(name) = text_field(
-            ui,
-            self.field_id(id, "name"),
-            "Name",
-            &fields.name,
-            false,
-            name_check,
-        ) {
-            edit = Some(with_fields(
-                ElementFields {
-                    name,
-                    ..fields.clone()
-                },
-                "name",
-            ));
-        }
-        let description = fields.description.clone().unwrap_or_default();
-        if let Some(d) = text_field(
-            ui,
-            self.field_id(id, "description"),
-            "Description",
-            &description,
-            true,
-            |_| Ok(()),
-        ) {
-            edit = Some(with_fields(
-                ElementFields {
-                    description: blank_none(&d),
-                    ..fields.clone()
-                },
-                "description",
-            ));
-        }
-        let technology_label = match entry.model_type {
-            ModelType::CustomElement => Some("Type"),
-            ModelType::Container
-            | ModelType::Component
-            | ModelType::DeploymentNode
-            | ModelType::InfrastructureNode => Some("Technology"),
-            _ => None,
-        };
-        if let Some(label) = technology_label {
-            let technology = fields.technology.clone().unwrap_or_default();
-            if let Some(t) = text_field(
-                ui,
-                self.field_id(id, "technology"),
-                label,
-                &technology,
-                false,
-                |_| Ok(()),
-            ) {
-                edit = Some(with_fields(
-                    ElementFields {
-                        technology: blank_none(&t),
-                        ..fields.clone()
-                    },
-                    "technology",
-                ));
-            }
-        }
-        if entry.model_type.is_static() {
-            let group = fields.group.clone().unwrap_or_default();
-            if let Some(g) = text_field(
-                ui,
-                self.field_id(id, "group"),
-                "Group",
-                &group,
-                false,
-                |_| Ok(()),
-            ) {
-                edit = Some(with_fields(
-                    ElementFields {
-                        group: blank_none(&g),
-                        ..fields.clone()
-                    },
-                    "group",
-                ));
-            }
-        }
-        // Its look, from the workspace's styles, when there are some to choose from.
-        if let Some(e) = self.look_form(ui, id) {
-            edit = Some(e);
-        }
-        if let Some(e) = self.details_form(ui, id, &current.details) {
-            edit = Some(e);
-        }
-
-        // What it holds, to add to.
-        if !self.viewing {
-            ui.add_space(12.0);
-            ui.horizontal_wrapped(|ui| match entry.model_type {
-                ModelType::SoftwareSystem => {
-                    if page_button(ui, "Add Container", false).clicked()
-                        && let Some((w, new)) =
-                            with_new_element(ws, AddableType::Container, "Container", Some(id))
-                    {
-                        edit = Some(Edit::choosing(w, Some(new)));
-                    }
-                }
-                ModelType::Container => {
-                    if page_button(ui, "Add Component", false).clicked()
-                        && let Some((w, new)) =
-                            with_new_element(ws, AddableType::Component, "Component", Some(id))
-                    {
-                        edit = Some(Edit::choosing(w, Some(new)));
-                    }
-                }
-                ModelType::DeploymentNode => {
-                    if page_button(ui, "Add Deployment Node", false).clicked()
-                        && let Some((w, new)) =
-                            with_new_deployment_node(ws, &NodePlace::Node(id.to_owned()))
-                    {
-                        edit = Some(Edit::choosing(w, Some(new)));
-                    }
-                    if page_button(ui, "Add Infrastructure Node", false).clicked()
-                        && let Some((w, new)) = with_new_infrastructure_node(ws, id)
-                    {
-                        edit = Some(Edit::choosing(w, Some(new)));
-                    }
-                    let deployable = first_deployable(ws);
-                    if ui
-                        .add_enabled_ui(deployable.is_some(), |ui| {
-                            page_button(ui, "Add Instance", false)
-                        })
-                        .inner
-                        .on_hover_text("Deploy an instance of a container or software system here")
-                        .clicked()
-                        && let Some(of) = deployable
-                        && let Some((w, new)) = with_new_instance(ws, id, &of)
-                    {
-                        edit = Some(Edit::choosing(w, Some(new)));
-                    }
-                }
-                _ => {}
-            });
-        }
-
-        // Its relationships.
-        if let Some(e) = self.relationships_form(ui, id) {
-            edit = Some(e);
-        }
-        edit
-    }
-
-    fn instance_form(
-        &self,
-        ui: &mut Ui,
-        id: &str,
-        entry: &hiero_structurizr::index::ModelEntry,
-    ) -> Option<Edit> {
-        let ws = &self.workspace;
-        let index = index_model(ws);
-        let mut edit = None;
-        let options: Vec<(String, String)> = index
-            .elements()
-            .iter()
-            .filter(|e| {
-                matches!(
-                    e.model_type,
-                    ModelType::Container | ModelType::SoftwareSystem
-                )
-            })
-            .map(|e| {
-                let label = match e.parent_id.as_deref().and_then(|p| index.element(p)) {
-                    Some(system) => format!("{} ({})", e.name, system.name),
-                    None => e.name.clone(),
-                };
-                (e.id.clone(), label)
-            })
-            .collect();
-        if let Some(Some(of)) = select(
-            ui,
-            self.field_id(id, "of"),
-            "Instance of",
-            &entry.instance_of,
-            None,
-            &options,
-        ) {
-            edit = Some(Edit::to(with_instance_of(ws, id, &of)));
-        }
-        if let Some(description) = &entry.description {
-            ui.add_space(8.0);
-            ui.label(description);
-        }
-        // What it's an instance of opens a view of what's in it: that view, to edit.
-        if let Some(choice) = entry
-            .instance_of
-            .as_deref()
-            .and_then(|of| opened_view(ws, of))
-        {
-            ui.add_space(8.0);
-            let label = format!(
-                "{} {} View",
-                if self.viewing { "Open" } else { "Edit" },
-                choice.kind.label()
-            );
-            if page_button(ui, &label, false)
-                .on_hover_text(view_name(ws, &choice))
-                .clicked()
-            {
-                edit = Some(Edit {
-                    show: Some(choice),
-                    ..Edit::to(ws.clone())
-                });
-            }
-        }
-        if let Some(e) = self.relationships_form(ui, id) {
-            edit = Some(e);
-        }
-        edit
-    }
-
     /// An item's Structurizr details: its tags, link, properties, and perspectives, each
     /// property and perspective a row that can be added and removed, as the C4 type's.
     fn details_form(&self, ui: &mut Ui, id: &str, details: &Details) -> Option<Edit> {
@@ -512,297 +246,6 @@ impl ModelEditor {
             with_details(&self.workspace, id, &next),
             format!("{id}:details"),
         ))
-    }
-
-    /// The relationships from `id`, the one chosen as a form, and a way to add one.
-    fn relationships_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
-        let ws = &self.workspace;
-        let index = index_model(ws);
-        let mut edit = None;
-        let own: Vec<&hiero_structurizr::workspace::Relationship> = index
-            .relationships()
-            .iter()
-            .map(|r| &r.relationship)
-            .filter(|r| r.source_id == id || r.destination_id == id)
-            .collect();
-        ui.add_space(12.0);
-        properties_heading(ui, "Relationships");
-        if own.is_empty() {
-            ui.label(RichText::new("None yet.").weak());
-        }
-        let name_of = |e: &str| {
-            index
-                .element(e)
-                .map_or_else(|| e.to_owned(), |x| x.name.clone())
-        };
-        let mut chosen: Option<Option<String>> = None;
-        for r in &own {
-            let (arrow, other) = if r.source_id == id {
-                ("→", name_of(&r.destination_id))
-            } else {
-                ("←", name_of(&r.source_id))
-            };
-            let text = r
-                .description
-                .as_deref()
-                .map(|d| format!(": {d}"))
-                .unwrap_or_default();
-            // One implied by another, or copied onto instances, is changed as that one.
-            let original = hiero_structurizr::model::views::relationship_between(ws, &r.item.id)
-                .unwrap_or_else(|| r.item.id.clone());
-            let implied = if original == r.item.id {
-                ""
-            } else {
-                " (implied)"
-            };
-            let selected = self.selected_relationship.as_deref() == Some(original.as_str());
-            // Choosing one is allowed while viewing, to see it.
-            let response = ui.add_enabled_ui(true, |ui| {
-                ui.selectable_label(selected, format!("{arrow} {other}{text}{implied}"))
-            });
-            if response.inner.clicked() {
-                chosen = Some((!selected).then(|| original.clone()));
-            }
-        }
-        if let Some(choice) = chosen {
-            // Chosen outside the commit, as it changes nothing in the model.
-            ui.ctx()
-                .data_mut(|d| d.insert_temp(self.salt.with("choose-relationship"), choice));
-        }
-        if let Some(rid) = self.selected_relationship.as_deref() {
-            ui.add_space(8.0);
-            egui::Frame::group(ui.style()).show(ui, |ui| {
-                if let Some(e) = self.relationship_form(ui, rid, true) {
-                    edit = Some(e);
-                }
-            });
-        }
-        if !self.viewing {
-            ui.add_space(8.0);
-            let to_id = self.salt.with(("relate-to", id));
-            let options: Vec<(String, String)> = index
-                .elements()
-                .iter()
-                .filter(|e| e.id != id)
-                .filter(|e| {
-                    hiero_structurizr::model::edits::can_relate(
-                        index
-                            .element(id)
-                            .map_or(ModelType::CustomElement, |x| x.model_type),
-                        e.model_type,
-                    )
-                })
-                .map(|e| {
-                    (
-                        e.id.clone(),
-                        format!("{} ({})", e.name, type_label(e.model_type)),
-                    )
-                })
-                .collect();
-            // Kept as it's stored, an Option: read as a String, it would never be found.
-            let mut target: Option<String> =
-                ui.data(|d| d.get_temp::<Option<String>>(to_id)).flatten();
-            if let Some(changed) = select(
-                ui,
-                to_id.with("select"),
-                "Add a relationship to",
-                &target,
-                Some("Choose…"),
-                &options,
-            ) {
-                target = changed;
-                ui.data_mut(|d| d.insert_temp(to_id, target.clone()));
-            }
-            // Always there, and enabled once there's something chosen to relate to.
-            let add = ui
-                .add_enabled_ui(target.is_some(), |ui| {
-                    page_button(ui, "Add Relationship", false)
-                })
-                .inner;
-            if let Some(target) = target
-                && add.clicked()
-            {
-                // Added, the choice goes back to Choose….
-                ui.data_mut(|d| d.remove::<Option<String>>(to_id));
-                match with_new_relationship(ws, id, &target, None) {
-                    Ok((w, _)) => edit = Some(Edit::to(w)),
-                    Err(problem) => {
-                        edit = Some(Edit {
-                            notice: Some(problem),
-                            ..Edit::to(ws.clone())
-                        });
-                    }
-                }
-            }
-        }
-        edit
-    }
-
-    /// An element's look, in its properties under a line: of the workspace's styles, the one
-    /// setting its shape, and the one setting only its colours, each by the tag the element is
-    /// given for it. Choosing one takes off the tag of any other in its group. Nothing shows
-    /// when the workspace has no such styles.
-    fn look_form(&self, ui: &mut Ui, id: &str) -> Option<Edit> {
-        let ws = &self.workspace;
-        let current = element_in(ws, id)?;
-        let mut shapes: Vec<String> = Vec::new();
-        let mut colors: Vec<String> = Vec::new();
-        for style in element_styles(ws) {
-            let group = if style.shape.is_some() {
-                &mut shapes
-            } else if style.background.is_some() || style.color.is_some() || style.stroke.is_some()
-            {
-                &mut colors
-            } else {
-                continue;
-            };
-            if !group.contains(&style.tag) {
-                group.push(style.tag);
-            }
-        }
-        if shapes.is_empty() && colors.is_empty() {
-            return None;
-        }
-        // Under a line, after what's above it.
-        ui.add_space(6.0);
-        ui.separator();
-        ui.add_space(2.0);
-        properties_heading(ui, "Look and Feel");
-        let tags = index_model(ws)
-            .element(id)
-            .map(|e| e.tags.clone())
-            .unwrap_or_default();
-        let chosen = |group: &[String]| tags.iter().rfind(|t| group.contains(t)).cloned();
-        let pick = |group: &[String], next: Option<String>| {
-            let mut labels: Vec<String> = current
-                .details
-                .labels
-                .iter()
-                .filter(|l| !group.contains(l))
-                .cloned()
-                .collect();
-            labels.extend(next);
-            Edit::to(with_details(
-                ws,
-                id,
-                &Details {
-                    labels,
-                    ..current.details.clone()
-                },
-            ))
-        };
-        let mut edit = None;
-        for (label, group) in [("Shape", &shapes), ("Color", &colors)] {
-            if group.is_empty() {
-                continue;
-            }
-            let options: Vec<(String, String)> =
-                group.iter().map(|t| (t.clone(), t.clone())).collect();
-            if let Some(next) = select(
-                ui,
-                self.field_id(id, &format!("look-{label}")),
-                label,
-                &chosen(group),
-                Some("Default"),
-                &options,
-            ) {
-                edit = Some(pick(group, next));
-            }
-        }
-        edit
-    }
-
-    /// A relationship's properties, to change, and a way to delete it.
-    /// A relationship's properties; `header` with its ends and what deletes it at the top, or
-    /// without, under the header the view's sidebar draws.
-    pub(super) fn relationship_form(&self, ui: &mut Ui, rid: &str, header: bool) -> Option<Edit> {
-        let ws = &self.workspace;
-        let current = relationship_in(ws, rid)?;
-        let mut edit = None;
-        if header {
-            let title = relationship_title(&current.source_name, &current.destination_name);
-            if self.viewing {
-                ui.label(RichText::new(title).strong());
-            } else if properties_header(
-                ui,
-                |ui| {
-                    ui.label(RichText::new(&title).strong());
-                },
-                "Delete from Model",
-                "Delete it from the model, and so from every view",
-            ) {
-                let deleted = without_items(ws, &[], &[rid.to_owned()]);
-                let mut e = Edit::to(deleted.workspace.clone());
-                e.notice = Some(deleted.summary());
-                return Some(e);
-            }
-        }
-        let fields = current.fields.clone();
-        let with = |f: RelationshipFields, field: &str| {
-            Edit::typed(
-                with_relationship_fields(ws, rid, &f),
-                format!("{rid}:{field}"),
-            )
-        };
-        let description = fields.description.clone().unwrap_or_default();
-        if let Some(d) = text_field(
-            ui,
-            self.field_id(rid, "description"),
-            "Description",
-            &description,
-            false,
-            |_| Ok(()),
-        ) {
-            edit = Some(with(
-                RelationshipFields {
-                    description: blank_none(&d),
-                    ..fields.clone()
-                },
-                "description",
-            ));
-        }
-        let technology = fields.technology.clone().unwrap_or_default();
-        if let Some(t) = text_field(
-            ui,
-            self.field_id(rid, "technology"),
-            "Technology",
-            &technology,
-            false,
-            |_| Ok(()),
-        ) {
-            edit = Some(with(
-                RelationshipFields {
-                    technology: blank_none(&t),
-                    ..fields.clone()
-                },
-                "technology",
-            ));
-        }
-        let styles = [
-            (InteractionStyle::Synchronous, "Synchronous".to_owned()),
-            (InteractionStyle::Asynchronous, "Asynchronous".to_owned()),
-        ];
-        if let Some(Some(style)) = select(
-            ui,
-            self.field_id(rid, "style"),
-            "Interaction",
-            &Some(fields.interaction_style),
-            None,
-            &styles,
-        ) {
-            edit = Some(Edit::to(with_relationship_fields(
-                ws,
-                rid,
-                &RelationshipFields {
-                    interaction_style: style,
-                    ..fields.clone()
-                },
-            )));
-        }
-        if let Some(e) = self.details_form(ui, rid, &current.details) {
-            edit = Some(e);
-        }
-        edit
     }
 
     /// The relationship chosen in a form this frame, kept apart from the model's changes.

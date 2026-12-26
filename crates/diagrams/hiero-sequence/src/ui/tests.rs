@@ -1,4 +1,5 @@
 use super::*;
+use crate::model::{MessageKind, NotePlacement};
 use hiero_core::model::ElementId;
 use hiero_editor::DiagramEditor;
 

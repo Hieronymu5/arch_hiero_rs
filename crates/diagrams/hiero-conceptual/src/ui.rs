@@ -1,27 +1,28 @@
 //! The conceptual diagram's properties panel and its place in the shared editor.
 
+mod arrow_form;
+
 use egui::Ui;
 use hiero_core::arrow_labels::payload_icon_placement;
 use hiero_core::arrow_style::LinePreview;
-use hiero_core::engine::{Conn, DiagramType, Dir, Engine, Laid, validate_length};
+use hiero_core::engine::{Conn, Dir, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::ArrowText;
-use hiero_core::model::{ArrowPayload, ConnectionId};
+use hiero_core::model::ConnectionId;
 use hiero_core::name_size::font_size_choices;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::formatting::{
     ArrowChoice, ArrowFormatting, ArrowMenu, ElementFormatting, Format,
 };
-use hiero_editor::theme::page_button;
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
-use crate::arrows::{self, offset_at, place_automatically, set_manual_offset, straighten};
+use crate::arrows::{self, offset_at, set_manual_offset};
 use crate::model::{
-    ARROW_LABEL_MAX, ArrowMode, CONNECTOR_MAX, Conceptual, ConceptualArrow, ConceptualKind,
-    DESCRIPTION_MAX, EntityRelation, NamePosition, TRANSFORMATION_MAX,
+    ArrowMode, Conceptual, ConceptualArrow, ConceptualKind, DESCRIPTION_MAX, EntityRelation,
+    NamePosition,
 };
 use crate::rules::{arrow_title, figure_of, joins_entities, normalized_arrow};
 use crate::scene::{drawn_arrows, drawn_rect, scene_of};
@@ -293,10 +294,7 @@ impl DiagramView for Conceptual {
         // size, so it's offered only for a box.
         if kind.has_font_size() && figure_of(&element.el).is_none() {
             let current = element.el.props.font_size_of(kind);
-            let options: Vec<(u32, String)> = font_size_choices(current)
-                .into_iter()
-                .map(|s| (s, format!("{s} px")))
-                .collect();
+            let options = font_sizes(current);
             if let Some(Some(size)) = widgets::select(
                 ui,
                 cx.field_id(element.id(), "font-size"),
@@ -392,155 +390,7 @@ impl DiagramView for Conceptual {
     }
 
     fn arrow_properties(ui: &mut Ui, cx: &mut PropsCx<'_, Self>, connection: &Conn<Self>) {
-        let id = connection.id.clone();
-        let current = connection.props.clone();
-        let mut arrow = current.clone();
-        let mut field: Option<&'static str> = None;
-        let text =
-            |ui: &mut Ui, name: &'static str, label: &str, value: &Option<String>, max: usize| {
-                text_field(
-                    ui,
-                    cx.arrow_field_id(&id, name),
-                    label,
-                    value.as_deref().unwrap_or_default(),
-                    // The text over several lines, as it's drawn.
-                    name == "label",
-                    |t| validate_length(label, t, max),
-                )
-            };
-        if let Some(v) = text(ui, "label", "Text", &current.label, ARROW_LABEL_MAX) {
-            arrow.label = Some(v);
-            field = Some("label");
-        }
-        // A relationship between two entities has its cardinality in place of the rest.
-        if is_relation(cx.eng, connection) {
-            widgets::label(ui, "Relationship", false);
-            ui.horizontal_wrapped(|ui| {
-                for relation in EntityRelation::ALL {
-                    if ui
-                        .radio_value(&mut arrow.entity_relation, relation, relation.label())
-                        .changed()
-                    {
-                        field = Some("entityRelation");
-                    }
-                }
-            });
-            if let Some(field) = field {
-                let arrow = normalized_arrow(arrow);
-                if Conceptual::validate_arrow(&arrow).is_ok() && arrow != current {
-                    let relation_changed = arrow.entity_relation != current.entity_relation;
-                    let (source, target) =
-                        (connection.source_id.clone(), connection.target_id.clone());
-                    let target_id = id.clone();
-                    cx.apply(Some(format!("{id}:{field}")), move |eng| {
-                        eng.set_connection_props(&target_id, arrow.clone());
-                        if relation_changed {
-                            let name = eng.arrow_name(&source, &target);
-                            eng.announcement = format!(
-                                "{name} set to {}.",
-                                arrow.entity_relation.label().to_lowercase()
-                            );
-                        }
-                    });
-                }
-            }
-            cx.routing_field(ui, connection);
-            return;
-        }
-        widgets::label(ui, "Type", false);
-        let mut manual = current.is_manual();
-        ui.horizontal(|ui| {
-            if ui.radio_value(&mut manual, false, "Automated").changed()
-                || ui.radio_value(&mut manual, true, "Manual").changed()
-            {
-                field = Some("mode");
-            }
-        });
-        arrow.mode = manual.then_some(ArrowMode::Manual);
-        if widgets::checkbox(ui, &mut arrow.bidirectional, "Bi-directional").changed() {
-            field = Some("bidirectional");
-        }
-        widgets::label(ui, "Payload", false);
-        ui.horizontal(|ui| {
-            for payload in ArrowPayload::ALL {
-                if ui
-                    .radio_value(&mut arrow.payload, payload, payload.label())
-                    .changed()
-                {
-                    field = Some("payload");
-                }
-            }
-        });
-        if let Some(v) = text(
-            ui,
-            "connector",
-            "Connector",
-            &current.connector,
-            CONNECTOR_MAX,
-        ) {
-            arrow.connector = Some(v);
-            field = Some("connector");
-        }
-        if let Some(v) = text(
-            ui,
-            "transformation",
-            "Transformation",
-            &current.transformation,
-            TRANSFORMATION_MAX,
-        ) {
-            arrow.transformation = Some(v);
-            field = Some("transformation");
-        }
-        if let Some(field) = field {
-            let arrow = normalized_arrow(arrow);
-            if Conceptual::validate_arrow(&arrow).is_ok() && arrow != current {
-                let mode_changed = arrow.is_manual() != current.is_manual();
-                let direction_changed = arrow.bidirectional != current.bidirectional;
-                let payload_changed = arrow.payload != current.payload;
-                let (source, target) = (connection.source_id.clone(), connection.target_id.clone());
-                let target_id = id.clone();
-                cx.apply(Some(format!("{id}:{field}")), move |eng| {
-                    eng.set_connection_props(&target_id, arrow.clone());
-                    let name = eng.arrow_name(&source, &target);
-                    if mode_changed {
-                        let mode = if arrow.is_manual() {
-                            "manual"
-                        } else {
-                            "automated"
-                        };
-                        eng.announcement = format!("{name} set to {mode}.");
-                    } else if direction_changed {
-                        let way = if arrow.bidirectional {
-                            "bi-directional"
-                        } else {
-                            "one way"
-                        };
-                        eng.announcement = format!("{name} set to {way}.");
-                    } else if payload_changed {
-                        eng.announcement = if arrow.payload.is_none() {
-                            format!("{name} carries nothing shown.")
-                        } else {
-                            format!("{name} set to carry {}.", arrow.payload.spoken())
-                        };
-                    }
-                });
-            }
-        }
-        cx.routing_field(ui, connection);
-        ui.add_space(6.0);
-        let straightenable = arrows::range_for(cx.eng, &id).is_some();
-        ui.horizontal(|ui| {
-            if straightenable && page_button(ui, "Straighten", false).clicked() {
-                let id = id.clone();
-                cx.apply(None, move |eng| straighten(eng, &id));
-            }
-            if current.manual_offset.is_some()
-                && page_button(ui, "Place automatically", false).clicked()
-            {
-                let id = id.clone();
-                cx.apply(None, move |eng| place_automatically(eng, &id));
-            }
-        });
+        arrow_form::arrow_properties(ui, cx, connection);
     }
 
     fn arrow_title(

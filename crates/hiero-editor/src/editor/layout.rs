@@ -5,6 +5,27 @@ use super::{
     lock_button, panels, set_panels, sidebar_content,
 };
 
+/// How far the panels' content is in from the window's edge: the editor reaches the edges, past
+/// the page's 8pt margin, and content lines up with the logo, that margin and `CONTENT_INSET` in.
+const INSET: i8 = crate::theme::CONTENT_INSET + 8;
+
+/// The panels' width while editing: wide enough for the properties, as the prototype's 18rem.
+const SIDEBAR_WIDTH: f32 = 290.0;
+
+/// The width of the tags or scenes while viewing: just wide enough for the longest name, "Load
+/// Balancer".
+const ELEMENTS_WIDTH: u16 = 149;
+
+/// A panel's frame, with its content `left` and `right` in from its sides.
+fn panel_frame(ui: &Ui, left: i8, right: i8) -> egui::Frame {
+    egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
+        left,
+        right,
+        top: 2,
+        bottom: 2,
+    })
+}
+
 impl<T: DiagramView> Editor<T> {
     /// As [`Editor::ui`]; when the page shows the properties itself (see
     /// [`Editor::set_properties_panel`]) and the Properties tab is showing, where on the sidebar
@@ -15,134 +36,142 @@ impl<T: DiagramView> Editor<T> {
             self.palette_keys(ui);
             self.follow_side_tab(panels.locked);
         }
-        let mut slot = None;
-        // The editor reaches the window's edges, past the page's 8pt margin. Content lines up
-        // with the logo, that margin and CONTENT_INSET in from the edge.
-        let inset = crate::theme::CONTENT_INSET + 8;
         if self.show_help {
-            egui::Frame::new()
-                .inner_margin(egui::Margin {
-                    left: inset,
-                    ..Default::default()
-                })
-                .show(ui, |ui| {
-                    egui::Frame::group(ui.style()).show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.label(if self.viewing { VIEW_HELP } else { T::HELP });
-                    });
-                });
-            ui.add_space(4.0);
+            self.help_ui(ui);
         }
-        let palette_frame = egui::Frame::side_top_panel(ui.style()).inner_margin(egui::Margin {
-            left: inset,
-            right: inset,
-            top: 2,
-            bottom: 2,
-        });
-        // The bar is just wide enough for the longest name, "Load Balancer". Its id carries
-        // the default width, so a width saved before the default changed is dropped, and a
-        // second part, so the widths the scene buttons once pushed it to are dropped too.
-        const ELEMENTS_WIDTH: u16 = 149;
-        // While viewing, the canvas has the whole width, but for the tags or scenes when the
-        // diagram has some.
         let perspectives = self.perspective_names();
         if !perspectives.contains(&self.perspective.clone().unwrap_or_default()) {
             self.perspective = None;
         }
-        // While editing, wide enough for the properties, as the prototype's 18rem.
-        const SIDEBAR_WIDTH: f32 = 290.0;
+        let mut slot = None;
         if !self.viewing {
-            // No margin on the right: what scrolls keeps it inside, so its scroll bar runs at
-            // the panel's edge rather than over the fields.
-            let sidebar_frame = palette_frame.inner_margin(egui::Margin {
-                left: inset,
-                right: 0,
-                top: 2,
-                bottom: 2,
-            });
-            let docked = panels.docked;
-            egui::Panel::left(self.salt.with("sidebar"))
-                .frame(sidebar_frame)
-                .resizable(true)
-                .default_size(SIDEBAR_WIDTH)
-                .size_range(220.0..=480.0)
-                .show(ui, |ui| {
-                    // The panel keeps the width of what's in it, and the tabs are only as wide
-                    // as their names: filled, so it keeps its own.
-                    ui.set_min_width(ui.available_width());
-                    ui.add_space(4.0);
-                    // Docked, the Properties have a panel of their own, and this one no tabs.
-                    if docked {
-                        self.elements_ui(ui);
-                        return;
-                    }
-                    // As the tabs of a page's bar, such as a C4 model's Views and Properties.
-                    // With the padlock that keeps the tab chosen at their right.
-                    sidebar_content(ui, |ui| {
-                        ui.horizontal(|ui| {
-                            for (tab, label) in [
-                                (SideTab::Elements, "Elements"),
-                                (SideTab::Properties, "Properties"),
-                            ] {
-                                if crate::theme::bar_tab(ui, label, self.side_tab == tab).clicked()
-                                {
-                                    self.side_tab = tab;
-                                }
-                            }
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    if lock_button(ui, panels.locked).clicked() {
-                                        set_panels(
-                                            ui.ctx(),
-                                            Panels {
-                                                locked: !panels.locked,
-                                                ..panels
-                                            },
-                                        );
-                                    }
-                                },
-                            );
-                        })
-                    });
-                    ui.add_space(10.0);
-                    match self.side_tab {
-                        SideTab::Elements => self.elements_ui(ui),
-                        SideTab::Properties => slot = self.properties_ui(ui),
-                    }
-                });
-            if docked {
-                // On the right, as wide as the sidebar, its content in from the canvas by a
-                // little and from the window's edge as the sidebar's is.
-                let properties_frame = sidebar_frame.inner_margin(egui::Margin {
-                    left: 8,
-                    right: 0,
-                    top: 2,
-                    bottom: 2,
-                });
-                egui::Panel::right(self.salt.with("properties"))
-                    .frame(properties_frame)
-                    .resizable(true)
-                    .default_size(SIDEBAR_WIDTH)
-                    .size_range(220.0..=480.0)
-                    .show(ui, |ui| {
-                        ui.set_min_width(ui.available_width());
-                        ui.add_space(4.0);
-                        slot = self.properties_ui(ui);
-                    });
+            slot = self.sidebar_ui(ui, panels);
+            if panels.docked {
+                slot = self.docked_properties_ui(ui);
             }
         } else if self.tag.has_any() {
-            egui::Panel::left(self.salt.with(("elements", ELEMENTS_WIDTH, 2)))
-                .frame(palette_frame)
-                .resizable(true)
-                .default_size(f32::from(ELEMENTS_WIDTH))
-                .size_range(134.0..=360.0)
-                .show(ui, |ui| {
-                    egui::ScrollArea::vertical()
-                        .auto_shrink(false)
-                        .show(ui, |ui| self.tags_ui(ui));
-                });
+            self.viewed_tags_ui(ui);
         }
+        self.canvas_panel(ui);
+        // Something selected on the canvas shows its properties on the next frame.
+        if !self.viewing && self.properties_target() != self.side_target {
+            ui.ctx().request_repaint();
+        }
+        slot
+    }
+
+    /// The help, across the top.
+    fn help_ui(&self, ui: &mut Ui) {
+        egui::Frame::new()
+            .inner_margin(egui::Margin {
+                left: INSET,
+                ..Default::default()
+            })
+            .show(ui, |ui| {
+                egui::Frame::group(ui.style()).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.label(if self.viewing { VIEW_HELP } else { T::HELP });
+                });
+            });
+        ui.add_space(4.0);
+    }
+
+    /// The sidebar while editing: the Elements and Properties on tabs, or, docked, only the
+    /// Elements, as the Properties have a panel of their own. Returns where the page is to draw
+    /// the properties, as [`Editor::ui_beside`] does.
+    fn sidebar_ui(&mut self, ui: &mut Ui, panels: Panels) -> Option<egui::Rect> {
+        let mut slot = None;
+        // No margin on the right: what scrolls keeps it inside, so its scroll bar runs at the
+        // panel's edge rather than over the fields.
+        egui::Panel::left(self.salt.with("sidebar"))
+            .frame(panel_frame(ui, INSET, 0))
+            .resizable(true)
+            .default_size(SIDEBAR_WIDTH)
+            .size_range(220.0..=480.0)
+            .show(ui, |ui| {
+                // The panel keeps the width of what's in it, and the tabs are only as wide as
+                // their names: filled, so it keeps its own.
+                ui.set_min_width(ui.available_width());
+                ui.add_space(4.0);
+                if panels.docked {
+                    self.elements_ui(ui);
+                    return;
+                }
+                self.side_tabs(ui, panels);
+                ui.add_space(10.0);
+                match self.side_tab {
+                    SideTab::Elements => self.elements_ui(ui),
+                    SideTab::Properties => slot = self.properties_ui(ui),
+                }
+            });
+        slot
+    }
+
+    /// The sidebar's tabs, as those of a page's bar, such as a C4 model's Views and Properties,
+    /// with the padlock that keeps the tab chosen at their right.
+    fn side_tabs(&mut self, ui: &mut Ui, panels: Panels) {
+        sidebar_content(ui, |ui| {
+            ui.horizontal(|ui| {
+                for (tab, label) in [
+                    (SideTab::Elements, "Elements"),
+                    (SideTab::Properties, "Properties"),
+                ] {
+                    if crate::theme::bar_tab(ui, label, self.side_tab == tab).clicked() {
+                        self.side_tab = tab;
+                    }
+                }
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if lock_button(ui, panels.locked).clicked() {
+                        set_panels(
+                            ui.ctx(),
+                            Panels {
+                                locked: !panels.locked,
+                                ..panels
+                            },
+                        );
+                    }
+                });
+            })
+        });
+    }
+
+    /// The Properties docked on the right, as wide as the sidebar, their content in from the
+    /// canvas by a little and from the window's edge as the sidebar's is. Returns as
+    /// [`Editor::sidebar_ui`] does.
+    fn docked_properties_ui(&mut self, ui: &mut Ui) -> Option<egui::Rect> {
+        egui::Panel::right(self.salt.with("properties"))
+            .frame(panel_frame(ui, 8, 0))
+            .resizable(true)
+            .default_size(SIDEBAR_WIDTH)
+            .size_range(220.0..=480.0)
+            .show(ui, |ui| {
+                ui.set_min_width(ui.available_width());
+                ui.add_space(4.0);
+                self.properties_ui(ui)
+            })
+            .inner
+    }
+
+    /// The tags or scenes while viewing a diagram with some; without, the canvas has the whole
+    /// width.
+    fn viewed_tags_ui(&mut self, ui: &mut Ui) {
+        // Its id carries the default width, so a width saved before the default changed is
+        // dropped, and a second part, so the widths the scene buttons once pushed it to are
+        // dropped too.
+        egui::Panel::left(self.salt.with(("elements", ELEMENTS_WIDTH, 2)))
+            .frame(panel_frame(ui, INSET, INSET))
+            .resizable(true)
+            .default_size(f32::from(ELEMENTS_WIDTH))
+            .size_range(134.0..=360.0)
+            .show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .auto_shrink(false)
+                    .show(ui, |ui| self.tags_ui(ui));
+            });
+    }
+
+    /// The canvas, in the room left, with what screen readers hear of each change.
+    fn canvas_panel(&mut self, ui: &mut Ui) {
         egui::CentralPanel::no_frame().show(ui, |ui| {
             let rect = ui.available_rect_before_wrap();
             self.follow_viewport(rect);
@@ -160,11 +189,6 @@ impl<T: DiagramView> Editor<T> {
                 node.set_label(text);
             });
         });
-        // Something selected on the canvas shows its properties on the next frame.
-        if !self.viewing && self.properties_target() != self.side_target {
-            ui.ctx().request_repaint();
-        }
-        slot
     }
 
     /// The palette, and the tags, scrolling.

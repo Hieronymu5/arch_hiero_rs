@@ -1,14 +1,10 @@
 # Functions that were over 150 lines when scripts/file-sizes.py began checking them, and so may
 # stay so. Don't add to this list: split the function. `python3 -I scripts/file-sizes.py --prune`
 # drops those that no longer need it.
-crates/diagrams/hiero-c4/src/ui.rs element_properties
 crates/diagrams/hiero-conceptual/src/scene.rs drawn_arrows
-crates/diagrams/hiero-conceptual/src/ui.rs arrow_properties
 crates/diagrams/hiero-deployed/src/drawio.rs component_cells
-crates/diagrams/hiero-deployed/src/ui.rs element_properties
 crates/diagrams/hiero-sequence/src/drawio.rs to_drawio
 crates/diagrams/hiero-sequence/src/dsl/parse.rs parse_dsl
-crates/hiero-app/src/c4_model/forms.rs element_form
 crates/hiero-core/src/archimate/icons.rs parts
 crates/hiero-core/src/archimate/symbols.rs symbol_parts
 crates/hiero-core/src/auto_layout.rs lay_out_group
@@ -19,13 +15,6 @@ crates/hiero-core/src/export/svg.rs write_node
 crates/hiero-core/src/file_check/fields.rs field
 crates/hiero-core/src/look/arrows.rs draw_arrows
 crates/hiero-core/src/routing.rs route_connections_centred
-crates/hiero-editor/src/editor/keyboard.rs keyboard_input
-crates/hiero-editor/src/editor/layout.rs ui_beside
-crates/hiero-editor/src/editor/palette_panel.rs palette_ui
-crates/hiero-editor/src/editor/properties.rs properties_body
-crates/hiero-editor/src/editor/tags/panel.rs tag_list_ui
-crates/hiero-editor/src/theme/widgets.rs outlined_button_with
-crates/hiero-editor/src/widgets/perspectives_field.rs perspectives_field
 crates/hiero-registry/src/archimate_xml.rs build_diagram
 crates/hiero-registry/src/c4_model/view.rs model_view
 crates/hiero-registry/src/structurizr_export/model.rs resolve

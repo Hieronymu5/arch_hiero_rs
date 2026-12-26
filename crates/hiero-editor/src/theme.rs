@@ -569,12 +569,16 @@ pub fn install_text_colors(ctx: &egui::Context) {
     }
 }
 
+mod buttons;
 mod widgets;
+pub use buttons::{
+    ButtonIcon, PAGE_BUTTON_FONT_SIZE, accent_button, danger_button, icon_button, page_button,
+    page_button_height, row_button,
+};
 pub use widgets::{
-    ButtonIcon, DOWNLOAD_ICON, PAGE_BUTTON_FONT_SIZE, accent_button, bar_tab, choice_button,
-    choice_tab, copy_button, copy_icon, danger_button, download_icon, element_button, field_label,
-    form_style, icon_button, page_button, page_button_height, palette_button,
-    palette_button_with_room, palette_group_button, row_button, tag_icon,
+    DOWNLOAD_ICON, bar_tab, choice_button, choice_tab, copy_button, copy_icon, download_icon,
+    element_button, field_label, form_style, palette_button, palette_button_with_room,
+    palette_group_button, tag_icon,
 };
 
 #[cfg(test)]

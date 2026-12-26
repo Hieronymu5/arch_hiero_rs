@@ -10,8 +10,6 @@ crates/diagrams/hiero-flowchart/src/lanes.rs
 crates/diagrams/hiero-flowchart/src/rules.rs
 crates/diagrams/hiero-physical/src/rules.rs
 crates/diagrams/hiero-sequence/src/timeline.rs
-crates/diagrams/hiero-sequence/src/ui.rs
-crates/hiero-app/src/c4_model/forms.rs
 crates/hiero-core/src/archimate/symbols.rs
 crates/hiero-core/src/arrow_jumps.rs
 crates/hiero-core/src/auto_layout.rs
@@ -25,7 +23,6 @@ crates/hiero-core/src/routing.rs
 crates/hiero-editor/src/editor.rs
 crates/hiero-editor/src/editor/inline.rs
 crates/hiero-editor/src/editor/tags.rs
-crates/hiero-editor/src/theme/widgets.rs
 crates/hiero-registry/src/archimate_xml.rs
 crates/hiero-registry/src/lib.rs
 crates/hiero-registry/src/structurizr_export.rs

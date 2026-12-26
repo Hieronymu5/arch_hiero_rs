@@ -27,6 +27,7 @@ impl<T: DiagramView> Editor<T> {
         order
     }
 
+    /// Does what each key pressed on the canvas does.
     pub(super) fn keyboard_input(&mut self, ui: &mut Ui, rect: egui::Rect) {
         let events = ui.input(|i| i.events.clone());
         for event in events {
@@ -39,21 +40,9 @@ impl<T: DiagramView> Editor<T> {
             else {
                 continue;
             };
-            // While a tag is applied, Enter or Space puts the focused element in it or takes it
-            // out, and Escape stops applying it.
-            if self.tag.applying.is_some() && !self.viewing {
-                if key == Key::Escape {
-                    self.apply_tag(None);
-                    continue;
-                }
-                if matches!(key, Key::Enter | Key::Space)
-                    && let Focus::Element(id) = self.focus.clone()
-                {
-                    self.toggle_in_applying(&id);
-                    continue;
-                }
+            if self.applying_key(key) {
+                continue;
             }
-            let shift = modifiers.shift;
             let dir = match key {
                 Key::ArrowLeft => Some(Dir::Left),
                 Key::ArrowRight => Some(Dir::Right),
@@ -62,123 +51,153 @@ impl<T: DiagramView> Editor<T> {
                 _ => None,
             };
             if let Some(dir) = dir {
-                if self.viewing {
-                    self.scroll_key(dir, shift, rect);
-                    continue;
-                }
-                if let Focus::End(id, end) = self.focus.clone()
-                    && self.eng.selected_connection.as_ref() == Some(&id)
-                {
-                    let step = if matches!(dir, Dir::Right | Dir::Down) {
-                        1
-                    } else {
-                        -1
-                    };
-                    if let Some(next) = self.eng.next_reconnect_target(&id, end, step) {
-                        self.act(None, |eng| {
-                            eng.reconnect(&id, end, &next);
-                        });
-                    }
-                    continue;
-                }
-                if self.eng.selected_connection.is_some() {
-                    let mut used = false;
-                    self.act(None, |eng| used = T::connection_key(eng, dir, shift));
-                    if used {
-                        continue;
-                    }
-                }
-                match self.focus.clone() {
-                    Focus::Element(id) if self.eng.element(&id).is_some() => {
-                        if !self.eng.is_selected(&id) {
-                            self.eng.select(&id);
-                        }
-                        self.act(None, |eng| eng.arrow_key(&id, dir, shift));
-                    }
-                    Focus::Handle(id, corner) if self.eng.element(&id).is_some() => {
-                        self.act(None, |eng| eng.resize_key(&id, corner, dir, shift));
-                    }
-                    _ => self.scroll_key(dir, shift, rect),
-                }
-                continue;
+                self.direction_key(dir, modifiers.shift, rect);
+            } else if !self.viewing {
+                self.edit_key(key, modifiers, rect);
             }
-            if self.viewing {
-                continue;
+        }
+    }
+
+    /// While a tag is applied, Enter or Space puts the focused element in it or takes it out,
+    /// and Escape stops applying it. Returns whether the key was one of these.
+    fn applying_key(&mut self, key: Key) -> bool {
+        if self.tag.applying.is_none() || self.viewing {
+            return false;
+        }
+        if key == Key::Escape {
+            self.apply_tag(None);
+            return true;
+        }
+        if matches!(key, Key::Enter | Key::Space)
+            && let Focus::Element(id) = self.focus.clone()
+        {
+            self.toggle_in_applying(&id);
+            return true;
+        }
+        false
+    }
+
+    /// An arrow key: moves the selected arrow's end onto another element, or the arrow, or the
+    /// focused element or handle, and otherwise the canvas, as it always does while viewing.
+    fn direction_key(&mut self, dir: Dir, shift: bool, rect: egui::Rect) {
+        if self.viewing {
+            self.scroll_key(dir, shift, rect);
+            return;
+        }
+        if let Focus::End(id, end) = self.focus.clone()
+            && self.eng.selected_connection.as_ref() == Some(&id)
+        {
+            let step = if matches!(dir, Dir::Right | Dir::Down) {
+                1
+            } else {
+                -1
+            };
+            if let Some(next) = self.eng.next_reconnect_target(&id, end, step) {
+                self.act(None, |eng| {
+                    eng.reconnect(&id, end, &next);
+                });
             }
-            match key {
-                Key::Tab => {
-                    let order = self.focus_order();
-                    if order.is_empty() {
-                        continue;
-                    }
-                    let current = order.iter().position(|f| *f == self.focus);
-                    let next = match (current, shift) {
-                        (None, false) => 0,
-                        (None, true) => order.len() - 1,
-                        (Some(i), false) => (i + 1) % order.len(),
-                        (Some(i), true) => (i + order.len() - 1) % order.len(),
-                    };
-                    self.focus = order[next].clone();
-                    // Focusing an element selects just it, unless it's already selected.
-                    if let Focus::Element(id) = &self.focus
-                        && !self.eng.is_selected(id)
-                    {
-                        let before = self.eng.selection.clone();
-                        self.eng.select(id);
-                        self.selection_before_focus = Some(before);
-                    }
-                    if let Some(element) = self.focused_element() {
-                        self.eng.announcement = self.eng.accessible_label(&element);
-                        self.reveal(element.rect, rect);
-                    }
-                    if let Focus::End(id, end) = &self.focus
-                        && let Some(connection) = self.eng.connection(id)
-                    {
-                        self.eng.announcement = format!(
-                            "{} of {}. Press arrow keys to move it onto another element.",
-                            match end {
-                                ArrowEnd::Source => "Start",
-                                ArrowEnd::Target => "End",
-                            },
-                            self.eng.connection_name(connection)
-                        );
-                    }
+            return;
+        }
+        if self.eng.selected_connection.is_some() {
+            let mut used = false;
+            self.act(None, |eng| used = T::connection_key(eng, dir, shift));
+            if used {
+                return;
+            }
+        }
+        match self.focus.clone() {
+            Focus::Element(id) if self.eng.element(&id).is_some() => {
+                if !self.eng.is_selected(&id) {
+                    self.eng.select(&id);
                 }
-                Key::Space if shift || modifiers.command || modifiers.ctrl => {
-                    if let Focus::Element(id) = self.focus.clone() {
-                        let base = self.selection_before_focus.take();
-                        self.eng.toggle_selected(&id, base);
-                    }
+                self.act(None, |eng| eng.arrow_key(&id, dir, shift));
+            }
+            Focus::Handle(id, corner) if self.eng.element(&id).is_some() => {
+                self.act(None, |eng| eng.resize_key(&id, corner, dir, shift));
+            }
+            _ => self.scroll_key(dir, shift, rect),
+        }
+    }
+
+    /// Any other key while editing: moves the focus, or selects, renames, or removes.
+    fn edit_key(&mut self, key: Key, modifiers: egui::Modifiers, rect: egui::Rect) {
+        match key {
+            Key::Tab => self.tab_key(modifiers.shift, rect),
+            Key::Space if modifiers.shift || modifiers.command || modifiers.ctrl => {
+                if let Focus::Element(id) = self.focus.clone() {
+                    let base = self.selection_before_focus.take();
+                    self.eng.toggle_selected(&id, base);
                 }
-                // F2 types a new name in place, as double-clicking does.
-                Key::F2 => {
-                    if let Focus::Element(id) = self.focus.clone() {
-                        self.start_name_edit(&id, None);
-                    }
+            }
+            // F2 types a new name in place, as double-clicking does.
+            Key::F2 => {
+                if let Focus::Element(id) = self.focus.clone() {
+                    self.start_name_edit(&id, None);
                 }
-                Key::Enter => {
-                    if let Focus::Element(id) = self.focus.clone() {
-                        // Selecting it alone shows its properties; its name is focused then.
-                        self.eng.select(&id);
-                        self.focus_name = true;
-                        self.side_tab = SideTab::Properties;
-                        self.side_target = self.properties_target();
-                    }
+            }
+            Key::Enter => {
+                if let Focus::Element(id) = self.focus.clone() {
+                    // Selecting it alone shows its properties; its name is focused then.
+                    self.eng.select(&id);
+                    self.focus_name = true;
+                    self.side_tab = SideTab::Properties;
+                    self.side_target = self.properties_target();
                 }
-                Key::Escape => {
-                    self.eng.clear_selection();
-                }
-                Key::Delete | Key::Backspace => {
-                    self.act(None, |eng| {
-                        eng.delete_selection();
-                    });
-                    if self.eng.element_exists_focus(&self.focus) {
-                        continue;
-                    }
+            }
+            Key::Escape => {
+                self.eng.clear_selection();
+            }
+            Key::Delete | Key::Backspace => {
+                self.act(None, |eng| {
+                    eng.delete_selection();
+                });
+                if !self.eng.element_exists_focus(&self.focus) {
                     self.focus = Focus::Canvas;
                 }
-                _ => {}
             }
+            _ => {}
+        }
+    }
+
+    /// Tab: moves the focus to the next of [`Editor::focus_order`], or `back` to the one before,
+    /// shows it, and says what it is.
+    fn tab_key(&mut self, back: bool, rect: egui::Rect) {
+        let order = self.focus_order();
+        if order.is_empty() {
+            return;
+        }
+        let current = order.iter().position(|f| *f == self.focus);
+        let next = match (current, back) {
+            (None, false) => 0,
+            (None, true) => order.len() - 1,
+            (Some(i), false) => (i + 1) % order.len(),
+            (Some(i), true) => (i + order.len() - 1) % order.len(),
+        };
+        self.focus = order[next].clone();
+        // Focusing an element selects just it, unless it's already selected.
+        if let Focus::Element(id) = &self.focus
+            && !self.eng.is_selected(id)
+        {
+            let before = self.eng.selection.clone();
+            self.eng.select(id);
+            self.selection_before_focus = Some(before);
+        }
+        if let Some(element) = self.focused_element() {
+            self.eng.announcement = self.eng.accessible_label(&element);
+            self.reveal(element.rect, rect);
+        }
+        if let Focus::End(id, end) = &self.focus
+            && let Some(connection) = self.eng.connection(id)
+        {
+            self.eng.announcement = format!(
+                "{} of {}. Press arrow keys to move it onto another element.",
+                match end {
+                    ArrowEnd::Source => "Start",
+                    ArrowEnd::Target => "End",
+                },
+                self.eng.connection_name(connection)
+            );
         }
     }
 

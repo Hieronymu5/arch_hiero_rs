@@ -27,81 +27,10 @@ pub fn perspectives_field(
     }
     let mut perspectives = current.to_vec();
     let mut remove = None;
-    for (i, perspective) in current.iter().enumerate() {
-        let row = id.with(i);
+    for i in 0..current.len() {
         ui.group(|ui| {
-            let others = |name: &str| {
-                current
-                    .iter()
-                    .enumerate()
-                    .any(|(j, p)| j != i && p.name.trim().eq_ignore_ascii_case(name.trim()))
-            };
-            if let Some(name) = text_field(
-                ui,
-                row.with("name"),
-                "Name",
-                &perspective.name,
-                false,
-                |n| {
-                    if others(n) {
-                        Err(format!("The perspective “{}” is there twice.", n.trim()))
-                    } else {
-                        Ok(())
-                    }
-                },
-            ) && !name.trim().is_empty()
-            {
-                perspectives[i].name = name;
-                result = Some(perspectives.clone());
-            }
-            if ui
-                .data(|d| d.get_temp::<String>(row.with("name")))
-                .is_some_and(|n| n.trim().is_empty())
-            {
-                ui.label(
-                    RichText::new("Without a name, it keeps its last one.")
-                        .weak()
-                        .small(),
-                );
-            }
-            for (key, label, value) in [
-                ("description", "Description", &perspective.description),
-                ("value", "Value", &perspective.value),
-            ]
-            .into_iter()
-            .filter(|(key, ..)| structurizr || *key == "value")
-            {
-                if let Some(text) = text_field(
-                    ui,
-                    row.with(key),
-                    label,
-                    value.as_deref().unwrap_or_default(),
-                    false,
-                    |_| Ok(()),
-                ) {
-                    let text = Some(text).filter(|t| !t.trim().is_empty());
-                    if key == "description" {
-                        perspectives[i].description = text;
-                    } else {
-                        perspectives[i].value = text;
-                    }
-                    result = Some(perspectives.clone());
-                }
-            }
-            if structurizr
-                && let Some(url) = text_field(
-                    ui,
-                    row.with("url"),
-                    "Link",
-                    perspective.url.as_deref().unwrap_or_default(),
-                    false,
-                    validate_url,
-                )
-            {
-                perspectives[i].url = Some(url).filter(|u| !u.trim().is_empty());
-                result = Some(perspectives.clone());
-            }
-            if !structurizr && badge_style(ui, row, &mut perspectives[i]) {
+            if let Some(changed) = perspective_fields(ui, id.with(i), current, i, structurizr) {
+                perspectives[i] = changed;
                 result = Some(perspectives.clone());
             }
             if ui.link("Remove").clicked() {
@@ -120,70 +49,8 @@ pub fn perspectives_field(
     if let Some(draft) = &mut pending {
         let mut done = false;
         ui.group(|ui| {
-            let mut focused = false;
-            let mut left = false;
-            for (label, text) in [
-                ("Name", &mut draft.name),
-                ("Description", draft.description.get_or_insert_default()),
-                ("Value", draft.value.get_or_insert_default()),
-                ("Link", draft.url.get_or_insert_default()),
-            ]
-            .into_iter()
-            .filter(|(label, _)| structurizr || matches!(*label, "Name" | "Value"))
-            {
-                self::label(ui, label, false);
-                let field = ui.add(
-                    egui::TextEdit::singleline(text)
-                        .id(id.with(("new", label)))
-                        .desired_width(f32::INFINITY),
-                );
-                field.widget_info(|| {
-                    egui::WidgetInfo::labeled(
-                        egui::Role::TextInput,
-                        true,
-                        format!("New perspective’s {}", label.to_lowercase()),
-                    )
-                });
-                focused |= field.has_focus();
-                left |= field.lost_focus();
-            }
-            if !structurizr {
-                badge_style(ui, id.with("new"), draft);
-            }
-            let name = draft.name.trim().to_owned();
-            let taken = perspectives
-                .iter()
-                .any(|p| p.name.trim().eq_ignore_ascii_case(&name));
-            let link = draft.url.clone().unwrap_or_default();
-            let problem = if taken {
-                Some(format!("The perspective “{name}” is there already."))
-            } else {
-                validate_url(&link).err()
-            };
-            match &problem {
-                Some(problem) => {
-                    ui.label(RichText::new(problem).color(error_color(ui)).small());
-                }
-                None if name.is_empty() => {
-                    ui.label(RichText::new("Kept once it has a name.").weak().small());
-                }
-                None => {}
-            }
-            if left && !focused && !name.is_empty() && problem.is_none() {
-                let kept = |t: &Option<String>| {
-                    t.as_deref()
-                        .map(str::trim)
-                        .filter(|t| !t.is_empty())
-                        .map(str::to_owned)
-                };
-                perspectives.push(Perspective {
-                    name,
-                    description: kept(&draft.description),
-                    value: kept(&draft.value),
-                    url: kept(&draft.url),
-                    color: draft.color,
-                    dashed: draft.dashed,
-                });
+            if let Some(new) = new_perspective(ui, id, draft, &perspectives, structurizr) {
+                perspectives.push(new);
                 result = Some(perspectives.clone());
                 done = true;
             }
@@ -205,6 +72,172 @@ pub fn perspectives_field(
         None => d.remove::<Perspective>(adding),
     });
     result
+}
+
+/// The fields of the perspective at `i` of `current`, kept under `row`. Returns it changed, when
+/// something was typed that can be kept.
+fn perspective_fields(
+    ui: &mut Ui,
+    row: Id,
+    current: &[Perspective],
+    i: usize,
+    structurizr: bool,
+) -> Option<Perspective> {
+    let perspective = &current[i];
+    let mut next = perspective.clone();
+    let mut changed = false;
+    let others = |name: &str| {
+        current
+            .iter()
+            .enumerate()
+            .any(|(j, p)| j != i && p.name.trim().eq_ignore_ascii_case(name.trim()))
+    };
+    if let Some(name) = text_field(
+        ui,
+        row.with("name"),
+        "Name",
+        &perspective.name,
+        false,
+        |n| {
+            if others(n) {
+                Err(format!("The perspective “{}” is there twice.", n.trim()))
+            } else {
+                Ok(())
+            }
+        },
+    ) && !name.trim().is_empty()
+    {
+        next.name = name;
+        changed = true;
+    }
+    if ui
+        .data(|d| d.get_temp::<String>(row.with("name")))
+        .is_some_and(|n| n.trim().is_empty())
+    {
+        ui.label(
+            RichText::new("Without a name, it keeps its last one.")
+                .weak()
+                .small(),
+        );
+    }
+    for (key, label, value) in [
+        ("description", "Description", &perspective.description),
+        ("value", "Value", &perspective.value),
+    ]
+    .into_iter()
+    .filter(|(key, ..)| structurizr || *key == "value")
+    {
+        if let Some(text) = text_field(
+            ui,
+            row.with(key),
+            label,
+            value.as_deref().unwrap_or_default(),
+            false,
+            |_| Ok(()),
+        ) {
+            let text = Some(text).filter(|t| !t.trim().is_empty());
+            if key == "description" {
+                next.description = text;
+            } else {
+                next.value = text;
+            }
+            changed = true;
+        }
+    }
+    if structurizr
+        && let Some(url) = text_field(
+            ui,
+            row.with("url"),
+            "Link",
+            perspective.url.as_deref().unwrap_or_default(),
+            false,
+            validate_url,
+        )
+    {
+        next.url = Some(url).filter(|u| !u.trim().is_empty());
+        changed = true;
+    }
+    if !structurizr && badge_style(ui, row, &mut next) {
+        changed = true;
+    }
+    changed.then_some(next)
+}
+
+/// The fields of a perspective being added, typed into `draft`. Returns it once they're left
+/// with a name none of `perspectives` has.
+fn new_perspective(
+    ui: &mut Ui,
+    id: Id,
+    draft: &mut Perspective,
+    perspectives: &[Perspective],
+    structurizr: bool,
+) -> Option<Perspective> {
+    let mut focused = false;
+    let mut left = false;
+    for (label, text) in [
+        ("Name", &mut draft.name),
+        ("Description", draft.description.get_or_insert_default()),
+        ("Value", draft.value.get_or_insert_default()),
+        ("Link", draft.url.get_or_insert_default()),
+    ]
+    .into_iter()
+    .filter(|(label, _)| structurizr || matches!(*label, "Name" | "Value"))
+    {
+        self::label(ui, label, false);
+        let field = ui.add(
+            egui::TextEdit::singleline(text)
+                .id(id.with(("new", label)))
+                .desired_width(f32::INFINITY),
+        );
+        field.widget_info(|| {
+            egui::WidgetInfo::labeled(
+                egui::Role::TextInput,
+                true,
+                format!("New perspective’s {}", label.to_lowercase()),
+            )
+        });
+        focused |= field.has_focus();
+        left |= field.lost_focus();
+    }
+    if !structurizr {
+        badge_style(ui, id.with("new"), draft);
+    }
+    let name = draft.name.trim().to_owned();
+    let taken = perspectives
+        .iter()
+        .any(|p| p.name.trim().eq_ignore_ascii_case(&name));
+    let link = draft.url.clone().unwrap_or_default();
+    let problem = if taken {
+        Some(format!("The perspective “{name}” is there already."))
+    } else {
+        validate_url(&link).err()
+    };
+    match &problem {
+        Some(problem) => {
+            ui.label(RichText::new(problem).color(error_color(ui)).small());
+        }
+        None if name.is_empty() => {
+            ui.label(RichText::new("Kept once it has a name.").weak().small());
+        }
+        None => {}
+    }
+    if !left || focused || name.is_empty() || problem.is_some() {
+        return None;
+    }
+    let kept = |t: &Option<String>| {
+        t.as_deref()
+            .map(str::trim)
+            .filter(|t| !t.is_empty())
+            .map(str::to_owned)
+    };
+    Some(Perspective {
+        name,
+        description: kept(&draft.description),
+        value: kept(&draft.value),
+        url: kept(&draft.url),
+        color: draft.color,
+        dashed: draft.dashed,
+    })
 }
 
 /// A perspective's badge's Color, none for the accent, and Border, solid or dashed, side by

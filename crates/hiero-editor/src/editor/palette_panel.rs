@@ -2,8 +2,9 @@
 
 use super::{
     Align2, CLICK_SLOP, Color32, DiagramView, Editor, ElementId, Focus, Id, KindInfo, Node,
-    PALETTE_ICON, PaletteDrag, RichText, Scene, Transform, Ui, dark_canvas, heading, paint_nodes,
-    palette, palette_button, palette_button_with_room, palette_entry_for_key, palette_shortcut,
+    PALETTE_ICON, PaletteDrag, PaletteExtra, RichText, Scene, Transform, Ui, dark_canvas, heading,
+    paint_nodes, palette, palette_button, palette_button_with_room, palette_entry_for_key,
+    palette_shortcut,
 };
 
 impl<T: DiagramView> Editor<T> {
@@ -107,33 +108,10 @@ impl<T: DiagramView> Editor<T> {
         if let Some(icon) = icon {
             self.paint_palette_icon(ui, response.rect, &icon);
         }
-        // The key that adds it where the pointer is, small, at the button's right end.
-        if let Some(key) = palette_shortcut(index) {
-            let rect = response.rect;
-            ui.painter().text(
-                egui::pos2(rect.right() - 6.0, rect.center().y + 2.0),
-                Align2::RIGHT_CENTER,
-                key,
-                egui::FontId::proportional(9.0),
-                palette(ui).text_muted,
-            );
-        }
-        // A drag source starts dragging as soon as it's pressed, so a click is a drag let
-        // go where it started: where it started is kept till then.
-        if ui.ctx().is_being_dragged(id)
-            && self.palette_press.is_none()
-            && let Some(at) = ui.input(|i| i.pointer.interact_pos())
-        {
-            self.palette_press = Some((index, at));
-        }
+        paint_key(ui, index, response.rect);
+        self.keep_press(ui, id, index);
         if response.clicked() {
-            self.act(None, |eng| eng.add_entry_at_free_position(kind));
-            self.focus = Focus::Element(
-                self.eng
-                    .selected_id()
-                    .cloned()
-                    .unwrap_or_else(|| ElementId(String::new())),
-            );
+            self.add_entry(kind);
         }
     }
 
@@ -171,64 +149,70 @@ impl<T: DiagramView> Editor<T> {
         );
     }
 
-    pub(super) fn palette_ui(&mut self, ui: &mut Ui) {
-        // An entry pressed and let go where it was pressed: a click, which adds it.
-        let (released, at) = ui.input(|i| (i.pointer.any_released(), i.pointer.interact_pos()));
-        // Taken once it's let go, wherever that is.
-        let pressed = if released {
-            self.palette_press.take()
-        } else {
-            None
-        };
-        let kinds = T::palette().len();
-        if let Some((index, from)) = pressed
-            && at.is_some_and(|to| to.distance(from) < CLICK_SLOP)
-            && index >= kinds
+    /// Adds an element of `kind` at a free spot, and moves the focus to it.
+    fn add_entry(&mut self, kind: &'static KindInfo<T::Kind>) {
+        self.act(None, |eng| eng.add_entry_at_free_position(kind));
+        self.focus = Focus::Element(
+            self.eng
+                .selected_id()
+                .cloned()
+                .unwrap_or_else(|| ElementId(String::new())),
+        );
+    }
+
+    /// Adds the type's other entry at `extra`, such as a note.
+    fn add_extra(&mut self, extra: usize) {
+        self.act(None, |eng| T::add_palette_extra(eng, extra, None));
+        self.focus = Focus::Canvas;
+    }
+
+    /// Keeps where the entry at `index`, whose button is `id`, was pressed. A drag source starts
+    /// dragging as soon as it's pressed, so a click is a drag let go where it started.
+    fn keep_press(&mut self, ui: &Ui, id: Id, index: usize) {
+        if ui.ctx().is_being_dragged(id)
+            && self.palette_press.is_none()
+            && let Some(at) = ui.input(|i| i.pointer.interact_pos())
         {
-            self.act(None, |eng| T::add_palette_extra(eng, index - kinds, None));
-            self.focus = Focus::Canvas;
-        } else if let Some((index, from)) = pressed
-            && at.is_some_and(|to| to.distance(from) < CLICK_SLOP)
-            && let Some((_, kind, _)) = self
-                .offered_entries()
-                .into_iter()
-                .find(|(i, ..)| *i == index)
-        {
-            self.act(None, |eng| eng.add_entry_at_free_position(kind));
-            self.focus = Focus::Element(
-                self.eng
-                    .selected_id()
-                    .cloned()
-                    .unwrap_or_else(|| ElementId(String::new())),
-            );
+            self.palette_press = Some((index, at));
         }
-        // Titled by the sidebar's Elements tab, the buttons straight under it.
+    }
+
+    /// Adds the entry pressed and let go where it was pressed: a click.
+    fn click_released(&mut self, ui: &Ui) {
+        let (released, at) = ui.input(|i| (i.pointer.any_released(), i.pointer.interact_pos()));
+        if !released {
+            return;
+        }
+        // Taken once it's let go, wherever that is.
+        let Some((index, from)) = self.palette_press.take() else {
+            return;
+        };
+        if at.is_none_or(|to| to.distance(from) >= CLICK_SLOP) {
+            return;
+        }
+        if let Some(extra) = index.checked_sub(T::palette().len()) {
+            self.add_extra(extra);
+        } else if let Some((_, kind, _)) = self
+            .offered_entries()
+            .into_iter()
+            .find(|(i, ..)| *i == index)
+        {
+            self.add_entry(kind);
+        }
+    }
+
+    /// The palette, titled by the sidebar's Elements tab, the buttons straight under it: a
+    /// filter for a type whose groups close, each group, and the type's other entries.
+    pub(super) fn palette_ui(&mut self, ui: &mut Ui) {
+        self.click_released(ui);
         let headings = self.palette_offered.is_none();
         let collapsible = headings && T::PALETTE_COLLAPSIBLE;
-        if collapsible {
-            // Outlined as the properties' fields are.
-            let filter = ui
-                .scope(|ui| {
-                    crate::theme::form_style(ui);
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.palette_filter)
-                            .id(self.salt.with("palette-filter"))
-                            .hint_text("Filter elements…")
-                            .desired_width(f32::INFINITY),
-                    )
-                })
-                .inner;
-            filter.widget_info(|| {
-                egui::WidgetInfo::labeled(egui::Role::SearchInput, true, "Filter elements")
-            });
-            ui.add_space(8.0);
-        }
         let query = if collapsible {
+            self.filter_field(ui);
             self.palette_filter.clone()
         } else {
             String::new()
         };
-        let searching = !query.trim().is_empty();
         let settings = self.eng.settings();
         let groups = crate::palette_groups::group_entries(
             self.offered_entries(),
@@ -242,10 +226,6 @@ impl<T: DiagramView> Editor<T> {
             |(_, _, label)| label,
             &query,
         );
-        // Which groups are open, by heading, for every diagram of the type while the app runs.
-        let open_id = Id::unique("hiero-editor.palette-open").with(T::ID);
-        let mut open: std::collections::BTreeSet<String> =
-            ui.data(|d| d.get_temp(open_id)).unwrap_or_default();
         if collapsible && groups.is_empty() {
             ui.label(RichText::new("No matching elements.").color(palette(ui).text_muted));
         }
@@ -256,28 +236,8 @@ impl<T: DiagramView> Editor<T> {
                     ui.add_space(6.0);
                 }
                 if collapsible {
-                    // Its stripe in the colour its entries share, if they do.
-                    let shared = {
-                        let mut colors = group
-                            .entries
-                            .iter()
-                            .map(|(index, kind, _)| self.entry_color(*index, kind));
-                        let first = colors.next().flatten();
-                        first.filter(|f| colors.all(|c| c.as_ref() == Some(f)))
-                    };
-                    let stripe = self.palette_stripe(ui, shared.as_deref());
-                    let is_open = searching || open.contains(text);
-                    if crate::theme::palette_group_button(ui, text, is_open, stripe).clicked()
-                        && !searching
-                    {
-                        if is_open {
-                            open.remove(text);
-                        } else {
-                            open.insert(text.to_owned());
-                        }
-                        ui.data_mut(|d| d.insert_temp(open_id, open.clone()));
-                    }
-                    if !(searching || open.contains(text)) {
+                    let searching = !query.trim().is_empty();
+                    if !self.group_heading(ui, text, &group.entries, searching) {
                         continue;
                     }
                     ui.add_space(6.0);
@@ -290,45 +250,103 @@ impl<T: DiagramView> Editor<T> {
                 self.palette_entry(ui, index, kind, label);
             }
         }
-        // The type's other entries, such as a note, after its kinds, with the keys after theirs.
         for (i, extra) in T::palette_extras(&self.eng).into_iter().enumerate() {
-            let index = kinds + i;
-            let id = self.salt.with(("palette", index));
-            let stripe = self.palette_stripe(ui, extra.color);
-            let response = ui
-                .add_enabled_ui(extra.enabled, |ui| {
-                    if extra.enabled {
-                        ui.dnd_drag_source(id, PaletteDrag(index), |ui| {
-                            palette_button(ui, extra.label, 28.0, stripe)
-                        })
-                        .response
-                    } else {
+            self.extra_entry(ui, i, &extra);
+        }
+    }
+
+    /// The filter over the palette, outlined as the properties' fields are.
+    fn filter_field(&mut self, ui: &mut Ui) {
+        let filter = ui
+            .scope(|ui| {
+                crate::theme::form_style(ui);
+                ui.add(
+                    egui::TextEdit::singleline(&mut self.palette_filter)
+                        .id(self.salt.with("palette-filter"))
+                        .hint_text("Filter elements…")
+                        .desired_width(f32::INFINITY),
+                )
+            })
+            .inner;
+        filter.widget_info(|| {
+            egui::WidgetInfo::labeled(egui::Role::SearchInput, true, "Filter elements")
+        });
+        ui.add_space(8.0);
+    }
+
+    /// The button that opens and closes the group headed `text`, whose stripe is in the colour
+    /// its `entries` share, if they do. Returns whether it's open, as all are while `searching`.
+    fn group_heading(
+        &self,
+        ui: &mut Ui,
+        text: &str,
+        entries: &[(usize, &'static KindInfo<T::Kind>, &'static str)],
+        searching: bool,
+    ) -> bool {
+        // Which groups are open, by heading, for every diagram of the type while the app runs.
+        let open_id = Id::unique("hiero-editor.palette-open").with(T::ID);
+        let mut open: std::collections::BTreeSet<String> =
+            ui.data(|d| d.get_temp(open_id)).unwrap_or_default();
+        let shared = {
+            let mut colors = entries
+                .iter()
+                .map(|(index, kind, _)| self.entry_color(*index, kind));
+            let first = colors.next().flatten();
+            first.filter(|f| colors.all(|c| c.as_ref() == Some(f)))
+        };
+        let stripe = self.palette_stripe(ui, shared.as_deref());
+        let is_open = searching || open.contains(text);
+        if crate::theme::palette_group_button(ui, text, is_open, stripe).clicked() && !searching {
+            if is_open {
+                open.remove(text);
+            } else {
+                open.insert(text.to_owned());
+            }
+            ui.data_mut(|d| d.insert_temp(open_id, open));
+            return !is_open;
+        }
+        is_open
+    }
+
+    /// The button for the type's other entry at `i`, such as a note: after its kinds, with the
+    /// keys after theirs.
+    fn extra_entry(&mut self, ui: &mut Ui, i: usize, extra: &PaletteExtra) {
+        let index = T::palette().len() + i;
+        let id = self.salt.with(("palette", index));
+        let stripe = self.palette_stripe(ui, extra.color);
+        let response = ui
+            .add_enabled_ui(extra.enabled, |ui| {
+                if extra.enabled {
+                    ui.dnd_drag_source(id, PaletteDrag(index), |ui| {
                         palette_button(ui, extra.label, 28.0, stripe)
-                    }
-                })
-                .inner
-                .on_hover_text(extra.hover);
-            if let Some(key) = palette_shortcut(index) {
-                let rect = response.rect;
-                ui.painter().text(
-                    egui::pos2(rect.right() - 6.0, rect.center().y + 2.0),
-                    Align2::RIGHT_CENTER,
-                    key,
-                    egui::FontId::proportional(9.0),
-                    palette(ui).text_muted,
-                );
-            }
-            if extra.enabled
-                && ui.ctx().is_being_dragged(id)
-                && self.palette_press.is_none()
-                && let Some(at) = ui.input(|i| i.pointer.interact_pos())
-            {
-                self.palette_press = Some((index, at));
-            }
-            if extra.enabled && response.clicked() {
-                self.act(None, |eng| T::add_palette_extra(eng, i, None));
-                self.focus = Focus::Canvas;
+                    })
+                    .response
+                } else {
+                    palette_button(ui, extra.label, 28.0, stripe)
+                }
+            })
+            .inner
+            .on_hover_text(extra.hover);
+        paint_key(ui, index, response.rect);
+        if extra.enabled {
+            self.keep_press(ui, id, index);
+            if response.clicked() {
+                self.add_extra(i);
             }
         }
+    }
+}
+
+/// Paints the key that adds the entry at `index` where the pointer is, small, at the right end
+/// of its button `rect`.
+fn paint_key(ui: &Ui, index: usize, rect: egui::Rect) {
+    if let Some(key) = palette_shortcut(index) {
+        ui.painter().text(
+            egui::pos2(rect.right() - 6.0, rect.center().y + 2.0),
+            Align2::RIGHT_CENTER,
+            key,
+            egui::FontId::proportional(9.0),
+            palette(ui).text_muted,
+        );
     }
 }

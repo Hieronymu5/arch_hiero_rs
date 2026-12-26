@@ -8,7 +8,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 
 | To change | Start in |
 | --- | --- |
-| A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`, and `PROPS_DOC`; shared text is in `hiero-core/src/props_doc.rs`), its `rules.rs` (`file_fields` / `ARROW_FIELDS` / `HAS_ARROW_ROUTING`; where `PROPS_DOC` says `@arrow@`, `@zone@`, or `@zone.firewall@`, the text is made from those tables and each field's `noted` and `unset`), its `ui.rs` properties panel, `docs/diagrams/<type>.md`, then `scripts/regen.sh` (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`) |
+| A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`, and `PROPS_DOC`; shared text is in `hiero-core/src/props_doc.rs`), its `rules.rs` (`file_fields` / `ARROW_FIELDS` / `HAS_ARROW_ROUTING`; where `PROPS_DOC` says `@arrow@`, `@zone@`, or `@zone.firewall@`, the text is made from those tables and each field's `noted` and `unset`), its `ui.rs` properties panel (`hiero-conceptual`'s arrows are in `ui/arrow_form.rs`, `hiero-sequence`'s messages and notes in `ui/messages.rs`), `docs/diagrams/<type>.md`, then `scripts/regen.sh` (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`) |
 | A diagram-level field (e.g. `compact`, `showDomainLetters`) | `hiero-core/src/model/diagram_type_id.rs` (`diagram_field_specs` / `diagram_fields`), `hiero-core/src/stored.rs` (`flag` / `set_flag`), `hiero-registry/src/lib.rs` (`TypeOps::apply_fields`), and `hiero-mcp/src/server/diagrams.rs` |
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl; shared arrow-routing boilerplate uses `hiero_core::arrow_route_methods!`) |
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, crow's feet in `hiero-core/src/crows_foot.rs`, and C4, flowchart, ArchiMate, and database table shapes in `hiero-core/src/{c4,flowchart,archimate,table}.rs` |
@@ -60,20 +60,22 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   - `view_trait.rs`: `DiagramView`, `ArrowLine`, `Bend`, `Slide`, `PaletteExtra`.
   - `diagram_editor.rs`: the `DiagramEditor` trait the app drives, and its impl for `Editor<T>`.
   - `props_cx.rs`, `settings.rs`, `links.rs`: properties context, grid/panel settings, sub diagram links.
-  - `layout.rs`: the panels round the canvas, and keeping the selection in view.
+  - `layout.rs`: the panels round the canvas (`sidebar_ui`, `docked_properties_ui`), and keeping
+    the selection in view.
   - `palette_panel.rs`: the palette's buttons, keys, and icons.
-  - `properties.rs`: the properties panel.
+  - `properties.rs`: the properties panel round a type's own fields: its link, tags, and arrows
+    sections, and what each press does (`Press`).
   - `canvas.rs`: a frame of the canvas, step by step; `canvas/hit.rs` is hit testing, and
     `canvas/overlays.rs` the grid, the selection, and the handles.
   - `pointer.rs`: pointer input and the cursor's look; `pointer/{press,drag,release}.rs` are the
     three parts of a drag, and `pointer/viewing.rs` the pointer while viewing.
-  - `keyboard.rs`: keys, zoom, and the clipboard.
+  - `keyboard.rs`: keys (`direction_key`, `edit_key`, `tab_key`), zoom, and the clipboard.
   - `perspective.rs`: badges and the fade (`marks_of`, `paint_perspective`).
   - `inline.rs`: text typed on the canvas.
   - `tags.rs` (`tags/{scenes,drawing,panel}.rs`): tags and scenes.
 - `paint.rs`: painting a scene with egui (`paint_scene_hiding`), with cached tessellation; each
   kind of node is in `paint/nodes.rs`.
-  `view.rs`: zoom and scroll. `theme.rs` (`theme/widgets.rs`), `widgets.rs` (`widgets/{icon_field,perspectives_field}.rs`):
+  `view.rs`: zoom and scroll. `theme.rs` (`theme/{buttons,widgets}.rs`), `widgets.rs` (`widgets/{icon_field,perspectives_field}.rs`):
   colours and form fields.
 
 ### App (`hiero-app/src/`)
@@ -88,7 +90,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `view_controls.rs` (the toolbar's right side; `view_controls/{tags,perspectives,icons}.rs`),
   `history.rs`, `dialogs.rs`, `theme_picker.rs`, `about.rs`, and `grid.rs`.
 - `worker.rs`: the store thread. `editors.rs`: maps each type to its editor. `c4_model/`
-  (`mod.rs`, `tree.rs`, `views.rs`, `side.rs`, `editor.rs`, `forms.rs`, `source.rs`, `styles.rs` with `styles/cells.rs`, `snapshots.rs`) and
+  (`mod.rs`, `tree.rs`, `views.rs`, `side.rs`, `editor.rs`, `forms.rs` with `forms/{element,relationships}.rs`, `source.rs`, `styles.rs` with `styles/cells.rs`, `snapshots.rs`) and
   `sequence_page.rs`: the pages of those two types. `devtools.rs`: the dev hooks.
 
 ### Registry and MCP
