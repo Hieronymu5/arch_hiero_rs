@@ -57,7 +57,7 @@ fn an_entity_lists_its_attributes_only_while_the_diagram_shows_them() {
         .with_measure(&ESTIMATE);
     let hidden = e.layout()[0].rect;
     let svg = scene_to_svg("Test", &scene(&e));
-    assert!(!svg.contains(">uuid<") && !svg.contains(": uuid"));
+    assert!(!svg.contains(">uuid<"));
     let mut settings = e.settings().clone();
     settings.fields.insert(
         hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES.into(),
@@ -72,15 +72,17 @@ fn an_entity_lists_its_attributes_only_while_the_diagram_shows_them() {
     let svg = scene_to_svg("Test", &scene(&e));
     // A required name bold, then its type; an optional one lighter, with a question mark.
     assert!(svg.contains(r#"font-weight="600">id</text>"#), "{svg}");
-    assert!(svg.contains(">: uuid</text>"));
-    assert!(svg.contains(">note</text>"));
-    assert!(svg.contains(">?: string</text>"));
+    assert!(svg.contains(">uuid</text>"));
+    assert!(svg.contains(">note?</text>"));
+    assert!(svg.contains(">string</text>"));
     assert!(svg.contains(r#"opacity="0.78""#));
     // The line under its name.
     assert!(svg.contains(r#"opacity="0.55""#));
     let xml = to_drawio(&e, "Test", None, None);
-    assert!(xml.contains("&lt;b&gt;id&lt;/b&gt;: uuid"), "{xml}");
-    assert!(xml.contains("opacity: 0.78&quot;&gt;note?: string"));
+    assert!(xml.contains("&lt;b&gt;id&lt;/b&gt;&lt;/td&gt;"), "{xml}");
+    assert!(xml.contains("&gt;uuid&lt;/td&gt;"));
+    assert!(xml.contains("&gt;note?&lt;/td&gt;") && xml.contains("&gt;string&lt;/td&gt;"));
+    assert!(xml.contains("&lt;tr style=&quot;opacity: 0.78&quot;&gt;"));
 }
 
 #[test]

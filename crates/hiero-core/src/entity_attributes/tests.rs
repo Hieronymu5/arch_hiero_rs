@@ -56,14 +56,41 @@ fn a_primary_key_is_required_without_saying_so() {
 }
 
 #[test]
-fn a_row_reads_as_code_with_a_question_mark_when_optional() {
-    assert_eq!(attribute("id", Some("uuid"), true).line(), "id: uuid");
-    assert_eq!(
-        attribute("note", Some("string"), false).line(),
-        "note?: string"
-    );
-    assert_eq!(attribute("tags", None, false).line(), "tags?");
-    assert_eq!(attribute("total", None, true).line(), "total");
+fn an_optional_name_has_a_question_mark() {
+    assert_eq!(attribute("id", Some("uuid"), true).shown_name(), "id");
+    assert_eq!(attribute("tags", None, false).shown_name(), "tags?");
+}
+
+/// Each character 6 px wide, as in the prototype's test.
+struct SixWide;
+
+impl MeasureText for SixWide {
+    fn width(&self, text: &str, _size: f64, _weight: Weight) -> f64 {
+        text.chars().count() as f64 * 6.0
+    }
+}
+
+#[test]
+fn types_line_up_halfway_across_unless_text_needs_the_room() {
+    let at = |rows: &[EntityAttribute], width| columns(rows, width, 12.0, PADDING_X, &SixWide);
+    let short = [
+        attribute("id", Some("uuid"), true),
+        attribute("notes", Some("string"), false),
+    ];
+    assert_eq!(at(&short, 160.0).type_x, 80.0);
+    // A long name pushes them right: 10 + 19 × 6 + 12. With room for the type too.
+    let long_name = [attribute("customerReferenceId", Some("uuid"), true)];
+    assert_eq!(at(&long_name, 180.0).type_x, 136.0);
+    // A long type pulls them left: 140 - 10 - 12 × 6.
+    let long_type = [attribute("id", Some("varchar(255)"), true)];
+    assert_eq!(at(&long_type, 140.0).type_x, 58.0);
+    // With no types, there's no gap to keep.
+    let untyped = at(&[attribute("email", None, false)], 140.0);
+    assert!(!untyped.has_types);
+    assert_eq!(untyped.min_width, 6.0 * 6.0 + 20.0);
+    // Too long for the box, both keep some room.
+    let both = [attribute(&"n".repeat(70), Some(&"t".repeat(70)), true)];
+    assert_eq!(at(&both, 400.0).type_x, 200.0);
 }
 
 #[test]

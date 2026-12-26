@@ -91,10 +91,11 @@ with Name and Type side by side, Required, buttons that move it up and down, and
 Add Attribute; a row with no name, no type, and not required is left out, and one with a type
 or ticked Required needs a name. While the diagram shows them (`showEntityAttributes`, left
 out when false), an entity with attributes draws its name and description at its top, a line
-under them, then a row for each: `name: type` when required, its name bold, and `name?: type`
-when not, lighter, in a font 0.78 times its name's (at least 10 px), on lines 1.45 times as
-tall, a row wider than the box cut short with "…". It grows as wide as its widest row (to 400
-px) and tall enough for them all, on the grid, without changing its stored size, and can't be
+under them, then a row for each: its name on the left, bold when required, and lighter with
+`?` after it when not, and its type in a column of its own, halfway across, or further right for
+a long name or left for a long type, as a table's are. Rows are in a font 0.78 times its name's
+(at least 10 px), on lines 1.45 times as tall, a name or type that doesn't fit cut short with
+"…". It grows as wide as its widest name and type need (to 400 px) and tall enough for them all, on the grid, without changing its stored size, and can't be
 resized smaller than that. They're shown or hidden by Settings' Appearance, or the toolbar's
 Entity Attributes button: while editing, with the diagram's look (one undo step), and while
 viewing, after Download, for now only, the diagram unchanged. Both are offered only while an

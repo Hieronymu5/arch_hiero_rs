@@ -31,20 +31,6 @@ const OPTIONAL_OPACITY: f64 = 0.7;
 const BOLD: u8 = 1;
 const UNDERLINE: u8 = 4;
 
-/// An attribute's name as drawn, with "?" after an optional one.
-fn name_of(attribute: &EntityAttribute) -> String {
-    let optional = if attribute.is_required() { "" } else { "?" };
-    format!("{}{optional}", attribute.name)
-}
-
-fn name_weight(attribute: &EntityAttribute) -> Weight {
-    if attribute.is_required() {
-        Weight::SemiBold
-    } else {
-        Weight::Regular
-    }
-}
-
 fn widest(widths: impl Iterator<Item = f64>) -> f64 {
     widths.fold(0.0, f64::max)
 }
@@ -67,7 +53,7 @@ fn key_column_width(attributes: &[EntityAttribute], measure: &dyn MeasureText) -
 fn column_widths(attributes: &[EntityAttribute], measure: &dyn MeasureText) -> (f64, f64) {
     let names = attributes
         .iter()
-        .map(|a| measure.width(&name_of(a), TEXT_SIZE, name_weight(a)));
+        .map(|a| measure.width(&a.shown_name(), TEXT_SIZE, a.name_weight()));
     let types = attributes
         .iter()
         .filter_map(|a| a.data_type.as_deref())
@@ -168,8 +154,8 @@ pub fn draw(
         if !key.is_empty() {
             row.push(text(PADDING, y, KEY_SIZE, Weight::Bold, key));
         }
-        let (name, name_x) = (name_of(attribute), key_width + PADDING);
-        let weight = name_weight(attribute);
+        let (name, name_x) = (attribute.shown_name(), key_width + PADDING);
+        let weight = attribute.name_weight();
         row.push(text(name_x, y, TEXT_SIZE, weight, &name));
         if attribute.primary_key {
             let end = name_x + measure.width(&name, TEXT_SIZE, weight);
@@ -308,7 +294,13 @@ pub(crate) fn drawio_cells(
             .set("align", "left")
             .set("spacingLeft", 8)
             .set("fontStyle", bold + underline);
-        part("name", &name_of(attribute), key_width, name_width, &style);
+        part(
+            "name",
+            &attribute.shown_name(),
+            key_width,
+            name_width,
+            &style,
+        );
         // draw.io keeps 2 pixels clear around a cell's text itself.
         let style = base().set("align", "left").set("spacingLeft", -2);
         let type_x = key_width + name_width;

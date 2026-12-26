@@ -14,7 +14,7 @@ use crate::look::{
 };
 use crate::name_size::on_grid;
 use crate::scene::{Anchor, Node, Paint};
-use crate::text::{MeasureText, TextStyle, Weight, wrap_text};
+use crate::text::{EstimateText, MeasureText, TextStyle, Weight, wrap_text};
 
 /// The diagram field that shows entities' attributes, left out when they're hidden.
 pub const SHOW_ENTITY_ATTRIBUTES: &str = "showEntityAttributes";
@@ -79,18 +79,19 @@ impl EntityAttribute {
         }
     }
 
-    /// What follows its name: `?` when it's optional, then `: type` when it has one.
-    pub fn suffix(&self) -> String {
-        let optional = if self.required { "" } else { "?" };
-        match self.data_type.as_deref() {
-            Some(t) => format!("{optional}: {t}"),
-            None => optional.to_owned(),
-        }
+    /// Its name as drawn, with "?" after an optional one.
+    pub fn shown_name(&self) -> String {
+        let optional = if self.is_required() { "" } else { "?" };
+        format!("{}{optional}", self.name)
     }
 
-    /// The row as it's drawn: `name: type` when required, `name?: type` when not.
-    pub fn line(&self) -> String {
-        format!("{}{}", self.name, self.suffix())
+    /// How its name is drawn: bold when it's required.
+    pub const fn name_weight(&self) -> Weight {
+        if self.is_required() {
+            Weight::SemiBold
+        } else {
+            Weight::Regular
+        }
     }
 }
 
@@ -198,6 +199,63 @@ fn name_style(name_size: f64) -> TextStyle {
     }
 }
 
+/// Between the widest name and the types.
+const COLUMN_GAP: f64 = 12.0;
+/// Between a name that's cut short and its type.
+const CUT_GAP: f64 = 6.0;
+/// The space on each side of the rows in draw.io's HTML.
+const DRAWIO_PADDING: f64 = 8.0;
+
+/// Where an entity's attributes' names and types go: names on the left, and types in a column
+/// of their own, as a table's are.
+struct Columns {
+    /// Whether any attribute has a type.
+    has_types: bool,
+    /// The narrowest box that shows every name and type whole.
+    min_width: f64,
+    /// Where the types start, from the box's left: halfway across it, unless a long name pushes
+    /// them right, or a long type needs them further left.
+    type_x: f64,
+}
+
+/// The columns of `attributes` in rows of `size`, in a box `width` wide with `padding` on each
+/// side.
+fn columns(
+    attributes: &[EntityAttribute],
+    width: f64,
+    size: f64,
+    padding: f64,
+    measure: &dyn MeasureText,
+) -> Columns {
+    let names = attributes
+        .iter()
+        .map(|a| measure.width(&a.shown_name(), size, a.name_weight()))
+        .fold(0.0, f64::max);
+    let types = attributes
+        .iter()
+        .filter_map(|a| a.data_type.as_deref())
+        .map(|t| measure.width(t, size, Weight::Regular))
+        .fold(0.0, f64::max);
+    let has_types = attributes.iter().any(|a| a.data_type.is_some());
+    let text = if has_types {
+        names + COLUMN_GAP + types
+    } else {
+        names
+    };
+    // In a box too narrow for them all, the types keep their room up to halfway across, and
+    // the names are cut short.
+    let furthest = (width - padding - types).max(width / 2.0);
+    let type_x = (padding + names + COLUMN_GAP)
+        .max((width / 2.0).min(width - padding - types))
+        .min(furthest)
+        .round();
+    Columns {
+        has_types,
+        min_width: text.ceil() + padding * 2.0,
+        type_x,
+    }
+}
+
 /// The text of an entity showing its attributes, and its size.
 pub struct EntityText<'a> {
     pub label: &'a str,
@@ -208,7 +266,7 @@ pub struct EntityText<'a> {
 }
 
 /// The size an entity needs to show its name and description, a line under them, and its
-/// attributes, at least `base` and on the grid: as wide as its widest row, to
+/// attributes, at least `base` and on the grid: as wide as its widest name and type, to
 /// [`MAX_AUTO_WIDTH`], and as tall as all of it, its text wrapped in the wider of that width
 /// and its stored `width`.
 pub fn size_for(
@@ -218,12 +276,9 @@ pub fn size_for(
     measure: &dyn MeasureText,
 ) -> Size {
     let size = font_size(text.name_size);
-    let widest = text
-        .attributes
-        .iter()
-        .map(|a| measure.width(&a.line(), size, Weight::SemiBold))
-        .fold(0.0, f64::max);
-    let grown = MAX_AUTO_WIDTH.min(on_grid(base.width.max(widest.ceil() + 24.0)));
+    let needed = columns(text.attributes, base.width, size, PADDING_X, measure).min_width;
+    // With 4px for the border on both sides.
+    let grown = MAX_AUTO_WIDTH.min(on_grid(base.width.max(needed + 4.0)));
     let header = box_text_height(
         text.label,
         text.description.map(str::trim),
@@ -256,9 +311,9 @@ fn fitted(text: &str, width: f64, size: f64, weight: Weight, measure: &dyn Measu
 }
 
 /// The text of a box showing `attributes`: its name and description centred along the top, a
-/// line in a lighter shade of `border` under them, then a row for each attribute, its name
-/// bold when it's required and the whole row lighter when it isn't, each cut short with "…"
-/// when it's wider than the box.
+/// line in a lighter shade of `border` under them, then a row for each attribute, its name on
+/// the left and its type in a column, the name bold when it's required and the whole row lighter
+/// when it isn't, each cut short with "…" when it doesn't fit.
 pub fn draw_rows(
     element: &LookElement,
     attributes: &[EntityAttribute],
@@ -309,39 +364,30 @@ pub fn draw_rows(
     let size = font_size(name_style.size);
     let row = row_height(size);
     let left = x + PADDING_X;
+    let Columns {
+        has_types, type_x, ..
+    } = columns(attributes, width, size, PADDING_X, measure);
+    let name_room = if has_types {
+        type_x - PADDING_X - CUT_GAP
+    } else {
+        inner
+    };
     for (i, attribute) in attributes.iter().enumerate() {
         let baseline = round2(divider_y + 6.0 + i as f64 * row + (row + size * 0.72) / 2.0);
-        let weight = if attribute.required {
-            Weight::SemiBold
-        } else {
-            Weight::Regular
-        };
-        let name = fitted(&attribute.name, inner, size, weight, measure);
-        let name_width = measure.width(&name, size, weight);
-        let mut nodes = vec![Node::text(
-            Point::new(left, baseline),
-            Anchor::Start,
-            size,
-            weight,
-            name.clone(),
-        )];
-        if name == attribute.name {
-            let suffix = fitted(
-                &attribute.suffix(),
-                inner - name_width,
+        let cell = |at: f64, room: f64, weight, text: &str| {
+            Node::text(
+                Point::new(round2(at), baseline),
+                Anchor::Start,
                 size,
-                Weight::Regular,
-                measure,
-            );
-            if !attribute.suffix().is_empty() {
-                nodes.push(Node::text(
-                    Point::new(round2(left + name_width), baseline),
-                    Anchor::Start,
-                    size,
-                    Weight::Regular,
-                    suffix,
-                ));
-            }
+                weight,
+                fitted(text, room, size, weight, measure),
+            )
+        };
+        let name = attribute.shown_name();
+        let mut nodes = vec![cell(left, name_room, attribute.name_weight(), &name)];
+        if let Some(data_type) = &attribute.data_type {
+            let room = width - PADDING_X - type_x;
+            nodes.push(cell(x + type_x, room, Weight::Regular, data_type));
         }
         if attribute.required {
             text.extend(nodes);
@@ -360,7 +406,8 @@ pub fn draw_rows(
 }
 
 /// A box showing `attributes` as draw.io's HTML: its name and description centred over a line,
-/// then a row for each, its name bold when it's required and lighter when it isn't.
+/// then a row for each, its name bold when it's required and lighter when it isn't, and any types
+/// in a column.
 pub fn drawio_html(element: &LookElement, attributes: &[EntityAttribute], border: &str) -> String {
     let look = &element.look;
     let name = format!("<b>{}</b>", escape_xml(&element.label));
@@ -382,24 +429,56 @@ pub fn drawio_html(element: &LookElement, attributes: &[EntityAttribute], border
             lines.join("<br>")
         )
     };
-    let rows: String = attributes
-        .iter()
-        .map(|a| {
-            let suffix = escape_xml(&a.suffix());
-            if a.required {
-                format!("<div><b>{}</b>{suffix}</div>", escape_xml(&a.name))
-            } else {
-                format!(
-                    r#"<div style="opacity: 0.78">{}{suffix}</div>"#,
-                    escape_xml(&a.name)
-                )
-            }
-        })
-        .collect();
+    let size = font_size(look.name_size.unwrap_or(NAME.size));
+    let rows = drawio_rows(attributes, element.rect.width, size);
     format!(
         r#"<div style="text-align: center; padding: 4px 8px 5px; border-bottom: 1px solid {}">{header}</div><div style="text-align: left; padding: 5px 8px; font-size: {}px; line-height: 1.45">{rows}</div>"#,
         escape_xml(border),
-        fmt_num(font_size(look.name_size.unwrap_or(NAME.size)))
+        fmt_num(size)
+    )
+}
+
+/// The rows of `attributes` in a box `width` wide as draw.io's HTML: a table when any has a type.
+fn drawio_rows(attributes: &[EntityAttribute], width: f64, size: f64) -> String {
+    let Columns {
+        has_types, type_x, ..
+    } = columns(attributes, width, size, DRAWIO_PADDING, &EstimateText);
+    let name = |a: &EntityAttribute| {
+        let name = escape_xml(&a.shown_name());
+        if a.is_required() {
+            format!("<b>{name}</b>")
+        } else {
+            name
+        }
+    };
+    let faint = |a: &EntityAttribute| {
+        if a.is_required() {
+            ""
+        } else {
+            r#" style="opacity: 0.78""#
+        }
+    };
+    if !has_types {
+        return attributes
+            .iter()
+            .map(|a| format!("<div{}>{}</div>", faint(a), name(a)))
+            .collect();
+    }
+    let name_width = fmt_num((type_x - DRAWIO_PADDING).max(0.0));
+    let rows: String = attributes
+        .iter()
+        .map(|a| {
+            format!(
+                r#"<tr{}><td style="width: {name_width}px; padding: 0 6px 0 0; text-align: left; white-space: nowrap">{}</td><td style="padding: 0; text-align: left; white-space: nowrap">{}</td></tr>"#,
+                faint(a),
+                name(a),
+                escape_xml(a.data_type.as_deref().unwrap_or_default())
+            )
+        })
+        .collect();
+    format!(
+        r#"<table style="width: 100%; border-collapse: collapse; font-size: {}px; line-height: 1.45">{rows}</table>"#,
+        fmt_num(size)
     )
 }
 
