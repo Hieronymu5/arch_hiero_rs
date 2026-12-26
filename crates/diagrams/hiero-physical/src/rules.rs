@@ -1,38 +1,39 @@
-//! The physical diagram's rules: what a new diagram starts with, firewalls standing on their own,
-//! arrows that start with the right protocol, and how elements are checked. How zones behave in
-//! their networks is in `zones`.
+//! The physical diagram's rules: what each element is drawn as and counts, what fits where, and
+//! arrows that start with the right protocol. What files hold is in `fields`, what a new diagram
+//! and a new element start with in `adding`, applying and checking an edit in `edits`, and what
+//! screen readers hear in `spoken`. How zones behave in their networks is in the crate's `zones`.
 
 use std::collections::HashMap;
 
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{
     Created, DiagramType, Dir, El, Engine, LabelPart, Laid, MovableLabel, Placement, ResizeLimits,
-    validate_label, validate_length,
 };
 use hiero_core::figures::figure_rect;
-use hiero_core::file_check::{Field, FieldRule, LABEL_POSITION_FIELD};
-use hiero_core::geometry::{GRID, Point, Rect, Size};
-use hiero_core::layout::{
-    CONTAINER_HEADER, ContainerRect, fit_container, snap_to_grid_by, stacked_placement,
-};
+use hiero_core::file_check::Field;
+use hiero_core::geometry::{Point, Rect, Size};
 use hiero_core::look::figure_name_bottom;
-use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo};
+use hiero_core::model::{DiagramTypeId, ElementId, KindInfo};
 use hiero_core::text::MeasureText;
 
 use crate::model::{
-    DATABASE_PROTOCOL, DEFAULT_NETWORK_ZONES, GENERIC_DATABASE, MAX_INSTANCE_COUNT, PALETTE,
-    PORT_MAX, PROTOCOL_MAX, Physical, PhysicalArrow, PhysicalColors, PhysicalKind, PhysicalProps,
-    ZONE_SIZE,
+    DATABASE_PROTOCOL, GENERIC_DATABASE, PALETTE, Physical, PhysicalArrow, PhysicalColors,
+    PhysicalKind, PhysicalProps,
 };
-use crate::zones::{
-    self, fill_with_stack, keep_inside, span_across, stack_template, starting_stack,
-};
+use crate::zones::{self, fill_with_stack};
+
+mod adding;
+mod edits;
+mod fields;
+mod spoken;
+
+use adding::{created, drop_position, new_size_of, starting_elements};
+use edits::{apply_element, validate_arrow, validate_element};
+use fields::{ARROW_FIELDS, file_fields};
+use spoken::{arrow_added, extra_details};
 
 type PEngine = Engine<Physical>;
 type PLaid = Laid<Physical>;
-
-/// Where the starting zones and network go: two grid steps in from the top-left corner.
-const MARGIN: f64 = GRID * 2.0;
 
 fn info(kind: PhysicalKind) -> &'static KindInfo<PhysicalKind> {
     Physical::info(kind)
@@ -64,68 +65,6 @@ pub fn database_of(element: &El<Physical>) -> Option<crate::model::DatabaseInfo>
         .map(crate::model::DatabaseType::info)
 }
 
-/// Moves the arrows to a database that use port `old`, its old type's, to `new`. Arrows given
-/// another port keep it.
-fn follow_database_port(eng: &mut PEngine, id: &ElementId, old: &str, new: &str) {
-    let mut moved = 0;
-    let connections = eng
-        .connections()
-        .iter()
-        .cloned()
-        .map(|mut c| {
-            if c.target_id == *id && c.props.port == old {
-                c.props.port = new.to_owned();
-                moved += 1;
-            }
-            c
-        })
-        .collect();
-    if moved == 0 {
-        return;
-    }
-    eng.set_connections(connections);
-    let said = if moved == 1 {
-        format!("Its arrow now uses port {new}.")
-    } else {
-        format!("Its {moved} arrows now use port {new}.")
-    };
-    eng.announcement = if eng.announcement.is_empty() {
-        said
-    } else {
-        format!("{} {said}", eng.announcement)
-    };
-}
-
-/// A position, with the size too when it isn't the kind's default.
-fn stored_rect(element: &mut El<Physical>, rect: Rect, default: Size) {
-    element.x = rect.x;
-    element.y = rect.y;
-    element.width = (rect.width != default.width).then_some(rect.width);
-    element.height = (rect.height != default.height).then_some(rect.height);
-}
-
-fn new_element(
-    eng: &mut PEngine,
-    kind: PhysicalKind,
-    label: &str,
-    parent: Option<ElementId>,
-) -> El<Physical> {
-    Element {
-        id: ElementId(eng.new_id()),
-        kind,
-        label: label.to_owned(),
-        description: None,
-        parent_id: parent,
-        sub_diagram_id: None,
-        tags: Vec::new(),
-        props: PhysicalProps::default(),
-        width: None,
-        height: None,
-        x: 0.0,
-        y: 0.0,
-    }
-}
-
 impl DiagramType for Physical {
     const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
     const ID: DiagramTypeId = DiagramTypeId::Physical;
@@ -134,88 +73,10 @@ impl DiagramType for Physical {
     type Arrow = PhysicalArrow;
     type Colors = PhysicalColors;
 
-    const ARROW_FIELDS: &'static [Field] = &[
-        Field::new(
-            "protocol",
-            FieldRule::RequiredText {
-                name: "Protocol",
-                max: PROTOCOL_MAX,
-                blank: "Enter a protocol.",
-            },
-        ),
-        Field::new(
-            "port",
-            FieldRule::RequiredText {
-                name: "Port",
-                max: PORT_MAX,
-                blank: "Enter a port.",
-            },
-        ),
-        LABEL_POSITION_FIELD
-            .noted("how far along the line its protocol and port are, from its start to its end")
-            .unset("the middle, moved off any firewall in the way"),
-    ];
+    const ARROW_FIELDS: &'static [Field] = ARROW_FIELDS;
 
     fn file_fields(kind: PhysicalKind) -> &'static [Field] {
-        const INSTANCES: Field = Field::new(
-            "instanceCount",
-            FieldRule::CountOrRange {
-                max: MAX_INSTANCE_COUNT,
-            },
-        )
-        .noted("how many there are, or a database's nodes");
-        match kind {
-            PhysicalKind::Database => {
-                const {
-                    &[
-                        Field::new(
-                            "databaseType",
-                            FieldRule::OneOf {
-                                values: &[
-                                    "postgresql",
-                                    "mysql",
-                                    "oracle",
-                                    "mongodb",
-                                    "mssql",
-                                    "cassandra",
-                                ],
-                                default: None,
-                            },
-                        ),
-                        INSTANCES,
-                    ]
-                }
-            }
-            PhysicalKind::Server => {
-                const {
-                    &[
-                        Field::new(
-                            "serverType",
-                            FieldRule::OneOf {
-                                values: &["virtual-machine", "container"],
-                                default: Some("physical"),
-                            },
-                        ),
-                        INSTANCES,
-                    ]
-                }
-            }
-            PhysicalKind::Zone => {
-                const {
-                    &[
-                        Field::new(
-                            "zoneColor",
-                            FieldRule::OneOf {
-                                values: &["red", "yellow", "green"],
-                                default: Some("blue"),
-                            },
-                        ),
-                        Field::new("firewall", FieldRule::True).noted("each arrow from outside the zone shows a firewall where it crosses the zone's edge").unset("none"),
-                    ]
-                }
-            }
-            _ => &[],
-        }
+        file_fields(kind)
     }
 
     const ELEMENT_CHECKED_KEYS: &'static [&'static str] = &["perspectives"];
@@ -236,23 +97,8 @@ impl DiagramType for Physical {
         &PALETTE
     }
 
-    /// The End User zone across the top, and under it an Intranet network divided into
-    /// Perimeter, Business, and Restricted zones.
     fn starting_elements(eng: &mut PEngine) -> Vec<El<Physical>> {
-        let mut end_user = new_element(eng, PhysicalKind::Zone, "End User", None);
-        end_user.x = MARGIN;
-        end_user.y = MARGIN;
-        let mut network = new_element(eng, PhysicalKind::Network, "Intranet", None);
-        network.x = MARGIN;
-        network.y = end_user.y + ZONE_SIZE.height + MARGIN;
-        let mut elements = vec![end_user, network.clone()];
-        for (index, label) in DEFAULT_NETWORK_ZONES.iter().enumerate() {
-            let mut zone = new_element(eng, PhysicalKind::Zone, label, Some(network.id.clone()));
-            zone.x = network.x;
-            zone.y = network.y + CONTAINER_HEADER + index as f64 * ZONE_SIZE.height;
-            elements.push(zone);
-        }
-        elements
+        starting_elements(eng)
     }
 
     /// Zones fill their network. An element in a container that can't hold its kind, such as
@@ -350,117 +196,25 @@ impl DiagramType for Physical {
         zones::remove(eng, id);
     }
 
-    /// A figure dropped in a zone sits within the room the zone has.
     fn drop_position(
         eng: &PEngine,
         kind: &'static KindInfo<PhysicalKind>,
         position: Point,
         parent: &PLaid,
     ) -> Point {
-        let full = Self::new_size_of(eng, kind);
-        // A figure dropped in a zone too short for its whole area fits by what's drawn of it.
-        let room = parent.rect.height - parent.header - parent.padding - parent.footer;
-        let size = if room < full.height {
-            let probe = Element {
-                id: ElementId(String::new()),
-                kind: kind.kind,
-                label: kind.label.to_owned(),
-                description: None,
-                parent_id: None,
-                sub_diagram_id: None,
-                tags: Vec::new(),
-                props: PhysicalProps::default(),
-                width: None,
-                height: None,
-                x: position.x,
-                y: position.y,
-            };
-            Self::fit_height(&probe, Rect::from_parts(position, full), eng.measure())
-                .map_or(full, |h| Size::new(full.width, full.height.min(h)))
-        } else {
-            full
-        };
-        keep_inside(
-            snap_to_grid_by(
-                keep_inside(position, size, parent),
-                hiero_core::geometry::MOVE_STEP,
-            ),
-            size,
-            parent,
-        )
+        drop_position(eng, kind, position, parent)
     }
 
-    /// A zone goes under the others in its container, across its width. A network starts with
-    /// copies of the first network's zones, or the usual ones, and widens anything stacked
-    /// above it, such as the End User zone, to span it too.
     fn created(
         eng: &mut PEngine,
         kind: &'static KindInfo<PhysicalKind>,
         placement: Placement,
     ) -> Created<Physical> {
-        let default_size = kind.size();
-        let parent = placement
-            .parent_id
-            .as_ref()
-            .and_then(|p| eng.laid(p))
-            .cloned();
-        let template = stack_template(eng, kind.kind);
-        let size = Self::new_size_of(eng, kind);
-        let rect = match &parent {
-            Some(parent) if kind.kind.stacks() => stacked_placement(
-                &parent.container_rect(),
-                &eng.layout()
-                    .iter()
-                    .filter(|e| e.el.parent_id.as_ref() == Some(parent.id()) && e.el.kind.stacks())
-                    .map(|e| e.rect)
-                    .collect::<Vec<_>>(),
-                default_size.height,
-            ),
-            _ => Rect::from_parts(
-                snap_to_grid_by(placement.position, hiero_core::geometry::MOVE_STEP),
-                size,
-            ),
-        };
-        let mut element = new_element(eng, kind.kind, kind.label, placement.parent_id.clone());
-        let stored = if template.is_some() {
-            rect
-        } else {
-            rect.with_size(default_size)
-        };
-        stored_rect(&mut element, stored, default_size);
-        let stacked: Vec<El<Physical>> = starting_stack(eng, kind.kind, rect)
-            .into_iter()
-            .map(|(child_kind, label, child_rect)| {
-                let mut child = new_element(eng, child_kind, &label, Some(element.id.clone()));
-                stored_rect(&mut child, child_rect, info(child_kind).size());
-                child
-            })
-            .collect();
-        let existing = (!stacked.is_empty()).then(|| span_across(eng, rect));
-        let mut added = vec![element];
-        added.extend(stacked);
-        Created { added, existing }
+        created(eng, kind, placement)
     }
 
-    /// A network takes the size of the network it copies, or is grown to hold its zones.
     fn new_size_of(eng: &PEngine, kind: &'static KindInfo<PhysicalKind>) -> Size {
-        if let Some(template) = stack_template(eng, kind.kind) {
-            return template.rect.size();
-        }
-        let area = Rect::from_parts(Point::default(), kind.size());
-        let children: Vec<Rect> = starting_stack(eng, kind.kind, area)
-            .into_iter()
-            .map(|(_, _, r)| r)
-            .collect();
-        fit_container(
-            &ContainerRect {
-                rect: area,
-                header: kind.header(),
-                padding: kind.padding(),
-                footer: kind.footer(),
-            },
-            &children,
-        )
+        new_size_of(eng, kind)
     }
 
     /// A network goes to the right of the last one, level with the first; the first one goes
@@ -469,37 +223,8 @@ impl DiagramType for Physical {
         zones::preferred_position(eng, kind)
     }
 
-    /// Which database it is, how many run, and its arrows.
     fn extra_details(eng: &PEngine, element: &PLaid) -> Vec<String> {
-        let mut parts = Vec::new();
-        if let Some(database) = database_of(&element.el) {
-            parts.push(database.label.to_owned());
-        }
-        if let (Some(count), Some((_, noun))) =
-            (instance_count_of(&element.el), element.el.kind.instances())
-        {
-            parts.push(count.describe(noun));
-        }
-        for c in eng.connections() {
-            let tag = c.props.tag();
-            let over = if tag.is_empty() {
-                String::new()
-            } else {
-                format!(" over {tag}")
-            };
-            if c.source_id == *element.id() {
-                parts.push(format!(
-                    "arrow to {}{over}",
-                    eng.label_of(&c.target_id).unwrap_or_default()
-                ));
-            } else if c.target_id == *element.id() {
-                parts.push(format!(
-                    "arrow from {}{over}",
-                    eng.label_of(&c.source_id).unwrap_or_default()
-                ));
-            }
-        }
-        parts
+        extra_details(eng, element)
     }
 
     hiero_core::arrow_route_methods!(PhysicalArrow);
@@ -552,12 +277,7 @@ impl DiagramType for Physical {
     }
 
     fn arrow_added(eng: &PEngine, connection: &hiero_core::engine::Conn<Physical>) -> String {
-        format!(
-            "{} added, over {}:{}.",
-            eng.arrow_name(&connection.source_id, &connection.target_id),
-            connection.props.protocol,
-            connection.props.port
-        )
+        arrow_added(eng, connection)
     }
 
     /// An arrow meets a figure, not its whole area, so it ends close to the figure.
@@ -565,68 +285,21 @@ impl DiagramType for Physical {
         figure_of(&element.el).map_or(element.rect, |f| figure_rect(element.rect, f))
     }
 
-    /// Clears settings the element's kind doesn't have. A database that changes type moves the
-    /// arrows to it that use its old type's port to the new type's.
     fn apply_element(
         eng: &mut PEngine,
         id: &ElementId,
-        mut with: El<Physical>,
+        with: El<Physical>,
         parent_id: Option<ElementId>,
     ) {
-        let old_port = eng
-            .element(id)
-            .filter(|e| e.kind.has_database_type())
-            .map(|e| database_of(e).unwrap_or(GENERIC_DATABASE).port);
-        let kind = with.kind;
-        if !kind.has_server_type() {
-            with.props.server_type = None;
-        }
-        if kind.instances().is_none() {
-            with.props.instance_count = None;
-        }
-        if with.props.instance_count.is_some_and(InstanceCount::is_one) {
-            with.props.instance_count = None;
-        }
-        if !kind.has_database_type() {
-            with.props.database_type = None;
-        }
-        if !kind.has_zone_color() {
-            with.props.zone_color = None;
-        }
-        if !kind.has_firewall() {
-            with.props.firewall = false;
-        }
-        with.description = None;
-        let new_port = kind
-            .has_database_type()
-            .then(|| database_of(&with).unwrap_or(GENERIC_DATABASE).port);
-        eng.apply_changes(id, with, parent_id);
-        if let (Some(old), Some(new)) = (old_port, new_port)
-            && old != new
-        {
-            follow_database_port(eng, id, old, new);
-        }
+        apply_element(eng, id, with, parent_id);
     }
 
     fn validate_element(element: &El<Physical>) -> Result<(), String> {
-        validate_label(&element.label)?;
-        match element.props.instance_count {
-            Some(count) if !count.is_within(MAX_INSTANCE_COUNT) => {
-                Err(InstanceCount::hint(MAX_INSTANCE_COUNT))
-            }
-            _ => Ok(()),
-        }
+        validate_element(element)
     }
 
     fn validate_arrow(arrow: &PhysicalArrow) -> Result<(), String> {
-        if arrow.protocol.trim().is_empty() {
-            return Err("Enter a protocol.".into());
-        }
-        if arrow.port.trim().is_empty() {
-            return Err("Enter a port.".into());
-        }
-        validate_length("Protocol", &arrow.protocol, PROTOCOL_MAX)?;
-        validate_length("Port", &arrow.port, PORT_MAX)
+        validate_arrow(arrow)
     }
 }
 

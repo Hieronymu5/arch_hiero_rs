@@ -1,4 +1,6 @@
 use super::*;
+use crate::model::{NameAlign, Orientation};
+use hiero_core::file_check::FieldRule;
 use hiero_core::geometry::Size;
 use hiero_core::text::EstimateText;
 

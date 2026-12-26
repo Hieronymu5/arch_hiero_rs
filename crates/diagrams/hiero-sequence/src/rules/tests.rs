@@ -1,4 +1,5 @@
 use super::*;
+use crate::model::{LABEL_MAX, NotePlacement};
 use crate::test_engine as engine;
 
 fn row(eng: &SEngine) -> Vec<String> {

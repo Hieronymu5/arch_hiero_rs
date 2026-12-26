@@ -1,177 +1,37 @@
 //! The deployed component diagram's rules: layers stacked from top to bottom, components side
-//! by side in them, moved by swapping places.
+//! by side in them. What files hold is in `fields`, adding to the diagram in `adding`, moving by
+//! swapping places in `order`, applying and checking an edit in `edits`, and what screen readers
+//! hear in `spoken`.
 
-use hiero_core::count::InstanceCount;
-use hiero_core::engine::{
-    Created, DiagramType, Dir, El, Engine, Laid, Placement, list_labels, validate_label,
-    validate_length,
-};
-use hiero_core::file_check::{DescriptionRule, Field, FieldRule};
+use hiero_core::engine::{Created, DiagramType, Dir, El, Engine, Laid, Placement};
+use hiero_core::file_check::{DescriptionRule, Field};
 use hiero_core::geometry::{Point, Size};
-use hiero_core::model::{DiagramTypeId, Element, ElementId, KindInfo, NoColors, NoProps};
+use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors, NoProps};
 
 use crate::layout::{
-    LAYERS_ORIGIN, MIN_LAYER_WIDTH, arrange_layers, characteristics, component_size,
-    components_in_order, description_rows, empty_layer_height, in_order, is_layer, layers_in_order,
+    MIN_LAYER_WIDTH, arrange_layers, characteristics, component_size, empty_layer_height, is_layer,
 };
 use crate::model::{
-    CHARACTERISTICS_MAX, DESCRIPTION_MAX, DeployedComponent, DeployedKind, DeployedProps,
-    MAX_DESCRIPTION_ROWS, MAX_INSTANCE_COUNT, MAX_PROTOCOLS, PALETTE, PROTOCOLS_MAX, cleaned_list,
-    component_colors,
+    DESCRIPTION_MAX, DeployedComponent, DeployedKind, DeployedProps, MAX_DESCRIPTION_ROWS, PALETTE,
 };
-use crate::tech_stack;
+
+mod adding;
+mod edits;
+mod fields;
+mod order;
+mod spoken;
+
+use adding::{add_at_free_position, created};
+pub use edits::toggle_tech;
+use edits::{apply_element, validate_element};
+use fields::file_fields;
+use order::{move_in_layer, move_layer, move_to_layer};
+use spoken::hidden_details;
+pub use spoken::place_of;
 
 type DEngine = Engine<DeployedComponent>;
 
-/// Where a technology comes in the catalogue, if it's in it.
-fn technology_position(id: &str) -> Option<usize> {
-    tech_stack::TECH_STACK.iter().position(|item| item.id == id)
-}
 type DLaid = Laid<DeployedComponent>;
-
-fn new_element(eng: &mut DEngine, kind: DeployedKind, label: &str) -> El<DeployedComponent> {
-    Element {
-        id: ElementId(eng.new_id()),
-        kind,
-        label: label.to_owned(),
-        description: None,
-        parent_id: None,
-        sub_diagram_id: None,
-        tags: Vec::new(),
-        props: DeployedProps::default(),
-        width: None,
-        height: None,
-        x: 0.0,
-        y: 0.0,
-    }
-}
-
-/// Moves a layer up or down one place.
-fn move_layer(eng: &mut DEngine, layer: &ElementId, step: i32) -> bool {
-    let mut order: Vec<ElementId> = layers_in_order(eng.elements())
-        .into_iter()
-        .map(|l| l.id)
-        .collect();
-    let Some(index) = order.iter().position(|id| id == layer) else {
-        return false;
-    };
-    let target = index as i64 + i64::from(step);
-    if target < 0 || target as usize >= order.len() {
-        return false;
-    }
-    let id = order.remove(index);
-    order.insert(target as usize, id);
-    let elements = in_order(eng.elements().to_vec(), &order, &[]);
-    eng.set_elements(elements);
-    if let Some(el) = eng.element(layer).cloned() {
-        eng.announcement = format!("{}.", DeployedComponent::describe(eng, &el));
-    }
-    true
-}
-
-/// Swaps a component with the one beside it.
-fn move_in_layer(eng: &mut DEngine, component: &ElementId, step: i32) -> bool {
-    let Some(layer) = eng.element(component).and_then(|c| c.parent_id.clone()) else {
-        return false;
-    };
-    let mut order: Vec<ElementId> = components_in_order(eng.elements(), &layer)
-        .into_iter()
-        .map(|c| c.id)
-        .collect();
-    let Some(index) = order.iter().position(|id| id == component) else {
-        return false;
-    };
-    let target = index as i64 + i64::from(step);
-    if target < 0 || target as usize >= order.len() {
-        return false;
-    }
-    let id = order.remove(index);
-    order.insert(target as usize, id);
-    let elements = in_order(eng.elements().to_vec(), &[], &[(layer, order)]);
-    eng.set_elements(elements);
-    if let Some(el) = eng.element(component).cloned() {
-        eng.announcement = format!("{}.", DeployedComponent::describe(eng, &el));
-    }
-    true
-}
-
-/// Moves a component to the layer above or below, as near its place there as it can go.
-fn move_to_layer(eng: &mut DEngine, component: &ElementId, step: i32) -> bool {
-    let layers: Vec<ElementId> = layers_in_order(eng.elements())
-        .into_iter()
-        .map(|l| l.id)
-        .collect();
-    let Some(from) = eng.element(component).and_then(|c| c.parent_id.clone()) else {
-        return false;
-    };
-    let Some(from_index) = layers.iter().position(|l| *l == from) else {
-        return false;
-    };
-    let to_index = from_index as i64 + i64::from(step);
-    if to_index < 0 || to_index as usize >= layers.len() {
-        return false;
-    }
-    let to = layers[to_index as usize].clone();
-    let here = components_in_order(eng.elements(), &from);
-    let index = here.iter().position(|c| c.id == *component).unwrap_or(0);
-    let mut there: Vec<ElementId> = components_in_order(eng.elements(), &to)
-        .into_iter()
-        .map(|c| c.id)
-        .collect();
-    there.insert(index.min(there.len()), component.clone());
-    let left: Vec<ElementId> = here
-        .into_iter()
-        .filter(|c| c.id != *component)
-        .map(|c| c.id)
-        .collect();
-    let elements = in_order(eng.elements().to_vec(), &[], &[(from, left), (to, there)]);
-    eng.set_elements(elements);
-    if let Some(el) = eng.element(component).cloned() {
-        eng.announcement = format!("{}.", DeployedComponent::describe(eng, &el));
-    }
-    true
-}
-
-/// Such as "2 of 3 in Web", or "layer 1 of 2". Empty for a component outside any layer.
-pub fn place_of(eng: &DEngine, element: &El<DeployedComponent>) -> String {
-    let elements = eng.elements();
-    if is_layer(element) {
-        let layers = layers_in_order(elements);
-        let index = layers
-            .iter()
-            .position(|l| l.id == element.id)
-            .map_or(0, |i| i + 1);
-        return format!("layer {index} of {}", layers.len());
-    }
-    let current = eng.element(&element.id).unwrap_or(element);
-    let Some(layer) = current.parent_id.as_ref().and_then(|p| eng.element(p)) else {
-        return String::new();
-    };
-    let siblings = components_in_order(elements, &layer.id);
-    let index = siblings
-        .iter()
-        .position(|c| c.id == element.id)
-        .map_or(0, |i| i + 1);
-    format!("{index} of {} in {}", siblings.len(), layer.label)
-}
-
-/// Adds or removes a technology from a component's tech stack, keeping the catalogue's order.
-pub fn toggle_tech(eng: &mut DEngine, id: &ElementId, tech: &str) {
-    eng.replace(id, |mut stored| {
-        let mut ids: Vec<String> = stored.props.tech_stack.clone().unwrap_or_default();
-        if let Some(i) = ids.iter().position(|t| t == tech) {
-            ids.remove(i);
-        } else {
-            ids.push(tech.to_owned());
-        }
-        let ordered: Vec<String> = tech_stack::items(&ids)
-            .iter()
-            .map(|i| i.id.to_owned())
-            .collect();
-        stored.props.tech_stack = (!ordered.is_empty()).then_some(ordered);
-        stored
-    });
-}
 
 impl DiagramType for DeployedComponent {
     const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
@@ -187,55 +47,7 @@ impl DiagramType for DeployedComponent {
     };
 
     fn file_fields(kind: DeployedKind) -> &'static [Field] {
-        match kind {
-            DeployedKind::Layer => {
-                const {
-                    &[Field::new(
-                        "characteristics",
-                        FieldRule::List {
-                            name: "Characteristics",
-                            max: CHARACTERISTICS_MAX,
-                            max_items: None,
-                        },
-                    )]
-                }
-            }
-            DeployedKind::Component => {
-                const {
-                    &[
-                        Field::new(
-                            "instanceCount",
-                            FieldRule::CountOrRange {
-                                max: MAX_INSTANCE_COUNT,
-                            },
-                        ),
-                        Field::new(
-                            "protocols",
-                            FieldRule::List {
-                                name: "Protocols",
-                                max: PROTOCOLS_MAX,
-                                max_items: Some(MAX_PROTOCOLS),
-                            },
-                        ),
-                        Field::new(
-                            "techStack",
-                            FieldRule::Ids {
-                                position: technology_position,
-                                noun: "technology",
-                            },
-                        ),
-                        Field::new(
-                            "dependency",
-                            FieldRule::OneOf {
-                                values: &["internal", "external"],
-                                default: None,
-                            },
-                        )
-                        .unset("a core component"),
-                    ]
-                }
-            }
-        }
+        file_fields(kind)
     }
 
     fn palette() -> &'static [KindInfo<DeployedKind>] {
@@ -300,89 +112,16 @@ impl DiagramType for DeployedComponent {
         }
     }
 
-    /// A new layer, or a new component in the layer it's placed in. The first component on the
-    /// diagram comes with a layer to hold it.
     fn created(
         eng: &mut DEngine,
         kind: &'static KindInfo<DeployedKind>,
         placement: Placement,
     ) -> Created<Self> {
-        if kind.kind == DeployedKind::Layer {
-            let mut layer = new_element(eng, DeployedKind::Layer, kind.label);
-            layer.x = LAYERS_ORIGIN.x;
-            layer.y = placement.position.y;
-            return Created {
-                added: vec![layer],
-                existing: None,
-            };
-        }
-        let mut component = new_element(eng, DeployedKind::Component, kind.label);
-        component.x = placement.position.x;
-        component.y = placement.position.y;
-        if placement.parent_id.is_some() || eng.elements().iter().any(is_layer) {
-            component.parent_id = placement.parent_id;
-            return Created {
-                added: vec![component],
-                existing: None,
-            };
-        }
-        let mut layer = new_element(eng, DeployedKind::Layer, "Layer");
-        layer.x = LAYERS_ORIGIN.x;
-        layer.y = LAYERS_ORIGIN.y;
-        component.parent_id = Some(layer.id.clone());
-        Created {
-            added: vec![component, layer],
-            existing: None,
-        }
+        created(eng, kind, placement)
     }
 
-    /// A layer goes under the selected one, or the selected component's, or the last. A
-    /// component goes after the selected one, or at the end of the selected layer, or the last.
     fn add_at_free_position(eng: &mut DEngine, kind: &'static KindInfo<DeployedKind>) {
-        let selected = eng.selected().cloned();
-        let layers: Vec<DLaid> = eng
-            .layout()
-            .iter()
-            .filter(|e| is_layer(&e.el))
-            .cloned()
-            .collect();
-        let layer = match &selected {
-            Some(s) if is_layer(&s.el) => Some(s.clone()),
-            Some(s) => layers
-                .iter()
-                .find(|l| Some(l.id()) == s.el.parent_id.as_ref())
-                .cloned(),
-            None => None,
-        }
-        .or_else(|| layers.last().cloned());
-        if kind.kind == DeployedKind::Layer {
-            let height = empty_layer_height(&[]);
-            let y = layer.as_ref().map_or(LAYERS_ORIGIN.y, |l| {
-                l.rect.y + l.rect.height / 2.0 - height / 2.0
-            });
-            eng.add(
-                kind,
-                Placement {
-                    position: Point::new(LAYERS_ORIGIN.x, y),
-                    parent_id: None,
-                },
-            );
-            return;
-        }
-        let after = selected.filter(|s| {
-            !is_layer(&s.el) && s.el.parent_id.as_ref() == layer.as_ref().map(Laid::id)
-        });
-        let width = component_size(Some("")).width;
-        let x = after.as_ref().map_or(eng.canvas().right(), |a| {
-            a.rect.x + a.rect.width / 2.0 - width / 2.0
-        });
-        eng.add(
-            kind,
-            Placement {
-                position: Point::new(x, layer.as_ref().map_or(LAYERS_ORIGIN.y, |l| l.rect.y)),
-                parent_id: layer.map(|l| l.id().clone()),
-            },
-        );
+        add_at_free_position(eng, kind);
     }
 
     /// The arrow keys swap a component with the one beside it, move it to the layer above or
@@ -455,126 +194,21 @@ impl DiagramType for DeployedComponent {
         }
     }
 
-    /// Where it is, then a layer's characteristics, or a component's protocols, description,
-    /// tech stack, and instances.
     fn hidden_details(eng: &DEngine, element: &DLaid) -> String {
-        let el = &element.el;
-        let mut parts: Vec<String> = Vec::new();
-        if is_layer(el) {
-            parts.push("Layer".into());
-            parts.push(place_of(eng, el));
-            if let Some(c) = el.props.characteristics.as_ref().filter(|c| !c.is_empty()) {
-                parts.push(format!("characteristics {}", list_labels(c)));
-            }
-        } else {
-            parts.push(component_colors(el.props.dependency).label.into());
-            parts.push(place_of(eng, el));
-            if let Some(p) = el.props.protocols.as_ref().filter(|p| !p.is_empty()) {
-                parts.push(format!("protocols {}", list_labels(p)));
-            }
-            let rows = description_rows(el.description.as_deref());
-            if !rows.is_empty() {
-                parts.push(format!("description: {}", rows.join("; ")));
-            }
-            let tech = tech_stack::items(el.props.tech_stack.as_deref().unwrap_or_default());
-            if !tech.is_empty() {
-                let labels: Vec<String> = tech.iter().map(|t| t.label.to_owned()).collect();
-                parts.push(format!("built with {}", list_labels(&labels)));
-            }
-            if let Some(count) = el.props.instance_count.filter(|c| !c.is_one()) {
-                parts.push(count.describe("instance"));
-            }
-        }
-        parts.retain(|p| !p.is_empty());
-        format!(", {}", parts.join(", "))
+        hidden_details(eng, element)
     }
 
-    /// A layer keeps only its name and characteristics. A component moved to another layer
-    /// goes at its end.
     fn apply_element(
         eng: &mut DEngine,
         id: &ElementId,
-        mut with: El<Self>,
+        with: El<Self>,
         parent_id: Option<ElementId>,
     ) {
-        let Some(selected) = eng.element(id).cloned() else {
-            return;
-        };
-        if is_layer(&selected) {
-            let label = with.label.clone();
-            let characteristics = cleaned_list(with.props.characteristics.clone());
-            eng.replace(id, |mut layer| {
-                layer.label = label;
-                layer.props.characteristics = characteristics;
-                layer
-            });
-            return;
-        }
-        with.props.characteristics = None;
-        if with.props.instance_count.is_some_and(InstanceCount::is_one) {
-            with.props.instance_count = None;
-        }
-        with.props.protocols = cleaned_list(with.props.protocols);
-        // Each technology once, in the catalogue's order. Unknown ones stay, for the checks to
-        // refuse.
-        with.props.tech_stack = cleaned_list(with.props.tech_stack).map(|ids| {
-            let mut seen = std::collections::BTreeSet::new();
-            let mut ids: Vec<String> = ids
-                .into_iter()
-                .filter(|id| seen.insert(id.clone()))
-                .collect();
-            ids.sort_by_key(|id| technology_position(id).unwrap_or(usize::MAX));
-            ids
-        });
-        if parent_id == selected.parent_id {
-            eng.replace(id, |_| with);
-        } else {
-            let y = eng.laid(id).map_or(selected.y, |l| l.rect.y);
-            eng.base_commit_move(
-                id,
-                Placement {
-                    position: Point::new(eng.canvas().right(), y),
-                    parent_id,
-                },
-                Some(with),
-            );
-        }
+        apply_element(eng, id, with, parent_id);
     }
 
     fn validate_element(element: &El<Self>) -> Result<(), String> {
-        validate_label(&element.label)?;
-        let characteristics = element
-            .props
-            .characteristics
-            .clone()
-            .unwrap_or_default()
-            .join(", ");
-        validate_length("Characteristics", &characteristics, CHARACTERISTICS_MAX)?;
-        if let Some(unknown) = element
-            .props
-            .tech_stack
-            .iter()
-            .flatten()
-            .find(|id| tech_stack::find(id).is_none())
-        {
-            return Err(format!("“{unknown}” isn't a known technology."));
-        }
-        let protocols = element.props.protocols.clone().unwrap_or_default();
-        validate_length("Protocols", &protocols.join(", "), PROTOCOLS_MAX)?;
-        if protocols.len() > MAX_PROTOCOLS {
-            return Err(format!("Enter up to {MAX_PROTOCOLS}, separated by commas."));
-        }
-        let description = element.description.as_deref().unwrap_or_default();
-        validate_length("Description", description, DESCRIPTION_MAX)?;
-        if description.split('\n').count() > MAX_DESCRIPTION_ROWS {
-            return Err(format!("Use {MAX_DESCRIPTION_ROWS} lines or fewer."));
-        }
-        match element.props.instance_count {
-            Some(count) if !count.is_within(MAX_INSTANCE_COUNT) => {
-                Err(InstanceCount::hint(MAX_INSTANCE_COUNT))
-            }
-            _ => Ok(()),
-        }
+        validate_element(element)
     }
 }
 

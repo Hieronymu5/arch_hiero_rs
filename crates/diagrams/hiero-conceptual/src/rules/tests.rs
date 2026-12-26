@@ -1,5 +1,6 @@
 use super::*;
 use crate::model::NamePosition;
+use hiero_core::figures::component::FIGURE_SIZE;
 use hiero_core::geometry::GRID;
 use hiero_core::geometry::Point;
 use hiero_core::look::container_description;

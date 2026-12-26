@@ -19,7 +19,8 @@ crates/
   hiero-store/             SQLite: diagrams, elements, connections, versions; migrations
   hiero-editor/            egui: scene painter, canvas, palette, interaction, `DiagramView`
   diagrams/
-    hiero-<type>/          model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs. A
+    hiero-<type>/          model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs. Larger
+                           rules are in rules/ by topic: fields, edits, spoken, ... A
                            notation's shapes are in hiero-core (c4.rs, flowchart.rs,
                            archimate.rs, table.rs and crows_foot.rs)
     hiero-archimate/       also model/relations.rs (its kinds of relationship)

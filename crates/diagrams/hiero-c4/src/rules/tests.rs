@@ -1,5 +1,5 @@
 use super::*;
-use crate::model::{QUEUE_SIZE, SERVICE_SIZE};
+use crate::model::{Color, QUEUE_SIZE, SERVICE_SIZE};
 use hiero_core::geometry::Point;
 use hiero_core::text::EstimateText;
 

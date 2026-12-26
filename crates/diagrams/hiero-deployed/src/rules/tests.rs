@@ -1,4 +1,6 @@
 use super::*;
+use crate::layout::{components_in_order, layers_in_order};
+use hiero_core::count::InstanceCount;
 use hiero_core::text::EstimateText;
 
 static ESTIMATE: EstimateText = EstimateText;

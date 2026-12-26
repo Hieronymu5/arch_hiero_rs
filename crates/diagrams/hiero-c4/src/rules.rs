@@ -1,173 +1,33 @@
-//! The C4 type's rules: what elements and relationships can hold, the shape and type line each
-//! element shows, what screen readers hear about them, and how they're checked.
+//! The C4 type's rules: the shape and type line each element shows, what's offered and how it's
+//! laid out, and the diagram a system or container opens into. What files hold is in `fields`,
+//! applying and checking an edit in `edits`, and what screen readers hear in `spoken`.
 
 use hiero_core::c4::C4Shape;
 use hiero_core::engine::{
-    Created, DiagramSettings, DiagramType, El, Engine, Laid, MovableLabel, Placement, list_labels,
-    validate_label, validate_length,
+    Created, DiagramSettings, DiagramType, El, Engine, Laid, MovableLabel, Placement,
 };
-use hiero_core::file_check::{DescriptionRule, Field, FieldRule, LABEL_POSITION_FIELD};
+use hiero_core::file_check::{DescriptionRule, Field};
 use hiero_core::geometry::Size;
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
-
 use serde_json::{Map, Value};
 
 use crate::file_rules;
+use crate::model::{
+    BoundaryType, C4, C4Arrow, C4Kind, C4Props, ContainerType, DESCRIPTION_MAX, ExtraShape, PALETTE,
+};
+
+mod edits;
+mod fields;
+mod spoken;
+
+use edits::{apply_element, validate_arrow, validate_element};
+pub use edits::{normalized_arrow, normalized_details};
+use fields::{ARROW_FIELDS, DEPLOYMENT_NODE_FIELDS, file_fields, more_file_fields};
+pub use spoken::arrow_title;
+use spoken::{extra_details, kind_description};
 
 /// How much smaller the canvas's elements are than Structurizr's, which are 450 by 300.
 pub const STRUCTURIZR_SCALE: f64 = 0.55;
-use crate::model::{
-    ARROW_DESCRIPTION_MAX, ARROW_TECHNOLOGY_MAX, BoundaryType, C4, C4Arrow, C4Kind, C4Props, Color,
-    ContainerType, DESCRIPTION_MAX, ExtraShape, MAX_INSTANCE_COUNT, ModelDetails, PALETTE,
-    Perspective, TECHNOLOGY_MAX, TYPE_NAME_MAX,
-};
-
-const COLOR_FIELD: Field = Field::new(
-    "color",
-    FieldRule::OneOf {
-        values: &["green", "orange", "red"],
-        default: Some("blue"),
-    },
-);
-
-const TECHNOLOGY_FIELD: Field = Field::new(
-    "technology",
-    FieldRule::Text {
-        name: "Technology",
-        max: TECHNOLOGY_MAX,
-    },
-);
-
-const TYPE_NAME_FIELD: Field = Field::new(
-    "typeName",
-    FieldRule::Text {
-        name: "Type",
-        max: TYPE_NAME_MAX,
-    },
-).noted("shown in square brackets in place of [Person], [Software System], or [Element], e.g. \"Customer\"").unset("the usual type");
-
-const CONTAINER_TYPE_FIELD: Field = Field::new(
-    "containerType",
-    FieldRule::OneOf {
-        values: &[
-            "web-application",
-            "static-content",
-            "backend",
-            "service",
-            "queue",
-            "topic",
-            "store",
-            "database",
-        ],
-        default: Some("default"),
-    },
-).noted("web-application is a browser window; static-content a folder; backend a box with a prompt; service a hexagon, 200 × 160: a microservice; queue and topic a cylinder on its side, 240 × 120: model each queue or topic as its own container, which publishers and subscribers point to; store a bucket; database a cylinder").unset("a plain box");
-
-const BOUNDARY_TYPE_FIELD: Field = Field::new(
-    "boundaryType",
-    FieldRule::OneOf {
-        values: &["container", "group", "deployment-node", "enterprise"],
-        default: Some("system"),
-    },
-);
-
-/// A deployment node's boundary also names its technology and how many there are.
-const DEPLOYMENT_NODE_FIELDS: &[Field] = &[
-    TECHNOLOGY_FIELD,
-    Field::new(
-        "instanceCount",
-        FieldRule::CountOrRange {
-            max: MAX_INSTANCE_COUNT,
-        },
-    ),
-];
-
-/// Every element has a colour. People and systems can name their own type; containers have a
-/// type that sets their shape, and a technology, as components do; boundaries say what
-/// they're round.
-const PERSON_FIELDS: &[Field] = &[COLOR_FIELD, TYPE_NAME_FIELD];
-const CONTAINER_FIELDS: &[Field] = &[COLOR_FIELD, CONTAINER_TYPE_FIELD, TECHNOLOGY_FIELD];
-const COMPONENT_FIELDS: &[Field] = &[COLOR_FIELD, TECHNOLOGY_FIELD];
-const BOUNDARY_FIELDS: &[Field] = &[COLOR_FIELD, BOUNDARY_TYPE_FIELD];
-
-const ARROW_FIELDS: &[Field] = &[
-    Field::new(
-        "description",
-        FieldRule::Text {
-            name: "Description",
-            max: ARROW_DESCRIPTION_MAX,
-        },
-    )
-    .noted("e.g. \"Makes API requests to\""),
-    Field::new(
-        "technology",
-        FieldRule::Text {
-            name: "Technology",
-            max: ARROW_TECHNOLOGY_MAX,
-        },
-    )
-    .noted("e.g. \"JSON/HTTPS\", shown in square brackets"),
-    LABEL_POSITION_FIELD.noted(
-        "how far along the line its description and technology are, from its start to its end",
-    ),
-];
-
-/// Text as stored: trimmed, and unset when blank.
-fn clean(text: Option<String>) -> Option<String> {
-    text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())
-}
-
-/// Model details as stored: their text trimmed, and blank text, tags, properties, and
-/// perspective fields left out.
-pub fn normalized_details(details: ModelDetails) -> ModelDetails {
-    ModelDetails {
-        model_id: clean(details.model_id),
-        labels: details
-            .labels
-            .into_iter()
-            .filter_map(|l| clean(Some(l)))
-            .collect(),
-        url: clean(details.url),
-        properties: details
-            .properties
-            .into_iter()
-            .filter_map(|(k, v)| Some((clean(Some(k))?, clean(Some(v))?)))
-            .collect(),
-        perspectives: details
-            .perspectives
-            .into_iter()
-            .filter_map(|p| {
-                Some(Perspective {
-                    name: clean(Some(p.name))?,
-                    description: clean(p.description),
-                    value: clean(p.value),
-                    url: clean(p.url),
-                    ..p
-                })
-            })
-            .collect(),
-    }
-}
-
-/// A relationship as stored: its text trimmed and blank text left out.
-pub fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {
-    C4Arrow {
-        description: clean(arrow.description),
-        technology: clean(arrow.technology),
-        kind: arrow.kind,
-        order: clean(arrow.order),
-        routing: arrow.routing,
-        vertices: arrow.vertices,
-        source_anchor: arrow.source_anchor,
-        target_anchor: arrow.target_anchor,
-        // The middle is left out.
-        label_position: arrow
-            .label_position
-            .map(|p| p.min(100))
-            .filter(|p| *p != 50),
-        details: normalized_details(arrow.details),
-    }
-}
 
 /// The shape an element is drawn as: its own, when it has one and isn't a boundary, else its
 /// kind's or its container type's.
@@ -270,148 +130,6 @@ pub fn is_deployment_node(element: &El<C4>) -> bool {
         && element.props.boundary_type == Some(BoundaryType::DeploymentNode)
 }
 
-/// Such as "Container (Database, MySQL, red)" or "Boundary (Container)": what sets it apart.
-fn kind_description(element: &Laid<C4>) -> String {
-    let props = &element.el.props;
-    let kind = element.el.kind;
-    let details: Vec<String> = [
-        (kind == C4Kind::Container && props.container_type.is_some())
-            .then(|| ContainerType::label(props.container_type).to_owned()),
-        (kind == C4Kind::Boundary).then(|| BoundaryType::label(props.boundary_type).to_owned()),
-        props.type_name.clone().filter(|_| kind.has_custom_type()),
-        props.technology.clone().filter(|_| kind.has_technology()),
-        props.color.map(|c| Color::label(Some(c)).to_lowercase()),
-    ]
-    .into_iter()
-    .flatten()
-    .collect();
-    let label = element.info.label;
-    if details.is_empty() {
-        label.to_owned()
-    } else {
-        format!("{label} ({})", details.join(", "))
-    }
-}
-
-/// Such as " described as Makes API requests to, using JSON/HTTPS".
-fn saying(arrow: &C4Arrow) -> String {
-    let mut out = String::new();
-    if let Some(d) = &arrow.description {
-        out.push_str(&format!(" described as {d}"));
-    }
-    if let Some(t) = &arrow.technology {
-        out.push_str(&format!(", using {t}"));
-    }
-    out
-}
-
-/// Such as "To Database [MySQL protocol]: Reads from and writes to", for the list of an
-/// element's relationships.
-pub fn arrow_title(arrow: &C4Arrow, outgoing: bool, other: &str) -> String {
-    let mut out = format!("{} {other}", if outgoing { "To" } else { "From" });
-    if let Some(t) = &arrow.technology {
-        out.push_str(&format!(" [{t}]"));
-    }
-    if let Some(d) = &arrow.description {
-        out.push_str(&format!(": {d}"));
-    }
-    out
-}
-
-/// The element's relationships, and what a boundary is round, for screen readers.
-fn extra_details(eng: &Engine<C4>, element: &Laid<C4>) -> Vec<String> {
-    let label = |id: &ElementId| eng.label_of(id).unwrap_or_default().to_owned();
-    let mut details: Vec<String> = eng
-        .connections()
-        .iter()
-        .filter_map(|c| {
-            if c.source_id == *element.id() {
-                Some(format!(
-                    "relationship to {}{}",
-                    label(&c.target_id),
-                    saying(&c.props)
-                ))
-            } else if c.target_id == *element.id() {
-                Some(format!(
-                    "relationship from {}{}",
-                    label(&c.source_id),
-                    saying(&c.props)
-                ))
-            } else {
-                None
-            }
-        })
-        .collect();
-    if element.el.kind == C4Kind::Boundary {
-        let held: Vec<String> = eng
-            .elements()
-            .iter()
-            .filter(|e| e.parent_id.as_ref() == Some(element.id()))
-            .map(|e| e.label.clone())
-            .collect();
-        if !held.is_empty() {
-            details.push(format!("around {}", list_labels(&held)));
-        }
-    }
-    details
-}
-
-/// The element's properties with only those its kind has, and its text trimmed.
-fn kept(kind: C4Kind, props: C4Props) -> C4Props {
-    let boundary_type = props.boundary_type.filter(|_| kind == C4Kind::Boundary);
-    let deployment_node = boundary_type == Some(BoundaryType::DeploymentNode);
-    C4Props {
-        color: props.color,
-        container_type: props.container_type.filter(|_| kind == C4Kind::Container),
-        boundary_type,
-        technology: clean(props.technology).filter(|_| kind.has_technology() || deployment_node),
-        type_name: clean(props.type_name).filter(|_| kind.has_custom_type()),
-        instance_count: props
-            .instance_count
-            .filter(|c| deployment_node && !c.is_one()),
-        c4_shape: props.c4_shape.filter(|_| kind != C4Kind::Boundary),
-        fill_color: clean(props.fill_color),
-        stroke_color: clean(props.stroke_color),
-        font_color: clean(props.font_color),
-        border_style: props.border_style,
-        opacity: props.opacity.filter(|o| *o < 100),
-        icon: clean(props.icon),
-        details: normalized_details(props.details),
-    }
-}
-
-/// Applies an edited element, keeping only the properties its kind has, and saying when its
-/// colour or type changed.
-fn apply_element(
-    eng: &mut Engine<C4>,
-    id: &ElementId,
-    mut with: El<C4>,
-    parent_id: Option<ElementId>,
-) {
-    let Some(selected) = eng.laid(id).cloned() else {
-        return;
-    };
-    let kind = selected.el.kind;
-    with.props = kept(kind, with.props);
-    let before = &selected.el.props;
-    let set_to = if with.props.container_type != before.container_type {
-        Some(ContainerType::label(with.props.container_type).to_lowercase())
-    } else if with.props.boundary_type != before.boundary_type {
-        Some(format!(
-            "a {} boundary",
-            BoundaryType::label(with.props.boundary_type).to_lowercase()
-        ))
-    } else if with.props.color != before.color {
-        Some(Color::label(with.props.color).to_lowercase())
-    } else {
-        None
-    };
-    if let Some(what) = set_to {
-        eng.announcement = format!("{} set to {what}.", with.label);
-    }
-    eng.apply_changes(id, with, parent_id);
-}
-
 /// What a diagram added for `element` starts as, where its kind says: for a system, a
 /// container diagram with a boundary round the system; for a container, a component diagram
 /// with a container boundary round the container. Each boundary is named after the element.
@@ -445,25 +163,6 @@ pub fn sub_diagram(element: &El<C4>) -> Option<(&'static str, El<C4>)> {
 /// Where the boundary a sub diagram starts with sits: a grid square and more from the corner.
 const SUB_DIAGRAM_BOUNDARY_AT: f64 = 40.0;
 
-fn validate_element(element: &El<C4>) -> Result<(), String> {
-    validate_label(&element.label)?;
-    validate_length(
-        "Description",
-        element.description.as_deref().unwrap_or_default(),
-        DESCRIPTION_MAX,
-    )?;
-    validate_length(
-        "Technology",
-        element.props.technology.as_deref().unwrap_or_default(),
-        TECHNOLOGY_MAX,
-    )?;
-    validate_length(
-        "Type",
-        element.props.type_name.as_deref().unwrap_or_default(),
-        TYPE_NAME_MAX,
-    )
-}
-
 impl DiagramType for C4 {
     const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
     const EXTRA_FIELDS: &'static [Field] = DEPLOYMENT_NODE_FIELDS;
@@ -480,22 +179,11 @@ impl DiagramType for C4 {
     };
 
     fn file_fields(kind: C4Kind) -> &'static [Field] {
-        match kind {
-            C4Kind::Person | C4Kind::System | C4Kind::Element => PERSON_FIELDS,
-            C4Kind::Container => CONTAINER_FIELDS,
-            C4Kind::Component | C4Kind::InfrastructureNode => COMPONENT_FIELDS,
-            C4Kind::Boundary => BOUNDARY_FIELDS,
-        }
+        file_fields(kind)
     }
 
     fn more_file_fields(kind: C4Kind, element: &Map<String, Value>) -> &'static [Field] {
-        let deployment_node = kind == C4Kind::Boundary
-            && element.get("boundaryType").and_then(Value::as_str) == Some("deployment-node");
-        if deployment_node {
-            DEPLOYMENT_NODE_FIELDS
-        } else {
-            &[]
-        }
+        more_file_fields(kind, element)
     }
 
     const ELEMENT_CHECKED_KEYS: &'static [&'static str] = file_rules::ELEMENT_KEYS;
@@ -691,16 +379,7 @@ impl DiagramType for C4 {
     }
 
     fn validate_arrow(arrow: &C4Arrow) -> Result<(), String> {
-        validate_length(
-            "Description",
-            arrow.description.as_deref().unwrap_or_default(),
-            ARROW_DESCRIPTION_MAX,
-        )?;
-        validate_length(
-            "Technology",
-            arrow.technology.as_deref().unwrap_or_default(),
-            ARROW_TECHNOLOGY_MAX,
-        )
+        validate_arrow(arrow)
     }
 }
 

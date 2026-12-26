@@ -3,12 +3,8 @@
 # no longer need it.
 crates/diagrams/hiero-archimate/src/model.rs
 crates/diagrams/hiero-c4/src/model.rs
-crates/diagrams/hiero-c4/src/rules.rs
-crates/diagrams/hiero-conceptual/src/rules.rs
 crates/diagrams/hiero-conceptual/src/scene.rs
 crates/diagrams/hiero-flowchart/src/lanes.rs
-crates/diagrams/hiero-flowchart/src/rules.rs
-crates/diagrams/hiero-physical/src/rules.rs
 crates/diagrams/hiero-sequence/src/timeline.rs
 crates/hiero-core/src/archimate/symbols.rs
 crates/hiero-core/src/arrow_jumps.rs
