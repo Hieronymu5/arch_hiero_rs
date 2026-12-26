@@ -41,6 +41,11 @@ const TITLE_ALONE_DROP: f32 = 7.0;
 const TITLE_RAISE: f32 = 3.0;
 const DESCRIPTION_GAP: f32 = 3.0;
 
+/// The gap kept between the title and the controls on the right.
+const CONTROLS_GAP: f32 = 16.0;
+/// How wide the controls are taken to be before they're first drawn.
+const CONTROLS_WIDTH: f32 = 260.0;
+
 /// On macOS, where the logo starts: past the window's close, minimise, and zoom buttons, which
 /// the system centres down the header (see `window_buttons`), their right edge 77 points in,
 /// with room after them. Full screen, they're hidden, and the logo starts where the pages'
@@ -144,6 +149,33 @@ fn slash(ui: &mut Ui) {
     ui.label(RichText::new("/").size(TITLE_SIZE).weak());
 }
 
+/// `text` on one line, cut short when there isn't room, with all of it, `full`, in a tooltip
+/// then. egui's own tooltip for a cut label keeps the header's light text colour, which is hard
+/// to read on the light theme's tooltips.
+fn cut_short(ui: &mut Ui, text: RichText, full: &str) {
+    let whole = egui::WidgetText::from(text.clone()).into_galley(
+        ui,
+        Some(egui::TextWrapMode::Extend),
+        f32::INFINITY,
+        egui::TextStyle::Body,
+    );
+    let is_cut = whole.size().x > ui.available_width();
+    let label = ui.add(
+        egui::Label::new(text)
+            .truncate()
+            .show_tooltip_when_elided(false),
+    );
+    if is_cut {
+        label.on_hover_text(full);
+    }
+}
+
+/// Where the width of the controls on the right is kept from the last frame, for the title
+/// before them to leave room.
+fn controls_width_id() -> egui::Id {
+    egui::Id::unique("header-controls-width")
+}
+
 /// What's in the title's place in the header.
 struct Title {
     /// The diagrams the open one was reached through, which come before its name, from the list
@@ -191,16 +223,16 @@ impl Title {
             }
             slash(ui);
         }
-        ui.add(egui::Label::new(strong(ui, &self.name)).truncate());
+        cut_short(ui, strong(ui, &self.name), &self.name);
         if let Some(section) = &self.section {
             slash(ui);
-            ui.add(egui::Label::new(strong(ui, section)).truncate());
+            cut_short(ui, strong(ui, section), section);
         }
         jump
     }
 
     /// The names on one line, with the status after them in the colours `tone` gives it, and
-    /// the description under it, whose full text shows on hover.
+    /// the description under it.
     fn show(&self, ui: &mut Ui, tone: impl Fn(Status) -> PillColors) -> Option<Jump> {
         // No gap between the lines, so both fit in the row.
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -241,11 +273,8 @@ impl Title {
             .inner;
         if let Some(description) = description {
             ui.add_space(DESCRIPTION_GAP);
-            ui.add(
-                egui::Label::new(RichText::new(description).size(DESCRIPTION_SIZE).weak())
-                    .truncate(),
-            )
-            .on_hover_text(description);
+            let text = RichText::new(description).size(DESCRIPTION_SIZE).weak();
+            cut_short(ui, text, description);
         }
         jump
     }
@@ -401,7 +430,10 @@ impl App {
             ui.allocate_exact_size(egui::vec2(1.0, DIVIDER_HEIGHT), egui::Sense::hover());
         ui.painter().rect_filled(line, 0.0, header.control_border);
         ui.add_space(DIVIDER_GAP - ui.spacing().item_spacing.x);
-        let room = (ui.available_width() - 260.0).max(120.0);
+        let controls = ui
+            .data(|d| d.get_temp(controls_width_id()))
+            .unwrap_or(CONTROLS_WIDTH);
+        let room = (ui.available_width() - controls - CONTROLS_GAP).max(120.0);
         let brightness = self.accent_brightness.of(dark);
         let jump = ui
             .allocate_ui(egui::vec2(room, HEADER_ROW), |ui| {
@@ -433,7 +465,7 @@ impl App {
         let builder = egui::UiBuilder::new()
             .max_rect(egui::Rect::from_x_y_ranges(row.x_range(), place.y_range()))
             .layout(Layout::right_to_left(Align::Center));
-        ui.scope_builder(builder, |ui| {
+        let drawn = ui.scope_builder(builder, |ui| {
             let header_visuals = std::mem::replace(ui.visuals_mut(), page_visuals);
             match brightness_picker(
                 ui,
@@ -468,5 +500,61 @@ impl App {
                 );
             }
         });
+        // The title before them left room for the width they had: lay the header out again when
+        // that changed, such as on opening a diagram of another type.
+        let width = drawn.response.rect.width();
+        let before: Option<f32> = ui.data(|d| d.get_temp(controls_width_id()));
+        if before.is_none_or(|before| (before - width).abs() > 0.5) {
+            ui.data_mut(|d| d.insert_temp(controls_width_id(), width));
+            ui.ctx()
+                .request_discard("the header's controls changed width");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// How many times `text` is drawn in full while the pointer rests on it, cut to `width`.
+    fn times_shown_on_hover(text: &str, width: f32) -> usize {
+        fn count(shape: &egui::Shape, text: &str) -> usize {
+            match shape {
+                egui::Shape::Text(t) => usize::from(t.galley.text() == text && !t.galley.elided),
+                egui::Shape::Vec(shapes) => shapes.iter().map(|s| count(s, text)).sum(),
+                _ => 0,
+            }
+        }
+        let ctx = egui::Context::default();
+        let mut shown = 0;
+        for frame in 0..20 {
+            let mut input = egui::RawInput {
+                screen_rect: Some(egui::Rect::from_min_size(
+                    egui::Pos2::ZERO,
+                    egui::vec2(1000.0, 600.0),
+                )),
+                time: Some(f64::from(frame) * 0.2),
+                ..Default::default()
+            };
+            if frame == 1 {
+                input
+                    .events
+                    .push(egui::Event::PointerMoved(egui::pos2(20.0, 6.0)));
+            }
+            let mut output = ctx.run_ui(input, |ui| {
+                ui.set_max_width(width);
+                cut_short(ui, RichText::new(text), text);
+            });
+            output.textures_delta.clear();
+            shown = output.shapes.iter().map(|s| count(&s.shape, text)).sum();
+        }
+        shown
+    }
+
+    #[test]
+    fn a_cut_text_shows_in_one_tooltip_and_a_whole_one_in_none() {
+        let text = "Who uses the app, its modules, and what it stores";
+        assert_eq!(times_shown_on_hover(text, 100.0), 1, "only the tooltip");
+        assert_eq!(times_shown_on_hover(text, 900.0), 1, "only the label");
     }
 }
