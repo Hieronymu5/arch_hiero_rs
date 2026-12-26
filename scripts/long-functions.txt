@@ -9,11 +9,6 @@ crates/diagrams/hiero-deployed/src/ui.rs element_properties
 crates/diagrams/hiero-sequence/src/drawio.rs to_drawio
 crates/diagrams/hiero-sequence/src/dsl/parse.rs parse_dsl
 crates/hiero-app/src/c4_model/forms.rs element_form
-crates/hiero-app/src/c4_model/styles.rs styles_ui
-crates/hiero-app/src/pages.rs top_bar
-crates/hiero-app/src/pages/editor_page.rs editor_page
-crates/hiero-app/src/pages/history.rs dialogs
-crates/hiero-app/src/pages/view_controls.rs view_controls
 crates/hiero-core/src/archimate/icons.rs parts
 crates/hiero-core/src/archimate/symbols.rs symbol_parts
 crates/hiero-core/src/auto_layout.rs lay_out_group

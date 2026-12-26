@@ -18,7 +18,7 @@ fn the_moon_stays_inside_its_icon_wherever_it_lands() {
                 Vec::new(),
             );
             let mut mesh = egui::epaint::Mesh::default();
-            for arc in super::crescent(center, scale) {
+            for arc in super::theme_picker::crescent(center, scale) {
                 tessellator.tessellate_shape(egui::Shape::line(arc, stroke), &mut mesh);
             }
             let bounds = egui::Rect::from_center_size(center, egui::vec2(18.0, 18.0));
@@ -33,7 +33,7 @@ fn the_moon_stays_inside_its_icon_wherever_it_lands() {
     }
 }
 
-use super::{BrightnessChange, brightness_picker, steps_text};
+use super::theme_picker::{BrightnessChange, brightness_picker, steps_text};
 use hiero_editor::theme::Brightness;
 
 /// The brightness picker in a window, driven by input a frame at a time.

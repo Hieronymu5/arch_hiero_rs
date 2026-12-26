@@ -12,8 +12,6 @@ crates/diagrams/hiero-physical/src/rules.rs
 crates/diagrams/hiero-sequence/src/timeline.rs
 crates/diagrams/hiero-sequence/src/ui.rs
 crates/hiero-app/src/c4_model/forms.rs
-crates/hiero-app/src/c4_model/styles.rs
-crates/hiero-app/src/pages/view_controls.rs
 crates/hiero-core/src/archimate/symbols.rs
 crates/hiero-core/src/arrow_jumps.rs
 crates/hiero-core/src/auto_layout.rs

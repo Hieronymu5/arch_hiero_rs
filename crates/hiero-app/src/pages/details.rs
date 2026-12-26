@@ -1,10 +1,19 @@
 //! The Add Diagram and Settings pages.
 
-use super::{
-    App, DetailsTab, DiagramId, DiagramTypeId, LineWeight, Page, RichText, Ui, choice_button,
-    color_swatch, date, error_text, field_label, fonts, form_style, page_button, palette,
-    row_button, ruled_grid, validate_description, validate_name,
+use egui::{RichText, Ui};
+use hiero_core::model::{
+    DiagramId, DiagramTypeId, LineWeight, validate_description, validate_name,
 };
+use hiero_editor::fonts;
+use hiero_editor::theme::{
+    choice_button, field_label, form_style, page_button, palette, row_button,
+};
+use hiero_editor::widgets::color_swatch;
+
+use super::error_text;
+use super::grid::ruled_grid;
+use crate::app::{App, DetailsTab, Page};
+use crate::format::date;
 use crate::format_bar::scheme_picker;
 
 impl App {

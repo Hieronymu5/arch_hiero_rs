@@ -83,11 +83,12 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   (the Add diagram and Settings forms), and `look.rs` (what the toolbar offers of a diagram's look).
 - `format_bar.rs`: the toolbar's formatting controls. In `format_bar/`: `arrows.rs` (arrow menus),
   `look.rs` (the diagram's own look), `schemes.rs` (both color scheme pickers), and `icons.rs`.
-- `pages.rs`: top bar, version bar, and shared layout. Its sections are in
-  `pages/`: `list.rs`, `details.rs` (Add Diagram and Settings), `editor_page.rs` (toolbar),
-  `history.rs`, `theme_picker.rs`, `view_controls.rs`, `about.rs`, and `grid.rs`.
+- `pages.rs`: what the pages share. Its sections are in `pages/`: `header.rs` (the top bar),
+  `list.rs`, `details.rs` (Add Diagram and Settings), `editor_page.rs` (the toolbar's buttons),
+  `view_controls.rs` (the toolbar's right side; `view_controls/{tags,perspectives,icons}.rs`),
+  `history.rs`, `dialogs.rs`, `theme_picker.rs`, `about.rs`, and `grid.rs`.
 - `worker.rs`: the store thread. `editors.rs`: maps each type to its editor. `c4_model/`
-  (`mod.rs`, `tree.rs`, `views.rs`, `side.rs`, `editor.rs`, `forms.rs`, `source.rs`, `styles.rs`, `snapshots.rs`) and
+  (`mod.rs`, `tree.rs`, `views.rs`, `side.rs`, `editor.rs`, `forms.rs`, `source.rs`, `styles.rs` with `styles/cells.rs`, `snapshots.rs`) and
   `sequence_page.rs`: the pages of those two types. `devtools.rs`: the dev hooks.
 
 ### Registry and MCP

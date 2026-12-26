@@ -1,15 +1,95 @@
 //! The diagram list page: the diagrams, their sub diagrams, and the database menu.
 
-use super::{
-    Align, App, Color32, Column, DetailsForm, ExportFormat, GridLook, LIST_BUTTON_RAISE,
-    LIST_FRAME_GAP, LIST_FRAME_MIN_HEIGHT, LIST_HEADING_GAP, LIST_INSET, LIST_ROW_GAP,
-    LIST_TEXT_GROWTH, Layout, ListSort, Page, PathBuf, RichText, TABLE_SCROLL_GAP, TREE_INDENT,
-    TypeTone, Ui, database_name, date, display_folder, expand_toggle, fonts, leaf_marker,
-    list_button, list_pill, page_button, palette, ruled_grid_with, sort_header, status_tone,
-    tree_rows,
+use std::path::{Path, PathBuf};
+
+use egui::{Align, Color32, Layout, RichText, Ui};
+use hiero_editor::fonts;
+use hiero_editor::theme::{accent_button, page_button, palette};
+
+use super::about::version_button;
+use super::grid::{
+    GridLook, TREE_INDENT, expand_toggle, leaf_marker, ruled_grid_with, sort_header,
 };
+use super::{TABLE_SCROLL_GAP, status_tone};
+use crate::app::{App, DetailsForm, Dialog, ExportFormat, Page};
+use crate::brand::{TypeTone, list_pill};
+use crate::format::date;
+use crate::list_sort::{Column, ListSort, tree_rows};
+
+/// A database's file name.
+fn database_name(path: &Path) -> String {
+    path.file_name().map_or_else(
+        || path.display().to_string(),
+        |n| n.to_string_lossy().into_owned(),
+    )
+}
+
+/// A folder for the database menu, with the home folder shortened to `~`.
+fn display_folder(folder: &Path) -> String {
+    let home = directories::UserDirs::new().map(|d| d.home_dir().to_owned());
+    match home.as_deref().and_then(|h| folder.strip_prefix(h).ok()) {
+        Some(rest) => Path::new("~").join(rest).display().to_string(),
+        None => folder.display().to_string(),
+    }
+}
+
+/// How much larger the diagram list's text is than the body's, in points: a little, as the
+/// prototype's list is 0.875 of its page's text.
+const LIST_TEXT_GROWTH: f32 = 0.5;
+
+/// The diagram list's gap between rows, and under its headings, tighter than other tables', as
+/// the prototype's 0.375rem and 0.4375rem cell padding.
+const LIST_ROW_GAP: f32 = 12.0;
+const LIST_HEADING_GAP: f32 = 14.0;
+
+/// How far the list's buttons are raised from the middle of their row, to look level with its
+/// text.
+const LIST_BUTTON_RAISE: f32 = 1.0;
+
+/// How far the diagram list's text is inset from its frame's left side.
+const LIST_INSET: f32 = 12.0;
+
+/// The room between the diagram list's frame and the version under it, as the prototype's
+/// 0.25rem.
+const LIST_FRAME_GAP: f32 = 4.0;
+
+/// The least the diagram list's frame is high, as the prototype's 12rem.
+const LIST_FRAME_MIN_HEIGHT: f32 = 192.0;
+
+/// A diagram's button in the list, such as Edit: smaller than the page's buttons, such as Add
+/// Diagram, so each row stays close to the height of its text, as the prototype's 0.75rem text
+/// in 0.1875rem by 0.5rem padding.
+fn list_button(ui: &mut Ui, text: &str) -> egui::Response {
+    accent_button(ui, text, false, egui::vec2(8.0, 3.0), 12.0)
+}
 
 impl App {
+    /// The app's version and build date, small in the home page's bottom-right corner, which
+    /// opens the About dialog. Shown before the page's central panel, so the list stops above
+    /// it.
+    pub fn version_bar(&mut self, ui: &mut Ui) {
+        let fill = ui.visuals().panel_fill;
+        egui::Panel::bottom("version")
+            .resizable(false)
+            .show_separator_line(false)
+            .frame(
+                egui::Frame::new()
+                    .fill(fill)
+                    .inner_margin(egui::Margin::symmetric(12, 6)),
+            )
+            .show(ui, |ui| {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if version_button(ui).clicked() {
+                        self.dialog = Some(Dialog::About {
+                            details: false,
+                            confirming: false,
+                            opened: None,
+                        });
+                    }
+                });
+            });
+    }
+
     pub fn list_page(&mut self, ui: &mut Ui) {
         // The top bar shows the title, Diagrams.
         ui.horizontal(|ui| {
