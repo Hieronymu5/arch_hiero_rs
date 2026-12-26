@@ -22,33 +22,33 @@ use crate::model::{
     Perspective, TECHNOLOGY_MAX, TYPE_NAME_MAX,
 };
 
-const COLOR_FIELD: Field = Field {
-    key: "color",
-    rule: FieldRule::OneOf {
+const COLOR_FIELD: Field = Field::new(
+    "color",
+    FieldRule::OneOf {
         values: &["green", "orange", "red"],
         default: Some("blue"),
     },
-};
+);
 
-const TECHNOLOGY_FIELD: Field = Field {
-    key: "technology",
-    rule: FieldRule::Text {
+const TECHNOLOGY_FIELD: Field = Field::new(
+    "technology",
+    FieldRule::Text {
         name: "Technology",
         max: TECHNOLOGY_MAX,
     },
-};
+);
 
-const TYPE_NAME_FIELD: Field = Field {
-    key: "typeName",
-    rule: FieldRule::Text {
+const TYPE_NAME_FIELD: Field = Field::new(
+    "typeName",
+    FieldRule::Text {
         name: "Type",
         max: TYPE_NAME_MAX,
     },
-};
+);
 
-const CONTAINER_TYPE_FIELD: Field = Field {
-    key: "containerType",
-    rule: FieldRule::OneOf {
+const CONTAINER_TYPE_FIELD: Field = Field::new(
+    "containerType",
+    FieldRule::OneOf {
         values: &[
             "web-application",
             "static-content",
@@ -61,25 +61,25 @@ const CONTAINER_TYPE_FIELD: Field = Field {
         ],
         default: Some("default"),
     },
-};
+);
 
-const BOUNDARY_TYPE_FIELD: Field = Field {
-    key: "boundaryType",
-    rule: FieldRule::OneOf {
+const BOUNDARY_TYPE_FIELD: Field = Field::new(
+    "boundaryType",
+    FieldRule::OneOf {
         values: &["container", "group", "deployment-node", "enterprise"],
         default: Some("system"),
     },
-};
+);
 
 /// A deployment node's boundary also names its technology and how many there are.
 const DEPLOYMENT_NODE_FIELDS: &[Field] = &[
     TECHNOLOGY_FIELD,
-    Field {
-        key: "instanceCount",
-        rule: FieldRule::CountOrRange {
+    Field::new(
+        "instanceCount",
+        FieldRule::CountOrRange {
             max: MAX_INSTANCE_COUNT,
         },
-    },
+    ),
 ];
 
 /// Every element has a colour. People and systems can name their own type; containers have a
@@ -91,20 +91,20 @@ const COMPONENT_FIELDS: &[Field] = &[COLOR_FIELD, TECHNOLOGY_FIELD];
 const BOUNDARY_FIELDS: &[Field] = &[COLOR_FIELD, BOUNDARY_TYPE_FIELD];
 
 const ARROW_FIELDS: &[Field] = &[
-    Field {
-        key: "description",
-        rule: FieldRule::Text {
+    Field::new(
+        "description",
+        FieldRule::Text {
             name: "Description",
             max: ARROW_DESCRIPTION_MAX,
         },
-    },
-    Field {
-        key: "technology",
-        rule: FieldRule::Text {
+    ),
+    Field::new(
+        "technology",
+        FieldRule::Text {
             name: "Technology",
             max: ARROW_TECHNOLOGY_MAX,
         },
-    },
+    ),
     LABEL_POSITION_FIELD,
 ];
 

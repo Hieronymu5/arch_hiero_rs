@@ -188,44 +188,52 @@ impl DiagramType for DeployedComponent {
 
     fn file_fields(kind: DeployedKind) -> &'static [Field] {
         match kind {
-            DeployedKind::Layer => &[Field {
-                key: "characteristics",
-                rule: FieldRule::List {
-                    name: "Characteristics",
-                    max: CHARACTERISTICS_MAX,
-                    max_items: None,
-                },
-            }],
-            DeployedKind::Component => &[
-                Field {
-                    key: "instanceCount",
-                    rule: FieldRule::CountOrRange {
-                        max: MAX_INSTANCE_COUNT,
-                    },
-                },
-                Field {
-                    key: "protocols",
-                    rule: FieldRule::List {
-                        name: "Protocols",
-                        max: PROTOCOLS_MAX,
-                        max_items: Some(MAX_PROTOCOLS),
-                    },
-                },
-                Field {
-                    key: "techStack",
-                    rule: FieldRule::Ids {
-                        position: technology_position,
-                        noun: "technology",
-                    },
-                },
-                Field {
-                    key: "dependency",
-                    rule: FieldRule::OneOf {
-                        values: &["internal", "external"],
-                        default: None,
-                    },
-                },
-            ],
+            DeployedKind::Layer => {
+                const {
+                    &[Field::new(
+                        "characteristics",
+                        FieldRule::List {
+                            name: "Characteristics",
+                            max: CHARACTERISTICS_MAX,
+                            max_items: None,
+                        },
+                    )]
+                }
+            }
+            DeployedKind::Component => {
+                const {
+                    &[
+                        Field::new(
+                            "instanceCount",
+                            FieldRule::CountOrRange {
+                                max: MAX_INSTANCE_COUNT,
+                            },
+                        ),
+                        Field::new(
+                            "protocols",
+                            FieldRule::List {
+                                name: "Protocols",
+                                max: PROTOCOLS_MAX,
+                                max_items: Some(MAX_PROTOCOLS),
+                            },
+                        ),
+                        Field::new(
+                            "techStack",
+                            FieldRule::Ids {
+                                position: technology_position,
+                                noun: "technology",
+                            },
+                        ),
+                        Field::new(
+                            "dependency",
+                            FieldRule::OneOf {
+                                values: &["internal", "external"],
+                                default: None,
+                            },
+                        ),
+                    ]
+                }
+            }
         }
     }
 

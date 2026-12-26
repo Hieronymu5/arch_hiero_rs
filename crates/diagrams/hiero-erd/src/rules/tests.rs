@@ -1,4 +1,6 @@
 use super::*;
+use crate::model::{DEFAULT_SOURCE, DEFAULT_TARGET};
+use hiero_core::crows_foot::Cardinality;
 use hiero_core::engine::ArrowEnd;
 use hiero_core::geometry::Point;
 use hiero_core::text::EstimateText;
@@ -109,4 +111,23 @@ fn relationships_and_attributes_are_read_out() {
         ..EntityAttribute::named("referred_by")
     };
     assert_eq!(spoken(&referred_by), "referred_by int foreign key optional");
+}
+
+#[test]
+fn a_relationships_ends_take_every_cardinality() {
+    let name = |c: &Cardinality| serde_json::to_value(c).unwrap();
+    for (key, usual) in [
+        ("sourceCardinality", DEFAULT_SOURCE),
+        ("targetCardinality", DEFAULT_TARGET),
+    ] {
+        let field = ARROW_FIELDS.iter().find(|f| f.key == key).unwrap();
+        let FieldRule::OneOf { values, default } = field.rule else {
+            panic!("{key} takes one of a list");
+        };
+        assert_eq!(name(&usual), default.unwrap());
+        // The usual one is left out of a file, so it isn't among the values.
+        let others: Vec<_> = Cardinality::ALL.iter().filter(|c| **c != usual).collect();
+        let others: Vec<_> = others.into_iter().map(name).collect();
+        assert_eq!(others, values);
+    }
 }

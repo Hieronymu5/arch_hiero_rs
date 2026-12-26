@@ -8,7 +8,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 
 | To change | Start in |
 | --- | --- |
-| A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`, and `PROPS_DOC`; shared text is in `hiero-core/src/props_doc.rs`), its `rules.rs` (`file_fields` / `ARROW_FIELDS` / `HAS_ARROW_ROUTING`), its `ui.rs` properties panel, `docs/diagrams/<type>.md`, then `scripts/regen.sh` (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`) |
+| A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`, and `PROPS_DOC`; shared text is in `hiero-core/src/props_doc.rs`), its `rules.rs` (`file_fields` / `ARROW_FIELDS` / `HAS_ARROW_ROUTING`; where `PROPS_DOC` says `@arrow-props@`, as ERD's does, the arrows' text is made from `ARROW_FIELDS` and each field's `noted`), its `ui.rs` properties panel, `docs/diagrams/<type>.md`, then `scripts/regen.sh` (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`) |
 | A diagram-level field (e.g. `compact`, `showDomainLetters`) | `hiero-core/src/model/diagram_type_id.rs` (`diagram_field_specs` / `diagram_fields`), `hiero-core/src/stored.rs` (`flag` / `set_flag`), `hiero-registry/src/lib.rs` (`TypeOps::apply_fields`), and `hiero-mcp/src/server/diagrams.rs` |
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl; shared arrow-routing boilerplate uses `hiero_core::arrow_route_methods!`) |
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, crow's feet in `hiero-core/src/crows_foot.rs`, and C4, flowchart, ArchiMate, and database table shapes in `hiero-core/src/{c4,flowchart,archimate,table}.rs` |
@@ -17,7 +17,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `import.rs`, `structurizr.rs`, `c4_model.rs`, each with its tools' params; shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`; each edit is a struct with a method of the same name, in `edit/{elements,arrows}.rs`), or for a C4 model `c4_model_edit.rs` (`c4_model_edit/`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
 | A UI test for a type | `hiero-editor/src/testing.rs` (`Window<T>`), with `hiero-editor = { workspace = true, features = ["testing"] }` in its dev-dependencies |
 | A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in `docs/checking.md` |
-| The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules), `stored.rs` |
+| The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules; `file_check/`: `fields.rs`, `messages.rs`, `tags.rs`, `content.rs`), `stored.rs` |
 | The database | `hiero-store/src/lib.rs` (`Store`), `types.rs`, `migrations.rs`, `codec.rs`, `samples/` (one file each; `scripts/import-samples.py` copies the prototype's) |
 
 ## By topic
@@ -78,7 +78,9 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   sections are in `app/`: `opening.rs` (open, edit, save, undo), `diagrams.rs` (create,
   import, delete, settings), `databases.rs`, `versions.rs`, `exports.rs`, `snapshot.rs` (a C4 model's), `forms.rs`
   (the Add diagram and Settings forms), and `look.rs` (what the toolbar offers of a diagram's look).
-- `pages.rs`: top bar, version bar, scheme picker, and shared layout. Its sections are in
+- `format_bar.rs`: the toolbar's formatting controls. In `format_bar/`: `arrows.rs` (arrow menus),
+  `look.rs` (the diagram's own look), `schemes.rs` (both color scheme pickers), and `icons.rs`.
+- `pages.rs`: top bar, version bar, and shared layout. Its sections are in
   `pages/`: `list.rs`, `details.rs` (Add Diagram and Settings), `editor_page.rs` (toolbar),
   `history.rs`, `theme_picker.rs`, `view_controls.rs`, `about.rs`, and `grid.rs`.
 - `worker.rs`: the store thread. `editors.rs`: maps each type to its editor. `c4_model/`

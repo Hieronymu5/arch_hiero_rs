@@ -15,17 +15,17 @@ use crate::model::{
 };
 
 const ARROW_FIELDS: &[Field] = &[
-    Field {
-        key: "label",
-        rule: FieldRule::Text {
+    Field::new(
+        "label",
+        FieldRule::Text {
             name: "Label",
             max: LABEL_MAX,
         },
-    },
+    ),
     LABEL_POSITION_FIELD,
-    Field {
-        key: "relationType",
-        rule: FieldRule::OneOf {
+    Field::new(
+        "relationType",
+        FieldRule::OneOf {
             values: &[
                 "composition",
                 "aggregation",
@@ -40,59 +40,56 @@ const ARROW_FIELDS: &[Field] = &[
             ],
             default: Some("association"),
         },
-    },
-    Field {
-        key: "accessType",
-        rule: FieldRule::OneOf {
+    ),
+    Field::new(
+        "accessType",
+        FieldRule::OneOf {
             values: &["read", "read-write", "none"],
             default: Some("write"),
         },
-    },
-    Field {
-        key: "influenceStrength",
-        rule: FieldRule::Text {
+    ),
+    Field::new(
+        "influenceStrength",
+        FieldRule::Text {
             name: "Influence strength",
             max: INFLUENCE_MAX,
         },
-    },
-    Field {
-        key: "directed",
-        rule: FieldRule::True,
-    },
-    Field {
-        key: "sourceMultiplicity",
-        rule: FieldRule::Text {
+    ),
+    Field::new("directed", FieldRule::True),
+    Field::new(
+        "sourceMultiplicity",
+        FieldRule::Text {
             name: "Source multiplicity",
             max: MULTIPLICITY_MAX,
         },
-    },
-    Field {
-        key: "targetMultiplicity",
-        rule: FieldRule::Text {
+    ),
+    Field::new(
+        "targetMultiplicity",
+        FieldRule::Text {
             name: "Target multiplicity",
             max: MULTIPLICITY_MAX,
         },
-    },
+    ),
 ];
 
 /// The diagram's field saying it shows each element's domain letter in its corner.
 pub const DOMAIN_LETTERS: &str = hiero_core::model::DOMAIN_LETTERS_FIELD;
 
-const JUNCTION_FIELDS: &[Field] = &[Field {
-    key: "junctionType",
-    rule: FieldRule::OneOf {
+const JUNCTION_FIELDS: &[Field] = &[Field::new(
+    "junctionType",
+    FieldRule::OneOf {
         values: &["or"],
         default: Some("and"),
     },
-}];
+)];
 
-const NOTATION_FIELDS: &[Field] = &[Field {
-    key: "notation",
-    rule: FieldRule::OneOf {
+const NOTATION_FIELDS: &[Field] = &[Field::new(
+    "notation",
+    FieldRule::OneOf {
         values: &["symbol"],
         default: Some("box"),
     },
-}];
+)];
 
 fn trimmed(text: Option<String>) -> Option<String> {
     text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())

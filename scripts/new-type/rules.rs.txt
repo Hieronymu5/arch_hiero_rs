@@ -6,14 +6,16 @@ use hiero_core::model::{DiagramTypeId, KindInfo, NoColors};
 
 use crate::model::{@TYPE@, @TYPE@Arrow, @TYPE@Kind, @TYPE@Props, LABEL_MAX, PALETTE};
 
+/// An arrow's own fields: what a file can have in them, and what agents are told.
 const ARROW_FIELDS: &[Field] = &[
-    Field {
-        key: "label",
-        rule: FieldRule::Text {
+    Field::new(
+        "label",
+        FieldRule::Text {
             name: "Label",
             max: LABEL_MAX,
         },
-    },
+    )
+    .noted("shown along the line"),
     LABEL_POSITION_FIELD,
 ];
 

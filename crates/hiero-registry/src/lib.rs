@@ -114,7 +114,7 @@ pub trait TypeOps: Send + Sync {
         ""
     }
     /// What agents can put in an element's and an arrow's `props`.
-    fn props_doc(&self) -> &'static str;
+    fn props_doc(&self) -> String;
     /// The values that props with a fixed list take, by prop name.
     fn prop_values(&self) -> BTreeMap<&'static str, Vec<PropValue>>;
     /// Applies agent edits, in order, all or nothing.
@@ -477,8 +477,8 @@ impl<T: Drawn> TypeOps for Entry<T> {
             .collect()
     }
 
-    fn props_doc(&self) -> &'static str {
-        T::PROPS_DOC
+    fn props_doc(&self) -> String {
+        T::props_doc()
     }
 
     fn prop_values(&self) -> BTreeMap<&'static str, Vec<PropValue>> {

@@ -1,9 +1,10 @@
 //! Every field an element's or arrow's props can have — both serde fields on `<Type>Props` /
 //! `<Type>Arrow` and every key in its declarative `file_check` tables (`declared_prop_keys`) —
 //! must be named in its type's `PROPS_DOC`, which `list_diagram_types` gives agents. A new field
-//! left out of `PROPS_DOC` fails here.
+//! left out of `PROPS_DOC`, or a value its table allows, fails here.
 
 use hiero_core::engine::DiagramType;
+use hiero_core::file_check::FieldRule;
 use serde::de::{self, Deserialize, Deserializer, Visitor};
 
 /// The JSON field names of the struct `T`, read from its `Deserialize` impl. Empty for a struct
@@ -42,6 +43,10 @@ impl<'de> Deserializer<'de> for &mut Fields {
     }
 }
 
+/// Values a file can have that agents aren't told of: an enterprise's boundary only comes from
+/// Structurizr workspaces.
+const NOT_OFFERED: [&str; 1] = ["enterprise"];
+
 /// All prop keys of `T` that `T::PROPS_DOC` doesn't name, checking both its serde struct fields
 /// (when non-flattened) and its declarative `file_check` key tables (`declared_prop_keys`).
 fn check<T: DiagramType>() -> Vec<&'static str> {
@@ -59,9 +64,19 @@ fn check<T: DiagramType>() -> Vec<&'static str> {
         "no prop keys discovered for {}",
         T::ID.label()
     );
-    keys.into_iter()
-        .filter(|f| !T::PROPS_DOC.contains(*f))
-        .collect()
+    let doc = T::props_doc();
+    assert!(!doc.contains('@'), "a mark not filled in: {doc}");
+    let mut missing: Vec<&'static str> = keys.into_iter().filter(|f| !doc.contains(*f)).collect();
+    // Nor may a field's table allow a value its text doesn't mention.
+    let kinds = T::kinds().into_iter().flat_map(|k| T::file_fields(k.kind));
+    for field in kinds.chain(T::ARROW_FIELDS) {
+        if let FieldRule::OneOf { values, .. } = field.rule {
+            let unsaid =
+                |v: &&&str| !NOT_OFFERED.contains(*v) && !doc.contains(&format!("\"{v}\""));
+            missing.extend(values.iter().filter(unsaid));
+        }
+    }
+    missing
 }
 
 #[test]

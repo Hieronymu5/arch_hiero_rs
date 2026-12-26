@@ -31,49 +31,43 @@ pub fn group_header(element: &El<HighLevel>, width: f64, measure: &dyn MeasureTe
     header_for(size).max(on_grid(text + NAME_PADDING * 2.0))
 }
 
-const BLOCK_COLOR: Field = Field {
-    key: "color",
-    rule: FieldRule::OneOf {
+const BLOCK_COLOR: Field = Field::new(
+    "color",
+    FieldRule::OneOf {
         values: &["green", "red", "yellow", "grey"],
         default: Some("blue"),
     },
-};
+);
 
-const GROUP_COLOR: Field = Field {
-    key: "color",
-    rule: FieldRule::OneOf {
+const GROUP_COLOR: Field = Field::new(
+    "color",
+    FieldRule::OneOf {
         values: &["blue", "green", "red", "yellow"],
         default: Some("grey"),
     },
-};
+);
 
 /// A block's or actors' font size, left out at their usual 14, and a group's, at its 16.
-const FONT_SIZE: Field = Field {
-    key: "fontSize",
-    rule: FieldRule::FontSize {
+const FONT_SIZE: Field = Field::new(
+    "fontSize",
+    FieldRule::FontSize {
         default: HighLevelKind::Block.default_font_size(),
     },
-};
-const GROUP_FONT_SIZE: Field = Field {
-    key: "fontSize",
-    rule: FieldRule::FontSize {
+);
+const GROUP_FONT_SIZE: Field = Field::new(
+    "fontSize",
+    FieldRule::FontSize {
         default: HighLevelKind::Group.default_font_size(),
     },
-};
+);
 
-const DASHED: Field = Field {
-    key: "dashed",
-    rule: FieldRule::True,
-};
+const DASHED: Field = Field::new("dashed", FieldRule::True);
 
 const BLOCK_FIELDS: &[Field] = &[BLOCK_COLOR, FONT_SIZE, DASHED];
 /// Actors are blue unless set otherwise, as blocks are, and have no border to dash.
 const ACTORS_FIELDS: &[Field] = &[BLOCK_COLOR, FONT_SIZE];
 const GROUP_FIELDS: &[Field] = &[GROUP_COLOR, GROUP_FONT_SIZE, DASHED];
-const ARROW_FIELDS: &[Field] = &[Field {
-    key: "twoWay",
-    rule: FieldRule::True,
-}];
+const ARROW_FIELDS: &[Field] = &[Field::new("twoWay", FieldRule::True)];
 
 /// The properties with each value left out at its kind's default, so every look has one
 /// spelling.

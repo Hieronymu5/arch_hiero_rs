@@ -18,54 +18,48 @@ use crate::timeline::{GAP, LEFT, TOP, box_height, left_overhang, room_for_text, 
 
 type SEngine = Engine<Sequence>;
 
-const COLOR: Field = Field {
-    key: "color",
-    rule: FieldRule::OneOf {
+const COLOR: Field = Field::new(
+    "color",
+    FieldRule::OneOf {
         values: &["green", "red", "yellow"],
         default: Some("blue"),
     },
-};
-const ACTOR_FIELDS: &[Field] = &[
-    COLOR,
-    Field {
-        key: "agent",
-        rule: FieldRule::True,
-    },
-];
+);
+const ACTOR_FIELDS: &[Field] = &[COLOR, Field::new("agent", FieldRule::True)];
 const APPLICATION_FIELDS: &[Field] = &[COLOR];
 const COMPONENT_FIELDS: &[Field] = &[
     COLOR,
-    Field {
-        key: "componentType",
-        rule: FieldRule::OneOf {
+    Field::new(
+        "componentType",
+        FieldRule::OneOf {
             values: &["database", "storage"],
             default: None,
         },
-    },
+    ),
 ];
 
 const ARROW_FIELDS: &[Field] = &[
-    Field {
-        key: "kind",
-        rule: FieldRule::OneOf {
+    Field::new(
+        "kind",
+        FieldRule::OneOf {
             values: &["async", "return", "note"],
             default: Some("call"),
         },
-    },
-    Field {
-        key: "notePlacement",
-        rule: FieldRule::OneOf {
+    ),
+    Field::new(
+        "notePlacement",
+        FieldRule::OneOf {
             values: &["left", "right"],
             default: Some("over"),
         },
-    },
-    Field {
-        key: "label",
-        rule: FieldRule::Text {
+    ),
+    Field::new(
+        "label",
+        FieldRule::Text {
             name: "Text",
             max: NOTE_LABEL_MAX,
         },
-    },
+    ),
 ];
 
 /// Checks what `ARROW_FIELDS` can't: a message's text is shorter than a note's, only notes have

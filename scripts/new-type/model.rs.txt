@@ -53,9 +53,10 @@ pub static PALETTE: [KindInfo<@TYPE@Kind>; 1] = [KindInfo {
     ..KindInfo::new(@TYPE@Kind::Box, "Box")
 }];
 
-/// What agents can put in an element's and an arrow's `props`.
+/// What agents can put in an element's and an arrow's `props`. The arrows' own come from
+/// `ARROW_FIELDS` in `rules.rs`.
 pub const PROPS_DOC: &str = concat!(
     "Elements have no props. ",
-    "Arrow props: {label (≤ 40, shown along the line), labelPosition (0–100 along the line; omit for the middle)}. ",
+    "Arrow props: {@arrow-props@}. ",
     hiero_core::arrow_routing_doc!(),
 );

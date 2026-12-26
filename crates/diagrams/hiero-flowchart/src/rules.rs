@@ -25,23 +25,23 @@ use crate::model::{
 type FEngine = Engine<Flowchart>;
 type FLaid = Laid<Flowchart>;
 
-const NAME_ALIGN: Field = Field {
-    key: "nameAlign",
-    rule: FieldRule::OneOf {
+const NAME_ALIGN: Field = Field::new(
+    "nameAlign",
+    FieldRule::OneOf {
         values: &["center", "right"],
         default: Some("left"),
     },
-};
+);
 
 /// A pool's fields: which way its lanes run, and how its title is aligned.
 const POOL_FIELDS: &[Field] = &[
-    Field {
-        key: "orientation",
-        rule: FieldRule::OneOf {
+    Field::new(
+        "orientation",
+        FieldRule::OneOf {
             values: &["vertical"],
             default: Some("horizontal"),
         },
-    },
+    ),
     NAME_ALIGN,
 ];
 
@@ -52,13 +52,10 @@ const LANE_FIELDS: &[Field] = &[NAME_ALIGN];
 /// out.
 macro_rules! color_field {
     ($default:literal, [$($value:literal),*]) => {
-        &[Field {
-            key: "color",
-            rule: FieldRule::OneOf {
+        const { &[Field::new("color", FieldRule::OneOf {
                 values: &[$($value),*],
                 default: Some($default),
-            },
-        }]
+            })] }
     };
 }
 
@@ -141,13 +138,13 @@ pub fn kept(kind: FlowchartKind, props: FlowchartProps) -> FlowchartProps {
     }
 }
 
-const ARROW_FIELDS: &[Field] = &[Field {
-    key: "label",
-    rule: FieldRule::Text {
+const ARROW_FIELDS: &[Field] = &[Field::new(
+    "label",
+    FieldRule::Text {
         name: "Label",
         max: LABEL_MAX,
     },
-}];
+)];
 
 /// Where a new diagram's Start and End go: a grid square and more from the corner, side by
 /// side with room for a step between them.

@@ -98,8 +98,8 @@ impl TypeOps for C4ModelOps {
         Vec::new()
     }
 
-    fn props_doc(&self) -> &'static str {
-        PROPS_DOC
+    fn props_doc(&self) -> String {
+        PROPS_DOC.to_owned()
     }
 
     fn prop_values(&self) -> BTreeMap<&'static str, Vec<PropValue>> {

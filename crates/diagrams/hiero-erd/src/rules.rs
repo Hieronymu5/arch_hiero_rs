@@ -14,29 +14,33 @@ use hiero_core::text::MeasureText;
 
 use crate::model::{Erd, ErdKind, ErdProps, LABEL_MAX, PALETTE, Relationship};
 
+/// A relationship's own fields: what a file can have in them, and what agents are told.
 const ARROW_FIELDS: &[Field] = &[
-    Field {
-        key: "label",
-        rule: FieldRule::Text {
+    Field::new(
+        "label",
+        FieldRule::Text {
             name: "Text",
             max: LABEL_MAX,
         },
-    },
+    )
+    .noted("shown along the line"),
     LABEL_POSITION_FIELD,
-    Field {
-        key: "sourceCardinality",
-        rule: FieldRule::OneOf {
+    Field::new(
+        "sourceCardinality",
+        FieldRule::OneOf {
             values: &["zero-or-one", "many", "one", "zero-or-many", "one-or-many"],
             default: Some("one-only"),
         },
-    },
-    Field {
-        key: "targetCardinality",
-        rule: FieldRule::OneOf {
+    )
+    .noted("how many of its source's rows it joins"),
+    Field::new(
+        "targetCardinality",
+        FieldRule::OneOf {
             values: &["zero-or-one", "many", "one", "one-only", "one-or-many"],
             default: Some("zero-or-many"),
         },
-    },
+    )
+    .noted("how many of its target's rows it joins"),
 ];
 
 /// The attribute a new table starts with.

@@ -128,14 +128,15 @@ const fn entry(kind: ErdKind, label: &'static str) -> KindInfo<ErdKind> {
 pub static PALETTE: [KindInfo<ErdKind>; 2] =
     [entry(ErdKind::Table, "Table"), entry(ErdKind::View, "View")];
 
-/// What agents can put in an element's and an arrow's `props`.
+/// What agents can put in an element's and an arrow's `props`. The arrows' own come from
+/// `ARROW_FIELDS` in `rules.rs`.
 pub const PROPS_DOC: &str = concat!(
     "An entity relationship diagram shows a database's tables and views, each listing its attributes, joined by relationships with a crow's foot at each end for its cardinality. ",
     "Element props, for a table or a view: {attributes: [{name (≤ 80), type? (≤ 80, any text, such as \"int\" or \"varchar(255)\"), primaryKey?: true (PK, underlined, and always required), foreignKey?: true (FK), required?: true (omit when optional, shown with \"?\", or a primary key)}], in order; [] or omit for none}. ",
     "A new table starts with an id int primary key unless given its own attributes; a view starts with none. ",
     "Each attribute is a row 20 px tall under a 34 px band with the name, so a table's height always follows its attributes (34 + 20 each + 6) and only its width can be resized; it's never narrower than its text, and at least 160 wide unless resized. ",
     "A relationship usually runs from the table that is referred to, with its primary key, to the one with the foreign key. Two tables can have several, such as an order's billing and shipping address, and one can go from a table to itself, such as an employee's manager, drawn as a loop round its corner. ",
-    "Arrow props: {sourceCardinality, targetCardinality: \"zero-or-one\" | \"many\" | \"one\" | \"one-only\" | \"zero-or-many\" | \"one-or-many\" (how many of that end's rows it joins; omit for one-only at the source and zero-or-many at the target), label (≤ 100, shown along the line), labelPosition (0–100 along the line; omit for the middle)}. ",
+    "Arrow props: {@arrow-props@}. ",
     "A new relationship has routing \"elbow\". ",
     hiero_core::arrow_routing_doc!(),
 );

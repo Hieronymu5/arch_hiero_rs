@@ -70,41 +70,49 @@ pub enum FieldRule {
 pub struct Field {
     pub key: &'static str,
     pub rule: FieldRule,
+    /// What agents are told it means, beside the values and the limit its rule gives.
+    pub note: &'static str,
+}
+
+impl Field {
+    pub const fn new(key: &'static str, rule: FieldRule) -> Self {
+        Self {
+            key,
+            rule,
+            note: "",
+        }
+    }
+
+    /// The field, meaning `note` to agents.
+    #[must_use]
+    pub const fn noted(self, note: &'static str) -> Self {
+        Self { note, ..self }
+    }
 }
 
 /// An arrow's line style: elbowed or curved, straight being the default, left out.
-pub const ROUTING_FIELD: Field = Field {
-    key: "routing",
-    rule: FieldRule::OneOf {
+pub const ROUTING_FIELD: Field = Field::new(
+    "routing",
+    FieldRule::OneOf {
         values: &["elbow", "curved"],
         default: Some("straight"),
     },
-};
+);
 
 /// How far along its arrow a C4 relationship's caption, or a physical arrow's protocol and
 /// port, has been moved: the middle, 50, is left out.
-pub const LABEL_POSITION_FIELD: Field = Field {
-    key: "labelPosition",
-    rule: FieldRule::Percent { default: Some(50) },
-};
+pub const LABEL_POSITION_FIELD: Field =
+    Field::new("labelPosition", FieldRule::Percent { default: Some(50) })
+        .noted("how far along the line its text is");
 
 /// The corners an arrow's line passes through, set by hand.
-pub const VERTICES_FIELD: Field = Field {
-    key: "vertices",
-    rule: FieldRule::Points,
-};
+pub const VERTICES_FIELD: Field = Field::new("vertices", FieldRule::Points);
 
 /// Where an arrow's start was moved to on its element's border.
-pub const SOURCE_ANCHOR_FIELD: Field = Field {
-    key: "sourceAnchor",
-    rule: FieldRule::Anchor,
-};
+pub const SOURCE_ANCHOR_FIELD: Field = Field::new("sourceAnchor", FieldRule::Anchor);
 
 /// Where an arrow's end was moved to on its element's border.
-pub const TARGET_ANCHOR_FIELD: Field = Field {
-    key: "targetAnchor",
-    rule: FieldRule::Anchor,
-};
+pub const TARGET_ANCHOR_FIELD: Field = Field::new("targetAnchor", FieldRule::Anchor);
 
 /// The four routing fields shared by every diagram type with `HAS_ARROW_ROUTING = true`.
 pub const ARROW_ROUTING_FIELDS: &[Field] = &[

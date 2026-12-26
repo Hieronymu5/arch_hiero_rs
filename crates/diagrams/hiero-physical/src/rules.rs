@@ -135,73 +135,82 @@ impl DiagramType for Physical {
     type Colors = PhysicalColors;
 
     const ARROW_FIELDS: &'static [Field] = &[
-        Field {
-            key: "protocol",
-            rule: FieldRule::RequiredText {
+        Field::new(
+            "protocol",
+            FieldRule::RequiredText {
                 name: "Protocol",
                 max: PROTOCOL_MAX,
                 blank: "Enter a protocol.",
             },
-        },
-        Field {
-            key: "port",
-            rule: FieldRule::RequiredText {
+        ),
+        Field::new(
+            "port",
+            FieldRule::RequiredText {
                 name: "Port",
                 max: PORT_MAX,
                 blank: "Enter a port.",
             },
-        },
+        ),
         LABEL_POSITION_FIELD,
     ];
 
     fn file_fields(kind: PhysicalKind) -> &'static [Field] {
-        const INSTANCES: Field = Field {
-            key: "instanceCount",
-            rule: FieldRule::CountOrRange {
+        const INSTANCES: Field = Field::new(
+            "instanceCount",
+            FieldRule::CountOrRange {
                 max: MAX_INSTANCE_COUNT,
             },
-        };
+        );
         match kind {
-            PhysicalKind::Database => &[
-                Field {
-                    key: "databaseType",
-                    rule: FieldRule::OneOf {
-                        values: &[
-                            "postgresql",
-                            "mysql",
-                            "oracle",
-                            "mongodb",
-                            "mssql",
-                            "cassandra",
-                        ],
-                        default: None,
-                    },
-                },
-                INSTANCES,
-            ],
-            PhysicalKind::Server => &[
-                Field {
-                    key: "serverType",
-                    rule: FieldRule::OneOf {
-                        values: &["virtual-machine", "container"],
-                        default: Some("physical"),
-                    },
-                },
-                INSTANCES,
-            ],
-            PhysicalKind::Zone => &[
-                Field {
-                    key: "zoneColor",
-                    rule: FieldRule::OneOf {
-                        values: &["red", "yellow", "green"],
-                        default: Some("blue"),
-                    },
-                },
-                Field {
-                    key: "firewall",
-                    rule: FieldRule::True,
-                },
-            ],
+            PhysicalKind::Database => {
+                const {
+                    &[
+                        Field::new(
+                            "databaseType",
+                            FieldRule::OneOf {
+                                values: &[
+                                    "postgresql",
+                                    "mysql",
+                                    "oracle",
+                                    "mongodb",
+                                    "mssql",
+                                    "cassandra",
+                                ],
+                                default: None,
+                            },
+                        ),
+                        INSTANCES,
+                    ]
+                }
+            }
+            PhysicalKind::Server => {
+                const {
+                    &[
+                        Field::new(
+                            "serverType",
+                            FieldRule::OneOf {
+                                values: &["virtual-machine", "container"],
+                                default: Some("physical"),
+                            },
+                        ),
+                        INSTANCES,
+                    ]
+                }
+            }
+            PhysicalKind::Zone => {
+                const {
+                    &[
+                        Field::new(
+                            "zoneColor",
+                            FieldRule::OneOf {
+                                values: &["red", "yellow", "green"],
+                                default: Some("blue"),
+                            },
+                        ),
+                        Field::new("firewall", FieldRule::True),
+                    ]
+                }
+            }
             _ => &[],
         }
     }

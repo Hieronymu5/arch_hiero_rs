@@ -48,26 +48,26 @@ fn typed_component(child: Child<'_, Conceptual>) -> bool {
 }
 
 /// A box's font size, left out at the usual 16, and a domain's, left out at its 20.
-const FONT_SIZE: Field = Field {
-    key: "fontSize",
-    rule: FieldRule::FontSize {
+const FONT_SIZE: Field = Field::new(
+    "fontSize",
+    FieldRule::FontSize {
         default: NAME_FONT_SIZE,
     },
-};
-const DOMAIN_FONT_SIZE_FIELD: Field = Field {
-    key: "fontSize",
-    rule: FieldRule::FontSize {
+);
+const DOMAIN_FONT_SIZE_FIELD: Field = Field::new(
+    "fontSize",
+    FieldRule::FontSize {
         default: DOMAIN_FONT_SIZE,
     },
-};
+);
 
-const NAME_POSITION: Field = Field {
-    key: "namePosition",
-    rule: FieldRule::OneOf {
+const NAME_POSITION: Field = Field::new(
+    "namePosition",
+    FieldRule::OneOf {
         values: &["bottom"],
         default: Some("top"),
     },
-};
+);
 
 /// Whether an arrow from `source` to `target` joins two entities, a relationship with a
 /// cardinality in place of a head.
@@ -156,65 +156,56 @@ impl DiagramType for Conceptual {
     type Colors = DiagramColors;
 
     const ARROW_FIELDS: &'static [Field] = &[
-        Field {
-            key: "mode",
-            rule: FieldRule::OneOf {
+        Field::new(
+            "mode",
+            FieldRule::OneOf {
                 values: &["manual"],
                 default: Some("automated"),
             },
-        },
-        Field {
-            key: "bidirectional",
-            rule: FieldRule::True,
-        },
-        Field {
-            key: "payload",
-            rule: FieldRule::OneOf {
+        ),
+        Field::new("bidirectional", FieldRule::True),
+        Field::new(
+            "payload",
+            FieldRule::OneOf {
                 values: &["email", "file"],
                 default: Some("none"),
             },
-        },
-        Field {
-            key: "entityRelation",
-            rule: FieldRule::OneOf {
+        ),
+        Field::new(
+            "entityRelation",
+            FieldRule::OneOf {
                 values: &["one-to-many", "many-to-many"],
                 default: Some("one-to-one"),
             },
-        },
-        Field {
-            key: "label",
-            rule: FieldRule::Text {
+        ),
+        Field::new(
+            "label",
+            FieldRule::Text {
                 name: "Text",
                 max: ARROW_LABEL_MAX,
             },
-        },
-        Field {
-            key: "connector",
-            rule: FieldRule::Text {
+        ),
+        Field::new(
+            "connector",
+            FieldRule::Text {
                 name: "Connector",
                 max: CONNECTOR_MAX,
             },
-        },
-        Field {
-            key: "transformation",
-            rule: FieldRule::Text {
+        ),
+        Field::new(
+            "transformation",
+            FieldRule::Text {
                 name: "Transformation",
                 max: TRANSFORMATION_MAX,
             },
-        },
-        Field {
-            key: "manualOffset",
-            rule: FieldRule::Number,
-        },
+        ),
+        Field::new("manualOffset", FieldRule::Number),
         // Its text has no position of its own, beside the start, so any can be kept.
-        Field {
-            key: "labelPosition",
-            rule: FieldRule::Percent { default: None },
-        },
-        Field {
-            key: "transformationPosition",
-            rule: FieldRule::Percent { default: Some(50) },
-        },
+        Field::new("labelPosition", FieldRule::Percent { default: None }),
+        Field::new(
+            "transformationPosition",
+            FieldRule::Percent { default: Some(50) },
+        ),
     ];
     const DESCRIPTION: DescriptionRule = DescriptionRule {
         max: DESCRIPTION_MAX,
@@ -223,34 +214,32 @@ impl DiagramType for Conceptual {
 
     fn file_fields(kind: ConceptualKind) -> &'static [Field] {
         match kind {
-            ConceptualKind::Actor => &[
-                Field {
-                    key: "agent",
-                    rule: FieldRule::True,
-                },
-                Field {
-                    key: "group",
-                    rule: FieldRule::True,
-                },
-            ],
+            ConceptualKind::Actor => {
+                const {
+                    &[
+                        Field::new("agent", FieldRule::True),
+                        Field::new("group", FieldRule::True),
+                    ]
+                }
+            }
             ConceptualKind::Domain => &[DOMAIN_FONT_SIZE_FIELD, NAME_POSITION],
-            ConceptualKind::Component => &[
-                Field {
-                    key: "componentType",
-                    rule: FieldRule::OneOf {
-                        values: &["database", "storage"],
-                        default: Some("default"),
-                    },
-                },
-                FONT_SIZE,
-            ],
-            ConceptualKind::Application => &[
-                Field {
-                    key: "cloudHosted",
-                    rule: FieldRule::True,
-                },
-                FONT_SIZE,
-            ],
+            ConceptualKind::Component => {
+                const {
+                    &[
+                        Field::new(
+                            "componentType",
+                            FieldRule::OneOf {
+                                values: &["database", "storage"],
+                                default: Some("default"),
+                            },
+                        ),
+                        FONT_SIZE,
+                    ]
+                }
+            }
+            ConceptualKind::Application => {
+                const { &[Field::new("cloudHosted", FieldRule::True), FONT_SIZE] }
+            }
             ConceptualKind::Process | ConceptualKind::Job | ConceptualKind::Entity => &[FONT_SIZE],
             ConceptualKind::File | ConceptualKind::Section => &[],
         }
