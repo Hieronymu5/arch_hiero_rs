@@ -1,4 +1,5 @@
 use super::*;
+use hiero_core::tags::DiagramScene;
 
 fn tag(id: &str, name: &str) -> DiagramTag {
     DiagramTag {

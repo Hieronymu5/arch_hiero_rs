@@ -1,9 +1,11 @@
 //! Exporting diagrams as files.
 
 use super::{
-    App, DiagramId, DiagramTypeId, ExportFormat, Outcome, Stamp, StoredDiagram,
-    diagram_with_sub_diagrams_to_zip, file_name, not_as_drawn,
+    App, DiagramId, DiagramTypeId, Outcome, Stamp, StoredDiagram, diagram_with_sub_diagrams_to_zip,
+    file_name,
 };
+use hiero_core::file::SubDiagram;
+use hiero_store::Status;
 
 impl App {
     /// Asks where to save `bytes`, starting with `name`.
@@ -140,5 +142,164 @@ impl App {
                 )));
             }
         }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExportFormat {
+    Zip,
+    Svg,
+    Drawio,
+    /// A C4 diagram and its sub diagrams, or a C4 model, as Structurizr DSL.
+    StructurizrDsl,
+    /// A C4 diagram and its sub diagrams, or a C4 model, as a Structurizr `workspace.json`,
+    /// which holds where each element is.
+    StructurizrJson,
+    /// A sequence diagram in js-sequence-diagrams DSL.
+    SequenceDsl,
+}
+
+impl ExportFormat {
+    pub const fn extension(self) -> &'static str {
+        match self {
+            Self::Zip => "zip",
+            Self::StructurizrDsl => "dsl",
+            Self::StructurizrJson => "json",
+            Self::Svg => "svg",
+            Self::Drawio => "drawio",
+            Self::SequenceDsl => "txt",
+        }
+    }
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Zip => "Diagram file (.zip)",
+            Self::Svg => "SVG image (.svg)",
+            Self::Drawio => "draw.io file (.drawio)",
+            Self::StructurizrDsl => "Structurizr DSL (.dsl)",
+            Self::StructurizrJson => "Structurizr workspace (.json)",
+            Self::SequenceDsl => "js-sequence-diagrams DSL (.txt)",
+        }
+    }
+}
+
+/// How many things a Structurizr export couldn't hold as they're drawn, said after where it was
+/// saved.
+pub(super) fn not_as_drawn(count: usize) -> String {
+    if count == 1 {
+        " 1 thing wasn’t exported as drawn.".to_owned()
+    } else {
+        format!(" {count} things weren’t exported as drawn.")
+    }
+}
+
+impl App {
+    /// Exports a C4 model: as SVG, the view showing; as draw.io, every view, a page each; as
+    /// Structurizr DSL or JSON, its workspace, as its DSL and JSON tabs show it.
+    pub(super) fn export_model(
+        &mut self,
+        diagram: &StoredDiagram,
+        name: &str,
+        version: Option<i64>,
+        format: ExportFormat,
+    ) {
+        use hiero_registry::c4_model::{model_drawio, model_dsl, source_workspace, workspace_of};
+        let workspace = source_workspace(
+            &workspace_of(diagram),
+            &diagram.meta.name,
+            diagram.meta.description.as_deref(),
+        );
+        let result: Result<(String, Vec<u8>, Vec<String>), String> = match format {
+            ExportFormat::Svg => {
+                // The view showing, when it's the current model's; else its context.
+                let showing = (version.is_none())
+                    .then(|| {
+                        self.open
+                            .as_mut()
+                            .filter(|o| o.record.meta.id == diagram.meta.id)
+                            .and_then(|o| o.editor.as_any_mut())
+                            .and_then(|a| a.downcast_mut::<crate::c4_model::ModelEditor>())
+                            .and_then(|m| m.drawn().map(|d| d.diagram.clone()))
+                    })
+                    .flatten();
+                let drawn = showing.or_else(|| {
+                    let choice = hiero_structurizr::model::views::all_views(&workspace)
+                        .into_iter()
+                        .next()?;
+                    hiero_registry::c4_model::model_view(
+                        &workspace,
+                        &choice,
+                        &diagram.meta.updated_at,
+                    )
+                    .map(|d| d.diagram)
+                });
+                match drawn {
+                    Some(view) => hiero_registry::ops(DiagramTypeId::C4)
+                        .to_svg(&view, None)
+                        .map(|svg| (view.meta.name.clone(), svg.into_bytes(), Vec::new()))
+                        .map_err(|e| e.0),
+                    None => Err("The model has no views to export yet.".to_owned()),
+                }
+            }
+            ExportFormat::Drawio => model_drawio(&workspace, &diagram.meta.updated_at)
+                .map(|file| (name.to_owned(), file.into_bytes(), Vec::new()))
+                .map_err(|e| e.0),
+            ExportFormat::StructurizrDsl => {
+                let (dsl, warnings) = model_dsl(&workspace);
+                Ok((name.to_owned(), dsl.into_bytes(), warnings))
+            }
+            ExportFormat::StructurizrJson => Ok((
+                name.to_owned(),
+                hiero_structurizr::write_workspace_json(&workspace).into_bytes(),
+                Vec::new(),
+            )),
+            ExportFormat::Zip | ExportFormat::SequenceDsl => return,
+        };
+        match result {
+            Ok((file, bytes, report)) => {
+                self.save_file(&file, format.extension(), &bytes);
+                if !report.is_empty()
+                    && let Some(Outcome { message, .. }) = self.outcome.as_mut()
+                    && message.starts_with("Saved ")
+                {
+                    message.push_str(&not_as_drawn(report.len()));
+                }
+            }
+            Err(e) => {
+                self.outcome = Some(Outcome::error(format!(
+                    "The model couldn't be exported. {e}"
+                )));
+            }
+        }
+    }
+
+    /// The stamp for the legend of an export of a diagram as it is now: today, and the
+    /// version it matches or follows.
+    pub(super) fn export_stamp(&self, id: &DiagramId) -> Stamp {
+        let status = match self.open.as_ref().filter(|o| o.record.meta.id == *id) {
+            Some(open) => Some(open.status),
+            None => self.store.status(id).ok(),
+        };
+        Stamp::today(status.map_or_else(|| "Draft".into(), Status::version_text))
+    }
+
+    /// The sub diagrams in `tree` as they are now, each under its parent, with links to
+    /// diagrams that are gone left out.
+    pub(super) fn sub_diagrams_to_export(
+        &self,
+        tree: &[(DiagramId, DiagramId)],
+    ) -> Result<Vec<SubDiagram>, String> {
+        tree.iter()
+            .filter_map(|(id, parent)| Some((self.current(id)?, parent)))
+            .map(|(mut diagram, parent)| {
+                self.store
+                    .drop_dead_links(&mut diagram.content)
+                    .map_err(|e| e.to_string())?;
+                Ok(SubDiagram {
+                    parent: parent.clone(),
+                    diagram,
+                })
+            })
+            .collect()
     }
 }
