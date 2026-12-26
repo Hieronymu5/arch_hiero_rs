@@ -53,5 +53,5 @@ Place the modules by them: entry points, with a low `fanIn`, in the top row; fea
    - Every entity with an entity view opens it, in every diagram but that view.
    - Every component is a real module, storage, or database. A summary box such as "6 more modules" fails.
    - Each module view's arrows match the module's `calledBy` and `calls`, or what you read in the code when `importsRead` is 0, with none missing or extra, and each has a label.
-3. `export_diagram` the root as `zip`, which holds its sub diagrams too, and as `svg` and `drawio`. Check that the result lists every view.
+3. `export_diagram` the root as `zip`, which holds its sub diagrams too, and as `svg` and `drawio`, each with a `path` in the user's Downloads folder (its full path, such as `/Users/<name>/Downloads/shop-application-view.zip`) unless they asked for another place. If a file is already there, pick a new name rather than replace it. Check that the result lists every view.
 4. Tell the user which diagrams there are, and which numbers were counted and which you judged.
