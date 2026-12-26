@@ -16,7 +16,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | A new diagram type | `python3 -I scripts/new-type.py <id> <Type> "<Label>"`: makes a crate in `diagrams/` that builds, lists it everywhere a type is listed, and says what's left. The build fails where a type is missing |
 | An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `structurizr.rs`, `c4_model.rs`; params and shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
 | A UI test for a type | `hiero-editor/src/testing.rs` (`Window<T>`), with `hiero-editor = { workspace = true, features = ["testing"] }` in its dev-dependencies |
-| A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in AGENTS.md |
+| A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in `docs/checking.md` |
 | The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules), `stored.rs` |
 | The database | `hiero-store/src/lib.rs` (`Store`), `types.rs`, `migrations.rs`, `codec.rs`, `samples/` (one file each; `scripts/import-samples.py` copies the prototype's) |
 
@@ -112,5 +112,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `scripts/regen.sh`: regenerates agent type references, `tools.json`, and/or goldens.
   `scripts/render.sh`: SVG and PNG of a diagram file. `scripts/shot.sh`: an app screenshot.
   `scripts/prototype-changes.sh`: the prototype's commits since the last sync.
+- `scripts/outline.py`: a file's items with their lines, or a folder's files with what each is
+  for. `scripts/split.py`: moves items and methods to modules of their own.
 - `hiero-registry/tests/golden.rs`: the samples' drawings, compared with `tests/golden/`.
 - `tools/arch-diagrams/`: this app's own architecture as a diagram zip.

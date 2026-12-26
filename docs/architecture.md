@@ -44,6 +44,8 @@ scripts/
   shot.sh                  a screenshot of the app on a fresh scratch database
   check.sh                 every CI check, printing only failures
   regen.sh                 regenerates agent type references, MCP tools.json, and/or goldens
+  outline.py               a Rust file's items with their lines, or a folder's files
+  split.py                 moves a file's items to modules of their own
   prototype-changes.sh     the prototype's commits since docs/prototype-sync.md
 tools/arch-diagrams/       generates this app's own architecture as an Arch Hiero diagram zip
 docs/                      each diagram type's spec

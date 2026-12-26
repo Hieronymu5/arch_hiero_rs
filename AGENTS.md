@@ -15,7 +15,8 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot, etc.) an
 ## Where to look
 
 - `docs/code-map.md`: where each topic's code is, and the files a common change touches. Start
-  there rather than searching.
+  there rather than searching. Then `python3 -I scripts/outline.py <file or folder>` lists a file's
+  items with their lines: read the part you need, not the whole file.
 - `docs/architecture.md`: the crate layout, the specs, and the detailed rules for storage, sub
   diagrams, saving, and history.
 - `docs/diagrams/<type>.md`: each diagram type's spec, and what's left of its checklist. When an
@@ -85,7 +86,7 @@ Before you call a change done, run `scripts/check.sh`. It runs everything CI run
 - Keep egui crate versions in lockstep (`egui`, `eframe`, and any `egui_*` add-ons share a minor version).
 - Check the egui API against **0.37**, which changed a lot: `App::ui(&mut self, ui, frame)` replaced `App::update`, `egui::Panel::top/left/right` replaced `TopBottomPanel`/`SidePanel`, `Id::unique`/`IdSalt` replaced `Id::new`, and `egui::Role` replaced `WidgetType`. Read `~/.cargo/registry/src/*/egui-0.37*/` when unsure. The same goes for `rmcp` 3.6.
 - Generated files: `hiero-deployed/src/tech_stack_data.rs` and `assets/tech/` come from `scripts/extract-tech-stack.py`. `hiero-core/src/export/stencils.rs` holds draw.io stencils copied from the prototype.
-- Modules keep their tests in a sibling `tests.rs` once a file grows past about 500 lines, and split their sections into a folder of the same name (`engine/`, `editor/`, `pages/`, `look/`, `arrow_path/`, `archimate/`, `c4/`) when a file grows past about 600–800 lines. Every diagram crate separates `drawio.rs` from `scene.rs`.
+- Modules keep their tests in a sibling `tests.rs` once a file grows past about 500 lines, and split their sections into a folder of the same name (`engine/`, `editor/`, `pages/`, `look/`, `arrow_path/`, `archimate/`, `c4/`) when a file grows past 600 lines (`scripts/split.py` moves items with their imports). Every diagram crate separates `drawio.rs` from `scene.rs`.
 - Commits: small, [Conventional Commits](https://www.conventionalcommits.org/), lower-case imperative subjects (`feat(editor): add edge selection`). The `commit` skill in `.agents/skills/commit/` has the steps.
 - Skills: put agent skills in `.agents/skills/<name>/SKILL.md` ([Agent Skills](https://agentskills.io/specification) format), with a symlink in `.claude/skills/`.
 

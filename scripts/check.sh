@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs every check CI runs, printing only what fails and a one-line summary.
 #
-#   scripts/check.sh            fmt (fixing), file sizes, clippy, tests, no-UI tests,
-#                               dependency rules
+#   scripts/check.sh            fmt (fixing), file sizes, the files docs name, clippy,
+#                               tests, no-UI tests, dependency rules
 #   scripts/check.sh --quick    fmt, clippy, and the workspace tests only
 #   scripts/check.sh --changed  fmt, then clippy and tests of only the crates changed since HEAD
 #                               and those depending on them: for steps while working, not
@@ -45,6 +45,7 @@ count() { passed=$((passed + $(sed -n 's/^\([0-9]*\) passed$/\1/p' "$log"))); }
 
 check "fmt" cargo fmt --all
 check "file sizes" python3 -I scripts/file-sizes.py
+check "doc paths" python3 -I scripts/doc-paths.py
 
 if [ "$mode" = "-p" ] || [ "$mode" = "--pkg" ]; then
   args=()

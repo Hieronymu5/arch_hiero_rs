@@ -1,0 +1,4 @@
+# Golden drawings: `git diff` only says that one changed. What moved is in the `.layout.txt` beside
+# it, which does diff, and in the golden test's failure. `git diff --text` shows them anyway.
+crates/hiero-registry/tests/golden/*.svg -diff
+crates/hiero-registry/tests/golden/*.drawio -diff
