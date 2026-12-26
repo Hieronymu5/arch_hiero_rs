@@ -5,10 +5,7 @@ crates/diagrams/hiero-archimate/src/model.rs
 crates/diagrams/hiero-c4/src/model.rs
 crates/diagrams/hiero-c4/src/rules.rs
 crates/diagrams/hiero-conceptual/src/rules.rs
-crates/diagrams/hiero-conceptual/src/rules/tests.rs
 crates/diagrams/hiero-conceptual/src/scene.rs
-crates/diagrams/hiero-conceptual/src/scene/tests.rs
-crates/diagrams/hiero-conceptual/src/ui/tests.rs
 crates/diagrams/hiero-flowchart/src/lanes.rs
 crates/diagrams/hiero-flowchart/src/rules.rs
 crates/diagrams/hiero-physical/src/rules.rs
