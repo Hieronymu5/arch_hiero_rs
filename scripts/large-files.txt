@@ -62,7 +62,6 @@ crates/hiero-structurizr/src/dsl/parser/dispatch.rs
 crates/hiero-structurizr/src/dsl/parser/views.rs
 crates/hiero-structurizr/src/dsl/views.rs
 crates/hiero-structurizr/src/dsl/writer.rs
-crates/hiero-structurizr/src/json.rs
 crates/hiero-structurizr/src/model/edits/deployment.rs
 crates/hiero-structurizr/src/model/views.rs
 crates/hiero-structurizr/src/model/views/layout.rs

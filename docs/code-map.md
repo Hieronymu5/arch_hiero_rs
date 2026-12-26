@@ -102,7 +102,8 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `dispatch.rs`, `elements.rs`, `views.rs`, and `expressions.rs`. `dsl/writer.rs`
   (`writer/{model,views,styles}.rs`): writing DSL.
 - `model/`: the workspace model, its edits (`edits.rs`, `edits/{elements,relationships,deployment,delete}.rs`),
-  and views (`views.rs`, `views/layout.rs`). `json.rs`: the JSON form.
+  and views (`views.rs`, `views/layout.rs`). `json.rs`: the JSON form
+  (`json/{spec,read,references}.rs`: what it can hold, reading it, and checking what it refers to).
 
 ## Tools
 
