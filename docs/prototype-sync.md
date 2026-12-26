@@ -21,7 +21,7 @@ search for its name: modules that port one say so in their docs ("A port of `uti
 | `common/diagram-editor/` (the shared canvas, `element-editor.ts`, its controllers) | `hiero-editor/src/editor.rs` and `editor/` (`pointer.rs`, `keyboard.rs`, `canvas.rs`, `inline.rs`, `layout.rs`, `palette_panel.rs`, `properties.rs`) |
 | `common/diagram-page/`, `diagram-edit/`, `diagram-form/`, `diagrams/new/` | `hiero-app/src/pages/` (`editor_page.rs`, `details.rs`, `list.rs`, `history.rs`) |
 | `common/notifications/`, `diagrams/about-dialog/`, `diagrams/structurizr-import-dialog/` | `hiero-app/src/notifications.rs`, `about.rs`, `structurizr_import.rs` |
-| `diagrams/c4-model/`, `common/model-styles/` | `hiero-app/src/c4_model/`, `hiero-registry/src/c4_model.rs` |
+| `diagrams/c4-model/`, `common/model-styles/` | `hiero-app/src/c4_model/`, `hiero-registry/src/c4_model.rs` and `c4_model/` |
 | `services/` (storage), `services/web-mcp/` | `hiero-store`, `hiero-mcp` |
 | `utils/structurizr/` | `hiero-structurizr/src/` (DSL, model, JSON), `hiero-registry/src/structurizr_import/` and `structurizr_export/` |
 | `utils/diagram-layout.ts` | `hiero-core/src/layout.rs` |

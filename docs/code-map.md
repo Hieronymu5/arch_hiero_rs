@@ -83,8 +83,12 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 
 ### Registry and MCP
 - `hiero-registry/src/lib.rs`: `TypeOps`, which gives every type behind one interface
-  (scene, SVG, draw.io, layout, edits, field updates), and reading diagram files.
-- `reference.rs`: each type's agent reference, written into the skill. `edit.rs`: agent edits. `c4_model.rs` and `c4_model_edit.rs`: the C4 Model type.
+  (scene, SVG, draw.io, layout, edits, field updates). `files.rs`: reading and checking diagram
+  files. `drawio_pages.rs`: a diagram and those it opens as one draw.io file.
+- `reference.rs`: each type's agent reference, written into the skill. `edit.rs`: agent edits.
+- `c4_model.rs`: the C4 Model type and its workspace. Its sections are in `c4_model/`: `view.rs`
+  (drawing a view), `view_edit.rs` (what editing one does to the model), `snapshot.rs`,
+  `exports.rs`, and `type_ops.rs`. `c4_model_edit.rs`: agents' edits of a model.
 - `structurizr_import.rs` and `structurizr_export.rs`: Structurizr workspaces to and from
   diagrams. `archimate_xml.rs`: ArchiMate exchange files.
 - `hiero-mcp/src/server.rs` and `server/`: the MCP tools, one module per group, each with its own

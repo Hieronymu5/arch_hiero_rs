@@ -1,4 +1,14 @@
+use hiero_core::model::{DiagramTypeId, ElementId};
+use hiero_structurizr::index::{ModelType, index_model};
+use hiero_structurizr::model::views::{
+    ModelViewChoice, ModelViewKind, all_views, stored_view, view_key,
+};
+use hiero_structurizr::workspace::Vertex;
+use serde_json::Map;
+
 use super::*;
+use crate::TypeOps;
+use crate::structurizr_import::JSON_SCALE;
 use hiero_structurizr::model::edits::relationship_in;
 use hiero_structurizr::workspace::Routing as StructurizrRouting;
 

@@ -5,13 +5,15 @@
 pub mod archimate_xml;
 pub mod c4_model;
 pub mod c4_model_edit;
+mod drawio_pages;
 pub mod edit;
+mod files;
 pub mod import_files;
 pub mod reference;
 pub mod structurizr_export;
 pub mod structurizr_import;
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::marker::PhantomData;
 
 use hiero_archimate::Archimate;
@@ -20,7 +22,6 @@ use hiero_conceptual::Conceptual;
 use hiero_core::engine::{DiagramType, Engine};
 use hiero_core::export::drawio::{Heading, Stamp};
 use hiero_core::export::svg::scene_to_svg;
-use hiero_core::file::{DiagramFileError, SubDiagram, diagram_from_json, read_zip_files};
 use hiero_core::file_check;
 use hiero_core::geometry::Rect;
 use hiero_core::model::{ColorScheme, DiagramId, DiagramTypeId, ElementId, LineWeight, Resizable};
@@ -35,7 +36,11 @@ use hiero_sequence::Sequence;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
+pub use drawio_pages::drawio_with_sub_diagrams;
 pub use edit::{EditError, EditOp, EditOutcome};
+pub use files::{
+    DiagramFile, diagram_files_from, diagram_from_file, read_diagram_file, read_diagram_files,
+};
 /// A sequence diagram as js-sequence-diagrams DSL, written and read.
 pub use hiero_sequence::dsl as sequence_dsl;
 
@@ -574,166 +579,6 @@ pub fn sub_diagram_of(element: &hiero_core::stored::StoredElement) -> Option<Dia
         .and_then(Value::as_str)
         .filter(|id| !id.is_empty())
         .map(DiagramId::from)
-}
-
-/// A diagram as a draw.io file, with the diagrams its elements open (and the ones theirs open)
-/// as more pages after it, then any of `sub_diagrams` (its sub diagrams, and theirs) no
-/// element opens. Each such element links to its diagram's page. `load` gives a diagram by
-/// id, with the stamp for its legend; one it can't give, or that can't be drawn, is left out,
-/// with no link to it. Only the first diagram's own problems are errors.
-pub fn drawio_with_sub_diagrams(
-    diagram: &StoredDiagram,
-    stamp: Option<&Stamp>,
-    sub_diagrams: &[DiagramId],
-    load: impl Fn(&DiagramId) -> Option<(StoredDiagram, Option<Stamp>)>,
-) -> Result<String, ContentError> {
-    use hiero_core::export::drawio::{DrawioPage, FIRST_PAGE_ID, combine_pages};
-    let first = ops(diagram.meta.diagram_type).to_drawio(diagram, stamp)?;
-    // Every diagram reached, in order, drawn; ones that can't be drawn are dropped.
-    let mut pages: Vec<(StoredDiagram, String)> = vec![(diagram.clone(), first)];
-    let mut seen: BTreeSet<DiagramId> = BTreeSet::from([diagram.meta.id.clone()]);
-    let mut next = 0;
-    let mut unlinked = sub_diagrams.iter();
-    loop {
-        // What the next page links to; once every page's links are followed, the next sub
-        // diagram nothing links to, with what it links to after it.
-        let targets: Vec<DiagramId> = match pages.get(next) {
-            Some((current, _)) => {
-                next += 1;
-                current
-                    .content
-                    .elements
-                    .iter()
-                    .filter_map(sub_diagram_of)
-                    .collect()
-            }
-            None => match unlinked.find(|id| !seen.contains(*id)) {
-                Some(id) => vec![id.clone()],
-                None => break,
-            },
-        };
-        for target in targets {
-            if !seen.insert(target.clone()) {
-                continue;
-            }
-            if let Some((found, stamp)) = load(&target)
-                && let Ok(file) = ops(found.meta.diagram_type).to_drawio(&found, stamp.as_ref())
-            {
-                pages.push((found, file));
-            }
-        }
-    }
-    let page_ids: BTreeMap<&DiagramId, String> = pages
-        .iter()
-        .enumerate()
-        .map(|(i, (d, _))| {
-            let page = if i == 0 {
-                FIRST_PAGE_ID.to_owned()
-            } else {
-                d.meta.id.to_string()
-            };
-            (&d.meta.id, page)
-        })
-        .collect();
-    let pages: Vec<DrawioPage> = pages
-        .iter()
-        .map(|(d, file)| DrawioPage {
-            id: page_ids[&d.meta.id].clone(),
-            file: file.clone(),
-            links: d
-                .content
-                .elements
-                .iter()
-                .filter_map(|e| {
-                    let page = page_ids.get(&sub_diagram_of(e)?)?;
-                    Some((e.id.clone(), page.clone()))
-                })
-                .collect(),
-        })
-        .collect();
-    if let [only] = pages.as_slice()
-        && only.links.is_empty()
-    {
-        return Ok(only.file.clone());
-    }
-    Ok(combine_pages(&pages))
-}
-
-/// The diagram in a parsed diagram file, if the file follows every rule in
-/// `hiero_core::file_check`. Otherwise, the message for the first rule it breaks.
-pub fn diagram_from_file(file: &Value) -> Result<StoredDiagram, DiagramFileError> {
-    let (diagram, diagram_type) = file_check::check_file(file).map_err(DiagramFileError)?;
-    let ops = ops(diagram_type);
-    ops.check_file_diagram(diagram).map_err(DiagramFileError)?;
-    let mut stored = diagram_from_json(&file["diagram"])?;
-    // A file from before a kind was renamed is stored under the new name.
-    ops.rename_kinds(&mut stored.content);
-    // A line's bend from a prototype build before corners, which the check let through on a
-    // type whose arrows bend, isn't kept: its corners hold the line's shape.
-    for connection in &mut stored.content.connections {
-        connection.props.remove("bend");
-    }
-    // A file that doesn't say how thick its lines are, such as the prototype's, gets medium
-    // ones, as a new diagram does.
-    if file["diagram"].get("lineWeight").is_none() {
-        stored.set_line_weight(LineWeight::Medium);
-    }
-    // The file's rules include the type's own, so this only guards against the two drifting
-    // apart and letting in a diagram the editor can't open.
-    ops.validate(&stored.content)
-        .map_err(|e| DiagramFileError(e.0))?;
-    Ok(stored)
-}
-
-/// The diagram in a `.zip` diagram file, checked as `diagram_from_file` checks it.
-pub fn read_diagram_file(bytes: &[u8]) -> Result<StoredDiagram, DiagramFileError> {
-    Ok(read_diagram_files(bytes)?.diagram)
-}
-
-/// What a `.zip` diagram file holds: its diagram, and the sub diagrams exported with it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct DiagramFile {
-    pub diagram: StoredDiagram,
-    /// Each after the diagram it's a sub diagram of.
-    pub sub_diagrams: Vec<SubDiagram>,
-}
-
-/// The diagram in a `.zip` diagram file and its sub diagrams, each checked as
-/// `diagram_from_file` checks it. Each sub diagram must be one of the diagram's, or of a sub
-/// diagram before it.
-pub fn read_diagram_files(bytes: &[u8]) -> Result<DiagramFile, DiagramFileError> {
-    let (top, subs) = read_zip_files(bytes)?;
-    diagram_files_from(&top, &subs)
-}
-
-/// The diagram file `top`, and the files of its sub diagrams, `subs`, each checked as
-/// `diagram_from_file` checks it. Each sub diagram must be one of the diagram's, or of a sub
-/// diagram before it.
-pub fn diagram_files_from(top: &Value, subs: &[Value]) -> Result<DiagramFile, DiagramFileError> {
-    let diagram = diagram_from_file(top)?;
-    let mut ids: BTreeSet<DiagramId> = BTreeSet::from([diagram.meta.id.clone()]);
-    let mut sub_diagrams = Vec::with_capacity(subs.len());
-    for file in subs {
-        let name = file["diagram"]["name"].as_str().unwrap_or("?");
-        let at = |message: &str| DiagramFileError(format!("The sub diagram “{name}”: {message}"));
-        let sub = diagram_from_file(file).map_err(|e| at(&e.0))?;
-        let parent = file["parentId"]
-            .as_str()
-            .map(|p| DiagramId(p.to_owned()))
-            .filter(|p| ids.contains(p))
-            .ok_or_else(|| at("It isn’t under the diagram or another of its sub diagrams."))?;
-        if !ids.insert(sub.meta.id.clone()) {
-            return Err(at(&format!("The id {} is used twice.", sub.meta.id)));
-        }
-        sub_diagrams.push(SubDiagram {
-            parent,
-            diagram: sub,
-        });
-    }
-    Ok(DiagramFile {
-        diagram,
-        sub_diagrams,
-    })
 }
 
 /// A new diagram of `diagram_type`, with what it starts with. Its lines are medium; the type's

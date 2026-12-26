@@ -182,7 +182,9 @@ fn svg_exports_of_conceptual_diagrams_have_a_legend_given_a_stamp() {
 
 #[test]
 fn zips_hold_sub_diagrams_under_their_parents() {
-    use hiero_core::file::{diagram_to_zip, diagram_with_sub_diagrams_to_zip, read_zip_json};
+    use hiero_core::file::{
+        SubDiagram, diagram_to_zip, diagram_with_sub_diagrams_to_zip, read_zip_json,
+    };
     let file = |id: &str, name: &str| {
         hiero_core::file::diagram_from_json(&serde_json::json!({
             "id": id, "name": name, "type": "conceptual", "lineWeight": "medium",
