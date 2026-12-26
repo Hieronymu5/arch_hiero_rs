@@ -45,7 +45,7 @@ Groups not in another group are drawn behind blocks not in one.
 | Border | block, group | Radio: *Solid* or *Dashed* (8 on, 4 off). Stored as `dashed: true`, left out for solid. |
 | Parent | all | The group it sits in, or none |
 
-The diagram's **line thickness** (thin, medium, or thick, on Settings' Appearance tab, as for every type)
+The diagram's **line thickness** ([shared.md](shared.md#line-weight))
 sets the width of every border and of the arrows' outlines.
 
 ## Colors
@@ -64,19 +64,15 @@ Text is the usual dark text.
 ## Arrows
 
 - **Drawing:** drag from the round handle on the selected element to another, or use *Add
-  arrow to*. Arrows join any two elements, except a group and anything inside it. A dragged
-  arrow is selected when it's drawn, or the one already there if it was.
-- **Routing:** the shared side-to-side routing: straight where the two elements' facing sides
-  overlap, and direct otherwise. Each end stops 6 px short of its element.
+  arrow to*. Arrows join any two elements, except a group and anything inside it. 
+- **Routing:** shared ([shared.md](shared.md#arrows)), but with no line styles. Each end stops
+  6 px short of its element.
 - **Look:** a wide block arrow, filled `#d9d9d9` with a `#8c8c8c` outline: a 16 px shaft and a
   head 36 px wide and 18 px long at the target, or at both ends.
 
 | Field | Rule |
 |---|---|
 | Both ways (`twoWay`) | Checkbox: a head at each end. Left out for one. |
-
-Removing an element removes its arrows. Removing a group keeps what it holds on the diagram,
-outside it.
 
 ## Export
 

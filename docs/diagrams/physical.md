@@ -67,12 +67,8 @@ diagram's colors, so they live in `hiero-core::palette`.
 
 ## Layout rules (the hard part)
 
-These are the type-specific `rules` hooks. They're all UI-free and unit-testable.
-
-0. **Half grid steps (shared):** positions snap to 10 px, half the grid, when an element is
-   placed, dragged, dropped, pasted, moved with the arrow keys (Shift still moves five whole
-   squares), or moved by an agent, so a figure such as a load balancer can be centred over two
-   servers. Sizes still change in whole grid steps. Every type does this.
+These are the type-specific `rules` hooks. They're all UI-free and unit-testable. Elements move in
+half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
 
 1. **New diagram:** starts with an **End User** zone across the top (at 40,40). Under it is an
    **Intranet** network divided into **Perimeter**, **Business**, and **Restricted** zones,
@@ -127,10 +123,8 @@ These are the type-specific `rules` hooks. They're all UI-free and unit-testable
 
 ## Arrows
 
-- Routing is the shared `route_connections` (facing sides, straight where they overlap, else
-  spread evenly). There's no manual straightening.
-- Arrows take the shared line styles and corners (see the conceptual spec's *Line styles*). An
-  arrow and the one back the other way share the first's line.
+- Routing and line styles are shared ([shared.md](shared.md#arrows)). There's no manual
+  straightening. An arrow and the one back the other way share the first's line.
 - An arrow at a figure's left or right side ends on its drawn outline (a database's cylinder, a
   virtual machine's cube; on a container ship, level with the ends of its hull), not on its box. Figures that can
   show an instance count take side arrows higher up (servers and container ships in the top
@@ -149,8 +143,6 @@ These are the type-specific `rules` hooks. They're all UI-free and unit-testable
   are drawn as one line with a head at each end and one tag. Each is still its own arrow:
   clicking the line selects the first, and the other is selected from either element's list of
   arrows. Changing one's protocol or port draws them apart again (new in Rust).
-- Removing an element removes its arrows. Removing a zone or network keeps what it holds on the
-  diagram, outside it, with its arrows: a removed network's zones keep their figures.
 
 ## Colors
 
@@ -171,26 +163,10 @@ These are the type-specific `rules` hooks. They're all UI-free and unit-testable
 
 ## Line weight
 
-Settings, on its Appearance tab, offers **Line thickness**: *Thin* (1 px), *Medium* (1.5 px), or *Thick* (2 px),
-stored as the diagram's `lineWeight`. New diagrams, the samples, and imported files that don't
-set it start at *Medium*; a diagram from before the setting existed keeps its old look (*Thick*)
-until it's changed, and exports always write it. Every line of its elements (networks, zones,
-figures, and zone firewalls) and of the protocol/port tags on arrows is drawn that thick, the
-same in every diagram type, in the editor and the exports. A physical diagram's arrows are as
-thick as its lines too, with 10 px heads; networks' outlines and the lines between their zones
-are half a pixel thinner (at least 1 px).
-
-## Canvas
-
-The area elements can be placed on grows and shrinks with what's on it, in every direction:
-while editing, the editor's paper is what's drawn with 120 px of room on all four sides, out to
-whole grid steps, and at least 1600 × 1000 px. It starts at the top-left corner while what's
-drawn does, so dropping a shape on an empty diagram never moves it, and grows up and to the
-left, past it, when elements are moved there; what's on screen stays put as it grows. The
-paper always fills the window, and dragging something near or past the window's edge scrolls
-that way, so there's always room to take it further. Nothing is stored for it: a
-`canvasWidth` or `canvasHeight` in a file from before is ignored, and left out of the file
-written. Exports are cropped to what's drawn, as before.
+Shared ([shared.md](shared.md#line-weight)); a diagram from before the setting existed is *Thick*.
+It applies to networks, zones, figures, and zone firewalls, and to the protocol/port tags on
+arrows. A physical diagram's arrows are as thick as its lines too, with 10 px heads; networks'
+outlines and the lines between their zones are half a pixel thinner (at least 1 px).
 
 ## Export
 

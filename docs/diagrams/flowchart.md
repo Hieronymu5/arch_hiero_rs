@@ -111,12 +111,10 @@ purpose so the two can differ (lanes can run either way, for one).
 
 ## Arrows
 
-Arrows are straight lines between the facing sides of what they join, with the shared routing
-(straight across where the sides overlap), and ignore lane lines. A decision's arrows meet it
-at the point of its diamond on that side, wherever the other end is: an arrow that crosses one is
-a handoff from one role to another. Arrows take the shared line styles and corners (see the
-conceptual spec's *Line styles*). Their look follows from what they join, so there's no
-style to pick:
+Routing and line styles are shared ([shared.md](shared.md#arrows)). Arrows ignore lane lines: one
+that crosses a lane line is a handoff from one role to another. A decision's arrows meet it at
+the point of its diamond on that side, wherever the other end is. The rest of their look follows
+from what they join, so there's nothing to pick:
 
 | Joins | Look | Meaning |
 |---|---|---|

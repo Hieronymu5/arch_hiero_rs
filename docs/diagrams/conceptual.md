@@ -46,39 +46,10 @@ description) and 20 px of padding around their children.
 ## Arrows
 
 - **Drawing:** drag from the round handle on the selected element to a valid target (see *Arrows
-  to* in the table), or use *Add arrow to* in the properties panel. A dragged arrow is selected
-  when it's drawn, or the one already there if it was, so its properties can be edited straight
-  away. An element can point to a domain, such as a system that acts on a whole domain, but not
+  to* in the table), or use *Add arrow to* in the properties panel. An element can point to a
+  domain, such as a system that acts on a whole domain, but not
   to the domain it's in, as the arrow would run inside it.
-- **Routing (shared code):** an arrow runs between the sides of its two elements that face each
-  other. Where those sides overlap, it runs straight in the middle of the overlap (less a 10 px
-  margin at each corner), or as near the middle as keeps it 40 px from other straight arrows on
-  those sides. When they don't overlap, or there's no room, it goes direct: arrows that meet the
-  same side are spread evenly along it at positions 1/(n+1), and sorted by where their other end
-  is, so they don't cross. An arrow from an element to itself isn't drawn.
-- **Line styles (shared code, `hiero_core::arrow_path`):** an arrow's *Line style* is Straight
-  (the default), Elbowed (right angles, rounded with 6 px corners, leaving each side square for
-  20 px), or Curved (a natural cubic spline through its corners). Its corners (`vertices`, as
-  Structurizr's) are kept in canvas pixels. Dragging any point on a selected arrow's line adds a
-  corner there and drags it; a corner's dot drags it; double-clicking one, or dropping it on
-  another, takes it away. Corners snap to the 10 px grid, and an elbowed line's stay on its
-  right angles; switching to Elbowed drops the corners an elbowed line can't pass through.
-  With corners, each end meets the side of its element facing the nearest corner. When both
-  ends move by the same amount, such as when they're moved together, their container is, or a
-  type's rules shift them (a lane or zone moved), the corners go with them, while dragging too;
-  an arrow ending on another one counts as moved when that one does. Dragging an end's dot
-  along its element's border, within 24 px of it, moves the end there (`sourceAnchor`,
-  `targetAnchor`: a side, and how far along it from 0 to 1): on the nearest side, on its
-  middle within 6 px of it, else on the 10 px grid along it, at least 8 px from its corners
-  (or 15% of a short side), the line drawn there while dragging. A press without a 3 px drag
-  leaves it routed. The other end, without corners, aims at it on a straight line. Dragged
-  onto another element, the end goes onto that, unless the pointer is still inside its own
-  and that isn't drawn over it; moved onto another element, an end loses where it was put,
-  and the other keeps it. Changing the line style or corners keeps them. *Reset route* takes
-  the corners and the moved ends away. SVG draws the line as drawn; draw.io gets `orthogonalEdgeStyle` (rounded)
-  or `curved=1`, and the corners as waypoints.
-  An arrow with a line style, corners, or a moved end isn't placed by hand (`manualOffset`),
-  nor slid.
+- **Routing and line styles:** shared ([shared.md](shared.md#arrows)).
 - **Clouds:** an arrow to or from a cloud hosted application ends on the cloud's outline, not
   its box, each end moved straight in so straight arrows stay straight. A connector box on an
   arrow into a cloud sits 6 px inside it. The exports draw them the same way.
@@ -129,13 +100,9 @@ Entity Attributes button: while editing, with the diagram's look (one undo step)
 viewing, after Download, for now only, the diagram unchanged. Both are offered only while an
 entity has attributes. Both exports draw them as the canvas does.
 
-Removing an element removes its arrows. Removing a domain, application, or component keeps
-what it holds on the diagram, outside it, with its arrows; anything nested deeper stays in its
-own container.
-
 ## Colors
 
-Each diagram can override any of these. Only colors that differ from the defaults are stored.
+Each diagram can override any of these ([shared.md](shared.md#colors)).
 
 | Key | Default | Used for |
 |---|---|---|
@@ -149,9 +116,6 @@ Each diagram can override any of these. Only colors that differ from the default
 | `lines` | `#333333` | Arrow lines and heads |
 | `sectionNames` | `#0b3d91` | Section lines and names |
 
-Text on a fill is black or white, whichever has more contrast (WCAG). This uses
-`hiero_core::color::readable_text`.
-
 **Schemes.** Settings' Appearance tab has a Scheme dropdown above the colors, offering ten
 schemes to start from (`hiero_core::color_schemes`): Classic (the defaults), Sandy Beach,
 Fiery, Citrus Forest, Sunset Coral Reef, Fiery Aurora Nights, and Bright Summer Mix (each from a
@@ -160,31 +124,11 @@ and shows its four key colors (applications, components, data, processes) as dot
 every scheme. Every scheme's fills keep their text to WCAG AA (4.5:1) in light and on the dark
 canvas, and its section names against its domains.
 
-In dark mode, the scheme dots and the color swatches (a physical diagram's too) show the
-colors as the dark canvas draws them, with a hint saying so; the pickers still set the light
-colors they come from.
-
 ## Line weight
 
-Settings, on its Appearance tab, offers **Line thickness**: *Thin* (1 px), *Medium* (1.5 px), or *Thick* (2 px),
-stored as the diagram's `lineWeight`. New diagrams, the samples, and imported files that don't
-set it start at *Medium*; a diagram from before the setting existed keeps its old look (*Thick*)
-until it's changed, and exports always write it. Every line of its elements (containers,
-sections, boxes, clouds, and figures) and of the connector and transformation boxes on arrows is
-drawn that thick, the same in every diagram type, in the editor and the exports. Arrows' lines
-and heads keep their widths.
-
-## Canvas
-
-The area elements can be placed on grows and shrinks with what's on it, in every direction:
-while editing, the editor's paper is what's drawn with 120 px of room on all four sides, out to
-whole grid steps, and at least 1600 × 1000 px. It starts at the top-left corner while what's
-drawn does, so dropping a shape on an empty diagram never moves it, and grows up and to the
-left, past it, when elements are moved there; what's on screen stays put as it grows. The
-paper always fills the window, and dragging something near or past the window's edge scrolls
-that way, so there's always room to take it further. Nothing is stored for it: a
-`canvasWidth` or `canvasHeight` in a file from before is ignored, and left out of the file
-written. Exports are cropped to what's drawn, as before.
+Shared ([shared.md](shared.md#line-weight)); a diagram from before the setting existed is *Thick*.
+It applies to containers, sections, boxes, clouds, and figures, and to the connector and
+transformation boxes on arrows.
 
 ## Figures (shared with other types)
 
@@ -208,9 +152,6 @@ typing names and arrow text in place) is the shared editor engine (`hiero-editor
 - An application or component that holds elements shows its name and description at the top.
 - A database or storage dropped on a component goes inside it, such as the database a service
   keeps its data in; a plain component doesn't.
-- Elements move and snap in half-grid (10 px) steps, as in every type, so an actor, a file, a
-  database, or storage, which can't be resized to line up, can sit in the middle of what it's
-  over. Sizes stay in whole grid steps.
 
 ## Export
 

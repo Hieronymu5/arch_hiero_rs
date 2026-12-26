@@ -19,7 +19,9 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor, Copilot, etc.) an
   items with their lines: read the part you need, not the whole file.
 - `docs/architecture.md`: the crate layout, the specs, and the detailed rules for storage, sub
   diagrams, saving, and history.
-- `docs/diagrams/<type>.md`: each diagram type's spec, and what's left of its checklist. When an
+- `docs/diagrams/shared.md`: what every type shares: arrows, colors, line weight, the canvas. Write
+  such a change up there, not in each type's spec.
+- `docs/diagrams/<type>.md`: what's a diagram type's own, and what's left of its checklist. When an
   item is done, move it, ticked, to `docs/diagrams/done.md`. Also `docs/structurizr.md` and
   `docs/tags-and-scenes.md`.
 - `docs/checking.md`: rendering, golden drawings, screenshots, and every `ARCH_HIERO_*` dev hook.
