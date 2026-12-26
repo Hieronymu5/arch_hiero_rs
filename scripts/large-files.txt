@@ -34,7 +34,6 @@ crates/hiero-core/src/export/drawio/cells.rs
 crates/hiero-core/src/file_check.rs
 crates/hiero-core/src/flowchart.rs
 crates/hiero-core/src/look/types.rs
-crates/hiero-core/src/model.rs
 crates/hiero-core/src/routing.rs
 crates/hiero-editor/src/editor.rs
 crates/hiero-editor/src/editor/canvas.rs

@@ -3,6 +3,7 @@
 
 pub mod archimate;
 pub mod arrow_jumps;
+pub mod arrow_labels;
 pub mod arrow_path;
 pub mod arrow_style;
 pub mod auto_layout;

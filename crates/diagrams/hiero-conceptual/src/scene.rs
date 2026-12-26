@@ -3,6 +3,10 @@
 
 use std::collections::{HashMap, HashSet};
 
+use hiero_core::arrow_labels::{
+    CONNECTOR_BOX_FONT_SIZE, ConnectorPlacement, connector_placement, transformation_placement,
+    transformation_placement_at,
+};
 use hiero_core::arrow_path::{
     AnchorContext, ArrowRoute, BaseRoute, Bendable, End, build_arrow_geometry, entry_into_polyline,
     point_along_polyline,
@@ -21,9 +25,7 @@ use hiero_core::look::{
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::name_size::description_size;
 use hiero_core::routing::{
-    CONNECTOR_BOX_FONT_SIZE, ConnectionEnds, ConnectorPlacement, Route, Side, connector_placement,
-    entry_into, route_connections_centred, straight_range, transformation_placement,
-    transformation_placement_at,
+    ConnectionEnds, Route, Side, entry_into, route_connections_centred, straight_range,
 };
 use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};

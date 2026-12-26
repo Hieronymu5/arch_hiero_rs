@@ -52,9 +52,9 @@ for part in ("lib", "model", "rules", "scene", "drawio", "ui"):
     writes[f"{crate}/src/{part}.rs"] = fill(f"{part}.rs")
 writes[f"docs/diagrams/{ID}.md"] = fill("spec.md")
 
-count = int(re.search(r"pub const ALL: \[Self; (\d+)\]", read("crates/hiero-core/src/model.rs"))[1])
+count = int(re.search(r"pub const ALL: \[Self; (\d+)\]", read("crates/hiero-core/src/model/diagram_type_id.rs"))[1])
 arm = rf"(pub const fn {{}}\(self\).*?match self \{{{{\n)"
-edit("crates/hiero-core/src/model.rs",
+edit("crates/hiero-core/src/model/diagram_type_id.rs",
      (r"(pub enum DiagramTypeId \{.*?)\n\}", rf"\1\n    /// {LABEL}. TODO: what it shows.\n    {TYPE},\n}}"),
      (r"(DiagramTypeId::\w+) => DiagramTypeId::Conceptual,",
       rf"\1 => DiagramTypeId::{TYPE},\n            DiagramTypeId::{TYPE} => DiagramTypeId::Conceptual,"),
@@ -111,5 +111,5 @@ print(f"""
 Next:
   1. cargo fmt && scripts/regen.sh && scripts/check.sh   it builds and passes as it is
   2. {crate}/src/   its kinds, props, rules, look, and properties
-  3. the TODOs: git grep -n TODO -- docs/diagrams/{ID}.md crates/hiero-core/src/model.rs
+  3. the TODOs: git grep -n TODO -- docs/diagrams/{ID}.md crates/hiero-core/src/model/diagram_type_id.rs
   4. a sample, a fixture in crates/hiero-registry/tests/fixtures/valid/, and its own tests""")

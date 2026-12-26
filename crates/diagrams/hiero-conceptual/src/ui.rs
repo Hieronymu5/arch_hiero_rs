@@ -1,6 +1,7 @@
 //! The conceptual diagram's properties panel and its place in the shared editor.
 
 use egui::Ui;
+use hiero_core::arrow_labels::payload_icon_placement;
 use hiero_core::arrow_style::LinePreview;
 use hiero_core::engine::{Conn, DiagramType, Dir, Engine, Laid, validate_length};
 use hiero_core::geometry::{Point, Rect};
@@ -8,7 +9,6 @@ use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::ArrowText;
 use hiero_core::model::{ArrowPayload, ConnectionId};
 use hiero_core::name_size::font_size_choices;
-use hiero_core::routing::payload_icon_placement;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::formatting::{

@@ -149,11 +149,15 @@ fn draws_figures_regions_and_connectors() {
     let svg = scene_to_svg("Test", &scene(&e));
     // What the arrow carries, a page, beside its start.
     let arrow = &drawn_arrows(&e, e.layout(), None)[0].look;
-    let page =
-        hiero_core::routing::payload_icon_placement(arrow.from, arrow.to, arrow.payload, false)
-            .unwrap();
+    let page = hiero_core::arrow_labels::payload_icon_placement(
+        arrow.from,
+        arrow.to,
+        arrow.payload,
+        false,
+    )
+    .unwrap();
     let (outline, _) =
-        hiero_core::routing::payload_icon_paths(crate::model::ArrowPayload::File, page);
+        hiero_core::arrow_labels::payload_icon_paths(crate::model::ArrowPayload::File, page);
     assert!(svg.contains(&format!(r#"d="{outline}""#)));
     // The domain in the domain colour, bordered in a shade of it, with its name on top.
     let border = hiero_core::color::border_for("#f5f5f5");

@@ -3,16 +3,16 @@
 use std::borrow::Cow;
 
 use crate::arrow_jumps;
+use crate::arrow_labels::{
+    Align, CONNECTOR_BOX_FONT_SIZE, LabelPlacement, Vertical, box_text_position,
+    connector_text_position, label_text_position, payload_icon_paths, payload_icon_placement,
+    return_arrow_placement,
+};
 use crate::arrow_path::{ArrowGeometry, LinePieces, straight_line};
 use crate::arrow_style::end_nodes;
 use crate::color::readable_text;
 use crate::geometry::{Point, round2};
 use crate::model::LineWeight;
-use crate::routing::{
-    Align, CONNECTOR_BOX_FONT_SIZE, LabelPlacement, Vertical, box_text_position,
-    connector_text_position, label_text_position, payload_icon_paths, payload_icon_placement,
-    return_arrow_placement,
-};
 use crate::scene::{Anchor, Marker, Node, Paint};
 use crate::text::{MeasureText, TextStyle, Weight, wrap_text};
 

@@ -3,6 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::archimate::ArchimateFigure;
+use crate::arrow_labels::{LabelPlacement, label_placement, label_placement_along};
 use crate::arrow_path::{ArrowGeometry, point_along_polyline};
 use crate::arrow_style::RelationEnd;
 use crate::c4::C4Shape;
@@ -10,7 +11,6 @@ use crate::figures::PhysicalFigure;
 use crate::flowchart::FlowShape;
 use crate::geometry::{Point, Rect, round2};
 use crate::model::{ArrowPayload, ColorScheme, ConnectionId, ElementId};
-use crate::routing::{LabelPlacement, label_placement, label_placement_along};
 use crate::scene::{Anchor, Node, Paint, Tone};
 use crate::text::{MeasureText, TextStyle, Weight};
 

@@ -1,9 +1,9 @@
 use super::*;
+use crate::arrow_labels::{Align, Vertical, label_placement, label_text_position};
 use crate::export::svg::scene_to_svg;
 use crate::figures::PhysicalFigure;
 use crate::geometry::Point;
 use crate::model::ArrowPayload;
-use crate::routing::{Align, Vertical, label_placement, label_text_position};
 use crate::text::EstimateText;
 
 /// Whether any line drawn for `arrows` hops over another.
@@ -124,8 +124,8 @@ fn an_arrows_texts_are_found_where_they_are_drawn() {
 
 #[test]
 fn moved_text_and_captions_sit_along_the_line() {
+    use crate::arrow_labels::label_placement_along;
     use crate::arrow_path::{position_along_polyline, tangent_along_polyline};
-    use crate::routing::label_placement_along;
     let p = Point::new;
     let look = ArrowLook {
         from: p(0.0, 0.0),

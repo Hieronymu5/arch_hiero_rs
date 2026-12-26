@@ -5,6 +5,10 @@
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
+use crate::arrow_labels::{
+    Align, CONNECTOR_BOX_FONT_SIZE, RETURN_ARROW_LENGTH, Vertical, payload_icon_placement,
+    return_arrow_placement,
+};
 use crate::arrow_path::{Routing, point_along_polyline};
 use crate::base64;
 use crate::color::readable_text;
@@ -21,10 +25,6 @@ use crate::look::{
     container_description,
 };
 use crate::model::{ArrowPayload, ConnectionId, ElementId, LineWeight};
-use crate::routing::{
-    Align, CONNECTOR_BOX_FONT_SIZE, RETURN_ARROW_LENGTH, Vertical, payload_icon_placement,
-    return_arrow_placement,
-};
 use crate::text::{MeasureText, font_metrics};
 
 #[allow(clippy::wildcard_imports, reason = "the stencil table")]

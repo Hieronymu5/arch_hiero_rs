@@ -9,7 +9,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | To change | Start in |
 | --- | --- |
 | A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`, and `PROPS_DOC`; shared text is in `hiero-core/src/props_doc.rs`), its `rules.rs` (`file_fields` / `ARROW_FIELDS` / `HAS_ARROW_ROUTING`), its `ui.rs` properties panel, `docs/diagrams/<type>.md`, then `scripts/regen.sh` (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`) |
-| A diagram-level field (e.g. `compact`, `showDomainLetters`) | `hiero-core/src/model.rs` (`diagram_field_specs` / `diagram_fields`), `hiero-core/src/stored.rs` (`flag` / `set_flag`), `hiero-registry/src/lib.rs` (`TypeOps::apply_fields`), and `hiero-mcp/src/server/diagrams.rs` |
+| A diagram-level field (e.g. `compact`, `showDomainLetters`) | `hiero-core/src/model/diagram_type_id.rs` (`diagram_field_specs` / `diagram_fields`), `hiero-core/src/stored.rs` (`flag` / `set_flag`), `hiero-registry/src/lib.rs` (`TypeOps::apply_fields`), and `hiero-mcp/src/server/diagrams.rs` |
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl; shared arrow-routing boilerplate uses `hiero_core::arrow_route_methods!`) |
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, crow's feet in `hiero-core/src/crows_foot.rs`, and C4, flowchart, ArchiMate, and database table shapes in `hiero-core/src/{c4,flowchart,archimate,table}.rs` |
 | A type's draw.io export | `diagrams/hiero-<type>/src/drawio.rs`, the shared writer `hiero-core/src/export/drawio.rs` (`drawio/{cells,legend}.rs`) |
@@ -38,8 +38,9 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `snap_anchor_on_rect`).
 - `arrow_style.rs`: generic arrow end markers (`RelationEnd`), line previews (`LinePreview`),
   and end-text placement (`end_text_at`, `end_nodes`).
-- `routing.rs`: where arrows run (`route_connections`), and where labels, payload icons, and
-  connector and transformation boxes go.
+- `routing.rs`: where arrows run (`route_connections`).
+- `arrow_labels.rs`: where what's on them goes: labels, payload icons, tags, return arrows, and
+  connector and transformation boxes.
 - `arrow_jumps.rs`: hops where lines cross (`crossings`, `jumped_pieces`).
 
 ### Drawing and export (`hiero-core/src/`)

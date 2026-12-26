@@ -25,7 +25,7 @@ search for its name: modules that port one say so in their docs ("A port of `uti
 | `services/` (storage), `services/web-mcp/` | `hiero-store`, `hiero-mcp` |
 | `utils/structurizr/` | `hiero-structurizr/src/` (DSL, model, JSON), `hiero-registry/src/structurizr_import/` and `structurizr_export/` |
 | `utils/diagram-layout.ts` | `hiero-core/src/layout.rs` |
-| `utils/diagram-connections.ts`, `arrow-rules.ts` | `hiero-core/src/routing.rs` |
+| `utils/diagram-connections.ts`, `arrow-rules.ts` | `hiero-core/src/routing.rs`, `arrow_labels.rs` |
 | `utils/arrow-path.ts`, `arrow-jumps.ts` | `hiero-core/src/arrow_path.rs`, `arrow_jumps.rs` |
 | `utils/diagram-svg.ts`, `link-mark.ts` | `hiero-core/src/look.rs`, `export/svg.rs` |
 | `utils/diagram-drawio.ts`, `drawio-pages.ts` | `hiero-core/src/export/drawio.rs`, `export/stencils.rs` |

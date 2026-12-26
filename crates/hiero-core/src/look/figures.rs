@@ -1,8 +1,8 @@
 //! Figure shapes, bounds, badges, and sub-diagram link marks.
 
+use crate::arrow_labels::CONNECTOR_BOX_HEIGHT;
 use crate::figures::{self, FIGURE_NAME_GAP, PhysicalFigure, actor, component, figure_rect};
 use crate::geometry::{Point, Rect, fmt_num, js_round, round2};
-use crate::routing::CONNECTOR_BOX_HEIGHT;
 use crate::scene::{Anchor, Marker, Node, Paint};
 use crate::text::{MeasureText, Weight, wrap_text};
 

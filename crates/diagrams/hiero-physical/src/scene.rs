@@ -4,6 +4,7 @@
 
 use std::collections::HashMap;
 
+use hiero_core::arrow_labels::{CONNECTOR_BOX_FONT_SIZE, PHYSICAL_TAG_BOX, box_placement_at};
 use hiero_core::arrow_path::{
     AnchorContext, Bendable, End, entry_into_polyline, fraction_along_polyline,
     point_along_polyline, polyline_length,
@@ -17,10 +18,7 @@ use hiero_core::look::{
     draw_element, figure_badge_rect, figure_name_bottom, physical_figure_bounds,
 };
 use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::routing::{
-    CONNECTOR_BOX_FONT_SIZE, ConnectionEnds, PHYSICAL_TAG_BOX, Route, Side, box_placement_at,
-    route_connections,
-};
+use hiero_core::routing::{ConnectionEnds, Route, Side, route_connections};
 use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};
 
