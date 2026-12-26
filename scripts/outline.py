@@ -11,6 +11,19 @@ import re
 import sys
 
 HEAD = re.compile(r"(?:pub(?:\([a-z ]+\))? )?(?:default |const |unsafe |async )*(fn|struct|enum|trait|mod|static|type|const|impl|macro_rules!|use)\b\s*(.*)")
+QUOTED = re.compile(r'"(?:\\.|[^"\\])*"|//.*')
+
+
+def value_end(lines, j):
+    """The line a `const` or `static` starting on line `j` ends on: its `;` outside any bracket."""
+    depth = 0
+    while True:
+        t = QUOTED.sub("", lines[j]).rstrip()
+        depth += sum(t.count(c) for c in "([{") - sum(t.count(c) for c in ")]}")
+        if depth == 0 and t.endswith(";"): return j
+        j += 1
+
+
 def items(lines, ind=0, lo=0, hi=None):
     """(name, start, end) of each item indented by `ind`, end exclusive."""
     p = " " * ind; hi = len(lines) if hi is None else hi; out = []; i = lo; start = None
@@ -27,8 +40,8 @@ def items(lines, ind=0, lo=0, hi=None):
         m = HEAD.match(b)
         if not m: i += 1; continue
         s = i if start is None else start
-        j = i
-        while True:
+        j = value_end(lines, i) if m[1] in ("const", "static") else i
+        while m[1] not in ("const", "static"):
             t = lines[j].rstrip()
             if j == i and (t.endswith(";") or t.endswith("}") and t.count("{") == t.count("}")): break
             if j > i and (t in (p + "}", p + "};", p + "];", p + ");") or t.startswith(p + "}") and t.endswith(";") or (t.endswith(";") and lines[j].startswith(p) and lines[i].count("{") == 0 and not any("{" in x for x in lines[i:j+1]))): break
