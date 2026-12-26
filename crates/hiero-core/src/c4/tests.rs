@@ -279,3 +279,19 @@ fn draws_the_same_shapes_in_drawio() {
     );
     assert!(cylinder[0].contains("shape=cylinder3"));
 }
+
+#[test]
+fn a_robot_keeps_its_name_and_figure_in_drawio() {
+    let cells = |shape| {
+        let rect = Rect::new(0.0, 0.0, 240.0, 160.0);
+        let e = element(shape, rect);
+        drawio_cells(&e, shape, (0.0, 0.0), "1", "#000000", LineWeight::Medium)
+    };
+    let (person, robot) = (cells(C4Shape::Person), cells(C4Shape::Robot));
+    // Its box, with its name, and its circle, holding a bot.
+    assert_eq!(robot.len(), 3);
+    assert!(robot[1].contains(r#"id="e-box" value="&lt;b&gt;Backend"#));
+    assert_eq!(robot[1], person[1]);
+    assert!(robot[2].contains(r#"id="e-figure""#) && robot[2].contains(ROBOT_STENCIL));
+    assert!(!robot[2].contains(PERSON_STENCIL));
+}

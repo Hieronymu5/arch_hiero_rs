@@ -73,7 +73,7 @@ pub fn drawio_cells(
         &rect_attributes(Rect::new(left, top, rect.width, rect.height)),
     )];
     match shape {
-        C4Shape::Person => {
+        C4Shape::Person | C4Shape::Robot => {
             cells.extend(person_box.map(|style| c4.person_box(style, &label)));
             cells.push(c4.person_figure());
         }
@@ -213,7 +213,7 @@ impl Cells<'_> {
                 .set("fixedSize", 1)
                 .num("size", round2(hexagon_point(rect))),
             // Nothing of its own: its box and circle are details on top of it.
-            C4Shape::Person => {
+            C4Shape::Person | C4Shape::Robot => {
                 style.set("fillColor", "none").set("strokeColor", "none")
             }
             C4Shape::Boundary => rounded(style)
