@@ -357,6 +357,42 @@ fn agents_give_entities_attributes_and_take_them_away() {
 }
 
 #[test]
+fn agents_give_elements_perspectives_and_take_them_away() {
+    let mut diagram = new_diagram(DiagramTypeId::Conceptual, "App View", None);
+    let conceptual = ops(DiagramTypeId::Conceptual);
+    let layer =
+        json!([{"name": "Layer", "value": "UI", "color": "blue", "description": "Web app"}]);
+    let added = conceptual
+        .apply(
+            &diagram,
+            &parse(json!([
+                {"op": "add_element", "kind": "application", "label": "Shop",
+                 "props": {"perspectives": layer}}
+            ])),
+        )
+        .unwrap();
+    let shop = &added.content.elements[0];
+    assert_eq!(shop.props.get("perspectives"), Some(&layer));
+    diagram.content = added.content.clone();
+    let update = |perspectives: Value| {
+        conceptual.apply(
+            &diagram,
+            &parse(json!([
+                {"op": "update_element", "id": shop.id.0, "props": {"perspectives": perspectives}}
+            ])),
+        )
+    };
+    let cleared = update(json!([])).unwrap();
+    assert_eq!(cleared.content.elements[0].props.get("perspectives"), None);
+    for wrong in [
+        json!([{"name": " "}]),
+        json!([{"name": "Layer", "color": "pink"}]),
+    ] {
+        assert!(update(wrong.clone()).is_err(), "{wrong}");
+    }
+}
+
+#[test]
 fn deployed_components_land_in_layers() {
     let diagram = new_diagram(DiagramTypeId::DeployedComponent, "D", None);
     let edits = parse(json!([

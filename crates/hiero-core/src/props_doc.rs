@@ -122,7 +122,7 @@ fn values_and_limit(field: &Field) -> (String, Option<String>) {
 #[macro_export]
 macro_rules! anchors_doc {
     () => {
-        "sourceAnchor, targetAnchor: {side: \"top\" | \"right\" | \"bottom\" | \"left\", offset: 0-1 (along the side from its top or left)} (where that end was moved to on its element's border, as dragging it there does; omit, or null, for where it's routed; kept as the line is bent, cleared on that end when it's moved onto another element, and an arrow with one isn't slid along its sides)"
+        "sourceAnchor, targetAnchor: {side: \"top\" | \"right\" | \"bottom\" | \"left\", offset: 0-1 (along the side from its top or left)} (where that end was moved to on its element's border, as dragging it there does; omit, or null, for where it's routed; kept as the line is bent, cleared on that end when it's moved onto another element, an arrow with one isn't slid along its sides, and one on each end, on sides at right angles, such as left and top, gives an elbowed line a single bend)"
     };
 }
 
