@@ -12,7 +12,6 @@ crates/diagrams/hiero-conceptual/src/ui/tests.rs
 crates/diagrams/hiero-flowchart/src/lanes.rs
 crates/diagrams/hiero-flowchart/src/rules.rs
 crates/diagrams/hiero-physical/src/rules.rs
-crates/diagrams/hiero-sequence/src/dsl.rs
 crates/diagrams/hiero-sequence/src/timeline.rs
 crates/diagrams/hiero-sequence/src/ui.rs
 crates/hiero-app/src/c4_model/forms.rs

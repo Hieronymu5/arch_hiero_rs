@@ -26,7 +26,8 @@ crates/
     hiero-deployed/        also layout.rs, tech_stack(_data).rs + assets/tech/*.png (generated)
     hiero-flowchart/       also lanes.rs (swimlanes filling their pool)
     hiero-physical/        also zones.rs, zones/resizing.rs (zones filling their network)
-    hiero-sequence/        also timeline.rs (lifelines, activations, and message places), dsl.rs
+    hiero-sequence/        also timeline.rs (lifelines, activations, and message places), dsl.rs and
+                           dsl/ (the diagram as text)
   hiero-registry/          UI-free table of types (`TypeOps`) and agent edits (`EditOp`); the
                            C4 Model type (`c4_model.rs`, `c4_model_edit.rs`), which has no crate
                            of its own: its views are drawn by the C4 type, so it lives here, its

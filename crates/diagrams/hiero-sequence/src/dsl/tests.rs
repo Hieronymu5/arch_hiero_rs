@@ -1,5 +1,14 @@
+use hiero_core::engine::{Conn, El};
+use hiero_core::highlight::TokenKind;
+use hiero_core::model::{ConnectionId, Element, ElementId};
+
 use super::*;
 use crate::model::ComponentType;
+use crate::model::{
+    MessageKind, NotePlacement, Sequence, SequenceKind, SequenceMessage, SequenceProps,
+};
+use crate::rules::left_to_right;
+use crate::timeline::TOP;
 use hiero_core::model::Connection;
 
 fn participant(id: &str, kind: SequenceKind, label: &str, x: f64) -> El<Sequence> {
