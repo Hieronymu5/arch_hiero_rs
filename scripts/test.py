@@ -23,7 +23,13 @@ for line in build.stdout.splitlines():
         folder = os.path.dirname(message["manifest_path"])
         name = f"{os.path.basename(folder)} {message['target']['name']}"
         runs.append((name, [message["executable"], "--quiet"], folder))
-runs.append(("doc tests", ["cargo", "test", "--doc", "--quiet", *args], None))
+# Only a library has doc tests, and cargo fails when every crate named is a program.
+named = {b for a, b in zip(args, args[1:]) if a in ("-p", "--package")}
+packages = json.loads(subprocess.run(
+    ["cargo", "metadata", "--no-deps", "--format-version", "1"],
+    stdout=subprocess.PIPE, text=True, check=True).stdout)["packages"]
+if any("lib" in t["kind"] for p in packages if not named or p["name"] in named for t in p["targets"]):
+    runs.append(("doc tests", ["cargo", "test", "--doc", "--quiet", *args], None))
 
 
 def run(job):
