@@ -1,7 +1,7 @@
 //! Exporting a flowchart diagram to draw.io.
 
 use hiero_core::engine::Engine;
-use hiero_core::export::drawio::{DrawioArrow, Heading, diagram_to_drawio};
+use hiero_core::export::drawio::{Heading, engine_to_drawio};
 
 use crate::model::Flowchart;
 use crate::scene::{colors, drawn_arrows, looks};
@@ -9,28 +9,8 @@ use crate::scene::{colors, drawn_arrows, looks};
 /// The diagram as a draw.io file, with `heading` above it.
 pub fn to_drawio(eng: &Engine<Flowchart>, title: &str, heading: Option<&Heading>) -> String {
     let elements = looks(eng.layout());
-    let arrows: Vec<DrawioArrow> = drawn_arrows(eng, eng.layout())
+    let arrows = drawn_arrows(eng, eng.layout())
         .into_iter()
-        .map(|a| DrawioArrow {
-            id: a.id,
-            source_id: a.source_id,
-            target_id: a.target_id,
-            label_lines: a
-                .look
-                .label
-                .as_deref()
-                .map(|l| hiero_core::look::arrow_label_lines(l, eng.measure()))
-                .unwrap_or_default(),
-            look: a.look,
-        })
-        .collect();
-    diagram_to_drawio(
-        title,
-        &elements,
-        &arrows,
-        heading,
-        None,
-        &colors(),
-        eng.line_weight(),
-    )
+        .map(|a| (a.id, (a.source_id, a.target_id), a.look));
+    engine_to_drawio(eng, (title, heading), &elements, arrows, &colors(), None)
 }

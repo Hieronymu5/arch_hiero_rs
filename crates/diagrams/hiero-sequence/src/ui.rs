@@ -369,27 +369,10 @@ impl DiagramView for Sequence {
             .collect()
     }
 
-    const LINE_TEXT: Option<ArrowText> = Some(ArrowText::Label);
+    hiero_editor::arrow_text_methods!(SequenceMessage, label, Label);
 
     /// A note's text and a message's take several lines.
     const ARROW_TEXT_WRAPS: bool = true;
-
-    fn arrow_text(arrow: &Self::Arrow, field: ArrowText) -> String {
-        if field == ArrowText::Label {
-            arrow.label.clone().unwrap_or_default()
-        } else {
-            String::new()
-        }
-    }
-
-    fn with_arrow_text(arrow: &Self::Arrow, field: ArrowText, text: &str) -> Self::Arrow {
-        let text = (!text.trim().is_empty()).then(|| text.trim().to_owned());
-        let mut arrow = arrow.clone();
-        if field == ArrowText::Label {
-            arrow.label = text;
-        }
-        arrow
-    }
 
     /// A message runs across, so its moving end follows the pointer along its line.
     fn reconnect_point(_eng: &Engine<Self>, anchor: Point, pointer: Point) -> Point {

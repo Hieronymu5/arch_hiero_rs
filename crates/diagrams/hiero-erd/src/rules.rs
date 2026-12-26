@@ -2,8 +2,8 @@
 //! and how both are checked and read out.
 
 use hiero_core::engine::{
-    Created, DiagramSettings, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, Placement,
-    ResizeLimits, validate_label, validate_length,
+    Created, DiagramSettings, DiagramType, El, Engine, Laid, MovableLabel, Placement, ResizeLimits,
+    validate_label, validate_length,
 };
 use hiero_core::entity_attributes::{EntityAttribute, check_attributes, problem, tidy};
 use hiero_core::file_check::{Field, FieldRule, Fields, LABEL_POSITION_FIELD};
@@ -110,6 +110,8 @@ impl DiagramType for Erd {
 
     hiero_core::arrow_route_methods!(Relationship);
 
+    hiero_core::arrow_label_position_methods!(Relationship);
+
     fn palette() -> &'static [KindInfo<ErdKind>] {
         &PALETTE
     }
@@ -210,34 +212,7 @@ impl DiagramType for Erd {
     }
 
     fn movable_labels(arrow: &Relationship) -> Vec<MovableLabel> {
-        if arrow.label.is_some() {
-            vec![MovableLabel {
-                part: LabelPart::Label,
-                name: "Label position",
-                noun: "label",
-                default: Some(50),
-            }]
-        } else {
-            Vec::new()
-        }
-    }
-
-    fn label_position(arrow: &Relationship, part: LabelPart) -> Option<u8> {
-        (part == LabelPart::Label).then_some(arrow.label_position)?
-    }
-
-    fn with_label_position(
-        arrow: &Relationship,
-        part: LabelPart,
-        position: Option<u8>,
-    ) -> Relationship {
-        match part {
-            LabelPart::Label => Relationship {
-                label_position: position,
-                ..arrow.clone()
-            },
-            LabelPart::Transformation => arrow.clone(),
-        }
+        MovableLabel::caption(arrow.label.is_some())
     }
 
     /// Each attribute, as the drawing itself isn't read out.

@@ -309,3 +309,47 @@ pub trait DiagramView: DiagramType {
         None
     }
 }
+
+/// Where each arrow's texts are drawn, for `DiagramView::arrow_texts`, from the arrows as drawn.
+pub fn texts_of<'a>(
+    arrows: impl IntoIterator<Item = (&'a ConnectionId, &'a hiero_core::look::ArrowLook)>,
+    measure: &dyn hiero_core::text::MeasureText,
+) -> Vec<(ConnectionId, ArrowText, Rect)> {
+    arrows
+        .into_iter()
+        .flat_map(|(id, look)| {
+            look.text_rects(measure)
+                .into_iter()
+                .map(|(field, rect)| (id.clone(), field, rect))
+        })
+        .collect()
+}
+
+/// Implements `DiagramView::LINE_TEXT`, `arrow_text`, and `with_arrow_text` for a diagram type
+/// whose arrows have one text to type in place: an `Option<String>` field, and the `ArrowText`
+/// it's drawn as.
+#[macro_export]
+macro_rules! arrow_text_methods {
+    ($arrow:path, $field:ident, $text:ident) => {
+        const LINE_TEXT: Option<hiero_core::look::ArrowText> =
+            Some(hiero_core::look::ArrowText::$text);
+
+        fn arrow_text(arrow: &$arrow, field: hiero_core::look::ArrowText) -> String {
+            let text = (field == hiero_core::look::ArrowText::$text).then_some(&arrow.$field);
+            text.cloned().flatten().unwrap_or_default()
+        }
+
+        fn with_arrow_text(
+            arrow: &$arrow,
+            field: hiero_core::look::ArrowText,
+            text: &str,
+        ) -> $arrow {
+            let mut arrow = arrow.clone();
+            if field == hiero_core::look::ArrowText::$text {
+                let text = text.trim();
+                arrow.$field = (!text.is_empty()).then(|| text.to_owned());
+            }
+            arrow
+        }
+    };
+}

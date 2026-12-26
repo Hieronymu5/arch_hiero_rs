@@ -209,36 +209,13 @@ impl DiagramView for Archimate {
         eng: &Engine<Self>,
         layout: &[Laid<Self>],
     ) -> Vec<(ConnectionId, ArrowText, Rect)> {
-        drawn_arrows(eng, layout)
-            .into_iter()
-            .flat_map(|a| {
-                a.look
-                    .text_rects(eng.measure())
-                    .into_iter()
-                    .map(move |(field, rect)| (a.id.clone(), field, rect))
-            })
-            .collect()
+        let arrows = drawn_arrows(eng, layout);
+        hiero_editor::texts_of(arrows.iter().map(|a| (&a.id, &a.look)), eng.measure())
     }
 
     const ARROW_TEXT_WRAPS: bool = true;
 
-    const LINE_TEXT: Option<ArrowText> = Some(ArrowText::Label);
-
-    fn arrow_text(arrow: &Self::Arrow, field: ArrowText) -> String {
-        if field == ArrowText::Label {
-            arrow.label.clone().unwrap_or_default()
-        } else {
-            String::new()
-        }
-    }
-
-    fn with_arrow_text(arrow: &Self::Arrow, field: ArrowText, text: &str) -> Self::Arrow {
-        let mut arrow = arrow.clone();
-        if field == ArrowText::Label {
-            arrow.label = (!text.trim().is_empty()).then(|| text.trim().to_owned());
-        }
-        arrow
-    }
+    hiero_editor::arrow_text_methods!(ArchimateArrow, label, Label);
 
     fn arrow_lines(
         eng: &Engine<Self>,

@@ -8,6 +8,7 @@ use std::fmt::Write as _;
 use crate::arrow_path::{Routing, point_along_polyline};
 use crate::base64;
 use crate::color::readable_text;
+use crate::engine::{DiagramType, Engine};
 use crate::figures::{CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, PhysicalFigure, database};
 use crate::geometry::{Point, Rect, Size, fmt_num, js_round, round2};
 use crate::legend::{
@@ -16,7 +17,7 @@ use crate::legend::{
 };
 pub use crate::legend::{Legend, LegendBeside, LegendIcon, LegendLine, Stamp, Swatch};
 use crate::look::{
-    ArrowLook, DiagramColors, LookElement, NameAt, PHYSICAL_FIGURE_NAME, Shape,
+    ArrowLook, DiagramColors, LookElement, NameAt, PHYSICAL_FIGURE_NAME, Shape, arrow_label_lines,
     container_description,
 };
 use crate::model::{ArrowPayload, ConnectionId, ElementId, LineWeight};
@@ -24,7 +25,7 @@ use crate::routing::{
     Align, CONNECTOR_BOX_FONT_SIZE, RETURN_ARROW_LENGTH, Vertical, payload_icon_placement,
     return_arrow_placement,
 };
-use crate::text::font_metrics;
+use crate::text::{MeasureText, font_metrics};
 
 #[allow(clippy::wildcard_imports, reason = "the stencil table")]
 use super::stencils::*;
@@ -70,6 +71,30 @@ pub struct DrawioArrow {
     /// Its text as wrapped on the canvas, a line each, which draw.io can't work out itself.
     /// Empty leaves the text on one line.
     pub label_lines: Vec<String>,
+}
+
+impl DrawioArrow {
+    /// The arrow `id` from `source_id` to `target_id`, drawn as `look`, its text wrapped as on
+    /// the canvas.
+    pub fn new(
+        id: ConnectionId,
+        (source_id, target_id): (ElementId, ElementId),
+        look: ArrowLook,
+        measure: &dyn MeasureText,
+    ) -> Self {
+        let label_lines = look
+            .label
+            .as_deref()
+            .map(|l| arrow_label_lines(l, measure))
+            .unwrap_or_default();
+        Self {
+            id,
+            source_id,
+            target_id,
+            look,
+            label_lines,
+        }
+    }
 }
 
 /// A draw.io style: key-value pairs in order. Setting a key again keeps its place, as a
@@ -579,6 +604,24 @@ fn box_on_arrow_style(colors: &DiagramColors, weight: LineWeight) -> String {
         .num("fontSize", CONNECTOR_BOX_FONT_SIZE)
         .set("resizable", 0)
         .build()
+}
+
+/// `eng`'s diagram as a draw.io file, its `elements` and `arrows` as its type draws them: what
+/// a type's `to_drawio` comes down to when the shared writer draws all it has.
+pub fn engine_to_drawio<T: DiagramType>(
+    eng: &Engine<T>,
+    (title, heading): (&str, Option<&Heading>),
+    elements: &[LookElement],
+    arrows: impl IntoIterator<Item = (ConnectionId, (ElementId, ElementId), ArrowLook)>,
+    colors: &DiagramColors,
+    legend: Option<&Legend>,
+) -> String {
+    let arrows: Vec<DrawioArrow> = arrows
+        .into_iter()
+        .map(|(id, ends, look)| DrawioArrow::new(id, ends, look, eng.measure()))
+        .collect();
+    let weight = eng.line_weight();
+    diagram_to_drawio(title, elements, &arrows, heading, legend, colors, weight)
 }
 
 /// Renders the diagram, with elements' lines as thick as `weight`. Elements should come before

@@ -3,7 +3,7 @@
 
 use hiero_core::arrow_path::distance_from_polyline;
 use hiero_core::engine::{
-    Conn, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, validate_label, validate_length,
+    Conn, DiagramType, El, Engine, Laid, MovableLabel, validate_label, validate_length,
 };
 use hiero_core::file_check::{Field, FieldRule, LABEL_POSITION_FIELD};
 use hiero_core::geometry::Point;
@@ -207,35 +207,10 @@ impl DiagramType for Archimate {
 
     hiero_core::arrow_route_methods!(ArchimateArrow);
 
+    hiero_core::arrow_label_position_methods!(ArchimateArrow);
+
     fn movable_labels(arrow: &ArchimateArrow) -> Vec<MovableLabel> {
-        if arrow.shown_label().is_some() {
-            vec![MovableLabel {
-                part: LabelPart::Label,
-                name: "Label position",
-                noun: "label",
-                default: Some(50),
-            }]
-        } else {
-            Vec::new()
-        }
-    }
-
-    fn label_position(arrow: &ArchimateArrow, part: LabelPart) -> Option<u8> {
-        (part == LabelPart::Label).then_some(arrow.label_position)?
-    }
-
-    fn with_label_position(
-        arrow: &ArchimateArrow,
-        part: LabelPart,
-        position: Option<u8>,
-    ) -> ArchimateArrow {
-        match part {
-            LabelPart::Label => ArchimateArrow {
-                label_position: position,
-                ..arrow.clone()
-            },
-            LabelPart::Transformation => arrow.clone(),
-        }
+        MovableLabel::caption(arrow.shown_label().is_some())
     }
 
     fn normalized_arrow(arrow: ArchimateArrow) -> ArchimateArrow {

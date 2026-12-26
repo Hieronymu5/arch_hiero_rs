@@ -1213,6 +1213,8 @@ impl DiagramType for Physical {
 
     hiero_core::arrow_route_methods!(PhysicalArrow);
 
+    hiero_core::arrow_label_position_methods!(PhysicalArrow);
+
     const HAS_PERSPECTIVES: bool = true;
 
     fn element_perspectives(props: &PhysicalProps) -> &[hiero_core::perspectives::Perspective] {
@@ -1231,24 +1233,6 @@ impl DiagramType for Physical {
             noun: "tag",
             default: Some(50),
         }]
-    }
-
-    fn label_position(arrow: &PhysicalArrow, part: LabelPart) -> Option<u8> {
-        (part == LabelPart::Label).then_some(arrow.label_position)?
-    }
-
-    fn with_label_position(
-        arrow: &PhysicalArrow,
-        part: LabelPart,
-        position: Option<u8>,
-    ) -> PhysicalArrow {
-        match part {
-            LabelPart::Label => PhysicalArrow {
-                label_position: position,
-                ..arrow.clone()
-            },
-            LabelPart::Transformation => arrow.clone(),
-        }
     }
 
     /// TCP on its database's port for a database, the kind's own for storage, or HTTPS 443.

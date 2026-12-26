@@ -1,7 +1,7 @@
 //! Exporting a conceptual diagram to draw.io.
 
 use hiero_core::engine::Engine;
-use hiero_core::export::drawio::{DrawioArrow, Heading, Stamp, diagram_to_drawio};
+use hiero_core::export::drawio::{Heading, Stamp, engine_to_drawio};
 use hiero_core::look::LookElement;
 
 use crate::model::Conceptual;
@@ -17,28 +17,15 @@ pub fn to_drawio(
 ) -> String {
     let legend = stamp.map(|s| legend(eng.colors(), s));
     let elements: Vec<LookElement> = eng.layout().iter().map(|e| look_of(eng, e)).collect();
-    let arrows: Vec<DrawioArrow> = drawn_arrows(eng, eng.layout(), None)
+    let arrows = drawn_arrows(eng, eng.layout(), None)
         .into_iter()
-        .map(|a| DrawioArrow {
-            id: a.id,
-            source_id: a.source_id,
-            target_id: a.target_id,
-            label_lines: a
-                .look
-                .label
-                .as_deref()
-                .map(|l| hiero_core::look::arrow_label_lines(l, eng.measure()))
-                .unwrap_or_default(),
-            look: a.look,
-        })
-        .collect();
-    diagram_to_drawio(
-        title,
+        .map(|a| (a.id, (a.source_id, a.target_id), a.look));
+    engine_to_drawio(
+        eng,
+        (title, heading),
         &elements,
-        &arrows,
-        heading,
-        legend.as_ref(),
+        arrows,
         eng.colors(),
-        eng.line_weight(),
+        legend.as_ref(),
     )
 }

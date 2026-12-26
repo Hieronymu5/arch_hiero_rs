@@ -48,7 +48,7 @@ pub use settings::{
     diagram_details_form, forget_field, grid_mode, panels, set_grid_mode, set_panels,
     sidebar_content,
 };
-pub use view_trait::{ArrowLine, Bend, DiagramView, PaletteExtra, Slide};
+pub use view_trait::{ArrowLine, Bend, DiagramView, PaletteExtra, Slide, texts_of};
 
 use links::LinkMarks;
 use perspective::badge_height;

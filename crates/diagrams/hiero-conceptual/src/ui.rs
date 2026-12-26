@@ -208,15 +208,8 @@ impl DiagramView for Conceptual {
         eng: &Engine<Self>,
         layout: &[Laid<Self>],
     ) -> Vec<(ConnectionId, ArrowText, Rect)> {
-        drawn_arrows(eng, layout, None)
-            .into_iter()
-            .flat_map(|a| {
-                a.look
-                    .text_rects(eng.measure())
-                    .into_iter()
-                    .map(move |(field, rect)| (a.id.clone(), field, rect))
-            })
-            .collect()
+        let arrows = drawn_arrows(eng, layout, None);
+        hiero_editor::texts_of(arrows.iter().map(|a| (&a.id, &a.look)), eng.measure())
     }
 
     const ARROW_TEXT_WRAPS: bool = true;

@@ -3,8 +3,8 @@
 
 use hiero_core::c4::C4Shape;
 use hiero_core::engine::{
-    Created, DiagramSettings, DiagramType, El, Engine, LabelPart, Laid, MovableLabel, Placement,
-    list_labels, validate_label, validate_length,
+    Created, DiagramSettings, DiagramType, El, Engine, Laid, MovableLabel, Placement, list_labels,
+    validate_label, validate_length,
 };
 use hiero_core::file_check::{DescriptionRule, Field, FieldRule, LABEL_POSITION_FIELD};
 use hiero_core::geometry::Size;
@@ -596,6 +596,8 @@ impl DiagramType for C4 {
 
     hiero_core::arrow_route_methods!(C4Arrow);
 
+    hiero_core::arrow_label_position_methods!(C4Arrow);
+
     const HAS_PERSPECTIVES: bool = true;
 
     fn element_perspectives(props: &C4Props) -> &[hiero_core::perspectives::Perspective] {
@@ -611,30 +613,7 @@ impl DiagramType for C4 {
         let shown = [&arrow.description, &arrow.technology]
             .into_iter()
             .any(|t| t.as_deref().is_some_and(|t| !t.trim().is_empty()));
-        if shown {
-            vec![MovableLabel {
-                part: LabelPart::Label,
-                name: "Label position",
-                noun: "label",
-                default: Some(50),
-            }]
-        } else {
-            Vec::new()
-        }
-    }
-
-    fn label_position(arrow: &C4Arrow, part: LabelPart) -> Option<u8> {
-        (part == LabelPart::Label).then_some(arrow.label_position)?
-    }
-
-    fn with_label_position(arrow: &C4Arrow, part: LabelPart, position: Option<u8>) -> C4Arrow {
-        match part {
-            LabelPart::Label => C4Arrow {
-                label_position: position,
-                ..arrow.clone()
-            },
-            LabelPart::Transformation => arrow.clone(),
-        }
+        MovableLabel::caption(shown)
     }
 
     fn normalized_arrow(arrow: C4Arrow) -> C4Arrow {

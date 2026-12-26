@@ -16,5 +16,5 @@ pub mod widgets;
 
 pub use editor::{
     ArrowLine, Bend, Change, DiagramEditor, DiagramRequest, DiagramView, Editor, PaletteExtra,
-    PropsCx, Slide,
+    PropsCx, Slide, texts_of,
 };

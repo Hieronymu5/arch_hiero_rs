@@ -145,6 +145,29 @@ macro_rules! arrow_route_methods {
     };
 }
 
+/// Implements `DiagramType::label_position` and `with_label_position` for a diagram type whose
+/// arrow struct has a `label_position` field, for its one label.
+#[macro_export]
+macro_rules! arrow_label_position_methods {
+    ($arrow:path) => {
+        fn label_position(arrow: &$arrow, part: $crate::engine::LabelPart) -> Option<u8> {
+            (part == $crate::engine::LabelPart::Label).then_some(arrow.label_position)?
+        }
+
+        fn with_label_position(
+            arrow: &$arrow,
+            part: $crate::engine::LabelPart,
+            position: Option<u8>,
+        ) -> $arrow {
+            let mut arrow = arrow.clone();
+            if part == $crate::engine::LabelPart::Label {
+                arrow.label_position = position;
+            }
+            arrow
+        }
+    };
+}
+
 /// Which end of an arrow.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum End {

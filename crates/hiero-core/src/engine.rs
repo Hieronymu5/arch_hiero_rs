@@ -163,6 +163,19 @@ pub struct MovableLabel {
     pub default: Option<u8>,
 }
 
+impl MovableLabel {
+    /// An arrow's one label, in the middle of its line until it's moved, when it's `shown`.
+    pub fn caption(shown: bool) -> Vec<Self> {
+        let label = Self {
+            part: LabelPart::Label,
+            name: "Label position",
+            noun: "label",
+            default: Some(50),
+        };
+        shown.then_some(label).into_iter().collect()
+    }
+}
+
 impl<T: DiagramType> Engine<T> {
     /// An engine for existing content.
     pub fn new(elements: Vec<El<T>>, connections: Vec<Conn<T>>, colors: T::Colors) -> Self {
