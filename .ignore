@@ -1,0 +1,10 @@
+# Large generated or copied data, kept out of searches (ripgrep, and the editors and agents that
+# use it), though git still tracks it. Search it by naming its folder with `rg --no-ignore`.
+crates/hiero-registry/tests/fixtures/
+crates/hiero-registry/tests/golden/
+crates/hiero-store/src/samples/
+crates/hiero-structurizr/tests/fixtures/
+crates/hiero-core/src/export/stencils.rs
+crates/diagrams/hiero-deployed/src/tech_stack_data.rs
+Cargo.lock
+docs/prototype-sync-log.md

@@ -17,3 +17,7 @@ if [ "${1:-}" = "--short" ]; then
 else
   git -C "$proto" log --reverse --format='%n%h %ad %s' --date=short --stat=120 "$since..HEAD"
 fi
+if [ "$count" -gt 0 ]; then
+  echo
+  echo "once these are checked, docs/prototype-sync.md gets: Last synced: $(git -C "$proto" rev-parse --short HEAD)"
+fi
