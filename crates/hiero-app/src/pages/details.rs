@@ -3,11 +3,12 @@
 use super::{
     App, DetailsTab, DiagramId, DiagramTypeId, LineWeight, Page, RichText, Ui, choice_button,
     color_swatch, date, error_text, field_label, fonts, form_style, page_button, palette,
-    row_button, ruled_grid, scheme_picker, validate_description, validate_name,
+    row_button, ruled_grid, validate_description, validate_name,
 };
+use crate::format_bar::scheme_picker;
 
 impl App {
-    pub(super) fn details_fields(&mut self, ui: &mut Ui, adding: bool) -> bool {
+    fn details_fields(&mut self, ui: &mut Ui, adding: bool) -> bool {
         const FIELD_GAP: f32 = 14.0;
         let tried = self.form.tried;
         form_style(ui);
@@ -210,7 +211,7 @@ impl App {
     }
 
     /// The diagram's appearance: its line thickness and colours.
-    pub(super) fn appearance_tab(&mut self, ui: &mut Ui, meta: &hiero_core::model::DiagramMeta) {
+    fn appearance_tab(&mut self, ui: &mut Ui, meta: &hiero_core::model::DiagramMeta) {
         ui.heading(RichText::new("Appearance").font(fonts::bold(18.0)));
         ui.add_space(4.0);
         form_style(ui);
@@ -297,7 +298,7 @@ impl App {
 
     /// The diagram's own sub diagrams, each of which can be removed, with its own: deleted when
     /// the changes are saved, and until then marked so, with Undo to keep it.
-    pub(super) fn sub_diagrams_section(&mut self, ui: &mut Ui, id: &DiagramId) {
+    fn sub_diagrams_section(&mut self, ui: &mut Ui, id: &DiagramId) {
         let children = match self.store.children(id) {
             Ok(children) => children,
             Err(e) => {
