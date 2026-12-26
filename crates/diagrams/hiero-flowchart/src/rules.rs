@@ -31,7 +31,8 @@ const NAME_ALIGN: Field = Field::new(
         values: &["center", "right"],
         default: Some("left"),
     },
-);
+)
+.noted("how the title is aligned across its top");
 
 /// A pool's fields: which way its lanes run, and how its title is aligned.
 const POOL_FIELDS: &[Field] = &[
@@ -41,7 +42,9 @@ const POOL_FIELDS: &[Field] = &[
             values: &["vertical"],
             default: Some("horizontal"),
         },
-    ),
+    )
+    .noted("lanes are columns and the flow goes down")
+    .unset("rows, the flow going right"),
     NAME_ALIGN,
 ];
 
@@ -144,7 +147,8 @@ const ARROW_FIELDS: &[Field] = &[Field::new(
         name: "Label",
         max: LABEL_MAX,
     },
-)];
+)
+.noted("such as \"Yes\" or \"No\"")];
 
 /// Where a new diagram's Start and End go: a grid square and more from the corner, side by
 /// side with room for a step between them.

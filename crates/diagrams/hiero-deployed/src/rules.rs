@@ -230,7 +230,8 @@ impl DiagramType for DeployedComponent {
                                 values: &["internal", "external"],
                                 default: None,
                             },
-                        ),
+                        )
+                        .unset("a core component"),
                     ]
                 }
             }

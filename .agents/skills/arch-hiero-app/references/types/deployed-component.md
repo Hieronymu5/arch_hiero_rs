@@ -13,7 +13,7 @@ Arrows: none.
 
 ## Props
 
-No arrows. Layer props: {characteristics: [string]} (joined ≤ 200). Component props: {protocols: [string] (≤ 5, joined ≤ 100), techStack: [id from propValues.techStack], dependency: "internal" | "external" (omit for a core component), instanceCount: 1-9999, or text for a minimum "50+" or a range "50-100"} and a description with one bullet per line (≤ 2000, ≤ 20 lines). Layers stack top to bottom and components sit side by side in them in order; positions only set the order.
+No arrows. Layer props: {characteristics: [string] (joined ≤ 200)}. Component props: {instanceCount: 1-9999, or text for a minimum "50+" or a range "50-100", protocols: [string] (≤ 5, joined ≤ 100), techStack: [id from propValues.techStack], dependency: "internal" | "external" (omit for a core component)} and a description with one bullet per line (≤ 2000, ≤ 20 lines). Layers stack top to bottom and components sit side by side in them in order; positions only set the order.
 
 ## Fixed values
 

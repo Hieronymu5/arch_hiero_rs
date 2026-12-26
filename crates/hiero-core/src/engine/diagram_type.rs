@@ -716,17 +716,13 @@ pub trait DiagramType: Sized + 'static {
     /// model so struct fields and agent docs stay together.
     const PROPS_DOC: &'static str = "";
 
-    /// `PROPS_DOC` with its `ARROW_PROPS` mark filled in from `ARROW_FIELDS`.
+    /// `PROPS_DOC` with its marks filled in from the tables that check the fields.
     fn props_doc() -> String {
-        Self::PROPS_DOC.replace(
-            crate::props_doc::ARROW_PROPS,
-            &crate::props_doc::fields_doc(Self::ARROW_FIELDS),
-        )
+        crate::props_doc::filled::<Self>()
     }
 
-    /// Any extra prop keys checked dynamically (e.g. via `more_file_fields`) beyond `file_fields`,
-    /// `ARROW_FIELDS`, and `*_CHECKED_KEYS`.
-    const EXTRA_DECLARED_KEYS: &'static [&'static str] = &[];
+    /// Any fields only some elements of a kind have, checked by `more_file_fields`.
+    const EXTRA_FIELDS: &'static [Field] = &[];
 
     /// Every element and arrow property key declared by this type's `file_check` tables, in
     /// order, deduplicated. Used to verify `PROPS_DOC` coverage without parsing source text.
@@ -756,8 +752,8 @@ pub trait DiagramType: Sized + 'static {
                 push(f.key);
             }
         }
-        for &k in Self::EXTRA_DECLARED_KEYS {
-            push(k);
+        for f in Self::EXTRA_FIELDS {
+            push(f.key);
         }
         keys
     }

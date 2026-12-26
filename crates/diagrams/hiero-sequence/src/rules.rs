@@ -45,21 +45,21 @@ const ARROW_FIELDS: &[Field] = &[
             values: &["async", "return", "note"],
             default: Some("call"),
         },
-    ),
+    ).noted("async has an open head, for a message not waited on; return is dashed with an open head, for the answer to a call, sent back to its caller; for note, see below").unset("a call, with a solid head"),
     Field::new(
         "notePlacement",
         FieldRule::OneOf {
             values: &["left", "right"],
             default: Some("over"),
         },
-    ),
+    ).noted("beside its participant: give the same participant as source and target"),
     Field::new(
         "label",
         FieldRule::Text {
             name: "Text",
             max: NOTE_LABEL_MAX,
         },
-    ),
+    ).noted("with line breaks, each line above the last; ≤ 100 for a message: the call, such as \"getOrder(id)\", or what a return gives back, such as \"Order\""),
 ];
 
 /// Checks what `ARROW_FIELDS` can't: a message's text is shorter than a note's, only notes have

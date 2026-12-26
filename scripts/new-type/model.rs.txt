@@ -57,6 +57,6 @@ pub static PALETTE: [KindInfo<@TYPE@Kind>; 1] = [KindInfo {
 /// `ARROW_FIELDS` in `rules.rs`.
 pub const PROPS_DOC: &str = concat!(
     "Elements have no props. ",
-    "Arrow props: {@arrow-props@}. ",
+    "Arrow props: {@arrow@}. ",
     hiero_core::arrow_routing_doc!(),
 );

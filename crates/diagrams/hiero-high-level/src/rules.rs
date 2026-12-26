@@ -59,15 +59,18 @@ const GROUP_FONT_SIZE: Field = Field::new(
     FieldRule::FontSize {
         default: HighLevelKind::Group.default_font_size(),
     },
-);
+)
+.noted("its header grows to fit its name");
 
-const DASHED: Field = Field::new("dashed", FieldRule::True);
+const DASHED: Field = Field::new("dashed", FieldRule::True).unset("a solid border");
 
 const BLOCK_FIELDS: &[Field] = &[BLOCK_COLOR, FONT_SIZE, DASHED];
 /// Actors are blue unless set otherwise, as blocks are, and have no border to dash.
 const ACTORS_FIELDS: &[Field] = &[BLOCK_COLOR, FONT_SIZE];
 const GROUP_FIELDS: &[Field] = &[GROUP_COLOR, GROUP_FONT_SIZE, DASHED];
-const ARROW_FIELDS: &[Field] = &[Field::new("twoWay", FieldRule::True)];
+const ARROW_FIELDS: &[Field] = &[Field::new("twoWay", FieldRule::True)
+    .noted("a head at each end")
+    .unset("one, at the target")];
 
 /// The properties with each value left out at its kind's default, so every look has one
 /// spelling.

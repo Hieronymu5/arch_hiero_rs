@@ -136,7 +136,7 @@ pub const PROPS_DOC: &str = concat!(
     "A new table starts with an id int primary key unless given its own attributes; a view starts with none. ",
     "Each attribute is a row 20 px tall under a 34 px band with the name, so a table's height always follows its attributes (34 + 20 each + 6) and only its width can be resized; it's never narrower than its text, and at least 160 wide unless resized. ",
     "A relationship usually runs from the table that is referred to, with its primary key, to the one with the foreign key. Two tables can have several, such as an order's billing and shipping address, and one can go from a table to itself, such as an employee's manager, drawn as a loop round its corner. ",
-    "Arrow props: {@arrow-props@}. ",
+    "Arrow props: {@arrow@}. ",
     "A new relationship has routing \"elbow\". ",
     hiero_core::arrow_routing_doc!(),
 );

@@ -47,29 +47,34 @@ const ARROW_FIELDS: &[Field] = &[
             values: &["read", "read-write", "none"],
             default: Some("write"),
         },
-    ),
+    )
+    .noted("access only"),
     Field::new(
         "influenceStrength",
         FieldRule::Text {
             name: "Influence strength",
             max: INFLUENCE_MAX,
         },
-    ),
-    Field::new("directed", FieldRule::True),
+    )
+    .noted("influence only, such as \"+\" or \"--\", shown before the label"),
+    Field::new("directed", FieldRule::True)
+        .noted("association only: a half arrowhead at the target"),
     Field::new(
         "sourceMultiplicity",
         FieldRule::Text {
             name: "Source multiplicity",
             max: MULTIPLICITY_MAX,
         },
-    ),
+    )
+    .noted("such as \"1\" or \"0..*\", shown beside its source"),
     Field::new(
         "targetMultiplicity",
         FieldRule::Text {
             name: "Target multiplicity",
             max: MULTIPLICITY_MAX,
         },
-    ),
+    )
+    .noted("such as \"1\" or \"0..*\", shown beside its target"),
 ];
 
 /// The diagram's field saying it shows each element's domain letter in its corner.
@@ -81,7 +86,9 @@ const JUNCTION_FIELDS: &[Field] = &[Field::new(
         values: &["or"],
         default: Some("and"),
     },
-)];
+)
+.noted("an open dot")
+.unset("And, a filled one")];
 
 const NOTATION_FIELDS: &[Field] = &[Field::new(
     "notation",
@@ -89,7 +96,8 @@ const NOTATION_FIELDS: &[Field] = &[Field::new(
         values: &["symbol"],
         default: Some("box"),
     },
-)];
+)
+.unset("a box")];
 
 fn trimmed(text: Option<String>) -> Option<String> {
     text.map(|t| t.trim().to_owned()).filter(|t| !t.is_empty())

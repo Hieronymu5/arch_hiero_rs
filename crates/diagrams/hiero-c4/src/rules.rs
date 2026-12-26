@@ -44,7 +44,7 @@ const TYPE_NAME_FIELD: Field = Field::new(
         name: "Type",
         max: TYPE_NAME_MAX,
     },
-);
+).noted("shown in square brackets in place of [Person], [Software System], or [Element], e.g. \"Customer\"").unset("the usual type");
 
 const CONTAINER_TYPE_FIELD: Field = Field::new(
     "containerType",
@@ -61,7 +61,7 @@ const CONTAINER_TYPE_FIELD: Field = Field::new(
         ],
         default: Some("default"),
     },
-);
+).noted("web-application is a browser window; static-content a folder; backend a box with a prompt; service a hexagon, 200 × 160: a microservice; queue and topic a cylinder on its side, 240 × 120: model each queue or topic as its own container, which publishers and subscribers point to; store a bucket; database a cylinder").unset("a plain box");
 
 const BOUNDARY_TYPE_FIELD: Field = Field::new(
     "boundaryType",
@@ -97,15 +97,19 @@ const ARROW_FIELDS: &[Field] = &[
             name: "Description",
             max: ARROW_DESCRIPTION_MAX,
         },
-    ),
+    )
+    .noted("e.g. \"Makes API requests to\""),
     Field::new(
         "technology",
         FieldRule::Text {
             name: "Technology",
             max: ARROW_TECHNOLOGY_MAX,
         },
+    )
+    .noted("e.g. \"JSON/HTTPS\", shown in square brackets"),
+    LABEL_POSITION_FIELD.noted(
+        "how far along the line its description and technology are, from its start to its end",
     ),
-    LABEL_POSITION_FIELD,
 ];
 
 /// Text as stored: trimmed, and unset when blank.
@@ -462,7 +466,7 @@ fn validate_element(element: &El<C4>) -> Result<(), String> {
 
 impl DiagramType for C4 {
     const PROPS_DOC: &'static str = crate::model::PROPS_DOC;
-    const EXTRA_DECLARED_KEYS: &'static [&'static str] = &["instanceCount"];
+    const EXTRA_FIELDS: &'static [Field] = DEPLOYMENT_NODE_FIELDS;
     const ID: DiagramTypeId = DiagramTypeId::C4;
     type Kind = C4Kind;
     type Props = C4Props;

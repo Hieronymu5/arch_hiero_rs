@@ -199,10 +199,8 @@ pub const PROPS_DOC: &str = concat!(
     "any element's optional description (at most 500 characters, keeping line breaks) is under the name in a smaller regular font; ",
     "in a group's header it wraps to at most three lines, in a smaller font (down to 8 px) when it needs more, never cut short, and the header grows to fit it, moving what the group holds down; ",
     "in an empty group it shrinks (down to 8 px) to fit under the name instead of being cut. ",
-    "Element props, for every kind: {color: \"blue\" | \"green\" | \"red\" | \"yellow\" | \"grey\" (omit for the kind's usual one: blue for a block or actors, grey for a group), fontSize: a whole number of pixels from 8 to 48 (omit for 14 on a block or actors, 16 on a group; ",
-    "a group's header grows to fit its name), dashed: true (omit for a solid border; not for actors, which have none)}. ",
-    "Arrows join any two elements except a group and anything inside it, and are drawn as wide grey block arrows between their facing sides. ",
-    "Arrow props: {twoWay: true (a head at each end; omit for one, at the target)}. ",
+    "Element props: a block or actors {@block.color@, @block.fontSize@}; a group {@group.color@, @group.fontSize@}; and a block or a group {@block.dashed@}. Arrows join any two elements except a group and anything inside it, and are drawn as wide grey block arrows between their facing sides. ",
+    "Arrow props: {@arrow@}. ",
     hiero_core::perspectives_doc!(),
     "blocks and actors without it.",
 );

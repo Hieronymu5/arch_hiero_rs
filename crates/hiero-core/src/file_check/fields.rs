@@ -72,6 +72,8 @@ pub struct Field {
     pub rule: FieldRule,
     /// What agents are told it means, beside the values and the limit its rule gives.
     pub note: &'static str,
+    /// What they're told leaving it out means, where the rule's default doesn't say it.
+    pub unset: &'static str,
 }
 
 impl Field {
@@ -80,6 +82,7 @@ impl Field {
             key,
             rule,
             note: "",
+            unset: "",
         }
     }
 
@@ -87,6 +90,12 @@ impl Field {
     #[must_use]
     pub const fn noted(self, note: &'static str) -> Self {
         Self { note, ..self }
+    }
+
+    /// The field, left out for `unset`.
+    #[must_use]
+    pub const fn unset(self, unset: &'static str) -> Self {
+        Self { unset, ..self }
     }
 }
 
@@ -103,7 +112,8 @@ pub const ROUTING_FIELD: Field = Field::new(
 /// port, has been moved: the middle, 50, is left out.
 pub const LABEL_POSITION_FIELD: Field =
     Field::new("labelPosition", FieldRule::Percent { default: Some(50) })
-        .noted("how far along the line its text is");
+        .noted("how far along the line its text is")
+        .unset("the middle");
 
 /// The corners an arrow's line passes through, set by hand.
 pub const VERTICES_FIELD: Field = Field::new("vertices", FieldRule::Points);

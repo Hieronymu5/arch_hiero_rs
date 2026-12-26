@@ -151,7 +151,9 @@ impl DiagramType for Physical {
                 blank: "Enter a port.",
             },
         ),
-        LABEL_POSITION_FIELD,
+        LABEL_POSITION_FIELD
+            .noted("how far along the line its protocol and port are, from its start to its end")
+            .unset("the middle, moved off any firewall in the way"),
     ];
 
     fn file_fields(kind: PhysicalKind) -> &'static [Field] {
@@ -160,7 +162,8 @@ impl DiagramType for Physical {
             FieldRule::CountOrRange {
                 max: MAX_INSTANCE_COUNT,
             },
-        );
+        )
+        .noted("how many there are, or a database's nodes");
         match kind {
             PhysicalKind::Database => {
                 const {
@@ -207,7 +210,7 @@ impl DiagramType for Physical {
                                 default: Some("blue"),
                             },
                         ),
-                        Field::new("firewall", FieldRule::True),
+                        Field::new("firewall", FieldRule::True).noted("each arrow from outside the zone shows a firewall where it crosses the zone's edge").unset("none"),
                     ]
                 }
             }

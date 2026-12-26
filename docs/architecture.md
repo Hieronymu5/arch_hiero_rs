@@ -107,8 +107,8 @@ Crate boundaries:
 - MCP edits must go through `hiero-registry`, so each type's rules apply. Never write element
   rows directly from `hiero-mcp`. When you add or change a feature, update the matching MCP tool
   and its schema too, and the type's `PROPS_DOC` (in its `model.rs`): `props_doc_tests.rs` fails
-  while a props field, or a value its table allows, is missing from it. ERD's arrow fields are
-  declared once, in `ARROW_FIELDS`, which its `PROPS_DOC` is filled in from.
+  while a props field, or a value its table allows, is missing from it. Its marks, such as
+  `@arrow@`, are filled in from the tables that check the fields, so each is described there.
 - A diagram's **type is fixed at creation**. Never add a code path that changes it. The
   database enforces this with a trigger.
 - A type can have **sub types** (`DiagramTypeId::subtypes`), such as a C4 diagram's level:
