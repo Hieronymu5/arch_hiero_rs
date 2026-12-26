@@ -8,15 +8,22 @@ argument-hint: "[the diagram to build, and where to save it]"
 
 Arch Hiero is a desktop app that draws these types of architecture diagram, among others. Its MCP server, `arch-hiero-mcp`, reads and edits the same SQLite database as the app, so whatever you build shows up in the app straight away, and the user can undo it there. You build a diagram with a few tool calls, check how it came out, fix it, and export it.
 
+<!-- types: written by scripts/regen.sh, from DiagramTypeId -->
 | Type | Shows | Arrows |
 | --- | --- | --- |
 | `conceptual` | Actors, domains, applications, the components, processes, entities, and files in them, and jobs | Labelled, with a connector (interface), manual or automated, one- or two-way |
+| `deployed-component` | Components in layers, such as network zones, with protocols, tech stacks, and instance counts | None |
 | `physical` | Users, servers, databases, load balancers, firewalls, gateways, and storage in zones and networks | Protocol and port |
-| `deployed-component` | Components in layers, such as network zones, with protocols and tech stacks | None |
 | `c4` | The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its `subtype` (`context`, `container`, `component`, `landscape`, `deployment`, or `dynamic`) names the view | Relationships: dashed, with a description and technology |
-| `c4-model` | A whole Structurizr workspace: one model, every view drawn from it (context, each system's containers, each container's components, each environment's deployment). No elements of its own: see `references/c4-models.md` | In its model |
+| `flowchart` | The steps of a process, its decisions, starts, and ends, with optional swimlanes | Flows, with a label such as Yes or No |
+| `sequence` | Participants in a row, and the messages between them in time order, with activations and notes | Messages, to another participant or the same one |
 | `high-level-conceptual` | A landscape at a glance: blocks in groups, groups in groups or empty, each with its own color, font size, and border | Wide arrows, one way or both |
+| `c4-model` | A whole Structurizr workspace: one model, every view drawn from it (context, each system's containers, each container's components, each environment's deployment), with no elements of its own | In its model |
+| `archimate` | An enterprise architecture in ArchiMate 4: elements of its seven domains, nested to show what's part of what | ArchiMate's eleven kinds of relationship |
 | `erd` | A database: tables and views, each listing its attributes with types and keys | Relationships with a cardinality (crow's foot) at each end; a table can relate to itself |
+<!-- /types -->
+
+A C4 model has no elements of its own: see `references/c4-models.md`.
 
 ## 1. Connect to the server
 
@@ -70,7 +77,7 @@ An arrow joins the sides of its two elements that face each other, and runs stra
 - **Arrows to a cloud hosted application** end on the cloud's outline, so they still run straight.
 - **Arrows to and from a conceptual actor** meet it in the middle of its side instead, so they don't slide along it as it moves. They run straight out of the actor's middle while the other element's facing side reaches across it, 10 pixels clear of its corners, and at a slant otherwise. So put the actor's centre over the part of the other element it should meet.
 - **`manualOffset` (conceptual arrows only)** pins an arrow straight at a position you choose (but not one to or from an actor), even close to another arrow: the arrow's x (for an arrow running up or down) or y (across) minus the source element's left (or top) edge. It's kept within where the two facing sides overlap, 10 pixels clear of their corners. For example, a job at `x` 40, 120 wide, above an application at `x` 40, 420 wide: `"manualOffset": 60` runs the arrow down the job's middle, at x 100. Set it to `null` to place the arrow automatically again.
-- **`routing` and `vertices` (conceptual, physical, C4, flowchart, ArchiMate, and entity relationship arrows)** shape a line that can't run straight: `"routing": "elbow"` bends it at right angles, with rounded corners, and `"curved"` draws a smooth curve. `"vertices": [{"x": 300, "y": 40}]` are corners it passes through, in canvas pixels, from its start, as Structurizr's are: an elbowed line turns at them, and each end meets the side of its element facing the nearest corner. Use them to take an arrow round an element in its way rather than through it. Set `vertices` to `null` to take the corners away. `"sourceAnchor"` and `"targetAnchor"`, such as `{"side": "top", "offset": 0.25}`, pin an end on its element's border: a side, and how far along it from its top or left (0) to its bottom or right (1). The other end of a line without corners aims at it. Use them to spread several arrows along one side, or to make one leave from the side you want; set them to `null` to let the end go where it's routed. ArchiMate arrows take them too, but sequence, deployed component, and high-level arrows don't.
+- **`routing` and `vertices` (for a type whose reference lists them)** shape a line that can't run straight: `"routing": "elbow"` bends it at right angles, with rounded corners, and `"curved"` draws a smooth curve. `"vertices": [{"x": 300, "y": 40}]` are corners it passes through, in canvas pixels, from its start, as Structurizr's are: an elbowed line turns at them, and each end meets the side of its element facing the nearest corner. Use them to take an arrow round an element in its way rather than through it. Set `vertices` to `null` to take the corners away. `"sourceAnchor"` and `"targetAnchor"`, such as `{"side": "top", "offset": 0.25}`, pin an end on its element's border: a side, and how far along it from its top or left (0) to its bottom or right (1). The other end of a line without corners aims at it. Use them to spread several arrows along one side, or to make one leave from the side you want; set them to `null` to let the end go where it's routed.
 - **A user reaching several elements:** on a conceptual diagram, draw the actor again, with the same name, above each application it uses, so every arrow runs straight down. On a physical diagram, such as one user reaching two data centres, not every arrow can be straight, so centre the user between them.
 
 ## 3. Build

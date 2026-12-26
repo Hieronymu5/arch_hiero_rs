@@ -7,6 +7,8 @@
 
 use std::fmt::Write;
 
+use hiero_core::model::DiagramTypeId;
+
 use crate::{TypeOps, types};
 
 /// Where the files go, from the workspace's root.
@@ -17,6 +19,56 @@ pub fn agent_references() -> Vec<(String, String)> {
     types()
         .iter()
         .map(|t| (format!("{}.md", t.id().as_str()), reference(*t)))
+        .collect()
+}
+
+/// A document's path, and a type's line in its list.
+type List = (&'static str, fn(DiagramTypeId) -> String);
+
+/// The hand-written documents that list every type, from the workspace's root, each with what a
+/// line of its list is. The list is between `LIST_START` and `LIST_END`.
+const LISTS: [List; 3] = [
+    ("README.md", |t| {
+        format!("- **{}**: {}.", t.label(), t.summary().replace('`', ""))
+    }),
+    (".agents/skills/arch-hiero-app/SKILL.md", |t| {
+        format!(
+            "| `{}` | {} | {} |",
+            t.as_str(),
+            t.summary(),
+            t.arrows_summary()
+        )
+    }),
+    ("docs/architecture.md", |t| {
+        format!("- `docs/diagrams/{}.md`: {}", t.as_str(), t.label())
+    }),
+];
+const LIST_START: &str = "<!-- types: written by scripts/regen.sh, from DiagramTypeId -->\n";
+const LIST_END: &str = "<!-- /types -->";
+
+/// Each document with a list of the types, and its text with the list as it should be, given
+/// how to read one.
+pub fn type_lists(
+    read: impl Fn(&str) -> std::io::Result<String>,
+) -> std::io::Result<Vec<(&'static str, String)>> {
+    LISTS
+        .iter()
+        .map(|&(path, line)| {
+            let text = read(path)?;
+            let missing = || std::io::Error::other(format!("{path} has no list of types"));
+            let (before, rest) = text.split_once(LIST_START).ok_or_else(missing)?;
+            let (old, after) = rest.split_once(LIST_END).ok_or_else(missing)?;
+            // A table's own heading stays.
+            let mut list: String = old
+                .split_inclusive('\n')
+                .take_while(|l| l.starts_with("| Type |") || l.starts_with("| ---"))
+                .collect();
+            for t in DiagramTypeId::ALL {
+                list.push_str(&line(t));
+                list.push('\n');
+            }
+            Ok((path, format!("{before}{LIST_START}{list}{LIST_END}{after}")))
+        })
         .collect()
 }
 
@@ -119,6 +171,18 @@ fn reference(t: &dyn TypeOps) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_lists_of_types_are_up_to_date() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let read = |path: &str| std::fs::read_to_string(root.join(path));
+        for (path, text) in type_lists(read).unwrap() {
+            assert!(
+                read(path).unwrap() == text,
+                "{path}'s list of types is out of date; run scripts/regen.sh --refs"
+            );
+        }
+    }
 
     #[test]
     fn the_skills_type_references_are_up_to_date() {

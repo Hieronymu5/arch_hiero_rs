@@ -19,24 +19,12 @@ crates/
   hiero-store/             SQLite: diagrams, elements, connections, versions; migrations
   hiero-editor/            egui: scene painter, canvas, palette, interaction, `DiagramView`
   diagrams/
-    hiero-conceptual/      model.rs, rules.rs, scene.rs, drawio.rs, arrows.rs (UI-free) + ui.rs
-    hiero-physical/        model.rs, rules.rs (networks and zones), scene.rs, drawio.rs + ui.rs
-    hiero-deployed/        model.rs, layout.rs, rules.rs, scene.rs, drawio.rs,
-                           tech_stack(_data).rs + assets/tech/*.png (generated) + ui.rs
-    hiero-c4/              the C4 type (context, container, and component diagrams as its
-                           sub types): model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs;
-                           its shapes are in hiero-core's c4.rs
-    hiero-flowchart/       model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs; its shapes
-                           are in hiero-core's flowchart.rs
-    hiero-sequence/        model.rs, rules.rs, timeline.rs (lifelines, activations, and
-                           message places), scene.rs, drawio.rs (UI-free) + ui.rs
-    hiero-high-level/      the Conceptual - High Level type: model.rs, rules.rs, scene.rs,
-                           drawio.rs (UI-free) + ui.rs
-    hiero-archimate/       the ArchiMate 4 type: model.rs, rules.rs, scene.rs, drawio.rs
-                           (UI-free) + ui.rs; its shapes are in hiero-core's archimate.rs
-    hiero-erd/             the Entity Relationship type: model.rs, rules.rs, scene.rs, drawio.rs
-                           (UI-free) + ui.rs; its tables and crow's feet are in hiero-core's
-                           table.rs and crows_foot.rs
+    hiero-<type>/          model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs. A
+                           notation's shapes are in hiero-core (c4.rs, flowchart.rs,
+                           archimate.rs, table.rs and crows_foot.rs)
+    hiero-conceptual/      also arrows.rs
+    hiero-deployed/        also layout.rs, tech_stack(_data).rs + assets/tech/*.png (generated)
+    hiero-sequence/        also timeline.rs (lifelines, activations, and message places), dsl.rs
   hiero-registry/          UI-free table of types (`TypeOps`) and agent edits (`EditOp`); the
                            C4 Model type (`c4_model.rs`, `c4_model_edit.rs`), which has no crate
                            of its own: its views are drawn by the C4 type, so it lives here, its
@@ -63,21 +51,24 @@ This app is a rewrite of the Angular prototype in `../arch_hiero`, with diagrams
 SQLite. `docs/prototype-sync.md` names the last prototype commit ported, and
 `scripts/prototype-changes.sh` lists the ones since. Read this before working on diagrams:
 
-- `docs/diagrams/{conceptual,physical,deployed-component}.md`: the feature spec and parity
-  checklist for each diagram type (its finished items are in `docs/diagrams/done.md`).
-- `docs/diagrams/c4.md`: the C4 type, which is new in this app (the prototype has none),
-  following <https://c4model.com>.
-- `docs/diagrams/flowchart.md`: the Flowchart type, also new, with optional swimlanes.
-- `docs/diagrams/sequence.md`: the Sequence type, also new: participants in a row, and
-  messages in time order.
-- `docs/diagrams/high-level-conceptual.md`: the Conceptual - High Level type, also new:
-  blocks in groups (which nest), and wide arrows between them.
-- `docs/diagrams/archimate.md`: the ArchiMate 4 type, ported from the prototype: elements of
-  its seven domains, nested, and its eleven kinds of relationship.
-- `docs/diagrams/erd.md`: the Entity Relationship type, ported from the prototype: tables and
-  views with their attributes and keys, and relationships with crow's feet.
-- `docs/diagrams/c4-model.md`: the C4 Model type, also new: a whole Structurizr workspace kept in
-  its `workspace` field, its views drawn from its model.
+Each type's feature spec, and what's left of its checklist (finished items are in
+`docs/diagrams/done.md`):
+
+<!-- types: written by scripts/regen.sh, from DiagramTypeId -->
+- `docs/diagrams/conceptual.md`: Conceptual
+- `docs/diagrams/deployed-component.md`: Deployed Component
+- `docs/diagrams/physical.md`: Physical
+- `docs/diagrams/c4.md`: C4
+- `docs/diagrams/flowchart.md`: Flowchart
+- `docs/diagrams/sequence.md`: Sequence
+- `docs/diagrams/high-level-conceptual.md`: Conceptual - High Level
+- `docs/diagrams/c4-model.md`: C4 Model
+- `docs/diagrams/archimate.md`: ArchiMate 4
+- `docs/diagrams/erd.md`: Entity Relationship
+<!-- /types -->
+
+And:
+
 - `docs/structurizr.md`: importing Structurizr workspaces and exporting to them.
 - `docs/tags-and-scenes.md`: tags (named sets of elements shown or hidden together) and scenes
   (views of some tags, stepped through while viewing), for every type.

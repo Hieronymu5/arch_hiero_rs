@@ -17,21 +17,7 @@ struct Props {
 #[test]
 fn types_are_offered_alphabetically() {
     let labels = DiagramTypeId::by_label().map(DiagramTypeId::label);
-    assert_eq!(
-        labels,
-        [
-            "ArchiMate 4",
-            "C4",
-            "C4 Model",
-            "Conceptual",
-            "Conceptual - High Level",
-            "Deployed Component",
-            "Entity Relationship",
-            "Flowchart",
-            "Physical",
-            "Sequence",
-        ]
-    );
+    assert!(labels.is_sorted_by_key(|l| l.to_lowercase()), "{labels:?}");
 }
 
 #[test]

@@ -295,6 +295,63 @@ impl DiagramTypeId {
         }
     }
 
+    /// What a diagram of this type shows, for the lists of types `scripts/regen.sh` writes into
+    /// the README, the architecture notes, and the agents' skill.
+    pub const fn summary(self) -> &'static str {
+        match self {
+            Self::Conceptual => {
+                "Actors, domains, applications, the components, processes, entities, and files in them, and jobs"
+            }
+            Self::DeployedComponent => {
+                "Components in layers, such as network zones, with protocols, tech stacks, and instance counts"
+            }
+            Self::Physical => {
+                "Users, servers, databases, load balancers, firewalls, gateways, and storage in zones and networks"
+            }
+            Self::C4 => {
+                "The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its `subtype` (`context`, `container`, `component`, `landscape`, `deployment`, or `dynamic`) names the view"
+            }
+            Self::Flowchart => {
+                "The steps of a process, its decisions, starts, and ends, with optional swimlanes"
+            }
+            Self::Sequence => {
+                "Participants in a row, and the messages between them in time order, with activations and notes"
+            }
+            Self::HighLevelConceptual => {
+                "A landscape at a glance: blocks in groups, groups in groups or empty, each with its own color, font size, and border"
+            }
+            Self::C4Model => {
+                "A whole Structurizr workspace: one model, every view drawn from it (context, each system's containers, each container's components, each environment's deployment), with no elements of its own"
+            }
+            Self::Archimate => {
+                "An enterprise architecture in ArchiMate 4: elements of its seven domains, nested to show what's part of what"
+            }
+            Self::Erd => {
+                "A database: tables and views, each listing its attributes with types and keys"
+            }
+        }
+    }
+
+    /// What this type's arrows are, for the same lists.
+    pub const fn arrows_summary(self) -> &'static str {
+        match self {
+            Self::Conceptual => {
+                "Labelled, with a connector (interface), manual or automated, one- or two-way"
+            }
+            Self::DeployedComponent => "None",
+            Self::Physical => "Protocol and port",
+            Self::C4 => "Relationships: dashed, with a description and technology",
+            Self::Flowchart => "Flows, with a label such as Yes or No",
+            Self::Sequence => "Messages, to another participant or the same one",
+            Self::HighLevelConceptual => "Wide arrows, one way or both",
+            Self::C4Model => "In its model",
+            Self::Archimate => "ArchiMate's eleven kinds of relationship",
+            Self::Erd => {
+                "Relationships with a cardinality (crow's foot) at each end; a table can relate to itself"
+            }
+        }
+    }
+
     /// Whether diagrams of this type have arrows. Deployed component diagrams don't, and a C4
     /// model's are in its workspace.
     pub const fn has_arrows(self) -> bool {

@@ -26,7 +26,22 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 /// What the server tells agents about using it.
-pub const INSTRUCTIONS: &str = "Arch Hiero keeps architecture diagrams (conceptual, physical, deployed component, C4, whose subtype says whether it's a context, container, or component diagram, flowchart, sequence, conceptual - high level, and entity relationship, and C4 models, which keep a whole Structurizr workspace and are changed with edit_c4_model and the other c4_model tools) in a local database that the Arch Hiero app also uses; changes you make show up in the app live and can be undone there. Before editing, call list_diagram_types to learn each type's kinds of element, what they can contain and connect to, and their properties, and read the arch-hiero://types/{type} resource for the full rules. Every edit goes through the type's own rules (for example, zones fill networks and layers stack), so positions you give may be adjusted. Batch related changes into one edit_diagram call; a batch is all or nothing and names the edit that failed and why. Before large changes, call save_version with a description such as \"Before agent edits\" so the user can go back. Your edits leave the diagram a Draft until a version is saved, which makes it a Release. delete_diagram, revert_to_version, and delete_version are destructive.";
+pub fn instructions() -> String {
+    let types: Vec<&str> = DiagramTypeId::ALL.iter().map(|t| t.label()).collect();
+    INSTRUCTIONS.replace("{types}", &types.join(", "))
+}
+
+/// What a new diagram's type can be, from the types there are.
+fn type_param() -> String {
+    let types: Vec<String> = DiagramTypeId::ALL
+        .iter()
+        .map(|t| format!("\"{}\" ({})", t.as_str(), t.label()))
+        .collect();
+    format!("One of {}. It can't be changed later.", types.join(", "))
+}
+
+/// `{types}` is where the types' names go.
+const INSTRUCTIONS: &str = "Arch Hiero keeps architecture diagrams ({types}; a C4 diagram's subtype says whether it's a context, container, or component diagram, and a C4 Model keeps a whole Structurizr workspace, changed with edit_c4_model and the other c4_model tools) in a local database that the Arch Hiero app also uses; changes you make show up in the app live and can be undone there. Before editing, call list_diagram_types to learn each type's kinds of element, what they can contain and connect to, and their properties, and read the arch-hiero://types/{type} resource for the full rules. Every edit goes through the type's own rules (for example, zones fill networks and layers stack), so positions you give may be adjusted. Batch related changes into one edit_diagram call; a batch is all or nothing and names the edit that failed and why. Before large changes, call save_version with a description such as \"Before agent edits\" so the user can go back. Your edits leave the diagram a Draft until a version is saved, which makes it a Release. delete_diagram, revert_to_version, and delete_version are destructive.";
 
 /// The type specs, as resources.
 /// Each type's spec, served as a resource: one for every type, as its length makes sure.
@@ -111,8 +126,7 @@ pub struct GetDiagramParams {
 pub struct CreateParams {
     /// The diagram's name, at most 100 characters.
     pub name: String,
-    /// "conceptual", "physical", "deployed-component", "c4", "flowchart", "sequence",
-    /// "high-level-conceptual", "archimate", "erd" (entity relationship), or "c4-model". It can't be changed later.
+    #[schemars(description = type_param())]
     #[serde(rename = "type")]
     pub diagram_type: String,
     /// The kind of diagram within its type, from list_diagram_types' subtypes: for "c4",
@@ -750,7 +764,7 @@ impl ServerHandler for HieroServer {
                 .enable_resources()
                 .build(),
         )
-        .with_instructions(INSTRUCTIONS)
+        .with_instructions(instructions())
     }
 
     async fn list_resources(

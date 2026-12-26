@@ -6,20 +6,20 @@ planned.
 
 It draws these kinds of diagram:
 
-- **Conceptual**: actors, domains, the applications in them, components and data, and the
-  arrows between them, with connectors and transformations.
-- **Conceptual - High Level**: a landscape at a glance: blocks in groups, and wide arrows.
-- **Physical**: networks divided into zones, users, servers, databases, appliances, and
-  storage, and the traffic between them with its protocol and port.
-- **Deployed component**: layers of components, each with its protocols, bulleted
-  description, tech stack, and instance count.
-- **C4**: context, container, component, landscape, deployment, and dynamic diagrams, following
-  <https://c4model.com>.
-- **C4 Model**: a whole [Structurizr](https://structurizr.com) workspace, whose views are drawn
-  from its model, edited on its views, in forms, or as DSL.
-- **Entity Relationship**: a database's tables and views, with their attributes and keys, and
-  the relationships between them with crow's feet.
-- **Flowchart** and **Sequence**.
+<!-- types: written by scripts/regen.sh, from DiagramTypeId -->
+- **Conceptual**: Actors, domains, applications, the components, processes, entities, and files in them, and jobs.
+- **Deployed Component**: Components in layers, such as network zones, with protocols, tech stacks, and instance counts.
+- **Physical**: Users, servers, databases, load balancers, firewalls, gateways, and storage in zones and networks.
+- **C4**: The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its subtype (context, container, component, landscape, deployment, or dynamic) names the view.
+- **Flowchart**: The steps of a process, its decisions, starts, and ends, with optional swimlanes.
+- **Sequence**: Participants in a row, and the messages between them in time order, with activations and notes.
+- **Conceptual - High Level**: A landscape at a glance: blocks in groups, groups in groups or empty, each with its own color, font size, and border.
+- **C4 Model**: A whole Structurizr workspace: one model, every view drawn from it (context, each system's containers, each container's components, each environment's deployment), with no elements of its own.
+- **ArchiMate 4**: An enterprise architecture in ArchiMate 4: elements of its seven domains, nested to show what's part of what.
+- **Entity Relationship**: A database: tables and views, each listing its attributes with types and keys.
+<!-- /types -->
+
+C4 diagrams follow <https://c4model.com>.
 
 Structurizr workspaces (DSL or JSON) import as C4 diagrams or as a C4 Model, and C4 diagrams and
 models export back to Structurizr: see [docs/structurizr.md](docs/structurizr.md).

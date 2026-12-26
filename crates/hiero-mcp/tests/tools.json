@@ -33,7 +33,7 @@
           ]
         },
         "type": {
-          "description": "\"conceptual\", \"physical\", \"deployed-component\", \"c4\", \"flowchart\", \"sequence\",\n\"high-level-conceptual\", \"archimate\", \"erd\" (entity relationship), or \"c4-model\". It can't be changed later.",
+          "description": "One of \"conceptual\" (Conceptual), \"deployed-component\" (Deployed Component), \"physical\" (Physical), \"c4\" (C4), \"flowchart\" (Flowchart), \"sequence\" (Sequence), \"high-level-conceptual\" (Conceptual - High Level), \"c4-model\" (C4 Model), \"archimate\" (ArchiMate 4), \"erd\" (Entity Relationship). It can't be changed later.",
           "type": "string"
         }
       },
