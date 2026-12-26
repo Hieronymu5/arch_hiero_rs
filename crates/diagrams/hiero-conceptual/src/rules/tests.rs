@@ -1,6 +1,8 @@
 use super::*;
 use crate::model::NamePosition;
+use hiero_core::geometry::GRID;
 use hiero_core::geometry::Point;
+use hiero_core::look::container_description;
 use hiero_core::text::EstimateText;
 
 static ESTIMATE: EstimateText = EstimateText;
