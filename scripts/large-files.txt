@@ -25,7 +25,6 @@ crates/hiero-core/src/engine.rs
 crates/hiero-core/src/engine/diagram_type.rs
 crates/hiero-core/src/export/drawio.rs
 crates/hiero-core/src/export/drawio/cells.rs
-crates/hiero-core/src/file_check.rs
 crates/hiero-core/src/flowchart.rs
 crates/hiero-core/src/look/types.rs
 crates/hiero-core/src/routing.rs

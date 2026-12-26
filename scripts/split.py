@@ -8,6 +8,8 @@ module doc, or to the end of that file when it's there already. What the rest st
 `pub(super)`, and what was `pub` is re-exported, so no caller changes. List the names with
 scripts/outline.py.
 
+  python3 -I scripts/split.py --fix <crate> <file.rs> <module.rs>...    only what follows
+
 Then it runs clippy on `crate` to make visible what's still private, drops imports and visibility
 that aren't needed, and prints what's left to fix by hand. Read the result, and check it with
 `scripts/check.sh --changed`.
@@ -188,6 +190,17 @@ def show(files, crate):
         changed = False
         for m in clippy(crate):
             text = m["message"]
+            # A trait used only by its methods, which nothing in the code names.
+            for hint in m["children"]:
+                for span in hint["spans"]:
+                    use = (span["suggested_replacement"] or "").strip()
+                    if "in scope" not in hint["message"] or not use.startswith("use "):
+                        continue
+                    old = open(span["file_name"], encoding="utf-8").read()
+                    if span["file_name"] in files and use not in old:
+                        new = re.sub(r"(?m)^use ", f"{use}\nuse ", old, count=1)
+                        open(span["file_name"], "w", encoding="utf-8").write(new)
+                        changed = True
             names = re.findall(r"`([^`]+)`", text)
             if "private" not in text or not names:
                 continue
@@ -241,9 +254,28 @@ def hide(files, near):
         open(f, "w", encoding="utf-8").write(text)
 
 
+def finish(crate, src, files):
+    """Fixes up what's been moved, and prints what the compiler still says."""
+    subprocess.run(["cargo", "fmt", "--all"], check=True)
+    show([src, *files], crate)
+    fix = ["--fix", "--allow-dirty", "--allow-staged"]
+    clippy(crate, *fix)
+    hide(files, [src, *glob.glob(os.path.dirname(files[0]) + "/**/*.rs", recursive=True)])
+    show([src, *files], crate)
+    clippy(crate, *fix)
+    subprocess.run(["cargo", "fmt", "--all"], check=True)
+    left = {m["rendered"] for m in clippy(crate) if m["level"] in ("error", "warning") and m["spans"]}
+    print("".join(sorted(left)), end="")
+    for f in [src, *files]:
+        print(sum(1 for _ in open(f, encoding="utf-8")), f)
+
+
 def main():
     if len(sys.argv) < 4:
         sys.exit(__doc__)
+    if sys.argv[1] == "--fix":
+        finish(sys.argv[2], sys.argv[3], sys.argv[4:])
+        return
     src, crate = sys.argv[1:3]
     folder = os.path.dirname(src) if os.path.basename(src) in ("mod.rs", "lib.rs", "main.rs") else src[:-3]
     lines = open(src, encoding="utf-8").read().split("\n")
@@ -257,19 +289,7 @@ def main():
         if os.path.exists(f"{folder}/{mod}.rs"):
             append.append(mod)
     split(src, folder, plan, append)
-    files = [f"{folder}/{m}.rs" for m in plan]
-    subprocess.run(["cargo", "fmt", "--all"], check=True)
-    show(files, crate)
-    fix = ["--fix", "--allow-dirty", "--allow-staged"]
-    clippy(crate, *fix)
-    hide(files, [src, *glob.glob(folder + "/**/*.rs", recursive=True)])
-    show(files, crate)
-    clippy(crate, *fix)
-    subprocess.run(["cargo", "fmt", "--all"], check=True)
-    left = {m["rendered"] for m in clippy(crate) if m["level"] in ("error", "warning") and m["spans"]}
-    print("".join(sorted(left)), end="")
-    for f in [src, *files]:
-        print(sum(1 for _ in open(f, encoding="utf-8")), f)
+    finish(crate, src, [f"{folder}/{m}.rs" for m in plan])
 
 
 if __name__ == "__main__":

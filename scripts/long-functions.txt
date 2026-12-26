@@ -26,7 +26,7 @@ crates/hiero-core/src/export/drawio/cells.rs arrow_children
 crates/hiero-core/src/export/drawio/cells.rs element_cell
 crates/hiero-core/src/export/drawio/legend.rs cells
 crates/hiero-core/src/export/svg.rs write_node
-crates/hiero-core/src/file_check.rs field
+crates/hiero-core/src/file_check/fields.rs field
 crates/hiero-core/src/look/arrows.rs draw_arrows
 crates/hiero-core/src/look/elements.rs draw_element
 crates/hiero-core/src/routing.rs route_connections_centred
