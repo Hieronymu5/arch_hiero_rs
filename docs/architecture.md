@@ -22,7 +22,8 @@ crates/
     hiero-<type>/          model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs. A
                            notation's shapes are in hiero-core (c4.rs, flowchart.rs,
                            archimate.rs, table.rs and crows_foot.rs)
-    hiero-conceptual/      also arrows.rs
+    hiero-archimate/       also model/relations.rs (its kinds of relationship)
+    hiero-conceptual/      also arrows.rs, rules/figure.rs (what's drawn as a figure)
     hiero-deployed/        also layout.rs, tech_stack(_data).rs + assets/tech/*.png (generated)
     hiero-flowchart/       also lanes.rs (swimlanes filling their pool)
     hiero-physical/        also zones.rs, zones/resizing.rs (zones filling their network)

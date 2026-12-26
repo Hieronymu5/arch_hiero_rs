@@ -1,4 +1,5 @@
 use super::*;
+use hiero_core::arrow_style::RelationEnd;
 
 #[test]
 fn every_kind_is_in_the_palette_once() {
