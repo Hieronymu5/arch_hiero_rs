@@ -14,7 +14,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, crow's feet in `hiero-core/src/crows_foot.rs`, and C4, flowchart, ArchiMate, and database table shapes in `hiero-core/src/{c4,flowchart,archimate,table}.rs` |
 | A type's draw.io export | `diagrams/hiero-<type>/src/drawio.rs`, the shared writer `hiero-core/src/export/drawio.rs` (`drawio/{cells,legend}.rs`) |
 | A new diagram type | `python3 -I scripts/new-type.py <id> <Type> "<Label>"`: makes a crate in `diagrams/` that builds, lists it everywhere a type is listed, and says what's left. The build fails where a type is missing |
-| An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `import.rs`, `structurizr.rs`, `c4_model.rs`, each with its tools' params; shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
+| An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `import.rs`, `structurizr.rs`, `c4_model.rs`, each with its tools' params; shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`; each edit is a struct with a method of the same name, in `edit/{elements,arrows}.rs`), or for a C4 model `c4_model_edit.rs` (`c4_model_edit/`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
 | A UI test for a type | `hiero-editor/src/testing.rs` (`Window<T>`), with `hiero-editor = { workspace = true, features = ["testing"] }` in its dev-dependencies |
 | A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in `docs/checking.md` |
 | The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules), `stored.rs` |
@@ -99,7 +99,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 
 ### Structurizr (`hiero-structurizr/src/`)
 - `dsl/parser.rs`: the parser's state. Its sections are in `dsl/parser/`, such as
-  `dispatch.rs`, `elements.rs`, `views.rs`, and `expressions.rs`. `dsl/writer.rs`
+  `dispatch.rs` (what each line means, a stage at a time; `dispatch/{model,views}.rs`), `elements.rs`, `views.rs`, and `expressions.rs`. `dsl/writer.rs`
   (`writer/{model,views,styles}.rs`): writing DSL.
 - `model/`: the workspace model, its edits (`edits.rs`, `edits/{elements,relationships,deployment,delete}.rs`),
   and views (`views.rs`, `views/layout.rs`). `json.rs`: the JSON form

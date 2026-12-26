@@ -37,8 +37,6 @@ crates/hiero-editor/src/editor/tags.rs
 crates/hiero-editor/src/paint.rs
 crates/hiero-editor/src/theme/widgets.rs
 crates/hiero-registry/src/archimate_xml.rs
-crates/hiero-registry/src/c4_model_edit.rs
-crates/hiero-registry/src/edit.rs
 crates/hiero-registry/src/lib.rs
 crates/hiero-registry/src/structurizr_export.rs
 crates/hiero-registry/src/structurizr_export/model.rs
@@ -48,7 +46,6 @@ crates/hiero-registry/src/structurizr_import/workspace.rs
 crates/hiero-store/src/migrations.rs
 crates/hiero-structurizr/src/dsl/model.rs
 crates/hiero-structurizr/src/dsl/parser.rs
-crates/hiero-structurizr/src/dsl/parser/dispatch.rs
 crates/hiero-structurizr/src/dsl/parser/views.rs
 crates/hiero-structurizr/src/dsl/views.rs
 crates/hiero-structurizr/src/dsl/writer.rs

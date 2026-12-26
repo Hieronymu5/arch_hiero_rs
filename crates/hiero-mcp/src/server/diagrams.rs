@@ -1,5 +1,7 @@
 //! Tools for diagrams: listing, reading, creating, changing, editing, and deleting them.
 
+use hiero_registry::edit::UpdateElement;
+
 use super::{
     DiagramId, DiagramParams, DiagramTypeId, EditOp, HieroServer, LineWeight, Parameters,
     StoreError, ToolResult, Value, diagram_to_json, failure, json, json_result, ops, store_failure,
@@ -426,10 +428,10 @@ impl HieroServer {
             let record = store.get(&id)?.ok_or(StoreError::NotFound)?;
             // The diagrams elements are to link to must exist.
             for (i, edit) in edits.iter().enumerate() {
-                if let EditOp::UpdateElement {
+                if let EditOp::UpdateElement(UpdateElement {
                     sub_diagram_id: Some(sub),
                     ..
-                } = edit
+                }) = edit
                     && !sub.is_empty()
                     && !store.exists(&DiagramId(sub.clone()))?
                 {
