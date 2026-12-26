@@ -4,7 +4,7 @@ use egui::Ui;
 use hiero_core::arrow_style::{LinePreview, RelationEnd};
 use hiero_core::crows_foot::Cardinality;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid, validate_length};
-use hiero_core::geometry::{Point, Rect};
+use hiero_core::geometry::Rect;
 use hiero_core::look::ArrowText;
 use hiero_core::model::{ConnectionId, KindInfo};
 use hiero_core::scene::{Node, Paint, Scene};
@@ -84,11 +84,6 @@ impl DiagramView for Erd {
 
     fn scene(eng: &Engine<Self>, layout: &[Laid<Self>], _slide: Option<Slide<'_>>) -> Scene {
         scene_of(eng, layout)
-    }
-
-    /// On the middle of the bottom edge, clear of the handles on its sides that make it wider.
-    fn connect_handle_at(_eng: &Engine<Self>, element: &Laid<Self>) -> Option<Point> {
-        Some(Point::new(element.rect.center().x, element.rect.bottom()))
     }
 
     /// The cardinality at each end, each choice drawn small.

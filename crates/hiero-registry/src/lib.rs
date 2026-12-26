@@ -471,7 +471,7 @@ impl<T: Drawn> TypeOps for Entry<T> {
                     Resizable::No if !k.can_contain.is_empty() => "both",
                     Resizable::No => "no",
                     Resizable::Both => "both",
-                    Resizable::Width => "width",
+                    Resizable::Width | Resizable::WidthFromCorners => "width",
                 },
             })
             .collect()

@@ -2,8 +2,8 @@
 
 use super::{
     Child, Corner, DiagramType, Dir, El, ElementId, Engine, GRID, HashMap, HashSet, KindInfo, Laid,
-    MIN_CONTAINER_SIZE, MIN_ELEMENT_SIZE, Placement, Point, Rect, Resizable, ResizeLimits, Size,
-    can_hold, clamp_into, content_area, descendant_ids, fmt_num, list_of, resize_element,
+    MIN_CONTAINER_SIZE, MIN_ELEMENT_SIZE, Placement, Point, Rect, ResizeLimits, Size, can_hold,
+    clamp_into, content_area, descendant_ids, fmt_num, list_of, resize_element,
     resize_from_top_left, snap_by, snap_to_grid_by,
 };
 
@@ -337,10 +337,10 @@ impl<T: DiagramType> Engine<T> {
     // Resizing
 
     /// Where a resize handle sits, centred on its corner, or on the middle of its end for an
-    /// element resized only across. Returns the handle's centre.
+    /// element with side handles. Returns the handle's centre.
     pub fn handle_position(element: &Laid<T>, corner: Corner) -> Point {
         let r = element.rect;
-        let y = if element.info.resizable == Resizable::Width {
+        let y = if element.info.resizable.has_side_handles() {
             r.y + r.height / 2.0
         } else if corner == Corner::TopLeft {
             r.y
@@ -355,9 +355,9 @@ impl<T: DiagramType> Engine<T> {
         Point::new(x, y)
     }
 
-    /// Such as "Resize Sales from the top-left corner", or "from the left end" across only.
+    /// Such as "Resize Sales from the top-left corner", or "from the left end" with side handles.
     pub fn handle_label(element: &Laid<T>, corner: Corner) -> String {
-        let where_ = if element.info.resizable == Resizable::Width {
+        let where_ = if element.info.resizable.has_side_handles() {
             if corner == Corner::TopLeft {
                 "left end"
             } else {
@@ -401,7 +401,7 @@ impl<T: DiagramType> Engine<T> {
     /// Where an element goes when one of its corners is moved by `delta`; the opposite corner
     /// stays put.
     pub fn resize_bounds(&self, element: &Laid<T>, corner: Corner, delta: Point) -> Rect {
-        if element.info.resizable == Resizable::Width {
+        if element.info.resizable.is_across_only() {
             let rect = self.resize_bounds_for(element, corner, Point::new(delta.x, 0.0));
             return Rect {
                 y: element.rect.y,

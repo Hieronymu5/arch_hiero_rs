@@ -6,16 +6,15 @@ mod release;
 mod viewing;
 
 use hiero_core::engine::{Corner, DiagramType, Laid};
-use hiero_core::model::Resizable;
 
 use super::{
     CursorIcon, DiagramView, Drag, Editor, Engine, Focus, HANDLE_TARGET, PaletteDrag, Point, Pos2,
     Transform, Ui, Vec2,
 };
 
-/// The pointer over `element`'s resize handles: sideways for one resized only across.
+/// The pointer over `element`'s resize handles: sideways for handles on its sides.
 fn resize_cursor<T: DiagramType>(element: &Laid<T>) -> CursorIcon {
-    if element.info.resizable == Resizable::Width {
+    if element.info.resizable.has_side_handles() {
         CursorIcon::ResizeHorizontal
     } else {
         CursorIcon::ResizeNwSe

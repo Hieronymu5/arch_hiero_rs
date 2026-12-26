@@ -36,8 +36,8 @@ needs a name.
   properties; dragging never does that.
 - A new one is elbowed, from one and only one to zero or many. It usually runs from the table
   referred to, with its primary key, to the one with the foreign key.
-- The round handle to draw one from is on the middle of the table's bottom edge, clear of the
-  handles on its sides that resize it.
+- The round handle to draw one from is on the middle of the table's right edge. The handles that
+  resize it, across only, are on its top-left and bottom-right corners, clear of it.
 - The cardinality at each end is chosen in the toolbar or its properties.
 - Its text (at most 100 characters) wraps, sits on the middle of its line, and can be moved
   along it.

@@ -120,7 +120,7 @@ const fn entry(kind: ErdKind, label: &'static str) -> KindInfo<ErdKind> {
     KindInfo {
         size: Some(Size::new(160.0, 60.0)),
         connects_to: &[ErdKind::Table, ErdKind::View],
-        resizable: Resizable::Width,
+        resizable: Resizable::WidthFromCorners,
         ..KindInfo::new(kind, label)
     }
 }

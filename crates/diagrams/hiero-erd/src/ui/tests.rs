@@ -1,4 +1,5 @@
 use super::*;
+use hiero_core::geometry::Point;
 use hiero_core::model::NoColors;
 
 fn engine() -> Engine<Erd> {
@@ -43,7 +44,6 @@ fn a_relationships_text_can_be_taken_away() {
 #[test]
 fn dragging_from_a_table_to_another_relates_them() {
     use egui::{Modifiers, PointerButton, Vec2};
-    use hiero_core::geometry::Point;
     let mut w = hiero_editor::testing::Window::<Erd>::with(serde_json::json!([
         { "id": "person", "kind": "table", "label": "person", "x": 40, "y": 60 },
         { "id": "team", "kind": "table", "label": "team", "x": 340, "y": 60 },
@@ -52,19 +52,19 @@ fn dragging_from_a_table_to_another_relates_them() {
     w.click(person, Modifiers::NONE);
     assert_eq!(w.selection(), ["person"]);
     let rect = w.editor.eng.laid(&"person".into()).unwrap().rect;
-    let handle = w.screen(Point::new(rect.center().x, rect.bottom()), Vec2::ZERO);
+    let handle = w.screen(Point::new(rect.right(), rect.center().y), Vec2::ZERO);
     let team = w.screen(Point::new(400.0, 100.0), Vec2::ZERO);
     w.drag(handle, team, PointerButton::Primary, Modifiers::NONE);
     assert_eq!(w.editor.eng.connections().len(), 1);
     w.settle();
-    // The right side's middle makes the table wider instead.
+    // A corner makes the table wider instead, and never taller.
     w.click(person, Modifiers::NONE);
-    let side = w.screen(Point::new(rect.right(), rect.center().y), Vec2::ZERO);
-    w.frame(vec![egui::Event::PointerMoved(side)], Modifiers::NONE);
+    let corner = w.screen(Point::new(rect.right(), rect.bottom()), Vec2::ZERO);
+    w.frame(vec![egui::Event::PointerMoved(corner)], Modifiers::NONE);
     w.settle();
-    assert_eq!(w.cursor, egui::CursorIcon::ResizeHorizontal);
-    let wide = side + Vec2::new(40.0, 0.0);
-    w.drag(side, wide, PointerButton::Primary, Modifiers::NONE);
+    assert_eq!(w.cursor, egui::CursorIcon::ResizeNwSe);
+    let wide = corner + Vec2::new(40.0, 40.0);
+    w.drag(corner, wide, PointerButton::Primary, Modifiers::NONE);
     assert_eq!(w.editor.eng.connections().len(), 1);
     let wider = w.editor.eng.laid(&"person".into()).unwrap().rect;
     assert_eq!(

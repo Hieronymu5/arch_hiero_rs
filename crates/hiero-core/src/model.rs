@@ -219,6 +219,21 @@ pub enum Resizable {
     Both,
     /// Across only, from handles on the left and right ends, such as a section.
     Width,
+    /// Across only too, but from handles on the corners, such as a table, which leaves its sides
+    /// free for the handle that draws an arrow.
+    WidthFromCorners,
+}
+
+impl Resizable {
+    /// Whether only the width can change.
+    pub fn is_across_only(self) -> bool {
+        matches!(self, Self::Width | Self::WidthFromCorners)
+    }
+
+    /// Whether the handles sit on the middle of the left and right ends, not on two corners.
+    pub fn has_side_handles(self) -> bool {
+        self == Self::Width
+    }
 }
 
 /// A kind of element that can be placed on a diagram: what every diagram type's editor
