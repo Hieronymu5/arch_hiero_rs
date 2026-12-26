@@ -75,11 +75,20 @@ container named after the application:
   into the focused module with concise 1–2 line action labels (e.g., `"Route to\neditor"`).
 - **Focused module (`y = 240`, `kind: "component"`, height `160–180`)**: Wide enough to span all
   callers above and dependencies below so every arrow runs vertically straight! Put 2–4 key
-  internal `entity` (data class/struct) or internal sub-`component` elements inside it with
-  `parent_id`.
+  internal `entity` (data class/struct) or `process` (class, service, or function) elements
+  inside it with `parent_id`. A component can't hold another component, except a database or
+  storage.
+- **Entity links:** Put each core entity inside the module that defines it, and link it to its
+  Entity Detail View via `sub_diagram_id`, as on the Application View. Entities without a view of
+  their own stay unlinked.
 - **Downstream dependencies (`y = 470`, `180 × 100`)**: Left side for internal module calls;
   right side for `Storage` / `Database` (`componentType: "storage" | "database"`), labeled
   `"Save / Load"` or specific read/write actions.
+- **Busy modules:** Draw every caller and every dependency as its own `component`, with its real
+  name, a labelled arrow, and its perspectives, however many there are. Keep each side in one row,
+  most imports first, and widen the focused module and the `application` container to fit
+  (220 px per box). Never group modules into a summary box such as "6 more modules": it isn't a
+  module, and it hides the ones readers came to find. The same goes for every other diagram.
 - **Cross-links:** Optionally link caller/dependency boxes to their own Module Views via
   `sub_diagram_id` for seamless lateral navigation.
 
@@ -87,6 +96,9 @@ container named after the application:
 
 One sub-diagram per core entity (`<Entity> — Entity View`), with `show_entity_attributes: true`
 enabled so Arch Hiero renders the two-column attribute list (`name` left, `type` aligned halfway).
+
+Link each related entity that has an Entity Detail View of its own to it via `sub_diagram_id`, so
+readers can move from entity to entity. Don't link the focal entity to its own view.
 
 ### 3×3 Compass Grid & 1-Bend Routing Rule
 
@@ -126,6 +138,11 @@ entity so columns line up cleanly, **no line ever crosses another element**, and
 - **Vertical & horizontal spacing:** Leave ≥ 140 px open channel between rows (accounting for
   expanded attribute height: `~46 + 18 * attrCount` px) and ≥ 120 px between columns so labels
   (`labelPosition: 25–50`) sit cleanly on a straight segment with zero overlap.
+- **Box widths:** Types start halfway across the box, so size each box to its longest type name:
+  about `2 * (7 * characters + 20)` px, rounded up to 20. 300 px (neighbors) and 360 px (focal)
+  suit most; names of 30+ characters need 460–480 px. Keep one width for all neighbors in a
+  view, and widen the column pitch to match. Fix a type that's cut off by widening the box, not
+  by abbreviating the type.
 - **Keep `W` and `E` vertically centered on the focal entity** (or slightly above the `SW`/`SE`
   exit anchor) so `SW`/`SE` horizontal legs exit below `W`/`E` and `NW`/`NE` legs exit above
   `W`/`E` without ever touching them.
