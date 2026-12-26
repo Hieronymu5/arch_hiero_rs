@@ -39,9 +39,7 @@ crates/hiero-editor/src/theme/widgets.rs
 crates/hiero-mcp/src/server.rs
 crates/hiero-registry/src/archimate_xml.rs
 crates/hiero-registry/src/c4_model_edit.rs
-crates/hiero-registry/src/c4_model/tests.rs
 crates/hiero-registry/src/edit.rs
-crates/hiero-registry/src/edit/tests.rs
 crates/hiero-registry/src/lib.rs
 crates/hiero-registry/src/structurizr_export.rs
 crates/hiero-registry/src/structurizr_export/model.rs
