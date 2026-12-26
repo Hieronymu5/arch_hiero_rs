@@ -21,7 +21,7 @@ use hiero_core::model::{ColorScheme, ConnectionId, DiagramId, ElementId, KindInf
 use hiero_core::scene::{Node, Scene};
 use hiero_core::stored::{ContentError, StoredContent};
 
-use crate::paint::{PaintCache, Transform, color, paint_nodes, paint_scene_hiding, world_line};
+use crate::paint::{PaintCache, Transform, paint_nodes, paint_scene_hiding, world_line};
 use crate::theme::{
     page_button, palette, palette_button, palette_button_with_room, selection_color,
 };
@@ -634,6 +634,5 @@ impl<T: DiagramType> FocusExists for Engine<T> {
         }
     }
 }
-
 #[cfg(test)]
 mod tests;

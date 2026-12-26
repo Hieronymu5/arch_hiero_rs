@@ -63,8 +63,10 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   - `layout.rs`: the panels round the canvas, and keeping the selection in view.
   - `palette_panel.rs`: the palette's buttons, keys, and icons.
   - `properties.rs`: the properties panel.
-  - `canvas.rs`: hit testing and painting.
-  - `pointer.rs`: pointer input.
+  - `canvas.rs`: a frame of the canvas, step by step; `canvas/hit.rs` is hit testing, and
+    `canvas/overlays.rs` the grid, the selection, and the handles.
+  - `pointer.rs`: pointer input and the cursor's look; `pointer/{press,drag,release}.rs` are the
+    three parts of a drag, and `pointer/viewing.rs` the pointer while viewing.
   - `keyboard.rs`: keys, zoom, and the clipboard.
   - `perspective.rs`: badges and the fade (`marks_of`, `paint_perspective`).
   - `inline.rs`: text typed on the canvas.

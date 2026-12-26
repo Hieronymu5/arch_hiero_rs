@@ -24,12 +24,9 @@ crates/hiero-core/src/export/svg.rs write_node
 crates/hiero-core/src/file_check/fields.rs field
 crates/hiero-core/src/look/arrows.rs draw_arrows
 crates/hiero-core/src/routing.rs route_connections_centred
-crates/hiero-editor/src/editor/canvas.rs canvas_ui
-crates/hiero-editor/src/editor/canvas.rs paint_overlays
 crates/hiero-editor/src/editor/keyboard.rs keyboard_input
 crates/hiero-editor/src/editor/layout.rs ui_beside
 crates/hiero-editor/src/editor/palette_panel.rs palette_ui
-crates/hiero-editor/src/editor/pointer.rs press
 crates/hiero-editor/src/editor/properties.rs properties_body
 crates/hiero-editor/src/editor/tags/panel.rs tag_list_ui
 crates/hiero-editor/src/theme/widgets.rs outlined_button_with

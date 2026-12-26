@@ -25,9 +25,7 @@ crates/hiero-core/src/flowchart.rs
 crates/hiero-core/src/look/types.rs
 crates/hiero-core/src/routing.rs
 crates/hiero-editor/src/editor.rs
-crates/hiero-editor/src/editor/canvas.rs
 crates/hiero-editor/src/editor/inline.rs
-crates/hiero-editor/src/editor/pointer.rs
 crates/hiero-editor/src/editor/tags.rs
 crates/hiero-editor/src/theme/widgets.rs
 crates/hiero-registry/src/archimate_xml.rs
