@@ -1,12 +1,19 @@
 //! Perspectives: choosing one, badging the elements that have it, and fading those without it.
 
+use std::collections::BTreeSet;
+
 use egui::Pos2;
+use hiero_core::engine::Conn;
+use hiero_core::model::ConnectionId;
 use hiero_core::perspectives::Perspective;
 
 use super::{
     DiagramView, Editor, ElementId, Laid, Rect, Scene, Transform, Ui, paint_scene_hiding, palette,
     tags,
 };
+
+/// How much of what's outside the perspective shown is faded away.
+const FADE: f32 = 0.7;
 
 /// The text on a perspective's badge of its own colour, as on the diagrams' coloured shapes.
 const BADGE_TEXT: &str = "#1b1f24";
@@ -105,34 +112,90 @@ pub(super) fn uncovered(outer: egui::Rect, holes: &[egui::Rect]) -> Vec<egui::Re
 /// its perspective and how opaque its badge is.
 type PerspectiveMarks<'a, T> = (Vec<&'a Laid<T>>, Vec<(&'a Laid<T>, Perspective, f32)>);
 
+/// The ids of the arrows faded with the elements they join.
+pub(super) type FadedArrows = BTreeSet<ConnectionId>;
+
+/// How the arrows are drawn while a perspective fades some elements.
+#[derive(Clone)]
+pub(super) struct ArrowScenes {
+    /// The whole diagram but the faded arrows, drawn first, under the elements' fades.
+    pub(super) without_faded: Scene,
+    /// The other arrows alone, drawn again over the fades.
+    full: Scene,
+    /// The faded arrows alone.
+    faint: Scene,
+}
+
 impl<T: DiagramView> Editor<T> {
     /// The perspective shown, if any.
     pub fn perspective(&self) -> Option<&str> {
         self.perspective.as_deref()
     }
 
-    /// The arrows of the diagram drawn alone: its scene less the same scene drawn without
-    /// arrows. Made again only when the content changes, or while dragging.
-    pub(super) fn arrows_alone(&mut self, displayed: &[Laid<T>], dragging: bool) -> Scene {
+    /// With a perspective shown that fades some elements, how the arrows are drawn at `now`:
+    /// faint to or from a faded element, and in full otherwise. Made again only when the content
+    /// or what's faded changes, or while dragging.
+    pub(super) fn perspective_arrows(
+        &mut self,
+        displayed: &[Laid<T>],
+        hidden: &tags::Hidden,
+        now: f64,
+        dragging: bool,
+    ) -> Option<ArrowScenes> {
+        let name = self.perspective.as_deref()?;
+        let (elements, _) = self.marks_of(name, displayed, hidden, now);
+        if elements.is_empty() {
+            return None;
+        }
+        let faded = self.arrows_of(&elements);
         let changes = self.eng.changes();
         if !dragging
-            && let Some((c, scene)) = &self.arrows_cache
+            && let Some((c, f, scenes)) = &self.arrows_cache
             && *c == changes
+            && *f == faded
         {
-            return scene.clone();
+            return Some(scenes.clone());
         }
         let slide = self.slide();
-        let with = T::scene(&self.eng, displayed, slide);
-        let without = T::scene(
-            &self.eng.only(|_| true, true).drawing_arrows(|_| false),
-            displayed,
-            slide,
-        );
-        let arrows = with.without(&without);
+        let drawing = |draw: &dyn Fn(&Conn<T>) -> bool| {
+            T::scene(
+                &self.eng.only(|_| true, true).drawing_arrows(draw),
+                displayed,
+                slide,
+            )
+        };
+        let no_arrows = drawing(&|_| false);
+        let without_faded = drawing(&|c| !faded.contains(&c.id));
+        let scenes = ArrowScenes {
+            full: without_faded.without(&no_arrows),
+            faint: drawing(&|c| faded.contains(&c.id)).without(&no_arrows),
+            without_faded,
+        };
         if !dragging {
-            self.arrows_cache = Some((changes, arrows.clone()));
+            self.arrows_cache = Some((changes, faded, scenes.clone()));
         }
-        arrows
+        Some(scenes)
+    }
+
+    /// The arrows to or from any of `elements`.
+    fn arrows_of(&self, elements: &[&Laid<T>]) -> FadedArrows {
+        let ids: BTreeSet<&ElementId> = elements.iter().map(|e| e.id()).collect();
+        self.eng
+            .connections()
+            .iter()
+            .filter(|c| ids.contains(&c.source_id) || ids.contains(&c.target_id))
+            .map(|c| c.id.clone())
+            .collect()
+    }
+
+    /// With a perspective shown, the arrows faded at `now`, as an element at either end is.
+    pub fn perspective_faded_arrows(&self, now: f64) -> FadedArrows {
+        let Some(name) = &self.perspective else {
+            return FadedArrows::new();
+        };
+        let displayed = self.displayed();
+        let (faded, _) = self.marks_of(name, &displayed, &self.hidden_now(), now);
+        self.arrows_of(&faded)
     }
 
     /// Where `element`'s badge is drawn for the perspective shown, in canvas pixels, if it has
@@ -210,7 +273,7 @@ impl<T: DiagramView> Editor<T> {
         (faded, badged)
     }
 
-    /// With a perspective chosen, fades each element that hasn't it, and badges each that has
+    /// With a perspective chosen, fades each element that hasn't it, with its arrows, and badges each that has
     /// it with its value, or its name when it has none, as [`Editor::marks_of`] picks them, at
     /// `now`. Every fade is painted before any badge, so a badge reaching over a faded
     /// neighbour stays whole. A badge is in the accent colour, or in its perspective's own
@@ -234,7 +297,6 @@ impl<T: DiagramView> Editor<T> {
         let name = name.clone();
         let (faded, badged) = self.marks_of(&name, displayed, hidden, now);
         let paper = ui.visuals().extreme_bg_color;
-        let any_faded = !faded.is_empty();
         for element in faded {
             let drawn = xf.rect(T::drawn_rect(&self.eng, element)).expand(2.0);
             // What's drawn over it, such as the components an application holds, fades or
@@ -248,7 +310,7 @@ impl<T: DiagramView> Editor<T> {
                 .map(|e| xf.rect(T::drawn_rect(&self.eng, e)))
                 .filter(|r| r.intersects(drawn))
                 .collect();
-            let color = paper.gamma_multiply(0.7);
+            let color = paper.gamma_multiply(FADE);
             if above.is_empty() {
                 painter.rect_filled(drawn, 4, color);
             } else {
@@ -259,12 +321,14 @@ impl<T: DiagramView> Editor<T> {
                 painter.add(egui::Shape::mesh(mesh));
             }
         }
-        // Only elements fade, as in the prototype: the arrows are drawn again over the fades,
-        // so none is dimmed where it crosses a faded element, or its label cut at its edge.
-        if any_faded {
-            let arrows = self.arrows_alone(displayed, dragging);
+        // An arrow fades whole, as an element at either end does. The others are drawn again
+        // over the fades, so none is dimmed where it crosses a faded element, or its label cut
+        // at its edge.
+        if let Some(arrows) = self.perspective_arrows(displayed, hidden, now, dragging) {
             let hide = self.inline_hidden();
-            paint_scene_hiding(painter, &arrows, xf, &mut self.cache, 1.0, dark, &hide);
+            for (scene, opacity) in [(&arrows.faint, 1.0 - FADE), (&arrows.full, 1.0)] {
+                paint_scene_hiding(painter, scene, xf, &mut self.cache, opacity, dark, &hide);
+            }
         }
         let colors = palette(ui);
         // In the arrows' text's font and size, scaled with the zoom as it is.

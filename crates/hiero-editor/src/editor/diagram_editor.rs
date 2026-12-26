@@ -276,6 +276,7 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         if *self.eng.settings() != settings {
             self.eng.set_settings(settings);
             self.scene_cache = None;
+            self.arrows_cache = None;
             self.tag.cache.clear();
         }
     }
@@ -305,6 +306,7 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         if viewing != self.viewing {
             // Viewing shows the legend, and editing doesn't.
             self.scene_cache = None;
+            self.arrows_cache = None;
             self.tag.viewing_changed();
         }
         self.viewing = viewing;
@@ -316,6 +318,7 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         if self.legend_version != version {
             version.clone_into(&mut self.legend_version);
             self.scene_cache = None;
+            self.arrows_cache = None;
             self.tag.cache.clear();
         }
     }

@@ -295,7 +295,12 @@ impl<T: DiagramView> Editor<T> {
                     self.still_scene().clone()
                 };
                 let hide = self.inline_hidden();
-                paint_scene_hiding(painter, &scene, xf, &mut self.cache, 1.0, dark, &hide);
+                // Without the arrows the perspective fades, which are drawn faint with it.
+                let without = self
+                    .perspective_arrows(&displayed, &hidden, now, dragging)
+                    .map(|arrows| arrows.without_faded);
+                let painted = without.as_ref().unwrap_or(&scene);
+                paint_scene_hiding(painter, painted, xf, &mut self.cache, 1.0, dark, &hide);
                 scene
             }
         };
@@ -318,6 +323,7 @@ impl<T: DiagramView> Editor<T> {
         if zoomed_out != self.eng.zoomed_out() {
             self.eng.set_zoomed_out(zoomed_out);
             self.scene_cache = None;
+            self.arrows_cache = None;
             self.tag.cache.clear();
         }
     }

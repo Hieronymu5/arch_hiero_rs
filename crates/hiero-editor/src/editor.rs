@@ -271,9 +271,9 @@ pub struct Editor<T: DiagramView> {
     selection_before_focus: Option<Vec<ElementId>>,
     cache: PaintCache,
     scene_cache: Option<(u64, Scene)>,
-    /// The arrows alone, drawn again over the perspective's fades, for the content they were
-    /// made from.
-    arrows_cache: Option<(u64, Scene)>,
+    /// How the arrows are drawn with the perspective shown, for the content and the faded
+    /// arrows they were made from.
+    arrows_cache: Option<(u64, perspective::FadedArrows, perspective::ArrowScenes)>,
     /// The marks on the elements that open a diagram, for the content they were made from.
     link_marks: Option<LinkMarks>,
     /// The diagram's tags and scenes, and what's shown of them.

@@ -128,6 +128,48 @@ fn a_perspective_badge_is_drawn_as_its_element_is_in_a_scene_and_fades_nothing_t
 }
 
 #[test]
+fn an_arrow_fades_when_an_element_at_either_end_does() {
+    use hiero_core::model::ConnectionId;
+    let security = serde_json::json!([{ "name": "Security" }]);
+    let app = |id: &str, x: i32, perspectives: &serde_json::Value| {
+        serde_json::json!({ "id": id, "kind": "application", "label": id, "x": x, "y": 200,
+                            "perspectives": perspectives })
+    };
+    let none = serde_json::json!([]);
+    let arrow = |id: &str, source: &str, target: &str| serde_json::json!({ "id": id, "sourceId": source, "targetId": target, "label": id });
+    let mut w = Window::with(serde_json::json!([
+        app("orders", 40, &security),
+        app("billing", 340, &security),
+        app("catalog", 640, &none),
+        { "id": "d1", "kind": "domain", "label": "Sales", "x": 40, "y": 400,
+          "width": 400, "height": 300 },
+    ]));
+    w.editor.eng = Engine::new(
+        w.editor.eng.elements().to_vec(),
+        serde_json::from_value(serde_json::json!([
+            arrow("in", "orders", "billing"),
+            arrow("to", "orders", "catalog"),
+            arrow("from", "catalog", "billing"),
+            // A domain never fades, nor its arrows.
+            arrow("domain", "orders", "d1"),
+        ]))
+        .unwrap(),
+        w.editor.eng.colors().clone(),
+    );
+    w.editor.set_viewing(true);
+    w.frame(vec![], Modifiers::NONE);
+    assert!(w.editor.perspective_faded_arrows(1000.0).is_empty());
+    w.editor.set_perspective(Some("Security"));
+    w.frame(vec![], Modifiers::NONE);
+    let faded: Vec<ConnectionId> = w
+        .editor
+        .perspective_faded_arrows(1000.0)
+        .into_iter()
+        .collect();
+    assert_eq!(faded, ["from".into(), "to".into()]);
+}
+
+#[test]
 fn showing_a_scene_scrolls_its_stages_header_into_view() {
     use hiero_core::tags::{DiagramScene, DiagramTag};
     let mut w = Window::with(serde_json::json!([
