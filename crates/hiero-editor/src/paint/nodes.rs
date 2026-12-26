@@ -121,6 +121,15 @@ fn paint_rect(ctx: &mut Ctx<'_>, rect: Rect, rx: f64, paint: &Paint, offset: Poi
     }
 }
 
+/// Where a line from `a` stops, with a head `size` long at `tip`: inside the head, so its end
+/// doesn't poke through the tip, or, `faded`, at the head's base, as it would show through the
+/// head. No further back than `a`.
+fn line_end(a: Pos2, tip: Pos2, size: f32, faded: bool) -> Pos2 {
+    let length = a.distance(tip);
+    let under = if faded { size } else { size * 0.5 };
+    tip - (tip - a).normalized() * under.min(length)
+}
+
 /// A straight line, with a head at its end when it has a `marker`.
 fn paint_line(
     ctx: &mut Ctx<'_>,
@@ -137,9 +146,8 @@ fn paint_line(
     if let Some(marker) = marker {
         let size = ctx.xf.len(marker.size());
         let dir = (b - a).normalized();
-        // The line stops inside the head, so its end doesn't poke through the tip.
         let tip = b;
-        b = tip - dir * size * 0.5;
+        b = line_end(a, tip, size, ctx.opacity < 1.0);
         let base = tip - dir * size;
         let side = Vec2::new(-dir.y, dir.x) * size / 2.0;
         let marker_color = ctx.scene.marker_color.clone();
@@ -302,4 +310,18 @@ fn paint_texture(ctx: &mut Ctx<'_>, texture: &egui::TextureHandle, rect: Rect, o
     let whole = egui::Rect::from_min_max(Pos2::ZERO, Pos2::new(1.0, 1.0));
     ctx.painter
         .image(texture.id(), r, whole, ctx.tone(Color32::WHITE));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_faded_line_stops_at_its_heads_base() {
+        let (a, tip) = (Pos2::new(10.0, 5.0), Pos2::new(110.0, 5.0));
+        assert_eq!(line_end(a, tip, 12.0, false), Pos2::new(104.0, 5.0));
+        assert_eq!(line_end(a, tip, 12.0, true), Pos2::new(98.0, 5.0));
+        // A line as short as its head doesn't turn back.
+        assert_eq!(line_end(a, Pos2::new(18.0, 5.0), 12.0, true), a);
+    }
 }
