@@ -18,11 +18,9 @@ crates/hiero-core/src/archimate/symbols.rs
 crates/hiero-core/src/arrow_jumps.rs
 crates/hiero-core/src/auto_layout.rs
 crates/hiero-core/src/auto_layout/layers.rs
-crates/hiero-core/src/c4.rs
 crates/hiero-core/src/engine.rs
 crates/hiero-core/src/engine/diagram_type.rs
 crates/hiero-core/src/export/drawio.rs
-crates/hiero-core/src/export/drawio/cells.rs
 crates/hiero-core/src/flowchart.rs
 crates/hiero-core/src/look/types.rs
 crates/hiero-core/src/routing.rs
@@ -31,7 +29,6 @@ crates/hiero-editor/src/editor/canvas.rs
 crates/hiero-editor/src/editor/inline.rs
 crates/hiero-editor/src/editor/pointer.rs
 crates/hiero-editor/src/editor/tags.rs
-crates/hiero-editor/src/paint.rs
 crates/hiero-editor/src/theme/widgets.rs
 crates/hiero-registry/src/archimate_xml.rs
 crates/hiero-registry/src/lib.rs

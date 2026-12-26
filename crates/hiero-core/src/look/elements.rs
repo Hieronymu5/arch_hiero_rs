@@ -1,7 +1,9 @@
 //! Drawing elements (boxes, clouds, containers, sections, and figures) and their text.
 
 use crate::c4;
-use crate::figures::{CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, actor, cloud_path};
+use crate::figures::{
+    CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, PhysicalFigure, actor, cloud_path,
+};
 use crate::flowchart;
 use crate::geometry::{Point, Rect, fmt_num, round2};
 use crate::model::LineWeight;
@@ -109,88 +111,8 @@ pub fn draw_element(
     colors: &DiagramColors,
     weight: LineWeight,
 ) -> Vec<Node> {
-    let Rect {
-        x,
-        y,
-        width,
-        height,
-    } = element.rect;
-    let look = &element.look;
-    let center_x = x + width / 2.0;
-    let text_width = width - PADDING_X * 2.0;
-    let border = look
-        .border_color
-        .clone()
-        .unwrap_or_else(|| colors.borders.clone());
-
-    match look.shape {
-        Shape::Container => {
-            let usual = if look.name_at == NameAt::BottomLeft {
-                CORNER_NAME
-            } else {
-                CONTAINER_NAME
-            };
-            // A name in its own size keeps the usual spacing between lines.
-            let style = match look.name_size {
-                Some(size) => TextStyle {
-                    size,
-                    line_height: (size * 1.3).round(),
-                    ..usual
-                },
-                None => usual,
-            };
-            let name = wrap_text(&element.label, text_width, style, measure);
-            // Any description under the name, wrapped, in a smaller font if it needs more than
-            // three lines.
-            let description = container_description(
-                element.description.as_deref(),
-                width,
-                measure,
-                look.description_size,
-            );
-            let name_height = name.len() as f64 * style.line_height;
-            let description_height = if description.lines.is_empty() {
-                0.0
-            } else {
-                DESCRIPTION_GAP + description.height()
-            };
-            let bottom_top = y + height - 8.0 - name_height - description_height;
-            let (text_x, top, anchor) = match look.name_at {
-                NameAt::TopCenter => (center_x, y + 8.0, Anchor::Middle),
-                NameAt::TopLeft | NameAt::TopMiddle | NameAt::TopRight => {
-                    let top = look
-                        .name_band
-                        .map_or(y + 4.0, |band| y + ((band - name_height) / 2.0).max(4.0));
-                    match look.name_at {
-                        NameAt::TopMiddle => (center_x, top, Anchor::Middle),
-                        NameAt::TopRight => (x + width - PADDING_X, top, Anchor::End),
-                        _ => (x + PADDING_X, top, Anchor::Start),
-                    }
-                }
-                NameAt::BottomLeft => (x + PADDING_X, bottom_top, Anchor::Start),
-                NameAt::BottomCenter => (center_x, bottom_top, Anchor::Middle),
-            };
-            let mut text = text_lines(&name, text_x, top, style, anchor);
-            text.extend(text_lines(
-                &description.lines,
-                text_x,
-                top + name_height + DESCRIPTION_GAP,
-                description.style,
-                anchor,
-            ));
-            let mut nodes = vec![Node::rect(
-                element.rect,
-                if look.square { 0.0 } else { 6.0 },
-                Paint::fill_stroke(
-                    look.fill.clone().unwrap_or_else(|| colors.domains.clone()),
-                    border.clone(),
-                    look.stroke_width.unwrap_or(weight.width()),
-                )
-                .dashed(look.dashed.then_some((8.0, 4.0))),
-            )];
-            nodes.extend(colored(text, look.text_color.as_ref()));
-            nodes
-        }
+    match element.look.shape {
+        Shape::Container => draw_container(element, measure, colors, weight),
         Shape::Section => draw_section(element, measure, colors, weight),
         Shape::C4(shape) => c4::draw(element, shape, measure, &colors.borders, weight),
         Shape::Flow(shape) => flowchart::draw(element, shape, measure, &colors.borders, weight),
@@ -198,151 +120,299 @@ pub fn draw_element(
             crate::archimate::draw(element, figure, measure, &colors.borders, weight)
         }
         Shape::Table => crate::table::draw(element, measure, &colors.borders, weight),
-        Shape::Physical(figure) => {
-            let size = figure.size();
-            let name = wrap_text(&element.label, text_width, PHYSICAL_FIGURE_NAME, measure);
-            let name_top = y + size.height + FIGURE_NAME_GAP;
-            let detail = look
-                .detail_color
-                .clone()
-                .unwrap_or_else(|| "#000000".into());
-            // The shapes inside it in its border's colour; its text keeps the detail colour.
-            let mut children =
-                physical_figure(figure, look.border_color.as_ref().unwrap_or(&detail));
-            children.extend(figure_text(figure, look.figure_text.as_ref(), &detail));
-            let mut nodes = vec![Node::group(
-                Some(Point::new(round2(center_x - size.width / 2.0), round2(y))),
-                Paint::fill_stroke(
-                    look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
-                    border.clone(),
-                    weight.width(),
-                ),
-                children,
-            )];
-            // No background, so whatever is behind the name, such as its zone, shows through.
-            nodes.extend(colored(
-                text_lines(
-                    &name,
-                    center_x,
-                    name_top,
-                    PHYSICAL_FIGURE_NAME,
-                    Anchor::Middle,
-                ),
-                look.text_color.as_ref(),
-            ));
-            nodes
-        }
+        Shape::Physical(figure) => draw_physical(element, figure, measure, colors, weight),
         Shape::Actor | Shape::Database | Shape::Storage | Shape::File => {
-            // The figure stays put and the name grows down, below the area when it takes two lines.
-            let name = wrap_text(&element.label, text_width, FIGURE_NAME, measure);
-            let top = component_figure_top(y, look.shape);
-            let mut nodes = vec![Node::group(
-                Some(Point::new(
-                    round2(center_x - actor::WIDTH / 2.0),
-                    round2(top),
-                )),
-                Paint::fill_stroke(
-                    look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
-                    border.clone(),
-                    weight.width(),
-                ),
-                component_figure(look.shape, look.agent, look.group),
-            )];
-            nodes.extend(text_lines(
-                &name,
-                center_x,
-                top + actor::HEIGHT + FIGURE_NAME_GAP,
-                FIGURE_NAME,
-                Anchor::Middle,
-            ));
-            nodes
+            draw_figure(element, measure, colors, weight)
         }
-        Shape::Box if !look.attributes.is_empty() => {
-            let paint = Paint::fill_stroke(
-                look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
-                border.clone(),
-                weight.width(),
-            );
-            let (divider, text) =
-                crate::entity_attributes::draw_rows(element, &look.attributes, &border, measure);
-            let mut nodes = vec![Node::rect(element.rect, 6.0, paint), divider];
-            nodes.extend(colored(text, look.text_color.as_ref()));
-            nodes
+        Shape::Box if !element.look.attributes.is_empty() => {
+            draw_with_attributes(element, measure, colors, weight)
         }
-        Shape::Box | Shape::Cloud => {
-            let cloud = look.shape == Shape::Cloud;
-            let inner = if cloud {
-                width * (1.0 - CLOUD_TEXT_INSET * 2.0)
-            } else {
-                text_width
-            };
-            // A name in its own size keeps the usual spacing between lines.
-            let name_style = match look.name_size {
-                Some(size) => TextStyle {
-                    size,
-                    line_height: (size * 1.5).round(),
-                    ..NAME
-                },
-                None => NAME,
-            };
-            let name = wrap_text(&element.label, inner, name_style, measure);
-            let description_style = description_style(look.description_size);
-            let description = match element.description.as_deref() {
-                Some(d) if !d.is_empty() => wrap_text(
-                    d,
-                    inner,
-                    if look.text_at_top {
-                        description_style.with_max_lines(1)
-                    } else {
-                        description_style
-                    },
-                    measure,
-                ),
-                _ => Vec::new(),
-            };
-            let gap = if description.is_empty() {
-                0.0
-            } else {
-                DESCRIPTION_GAP
-            };
-            let content_height = name.len() as f64 * name_style.line_height
-                + gap
-                + description.len() as f64 * description_style.line_height;
-            let top = if look.text_at_top {
-                y + if cloud {
-                    12.0 + height * CLOUD_DROP * 2.0
-                } else {
-                    6.0
-                }
-            } else {
-                y + (height - content_height) / 2.0 + if cloud { height * CLOUD_DROP } else { 0.0 }
-            };
-            let paint = Paint::fill_stroke(
-                look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
-                border.clone(),
-                weight.width(),
-            );
-            let outline = if cloud {
-                Node::path(
-                    cloud_path(r(x + 1.0, y + 1.0, width - 2.0, height - 2.0)),
-                    paint,
-                )
-            } else {
-                Node::rect(element.rect, 6.0, paint)
-            };
-            let mut text = text_lines(&name, center_x, top, name_style, Anchor::Middle);
-            text.extend(text_lines(
-                &description,
-                center_x,
-                top + name.len() as f64 * name_style.line_height + gap,
-                description_style,
-                Anchor::Middle,
-            ));
-            let mut nodes = vec![outline];
-            nodes.extend(colored(text, look.text_color.as_ref()));
-            nodes
-        }
+        Shape::Box | Shape::Cloud => draw_box(element, measure, colors, weight),
     }
+}
+
+/// Its border's colour: its own, or the diagram's.
+fn border_of(element: &LookElement, colors: &DiagramColors) -> String {
+    let own = element.look.border_color.as_ref();
+    own.unwrap_or(&colors.borders).clone()
+}
+
+/// A frame with its name, and any description, along its top or bottom.
+fn draw_container(
+    element: &LookElement,
+    measure: &dyn MeasureText,
+    colors: &DiagramColors,
+    weight: LineWeight,
+) -> Vec<Node> {
+    let look = &element.look;
+    let Rect {
+        x,
+        y,
+        width,
+        height,
+    } = element.rect;
+    let center_x = x + width / 2.0;
+    let text_width = width - PADDING_X * 2.0;
+    let border = border_of(element, colors);
+    let usual = if look.name_at == NameAt::BottomLeft {
+        CORNER_NAME
+    } else {
+        CONTAINER_NAME
+    };
+    // A name in its own size keeps the usual spacing between lines.
+    let style = match look.name_size {
+        Some(size) => TextStyle {
+            size,
+            line_height: (size * 1.3).round(),
+            ..usual
+        },
+        None => usual,
+    };
+    let name = wrap_text(&element.label, text_width, style, measure);
+    // Any description under the name, wrapped, in a smaller font if it needs more than
+    // three lines.
+    let description = container_description(
+        element.description.as_deref(),
+        width,
+        measure,
+        look.description_size,
+    );
+    let name_height = name.len() as f64 * style.line_height;
+    let description_height = if description.lines.is_empty() {
+        0.0
+    } else {
+        DESCRIPTION_GAP + description.height()
+    };
+    let bottom_top = y + height - 8.0 - name_height - description_height;
+    let (text_x, top, anchor) = match look.name_at {
+        NameAt::TopCenter => (center_x, y + 8.0, Anchor::Middle),
+        NameAt::TopLeft | NameAt::TopMiddle | NameAt::TopRight => {
+            let top = look
+                .name_band
+                .map_or(y + 4.0, |band| y + ((band - name_height) / 2.0).max(4.0));
+            match look.name_at {
+                NameAt::TopMiddle => (center_x, top, Anchor::Middle),
+                NameAt::TopRight => (x + width - PADDING_X, top, Anchor::End),
+                _ => (x + PADDING_X, top, Anchor::Start),
+            }
+        }
+        NameAt::BottomLeft => (x + PADDING_X, bottom_top, Anchor::Start),
+        NameAt::BottomCenter => (center_x, bottom_top, Anchor::Middle),
+    };
+    let mut text = text_lines(&name, text_x, top, style, anchor);
+    text.extend(text_lines(
+        &description.lines,
+        text_x,
+        top + name_height + DESCRIPTION_GAP,
+        description.style,
+        anchor,
+    ));
+    let mut nodes = vec![Node::rect(
+        element.rect,
+        if look.square { 0.0 } else { 6.0 },
+        Paint::fill_stroke(
+            look.fill.clone().unwrap_or_else(|| colors.domains.clone()),
+            border.clone(),
+            look.stroke_width.unwrap_or(weight.width()),
+        )
+        .dashed(look.dashed.then_some((8.0, 4.0))),
+    )];
+    nodes.extend(colored(text, look.text_color.as_ref()));
+    nodes
+}
+
+/// One of the physical diagram's figures, its name under it.
+fn draw_physical(
+    element: &LookElement,
+    figure: PhysicalFigure,
+    measure: &dyn MeasureText,
+    colors: &DiagramColors,
+    weight: LineWeight,
+) -> Vec<Node> {
+    let look = &element.look;
+    let Rect { x, y, width, .. } = element.rect;
+    let center_x = x + width / 2.0;
+    let text_width = width - PADDING_X * 2.0;
+    let border = border_of(element, colors);
+    let size = figure.size();
+    let name = wrap_text(&element.label, text_width, PHYSICAL_FIGURE_NAME, measure);
+    let name_top = y + size.height + FIGURE_NAME_GAP;
+    let detail = look
+        .detail_color
+        .clone()
+        .unwrap_or_else(|| "#000000".into());
+    // The shapes inside it in its border's colour; its text keeps the detail colour.
+    let mut children = physical_figure(figure, look.border_color.as_ref().unwrap_or(&detail));
+    children.extend(figure_text(figure, look.figure_text.as_ref(), &detail));
+    let mut nodes = vec![Node::group(
+        Some(Point::new(round2(center_x - size.width / 2.0), round2(y))),
+        Paint::fill_stroke(
+            look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
+            border.clone(),
+            weight.width(),
+        ),
+        children,
+    )];
+    // No background, so whatever is behind the name, such as its zone, shows through.
+    nodes.extend(colored(
+        text_lines(
+            &name,
+            center_x,
+            name_top,
+            PHYSICAL_FIGURE_NAME,
+            Anchor::Middle,
+        ),
+        look.text_color.as_ref(),
+    ));
+    nodes
+}
+
+/// An actor, a database, a storage, or a file, its name under it.
+fn draw_figure(
+    element: &LookElement,
+    measure: &dyn MeasureText,
+    colors: &DiagramColors,
+    weight: LineWeight,
+) -> Vec<Node> {
+    let look = &element.look;
+    let Rect { x, y, width, .. } = element.rect;
+    let center_x = x + width / 2.0;
+    let text_width = width - PADDING_X * 2.0;
+    let border = border_of(element, colors);
+    // The figure stays put and the name grows down, below the area when it takes two lines.
+    let name = wrap_text(&element.label, text_width, FIGURE_NAME, measure);
+    let top = component_figure_top(y, look.shape);
+    let mut nodes = vec![Node::group(
+        Some(Point::new(
+            round2(center_x - actor::WIDTH / 2.0),
+            round2(top),
+        )),
+        Paint::fill_stroke(
+            look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
+            border.clone(),
+            weight.width(),
+        ),
+        component_figure(look.shape, look.agent, look.group),
+    )];
+    nodes.extend(text_lines(
+        &name,
+        center_x,
+        top + actor::HEIGHT + FIGURE_NAME_GAP,
+        FIGURE_NAME,
+        Anchor::Middle,
+    ));
+    nodes
+}
+
+/// A box with a row for each of its attributes.
+fn draw_with_attributes(
+    element: &LookElement,
+    measure: &dyn MeasureText,
+    colors: &DiagramColors,
+    weight: LineWeight,
+) -> Vec<Node> {
+    let look = &element.look;
+    let border = border_of(element, colors);
+    let paint = Paint::fill_stroke(
+        look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
+        border.clone(),
+        weight.width(),
+    );
+    let (divider, text) =
+        crate::entity_attributes::draw_rows(element, &look.attributes, &border, measure);
+    let mut nodes = vec![Node::rect(element.rect, 6.0, paint), divider];
+    nodes.extend(colored(text, look.text_color.as_ref()));
+    nodes
+}
+
+/// A box or a cloud, with its name and any description inside it.
+fn draw_box(
+    element: &LookElement,
+    measure: &dyn MeasureText,
+    colors: &DiagramColors,
+    weight: LineWeight,
+) -> Vec<Node> {
+    let look = &element.look;
+    let Rect {
+        x,
+        y,
+        width,
+        height,
+    } = element.rect;
+    let center_x = x + width / 2.0;
+    let text_width = width - PADDING_X * 2.0;
+    let border = border_of(element, colors);
+    let cloud = look.shape == Shape::Cloud;
+    let inner = if cloud {
+        width * (1.0 - CLOUD_TEXT_INSET * 2.0)
+    } else {
+        text_width
+    };
+    // A name in its own size keeps the usual spacing between lines.
+    let name_style = match look.name_size {
+        Some(size) => TextStyle {
+            size,
+            line_height: (size * 1.5).round(),
+            ..NAME
+        },
+        None => NAME,
+    };
+    let name = wrap_text(&element.label, inner, name_style, measure);
+    let description_style = description_style(look.description_size);
+    let description = match element.description.as_deref() {
+        Some(d) if !d.is_empty() => wrap_text(
+            d,
+            inner,
+            if look.text_at_top {
+                description_style.with_max_lines(1)
+            } else {
+                description_style
+            },
+            measure,
+        ),
+        _ => Vec::new(),
+    };
+    let gap = if description.is_empty() {
+        0.0
+    } else {
+        DESCRIPTION_GAP
+    };
+    let content_height = name.len() as f64 * name_style.line_height
+        + gap
+        + description.len() as f64 * description_style.line_height;
+    let top = if look.text_at_top {
+        y + if cloud {
+            12.0 + height * CLOUD_DROP * 2.0
+        } else {
+            6.0
+        }
+    } else {
+        y + (height - content_height) / 2.0 + if cloud { height * CLOUD_DROP } else { 0.0 }
+    };
+    let paint = Paint::fill_stroke(
+        look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
+        border.clone(),
+        weight.width(),
+    );
+    let outline = if cloud {
+        Node::path(
+            cloud_path(r(x + 1.0, y + 1.0, width - 2.0, height - 2.0)),
+            paint,
+        )
+    } else {
+        Node::rect(element.rect, 6.0, paint)
+    };
+    let mut text = text_lines(&name, center_x, top, name_style, Anchor::Middle);
+    text.extend(text_lines(
+        &description,
+        center_x,
+        top + name.len() as f64 * name_style.line_height + gap,
+        description_style,
+        Anchor::Middle,
+    ));
+    let mut nodes = vec![outline];
+    nodes.extend(colored(text, look.text_color.as_ref()));
+    nodes
 }
 
 /// A container's description, such as a domain's, as it's drawn under its name in a container

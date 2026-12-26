@@ -10,9 +10,9 @@
 
 mod drawio;
 mod geometry;
+mod shapes;
 
 pub use drawio::{drawio_cells, drawio_label};
-use geometry::shoulder_corners;
 pub use geometry::{
     PIPE_RX, curved_edge_point, folder_tab_width, hexagon_edge_point, hexagon_point,
     person_top_point, pipe_edge_point, pipe_rx,
@@ -24,6 +24,7 @@ use crate::look::{CORNER_NAME, DESCRIPTION, LookElement, NAME, PADDING_X, text_l
 use crate::model::LineWeight;
 use crate::scene::{Anchor, Node, Paint};
 use crate::text::{MeasureText, TextStyle, Weight, wrap_text};
+use shapes::Pen;
 
 /// What a C4 element is drawn as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -264,13 +265,6 @@ pub fn draw(
     weight: LineWeight,
 ) -> Vec<Node> {
     let rect = element.rect;
-    let Rect {
-        x,
-        y,
-        width,
-        height,
-    } = rect;
-    let (right, bottom) = (rect.right(), rect.bottom());
     let look = &element.look;
     let border = look
         .border_color
@@ -284,370 +278,15 @@ pub fn draw(
         }
     });
     let line = weight.width();
-    let paint = Paint::fill_stroke(fill.clone(), border.clone(), line);
     let icon = look.icon.as_deref();
-    let mut nodes = match shape {
-        // With an icon, a person's or a robot's circle is left empty for it.
-        C4Shape::Person | C4Shape::Robot if icon.is_some() => {
-            let r = PERSON_CIRCLE_RADIUS;
-            let center = Point::new(round2(x + width / 2.0), round2(y));
-            vec![
-                Node::rect(rect, CORNER_RADIUS, paint.clone()),
-                Node::Circle {
-                    center,
-                    r,
-                    paint: Paint::fill_stroke("#ffffff", border.clone(), line),
-                },
-            ]
-        }
-        // As a person, but with the bot in the circle: a square head with an antenna, above a
-        // box body, which the circle crops as it does a person's shoulders.
-        C4Shape::Robot => robot_nodes(rect, &fill, &border, line),
-        C4Shape::Square => vec![Node::rect(rect, 0.0, paint)],
-        C4Shape::Ellipse => vec![Node::Ellipse {
-            center: rect.center(),
-            rx: width / 2.0,
-            ry: height / 2.0,
-            paint,
-        }],
-        C4Shape::Circle => vec![Node::Circle {
-            center: rect.center(),
-            r: width.min(height) / 2.0,
-            paint,
-        }],
-        C4Shape::Diamond => {
-            let (cx, cy) = (x + width / 2.0, y + height / 2.0);
-            vec![Node::path(
-                format!(
-                    "M{} {}L{} {}L{} {}L{} {}Z",
-                    f(cx),
-                    f(y),
-                    f(right),
-                    f(cy),
-                    f(cx),
-                    f(bottom),
-                    f(x),
-                    f(cy)
-                ),
-                paint,
-            )]
-        }
-        // A window's bar, with three dots; a shell has a prompt under it.
-        C4Shape::Window | C4Shape::Shell => {
-            let r = CORNER_RADIUS;
-            let bar = format!(
-                "M{} {}A{r} {r} 0 0 1 {} {}H{}A{r} {r} 0 0 1 {} {}V{}H{}Z",
-                f(x),
-                f(y + r),
-                f(x + r),
-                f(y),
-                f(right - r),
-                f(right),
-                f(y + r),
-                f(y + BROWSER_BAR),
-                f(x)
-            );
-            let middle = y + BROWSER_BAR / 2.0;
-            let mut nodes = vec![
-                Node::rect(rect, r, paint),
-                Node::path(
-                    bar,
-                    Paint::fill_stroke(border.clone(), border.clone(), line),
-                ),
-            ];
-            nodes.extend([10.0, 20.0, 30.0].map(|dx| Node::Circle {
-                center: Point::new(x + dx, middle),
-                r: 3.5,
-                paint: Paint::fill("#ffffff"),
-            }));
-            if shape == C4Shape::Shell {
-                let top = y + BROWSER_BAR;
-                nodes.push(Node::path(
-                    format!(
-                        "M{} {}L{} {}L{} {}M{} {}H{}",
-                        f(x + 12.0),
-                        f(top + 10.0),
-                        f(x + 22.0),
-                        f(top + 16.0),
-                        f(x + 12.0),
-                        f(top + 22.0),
-                        f(x + 25.0),
-                        f(top + 23.0),
-                        f(x + 37.0)
-                    ),
-                    Paint {
-                        fill: Some("none".into()),
-                        ..Paint::stroke(border.clone(), 2.5)
-                    },
-                ));
-            }
-            nodes
-        }
-        // A frame in the border colour round a screen in the fill, and a button at one end.
-        C4Shape::MobilePortrait | C4Shape::MobileLandscape => {
-            let upright = shape == C4Shape::MobilePortrait;
-            let (side_x, side_y) = if upright {
-                (MOBILE_FRAME_SIDE, MOBILE_FRAME_END)
-            } else {
-                (MOBILE_FRAME_END, MOBILE_FRAME_SIDE)
-            };
-            let screen = Rect::new(
-                x + side_x,
-                y + side_y,
-                (width - side_x * 2.0).max(0.0),
-                (height - side_y * 2.0).max(0.0),
-            );
-            let button = if upright {
-                Point::new(x + width / 2.0, bottom - MOBILE_FRAME_END / 2.0)
-            } else {
-                Point::new(right - MOBILE_FRAME_END / 2.0, y + height / 2.0)
-            };
-            vec![
-                Node::rect(
-                    rect,
-                    MOBILE_CORNER,
-                    Paint::fill_stroke(border.clone(), border.clone(), line),
-                ),
-                Node::rect(screen, 3.0, Paint::fill(fill.clone())),
-                Node::Circle {
-                    center: button,
-                    r: 5.0,
-                    paint: Paint::fill(fill.clone()),
-                },
-            ]
-        }
-        // A box, and a white circle centred on its top edge holding the head and the
-        // shoulders, in the person's colour, which the circle crops: their bottom has no line of
-        // its own.
-        C4Shape::Person => {
-            let r = PERSON_CIRCLE_RADIUS;
-            let center = Point::new(round2(x + width / 2.0), round2(y));
-            let figure_top = y - r + PERSON_FIGURE_TOP;
-            let (left, right) = shoulder_corners(center);
-            let shoulders = actor::WIDTH / 2.0 - 4.0;
-            let arc = format!(
-                "M{} {} A{s} {s} 0 0 1 {} {}",
-                f(left.x),
-                f(left.y),
-                f(right.x),
-                f(right.y),
-                s = f(shoulders),
-            );
-            vec![
-                Node::rect(rect, CORNER_RADIUS, paint.clone()),
-                Node::Circle {
-                    center,
-                    r,
-                    paint: Paint::fill("#ffffff"),
-                },
-                Node::Circle {
-                    center: Point::new(center.x, round2(figure_top + actor::HEAD_CENTER.y)),
-                    r: actor::HEAD_RADIUS,
-                    paint,
-                },
-                Node::path(
-                    format!(
-                        "{arc} A{r} {r} 0 0 1 {} {} Z",
-                        f(left.x),
-                        f(left.y),
-                        r = f(r)
-                    ),
-                    Paint::fill(fill.clone()),
-                ),
-                Node::path(arc, Paint::fill_stroke("none", border.clone(), line)),
-                Node::Circle {
-                    center,
-                    r,
-                    paint: Paint::fill_stroke("none", border.clone(), line),
-                },
-            ]
-        }
-        C4Shape::Box | C4Shape::Boundary => {
-            vec![Node::rect(rect, CORNER_RADIUS, paint)]
-        }
-        C4Shape::Component => {
-            let mut nodes = vec![Node::rect(rect, CORNER_RADIUS, paint.clone())];
-            nodes.extend(COMPONENT_TAB_TOPS.iter().map(|top| {
-                Node::rect(
-                    Rect::new(
-                        x - COMPONENT_TAB_WIDTH / 2.0,
-                        y + top,
-                        COMPONENT_TAB_WIDTH,
-                        COMPONENT_TAB_HEIGHT,
-                    ),
-                    2.0,
-                    paint.clone(),
-                )
-            }));
-            nodes
-        }
-        C4Shape::Browser => {
-            let r = CORNER_RADIUS;
-            let bar = format!(
-                "M{} {}A{r} {r} 0 0 1 {} {}H{}A{r} {r} 0 0 1 {} {}V{}H{}Z",
-                f(x),
-                f(y + r),
-                f(x + r),
-                f(y),
-                f(right - r),
-                f(right),
-                f(y + r),
-                f(y + BROWSER_BAR),
-                f(x)
-            );
-            let middle = y + BROWSER_BAR / 2.0;
-            let mut nodes = vec![
-                Node::rect(rect, r, paint),
-                Node::path(
-                    bar,
-                    Paint::fill_stroke(border.clone(), border.clone(), line),
-                ),
-            ];
-            let white = Paint::fill("#ffffff");
-            nodes.extend([10.0, 20.0, 30.0].map(|dx| Node::Circle {
-                center: Point::new(x + dx, middle),
-                r: 3.5,
-                paint: white.clone(),
-            }));
-            if width > 60.0 {
-                nodes.push(Node::rect(
-                    Rect::new(x + 40.0, middle - 4.5, width - 48.0, 9.0),
-                    4.5,
-                    white,
-                ));
-            }
-            nodes
-        }
-        C4Shape::Folder => {
-            let tab = folder_tab_width(width);
-            vec![
-                Node::rect(
-                    Rect::new(x, y, tab, FOLDER_TAB_HEIGHT + 6.0),
-                    3.0,
-                    paint.clone(),
-                ),
-                Node::rect(
-                    Rect::new(x, y + FOLDER_TAB_HEIGHT, width, height - FOLDER_TAB_HEIGHT),
-                    3.0,
-                    paint,
-                ),
-            ]
-        }
-        C4Shape::Terminal => {
-            let prompt = format!(
-                "M{} {}L{} {}L{} {}M{} {}H{}",
-                f(x + 12.0),
-                f(y + 10.0),
-                f(x + 22.0),
-                f(y + 16.0),
-                f(x + 12.0),
-                f(y + 22.0),
-                f(x + 25.0),
-                f(y + 23.0),
-                f(x + 37.0)
-            );
-            vec![
-                Node::rect(rect, CORNER_RADIUS, paint),
-                Node::path(
-                    prompt,
-                    Paint {
-                        fill: Some("none".into()),
-                        ..Paint::stroke(border.clone(), 2.5)
-                    },
-                ),
-            ]
-        }
-        C4Shape::Cylinder => {
-            let (rx, ry) = (width / 2.0, CYLINDER_RY);
-            let side = format!(
-                "M{} {}V{}A{} {} 0 0 0 {} {}V{}",
-                f(x),
-                f(y + ry),
-                f(bottom - ry),
-                f(rx),
-                f(ry),
-                f(right),
-                f(bottom - ry),
-                f(y + ry)
-            );
-            vec![
-                Node::path(side, paint.clone()),
-                Node::Ellipse {
-                    center: Point::new(x + rx, y + ry),
-                    rx,
-                    ry,
-                    paint,
-                },
-            ]
-        }
-        C4Shape::Pipe => {
-            let (rx, ry) = (pipe_rx(rect), height / 2.0);
-            let body = format!(
-                "M{} {}H{}A{} {} 0 0 1 {} {}H{}Z",
-                f(x + rx),
-                f(y),
-                f(right - rx),
-                f(rx),
-                f(ry),
-                f(right - rx),
-                f(bottom),
-                f(x + rx)
-            );
-            vec![
-                Node::path(body, paint.clone()),
-                Node::Ellipse {
-                    center: Point::new(x + rx, y + ry),
-                    rx,
-                    ry,
-                    paint,
-                },
-            ]
-        }
-        C4Shape::Hexagon => {
-            let inset = hexagon_point(rect);
-            let middle = y + height / 2.0;
-            let outline = format!(
-                "M{} {}L{} {}H{}L{} {}L{} {}H{}Z",
-                f(x),
-                f(middle),
-                f(x + inset),
-                f(y),
-                f(right - inset),
-                f(right),
-                f(middle),
-                f(right - inset),
-                f(bottom),
-                f(x + inset)
-            );
-            vec![Node::path(outline, paint)]
-        }
-        C4Shape::Bucket => {
-            let (rx, ry) = (width / 2.0, CYLINDER_RY);
-            let taper = width * BUCKET_TAPER;
-            let side = format!(
-                "M{} {}L{} {}A{} {} 0 0 0 {} {}L{} {}Z",
-                f(x),
-                f(y + ry),
-                f(x + taper),
-                f(bottom - BUCKET_BOTTOM_RY),
-                f(rx - taper),
-                f(BUCKET_BOTTOM_RY),
-                f(right - taper),
-                f(bottom - BUCKET_BOTTOM_RY),
-                f(right),
-                f(y + ry)
-            );
-            vec![
-                Node::path(side, paint.clone()),
-                Node::Ellipse {
-                    center: Point::new(x + rx, y + ry),
-                    rx,
-                    ry,
-                    paint,
-                },
-            ]
-        }
+    let pen = Pen {
+        rect,
+        fill,
+        border,
+        line,
     };
+    let mut nodes = shapes::outline(shape, &pen, icon.is_some());
+    let border = pen.border;
     // Only the outline is dashed or dotted: details drawn in the border colour, such as a
     // browser's bar, stay whole.
     if let Some(dash) = border_dash(look, line) {
@@ -657,8 +296,8 @@ pub fn draw(
     let text = if shape == C4Shape::Boundary {
         let text = corner_text(element, measure);
         let name = scaled(CORNER_NAME, scale);
-        let top = bottom - BOUNDARY_TEXT_BOTTOM - text.height(name);
-        text.nodes(x + PADDING_X, top, name, Anchor::Start)
+        let top = rect.bottom() - BOUNDARY_TEXT_BOTTOM - text.height(name);
+        text.nodes(rect.x + PADDING_X, top, name, Anchor::Start)
     } else {
         let name = scaled(NAME, scale);
         let area = shape.text_area_with_icon(rect, icon.is_some());
@@ -725,82 +364,6 @@ fn dash_outline(nodes: &mut [Node], border: &str, line: f64, dash: (f64, f64)) {
             paint.dash = Some(dash);
         }
     }
-}
-
-/// A robot: a person's box and circle, with the bot's head, antenna, and body in the circle
-/// in place of the head and shoulders, the body cropped by the circle.
-fn robot_nodes(rect: Rect, fill: &str, border: &str, line: f64) -> Vec<Node> {
-    let Rect { x, y, width, .. } = rect;
-    let r = PERSON_CIRCLE_RADIUS;
-    let center = Point::new(round2(x + width / 2.0), round2(y));
-    let origin = Point::new(center.x - actor::WIDTH / 2.0, y - r + PERSON_FIGURE_TOP);
-    let paint = Paint::fill_stroke(fill.to_owned(), border.to_owned(), line);
-    let outline = Paint::fill_stroke("none", border.to_owned(), line);
-    let body = actor::BOT_BODY;
-    let (left, right) = (origin.x + body.x, origin.x + body.right());
-    let top = origin.y + body.y;
-    let c = actor::BOT_CORNER;
-    // Where the body's sides meet the circle.
-    let side = round2(center.y + (r * r - (body.width / 2.0).powi(2)).max(0.0).sqrt());
-    let edge = format!(
-        "M{} {}V{}A{c} {c} 0 0 1 {} {}H{}A{c} {c} 0 0 1 {} {}V{}",
-        f(left),
-        f(side),
-        f(top + c),
-        f(left + c),
-        f(top),
-        f(right - c),
-        f(right),
-        f(top + c),
-        f(side),
-        c = f(c),
-    );
-    let head = actor::BOT_HEAD;
-    vec![
-        Node::rect(rect, CORNER_RADIUS, paint.clone()),
-        Node::Circle {
-            center,
-            r,
-            paint: Paint::fill("#ffffff"),
-        },
-        Node::rect(
-            Rect::new(
-                origin.x + head.x,
-                origin.y + head.y,
-                head.width,
-                head.height,
-            ),
-            actor::BOT_CORNER,
-            paint.clone(),
-        ),
-        Node::path(
-            format!(
-                "M{} {}V{}",
-                f(origin.x + actor::ANTENNA_X),
-                f(origin.y + actor::ANTENNA_Y1),
-                f(origin.y + actor::ANTENNA_Y2)
-            ),
-            outline.clone(),
-        ),
-        Node::Circle {
-            center: Point::new(
-                round2(origin.x + actor::ANTENNA_X),
-                round2(origin.y + actor::ANTENNA_TIP_Y),
-            ),
-            r: actor::ANTENNA_TIP_RADIUS,
-            paint,
-        },
-        Node::path(
-            format!("{edge}A{r} {r} 0 0 1 {} {}Z", f(left), f(side), r = f(r)),
-            Paint::fill(fill.to_owned()),
-        ),
-        Node::path(edge, outline.clone()),
-        Node::Circle {
-            center,
-            r,
-            paint: outline,
-        },
-    ]
 }
 
 #[cfg(test)]

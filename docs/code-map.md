@@ -12,7 +12,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | A diagram-level field (e.g. `compact`, `showDomainLetters`) | `hiero-core/src/model/diagram_type_id.rs` (`diagram_field_specs` / `diagram_fields`), `hiero-core/src/stored.rs` (`flag` / `set_flag`), `hiero-registry/src/lib.rs` (`TypeOps::apply_fields`), and `hiero-mcp/src/server/diagrams.rs` |
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl; shared arrow-routing boilerplate uses `hiero_core::arrow_route_methods!`) |
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, crow's feet in `hiero-core/src/crows_foot.rs`, and C4, flowchart, ArchiMate, and database table shapes in `hiero-core/src/{c4,flowchart,archimate,table}.rs` |
-| A type's draw.io export | `diagrams/hiero-<type>/src/drawio.rs`, the shared writer `hiero-core/src/export/drawio.rs` (`drawio/{cells,legend}.rs`) |
+| A type's draw.io export | `diagrams/hiero-<type>/src/drawio.rs`, the shared writer `hiero-core/src/export/drawio.rs` (`drawio/{cells,legend}.rs`; `cells/`: `elements.rs`, `arrows.rs`, and `on_line.rs`, what's on an arrow's line) |
 | A new diagram type | `python3 -I scripts/new-type.py <id> <Type> "<Label>"`: makes a crate in `diagrams/` that builds, lists it everywhere a type is listed, and says what's left. The build fails where a type is missing |
 | An MCP tool | `hiero-mcp/src/server/` (`diagrams.rs`, `versions.rs`, `import.rs`, `structurizr.rs`, `c4_model.rs`, each with its tools' params; shared helpers in `server.rs`); the edits it applies in `hiero-registry/src/edit.rs` (`EditOp`; each edit is a struct with a method of the same name, in `edit/{elements,arrows}.rs`), or for a C4 model `c4_model_edit.rs` (`c4_model_edit/`); then `UPDATE_TOOLS=1 cargo test -p hiero-mcp --test tools` |
 | A UI test for a type | `hiero-editor/src/testing.rs` (`Window<T>`), with `hiero-editor = { workspace = true, features = ["testing"] }` in its dev-dependencies |
@@ -50,7 +50,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `export/svg.rs` writes it.
 - `look.rs` (`look/{types,elements,figures,arrows}.rs`): boxes, names, descriptions, link
   marks, and badges. `archimate.rs` (`archimate/{symbols,icons,drawio}.rs`), `c4.rs`
-  (`c4/{geometry,drawio}.rs`), `flowchart.rs`, `table.rs`, `crows_foot.rs`: notation shapes. `text.rs`: measuring text with
+  (`c4/{geometry,shapes,drawio}.rs`), `flowchart.rs`, `table.rs`, `crows_foot.rs`: notation shapes. `text.rs`: measuring text with
   the bundled Inter font. `dark.rs`: recolouring for the dark canvas. `legend.rs`: the legend.
 - `perspectives.rs`, `tags.rs`, `entity_attributes.rs`, `highlight.rs`, `props_doc.rs`: shared
   models and macros.
@@ -69,7 +69,8 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   - `perspective.rs`: badges and the fade (`marks_of`, `paint_perspective`).
   - `inline.rs`: text typed on the canvas.
   - `tags.rs` (`tags/{scenes,drawing,panel}.rs`): tags and scenes.
-- `paint.rs`: painting a scene with egui (`paint_scene_hiding`), with cached tessellation.
+- `paint.rs`: painting a scene with egui (`paint_scene_hiding`), with cached tessellation; each
+  kind of node is in `paint/nodes.rs`.
   `view.rs`: zoom and scroll. `theme.rs` (`theme/widgets.rs`), `widgets.rs` (`widgets/{icon_field,perspectives_field}.rs`):
   colours and form fields.
 

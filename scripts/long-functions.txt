@@ -18,17 +18,11 @@ crates/hiero-core/src/archimate/icons.rs parts
 crates/hiero-core/src/archimate/symbols.rs symbol_parts
 crates/hiero-core/src/auto_layout.rs lay_out_group
 crates/hiero-core/src/auto_layout/layers.rs order_layers
-crates/hiero-core/src/c4.rs draw
-crates/hiero-core/src/c4/drawio.rs drawio_cells
 crates/hiero-core/src/engine/layout.rs lay_out
-crates/hiero-core/src/export/drawio/cells.rs arrow_cells
-crates/hiero-core/src/export/drawio/cells.rs arrow_children
-crates/hiero-core/src/export/drawio/cells.rs element_cell
 crates/hiero-core/src/export/drawio/legend.rs cells
 crates/hiero-core/src/export/svg.rs write_node
 crates/hiero-core/src/file_check/fields.rs field
 crates/hiero-core/src/look/arrows.rs draw_arrows
-crates/hiero-core/src/look/elements.rs draw_element
 crates/hiero-core/src/routing.rs route_connections_centred
 crates/hiero-editor/src/editor/canvas.rs canvas_ui
 crates/hiero-editor/src/editor/canvas.rs paint_overlays
@@ -38,7 +32,6 @@ crates/hiero-editor/src/editor/palette_panel.rs palette_ui
 crates/hiero-editor/src/editor/pointer.rs press
 crates/hiero-editor/src/editor/properties.rs properties_body
 crates/hiero-editor/src/editor/tags/panel.rs tag_list_ui
-crates/hiero-editor/src/paint.rs paint_node
 crates/hiero-editor/src/theme/widgets.rs outlined_button_with
 crates/hiero-editor/src/widgets/perspectives_field.rs perspectives_field
 crates/hiero-registry/src/archimate_xml.rs build_diagram
