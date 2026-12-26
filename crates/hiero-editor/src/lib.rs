@@ -3,6 +3,7 @@
 //! plugs in through [`DiagramView`].
 
 pub mod attributes_field;
+pub mod canvas_names;
 pub mod editor;
 pub mod fonts;
 pub mod formatting;

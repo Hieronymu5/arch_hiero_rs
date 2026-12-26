@@ -47,8 +47,8 @@ The app reads these environment variables (see `crates/hiero-app/src/devtools.rs
   `sub diagrams` in place of `1` opens it on that tab.
 - `ARCH_HIERO_MODEL_TAB=views|properties|dsl|json|styles|snapshots`: for an open C4 model, show that tab; for an open
   sequence diagram, `diagram` or `dsl`.
-- `ARCH_HIERO_CLICKS=x,y;x,y`: click at those points (from the window's top left) once the app has settled, one after another, before the screenshot; `x,y>x2,y2` drags from one point to the other. A click that isn't a point names a widget by its label, such as `Perspective;Crate`, and clicks its middle once it shows (an exact label first, else the smallest that starts with it). Prefer names: points move when the toolbar changes.
-- `ARCH_HIERO_LABELS=<file>`: once the clicks are made, write each labelled widget's label and middle there, to find what a click can name.
+- `ARCH_HIERO_CLICKS=x,y;x,y`: click at those points (from the window's top left) once the app has settled, one after another, before the screenshot; `x,y>x2,y2` drags from one point to the other. A click that isn't a point names a widget by its label, such as `Perspective;Crate`, and clicks its middle once it shows (an exact label first, else the smallest that starts with it). An element's name or an arrow's text on the canvas works too; `canvas:customer` looks only there, for when a widget has the same label. Prefer names: points move when the toolbar changes.
+- `ARCH_HIERO_LABELS=<file>`: once the clicks are made, write each labelled widget's label and middle there, and what's on the canvas as `canvas:<name>`, to find what a click can name.
 - `ARCH_HIERO_SCREENSHOT=<file.png>` (with optional `ARCH_HIERO_SCREENSHOT_AFTER=<seconds>`): save a screenshot of the window and quit. Look at it.
 
 `cargo run -p hiero-mcp --example agent_edit -- <db> <diagram name>` edits a diagram from another process, to check the app's live reload.

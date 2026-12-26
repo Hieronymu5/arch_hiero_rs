@@ -164,6 +164,23 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
+    /// Each element's name and arrow's text, and where on screen to click it.
+    fn names_on_canvas(&self, xf: &Transform) -> Vec<(String, egui::Rect)> {
+        let layout = self.eng.layout();
+        let elements = layout.iter().map(|e| {
+            let spot = crate::canvas_names::element_spot(xf.rect(e.rect));
+            (e.el.label.clone(), spot)
+        });
+        let texts =
+            T::arrow_texts(&self.eng, layout)
+                .into_iter()
+                .filter_map(|(id, field, rect)| {
+                    let text = T::arrow_text(&self.eng.connection(&id)?.props, field);
+                    Some((text, xf.rect(rect)))
+                });
+        elements.chain(texts).collect()
+    }
+
     pub(super) fn canvas_ui(&mut self, ui: &mut Ui, rect: egui::Rect) {
         let id = self.salt.with("canvas");
         let response = ui.interact(rect, id, Sense::click_and_drag());
@@ -339,6 +356,7 @@ impl<T: DiagramView> Editor<T> {
 
         // Paint the diagram.
         let xf = self.view.transform(rect);
+        crate::canvas_names::note(ui.ctx(), rect, || self.names_on_canvas(&xf));
         let dragging = !matches!(
             self.drag,
             Drag::None | Drag::Pan { .. } | Drag::Select { .. }

@@ -8,7 +8,8 @@
 #     -o <name>     open this diagram ("A > B" opens each in turn)
 #     -e            edit it (the default is to view it)
 #     -c <clicks>   clicks, as ARCH_HIERO_CLICKS: points or widget labels, `;` between them,
-#                   such as "Perspective;Crate"
+#                   such as "Perspective;Crate". An element or arrow on the canvas goes by its
+#                   name, or "canvas:<name>" when a widget has the same one
 #     -w <state>    window: maximized (the default), windowed, or fullscreen
 #     -t <theme>    light or dark
 #     -a <seconds>  wait this long before the screenshot (default 1)

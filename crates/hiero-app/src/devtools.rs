@@ -29,9 +29,10 @@
 //!   drags from the first point to the second. A click that isn't a point, such as
 //!   `Perspective;Crate`, clicks the middle of the widget with that label (case ignored; the
 //!   smallest one whose label starts with it when none is named so), waiting up to 5 seconds
-//!   for it to show.
-//! - `ARCH_HIERO_LABELS`: a file to write each labelled widget's label and place to, once the
-//!   clicks are made, for finding what `ARCH_HIERO_CLICKS` can name.
+//!   for it to show. An element's name or an arrow's text on the canvas works too, when no
+//!   widget has it; `canvas:` before it looks only there.
+//! - `ARCH_HIERO_LABELS`: a file to write each labelled widget's label and place to, then what's
+//!   on the canvas, with `canvas:` before its name, once the clicks are made, for finding what `ARCH_HIERO_CLICKS` can name.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -297,6 +298,9 @@ impl DevTools {
     pub fn after_ui(&mut self, ctx: &egui::Context) {
         if self.labels.is_some() || self.clicks.iter().any(Gesture::is_named) {
             self.widgets = labelled_widgets(ctx);
+            let names = hiero_editor::canvas_names::take(ctx).into_iter();
+            self.widgets
+                .extend(names.map(|(name, at)| (format!("{CANVAS}{name}"), at)));
         }
     }
 
@@ -323,24 +327,30 @@ impl DevTools {
                 .filter(|(l, _)| l.to_lowercase() == name)
                 .collect(),
         );
-        let found = exact.or_else(|| {
+        let starting = |name: &str| {
             smallest(
                 list.iter()
-                    .filter(|(l, _)| l.to_lowercase().starts_with(&name))
+                    .filter(|(l, _)| l.to_lowercase().starts_with(name))
                     .collect(),
             )
-        });
+        };
+        let found = exact
+            .or_else(|| starting(&name))
+            .or_else(|| starting(&format!("{CANVAS}{name}")));
         if let Some(at) = found {
             self.clicks[0] = Gesture::At(at, at);
             self.looking_since = None;
         } else if self.frame - since > 300 {
-            eprintln!("ARCH_HIERO_CLICKS: no widget is labelled “{name}”");
+            eprintln!("ARCH_HIERO_CLICKS: nothing is labelled “{name}”");
             self.clicks.remove(0);
             self.looking_since = None;
         }
         ctx.request_repaint();
     }
 }
+
+/// What's before the name of something on the canvas, in the list of labels and in a click.
+const CANVAS: &str = "canvas:";
 
 /// A click or drag `ARCH_HIERO_CLICKS` asks for.
 #[derive(Debug, Clone, PartialEq)]
