@@ -4,6 +4,76 @@
   "type": "conceptual",
   "description": "The Rust desktop app and its MCP server: who uses them, the modules in layers, the main types, and what is stored. Each module, entity, and the database opens a diagram of its own.",
   "lineWeight": "medium",
+  "tags": [
+    {
+      "id": "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+      "name": "Draw and link diagrams"
+    },
+    {
+      "id": "d6209308-a67e-4780-827e-0e5231c97ab3",
+      "name": "Play scenes"
+    },
+    {
+      "id": "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+      "name": "Restore versions"
+    },
+    {
+      "id": "041d3a74-0264-4521-84c1-3a12f6f85d33",
+      "name": "Import workspaces"
+    },
+    {
+      "id": "3372934a-5f85-44ba-b2e5-435109aef839",
+      "name": "Build through MCP"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "eb8f20cf-3e84-4557-a7b8-abc936d8e598",
+      "name": "Draw and link diagrams",
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921"
+      ]
+    },
+    {
+      "id": "f6859c60-fa02-44b0-a9bd-0e6597bb0437",
+      "name": "Play scenes",
+      "tags": [
+        "d6209308-a67e-4780-827e-0e5231c97ab3"
+      ]
+    },
+    {
+      "id": "f41c5d16-74c7-4d1c-9ac2-da45dff9d60d",
+      "name": "Restore versions",
+      "tags": [
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4"
+      ]
+    },
+    {
+      "id": "04fd82ac-58d7-4fd1-8fe0-bfc7575c361f",
+      "name": "Import workspaces",
+      "tags": [
+        "041d3a74-0264-4521-84c1-3a12f6f85d33"
+      ]
+    },
+    {
+      "id": "bb815ebb-4fdd-40bb-b438-eee554369709",
+      "name": "Build through MCP",
+      "tags": [
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
+    },
+    {
+      "id": "bdc690ca-5a9e-4700-8c78-1fca9fff3e8e",
+      "name": "Whole application",
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
+    }
+  ],
   "elements": [
     {
       "description": "Draw, link, and export architecture diagrams, by hand or with an agent",
@@ -46,14 +116,20 @@
       "kind": "actor",
       "label": "Architect",
       "x": 140,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921"
+      ]
     },
     {
       "id": "fb92c883-0727-45b5-a6ae-7b893f13248e",
       "kind": "actor",
       "label": "Presenter",
       "x": 420,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "d6209308-a67e-4780-827e-0e5231c97ab3"
+      ]
     },
     {
       "group": true,
@@ -61,14 +137,20 @@
       "kind": "actor",
       "label": "Reviewer",
       "x": 640,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4"
+      ]
     },
     {
       "id": "f2946d10-e3bb-4dd1-b04b-a35e9eed3066",
       "kind": "actor",
       "label": "C4 Modeler",
       "x": 840,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "041d3a74-0264-4521-84c1-3a12f6f85d33"
+      ]
     },
     {
       "agent": true,
@@ -76,7 +158,10 @@
       "kind": "actor",
       "label": "AI Agent",
       "x": 1130,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "Pages, settings, saving, and exports",
@@ -126,7 +211,13 @@
       "subDiagramId": "d8530647-3b1a-4a0e-b5b7-594baee51165",
       "width": 620,
       "x": 60,
-      "y": 280
+      "y": 280,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33"
+      ]
     },
     {
       "description": "Browse and edit a whole C4 model",
@@ -176,7 +267,10 @@
       "subDiagramId": "ba3c7169-b046-47d3-818b-2ee78d54c7c5",
       "width": 300,
       "x": 700,
-      "y": 280
+      "y": 280,
+      "tags": [
+        "041d3a74-0264-4521-84c1-3a12f6f85d33"
+      ]
     },
     {
       "description": "Rules, look, and panels of each type",
@@ -226,7 +320,13 @@
       "subDiagramId": "72a7d698-8f7a-4d84-8105-a899b4b85715",
       "width": 300,
       "x": 60,
-      "y": 390
+      "y": 390,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "One table of types, and agents’ edits",
@@ -276,7 +376,12 @@
       "subDiagramId": "4bb562ae-6864-47c1-9597-2ecc5e4046d1",
       "width": 300,
       "x": 380,
-      "y": 390
+      "y": 390,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "Canvas, selection, panels, and painting",
@@ -326,7 +431,11 @@
       "subDiagramId": "2de29838-c9d0-48a3-bbc9-d6c6c14ffad7",
       "width": 300,
       "x": 700,
-      "y": 390
+      "y": 390,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3"
+      ]
     },
     {
       "description": "Edits, layout, tags, and undo",
@@ -376,7 +485,14 @@
       "subDiagramId": "06b03b81-d775-4610-9cac-116569672fae",
       "width": 300,
       "x": 60,
-      "y": 500
+      "y": 500,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "Scenes, shapes, arrows, and text",
@@ -426,7 +542,13 @@
       "subDiagramId": "240790c5-af59-459a-ab87-bb0c5c997233",
       "width": 300,
       "x": 380,
-      "y": 500
+      "y": 500,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "Check, read, and write diagram files",
@@ -476,7 +598,14 @@
       "subDiagramId": "1ab5b6b6-71a5-4633-a6c5-b1e040391410",
       "width": 300,
       "x": 700,
-      "y": 500
+      "y": 500,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "Tools for agents to build diagrams",
@@ -526,7 +655,10 @@
       "subDiagramId": "3fa272d8-955b-4b6a-841d-073949751983",
       "width": 300,
       "x": 1040,
-      "y": 280
+      "y": 280,
+      "tags": [
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "Read, edit, and write C4 workspaces",
@@ -576,7 +708,11 @@
       "subDiagramId": "c2039b2a-760b-4409-998c-6d78be91231b",
       "width": 300,
       "x": 1040,
-      "y": 390
+      "y": 390,
+      "tags": [
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "description": "Diagrams, versions, and history in SQLite",
@@ -626,7 +762,14 @@
       "subDiagramId": "ed5dd9dc-3635-4ea6-88e3-631f0905e841",
       "width": 300,
       "x": 1040,
-      "y": 500
+      "y": 500,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "attributes": [
@@ -689,7 +832,14 @@
       "subDiagramId": "1f552eb2-e240-4135-9134-beb506ad0135",
       "width": 140,
       "x": 60,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "attributes": [
@@ -769,7 +919,13 @@
       "subDiagramId": "7932bd25-f65e-4617-8763-719c396f1353",
       "width": 140,
       "x": 220,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "attributes": [
@@ -819,7 +975,13 @@
       "subDiagramId": "1182c8f7-0c59-448f-8ae9-71c0aef9c29c",
       "width": 140,
       "x": 380,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "attributes": [
@@ -869,7 +1031,12 @@
       "subDiagramId": "741d626f-3885-4be0-9e04-c5c3cf96aa8f",
       "width": 140,
       "x": 540,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "attributes": [
@@ -913,7 +1080,12 @@
       "subDiagramId": "2ce6639b-22de-4a9c-8b71-15a6f207da2c",
       "width": 140,
       "x": 700,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "attributes": [
@@ -978,7 +1150,11 @@
       "subDiagramId": "2fae2af2-5b1d-4a34-b885-3fa22b6fd19f",
       "width": 140,
       "x": 860,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "componentType": "database",
@@ -1006,7 +1182,14 @@
       ],
       "subDiagramId": "0b602d4e-fdb1-4b7e-8dcc-dbaa73a86819",
       "x": 1050,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3",
+        "250343a0-e9a3-4b1a-9a68-2374bbe1fdc4",
+        "041d3a74-0264-4521-84c1-3a12f6f85d33",
+        "3372934a-5f85-44ba-b2e5-435109aef839"
+      ]
     },
     {
       "componentType": "storage",
@@ -1033,7 +1216,11 @@
         }
       ],
       "x": 1210,
-      "y": 660
+      "y": 660,
+      "tags": [
+        "b22f21fb-1f9b-4d66-822c-0d12e6fd0921",
+        "d6209308-a67e-4780-827e-0e5231c97ab3"
+      ]
     }
   ],
   "connections": [
@@ -1053,7 +1240,7 @@
     },
     {
       "id": "b3f8cdc5-20c3-4620-96c3-87563196965e",
-      "label": "Compare versions",
+      "label": "Restore versions",
       "mode": "manual",
       "sourceId": "c28f2eca-0ef7-4f8e-afeb-adb77231fb69",
       "targetId": "dc1bb3f2-e09d-44ff-a270-a758d28d906d"
@@ -1073,5 +1260,5 @@
     }
   ],
   "createdAt": "2026-12-26T20:44:22.902Z",
-  "updatedAt": "2026-12-26T20:44:22.951Z"
+  "updatedAt": "2026-12-27T20:57:04.773Z"
 }

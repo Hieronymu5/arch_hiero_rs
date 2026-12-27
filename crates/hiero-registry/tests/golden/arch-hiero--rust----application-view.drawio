@@ -92,7 +92,7 @@
 <mxPoint x="6" y="3" as="offset" />
 </mxGeometry>
         </mxCell>
-        <mxCell id="b3f8cdc5-20c3-4620-96c3-87563196965e" value="Compare versions" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=60;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=680;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=none;align=left;verticalAlign=top" edge="1" parent="1" source="c28f2eca-0ef7-4f8e-afeb-adb77231fb69" target="dc1bb3f2-e09d-44ff-a270-a758d28d906d">
+        <mxCell id="b3f8cdc5-20c3-4620-96c3-87563196965e" value="Restore versions" style="html=1;rounded=0;endArrow=block;endFill=1;strokeColor=#333333;strokeWidth=2;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=4 2 4 2;exitX=0;exitY=1;exitDx=60;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=680;entryDy=0;entryPerimeter=0;fontSize=13;fontColor=#1b1f24;labelBackgroundColor=none;align=left;verticalAlign=top" edge="1" parent="1" source="c28f2eca-0ef7-4f8e-afeb-adb77231fb69" target="dc1bb3f2-e09d-44ff-a270-a758d28d906d">
           <mxGeometry x="-1" relative="1" as="geometry">
 <mxPoint x="6" y="3" as="offset" />
 </mxGeometry>

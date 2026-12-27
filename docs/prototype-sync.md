@@ -8,6 +8,12 @@ to the hash the script prints at its end, and add a line for each commit to
 
 Last synced: 58c1914
 
+**Samples changed only here:** `scripts/import-samples.py` replaces every sample with the
+prototype's, so keep these when it's run, until the prototype has them too:
+
+- `arch-hiero-rust-application-view.json`: its tags and scenes, one for each action and a last
+  one of the whole application, and the Reviewer's action, "Restore versions".
+
 ## Where the prototype's code is here
 
 Paths in the prototype are under `src/app/`, and here under `crates/`. Where a file isn't listed,

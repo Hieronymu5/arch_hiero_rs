@@ -147,7 +147,7 @@
 <line x1="1190" y1="100" x2="1190" y2="200" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
 <text x="206" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Draw and link diagrams</text>
 <text x="486" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Play scenes</text>
-<text x="706" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Compare versions</text>
+<text x="706" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Restore versions</text>
 <text x="906" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Import workspaces</text>
 <text x="1196" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Build through MCP</text>
 </svg>
