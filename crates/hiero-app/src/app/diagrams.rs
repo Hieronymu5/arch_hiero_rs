@@ -1,5 +1,9 @@
 //! Creating, importing, and deleting diagrams, and applying their settings.
 
+use std::collections::HashMap;
+
+use hiero_store::Imported;
+
 use super::{
     App, DOMAIN_LETTERS, DetailsTab, DiagramId, DiagramSnapshot, DiagramTag, DiagramTypeId, Dialog,
     Instant, Kind, Outcome, Page, Path, PathBuf, Request, SHOW_ENTITY_ATTRIBUTES, StoredDiagram,
@@ -412,19 +416,59 @@ impl App {
         self.refresh_list();
     }
 
-    /// Asks for a zip and imports it, over the diagram with its id or as a new one.
-    /// Adds the sample diagrams, which the list offers while it's empty.
+    /// Adds the sample diagrams, which the list offers while it's empty, or replaces those that
+    /// differ from the app's, which it offers beside Samples.
     pub fn load_samples(&mut self) {
+        let before = self.stored(hiero_store::seed_diagrams().into_iter().map(|d| d.meta.id));
         self.outcome = Some(
             match self.worker.call(|reply| Request::LoadSamples { reply }) {
-                Ok(n) => Outcome::ok(format!(
-                    "Loaded {n} sample {}.",
-                    if n == 1 { "diagram" } else { "diagrams" }
-                )),
+                Ok(loaded) => {
+                    for sample in &loaded {
+                        let was = before.get(&sample.record.diagram.meta.id);
+                        self.note_replaced(
+                            sample,
+                            was,
+                            "This sample was replaced by the latest. Undo brings back what it was.",
+                        );
+                    }
+                    let n = loaded.len();
+                    Outcome::ok(format!(
+                        "Loaded {n} sample {}.",
+                        if n == 1 { "diagram" } else { "diagrams" }
+                    ))
+                }
                 Err(e) => Outcome::error(format!("The sample diagrams couldn’t be loaded. {e}")),
             },
         );
         self.refresh_list();
+    }
+
+    /// Those of the diagrams `ids` that are stored, as they are now.
+    fn stored(&self, ids: impl Iterator<Item = DiagramId>) -> HashMap<DiagramId, StoredDiagram> {
+        ids.filter_map(|id| {
+            let record = self.store.get(&id).ok().flatten()?;
+            Some((id, record.diagram))
+        })
+        .collect()
+    }
+
+    /// After a diagram was imported: one that replaced another can be undone back to what it
+    /// was, `before`, and if it's open, shows as it is now, with `message`.
+    fn note_replaced(
+        &mut self,
+        imported: &Imported,
+        before: Option<&StoredDiagram>,
+        message: &str,
+    ) {
+        let id = &imported.record.diagram.meta.id;
+        if let Some(before) = before {
+            let stack = self.undo_stack(id);
+            stack.break_group();
+            stack.push(DiagramSnapshot::of(before));
+        }
+        if self.open.as_ref().is_some_and(|o| o.record.meta.id == *id) {
+            self.accept_external(imported.record.clone(), Kind::Info, message);
+        }
     }
 
     /// Imports a diagram's zip, an Open Group ArchiMate model exchange file (`.xml`), whose views
@@ -510,35 +554,24 @@ impl App {
         file: &str,
         report: &[String],
     ) {
-        let ids: Vec<DiagramId> = std::iter::once(&read.diagram)
-            .chain(read.sub_diagrams.iter().map(|s| &s.diagram))
-            .map(|d| d.meta.id.clone())
-            .collect();
-        let before: Vec<Option<StoredDiagram>> = ids
-            .iter()
-            .map(|id| self.store.get(id).ok().flatten().map(|r| r.diagram))
-            .collect();
+        let before = self.stored(
+            std::iter::once(&read.diagram)
+                .chain(read.sub_diagrams.iter().map(|s| &s.diagram))
+                .map(|d| d.meta.id.clone()),
+        );
         match self.worker.call(|reply| Request::Import {
             diagram: read.diagram,
             sub_diagrams: read.sub_diagrams,
             reply,
         }) {
             Ok(imported) => {
-                // Each diagram replaced can be undone back to what it was.
-                for (imported, before) in imported.iter().zip(before) {
-                    let id = &imported.record.diagram.meta.id;
-                    if let Some(before) = before {
-                        let stack = self.undo_stack(id);
-                        stack.break_group();
-                        stack.push(DiagramSnapshot::of(&before));
-                    }
-                    if self.open.as_ref().is_some_and(|o| o.record.meta.id == *id) {
-                        self.accept_external(
-                            imported.record.clone(),
-                            Kind::Info,
-                            "This diagram was replaced by an import. Undo brings back what it was.",
-                        );
-                    }
+                for diagram in &imported {
+                    let was = before.get(&diagram.record.diagram.meta.id);
+                    self.note_replaced(
+                        diagram,
+                        was,
+                        "This diagram was replaced by an import. Undo brings back what it was.",
+                    );
                 }
                 self.outcome = imported.first().map(|first| {
                     let mut message = import_message(first, imported.len() - 1, file);

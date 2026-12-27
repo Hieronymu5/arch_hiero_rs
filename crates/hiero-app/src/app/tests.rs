@@ -340,3 +340,31 @@ fn the_settings_draft_finds_names_typed_over_that_are_not_valid() {
     assert!(problems["s"].0.is_none());
     assert!(problems["s"].1.is_some());
 }
+
+#[test]
+fn the_latest_samples_replace_changed_ones_and_undo_brings_them_back() {
+    let (mut app, _dir) = app_viewing();
+    app.load_samples();
+    assert!(!app.samples_differ);
+    let id = DiagramId(hiero_store::SAMPLES_ID.to_owned());
+    app.open_diagram(&id, false);
+    let count = elements(&app);
+    change(&mut app);
+    let diagram = app.open.as_ref().unwrap().record.clone();
+    let expected = app.open.as_ref().unwrap().revision;
+    app.worker
+        .call(|reply| Request::SaveNow {
+            diagram,
+            expected,
+            reply,
+        })
+        .unwrap();
+    app.refresh_list();
+    assert!(app.samples_differ);
+    app.load_samples();
+    assert!(!app.samples_differ);
+    // It's open, so it shows as the latest at once.
+    assert_eq!(elements(&app), count);
+    app.undo();
+    assert_eq!(elements(&app), count - 1);
+}

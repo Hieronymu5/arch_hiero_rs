@@ -19,14 +19,78 @@ fn samples_have_medium_lines() {
 #[test]
 fn samples_load_once() {
     let mut store = Store::open_in_memory().unwrap();
-    assert_eq!(store.load_samples().unwrap(), SAMPLES.len());
-    assert_eq!(store.load_samples().unwrap(), 0);
+    assert_eq!(store.load_samples().unwrap().len(), SAMPLES.len());
+    assert!(store.load_samples().unwrap().is_empty());
     let all = store.list().unwrap();
     assert_eq!(all.len(), SAMPLES.len());
     assert!(
         all.iter()
             .all(|s| s.status.saved && s.status.latest == Some(1))
     );
+}
+
+#[test]
+fn the_latest_samples_are_offered_while_the_stored_ones_differ() {
+    let mut store = Store::open_in_memory().unwrap();
+    // Not before they've been loaded: the user may not want them.
+    assert!(!store.samples_differ().unwrap());
+    store.load_samples().unwrap();
+    assert!(!store.samples_differ().unwrap());
+    // Saved without changes, and with a diagram of the user's own beside them.
+    let travel = sample("Travel Agent").meta.id;
+    let record = store.get(&travel).unwrap().unwrap();
+    store.save(&record.diagram, None).unwrap();
+    let mut own = record.diagram.clone();
+    own.meta.id = DiagramId("own".into());
+    store.create(&own).unwrap();
+    assert!(!store.samples_differ().unwrap());
+    // Changed, or deleted.
+    let mut changed = record.diagram.clone();
+    changed.meta.description = Some("Mine".into());
+    store.save(&changed, None).unwrap();
+    assert!(store.samples_differ().unwrap());
+    let order = sample("Online Order").meta.id;
+    store.delete(&order).unwrap();
+
+    let loaded = store.load_samples().unwrap();
+    let mut did: Vec<(&str, bool)> = loaded
+        .iter()
+        .map(|i| (i.record.diagram.meta.name.as_str(), i.replaced))
+        .collect();
+    did.sort_unstable();
+    assert_eq!(did, [("Online Order", false), ("Travel Agent", true)]);
+    assert!(!store.samples_differ().unwrap());
+    // The change is kept as a version, under the sample's own.
+    let versions = store.list_versions(&travel).unwrap();
+    assert_eq!(versions.len(), 3);
+    assert!(versions[0].matches_current);
+    let mine = store.get_version(&travel, 2).unwrap().unwrap();
+    assert_eq!(mine.meta.description.as_deref(), Some("Mine"));
+    assert!(store.get(&DiagramId("own".into())).unwrap().is_some());
+}
+
+#[test]
+fn samples_already_here_move_under_the_sample_that_opens_them_now() {
+    let mut store = Store::open_in_memory().unwrap();
+    let samples = sample("Samples");
+    let view = sample("Arch Hiero (Rust) — Application View");
+    let capabilities = sample("Arch Hiero - MCP Capabilities");
+    // As an earlier version had them: the capabilities under Samples, and the view, imported by
+    // the user, on its own.
+    store.create(&samples).unwrap();
+    store
+        .create_under(&capabilities, Some(&samples.meta.id))
+        .unwrap();
+    store.create(&view).unwrap();
+    store.load_samples().unwrap();
+    let all = store.list().unwrap();
+    let arch_hiero = sample("Arch Hiero").meta.id;
+    for id in [&view.meta.id, &capabilities.meta.id] {
+        let moved = all.iter().find(|s| s.meta.id == *id).unwrap();
+        assert_eq!(moved.parent.as_ref(), Some(&arch_hiero));
+    }
+    // Links to samples added after a replaced one are kept.
+    assert!(!store.samples_differ().unwrap());
 }
 
 #[test]

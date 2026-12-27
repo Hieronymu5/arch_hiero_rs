@@ -200,6 +200,8 @@ pub struct App {
     pub page: Page,
     pub back: Vec<Page>,
     pub list: Vec<Summary>,
+    /// Whether the samples were loaded and any isn't the app's now, so the list offers the latest.
+    pub samples_differ: bool,
     /// How the list is sorted, after a column's header is clicked; unset, it's by name.
     pub list_sort: Option<ListSort>,
     pub outcome: Option<Outcome>,
@@ -243,6 +245,7 @@ impl App {
             page: Page::List,
             back: Vec::new(),
             list: Vec::new(),
+            samples_differ: false,
             list_sort: None,
             outcome: None,
             toasts: crate::notifications::Notifications::default(),
@@ -268,6 +271,7 @@ impl App {
         match self.store.list() {
             Ok(list) => {
                 self.list = list;
+                self.samples_differ = self.store.samples_differ().unwrap_or_default();
                 self.share_diagram_names();
             }
             Err(e) => {

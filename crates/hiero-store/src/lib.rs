@@ -6,15 +6,16 @@
 //! it expects, so a change made elsewhere in the meantime fails with [`StoreError::Conflict`]
 //! rather than being overwritten.
 
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 mod codec;
+mod load_samples;
 pub mod locations;
 mod migrations;
 mod samples;
 mod types;
 
+pub use load_samples::{SAMPLES_ID, seed_diagrams};
 pub use samples::SAMPLES;
 pub use types::{Imported, Record, Result, Status, StoreError, Summary, VersionSummary};
 
@@ -27,8 +28,8 @@ use rusqlite::{Connection, OptionalExtension, params};
 use serde_json::Value;
 
 use crate::codec::{
-    SUB_DIAGRAM, break_parent_loops, descendants, drop_dead_links, exists, insert_diagram,
-    insert_version, read_record, read_type, status_of, write_record,
+    break_parent_loops, descendants, drop_dead_links, exists, insert_diagram, insert_version,
+    read_record, read_type, status_of, write_record,
 };
 use crate::migrations::migrations;
 
@@ -37,52 +38,6 @@ use crate::migrations::migrations;
 pub fn default_path() -> Option<PathBuf> {
     directories::ProjectDirs::from("", "", "ArchHiero")
         .map(|dirs| dirs.data_dir().join("arch-hiero.sqlite3"))
-}
-
-/// The sample diagrams, one of each type, which the diagram list offers while it's empty.
-pub fn seed_diagrams() -> Vec<StoredDiagram> {
-    SAMPLES
-        .iter()
-        .filter_map(|text| {
-            let sample: Value = serde_json::from_str(text).expect("a sample is JSON");
-            diagram_from_json(&sample).ok()
-        })
-        .collect()
-}
-
-/// `diagrams`, each with the diagram it's a sub diagram of: the first other one with an
-/// element that opens it. They're put in an order that adds each after its parent; one whose
-/// parents would loop has none.
-fn with_parents(diagrams: Vec<StoredDiagram>) -> Vec<(StoredDiagram, Option<DiagramId>)> {
-    let mut parent_of: BTreeMap<DiagramId, DiagramId> = BTreeMap::new();
-    for d in &diagrams {
-        let opened = d
-            .content
-            .elements
-            .iter()
-            .filter_map(|e| e.props.get(SUB_DIAGRAM)?.as_str());
-        for target in opened {
-            let target = DiagramId(target.to_owned());
-            if target != d.meta.id && diagrams.iter().any(|o| o.meta.id == target) {
-                parent_of.entry(target).or_insert_with(|| d.meta.id.clone());
-            }
-        }
-    }
-    let mut pending = diagrams;
-    let mut ordered: Vec<(StoredDiagram, Option<DiagramId>)> = Vec::new();
-    while !pending.is_empty() {
-        let added = |id: &DiagramId| ordered.iter().any(|(d, _)| d.meta.id == *id);
-        let ready = pending
-            .iter()
-            .position(|d| parent_of.get(&d.meta.id).is_none_or(added));
-        // Only parents that loop are left: the first is added on its own.
-        let (index, parent) = match ready {
-            Some(i) => (i, parent_of.get(&pending[i].meta.id).cloned()),
-            None => (0, None),
-        };
-        ordered.push((pending.remove(index), parent));
-    }
-    ordered
 }
 
 /// Whether a database is empty or already holds diagrams. A file that isn't SQLite at all
@@ -151,23 +106,6 @@ impl Store {
         Ok(self
             .conn
             .query_row("PRAGMA data_version", [], |row| row.get(0))?)
-    }
-
-    /// Adds the sample diagrams when there are no diagrams yet, so they're never added twice.
-    /// Returns how many were added.
-    pub fn load_samples(&mut self) -> Result<usize> {
-        let count: i64 = self
-            .conn
-            .query_row("SELECT COUNT(*) FROM diagrams", [], |r| r.get(0))?;
-        if count > 0 {
-            return Ok(0);
-        }
-        let seeds = seed_diagrams();
-        let n = seeds.len();
-        for (diagram, parent) in with_parents(seeds) {
-            self.create_under(&diagram, parent.as_ref())?;
-        }
-        Ok(n)
     }
 
     /// Every diagram, sorted by name, with its Release/Draft status and the diagram it belongs to.

@@ -40,7 +40,9 @@ By default the database lives in `~/Library/Application Support/ArchHiero/arch-h
 on macOS. The Database menu on the diagram list switches to another database, opens an existing
 one, or creates a new one anywhere, and remembers the recent ones. The app and the MCP server
 start on the database used last. (`ARCH_HIERO_DB` picks one for a single run.) A new database
-starts empty; while there are no diagrams, the list offers to load samples, one of each type.
+starts empty; while there are no diagrams, the list offers to load samples of every type. When a
+later version changes them, or you do, **Load Latest** beside *Samples* replaces the ones that
+differ; what they were stays in History.
 
 ## Agents (MCP)
 

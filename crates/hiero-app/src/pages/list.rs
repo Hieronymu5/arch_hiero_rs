@@ -104,7 +104,7 @@ impl App {
             if page_button(ui, "Import Diagram", false).clicked() {
                 self.import();
             }
-            // Only while there are none, so the samples aren't added twice.
+            // While there are none; after that, beside Samples when they differ.
             if self.list.is_empty() && page_button(ui, "Load Samples", false).clicked() {
                 self.load_samples();
             }
@@ -268,6 +268,17 @@ impl App {
                 }
                 if ui.link(name).on_hover_text("View").clicked() {
                     self.open_diagram(&id, true);
+                }
+                if self.samples_differ
+                    && id.0 == hiero_store::SAMPLES_ID
+                    && list_button(ui, "Load Latest")
+                        .on_hover_text(
+                            "Replaces the samples that differ, including any you changed. \
+                             What they were stays in their history.",
+                        )
+                        .clicked()
+                {
+                    self.load_samples();
                 }
             });
             let dark = ui.visuals().dark_mode;

@@ -20,7 +20,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | A UI test for a type | `hiero-editor/src/testing.rs` (`Window<T>`), with `hiero-editor = { workspace = true, features = ["testing"] }` in its dev-dependencies |
 | A dev hook (`ARCH_HIERO_*`) | `hiero-app/src/devtools.rs`, and its list in `docs/checking.md` |
 | The file format | `hiero-core/src/file.rs` (zip), `file_check.rs` (import rules; `file_check/`: `fields.rs`, `messages.rs`, `tags.rs`, `content.rs`), `stored.rs` |
-| The database | `hiero-store/src/lib.rs` (`Store`), `types.rs`, `migrations.rs`, `codec.rs`, `samples/` (one file each; `scripts/import-samples.py` copies the prototype's) |
+| The database | `hiero-store/src/lib.rs` (`Store`), `types.rs`, `migrations.rs`, `codec.rs`, `load_samples.rs`, `samples/` (one file each; `scripts/import-samples.py` copies the prototype's) |
 
 ## By topic
 

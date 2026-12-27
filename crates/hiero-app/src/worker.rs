@@ -42,9 +42,9 @@ pub enum Request {
         sub_diagrams: Vec<SubDiagram>,
         reply: Sender<Result<Vec<Imported>, StoreError>>,
     },
-    /// Adds the sample diagrams, when there are none yet.
+    /// Adds the sample diagrams, or replaces those that differ, answering with each it did.
     LoadSamples {
-        reply: Sender<Result<usize, StoreError>>,
+        reply: Sender<Result<Vec<Imported>, StoreError>>,
     },
     /// Saves the current record now, then records it as a version.
     SaveVersion {
@@ -231,7 +231,11 @@ fn handle(
             let _ = reply.send(result);
         }
         Request::LoadSamples { reply } => {
-            let _ = reply.send(store.load_samples());
+            let result = store.load_samples();
+            for i in result.iter().flatten() {
+                remember(known, &i.record);
+            }
+            let _ = reply.send(result);
         }
         Request::SaveVersion {
             diagram,

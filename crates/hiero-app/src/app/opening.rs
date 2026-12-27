@@ -452,6 +452,10 @@ impl App {
                             open.status = status;
                         }
                     }
+                    // Leaving a diagram for the list saves it after the list is read.
+                    if self.page == Page::List {
+                        self.refresh_list();
+                    }
                 }
                 Event::SaveFailed { id, message } => {
                     if let Some(open) = self.open.as_mut().filter(|o| o.record.meta.id == id) {

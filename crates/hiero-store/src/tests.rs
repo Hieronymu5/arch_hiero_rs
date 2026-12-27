@@ -3,8 +3,12 @@ use hiero_core::model::{DiagramTypeId, ElementId, LineWeight};
 use hiero_core::stored::{StoredConnection, StoredElement};
 use serde_json::json;
 
+use std::collections::BTreeMap;
+
 use super::*;
+use crate::codec::SUB_DIAGRAM;
 use crate::codec::{insert_content, parent_of};
+use crate::load_samples::with_parents;
 
 mod migrations;
 mod samples;
