@@ -6,13 +6,7 @@ prototype commit whose changes have been checked against this app and ported whe
 to the hash the script prints at its end, and add a line for each commit to
 `docs/prototype-sync-log.md`.
 
-Last synced: 58c1914
-
-**Samples changed only here:** `scripts/import-samples.py` replaces every sample with the
-prototype's, so keep these when it's run, until the prototype has them too:
-
-- `arch-hiero-rust-application-view.json`: its tags and scenes, one for each action and a last
-  one of the whole application, and the Reviewer's action, "Restore versions".
+Last synced: a843c57
 
 ## Where the prototype's code is here
 

@@ -456,3 +456,36 @@ fn the_c4_samples_are_a_diagram_with_sub_diagrams() {
         [containers.meta.id, components.meta.id]
     );
 }
+
+#[test]
+fn the_application_views_have_a_scene_for_each_action_then_one_of_it_all() {
+    for app in ["Angular", "Rust"] {
+        let view = sample(&format!("Arch Hiero ({app}) — Application View"));
+        let (elements, arrows) = (&view.content.elements, &view.content.connections);
+        let (last, actions) = view.scenes.split_last().expect("scenes");
+        assert_eq!(actions.len(), arrows.len(), "{app}");
+        for ((scene, tag), arrow) in actions.iter().zip(&view.tags).zip(arrows) {
+            // Named after its actor's arrow, whose label may be on two lines.
+            let label = arrow.props["label"].as_str().unwrap();
+            let action = label.split_whitespace().collect::<Vec<_>>().join(" ");
+            assert_eq!((&scene.name, &tag.name), (&action, &action), "{app}");
+            assert_eq!(scene.tags, std::slice::from_ref(&tag.id), "{app}: {action}");
+            // Its own actor only, with some of the modules but not all.
+            let shown: Vec<_> = elements
+                .iter()
+                .filter(|e| {
+                    let tags = hiero_core::tags::element_tags(e);
+                    tags.is_empty() || tags.contains(&tag.id)
+                })
+                .collect();
+            let actors: Vec<_> = shown.iter().filter(|e| e.kind == "actor").collect();
+            assert_eq!(actors.len(), 1, "{app}: {action}");
+            assert_eq!(actors[0].id, arrow.source_id, "{app}: {action}");
+            assert!(shown.iter().any(|e| e.kind == "component"));
+            assert!(shown.len() < elements.len(), "{app}: {action}");
+        }
+        assert_eq!(last.name, "Whole application", "{app}");
+        let every: Vec<_> = view.tags.iter().map(|t| t.id.clone()).collect();
+        assert_eq!(last.tags, every, "{app}");
+    }
+}

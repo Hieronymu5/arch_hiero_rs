@@ -4,8 +4,88 @@
   "description": "User and agent actions, code modules by layer, core entities, and browser storage. Built from the repository at commit cb464c5.",
   "lineWeight": "medium",
   "id": "35569e67-fd2c-4a7a-bc75-bc07e1a71949",
-  "createdAt": "2026-12-26T19:26:31.933Z",
-  "updatedAt": "2026-12-26T19:26:31.933Z",
+  "tags": [
+    {
+      "id": "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+      "name": "Browse & create"
+    },
+    {
+      "id": "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+      "name": "Draw & edit"
+    },
+    {
+      "id": "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+      "name": "Tag & play scenes"
+    },
+    {
+      "id": "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+      "name": "Import files"
+    },
+    {
+      "id": "df979b7e-b582-54b6-8038-c444674339f2",
+      "name": "Export & download"
+    },
+    {
+      "id": "3ee1affb-cbff-5020-9ba4-ada9e3660007",
+      "name": "Build diagrams"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "02f8c1e9-1649-57b1-96a9-90181915f636",
+      "name": "Browse & create",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35"
+      ]
+    },
+    {
+      "id": "589116a2-31e1-52d0-990b-84534ed16e58",
+      "name": "Draw & edit",
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d"
+      ]
+    },
+    {
+      "id": "e715b934-4213-5e6c-831c-ebc0fb2715b0",
+      "name": "Tag & play scenes",
+      "tags": [
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e"
+      ]
+    },
+    {
+      "id": "b42dd179-649d-505a-a3bb-15d6fc76d1d3",
+      "name": "Import files",
+      "tags": [
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74"
+      ]
+    },
+    {
+      "id": "32f87408-8972-52b7-a53e-4632f1646a79",
+      "name": "Export & download",
+      "tags": [
+        "df979b7e-b582-54b6-8038-c444674339f2"
+      ]
+    },
+    {
+      "id": "de0992e7-b85b-5ecf-b0e6-7e7e6aa39f2e",
+      "name": "Build diagrams",
+      "tags": [
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
+    },
+    {
+      "id": "8151fc26-1753-5370-a404-5f38060b0755",
+      "name": "Whole application",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
+    }
+  ],
   "elements": [
     {
       "id": "2a7889cc-8c0f-4c97-b408-9f8ff13dcd92",
@@ -86,7 +166,15 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "b813d327-90aa-4fcb-b4ee-e51c73b63f88"
+      "subDiagramId": "b813d327-90aa-4fcb-b4ee-e51c73b63f88",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "65fa2aef-ce62-43ca-8ad0-45c6dd2ad8e2",
@@ -137,7 +225,12 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "e666018e-bf10-4348-b7e6-84a1e8a931b9"
+      "subDiagramId": "e666018e-bf10-4348-b7e6-84a1e8a931b9",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2"
+      ]
     },
     {
       "id": "847d8e2e-2169-4cae-93d3-126c70af7eb7",
@@ -182,7 +275,12 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "2fd1f208-b4bf-43d9-991e-9f46b5c5603e"
+      "subDiagramId": "2fd1f208-b4bf-43d9-991e-9f46b5c5603e",
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "df979b7e-b582-54b6-8038-c444674339f2"
+      ]
     },
     {
       "id": "a3e5e847-1216-489d-b5a7-f52fc29ad587",
@@ -227,7 +325,13 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "024abf7e-39cf-4266-a260-57b1c4f4ba0c"
+      "subDiagramId": "024abf7e-39cf-4266-a260-57b1c4f4ba0c",
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "a39112a4-78d0-4455-a666-403672d62a01",
@@ -272,7 +376,11 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "1978f77b-6e1c-4d7a-a3b2-db4e2e63d65a"
+      "subDiagramId": "1978f77b-6e1c-4d7a-a3b2-db4e2e63d65a",
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "df979b7e-b582-54b6-8038-c444674339f2"
+      ]
     },
     {
       "id": "1a8e8170-7edb-4c6a-a55e-79d3e9f78994",
@@ -317,7 +425,11 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "0939eb16-c389-44c7-ac95-947d7d658c2c"
+      "subDiagramId": "0939eb16-c389-44c7-ac95-947d7d658c2c",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e"
+      ]
     },
     {
       "id": "6fe4c9d8-420e-44db-8550-015d7b19da37",
@@ -362,7 +474,13 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "626b7811-9565-45bf-ac23-f6720993f791"
+      "subDiagramId": "626b7811-9565-45bf-ac23-f6720993f791",
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "322b6570-9dd9-4760-9381-976cc68019cb",
@@ -413,7 +531,15 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "7ed02af3-05af-40e0-a88a-45f8ffd810f2"
+      "subDiagramId": "7ed02af3-05af-40e0-a88a-45f8ffd810f2",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "65158011-1c1b-426f-8df6-da957e3ee020",
@@ -464,7 +590,14 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "bb1fed06-6f20-434c-8881-2095bea5aec0"
+      "subDiagramId": "bb1fed06-6f20-434c-8881-2095bea5aec0",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "e6c1d9d2-2933-4975-b9bc-6a263ad2f006",
@@ -515,7 +648,15 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "ba36b0bc-968d-43fd-b2bd-d77d3e150430"
+      "subDiagramId": "ba36b0bc-968d-43fd-b2bd-d77d3e150430",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "2c1e13e7-4a88-4415-8cb9-617237b317cc",
@@ -566,7 +707,15 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "214c99aa-0762-4192-921b-5c9fb0a45cbc"
+      "subDiagramId": "214c99aa-0762-4192-921b-5c9fb0a45cbc",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "8b51f5e4-5b67-4c75-ad8b-df1eb9d59528",
@@ -617,7 +766,12 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "93fda7a1-68d1-4697-b24c-cd8ebd4d6438"
+      "subDiagramId": "93fda7a1-68d1-4697-b24c-cd8ebd4d6438",
+      "tags": [
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "1af154f7-1bb2-4e9f-ad90-7bfa29ba7f86",
@@ -668,7 +822,10 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "10a17875-f13f-48d8-861c-5bc991a1fde9"
+      "subDiagramId": "10a17875-f13f-48d8-861c-5bc991a1fde9",
+      "tags": [
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "63b7570e-1e33-4565-9bc8-4cde37e5d862",
@@ -719,7 +876,11 @@
       "fontSize": 14,
       "width": 240,
       "height": 80,
-      "subDiagramId": "36eba08c-5edc-424e-9157-da5453678335"
+      "subDiagramId": "36eba08c-5edc-424e-9157-da5453678335",
+      "tags": [
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "96332b39-4035-4dc9-80e4-75fb88a6d0d8",
@@ -746,7 +907,15 @@
       "fontSize": 13,
       "width": 160,
       "height": 80,
-      "subDiagramId": "bc21136f-deb2-43b8-b768-68d0ca1746ca"
+      "subDiagramId": "bc21136f-deb2-43b8-b768-68d0ca1746ca",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "3f1b66fc-cfce-4a17-9b2c-7dd10616ded1",
@@ -773,7 +942,15 @@
       "fontSize": 13,
       "width": 160,
       "height": 80,
-      "subDiagramId": "7c4775b4-dfa2-41dd-951f-1d0641ad0ec3"
+      "subDiagramId": "7c4775b4-dfa2-41dd-951f-1d0641ad0ec3",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "a21a9b4c-cbe2-45f1-bfac-ebefd3af69c9",
@@ -800,7 +977,14 @@
       "fontSize": 13,
       "width": 160,
       "height": 80,
-      "subDiagramId": "dd41975d-7cf1-421f-a6e8-9ee621c237cb"
+      "subDiagramId": "dd41975d-7cf1-421f-a6e8-9ee621c237cb",
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "ac4dfda6-8f9c-4fdf-8bfe-f2806cfb3660",
@@ -827,7 +1011,14 @@
       "fontSize": 11,
       "width": 160,
       "height": 80,
-      "subDiagramId": "837b59b9-1ff8-4301-b8ae-fba3bd8ab1a1"
+      "subDiagramId": "837b59b9-1ff8-4301-b8ae-fba3bd8ab1a1",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "35e489f9-24b5-4f3b-a984-4ae993ada8fc",
@@ -854,7 +1045,12 @@
       "fontSize": 13,
       "width": 160,
       "height": 80,
-      "subDiagramId": "2ecb7152-3fd5-42f1-a1de-8be3f56ea266"
+      "subDiagramId": "2ecb7152-3fd5-42f1-a1de-8be3f56ea266",
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "b92034ff-2dc1-4daf-9a0b-26eea732664c",
@@ -883,42 +1079,65 @@
           "color": "yellow"
         }
       ],
-      "componentType": "storage"
+      "componentType": "storage",
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35",
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d",
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e",
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74",
+        "df979b7e-b582-54b6-8038-c444674339f2",
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     },
     {
       "id": "fbe22c84-944f-4bb9-8d43-4c1b3ba8a243",
       "kind": "actor",
       "label": "User",
       "x": 40,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "ca948fbf-b10d-52c5-a8fa-a9d1fe49df35"
+      ]
     },
     {
       "id": "3cc58340-eeab-40d4-8e47-53bc1b062936",
       "kind": "actor",
       "label": "User",
       "x": 200,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "3d6a5419-21c4-5055-81ad-b766b4c16f6d"
+      ]
     },
     {
       "id": "d9fa250d-3c6a-40ad-b9ad-6864ce4102c6",
       "kind": "actor",
       "label": "User",
       "x": 360,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "b43dcd5b-0fd2-527b-bc33-bc9922c50c0e"
+      ]
     },
     {
       "id": "7aaf1999-bb3c-4634-97f0-5c352e9ed61a",
       "kind": "actor",
       "label": "User",
       "x": 520,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "97293c12-0ac9-5bc6-9f7d-fd37dc161e74"
+      ]
     },
     {
       "id": "2cd60671-3070-46e3-9e87-ec399e86328e",
       "kind": "actor",
       "label": "User",
       "x": 680,
-      "y": 20
+      "y": 20,
+      "tags": [
+        "df979b7e-b582-54b6-8038-c444674339f2"
+      ]
     },
     {
       "id": "d115deff-2560-4aaa-9795-3647fb99ecde",
@@ -926,7 +1145,10 @@
       "label": "AI Agent",
       "x": 930,
       "y": 20,
-      "agent": true
+      "agent": true,
+      "tags": [
+        "3ee1affb-cbff-5020-9ba4-ada9e3660007"
+      ]
     }
   ],
   "connections": [
@@ -977,5 +1199,7 @@
       "label": "Build\ndiagrams",
       "connector": "WebMCP"
     }
-  ]
+  ],
+  "createdAt": "2026-12-26T19:26:31.933Z",
+  "updatedAt": "2026-12-27T21:00:00.000Z"
 }
