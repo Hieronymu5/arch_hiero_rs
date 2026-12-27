@@ -1,0 +1,226 @@
+{
+  "id": "2ce6639b-22de-4a9c-8b71-15a6f207da2c",
+  "name": "Version — Entity View",
+  "type": "conceptual",
+  "description": "VersionSummary, in hiero-store/src/types.rs, whose content is a DiagramSnapshot.",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "elements": [
+    {
+      "attributes": [
+        {
+          "name": "version",
+          "required": true,
+          "type": "i64"
+        },
+        {
+          "name": "saved_at",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "matches_current",
+          "required": true,
+          "type": "bool"
+        }
+      ],
+      "height": 140,
+      "id": "30ea45cc-c8c5-4009-aac6-f728b329c9f0",
+      "kind": "entity",
+      "label": "Version",
+      "width": 360,
+      "x": 570,
+      "y": 390
+    },
+    {
+      "attributes": [
+        {
+          "name": "meta",
+          "required": true,
+          "type": "DiagramMeta"
+        },
+        {
+          "name": "colors",
+          "required": true,
+          "type": "BTreeMap<String, String>"
+        },
+        {
+          "name": "line_weight",
+          "type": "LineWeight"
+        },
+        {
+          "name": "subtype",
+          "type": "String"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<DiagramTag>"
+        },
+        {
+          "name": "scenes",
+          "required": true,
+          "type": "Vec<DiagramScene>"
+        },
+        {
+          "name": "fields",
+          "required": true,
+          "type": "BTreeMap<String, Value>"
+        },
+        {
+          "name": "content",
+          "required": true,
+          "type": "StoredContent"
+        }
+      ],
+      "height": 200,
+      "id": "d26addc1-baca-49c7-8eda-39a11714c89a",
+      "kind": "entity",
+      "label": "Diagram",
+      "subDiagramId": "1f552eb2-e240-4135-9134-beb506ad0135",
+      "width": 380,
+      "x": 560,
+      "y": 40
+    },
+    {
+      "attributes": [
+        {
+          "name": "saved",
+          "required": true,
+          "type": "bool"
+        },
+        {
+          "name": "latest",
+          "type": "i64"
+        }
+      ],
+      "height": 100,
+      "id": "24d7b38c-0fcd-4cb4-8fc6-c8d71a3fd0cb",
+      "kind": "entity",
+      "label": "Status",
+      "width": 380,
+      "x": 40,
+      "y": 400
+    },
+    {
+      "attributes": [
+        {
+          "name": "name",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "colors",
+          "required": true,
+          "type": "BTreeMap<String, String>"
+        },
+        {
+          "name": "line_weight",
+          "type": "LineWeight"
+        },
+        {
+          "name": "subtype",
+          "type": "String"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<DiagramTag>"
+        },
+        {
+          "name": "scenes",
+          "required": true,
+          "type": "Vec<DiagramScene>"
+        },
+        {
+          "name": "fields",
+          "required": true,
+          "type": "BTreeMap<String, Value>"
+        },
+        {
+          "name": "content",
+          "required": true,
+          "type": "StoredContent"
+        }
+      ],
+      "height": 220,
+      "id": "3ba365a5-0f98-4277-ae05-39f327185596",
+      "kind": "entity",
+      "label": "Diagram Snapshot",
+      "width": 380,
+      "x": 560,
+      "y": 660
+    },
+    {
+      "attributes": [
+        {
+          "name": "meta",
+          "required": true,
+          "type": "DiagramMeta"
+        },
+        {
+          "name": "status",
+          "required": true,
+          "type": "Status"
+        },
+        {
+          "name": "revision",
+          "required": true,
+          "type": "i64"
+        },
+        {
+          "name": "parent",
+          "type": "DiagramId"
+        },
+        {
+          "name": "subtype",
+          "type": "String"
+        }
+      ],
+      "height": 140,
+      "id": "2c37d08f-7b2f-468f-9039-707792805717",
+      "kind": "entity",
+      "label": "Diagram Summary",
+      "width": 380,
+      "x": 1080,
+      "y": 380
+    }
+  ],
+  "connections": [
+    {
+      "entityRelation": "one-to-many",
+      "id": "a77725ec-53d0-4bc3-9a1e-ef1a8aac4b50",
+      "label": "saved as",
+      "sourceId": "d26addc1-baca-49c7-8eda-39a11714c89a",
+      "targetId": "30ea45cc-c8c5-4009-aac6-f728b329c9f0"
+    },
+    {
+      "id": "0ca7cb5f-ff33-40f4-97c2-3f8a90807062",
+      "label": "sets",
+      "sourceId": "30ea45cc-c8c5-4009-aac6-f728b329c9f0",
+      "targetId": "24d7b38c-0fcd-4cb4-8fc6-c8d71a3fd0cb"
+    },
+    {
+      "id": "b9c58eb9-5ce5-4e3c-a26d-7a7376558162",
+      "label": "keeps",
+      "sourceId": "30ea45cc-c8c5-4009-aac6-f728b329c9f0",
+      "targetId": "3ba365a5-0f98-4277-ae05-39f327185596"
+    },
+    {
+      "id": "6d546bf6-ad68-4674-a064-3847d453d51e",
+      "label": "shown in",
+      "sourceId": "30ea45cc-c8c5-4009-aac6-f728b329c9f0",
+      "targetId": "2c37d08f-7b2f-468f-9039-707792805717"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.905Z",
+  "updatedAt": "2026-12-26T20:44:22.919Z"
+}

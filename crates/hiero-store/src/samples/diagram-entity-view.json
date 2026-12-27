@@ -1,0 +1,381 @@
+{
+  "type": "conceptual",
+  "name": "Diagram — Entity View",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "id": "bc21136f-deb2-43b8-b768-68d0ca1746ca",
+  "createdAt": "2026-12-26T19:26:31.965Z",
+  "updatedAt": "2026-12-26T19:26:31.965Z",
+  "elements": [
+    {
+      "id": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "kind": "entity",
+      "label": "Diagram",
+      "x": 460,
+      "y": 320,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "DiagramType",
+          "required": true
+        },
+        {
+          "name": "subtype",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "lineWeight",
+          "type": "LineWeight"
+        },
+        {
+          "name": "elements",
+          "type": "DiagramElement[]",
+          "required": true
+        },
+        {
+          "name": "connections",
+          "type": "DiagramConnection[]"
+        },
+        {
+          "name": "tags",
+          "type": "DiagramTag[]"
+        },
+        {
+          "name": "scenes",
+          "type": "DiagramScene[]"
+        },
+        {
+          "name": "colors",
+          "type": "DiagramColors"
+        },
+        {
+          "name": "showEntityAttributes",
+          "type": "boolean"
+        },
+        {
+          "name": "workspace",
+          "type": "StructurizrWorkspace"
+        },
+        {
+          "name": "createdAt",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "updatedAt",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "width": 360,
+      "height": 320
+    },
+    {
+      "id": "3e9ccc0b-6c55-46e4-bc84-96227af96328",
+      "kind": "entity",
+      "label": "DiagramColors",
+      "x": 20,
+      "y": 20,
+      "attributes": [
+        {
+          "name": "domains",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "applications",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "components",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "data",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "processes",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "lines",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "width": 300,
+      "height": 160
+    },
+    {
+      "id": "258d880e-3fed-4481-afdb-426ea1ac2714",
+      "kind": "entity",
+      "label": "StructurizrWorkspace",
+      "x": 490,
+      "y": 40,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "model",
+          "type": "StructurizrModel"
+        },
+        {
+          "name": "views",
+          "type": "StructurizrViews"
+        }
+      ],
+      "width": 300,
+      "height": 140,
+      "subDiagramId": "837b59b9-1ff8-4301-b8ae-fba3bd8ab1a1"
+    },
+    {
+      "id": "4b429200-fe52-40cb-adf1-04b16ed737e8",
+      "kind": "entity",
+      "label": "StructurizrViewSettings",
+      "x": 960,
+      "y": 20,
+      "attributes": [
+        {
+          "name": "key",
+          "type": "string"
+        },
+        {
+          "name": "environment",
+          "type": "string"
+        },
+        {
+          "name": "scopeId",
+          "type": "string"
+        },
+        {
+          "name": "automaticLayout",
+          "type": "object"
+        }
+      ],
+      "width": 300,
+      "height": 160
+    },
+    {
+      "id": "4f21aa7f-c99b-440c-9ce9-6d370e6528fa",
+      "kind": "entity",
+      "label": "DiagramTag",
+      "x": 20,
+      "y": 430,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "width": 300,
+      "height": 100
+    },
+    {
+      "id": "1fee203a-e719-4b45-a097-e6cf3a5473e2",
+      "kind": "entity",
+      "label": "DiagramScene",
+      "x": 960,
+      "y": 420,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "tags",
+          "type": "string[]",
+          "required": true
+        }
+      ],
+      "width": 300,
+      "height": 120
+    },
+    {
+      "id": "d60ed90b-cbcc-4c60-9cfa-60862f80cdcc",
+      "kind": "entity",
+      "label": "DiagramElement",
+      "x": 490,
+      "y": 780,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "x",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "y",
+          "type": "number",
+          "required": true
+        },
+        {
+          "name": "parentId",
+          "type": "string"
+        }
+      ],
+      "width": 300,
+      "height": 180,
+      "subDiagramId": "7c4775b4-dfa2-41dd-951f-1d0641ad0ec3"
+    },
+    {
+      "id": "1c6c7f3d-c502-45bd-8d17-3cc3da403843",
+      "kind": "entity",
+      "label": "DiagramConnection",
+      "x": 960,
+      "y": 780,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sourceId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "targetId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string"
+        }
+      ],
+      "width": 300,
+      "height": 160,
+      "subDiagramId": "dd41975d-7cf1-421f-a6e8-9ee621c237cb"
+    }
+  ],
+  "connections": [
+    {
+      "id": "69299c11-ffcc-4a98-a694-045effc4ba7b",
+      "sourceId": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "targetId": "3e9ccc0b-6c55-46e4-bc84-96227af96328",
+      "label": "colors",
+      "routing": "elbow",
+      "labelPosition": 78,
+      "sourceAnchor": {
+        "side": "left",
+        "offset": 0.1
+      },
+      "targetAnchor": {
+        "side": "bottom",
+        "offset": 0.5
+      }
+    },
+    {
+      "id": "1997a172-804b-4c8b-8f70-50227c9423aa",
+      "sourceId": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "targetId": "258d880e-3fed-4481-afdb-426ea1ac2714",
+      "label": "workspace",
+      "labelPosition": 50
+    },
+    {
+      "id": "64799de0-48b4-4d30-8d62-9287c4479e68",
+      "sourceId": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "targetId": "4b429200-fe52-40cb-adf1-04b16ed737e8",
+      "label": "structurizrView",
+      "routing": "elbow",
+      "labelPosition": 78,
+      "sourceAnchor": {
+        "side": "right",
+        "offset": 0.1
+      },
+      "targetAnchor": {
+        "side": "bottom",
+        "offset": 0.5
+      }
+    },
+    {
+      "id": "54c5f7b7-8c69-4cad-bbf1-93a600dd7421",
+      "sourceId": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "targetId": "4f21aa7f-c99b-440c-9ce9-6d370e6528fa",
+      "label": "tags",
+      "entityRelation": "one-to-many",
+      "labelPosition": 50
+    },
+    {
+      "id": "1038eff1-58fb-4c44-a2e7-4b7608645be3",
+      "sourceId": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "targetId": "1fee203a-e719-4b45-a097-e6cf3a5473e2",
+      "label": "scenes",
+      "entityRelation": "one-to-many",
+      "labelPosition": 50
+    },
+    {
+      "id": "b64d5c53-fed0-42a0-8f94-11dc2581e84d",
+      "sourceId": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "targetId": "d60ed90b-cbcc-4c60-9cfa-60862f80cdcc",
+      "label": "elements",
+      "entityRelation": "one-to-many",
+      "labelPosition": 50
+    },
+    {
+      "id": "dbd2b860-86f9-4e80-826f-c1486c5c7a60",
+      "sourceId": "cf47cdb5-4a14-4df4-89c8-a65e61bbb031",
+      "targetId": "1c6c7f3d-c502-45bd-8d17-3cc3da403843",
+      "label": "connections",
+      "entityRelation": "one-to-many",
+      "routing": "elbow",
+      "labelPosition": 78,
+      "sourceAnchor": {
+        "side": "right",
+        "offset": 0.9
+      },
+      "targetAnchor": {
+        "side": "top",
+        "offset": 0.5
+      }
+    }
+  ]
+}

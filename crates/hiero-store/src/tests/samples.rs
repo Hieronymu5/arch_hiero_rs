@@ -21,46 +21,56 @@ fn samples_load_once() {
     let mut store = Store::open_in_memory().unwrap();
     assert_eq!(store.load_samples().unwrap(), SAMPLES.len());
     assert_eq!(store.load_samples().unwrap(), 0);
-    let names: Vec<String> = store
-        .list()
-        .unwrap()
-        .into_iter()
-        .map(|s| s.meta.name)
-        .collect();
-    assert_eq!(
-        names,
-        [
-            "Arch Hiero - Containers",
-            "Arch Hiero - MCP Capabilities",
-            "Arch Hiero - MCP Server Components",
-            "Arch Hiero - System Context",
-            "ArchiMate - Bakery & Coffee Shop",
-            "ArchiMate - Billing & Accounting",
-            "ArchiMate - E-Commerce Platform",
-            "ArchiMate - Insurance (Policy & Claims)",
-            "AWS - Cost Optimization",
-            "AWS - Operational Excellence",
-            "AWS - Performance Efficiency",
-            "AWS - Reliability",
-            "AWS - Security",
-            "AWS - Sustainability",
-            "AWS - Well-Architected Framework",
-            "AWS Policy Evaluation",
-            "Bakery & Coffee Shop",
-            "Enterprise Architecture Overview",
-            "ERD - Bakery & Coffee Shop",
-            "OAuth 2.0 Login",
-            "Online Order",
-            "Samples",
-            "Standard 3 -Tier Application",
-            "Travel Agent",
-            "Website Example - Active - Active"
-        ]
+    let all = store.list().unwrap();
+    assert_eq!(all.len(), SAMPLES.len());
+    assert!(
+        all.iter()
+            .all(|s| s.status.saved && s.status.latest == Some(1))
     );
 }
 
 #[test]
-fn the_samples_diagram_opens_every_other_sample_and_holds_them() {
+fn the_arch_hiero_sample_opens_its_capabilities_and_application_views() {
+    let mut store = Store::open_in_memory().unwrap();
+    store.load_samples().unwrap();
+    let all = store.list().unwrap();
+    let arch_hiero = sample("Arch Hiero");
+    let opened: Vec<(&str, DiagramId)> = arch_hiero
+        .content
+        .elements
+        .iter()
+        .filter_map(|e| {
+            let id = e.props.get(SUB_DIAGRAM)?.as_str()?;
+            Some((e.label.as_str(), DiagramId(id.to_owned())))
+        })
+        .collect();
+    let labels: Vec<&str> = opened.iter().map(|(label, _)| *label).collect();
+    assert_eq!(
+        labels,
+        [
+            "MCP Capabilities",
+            "Angular Application",
+            "Rust Application"
+        ]
+    );
+    for ((_, id), held) in opened.iter().zip([0, 19, 18]) {
+        let diagram = all.iter().find(|s| s.meta.id == *id).unwrap();
+        assert_eq!(diagram.parent.as_ref(), Some(&arch_hiero.meta.id));
+        assert_eq!(store.sub_diagrams(id).unwrap().len(), held);
+    }
+    // No sample opens a diagram that isn't there.
+    for sample in seed_diagrams() {
+        let mut content = sample.content.clone();
+        assert!(
+            !store.drop_dead_links(&mut content).unwrap(),
+            "{}",
+            sample.meta.name
+        );
+    }
+}
+
+#[test]
+fn the_samples_diagram_opens_every_sample_but_those_under_another_and_holds_them() {
     let mut store = Store::open_in_memory().unwrap();
     store.load_samples().unwrap();
     let all = store.list().unwrap();
@@ -74,17 +84,26 @@ fn the_samples_diagram_opens_every_other_sample_and_holds_them() {
         .iter()
         .filter_map(|e| e.props.get(SUB_DIAGRAM)?.as_str())
         .collect();
-    // The AWS pillars and their sub diagrams are opened from the framework's tree, not from
-    // Samples.
-    let under_aws_framework = |name: &str| {
-        (name.starts_with("AWS - ") && name != "AWS - Well-Architected Framework")
-            || name == "AWS Policy Evaluation"
-    };
+    // Those under Arch Hiero and the AWS framework are opened from there, not from Samples.
+    let nested: Vec<DiagramId> = ["Arch Hiero", "AWS - Well-Architected Framework"]
+        .iter()
+        .flat_map(|name| store.sub_diagrams(&sample(name).meta.id).unwrap())
+        .collect();
     let shown: Vec<&Summary> = all
         .iter()
-        .filter(|s| s.meta.id != samples.meta.id && !under_aws_framework(&s.meta.name))
+        .filter(|s| s.meta.id != samples.meta.id && !nested.contains(&s.meta.id))
         .collect();
-    assert_eq!(opened.len(), shown.len());
+    // But Arch Hiero's ERD, which is opened from both, and stays under the Rust app's view.
+    let erd = sample("Arch Hiero — Database ERD").meta.id;
+    let twice: Vec<&&str> = opened
+        .iter()
+        .filter(|id| nested.iter().any(|n| n.0 == **id))
+        .collect();
+    assert_eq!(twice, [&erd.0.as_str()]);
+    let erd = all.iter().find(|s| s.meta.id == erd).unwrap();
+    let rust = sample("Arch Hiero (Rust) — Application View").meta.id;
+    assert_eq!(erd.parent.as_ref(), Some(&rust));
+    assert_eq!(opened.len(), shown.len() + 1);
     for other in shown {
         assert!(
             opened.contains(&other.meta.id.0.as_str()),

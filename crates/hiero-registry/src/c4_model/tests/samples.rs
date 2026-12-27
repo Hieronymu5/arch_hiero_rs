@@ -42,10 +42,11 @@ fn samples_of_types_with_perspectives_have_some() {
         "AWS - Performance Efficiency",
         "AWS - Cost Optimization",
         "AWS - Sustainability",
+        "Arch Hiero",
     ];
     for sample in hiero_store::seed_diagrams() {
         let name = &sample.meta.name;
-        if without.contains(&name.as_str()) {
+        if without.contains(&name.as_str()) || name.ends_with("— Entity View") {
             assert!(names(&sample.content.elements).is_empty(), "{name}");
             continue;
         }

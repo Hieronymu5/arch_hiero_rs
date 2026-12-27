@@ -1,0 +1,336 @@
+{
+  "id": "2fae2af2-5b1d-4a34-b885-3fa22b6fd19f",
+  "name": "Workspace — Entity View",
+  "type": "conceptual",
+  "description": "Workspace, in hiero-structurizr/src/workspace.rs, with its main fields.",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "elements": [
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "type": "f64"
+        },
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "version",
+          "type": "String"
+        },
+        {
+          "name": "properties",
+          "type": "Properties"
+        },
+        {
+          "name": "configuration",
+          "type": "WorkspaceConfiguration"
+        },
+        {
+          "name": "model",
+          "type": "Model"
+        },
+        {
+          "name": "views",
+          "type": "Views"
+        },
+        {
+          "name": "documentation",
+          "type": "Documentation"
+        },
+        {
+          "name": "last_modified_date",
+          "type": "String"
+        }
+      ],
+      "height": 240,
+      "id": "5efcab6b-595a-4644-9cc9-7f4b29cd756e",
+      "kind": "entity",
+      "label": "Workspace",
+      "width": 360,
+      "x": 600,
+      "y": 380
+    },
+    {
+      "attributes": [
+        {
+          "name": "meta",
+          "required": true,
+          "type": "DiagramMeta"
+        },
+        {
+          "name": "colors",
+          "required": true,
+          "type": "BTreeMap<String, String>"
+        },
+        {
+          "name": "line_weight",
+          "type": "LineWeight"
+        },
+        {
+          "name": "subtype",
+          "type": "String"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<DiagramTag>"
+        },
+        {
+          "name": "scenes",
+          "required": true,
+          "type": "Vec<DiagramScene>"
+        },
+        {
+          "name": "fields",
+          "required": true,
+          "type": "BTreeMap<String, Value>"
+        },
+        {
+          "name": "content",
+          "required": true,
+          "type": "StoredContent"
+        }
+      ],
+      "height": 200,
+      "id": "1e6dcc14-3bbf-44d6-9935-03e644b03160",
+      "kind": "entity",
+      "label": "Diagram",
+      "subDiagramId": "1f552eb2-e240-4135-9134-beb506ad0135",
+      "width": 400,
+      "x": 580,
+      "y": 40
+    },
+    {
+      "attributes": [
+        {
+          "name": "scope",
+          "type": "Scope"
+        },
+        {
+          "name": "visibility",
+          "type": "Visibility"
+        },
+        {
+          "name": "users",
+          "type": "Vec<User>"
+        }
+      ],
+      "height": 120,
+      "id": "f831d8e3-37ad-4d8a-a0d2-1e11bdaa66a7",
+      "kind": "entity",
+      "label": "Configuration",
+      "width": 400,
+      "x": 40,
+      "y": 440
+    },
+    {
+      "attributes": [
+        {
+          "name": "sections",
+          "type": "Vec<DocumentationSection>"
+        },
+        {
+          "name": "decisions",
+          "type": "Vec<Decision>"
+        },
+        {
+          "name": "images",
+          "type": "Vec<Image>"
+        }
+      ],
+      "height": 120,
+      "id": "46e53f2f-44d4-4fb6-b75a-426ab4031911",
+      "kind": "entity",
+      "label": "Documentation",
+      "width": 400,
+      "x": 1120,
+      "y": 440
+    },
+    {
+      "attributes": [
+        {
+          "name": "properties",
+          "type": "Properties"
+        },
+        {
+          "name": "enterprise",
+          "type": "Enterprise"
+        },
+        {
+          "name": "people",
+          "type": "Vec<Person>"
+        },
+        {
+          "name": "software_systems",
+          "type": "Vec<SoftwareSystem>"
+        },
+        {
+          "name": "custom_elements",
+          "type": "Vec<CustomElement>"
+        },
+        {
+          "name": "deployment_nodes",
+          "type": "Vec<DeploymentNode>"
+        }
+      ],
+      "height": 160,
+      "id": "f2580b3d-a2ce-457b-b1cc-434672c2c427",
+      "kind": "entity",
+      "label": "Model",
+      "width": 400,
+      "x": 580,
+      "y": 760
+    },
+    {
+      "attributes": [
+        {
+          "name": "system_landscape_views",
+          "type": "Vec<LandscapeView>"
+        },
+        {
+          "name": "system_context_views",
+          "type": "Vec<LandscapeView>"
+        },
+        {
+          "name": "container_views",
+          "type": "Vec<ContainerView>"
+        },
+        {
+          "name": "component_views",
+          "type": "Vec<ComponentView>"
+        },
+        {
+          "name": "dynamic_views",
+          "type": "Vec<DynamicView>"
+        },
+        {
+          "name": "deployment_views",
+          "type": "Vec<DeploymentView>"
+        },
+        {
+          "name": "filtered_views",
+          "type": "Vec<FilteredView>"
+        },
+        {
+          "name": "custom_views",
+          "type": "Vec<ModelView>"
+        },
+        {
+          "name": "image_views",
+          "type": "Vec<ImageView>"
+        },
+        {
+          "name": "configuration",
+          "type": "ViewConfiguration"
+        }
+      ],
+      "height": 240,
+      "id": "77ca36a6-01de-48cd-9bd3-6ab1110081ff",
+      "kind": "entity",
+      "label": "Views",
+      "width": 400,
+      "x": 1120,
+      "y": 760
+    },
+    {
+      "attributes": [
+        {
+          "name": "element",
+          "required": true,
+          "type": "Element"
+        },
+        {
+          "name": "group",
+          "type": "String"
+        },
+        {
+          "name": "location",
+          "type": "Location"
+        },
+        {
+          "name": "containers",
+          "type": "Vec<Container>"
+        },
+        {
+          "name": "documentation",
+          "type": "Documentation"
+        }
+      ],
+      "height": 140,
+      "id": "570b3536-256f-4089-9268-ac6e1146b950",
+      "kind": "entity",
+      "label": "Software System",
+      "width": 400,
+      "x": 40,
+      "y": 760
+    }
+  ],
+  "connections": [
+    {
+      "id": "b324a50f-9657-4b7a-9be4-e41e8f715b96",
+      "label": "keeps",
+      "sourceId": "1e6dcc14-3bbf-44d6-9935-03e644b03160",
+      "targetId": "5efcab6b-595a-4644-9cc9-7f4b29cd756e"
+    },
+    {
+      "id": "dfb42dc3-6476-4879-b60c-03d5ab4045d6",
+      "label": "set up by",
+      "sourceId": "5efcab6b-595a-4644-9cc9-7f4b29cd756e",
+      "targetId": "f831d8e3-37ad-4d8a-a0d2-1e11bdaa66a7"
+    },
+    {
+      "id": "659c1369-613c-483d-a614-b3a0ee468b67",
+      "label": "explained by",
+      "sourceId": "5efcab6b-595a-4644-9cc9-7f4b29cd756e",
+      "targetId": "46e53f2f-44d4-4fb6-b75a-426ab4031911"
+    },
+    {
+      "id": "29932fcc-e4ee-4f4b-a294-1c6bf1a2823b",
+      "label": "describes",
+      "sourceId": "5efcab6b-595a-4644-9cc9-7f4b29cd756e",
+      "targetId": "f2580b3d-a2ce-457b-b1cc-434672c2c427"
+    },
+    {
+      "id": "cf443955-15f5-44e6-b714-32680edca155",
+      "label": "shown in",
+      "labelPosition": 25,
+      "routing": "elbow",
+      "sourceAnchor": {
+        "offset": 0.9,
+        "side": "right"
+      },
+      "sourceId": "5efcab6b-595a-4644-9cc9-7f4b29cd756e",
+      "targetAnchor": {
+        "offset": 0.5,
+        "side": "top"
+      },
+      "targetId": "77ca36a6-01de-48cd-9bd3-6ab1110081ff"
+    },
+    {
+      "entityRelation": "one-to-many",
+      "id": "822763ba-b7c1-44ad-bbac-99d9e73dfa15",
+      "label": "describes",
+      "labelPosition": 25,
+      "routing": "elbow",
+      "sourceAnchor": {
+        "offset": 0.9,
+        "side": "left"
+      },
+      "sourceId": "5efcab6b-595a-4644-9cc9-7f4b29cd756e",
+      "targetAnchor": {
+        "offset": 0.5,
+        "side": "top"
+      },
+      "targetId": "570b3536-256f-4089-9268-ac6e1146b950"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.905Z",
+  "updatedAt": "2026-12-26T20:44:22.92Z"
+}

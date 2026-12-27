@@ -1,0 +1,457 @@
+{
+  "id": "ed5dd9dc-3635-4ea6-88e3-631f0905e841",
+  "name": "Diagram Store — Module View",
+  "type": "conceptual",
+  "description": "Diagrams, versions, and history in SQLite. Callers above, what it uses below.",
+  "lineWeight": "medium",
+  "elements": [
+    {
+      "height": 640,
+      "id": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "kind": "application",
+      "label": "Arch Hiero",
+      "width": 940,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "description": "Diagrams, versions, and history in SQLite",
+      "height": 180,
+      "id": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "kind": "component",
+      "label": "Diagram Store",
+      "parentId": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "perspectives": [
+        {
+          "color": "yellow",
+          "description": "Uses 2 modules, and 3 use it.",
+          "name": "Layer",
+          "value": "Data Access"
+        },
+        {
+          "color": "grey",
+          "description": "Diagrams, versions, and history in SQLite.",
+          "name": "Domain",
+          "value": "Persistence"
+        },
+        {
+          "color": "green",
+          "description": "6 files, 1960 lines, the largest 645. Most complex functions: with_parents (10), break_parent_loops (9), drop_dead_links (6). 0 of 70 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "2.0k LOC · cx 10"
+        },
+        {
+          "color": "yellow",
+          "description": "70 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "70 commits (16%)"
+        },
+        {
+          "color": "green",
+          "description": "33 test cases, with 1 test files: 16.8 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "33 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "An unencrypted SQLite file on the user’s machine, with foreign keys and JSON checks on.",
+          "name": "Security",
+          "value": "Local Storage"
+        }
+      ],
+      "width": 880,
+      "x": 50,
+      "y": 260
+    },
+    {
+      "height": 80,
+      "id": "09f39951-1696-4d95-a8b9-1bd457556c78",
+      "kind": "component",
+      "label": "App Shell & Pages",
+      "parentId": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "perspectives": [
+        {
+          "color": "blue",
+          "description": "Uses 9 modules, and 1 use it.",
+          "name": "Layer",
+          "value": "UI / Entry"
+        },
+        {
+          "color": "blue",
+          "description": "Pages, settings, saving, and exports.",
+          "name": "Domain",
+          "value": "Navigation & Shell"
+        },
+        {
+          "color": "red",
+          "description": "46 files, 11538 lines, the largest 556. Most complex functions: App::tags_tab (70), DevTools::frame (48), App::scenes_tab (33). 19 of 363 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "11.5k LOC · cx 70"
+        },
+        {
+          "color": "red",
+          "description": "139 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "139 commits (32%)"
+        },
+        {
+          "color": "yellow",
+          "description": "42 test cases, with 2 test files: 3.6 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "42 tests"
+        },
+        {
+          "color": "grey",
+          "description": "Runs as the user, with no sign-in. Files it opens are checked by Files & Exports.",
+          "name": "Security",
+          "value": "Low Surface"
+        }
+      ],
+      "subDiagramId": "d8530647-3b1a-4a0e-b5b7-594baee51165",
+      "width": 180,
+      "x": 180,
+      "y": 90
+    },
+    {
+      "height": 80,
+      "id": "1c7ee79a-5eb4-4ed7-aa2f-82e262355f43",
+      "kind": "component",
+      "label": "MCP Server",
+      "parentId": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "perspectives": [
+        {
+          "color": "yellow",
+          "description": "Uses 5 modules, and 0 use it.",
+          "name": "Layer",
+          "value": "API / Adapter"
+        },
+        {
+          "color": "red",
+          "description": "Tools for agents to build diagrams.",
+          "name": "Domain",
+          "value": "AI Automation"
+        },
+        {
+          "color": "blue",
+          "description": "8 files, 2046 lines, the largest 514. Most complex functions: HieroServer::export_diagram (19), HieroServer::import_structurizr (18), HieroServer::export_c4_model_view (15). 2 of 43 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "2.0k LOC · cx 19"
+        },
+        {
+          "color": "blue",
+          "description": "52 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "52 commits (12%)"
+        },
+        {
+          "color": "red",
+          "description": "3 test cases, with 0 test files: 1.5 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "3 tests"
+        },
+        {
+          "color": "red",
+          "description": "Agents call it over stdio, with no sign-in, and can read, change, and delete diagrams in the database.",
+          "name": "Security",
+          "value": "Agent Entry Point"
+        }
+      ],
+      "subDiagramId": "3fa272d8-955b-4b6a-841d-073949751983",
+      "width": 180,
+      "x": 400,
+      "y": 90
+    },
+    {
+      "height": 80,
+      "id": "54802eb5-ac05-4ddc-b4e0-92dc779c9dad",
+      "kind": "component",
+      "label": "C4 Model Page",
+      "parentId": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "perspectives": [
+        {
+          "color": "blue",
+          "description": "Uses 9 modules, and 1 use it.",
+          "name": "Layer",
+          "value": "UI / Feature"
+        },
+        {
+          "color": "yellow",
+          "description": "Browse and edit a whole C4 model.",
+          "name": "Domain",
+          "value": "C4 Modeling"
+        },
+        {
+          "color": "blue",
+          "description": "12 files, 3784 lines, the largest 530. Most complex functions: ModelEditor::source_ui (24), ModelEditor::tree_node (20), TreeButton::show (16). 3 of 150 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "3.8k LOC · cx 24"
+        },
+        {
+          "color": "blue",
+          "description": "31 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "31 commits (7%)"
+        },
+        {
+          "color": "red",
+          "description": "4 test cases, with 1 test files: 1.1 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "4 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "DSL or JSON typed or uploaded here is read by Structurizr before it replaces the model.",
+          "name": "Security",
+          "value": "Input Validation"
+        }
+      ],
+      "subDiagramId": "ba3c7169-b046-47d3-818b-2ee78d54c7c5",
+      "width": 180,
+      "x": 620,
+      "y": 90
+    },
+    {
+      "height": 80,
+      "id": "297c8b24-beda-41b0-8e4e-527e8cfa85bb",
+      "kind": "component",
+      "label": "Files & Exports",
+      "parentId": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "perspectives": [
+        {
+          "color": "grey",
+          "description": "Uses 2 modules, and 9 use it.",
+          "name": "Layer",
+          "value": "Domain Core"
+        },
+        {
+          "color": "yellow",
+          "description": "Check, read, and write diagram files.",
+          "name": "Domain",
+          "value": "Validation & IO"
+        },
+        {
+          "color": "red",
+          "description": "16 files, 4505 lines, the largest 781. Most complex functions: field (69), check_diagram (26), check_arrow (24). 5 of 156 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "4.5k LOC · cx 69"
+        },
+        {
+          "color": "yellow",
+          "description": "80 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "80 commits (18%)"
+        },
+        {
+          "color": "blue",
+          "description": "25 test cases, with 1 test files: 5.5 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "25 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "Checks every field of an imported .zip, and escapes text in SVG and draw.io exports.",
+          "name": "Security",
+          "value": "Input Validation"
+        }
+      ],
+      "subDiagramId": "1ab5b6b6-71a5-4633-a6c5-b1e040391410",
+      "width": 180,
+      "x": 180,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "193b478c-353c-4507-ba29-db1567c84ad1",
+      "kind": "component",
+      "label": "Editing Engine",
+      "parentId": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "perspectives": [
+        {
+          "color": "grey",
+          "description": "Uses 2 modules, and 10 use it.",
+          "name": "Layer",
+          "value": "Domain Core"
+        },
+        {
+          "color": "blue",
+          "description": "Edits, layout, tags, and undo.",
+          "name": "Domain",
+          "value": "Core Editing"
+        },
+        {
+          "color": "red",
+          "description": "23 files, 8459 lines, the largest 899. Most complex functions: order_layers (70), lay_out_group (52), rank_members (38). 10 of 427 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "8.5k LOC · cx 70"
+        },
+        {
+          "color": "yellow",
+          "description": "85 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "85 commits (19%)"
+        },
+        {
+          "color": "green",
+          "description": "77 test cases, with 6 test files: 9.1 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "77 tests"
+        },
+        {
+          "color": "green",
+          "description": "Works on values in memory only.",
+          "name": "Security",
+          "value": "Isolated Logic"
+        }
+      ],
+      "subDiagramId": "06b03b81-d775-4610-9cac-116569672fae",
+      "width": 180,
+      "x": 400,
+      "y": 530
+    },
+    {
+      "componentType": "database",
+      "id": "5e8ccda3-bfd9-4514-ac6a-14f0cf92b7b3",
+      "kind": "component",
+      "label": "SQLite Database",
+      "parentId": "c4f65792-56ef-4a73-a962-6b21e5e21632",
+      "perspectives": [
+        {
+          "color": "grey",
+          "name": "Layer",
+          "value": "Storage"
+        },
+        {
+          "color": "grey",
+          "name": "Domain",
+          "value": "Persistence"
+        },
+        {
+          "color": "yellow",
+          "description": "Unencrypted, on the user’s machine.",
+          "name": "Security",
+          "value": "Local Storage"
+        }
+      ],
+      "subDiagramId": "0b602d4e-fdb1-4b7e-8dcc-dbaa73a86819",
+      "x": 650,
+      "y": 530
+    },
+    {
+      "description": "Every query",
+      "height": 80,
+      "id": "f6eadf1e-128a-467c-aa48-18c6e6f1197a",
+      "kind": "process",
+      "label": "Store",
+      "parentId": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "width": 180,
+      "x": 100,
+      "y": 340
+    },
+    {
+      "attributes": [
+        {
+          "name": "version",
+          "required": true,
+          "type": "i64"
+        },
+        {
+          "name": "saved_at",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "matches_current",
+          "required": true,
+          "type": "bool"
+        }
+      ],
+      "height": 80,
+      "id": "d894c042-0545-452a-b386-ffbc79839d90",
+      "kind": "entity",
+      "label": "Version",
+      "parentId": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "perspectives": [
+        {
+          "color": "grey",
+          "name": "Layer",
+          "value": "Data / Model"
+        },
+        {
+          "color": "grey",
+          "name": "Domain",
+          "value": "Persistence"
+        }
+      ],
+      "subDiagramId": "2ce6639b-22de-4a9c-8b71-15a6f207da2c",
+      "width": 180,
+      "x": 300,
+      "y": 340
+    },
+    {
+      "description": "Schema upgrades",
+      "height": 80,
+      "id": "aec6f00e-fb6c-4b2e-83e0-23f0df813499",
+      "kind": "process",
+      "label": "Migrations",
+      "parentId": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "width": 180,
+      "x": 500,
+      "y": 340
+    },
+    {
+      "description": "Diagrams to start from",
+      "height": 80,
+      "id": "4bbe3a30-0d91-42ca-ad0a-1bec7bc26a44",
+      "kind": "process",
+      "label": "Samples",
+      "parentId": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "width": 180,
+      "x": 700,
+      "y": 340
+    }
+  ],
+  "connections": [
+    {
+      "id": "c18fa8e4-a380-4f89-a76b-cc3ac7c5a284",
+      "label": "Open and save",
+      "sourceId": "09f39951-1696-4d95-a8b9-1bd457556c78",
+      "targetId": "1b580486-b054-4308-a186-f35fc9ed9f04"
+    },
+    {
+      "id": "24775f73-0d50-488f-92c7-1ff5f0ab042e",
+      "label": "Read and save",
+      "sourceId": "1c7ee79a-5eb4-4ed7-aa2f-82e262355f43",
+      "targetId": "1b580486-b054-4308-a186-f35fc9ed9f04"
+    },
+    {
+      "id": "cea07071-31e9-4ff1-87cb-4e71cc37f460",
+      "label": "List snapshots",
+      "sourceId": "54802eb5-ac05-4ddc-b4e0-92dc779c9dad",
+      "targetId": "1b580486-b054-4308-a186-f35fc9ed9f04"
+    },
+    {
+      "id": "e1371f1e-ffad-4d51-bc22-d170953c144f",
+      "label": "Rebuild records",
+      "sourceId": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "targetId": "297c8b24-beda-41b0-8e4e-527e8cfa85bb"
+    },
+    {
+      "id": "57f38a92-ee53-40e4-9204-43f63c204c74",
+      "label": "Hash versions",
+      "sourceId": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "targetId": "193b478c-353c-4507-ba29-db1567c84ad1"
+    },
+    {
+      "id": "2683c298-d123-47a0-9a8d-ac04d469649b",
+      "label": "Read and write",
+      "sourceId": "1b580486-b054-4308-a186-f35fc9ed9f04",
+      "targetId": "5e8ccda3-bfd9-4514-ac6a-14f0cf92b7b3"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.908Z",
+  "updatedAt": "2026-12-26T20:44:22.938Z"
+}

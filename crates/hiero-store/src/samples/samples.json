@@ -17,25 +17,25 @@
       "y": 40
     },
     {
-      "description": "Conceptual",
+      "description": "Conceptual - High Level",
       "height": 100,
       "id": "25e24fd8-a2fc-4930-8e95-16db81bf52bc",
       "kind": "block",
-      "label": "Arch Hiero - MCP Capabilities",
+      "label": "Arch Hiero",
       "parentId": "32286413-48fe-48a3-917e-6c9a9f24a468",
       "width": 200,
       "x": 60,
       "y": 100,
-      "subDiagramId": "01f93d16-5581-4cb9-a7db-6449f0e9dfe7",
+      "subDiagramId": "d1a6a000-0000-4000-8000-000000000011",
       "perspectives": [
         {
           "name": "Features",
-          "description": "Phased scenes, tags, and perspectives on a conceptual diagram.",
-          "value": "Scenes"
+          "description": "Drills down into MCP capabilities and the Angular and Rust application views.",
+          "value": "Drill-Down"
         },
         {
           "name": "Audience",
-          "description": "Illustrates agent tooling evolution for architects.",
+          "description": "How Arch Hiero is used and built, for architects.",
           "value": "Architect"
         }
       ]
@@ -470,6 +470,30 @@
         {
           "name": "Audience",
           "description": "The data behind orders, menu, and stock for engineers and analysts.",
+          "value": "Engineer"
+        }
+      ]
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000016",
+      "kind": "block",
+      "label": "ERD - Arch Hiero",
+      "description": "Entity Relationship",
+      "parentId": "d1a6a000-0000-4000-8000-00000000000f",
+      "x": 1220,
+      "y": 540,
+      "width": 200,
+      "height": 100,
+      "subDiagramId": "0b602d4e-fdb1-4b7e-8dcc-dbaa73a86819",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "Tables with primary and foreign keys, and crow’s foot relationships.",
+          "value": "Keys"
+        },
+        {
+          "name": "Audience",
+          "description": "How the Rust app stores diagrams in SQLite, for engineers.",
           "value": "Engineer"
         }
       ]

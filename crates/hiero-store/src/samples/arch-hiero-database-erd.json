@@ -1,0 +1,273 @@
+{
+  "id": "0b602d4e-fdb1-4b7e-8dcc-dbaa73a86819",
+  "name": "Arch Hiero — Database ERD",
+  "type": "erd",
+  "description": "The SQLite database’s tables, after every migration.",
+  "lineWeight": "medium",
+  "elements": [
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "primaryKey": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "type",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "description",
+          "type": "TEXT"
+        },
+        {
+          "name": "colors",
+          "type": "TEXT"
+        },
+        {
+          "name": "content_hash",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "revision",
+          "required": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "next_version",
+          "required": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "created_at",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "updated_at",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "line_weight",
+          "type": "TEXT"
+        },
+        {
+          "foreignKey": true,
+          "name": "parent_diagram_id",
+          "type": "TEXT"
+        },
+        {
+          "name": "subtype",
+          "type": "TEXT"
+        },
+        {
+          "name": "tags",
+          "type": "TEXT"
+        },
+        {
+          "name": "scenes",
+          "type": "TEXT"
+        },
+        {
+          "name": "fields",
+          "type": "TEXT"
+        }
+      ],
+      "id": "48e47298-d146-44ee-9c43-2e8039fdf859",
+      "kind": "table",
+      "label": "diagrams",
+      "width": 280,
+      "x": 480,
+      "y": 120
+    },
+    {
+      "attributes": [
+        {
+          "foreignKey": true,
+          "name": "diagram_id",
+          "primaryKey": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "id",
+          "primaryKey": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "ord",
+          "required": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "kind",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "description",
+          "type": "TEXT"
+        },
+        {
+          "name": "parent_id",
+          "type": "TEXT"
+        },
+        {
+          "name": "x",
+          "required": true,
+          "type": "REAL"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "REAL"
+        },
+        {
+          "name": "width",
+          "type": "REAL"
+        },
+        {
+          "name": "height",
+          "type": "REAL"
+        },
+        {
+          "name": "props",
+          "required": true,
+          "type": "TEXT"
+        }
+      ],
+      "id": "26a4827b-02bb-474f-9055-3345e0471596",
+      "kind": "table",
+      "label": "elements",
+      "width": 280,
+      "x": 40,
+      "y": 160
+    },
+    {
+      "attributes": [
+        {
+          "foreignKey": true,
+          "name": "diagram_id",
+          "primaryKey": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "id",
+          "primaryKey": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "ord",
+          "required": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "source_id",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "target_id",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "props",
+          "required": true,
+          "type": "TEXT"
+        }
+      ],
+      "id": "6f45ed92-82a3-4ba6-815e-d9764e627ad1",
+      "kind": "table",
+      "label": "connections",
+      "width": 280,
+      "x": 920,
+      "y": 120
+    },
+    {
+      "attributes": [
+        {
+          "foreignKey": true,
+          "name": "diagram_id",
+          "primaryKey": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "version",
+          "primaryKey": true,
+          "type": "INTEGER"
+        },
+        {
+          "name": "saved_at",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "description",
+          "type": "TEXT"
+        },
+        {
+          "name": "content_hash",
+          "required": true,
+          "type": "TEXT"
+        },
+        {
+          "name": "snapshot",
+          "required": true,
+          "type": "TEXT"
+        }
+      ],
+      "id": "8ee02bdf-aac5-484d-9b31-8f041e9ec87d",
+      "kind": "table",
+      "label": "diagram_versions",
+      "width": 280,
+      "x": 920,
+      "y": 320
+    }
+  ],
+  "connections": [
+    {
+      "id": "d4aa763e-996f-4a6b-af6c-cf3bbe6a50dc",
+      "label": "holds",
+      "routing": "elbow",
+      "sourceId": "48e47298-d146-44ee-9c43-2e8039fdf859",
+      "targetId": "26a4827b-02bb-474f-9055-3345e0471596"
+    },
+    {
+      "id": "0279263e-d0ec-430e-94a5-2b5cb0977cb4",
+      "label": "joins with",
+      "routing": "elbow",
+      "sourceId": "48e47298-d146-44ee-9c43-2e8039fdf859",
+      "targetId": "6f45ed92-82a3-4ba6-815e-d9764e627ad1"
+    },
+    {
+      "id": "7c547353-79a7-4119-9cc4-9e58a5d39572",
+      "label": "saved as",
+      "routing": "elbow",
+      "sourceId": "48e47298-d146-44ee-9c43-2e8039fdf859",
+      "targetId": "8ee02bdf-aac5-484d-9b31-8f041e9ec87d"
+    },
+    {
+      "id": "631d2a06-6b59-4dd5-9aeb-a33a5fd47149",
+      "label": "parent of",
+      "routing": "elbow",
+      "sourceCardinality": "zero-or-one",
+      "sourceId": "48e47298-d146-44ee-9c43-2e8039fdf859",
+      "targetId": "48e47298-d146-44ee-9c43-2e8039fdf859"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.906Z",
+  "updatedAt": "2026-12-26T20:44:22.922Z"
+}

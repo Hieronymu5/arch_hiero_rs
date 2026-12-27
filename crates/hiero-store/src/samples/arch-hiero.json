@@ -1,0 +1,60 @@
+{
+  "id": "d1a6a000-0000-4000-8000-000000000011",
+  "name": "Arch Hiero",
+  "type": "high-level-conceptual",
+  "lineWeight": "medium",
+  "description": "Arch Hiero itself: open a block to see how agents use it, or how each version is built",
+  "elements": [
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000012",
+      "kind": "group",
+      "label": "Arch Hiero",
+      "description": "Draw, link, and export architecture diagrams, by hand or with an AI agent",
+      "x": 40,
+      "y": 40,
+      "width": 800,
+      "height": 240
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000013",
+      "kind": "block",
+      "label": "MCP Capabilities",
+      "description": "Teaching an agent to create diagrams, in four phases",
+      "parentId": "d1a6a000-0000-4000-8000-000000000012",
+      "x": 60,
+      "y": 140,
+      "width": 240,
+      "height": 120,
+      "subDiagramId": "01f93d16-5581-4cb9-a7db-6449f0e9dfe7"
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000014",
+      "kind": "block",
+      "label": "Angular Application",
+      "description": "The browser app: its modules, core entities, and local storage",
+      "parentId": "d1a6a000-0000-4000-8000-000000000012",
+      "x": 320,
+      "y": 140,
+      "width": 240,
+      "height": 120,
+      "color": "red",
+      "subDiagramId": "35569e67-fd2c-4a7a-bc75-bc07e1a71949"
+    },
+    {
+      "id": "d1a6a000-0000-4000-8000-000000000015",
+      "kind": "block",
+      "label": "Rust Application",
+      "description": "The desktop app and its MCP server: modules, entities, and SQLite database",
+      "parentId": "d1a6a000-0000-4000-8000-000000000012",
+      "x": 580,
+      "y": 140,
+      "width": 240,
+      "height": 120,
+      "color": "yellow",
+      "subDiagramId": "28856ade-2238-4812-965b-edd9dd24f932"
+    }
+  ],
+  "connections": [],
+  "createdAt": "2026-12-27T09:00:00.000Z",
+  "updatedAt": "2026-12-27T09:00:00.000Z"
+}

@@ -19,7 +19,11 @@ folder = os.path.join(src, "samples")
 
 with open(source, encoding="utf-8") as f:
     samples = json.load(f)
-names = [re.sub(r"[^a-z0-9]+", "-", s["name"].lower()).strip("-") + ".json" for s in samples]
+names = []
+for s in samples:
+    name = re.sub(r"[^a-z0-9]+", "-", s["name"].lower()).strip("-") + ".json"
+    # Two samples may have one name, such as an entity view in each of two applications.
+    names.append(name if name not in names else f"{name[:-5]}-{s['id'][:8]}.json")
 if len(set(names)) != len(names):
     sys.exit("two samples would have the same file name")
 

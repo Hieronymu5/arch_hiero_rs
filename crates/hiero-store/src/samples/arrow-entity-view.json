@@ -1,0 +1,242 @@
+{
+  "id": "1182c8f7-0c59-448f-8ae9-71c0aef9c29c",
+  "name": "Arrow — Entity View",
+  "type": "conceptual",
+  "description": "Connection<A>, in hiero-core/src/model.rs: A is a type’s arrow props.",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "elements": [
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "ConnectionId"
+        },
+        {
+          "name": "source_id",
+          "required": true,
+          "type": "ElementId"
+        },
+        {
+          "name": "target_id",
+          "required": true,
+          "type": "ElementId"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<String>"
+        },
+        {
+          "name": "props",
+          "required": true,
+          "type": "A"
+        }
+      ],
+      "height": 140,
+      "id": "7dd6a7d1-1e47-40c4-86bf-7671a6d8130e",
+      "kind": "entity",
+      "label": "Arrow",
+      "width": 360,
+      "x": 480,
+      "y": 460
+    },
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "ElementId"
+        },
+        {
+          "name": "kind",
+          "required": true,
+          "type": "K"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "parent_id",
+          "type": "ElementId"
+        },
+        {
+          "name": "sub_diagram_id",
+          "type": "DiagramId"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<String>"
+        },
+        {
+          "name": "props",
+          "required": true,
+          "type": "P"
+        },
+        {
+          "name": "width",
+          "type": "f64"
+        },
+        {
+          "name": "height",
+          "type": "f64"
+        },
+        {
+          "name": "x",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "f64"
+        }
+      ],
+      "height": 260,
+      "id": "d1e8fd68-b53e-4174-906d-b424737f07dc",
+      "kind": "entity",
+      "label": "Element",
+      "subDiagramId": "7932bd25-f65e-4617-8763-719c396f1353",
+      "width": 300,
+      "x": 510,
+      "y": 40
+    },
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "String"
+        }
+      ],
+      "height": 100,
+      "id": "8e8ff5de-98c3-499c-bbd7-cf905b5da1d6",
+      "kind": "entity",
+      "label": "Diagram Tag",
+      "width": 300,
+      "x": 40,
+      "y": 480
+    },
+    {
+      "attributes": [
+        {
+          "name": "side",
+          "required": true,
+          "type": "Side"
+        },
+        {
+          "name": "offset",
+          "required": true,
+          "type": "f64"
+        }
+      ],
+      "height": 120,
+      "id": "85f4b5a4-2d21-45a2-84a9-8beaab85fec3",
+      "kind": "entity",
+      "label": "Connection Anchor",
+      "width": 300,
+      "x": 980,
+      "y": 480
+    },
+    {
+      "attributes": [
+        {
+          "name": "routing",
+          "required": true,
+          "type": "Routing"
+        },
+        {
+          "name": "from",
+          "required": true,
+          "type": "Point"
+        },
+        {
+          "name": "to",
+          "required": true,
+          "type": "Point"
+        },
+        {
+          "name": "path",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "shape",
+          "required": true,
+          "type": "LineShape"
+        },
+        {
+          "name": "vertices",
+          "required": true,
+          "type": "Vec<Point>"
+        },
+        {
+          "name": "elbow_bends",
+          "required": true,
+          "type": "Vec<Point>"
+        },
+        {
+          "name": "bounds",
+          "required": true,
+          "type": "Rect"
+        },
+        {
+          "name": "pinned",
+          "required": true,
+          "type": "bool"
+        }
+      ],
+      "height": 220,
+      "id": "92a6c963-31c4-4074-95d9-e2f2902d56c2",
+      "kind": "entity",
+      "label": "Arrow Geometry",
+      "width": 300,
+      "x": 510,
+      "y": 740
+    }
+  ],
+  "connections": [
+    {
+      "entityRelation": "one-to-many",
+      "id": "59d48e34-b54d-4d4d-b934-731d1b99cfda",
+      "label": "starts and ends",
+      "sourceId": "d1e8fd68-b53e-4174-906d-b424737f07dc",
+      "targetId": "7dd6a7d1-1e47-40c4-86bf-7671a6d8130e"
+    },
+    {
+      "entityRelation": "many-to-many",
+      "id": "31067e41-ae0f-44a1-afea-6f6c349965af",
+      "label": "is in",
+      "sourceId": "7dd6a7d1-1e47-40c4-86bf-7671a6d8130e",
+      "targetId": "8e8ff5de-98c3-499c-bbd7-cf905b5da1d6"
+    },
+    {
+      "entityRelation": "one-to-many",
+      "id": "330038d1-e897-425b-b181-161d28dd3a2d",
+      "label": "pinned by",
+      "sourceId": "7dd6a7d1-1e47-40c4-86bf-7671a6d8130e",
+      "targetId": "85f4b5a4-2d21-45a2-84a9-8beaab85fec3"
+    },
+    {
+      "id": "790e982f-5cdf-4e13-94a6-8dea56002b09",
+      "label": "drawn along",
+      "sourceId": "7dd6a7d1-1e47-40c4-86bf-7671a6d8130e",
+      "targetId": "92a6c963-31c4-4074-95d9-e2f2902d56c2"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.905Z",
+  "updatedAt": "2026-12-26T20:44:22.917Z"
+}

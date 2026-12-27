@@ -1,0 +1,759 @@
+{
+  "type": "conceptual",
+  "name": "App Services — Module View",
+  "description": "Diagram CRUD, drafts, navigation & preferences",
+  "lineWeight": "medium",
+  "id": "7ed02af3-05af-40e0-a88a-45f8ffd810f2",
+  "createdAt": "2026-12-26T19:26:32.031Z",
+  "updatedAt": "2026-12-26T19:26:32.031Z",
+  "elements": [
+    {
+      "id": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "kind": "application",
+      "label": "ArchHiero",
+      "x": 20,
+      "y": 20,
+      "description": "Browser-based architecture diagramming tool",
+      "width": 1840,
+      "height": 660
+    },
+    {
+      "id": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "kind": "component",
+      "label": "App Services",
+      "x": 60,
+      "y": 280,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Diagram CRUD, drafts, navigation & preferences",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Service",
+          "description": "Architectural tier. Fan-in 8, fan-out 3 of 13 other modules.",
+          "color": "yellow"
+        },
+        {
+          "name": "Domain",
+          "value": "Persistence",
+          "description": "Functional slice this module supports.",
+          "color": "grey"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "1.9k LOC · cx 44",
+          "description": "13 files, 1868 lines. Largest: diagram.service.ts (374). Cognitive complexity: 1 of 202 functions score over 15. Highest: DiagramDraftService.commit (44), DiagramDraftService.apply (14), callback in ThemeService.constructor (10). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "yellow"
+        },
+        {
+          "name": "Velocity",
+          "value": "81 commits (15%)",
+          "description": "81 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "yellow"
+        },
+        {
+          "name": "Tests",
+          "value": "5 specs · 56 tests",
+          "description": "5 spec files, 56 test cases: 30 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "green"
+        },
+        {
+          "name": "Security",
+          "value": "Local Storage",
+          "description": "Owns reads and writes of arch-hiero.* localStorage keys. Data stays in the browser profile and is not encrypted.",
+          "color": "yellow"
+        }
+      ],
+      "width": 1760,
+      "height": 160
+    },
+    {
+      "id": "c3de8247-6fed-45de-9a15-e3da85ef6c6b",
+      "kind": "process",
+      "label": "DiagramService",
+      "x": 400,
+      "y": 360,
+      "parentId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "description": "CRUD & hierarchy",
+      "fontSize": 14,
+      "width": 200,
+      "height": 60
+    },
+    {
+      "id": "ebace34c-6340-4b8e-be1b-87c6df4fe935",
+      "kind": "process",
+      "label": "DiagramDraftService",
+      "x": 620,
+      "y": 360,
+      "parentId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "description": "Unsaved changes",
+      "fontSize": 14,
+      "width": 200,
+      "height": 60
+    },
+    {
+      "id": "ebfe89f4-394a-44c1-b5b8-d27b57981374",
+      "kind": "process",
+      "label": "OpenDiagramService",
+      "x": 840,
+      "y": 360,
+      "parentId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "description": "Diagram in editor",
+      "fontSize": 14,
+      "width": 200,
+      "height": 60
+    },
+    {
+      "id": "6c624834-3201-40d1-85c1-f88d00a3b143",
+      "kind": "process",
+      "label": "LocalStorageRepository",
+      "x": 1060,
+      "y": 360,
+      "parentId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "description": "Persistence",
+      "fontSize": 14,
+      "width": 200,
+      "height": 60
+    },
+    {
+      "id": "427769c6-d5b7-48b8-9dd2-0c37ff9a68bd",
+      "kind": "entity",
+      "label": "DiagramDraft",
+      "x": 1280,
+      "y": 360,
+      "parentId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "description": "Unsaved edits",
+      "fontSize": 14,
+      "width": 200,
+      "height": 60,
+      "subDiagramId": "2ecb7152-3fd5-42f1-a1de-8be3f56ea266"
+    },
+    {
+      "id": "bcf79fe8-1a81-41e6-a0d2-947a66c59198",
+      "kind": "component",
+      "label": "Diagram Page",
+      "x": 70,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "View / edit shell, toolbar, zoom & downloads",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "UI / Route",
+          "description": "Architectural tier. Fan-in 4, fan-out 8 of 13 other modules.",
+          "color": "blue"
+        },
+        {
+          "name": "Domain",
+          "value": "Diagram Authoring",
+          "description": "Functional slice this module supports.",
+          "color": "green"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "3.6k LOC · cx 10",
+          "description": "21 files, 3624 lines. Largest: formatting-toolbar.html (496). Cognitive complexity: 0 of 183 functions score over 15. Highest: DiagramEditorPage.endEditing (10), callback in FormattingToolbar.constructor (8), arrowOptionGroups (6). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "green"
+        },
+        {
+          "name": "Velocity",
+          "value": "73 commits (13%)",
+          "description": "73 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "blue"
+        },
+        {
+          "name": "Tests",
+          "value": "6 specs · 34 tests",
+          "description": "6 spec files, 34 test cases: 9 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "yellow"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "2fd1f208-b4bf-43d9-991e-9f46b5c5603e"
+    },
+    {
+      "id": "1d104b1a-a45a-4f95-9817-9be0f589d18a",
+      "kind": "component",
+      "label": "WebMCP Tools",
+      "x": 290,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Browser tools that let AI agents edit diagrams",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Utility / Adapter",
+          "description": "Architectural tier. Fan-in 1, fan-out 7 of 13 other modules.",
+          "color": "grey"
+        },
+        {
+          "name": "Domain",
+          "value": "AI / Automation",
+          "description": "Functional slice this module supports.",
+          "color": "green"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "3.5k LOC · cx 39",
+          "description": "13 files, 3502 lines. Largest: tag-scene-tools.ts (497). Cognitive complexity: 10 of 239 functions score over 15. Highest: parseEntityAttributes (39), parsePerspectives (35), callback in execute (26). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "yellow"
+        },
+        {
+          "name": "Velocity",
+          "value": "76 commits (14%)",
+          "description": "76 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "blue"
+        },
+        {
+          "name": "Tests",
+          "value": "3 specs · 42 tests",
+          "description": "3 spec files, 42 test cases: 12 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "yellow"
+        },
+        {
+          "name": "Security",
+          "value": "External API",
+          "description": "Agents call these tools with untrusted input; web-mcp-input.ts parses it, and edits go through the open editor and its rules.",
+          "color": "red"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "10a17875-f13f-48d8-861c-5bc991a1fde9"
+    },
+    {
+      "id": "fd4f0eb5-f077-48b5-ae11-4a7615177486",
+      "kind": "component",
+      "label": "Diagrams Library",
+      "x": 510,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Browse, create, import & organize diagrams",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "UI / Route",
+          "description": "Architectural tier. Fan-in 3, fan-out 11 of 13 other modules.",
+          "color": "blue"
+        },
+        {
+          "name": "Domain",
+          "value": "Navigation & Shell",
+          "description": "Functional slice this module supports.",
+          "color": "blue"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "2.4k LOC · cx 11",
+          "description": "12 files, 2399 lines. Largest: about-dialog.ts (447). Cognitive complexity: 0 of 165 functions score over 15. Highest: callback in StructurizrImportDialog.result (11), callback in StructurizrImportDialog.summary (11), Diagrams.save (10). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "green"
+        },
+        {
+          "name": "Velocity",
+          "value": "113 commits (21%)",
+          "description": "113 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "yellow"
+        },
+        {
+          "name": "Tests",
+          "value": "6 specs · 75 tests",
+          "description": "6 spec files, 75 test cases: 31 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "green"
+        },
+        {
+          "name": "Security",
+          "value": "User File Entry",
+          "description": "Takes diagram zips, Structurizr and ArchiMate files from disk; hands them to File Import & Validation and the Structurizr Engine to be checked.",
+          "color": "yellow"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "e666018e-bf10-4348-b7e6-84a1e8a931b9"
+    },
+    {
+      "id": "0784be77-0257-403c-b91f-6b6759c8a1e5",
+      "kind": "component",
+      "label": "Editor Framework",
+      "x": 730,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Shared canvas: select, drag, connect, undo & tags",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Shared UI",
+          "description": "Architectural tier. Fan-in 5, fan-out 6 of 13 other modules.",
+          "color": "blue"
+        },
+        {
+          "name": "Domain",
+          "value": "Core Editing",
+          "description": "Functional slice this module supports.",
+          "color": "red"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "14.3k LOC · cx 34",
+          "description": "57 files, 14333 lines. Largest: element-editor.ts (833). Cognitive complexity: 4 of 1349 functions score over 15. Highest: ArrowPicker.onTriggerKeydown (34), callback in EntityAttributesField.checked (21), dispatchDocumentKeydown (19). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "yellow"
+        },
+        {
+          "name": "Velocity",
+          "value": "149 commits (27%)",
+          "description": "149 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "yellow"
+        },
+        {
+          "name": "Tests",
+          "value": "15 specs · 118 tests",
+          "description": "15 spec files, 118 test cases: 8 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "yellow"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "626b7811-9565-45bf-ac23-f6720993f791"
+    },
+    {
+      "id": "38717f7b-947e-406c-ae43-27bf62342ba9",
+      "kind": "component",
+      "label": "C4 Model Workspace",
+      "x": 950,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "One C4 model with many views, plus DSL source",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Feature Logic",
+          "description": "Architectural tier. Fan-in 3, fan-out 9 of 13 other modules.",
+          "color": "green"
+        },
+        {
+          "name": "Domain",
+          "value": "C4 / Modeling",
+          "description": "Functional slice this module supports.",
+          "color": "yellow"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "6.9k LOC · cx 53",
+          "description": "29 files, 6939 lines. Largest: model-source.ts (723). Cognitive complexity: 2 of 431 functions score over 15. Highest: extraAttributesOf (53), addElementToView (28), lookStylesOf (11). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "yellow"
+        },
+        {
+          "name": "Velocity",
+          "value": "77 commits (14%)",
+          "description": "77 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "blue"
+        },
+        {
+          "name": "Tests",
+          "value": "6 specs · 54 tests",
+          "description": "6 spec files, 54 test cases: 8 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "yellow"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "1978f77b-6e1c-4d7a-a3b2-db4e2e63d65a"
+    },
+    {
+      "id": "b1950a28-90d5-45ad-a4f1-691619a2c1e6",
+      "kind": "component",
+      "label": "Diagram Settings",
+      "x": 1170,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Details form, tags, scenes, colors & fields",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Shared UI",
+          "description": "Architectural tier. Fan-in 4, fan-out 5 of 13 other modules.",
+          "color": "blue"
+        },
+        {
+          "name": "Domain",
+          "value": "Diagram Authoring",
+          "description": "Functional slice this module supports.",
+          "color": "green"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "3.1k LOC · cx 30",
+          "description": "11 files, 3080 lines. Largest: diagram-form.ts (528). Cognitive complexity: 1 of 180 functions score over 15. Highest: DiagramEdit.goBack (30), DiagramEdit.onTabKeydown (13), DiagramStructurizrTab.settings (11). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "blue"
+        },
+        {
+          "name": "Velocity",
+          "value": "73 commits (13%)",
+          "description": "73 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "blue"
+        },
+        {
+          "name": "Tests",
+          "value": "5 specs · 64 tests",
+          "description": "5 spec files, 64 test cases: 21 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "green"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "0939eb16-c389-44c7-ac95-947d7d658c2c"
+    },
+    {
+      "id": "0edeed4e-ad44-4368-95df-df94f150c4c4",
+      "kind": "component",
+      "label": "App Shell",
+      "x": 1390,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Root layout, routes, breadcrumbs, theme & alerts",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "UI / Route",
+          "description": "Architectural tier. Fan-in 0, fan-out 6 of 13 other modules.",
+          "color": "blue"
+        },
+        {
+          "name": "Domain",
+          "value": "Navigation & Shell",
+          "description": "Functional slice this module supports.",
+          "color": "blue"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "1.4k LOC · cx 3",
+          "description": "10 files, 1363 lines. Largest: notifications.ts (300). Cognitive complexity: 0 of 35 functions score over 15. Highest: BrightnessPicker.stepsText (3), callback in providers (2), App.followStep (2). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "green"
+        },
+        {
+          "name": "Velocity",
+          "value": "40 commits (7%)",
+          "description": "40 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "blue"
+        },
+        {
+          "name": "Tests",
+          "value": "5 specs · 16 tests",
+          "description": "5 spec files, 16 test cases: 12 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "yellow"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "b813d327-90aa-4fcb-b4ee-e51c73b63f88"
+    },
+    {
+      "id": "00d6005f-4aa2-4bb5-9cc8-48afa4c498ee",
+      "kind": "component",
+      "label": "Notation Editors",
+      "x": 1610,
+      "y": 100,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Nine canvas editors, one per diagram notation",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Feature Logic",
+          "description": "Architectural tier. Fan-in 2, fan-out 10 of 13 other modules.",
+          "color": "green"
+        },
+        {
+          "name": "Domain",
+          "value": "Diagram Authoring",
+          "description": "Functional slice this module supports.",
+          "color": "green"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "23.4k LOC · cx 43",
+          "description": "104 files, 23386 lines. Largest: sequence-editor.ts (967). Cognitive complexity: 15 of 1672 functions score over 15. Highest: applyConceptualElementChanges (43), callback in items (36), applyConceptualArrowChange (33). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "yellow"
+        },
+        {
+          "name": "Velocity",
+          "value": "253 commits (47%)",
+          "description": "253 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "red"
+        },
+        {
+          "name": "Tests",
+          "value": "30 specs · 540 tests",
+          "description": "30 spec files, 540 test cases: 23 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "green"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "024abf7e-39cf-4266-a260-57b1c4f4ba0c"
+    },
+    {
+      "id": "3c019f1a-a2aa-4fd3-b192-762ee66467a1",
+      "kind": "component",
+      "label": "Domain Model & Rules",
+      "x": 510,
+      "y": 540,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Diagram types, field rules, tags & hierarchy",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Data / Model",
+          "description": "Architectural tier. Fan-in 13, fan-out 3 of 13 other modules.",
+          "color": "grey"
+        },
+        {
+          "name": "Domain",
+          "value": "Core Editing",
+          "description": "Functional slice this module supports.",
+          "color": "red"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "8.4k LOC · cx 30",
+          "description": "46 files, 8445 lines. Largest: palette.ts (645). Cognitive complexity: 3 of 380 functions score over 15. Highest: defaultArchimateRelation (30), perspectivesFrom (28), elementFields (24). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "blue"
+        },
+        {
+          "name": "Velocity",
+          "value": "141 commits (26%)",
+          "description": "141 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "yellow"
+        },
+        {
+          "name": "Tests",
+          "value": "17 specs · 123 tests",
+          "description": "17 spec files, 123 test cases: 15 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "blue"
+        },
+        {
+          "name": "Security",
+          "value": "Isolated Logic",
+          "description": "Types and pure rules. No I/O.",
+          "color": "green"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "ba36b0bc-968d-43fd-b2bd-d77d3e150430"
+    },
+    {
+      "id": "bec7ea46-f354-4d0c-839e-a3164b21a61b",
+      "kind": "component",
+      "label": "Drawing & Layout",
+      "x": 730,
+      "y": 540,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Arrow routing, figures, auto-layout & colors",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Utility / Adapter",
+          "description": "Architectural tier. Fan-in 13, fan-out 3 of 13 other modules.",
+          "color": "grey"
+        },
+        {
+          "name": "Domain",
+          "value": "Export & Layout",
+          "description": "Functional slice this module supports.",
+          "color": "yellow"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "11.9k LOC · cx 97",
+          "description": "43 files, 11921 lines. Largest: sequence-dsl.ts (796). Cognitive complexity: 29 of 738 functions score over 15. Highest: parseSequenceDsl (97), buildAutoElbowGeometry (89), routeConnections (56). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "red"
+        },
+        {
+          "name": "Velocity",
+          "value": "204 commits (38%)",
+          "description": "204 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "red"
+        },
+        {
+          "name": "Tests",
+          "value": "25 specs · 228 tests",
+          "description": "25 spec files, 228 test cases: 19 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "blue"
+        },
+        {
+          "name": "Security",
+          "value": "Isolated Logic",
+          "description": "Pure geometry, color and text functions. No I/O.",
+          "color": "green"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "214c99aa-0762-4192-921b-5c9fb0a45cbc"
+    },
+    {
+      "id": "fbdbc477-6ce3-4f28-8a4d-6d75b06af299",
+      "kind": "component",
+      "label": "File Import & Validation",
+      "x": 950,
+      "y": 540,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "description": "Zip, JSON & ArchiMate XML, checked on the way in",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Data / Model",
+          "description": "Architectural tier. Fan-in 11, fan-out 3 of 13 other modules.",
+          "color": "grey"
+        },
+        {
+          "name": "Domain",
+          "value": "Validation & IO",
+          "description": "Functional slice this module supports.",
+          "color": "red"
+        },
+        {
+          "name": "Size & Complexity",
+          "value": "3.5k LOC · cx 83",
+          "description": "19 files, 3510 lines. Largest: archimate-xml-import.ts (681). Cognitive complexity: 12 of 191 functions score over 15. Highest: buildArchimateDiagramFromNodes (83), checkDiagram (36), checkModelDetails (25). Green up to 15, blue up to 30, yellow up to 60, red above.",
+          "color": "red"
+        },
+        {
+          "name": "Velocity",
+          "value": "7 commits (1%)",
+          "description": "7 of 543 commits touched this module's current paths, not counting modules nested in them. Moved files count from their move.",
+          "color": "grey"
+        },
+        {
+          "name": "Tests",
+          "value": "10 specs · 86 tests",
+          "description": "10 spec files, 86 test cases: 25 per 1,000 lines (green from 20, blue from 12, yellow below).",
+          "color": "green"
+        },
+        {
+          "name": "Security",
+          "value": "Input Validation",
+          "description": "Every imported diagram file passes checkDiagramFile: format, kinds, fields, and text limits. The trust boundary for files.",
+          "color": "red"
+        }
+      ],
+      "fontSize": 13,
+      "width": 200,
+      "height": 80,
+      "subDiagramId": "93fda7a1-68d1-4697-b24c-cd8ebd4d6438"
+    },
+    {
+      "id": "aed75441-718f-4403-99b2-8234816a7fb8",
+      "kind": "component",
+      "label": "Local Storage",
+      "x": 1210,
+      "y": 540,
+      "parentId": "117fa835-6215-4746-bfd4-7e50bc46f92a",
+      "perspectives": [
+        {
+          "name": "Layer",
+          "value": "Storage",
+          "description": "Browser localStorage.",
+          "color": "grey"
+        },
+        {
+          "name": "Domain",
+          "value": "Persistence",
+          "description": "Saved diagrams, their hierarchy, and preferences.",
+          "color": "grey"
+        },
+        {
+          "name": "Security",
+          "value": "Local Sandbox",
+          "description": "Same-origin browser storage. Not encrypted; the app has no backend.",
+          "color": "yellow"
+        }
+      ],
+      "componentType": "storage"
+    }
+  ],
+  "connections": [
+    {
+      "id": "28fe8224-5fc4-4a49-93da-fd4a1c6c579d",
+      "sourceId": "bcf79fe8-1a81-41e6-a0d2-947a66c59198",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "Load, draft\n& save"
+    },
+    {
+      "id": "745ca204-ff5e-4fc8-8c19-648624d1f0bf",
+      "sourceId": "1d104b1a-a45a-4f95-9817-9be0f589d18a",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "Open &\nedit diagram"
+    },
+    {
+      "id": "34d3a5ce-650d-4bf9-9d28-7fb6946a24c1",
+      "sourceId": "fd4f0eb5-f077-48b5-ae11-4a7615177486",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "List, save\n& import"
+    },
+    {
+      "id": "fd81f6b8-aa73-41e0-a447-0969692f2d0c",
+      "sourceId": "0784be77-0257-403c-b91f-6b6759c8a1e5",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "Grid, theme\n& zoom"
+    },
+    {
+      "id": "b5543f3e-4c21-4e19-8aca-07e7f8d41bed",
+      "sourceId": "38717f7b-947e-406c-ae43-27bf62342ba9",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "Load, draft\n& save"
+    },
+    {
+      "id": "224cbd7c-6a1d-46be-82ee-f582062584ea",
+      "sourceId": "b1950a28-90d5-45ad-a4f1-691619a2c1e6",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "Draft\nsettings"
+    },
+    {
+      "id": "eec1aaae-6afe-4a22-b4ea-a3301946b5a8",
+      "sourceId": "0edeed4e-ad44-4368-95df-df94f150c4c4",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "Heading, theme\n& alerts"
+    },
+    {
+      "id": "5b6b3f2f-1e3a-4555-80ec-37519d7172ff",
+      "sourceId": "00d6005f-4aa2-4bb5-9cc8-48afa4c498ee",
+      "targetId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "label": "Read\ntheme"
+    },
+    {
+      "id": "0aa68a24-6b00-4466-ab11-55cb922c4c03",
+      "sourceId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "targetId": "3c019f1a-a2aa-4fd3-b192-762ee66467a1",
+      "label": "Diagrams\n& hierarchy"
+    },
+    {
+      "id": "4f6c6d63-5dcf-4eab-86c7-f7d6b3bce1eb",
+      "sourceId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "targetId": "bec7ea46-f354-4d0c-839e-a3164b21a61b",
+      "label": "Theme\nshades"
+    },
+    {
+      "id": "2c0a2d8a-aeea-4e41-9a95-a0b0e320b36f",
+      "sourceId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "targetId": "fbdbc477-6ce3-4f28-8a4d-6d75b06af299",
+      "label": "Import\ntypes"
+    },
+    {
+      "id": "ef9bb598-c6e6-48f3-8e5e-6cfe8b333bd9",
+      "sourceId": "7c2a9efa-42de-4ef9-a9ea-1d1bfeb2a272",
+      "targetId": "aed75441-718f-4403-99b2-8234816a7fb8",
+      "label": "Save / Load"
+    }
+  ]
+}

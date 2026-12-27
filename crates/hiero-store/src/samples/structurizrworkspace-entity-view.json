@@ -1,0 +1,247 @@
+{
+  "type": "conceptual",
+  "name": "StructurizrWorkspace — Entity View",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "id": "837b59b9-1ff8-4301-b8ae-fba3bd8ab1a1",
+  "createdAt": "2026-12-26T19:26:31.988Z",
+  "updatedAt": "2026-12-26T19:26:31.988Z",
+  "elements": [
+    {
+      "id": "ecc6879c-febd-434c-8bf2-643f44d865d4",
+      "kind": "entity",
+      "label": "StructurizrWorkspace",
+      "x": 620,
+      "y": 280,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "number"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "lastModifiedDate",
+          "type": "string"
+        },
+        {
+          "name": "properties",
+          "type": "StructurizrProperties"
+        },
+        {
+          "name": "configuration",
+          "type": "StructurizrWorkspaceConfiguration"
+        },
+        {
+          "name": "model",
+          "type": "StructurizrModel"
+        },
+        {
+          "name": "views",
+          "type": "StructurizrViews"
+        },
+        {
+          "name": "documentation",
+          "type": "StructurizrDocumentation"
+        }
+      ],
+      "width": 480,
+      "height": 240
+    },
+    {
+      "id": "d56792e5-bfdf-415d-9750-11c7a7ad65e9",
+      "kind": "entity",
+      "label": "Diagram",
+      "x": 630,
+      "y": 20,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "DiagramType",
+          "required": true
+        },
+        {
+          "name": "workspace",
+          "type": "StructurizrWorkspace"
+        }
+      ],
+      "width": 460,
+      "height": 120,
+      "subDiagramId": "bc21136f-deb2-43b8-b768-68d0ca1746ca"
+    },
+    {
+      "id": "9978a50e-f71c-4ded-af0b-626ef7354297",
+      "kind": "entity",
+      "label": "StructurizrModel",
+      "x": 20,
+      "y": 330,
+      "attributes": [
+        {
+          "name": "people",
+          "type": "StructurizrPerson[]"
+        },
+        {
+          "name": "softwareSystems",
+          "type": "StructurizrSoftwareSystem[]"
+        },
+        {
+          "name": "customElements",
+          "type": "StructurizrCustomElement[]"
+        },
+        {
+          "name": "deploymentNodes",
+          "type": "StructurizrDeploymentNode[]"
+        }
+      ],
+      "width": 460,
+      "height": 140
+    },
+    {
+      "id": "dc817d8c-be45-4a3d-9379-d0466efa99f1",
+      "kind": "entity",
+      "label": "StructurizrViews",
+      "x": 1240,
+      "y": 330,
+      "attributes": [
+        {
+          "name": "containerViews",
+          "type": "StructurizrContainerView[]"
+        },
+        {
+          "name": "componentViews",
+          "type": "StructurizrComponentView[]"
+        },
+        {
+          "name": "dynamicViews",
+          "type": "StructurizrDynamicView[]"
+        },
+        {
+          "name": "deploymentViews",
+          "type": "StructurizrDeploymentView[]"
+        },
+        {
+          "name": "configuration",
+          "type": "StructurizrViewConfiguration"
+        }
+      ],
+      "width": 460,
+      "height": 140
+    },
+    {
+      "id": "e6c2ba55-3349-4f32-82c6-8d4a2f8620a2",
+      "kind": "entity",
+      "label": "StructurizrWorkspaceConfiguration",
+      "x": 20,
+      "y": 660,
+      "attributes": [
+        {
+          "name": "scope",
+          "type": "StructurizrScope"
+        },
+        {
+          "name": "visibility",
+          "type": "StructurizrVisibility"
+        },
+        {
+          "name": "users",
+          "type": "object[]"
+        }
+      ],
+      "width": 460,
+      "height": 140
+    },
+    {
+      "id": "1411b74d-8118-4a23-9c4c-472b36358ffc",
+      "kind": "entity",
+      "label": "StructurizrDocumentation",
+      "x": 1240,
+      "y": 660,
+      "attributes": [
+        {
+          "name": "sections",
+          "type": "StructurizrDocumentationSection[]"
+        },
+        {
+          "name": "decisions",
+          "type": "StructurizrDecision[]"
+        },
+        {
+          "name": "images",
+          "type": "StructurizrImage[]"
+        }
+      ],
+      "width": 460,
+      "height": 120
+    }
+  ],
+  "connections": [
+    {
+      "id": "83c19772-45b4-454f-ab2f-06a875241b6f",
+      "sourceId": "d56792e5-bfdf-415d-9750-11c7a7ad65e9",
+      "targetId": "ecc6879c-febd-434c-8bf2-643f44d865d4",
+      "label": "workspace",
+      "labelPosition": 50
+    },
+    {
+      "id": "90b9d3c8-8311-4368-9d69-21640a201555",
+      "sourceId": "ecc6879c-febd-434c-8bf2-643f44d865d4",
+      "targetId": "9978a50e-f71c-4ded-af0b-626ef7354297",
+      "label": "model",
+      "labelPosition": 50
+    },
+    {
+      "id": "1dc4ea8c-4b64-44c7-a3ea-f8d7e06e752a",
+      "sourceId": "ecc6879c-febd-434c-8bf2-643f44d865d4",
+      "targetId": "dc817d8c-be45-4a3d-9379-d0466efa99f1",
+      "label": "views",
+      "labelPosition": 50
+    },
+    {
+      "id": "cabe728b-9b74-41af-87d5-d3bae93bce9e",
+      "sourceId": "ecc6879c-febd-434c-8bf2-643f44d865d4",
+      "targetId": "e6c2ba55-3349-4f32-82c6-8d4a2f8620a2",
+      "label": "configuration",
+      "routing": "elbow",
+      "labelPosition": 78,
+      "sourceAnchor": {
+        "side": "left",
+        "offset": 0.9
+      },
+      "targetAnchor": {
+        "side": "top",
+        "offset": 0.5
+      }
+    },
+    {
+      "id": "eb9ed951-50d2-4cbb-8ca9-5517c8bdfb1d",
+      "sourceId": "ecc6879c-febd-434c-8bf2-643f44d865d4",
+      "targetId": "1411b74d-8118-4a23-9c4c-472b36358ffc",
+      "label": "documentation",
+      "routing": "elbow",
+      "labelPosition": 78,
+      "sourceAnchor": {
+        "side": "right",
+        "offset": 0.9
+      },
+      "targetAnchor": {
+        "side": "top",
+        "offset": 0.5
+      }
+    }
+  ]
+}

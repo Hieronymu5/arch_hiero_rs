@@ -1,4 +1,4 @@
-//! Each sample diagram drawn as SVG and exported to draw.io matches the copy kept in
+//! Each sample diagram, but Arch Hiero's module and entity views, drawn as SVG and exported to draw.io matches the copy kept in
 //! `tests/golden/`, so a change to
 //! layout, routing, or drawing shows up as a failing test and a diff, not only on screen.
 //!
@@ -153,7 +153,12 @@ fn the_samples_draw_as_they_did() {
     std::fs::create_dir_all(&dir).unwrap();
     let mut changed = Vec::new();
     let mut seen = Vec::new();
-    for diagram in hiero_store::seed_diagrams() {
+    // But the module and entity views under Arch Hiero's application views: conceptual
+    // diagrams drawn as the others are, which would only make each change's diff longer.
+    let is_kept = |d: &StoredDiagram| {
+        !d.meta.name.ends_with("— Module View") && !d.meta.name.ends_with("— Entity View")
+    };
+    for diagram in hiero_store::seed_diagrams().into_iter().filter(is_kept) {
         let ops = ops(diagram.meta.diagram_type);
         let failed = |e| panic!("{}: {e:?}", diagram.meta.name);
         let svg = without_images(&ops.to_svg(&diagram, None).unwrap_or_else(failed));

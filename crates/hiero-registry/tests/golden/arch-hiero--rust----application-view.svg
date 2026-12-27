@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="800" viewBox="0 0 1400 800" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#1b1f24">
+<title>Arch Hiero (Rust) — Application View</title>
+<defs>
+<marker id="arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="small-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+<marker id="return-arrowhead" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+<path d="M0 0 L10 5 L0 10 z" fill="#333333"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1400" height="800" fill="#ffffff"/>
+<rect x="20" y="200" width="1360" height="580" rx="6" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="700" y="222.8" text-anchor="middle" font-size="16" font-weight="700">Arch Hiero</text>
+<text x="700" y="245.2" text-anchor="middle" font-size="14" font-weight="400">Draw, link, and export architecture diagrams, by hand or with an agent</text>
+</g>
+<rect x="60" y="280" width="620" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="370" y="314.8" text-anchor="middle" font-size="16" font-weight="700">App Shell &amp; Pages</text>
+<text x="370" y="337.2" text-anchor="middle" font-size="14" font-weight="400">Pages, settings, saving, and exports</text>
+</g>
+<rect x="700" y="280" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="850" y="314.8" text-anchor="middle" font-size="16" font-weight="700">C4 Model Page</text>
+<text x="850" y="337.2" text-anchor="middle" font-size="14" font-weight="400">Browse and edit a whole C4 model</text>
+</g>
+<rect x="60" y="390" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="210" y="424.8" text-anchor="middle" font-size="16" font-weight="700">Diagram Types</text>
+<text x="210" y="447.2" text-anchor="middle" font-size="14" font-weight="400">Rules, look, and panels of each type</text>
+</g>
+<rect x="380" y="390" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="530" y="424.8" text-anchor="middle" font-size="16" font-weight="700">Type Registry</text>
+<text x="530" y="447.2" text-anchor="middle" font-size="14" font-weight="400">One table of types, and agents’ edits</text>
+</g>
+<rect x="700" y="390" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="850" y="424.8" text-anchor="middle" font-size="16" font-weight="700">Diagram Editor</text>
+<text x="850" y="447.2" text-anchor="middle" font-size="14" font-weight="400">Canvas, selection, panels, and painting</text>
+</g>
+<rect x="60" y="500" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="210" y="534.8" text-anchor="middle" font-size="16" font-weight="700">Editing Engine</text>
+<text x="210" y="557.2" text-anchor="middle" font-size="14" font-weight="400">Edits, layout, tags, and undo</text>
+</g>
+<rect x="380" y="500" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="530" y="534.8" text-anchor="middle" font-size="16" font-weight="700">Drawing &amp; Arrows</text>
+<text x="530" y="557.2" text-anchor="middle" font-size="14" font-weight="400">Scenes, shapes, arrows, and text</text>
+</g>
+<rect x="700" y="500" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="850" y="534.8" text-anchor="middle" font-size="16" font-weight="700">Files &amp; Exports</text>
+<text x="850" y="557.2" text-anchor="middle" font-size="14" font-weight="400">Check, read, and write diagram files</text>
+</g>
+<rect x="1040" y="280" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1190" y="314.8" text-anchor="middle" font-size="16" font-weight="700">MCP Server</text>
+<text x="1190" y="337.2" text-anchor="middle" font-size="14" font-weight="400">Tools for agents to build diagrams</text>
+</g>
+<rect x="1040" y="390" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1190" y="424.8" text-anchor="middle" font-size="16" font-weight="700">Structurizr</text>
+<text x="1190" y="447.2" text-anchor="middle" font-size="14" font-weight="400">Read, edit, and write C4 workspaces</text>
+</g>
+<rect x="1040" y="500" width="300" height="80" rx="6" fill="#a1c6e9" stroke="#2076b9" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="1190" y="534.8" text-anchor="middle" font-size="16" font-weight="700">Diagram Store</text>
+<text x="1190" y="557.2" text-anchor="middle" font-size="14" font-weight="400">Diagrams, versions, and history in SQLite</text>
+</g>
+<rect x="60" y="660" width="140" height="80" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="130" y="704.8" text-anchor="middle" font-size="16" font-weight="700">Diagram</text>
+</g>
+<rect x="220" y="660" width="140" height="80" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="290" y="704.8" text-anchor="middle" font-size="16" font-weight="700">Element</text>
+</g>
+<rect x="380" y="660" width="140" height="80" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="450" y="704.8" text-anchor="middle" font-size="16" font-weight="700">Arrow</text>
+</g>
+<rect x="540" y="660" width="140" height="80" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="610" y="704.8" text-anchor="middle" font-size="16" font-weight="700">Scene</text>
+</g>
+<rect x="700" y="660" width="140" height="80" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="770" y="704.8" text-anchor="middle" font-size="16" font-weight="700">Version</text>
+</g>
+<rect x="860" y="660" width="140" height="80" rx="6" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5"/>
+<g fill="#1b1f24">
+<text x="930" y="704.8" text-anchor="middle" font-size="16" font-weight="700">Workspace</text>
+</g>
+<g transform="translate(1086 660)" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5">
+<path d="M6 7 V39 A18 6 0 0 0 42 39 V7"/>
+<ellipse cx="24" cy="7" rx="18" ry="6"/>
+</g>
+<text x="1110" y="724.8" text-anchor="middle" font-size="16" font-weight="700">SQLite</text>
+<text x="1110" y="744.8" text-anchor="middle" font-size="16" font-weight="700">Database</text>
+<g transform="translate(1246 660)" fill="#ffe599" stroke="#8a6e00" stroke-width="1.5">
+<rect x="4" y="1" width="40" height="8" rx="2"/>
+<rect x="4" y="13" width="40" height="8" rx="2"/>
+<rect x="4" y="25" width="40" height="8" rx="2"/>
+<rect x="4" y="37" width="40" height="8" rx="2"/>
+</g>
+<text x="1270" y="724.8" text-anchor="middle" font-size="16" font-weight="700">Settings File</text>
+<g transform="translate(176 25)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="200" y="89.8" text-anchor="middle" font-size="16" font-weight="700">Architect</text>
+<g transform="translate(456 25)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="480" y="89.8" text-anchor="middle" font-size="16" font-weight="700">Presenter</text>
+<g transform="translate(676 25)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="10.86" cy="9.86" r="8.21"/>
+<path d="M-5.57 36.96 A16.43 16.43 0 0 1 27.29 36.96 Z"/>
+<circle cx="37.14" cy="9.86" r="8.21"/>
+<path d="M20.71 36.96 A16.43 16.43 0 0 1 53.57 36.96 Z"/>
+<circle cx="24" cy="18.07" r="8.21"/>
+<path d="M7.57 45.18 A16.43 16.43 0 0 1 40.43 45.18 Z"/>
+</g>
+<text x="700" y="89.8" text-anchor="middle" font-size="16" font-weight="700">Reviewer</text>
+<g transform="translate(876 25)" fill="#d0e6fb" stroke="#2c76b3" stroke-width="1.5">
+<circle cx="24" cy="12" r="10"/>
+<path d="M4 45 A20 20 0 0 1 44 45 Z"/>
+</g>
+<text x="900" y="89.8" text-anchor="middle" font-size="16" font-weight="700">C4 Modeler</text>
+<g transform="translate(1166 25)" fill="#cfd4da" stroke="#657384" stroke-width="1.5">
+<rect x="14" y="6" width="20" height="16" rx="3"/>
+<line x1="24" y1="6" x2="24" y2="3.5"/>
+<circle cx="24" cy="2" r="1.5"/>
+<rect x="8" y="25" width="32" height="20" rx="3"/>
+</g>
+<text x="1190" y="89.8" text-anchor="middle" font-size="16" font-weight="700">AI Agent</text>
+<line x1="200" y1="100" x2="200" y2="200" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="480" y1="100" x2="480" y2="200" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="700" y1="100" x2="700" y2="200" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="900" y1="100" x2="900" y2="200" stroke="#333333" stroke-width="2" stroke-dasharray="8 4" marker-end="url(#arrowhead)"/>
+<line x1="1190" y1="100" x2="1190" y2="200" stroke="#333333" stroke-width="2" marker-end="url(#arrowhead)"/>
+<text x="206" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Draw and link diagrams</text>
+<text x="486" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Play scenes</text>
+<text x="706" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Compare versions</text>
+<text x="906" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Import workspaces</text>
+<text x="1196" y="113.4" text-anchor="start" font-size="13" font-weight="400" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" paint-order="stroke">Build through MCP</text>
+</svg>

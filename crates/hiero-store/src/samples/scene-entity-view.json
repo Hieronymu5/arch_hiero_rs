@@ -1,0 +1,236 @@
+{
+  "id": "741d626f-3885-4be0-9e04-c5c3cf96aa8f",
+  "name": "Scene — Entity View",
+  "type": "conceptual",
+  "description": "Scene, in hiero-core/src/scene.rs: what the editor paints and the SVG export writes.",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "elements": [
+    {
+      "attributes": [
+        {
+          "name": "nodes",
+          "required": true,
+          "type": "Vec<Node>"
+        },
+        {
+          "name": "bounds",
+          "required": true,
+          "type": "Rect"
+        },
+        {
+          "name": "text_color",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "marker_color",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "background",
+          "required": true,
+          "type": "String"
+        }
+      ],
+      "height": 140,
+      "id": "09576db6-4736-422a-87a5-dca7718a64ee",
+      "kind": "entity",
+      "label": "Scene",
+      "width": 360,
+      "x": 570,
+      "y": 390
+    },
+    {
+      "attributes": [
+        {
+          "name": "meta",
+          "required": true,
+          "type": "DiagramMeta"
+        },
+        {
+          "name": "colors",
+          "required": true,
+          "type": "BTreeMap<String, String>"
+        },
+        {
+          "name": "line_weight",
+          "type": "LineWeight"
+        },
+        {
+          "name": "subtype",
+          "type": "String"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<DiagramTag>"
+        },
+        {
+          "name": "scenes",
+          "required": true,
+          "type": "Vec<DiagramScene>"
+        },
+        {
+          "name": "fields",
+          "required": true,
+          "type": "BTreeMap<String, Value>"
+        },
+        {
+          "name": "content",
+          "required": true,
+          "type": "StoredContent"
+        }
+      ],
+      "height": 200,
+      "id": "3b8aa8f3-d4a0-431e-83f3-1c9250057bda",
+      "kind": "entity",
+      "label": "Diagram",
+      "subDiagramId": "1f552eb2-e240-4135-9134-beb506ad0135",
+      "width": 380,
+      "x": 560,
+      "y": 40
+    },
+    {
+      "attributes": [
+        {
+          "name": "x",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "width",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "height",
+          "required": true,
+          "type": "f64"
+        }
+      ],
+      "height": 140,
+      "id": "7932832f-ac88-4926-a59c-1b768f345601",
+      "kind": "entity",
+      "label": "Rect",
+      "width": 380,
+      "x": 40,
+      "y": 400
+    },
+    {
+      "attributes": [
+        {
+          "name": "fill",
+          "type": "String"
+        },
+        {
+          "name": "stroke",
+          "type": "String"
+        },
+        {
+          "name": "stroke_width",
+          "type": "f64"
+        },
+        {
+          "name": "dash",
+          "type": "(f64, f64)"
+        },
+        {
+          "name": "tone",
+          "type": "Tone"
+        },
+        {
+          "name": "opacity",
+          "type": "f64"
+        }
+      ],
+      "height": 160,
+      "id": "2b5bfe01-e77b-46a3-964e-20c64a5a6fd3",
+      "kind": "entity",
+      "label": "Paint",
+      "width": 380,
+      "x": 1080,
+      "y": 380
+    },
+    {
+      "attributes": [
+        {
+          "name": "lines",
+          "required": true,
+          "type": "Vec<LegendLine>"
+        },
+        {
+          "name": "swatches",
+          "required": true,
+          "type": "Vec<Swatch>"
+        },
+        {
+          "name": "swatch_columns",
+          "required": true,
+          "type": "usize"
+        },
+        {
+          "name": "icons",
+          "required": true,
+          "type": "Vec<LegendIcon>"
+        },
+        {
+          "name": "icons_title",
+          "type": "String"
+        },
+        {
+          "name": "width",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "stamp",
+          "required": true,
+          "type": "Stamp"
+        }
+      ],
+      "height": 180,
+      "id": "069fa025-470b-4ce4-b4f9-d37f2fe05f54",
+      "kind": "entity",
+      "label": "Legend",
+      "width": 380,
+      "x": 560,
+      "y": 680
+    }
+  ],
+  "connections": [
+    {
+      "id": "cbae0b60-38d5-4d56-a5ed-ba19e1893a5d",
+      "label": "drawn as",
+      "sourceId": "3b8aa8f3-d4a0-431e-83f3-1c9250057bda",
+      "targetId": "09576db6-4736-422a-87a5-dca7718a64ee"
+    },
+    {
+      "id": "b9df9190-6187-47a1-b7ae-7130d0c8f7d8",
+      "label": "bounded by",
+      "sourceId": "09576db6-4736-422a-87a5-dca7718a64ee",
+      "targetId": "7932832f-ac88-4926-a59c-1b768f345601"
+    },
+    {
+      "entityRelation": "one-to-many",
+      "id": "1f0c549d-330f-4131-a9d3-bb12618e9a55",
+      "label": "colored by",
+      "sourceId": "09576db6-4736-422a-87a5-dca7718a64ee",
+      "targetId": "2b5bfe01-e77b-46a3-964e-20c64a5a6fd3"
+    },
+    {
+      "id": "8c7f5279-62fd-4f07-af08-d714c83eb669",
+      "label": "explained by",
+      "sourceId": "09576db6-4736-422a-87a5-dca7718a64ee",
+      "targetId": "069fa025-470b-4ce4-b4f9-d37f2fe05f54"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.905Z",
+  "updatedAt": "2026-12-26T20:44:22.918Z"
+}

@@ -1,0 +1,367 @@
+{
+  "id": "7932bd25-f65e-4617-8763-719c396f1353",
+  "name": "Element — Entity View",
+  "type": "conceptual",
+  "description": "Element<K, P>, in hiero-core/src/model.rs: K is a type’s kinds and P its props.",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "elements": [
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "ElementId"
+        },
+        {
+          "name": "kind",
+          "required": true,
+          "type": "K"
+        },
+        {
+          "name": "label",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "parent_id",
+          "type": "ElementId"
+        },
+        {
+          "name": "sub_diagram_id",
+          "type": "DiagramId"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<String>"
+        },
+        {
+          "name": "props",
+          "required": true,
+          "type": "P"
+        },
+        {
+          "name": "width",
+          "type": "f64"
+        },
+        {
+          "name": "height",
+          "type": "f64"
+        },
+        {
+          "name": "x",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "y",
+          "required": true,
+          "type": "f64"
+        }
+      ],
+      "height": 260,
+      "id": "1729d6e9-a59c-40f8-9bb4-998e30a68a4c",
+      "kind": "entity",
+      "label": "Element",
+      "width": 360,
+      "x": 570,
+      "y": 380
+    },
+    {
+      "attributes": [
+        {
+          "name": "meta",
+          "required": true,
+          "type": "DiagramMeta"
+        },
+        {
+          "name": "colors",
+          "required": true,
+          "type": "BTreeMap<String, String>"
+        },
+        {
+          "name": "line_weight",
+          "type": "LineWeight"
+        },
+        {
+          "name": "subtype",
+          "type": "String"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<DiagramTag>"
+        },
+        {
+          "name": "scenes",
+          "required": true,
+          "type": "Vec<DiagramScene>"
+        },
+        {
+          "name": "fields",
+          "required": true,
+          "type": "BTreeMap<String, Value>"
+        },
+        {
+          "name": "content",
+          "required": true,
+          "type": "StoredContent"
+        }
+      ],
+      "height": 200,
+      "id": "bbe3e3d1-45ab-4a61-93f0-f1dbf0bdb1dd",
+      "kind": "entity",
+      "label": "Diagram",
+      "subDiagramId": "1f552eb2-e240-4135-9134-beb506ad0135",
+      "width": 380,
+      "x": 560,
+      "y": 40
+    },
+    {
+      "attributes": [
+        {
+          "name": "name",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "value",
+          "type": "String"
+        },
+        {
+          "name": "url",
+          "type": "String"
+        },
+        {
+          "name": "color",
+          "type": "PerspectiveColor"
+        },
+        {
+          "name": "dashed",
+          "required": true,
+          "type": "bool"
+        }
+      ],
+      "height": 160,
+      "id": "82535968-caa8-4919-b175-f0e0c5f92a3b",
+      "kind": "entity",
+      "label": "Perspective",
+      "width": 380,
+      "x": 40,
+      "y": 440
+    },
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "ConnectionId"
+        },
+        {
+          "name": "source_id",
+          "required": true,
+          "type": "ElementId"
+        },
+        {
+          "name": "target_id",
+          "required": true,
+          "type": "ElementId"
+        },
+        {
+          "name": "tags",
+          "required": true,
+          "type": "Vec<String>"
+        },
+        {
+          "name": "props",
+          "required": true,
+          "type": "A"
+        }
+      ],
+      "height": 140,
+      "id": "f260d3e3-09bd-45b4-adab-58c356a78612",
+      "kind": "entity",
+      "label": "Arrow",
+      "subDiagramId": "1182c8f7-0c59-448f-8ae9-71c0aef9c29c",
+      "width": 380,
+      "x": 1080,
+      "y": 450
+    },
+    {
+      "attributes": [
+        {
+          "name": "el",
+          "required": true,
+          "type": "El<T>"
+        },
+        {
+          "name": "rect",
+          "required": true,
+          "type": "Rect"
+        },
+        {
+          "name": "is_container",
+          "required": true,
+          "type": "bool"
+        },
+        {
+          "name": "is_region",
+          "required": true,
+          "type": "bool"
+        },
+        {
+          "name": "header",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "padding",
+          "required": true,
+          "type": "f64"
+        },
+        {
+          "name": "child_count",
+          "required": true,
+          "type": "usize"
+        }
+      ],
+      "height": 180,
+      "id": "5a91ae89-8462-49e8-87bc-52ce009c3499",
+      "kind": "entity",
+      "label": "Laid Element",
+      "width": 380,
+      "x": 560,
+      "y": 800
+    },
+    {
+      "attributes": [
+        {
+          "name": "name",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "data_type",
+          "type": "String"
+        },
+        {
+          "name": "required",
+          "required": true,
+          "type": "bool"
+        },
+        {
+          "name": "primary_key",
+          "required": true,
+          "type": "bool"
+        },
+        {
+          "name": "foreign_key",
+          "required": true,
+          "type": "bool"
+        }
+      ],
+      "height": 140,
+      "id": "8b505f5a-1f57-4253-94e6-ca2e038c3856",
+      "kind": "entity",
+      "label": "Entity Attribute",
+      "width": 380,
+      "x": 40,
+      "y": 800
+    },
+    {
+      "attributes": [
+        {
+          "name": "id",
+          "required": true,
+          "type": "String"
+        },
+        {
+          "name": "name",
+          "required": true,
+          "type": "String"
+        }
+      ],
+      "height": 100,
+      "id": "a99ee8b3-c5da-41cb-a849-a0020652cecd",
+      "kind": "entity",
+      "label": "Diagram Tag",
+      "width": 380,
+      "x": 1080,
+      "y": 140
+    }
+  ],
+  "connections": [
+    {
+      "entityRelation": "one-to-many",
+      "id": "5dd7fcfe-1657-4fc7-bc13-0bf3c9ddcd06",
+      "label": "drawn with",
+      "sourceId": "bbe3e3d1-45ab-4a61-93f0-f1dbf0bdb1dd",
+      "targetId": "1729d6e9-a59c-40f8-9bb4-998e30a68a4c"
+    },
+    {
+      "entityRelation": "one-to-many",
+      "id": "c8e62b5d-8bb0-41b1-a069-bcdada869750",
+      "label": "seen from",
+      "sourceId": "1729d6e9-a59c-40f8-9bb4-998e30a68a4c",
+      "targetId": "82535968-caa8-4919-b175-f0e0c5f92a3b"
+    },
+    {
+      "entityRelation": "one-to-many",
+      "id": "221c88d4-b0b0-488b-9a46-d457056d2176",
+      "label": "starts and ends",
+      "sourceId": "1729d6e9-a59c-40f8-9bb4-998e30a68a4c",
+      "targetId": "f260d3e3-09bd-45b4-adab-58c356a78612"
+    },
+    {
+      "id": "a0eee61f-a219-407f-bd82-d9f9b3fc6a24",
+      "label": "laid out as",
+      "sourceId": "1729d6e9-a59c-40f8-9bb4-998e30a68a4c",
+      "targetId": "5a91ae89-8462-49e8-87bc-52ce009c3499"
+    },
+    {
+      "entityRelation": "one-to-many",
+      "id": "48cc13e4-5c13-449a-9cd0-59f5ee79dd33",
+      "label": "lists",
+      "labelPosition": 25,
+      "routing": "elbow",
+      "sourceAnchor": {
+        "offset": 0.9,
+        "side": "left"
+      },
+      "sourceId": "1729d6e9-a59c-40f8-9bb4-998e30a68a4c",
+      "targetAnchor": {
+        "offset": 0.5,
+        "side": "top"
+      },
+      "targetId": "8b505f5a-1f57-4253-94e6-ca2e038c3856"
+    },
+    {
+      "entityRelation": "many-to-many",
+      "id": "d635347d-6ef2-4de6-93dc-554a8f046c17",
+      "label": "is in",
+      "labelPosition": 25,
+      "routing": "elbow",
+      "sourceAnchor": {
+        "offset": 0.1,
+        "side": "right"
+      },
+      "sourceId": "1729d6e9-a59c-40f8-9bb4-998e30a68a4c",
+      "targetAnchor": {
+        "offset": 0.5,
+        "side": "bottom"
+      },
+      "targetId": "a99ee8b3-c5da-41cb-a849-a0020652cecd"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.905Z",
+  "updatedAt": "2026-12-26T20:44:22.916Z"
+}

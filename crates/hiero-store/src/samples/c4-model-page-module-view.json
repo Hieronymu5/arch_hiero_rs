@@ -1,0 +1,665 @@
+{
+  "id": "ba3c7169-b046-47d3-818b-2ee78d54c7c5",
+  "name": "C4 Model Page — Module View",
+  "type": "conceptual",
+  "description": "Browse and edit a whole C4 model. Callers above, what it uses below.",
+  "lineWeight": "medium",
+  "elements": [
+    {
+      "height": 640,
+      "id": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "kind": "application",
+      "label": "Arch Hiero",
+      "width": 2040,
+      "x": 20,
+      "y": 20
+    },
+    {
+      "description": "Browse and edit a whole C4 model",
+      "height": 180,
+      "id": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "kind": "component",
+      "label": "C4 Model Page",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "blue",
+          "description": "Uses 9 modules, and 1 use it.",
+          "name": "Layer",
+          "value": "UI / Feature"
+        },
+        {
+          "color": "yellow",
+          "description": "Browse and edit a whole C4 model.",
+          "name": "Domain",
+          "value": "C4 Modeling"
+        },
+        {
+          "color": "blue",
+          "description": "12 files, 3784 lines, the largest 530. Most complex functions: ModelEditor::source_ui (24), ModelEditor::tree_node (20), TreeButton::show (16). 3 of 150 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "3.8k LOC · cx 24"
+        },
+        {
+          "color": "blue",
+          "description": "31 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "31 commits (7%)"
+        },
+        {
+          "color": "red",
+          "description": "4 test cases, with 1 test files: 1.1 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "4 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "DSL or JSON typed or uploaded here is read by Structurizr before it replaces the model.",
+          "name": "Security",
+          "value": "Input Validation"
+        }
+      ],
+      "width": 1980,
+      "x": 50,
+      "y": 260
+    },
+    {
+      "height": 80,
+      "id": "0f896322-e45a-4f9d-b96f-82029a93f5e3",
+      "kind": "component",
+      "label": "App Shell & Pages",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "blue",
+          "description": "Uses 9 modules, and 1 use it.",
+          "name": "Layer",
+          "value": "UI / Entry"
+        },
+        {
+          "color": "blue",
+          "description": "Pages, settings, saving, and exports.",
+          "name": "Domain",
+          "value": "Navigation & Shell"
+        },
+        {
+          "color": "red",
+          "description": "46 files, 11538 lines, the largest 556. Most complex functions: App::tags_tab (70), DevTools::frame (48), App::scenes_tab (33). 19 of 363 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "11.5k LOC · cx 70"
+        },
+        {
+          "color": "red",
+          "description": "139 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "139 commits (32%)"
+        },
+        {
+          "color": "yellow",
+          "description": "42 test cases, with 2 test files: 3.6 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "42 tests"
+        },
+        {
+          "color": "grey",
+          "description": "Runs as the user, with no sign-in. Files it opens are checked by Files & Exports.",
+          "name": "Security",
+          "value": "Low Surface"
+        }
+      ],
+      "subDiagramId": "d8530647-3b1a-4a0e-b5b7-594baee51165",
+      "width": 180,
+      "x": 950,
+      "y": 90
+    },
+    {
+      "height": 80,
+      "id": "acb83ddc-8c68-4a6d-961a-758b35fc34ac",
+      "kind": "component",
+      "label": "Structurizr",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "yellow",
+          "description": "Uses 2 modules, and 4 use it.",
+          "name": "Layer",
+          "value": "Adapter"
+        },
+        {
+          "color": "yellow",
+          "description": "Read, edit, and write C4 workspaces.",
+          "name": "Domain",
+          "value": "C4 Modeling"
+        },
+        {
+          "color": "red",
+          "description": "46 files, 17948 lines, the largest 1167. Most complex functions: Parser::evaluate (161), Plan::fixes (94), Parser::item_details (69). 54 of 524 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "17.9k LOC · cx 161"
+        },
+        {
+          "color": "grey",
+          "description": "3 of the repo’s 437 commits touched it. It became a crate of its own recently, so its earlier commits are not counted here.",
+          "name": "Velocity",
+          "value": "3 commits (1%)"
+        },
+        {
+          "color": "yellow",
+          "description": "52 test cases, with 2 test files: 2.9 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "52 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "Parses DSL and JSON from outside, and says what it cannot keep.",
+          "name": "Security",
+          "value": "Input Validation"
+        }
+      ],
+      "subDiagramId": "c2039b2a-760b-4409-998c-6d78be91231b",
+      "width": 180,
+      "x": 70,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "8d945a10-99a8-4a1b-af85-2321ac7ee2d7",
+      "kind": "component",
+      "label": "Diagram Editor",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "blue",
+          "description": "Uses 3 modules, and 3 use it.",
+          "name": "Layer",
+          "value": "Shared UI"
+        },
+        {
+          "color": "blue",
+          "description": "Canvas, selection, panels, and painting.",
+          "name": "Domain",
+          "value": "Core Editing"
+        },
+        {
+          "color": "yellow",
+          "description": "40 files, 12144 lines, the largest 735. Most complex functions: button_colors (37), attributes_field (33), Editor::clipboard_input (27). 16 of 509 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "12.1k LOC · cx 37"
+        },
+        {
+          "color": "red",
+          "description": "156 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "156 commits (36%)"
+        },
+        {
+          "color": "yellow",
+          "description": "29 test cases, with 2 test files: 2.4 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "29 tests"
+        },
+        {
+          "color": "grey",
+          "description": "Draws and edits what is already loaded.",
+          "name": "Security",
+          "value": "Low Surface"
+        }
+      ],
+      "subDiagramId": "2de29838-c9d0-48a3-bbc9-d6c6c14ffad7",
+      "width": 180,
+      "x": 290,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "150fc4eb-5229-4704-aa70-a654611c0306",
+      "kind": "component",
+      "label": "App Shell & Pages",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "blue",
+          "description": "Uses 9 modules, and 1 use it.",
+          "name": "Layer",
+          "value": "UI / Entry"
+        },
+        {
+          "color": "blue",
+          "description": "Pages, settings, saving, and exports.",
+          "name": "Domain",
+          "value": "Navigation & Shell"
+        },
+        {
+          "color": "red",
+          "description": "46 files, 11538 lines, the largest 556. Most complex functions: App::tags_tab (70), DevTools::frame (48), App::scenes_tab (33). 19 of 363 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "11.5k LOC · cx 70"
+        },
+        {
+          "color": "red",
+          "description": "139 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "139 commits (32%)"
+        },
+        {
+          "color": "yellow",
+          "description": "42 test cases, with 2 test files: 3.6 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "42 tests"
+        },
+        {
+          "color": "grey",
+          "description": "Runs as the user, with no sign-in. Files it opens are checked by Files & Exports.",
+          "name": "Security",
+          "value": "Low Surface"
+        }
+      ],
+      "subDiagramId": "d8530647-3b1a-4a0e-b5b7-594baee51165",
+      "width": 180,
+      "x": 510,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "4f2d7909-c146-4adb-87b5-188409e169b4",
+      "kind": "component",
+      "label": "Editing Engine",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "grey",
+          "description": "Uses 2 modules, and 10 use it.",
+          "name": "Layer",
+          "value": "Domain Core"
+        },
+        {
+          "color": "blue",
+          "description": "Edits, layout, tags, and undo.",
+          "name": "Domain",
+          "value": "Core Editing"
+        },
+        {
+          "color": "red",
+          "description": "23 files, 8459 lines, the largest 899. Most complex functions: order_layers (70), lay_out_group (52), rank_members (38). 10 of 427 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "8.5k LOC · cx 70"
+        },
+        {
+          "color": "yellow",
+          "description": "85 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "85 commits (19%)"
+        },
+        {
+          "color": "green",
+          "description": "77 test cases, with 6 test files: 9.1 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "77 tests"
+        },
+        {
+          "color": "green",
+          "description": "Works on values in memory only.",
+          "name": "Security",
+          "value": "Isolated Logic"
+        }
+      ],
+      "subDiagramId": "06b03b81-d775-4610-9cac-116569672fae",
+      "width": 180,
+      "x": 730,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "33636c72-4209-495f-838c-8c550e1f6821",
+      "kind": "component",
+      "label": "Type Registry",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "yellow",
+          "description": "Uses 5 modules, and 3 use it.",
+          "name": "Layer",
+          "value": "Service"
+        },
+        {
+          "color": "green",
+          "description": "One table of types, and agents’ edits.",
+          "name": "Domain",
+          "value": "Diagram Authoring"
+        },
+        {
+          "color": "red",
+          "description": "34 files, 11047 lines, the largest 947. Most complex functions: build_diagram (63), Exporter::sequence_diagram (53), Exporter::view (47). 21 of 333 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "11.0k LOC · cx 63"
+        },
+        {
+          "color": "yellow",
+          "description": "121 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "121 commits (28%)"
+        },
+        {
+          "color": "green",
+          "description": "146 test cases, with 4 test files: 13.2 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "146 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "Every edit from the MCP server goes through it, all or nothing.",
+          "name": "Security",
+          "value": "Edit Validation"
+        }
+      ],
+      "subDiagramId": "4bb562ae-6864-47c1-9597-2ecc5e4046d1",
+      "width": 180,
+      "x": 950,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "fe993579-b848-4dbd-a981-2a61309a0e41",
+      "kind": "component",
+      "label": "Diagram Types",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "green",
+          "description": "Uses 4 modules, and 3 use it.",
+          "name": "Layer",
+          "value": "Feature Logic"
+        },
+        {
+          "color": "green",
+          "description": "Rules, look, and panels of each type.",
+          "name": "Domain",
+          "value": "Diagram Authoring"
+        },
+        {
+          "color": "red",
+          "description": "97 files, 23389 lines, the largest 837. Most complex functions: parse_dsl (65), apply_element (48), resized (33). 29 of 863 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "23.4k LOC · cx 65"
+        },
+        {
+          "color": "red",
+          "description": "177 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "177 commits (41%)"
+        },
+        {
+          "color": "green",
+          "description": "245 test cases, with 20 test files: 10.5 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "245 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "Each type refuses edits its rules do not allow.",
+          "name": "Security",
+          "value": "Edit Validation"
+        }
+      ],
+      "subDiagramId": "72a7d698-8f7a-4d84-8105-a899b4b85715",
+      "width": 180,
+      "x": 1170,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "c8554f67-272c-4c78-9bd0-0fa77b922eb7",
+      "kind": "component",
+      "label": "Drawing & Arrows",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "grey",
+          "description": "Uses 2 modules, and 8 use it.",
+          "name": "Layer",
+          "value": "Domain Core"
+        },
+        {
+          "color": "grey",
+          "description": "Scenes, shapes, arrows, and text.",
+          "name": "Domain",
+          "value": "Export & Drawing"
+        },
+        {
+          "color": "red",
+          "description": "38 files, 14190 lines, the largest 765. Most complex functions: auto_elbow_geometry (99), parse_path (63), route_connections_centred (62). 19 of 432 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "14.2k LOC · cx 99"
+        },
+        {
+          "color": "yellow",
+          "description": "102 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "102 commits (23%)"
+        },
+        {
+          "color": "green",
+          "description": "147 test cases, with 13 test files: 10.4 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "147 tests"
+        },
+        {
+          "color": "green",
+          "description": "Works on values in memory only.",
+          "name": "Security",
+          "value": "Isolated Logic"
+        }
+      ],
+      "subDiagramId": "240790c5-af59-459a-ab87-bb0c5c997233",
+      "width": 180,
+      "x": 1390,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "c7118fd6-8097-4d27-a71e-51ff1296693b",
+      "kind": "component",
+      "label": "Files & Exports",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "grey",
+          "description": "Uses 2 modules, and 9 use it.",
+          "name": "Layer",
+          "value": "Domain Core"
+        },
+        {
+          "color": "yellow",
+          "description": "Check, read, and write diagram files.",
+          "name": "Domain",
+          "value": "Validation & IO"
+        },
+        {
+          "color": "red",
+          "description": "16 files, 4505 lines, the largest 781. Most complex functions: field (69), check_diagram (26), check_arrow (24). 5 of 156 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "4.5k LOC · cx 69"
+        },
+        {
+          "color": "yellow",
+          "description": "80 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "80 commits (18%)"
+        },
+        {
+          "color": "blue",
+          "description": "25 test cases, with 1 test files: 5.5 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "25 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "Checks every field of an imported .zip, and escapes text in SVG and draw.io exports.",
+          "name": "Security",
+          "value": "Input Validation"
+        }
+      ],
+      "subDiagramId": "1ab5b6b6-71a5-4633-a6c5-b1e040391410",
+      "width": 180,
+      "x": 1610,
+      "y": 530
+    },
+    {
+      "height": 80,
+      "id": "32d1ee73-3260-4130-9b09-acf7b496e1a3",
+      "kind": "component",
+      "label": "Diagram Store",
+      "parentId": "75803de3-ff51-4636-a836-1ad17ac30d9f",
+      "perspectives": [
+        {
+          "color": "yellow",
+          "description": "Uses 2 modules, and 3 use it.",
+          "name": "Layer",
+          "value": "Data Access"
+        },
+        {
+          "color": "grey",
+          "description": "Diagrams, versions, and history in SQLite.",
+          "name": "Domain",
+          "value": "Persistence"
+        },
+        {
+          "color": "green",
+          "description": "6 files, 1960 lines, the largest 645. Most complex functions: with_parents (10), break_parent_loops (9), drop_dead_links (6). 0 of 70 functions score over 15.",
+          "name": "Size & Complexity",
+          "value": "2.0k LOC · cx 10"
+        },
+        {
+          "color": "yellow",
+          "description": "70 of the repo’s 437 commits touched it.",
+          "name": "Velocity",
+          "value": "70 commits (16%)"
+        },
+        {
+          "color": "green",
+          "description": "33 test cases, with 1 test files: 16.8 for each 1,000 lines.",
+          "name": "Tests",
+          "value": "33 tests"
+        },
+        {
+          "color": "yellow",
+          "description": "An unencrypted SQLite file on the user’s machine, with foreign keys and JSON checks on.",
+          "name": "Security",
+          "value": "Local Storage"
+        }
+      ],
+      "subDiagramId": "ed5dd9dc-3635-4ea6-88e3-631f0905e841",
+      "width": 180,
+      "x": 1830,
+      "y": 530
+    },
+    {
+      "description": "The page and its tabs",
+      "height": 80,
+      "id": "82f7fd6e-ee1a-47d1-80a8-84031834efd2",
+      "kind": "process",
+      "label": "Model Editor",
+      "parentId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "width": 180,
+      "x": 650,
+      "y": 340
+    },
+    {
+      "description": "DSL and JSON",
+      "height": 80,
+      "id": "a34a6c5f-5aec-49ca-9826-616db785ae6f",
+      "kind": "process",
+      "label": "Source Tabs",
+      "parentId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "width": 180,
+      "x": 850,
+      "y": 340
+    },
+    {
+      "description": "Elements, relationships",
+      "height": 80,
+      "id": "ac2b8558-4f31-483f-a066-d5b29bfb0f65",
+      "kind": "process",
+      "label": "Forms",
+      "parentId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "width": 180,
+      "x": 1050,
+      "y": 340
+    },
+    {
+      "description": "Looks by tag",
+      "height": 80,
+      "id": "9396ea07-4c62-4dec-92b2-229d4012ed2f",
+      "kind": "process",
+      "label": "Styles",
+      "parentId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "width": 180,
+      "x": 1250,
+      "y": 340
+    }
+  ],
+  "connections": [
+    {
+      "id": "13320e4d-93dc-4ad6-b9ed-6437114273ab",
+      "label": "Open C4 models",
+      "sourceId": "0f896322-e45a-4f9d-b96f-82029a93f5e3",
+      "targetId": "8617520c-c2c4-44cb-8f16-2520bf291866"
+    },
+    {
+      "id": "1793e1a7-94db-40d8-8ef2-296af206756a",
+      "label": "Edit the model",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "acb83ddc-8c68-4a6d-961a-758b35fc34ac"
+    },
+    {
+      "id": "180aee4d-fd31-46d6-a217-da7168b1e624",
+      "label": "Draw the canvas",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "8d945a10-99a8-4a1b-af85-2321ac7ee2d7"
+    },
+    {
+      "id": "fb86910f-aa26-4752-a8b6-9d109367f802",
+      "label": "Share page parts",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "150fc4eb-5229-4704-aa70-a654611c0306"
+    },
+    {
+      "id": "2b172ef8-48d3-43c9-b815-3750015374fb",
+      "label": "Name elements",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "4f2d7909-c146-4adb-87b5-188409e169b4"
+    },
+    {
+      "id": "2ddafa27-aef1-447e-b655-5816bdc62940",
+      "label": "Turn into views",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "33636c72-4209-495f-838c-8c550e1f6821"
+    },
+    {
+      "id": "dcc7f7cd-ffdd-408a-98b1-ef2d58b5cbda",
+      "label": "Draw as C4",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "fe993579-b848-4dbd-a981-2a61309a0e41"
+    },
+    {
+      "id": "51a5da12-f109-4628-bbb6-e354dbf4234e",
+      "label": "Colors and scenes",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "c8554f67-272c-4c78-9bd0-0fa77b922eb7"
+    },
+    {
+      "id": "312ae6f6-4598-48b6-b763-b83d266c1e8f",
+      "label": "Load content",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "c7118fd6-8097-4d27-a71e-51ff1296693b"
+    },
+    {
+      "id": "dd82e2c2-c996-4951-a1d4-b2f0743f5281",
+      "label": "List snapshots",
+      "sourceId": "8617520c-c2c4-44cb-8f16-2520bf291866",
+      "targetId": "32d1ee73-3260-4130-9b09-acf7b496e1a3"
+    }
+  ],
+  "createdAt": "2026-12-26T20:44:22.906Z",
+  "updatedAt": "2026-12-26T20:44:22.927Z"
+}

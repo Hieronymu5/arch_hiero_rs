@@ -1,0 +1,245 @@
+{
+  "type": "conceptual",
+  "name": "DiagramDraft — Entity View",
+  "lineWeight": "medium",
+  "showEntityAttributes": true,
+  "id": "2ecb7152-3fd5-42f1-a1de-8be3f56ea266",
+  "createdAt": "2026-12-26T19:26:31.993Z",
+  "updatedAt": "2026-12-26T19:26:31.993Z",
+  "elements": [
+    {
+      "id": "64510b5f-495f-400b-ad79-b0f2617cb590",
+      "kind": "entity",
+      "label": "DiagramDraft",
+      "x": 620,
+      "y": 280,
+      "attributes": [
+        {
+          "name": "settings",
+          "type": "PendingSettings"
+        },
+        {
+          "name": "elements",
+          "type": "DiagramElement[]"
+        },
+        {
+          "name": "connections",
+          "type": "DiagramConnection[]"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "name": "lineWeight",
+          "type": "LineWeight"
+        },
+        {
+          "name": "colors",
+          "type": "DiagramColors"
+        },
+        {
+          "name": "showDomainLetters",
+          "type": "boolean"
+        },
+        {
+          "name": "showEntityAttributes",
+          "type": "boolean"
+        },
+        {
+          "name": "workspace",
+          "type": "StructurizrWorkspace"
+        }
+      ],
+      "width": 480,
+      "height": 240
+    },
+    {
+      "id": "88c282b6-6ba8-4c21-bed1-fffe0555f4fd",
+      "kind": "entity",
+      "label": "Diagram",
+      "x": 630,
+      "y": 20,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "DiagramType",
+          "required": true
+        }
+      ],
+      "width": 460,
+      "height": 120,
+      "subDiagramId": "bc21136f-deb2-43b8-b768-68d0ca1746ca"
+    },
+    {
+      "id": "cdaf2f2f-00dc-4627-b9ab-0faeb7c59e49",
+      "kind": "entity",
+      "label": "PendingSettings",
+      "x": 20,
+      "y": 350,
+      "attributes": [
+        {
+          "name": "changes",
+          "type": "Partial<EntityInput<Diagram>>",
+          "required": true
+        },
+        {
+          "name": "removed",
+          "type": "RemovedSubDiagram[]",
+          "required": true
+        }
+      ],
+      "width": 460,
+      "height": 100
+    },
+    {
+      "id": "5a6e5263-6f0a-4a77-8441-49bb61bfecdf",
+      "kind": "entity",
+      "label": "StructurizrWorkspace",
+      "x": 1240,
+      "y": 330,
+      "attributes": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "model",
+          "type": "StructurizrModel"
+        },
+        {
+          "name": "views",
+          "type": "StructurizrViews"
+        }
+      ],
+      "width": 460,
+      "height": 140,
+      "subDiagramId": "837b59b9-1ff8-4301-b8ae-fba3bd8ab1a1"
+    },
+    {
+      "id": "5a564c1f-3526-494d-9415-4aeb3a79d63e",
+      "kind": "entity",
+      "label": "DiagramElement",
+      "x": 20,
+      "y": 660,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "kind",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "width": 460,
+      "height": 140,
+      "subDiagramId": "7c4775b4-dfa2-41dd-951f-1d0641ad0ec3"
+    },
+    {
+      "id": "a91b1b9f-f0bc-4e6f-9e5d-b34dd83742e1",
+      "kind": "entity",
+      "label": "DiagramConnection",
+      "x": 1240,
+      "y": 660,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "sourceId",
+          "type": "string",
+          "required": true
+        },
+        {
+          "name": "targetId",
+          "type": "string",
+          "required": true
+        }
+      ],
+      "width": 460,
+      "height": 140,
+      "subDiagramId": "dd41975d-7cf1-421f-a6e8-9ee621c237cb"
+    }
+  ],
+  "connections": [
+    {
+      "id": "0ecd5431-2b52-4cf2-858c-c014d2fb3e39",
+      "sourceId": "64510b5f-495f-400b-ad79-b0f2617cb590",
+      "targetId": "88c282b6-6ba8-4c21-bed1-fffe0555f4fd",
+      "label": "draft of",
+      "labelPosition": 50
+    },
+    {
+      "id": "6349b593-c135-47ec-ae62-e1e241098e64",
+      "sourceId": "64510b5f-495f-400b-ad79-b0f2617cb590",
+      "targetId": "cdaf2f2f-00dc-4627-b9ab-0faeb7c59e49",
+      "label": "settings",
+      "labelPosition": 50
+    },
+    {
+      "id": "099893fc-2fe7-41dc-aa63-df2d95282af0",
+      "sourceId": "64510b5f-495f-400b-ad79-b0f2617cb590",
+      "targetId": "5a6e5263-6f0a-4a77-8441-49bb61bfecdf",
+      "label": "workspace",
+      "labelPosition": 50
+    },
+    {
+      "id": "67f5fea4-c2a1-4ec3-a350-0fb2dc82a7ba",
+      "sourceId": "64510b5f-495f-400b-ad79-b0f2617cb590",
+      "targetId": "5a564c1f-3526-494d-9415-4aeb3a79d63e",
+      "label": "elements",
+      "entityRelation": "one-to-many",
+      "routing": "elbow",
+      "labelPosition": 78,
+      "sourceAnchor": {
+        "side": "left",
+        "offset": 0.9
+      },
+      "targetAnchor": {
+        "side": "top",
+        "offset": 0.5
+      }
+    },
+    {
+      "id": "339016cf-a3c4-4353-a2d0-b63c3c4ef08c",
+      "sourceId": "64510b5f-495f-400b-ad79-b0f2617cb590",
+      "targetId": "a91b1b9f-f0bc-4e6f-9e5d-b34dd83742e1",
+      "label": "connections",
+      "entityRelation": "one-to-many",
+      "routing": "elbow",
+      "labelPosition": 78,
+      "sourceAnchor": {
+        "side": "right",
+        "offset": 0.9
+      },
+      "targetAnchor": {
+        "side": "top",
+        "offset": 0.5
+      }
+    }
+  ]
+}
