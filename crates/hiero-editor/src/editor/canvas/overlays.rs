@@ -128,7 +128,27 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
-    /// Paints what's selected, focused, pointed at, and dragged over the drawing.
+    /// How the marks over the drawing are painted.
+    fn overlay<'p>(
+        painter: &'p egui::Painter,
+        xf: Transform,
+        response: &egui::Response,
+        ui: &Ui,
+    ) -> Overlay<'p> {
+        let theme = palette(ui);
+        Overlay {
+            painter,
+            xf,
+            selection: selection_color(ui.ctx()),
+            handle_line: theme.accent,
+            handle_fill: theme.surface,
+            lit: theme.text,
+            focused: response.has_focus(),
+        }
+    }
+
+    /// Paints the selected arrow, the handles, and what's dragged over the drawing. The
+    /// outlines of the elements are apart ([`Editor::paint_outlines`]), under the badges.
     pub(super) fn paint_overlays(
         &self,
         painter: &egui::Painter,
@@ -137,16 +157,7 @@ impl<T: DiagramView> Editor<T> {
         response: &egui::Response,
         ui: &Ui,
     ) {
-        let theme = palette(ui);
-        let overlay = Overlay {
-            painter,
-            xf,
-            selection: selection_color(ui.ctx()),
-            handle_line: theme.accent,
-            handle_fill: theme.surface,
-            lit: theme.text,
-            focused: response.has_focus(),
-        };
+        let overlay = Self::overlay(painter, xf, response, ui);
         let pointer = ui.input(|i| i.pointer.hover_pos());
         let lines = T::arrow_lines(&self.eng, layout, self.slide());
         if let Some(selected) = &self.eng.selected_connection
@@ -154,7 +165,6 @@ impl<T: DiagramView> Editor<T> {
         {
             self.paint_selected_arrow(&overlay, selected, line, &lines, pointer);
         }
-        self.paint_outlines(&overlay, layout);
         self.paint_handles(&overlay, layout);
         self.paint_dragged_arrow(&overlay, layout);
         // The selection box.
@@ -211,7 +221,15 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// The outlines of the elements selected, and the one with the keyboard's focus.
-    fn paint_outlines(&self, overlay: &Overlay<'_>, layout: &[Laid<T>]) {
+    pub(super) fn paint_outlines(
+        &self,
+        painter: &egui::Painter,
+        xf: Transform,
+        layout: &[Laid<T>],
+        response: &egui::Response,
+        ui: &Ui,
+    ) {
+        let overlay = Self::overlay(painter, xf, response, ui);
         for element in layout {
             let selected = self.eng.is_selected(element.id());
             let focused = overlay.focused && self.focus == Focus::Element(element.id().clone());

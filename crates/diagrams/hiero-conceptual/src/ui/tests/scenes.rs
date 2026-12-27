@@ -354,3 +354,51 @@ fn scrolling_or_zooming_stops_the_camera() {
     assert_eq!(w.editor.view().zoom, zoomed);
     assert!(w.editor.zoom_to_remember().is_some());
 }
+
+#[test]
+fn a_perspective_badge_is_drawn_over_its_elements_outlines() {
+    let mut w = Window::with(serde_json::json!([
+        { "id": "a1", "kind": "application", "label": "CRM", "x": 500, "y": 300,
+          "width": 300, "height": 200, "subDiagramId": "d2",
+          "perspectives": [{ "name": "Security", "value": "High" }] },
+    ]));
+    w.editor
+        .set_diagram_names([("d2".into(), "Inside".to_owned())].into());
+    w.editor.set_perspective(Some("Security"));
+    w.frame(vec![], Modifiers::NONE);
+    // How many shapes as wide as the element cross its badge's corner, drawn before the badge's
+    // text and after it.
+    let around = |w: &Window| {
+        let text = w
+            .shapes
+            .iter()
+            .position(|s| {
+                // Not the value's field in the panel, at the window's left.
+                matches!(s, egui::Shape::Text(t) if t.galley.text() == "High" && t.pos.x > 400.0)
+            })
+            .expect("the badge is drawn");
+        // The badge is centred on the corner, wherever the panel beside the canvas leaves it.
+        let corner = w.shapes[text].visual_bounding_rect().center();
+        let wide = |shapes: &[egui::Shape]| {
+            let bounds = shapes.iter().map(egui::Shape::visual_bounding_rect);
+            bounds
+                .filter(|r| r.width() > 290.0 && r.width() < 400.0 && r.contains(corner))
+                .count()
+        };
+        (wide(&w.shapes[..text]), wide(&w.shapes[text..]))
+    };
+    let (idle, _) = around(&w);
+    // Pointed at, its lines are thickened.
+    let inside = w.at(520.0, 450.0);
+    w.frame(vec![Event::PointerMoved(inside)], Modifiers::NONE);
+    w.frame(vec![], Modifiers::NONE);
+    let (hovered, over) = around(&w);
+    assert!(hovered > idle, "the hover outline is drawn: {hovered}");
+    assert_eq!(over, 0, "nothing of it over the badge");
+    // Selected too, it's outlined.
+    w.click(inside, Modifiers::NONE);
+    assert_eq!(w.selection(), ["a1"]);
+    let (selected, over) = around(&w);
+    assert!(selected > hovered, "the selection is drawn: {selected}");
+    assert_eq!(over, 0, "nothing of it over the badge");
+}

@@ -225,7 +225,7 @@ impl<T: DiagramView> Editor<T> {
 
     /// With a perspective shown, the ids of the elements faded for not having it, and those
     /// badged, each with what its badge says and how opaque it's drawn now (see
-    /// [`Editor::paint_perspective`]).
+    /// [`Editor::paint_badges`]).
     pub fn perspective_marks(&self, now: f64) -> (Vec<ElementId>, Vec<(ElementId, String, f32)>) {
         let Some(name) = &self.perspective else {
             return (Vec::new(), Vec::new());
@@ -273,12 +273,8 @@ impl<T: DiagramView> Editor<T> {
         (faded, badged)
     }
 
-    /// With a perspective chosen, fades each element that hasn't it, with its arrows, and badges each that has
-    /// it with its value, or its name when it has none, as [`Editor::marks_of`] picks them, at
-    /// `now`. Every fade is painted before any badge, so a badge reaching over a faded
-    /// neighbour stays whole. A badge is in the accent colour, or in its perspective's own
-    /// colour, with a dashed border when it says so: a badge without a colour then has the
-    /// page's colours inside an accent border.
+    /// With a perspective chosen, fades each element that hasn't it, with its arrows, as
+    /// [`Editor::marks_of`] picks them, at `now`. [`Editor::paint_badges`] badges the others.
     #[allow(clippy::too_many_arguments)] // reason: the canvas's paint state, passed on as is
     pub(super) fn paint_perspective(
         &mut self,
@@ -295,7 +291,7 @@ impl<T: DiagramView> Editor<T> {
             return;
         };
         let name = name.clone();
-        let (faded, badged) = self.marks_of(&name, displayed, hidden, now);
+        let (faded, _) = self.marks_of(&name, displayed, hidden, now);
         let paper = ui.visuals().extreme_bg_color;
         for element in faded {
             let drawn = xf.rect(T::drawn_rect(&self.eng, element)).expand(2.0);
@@ -330,6 +326,27 @@ impl<T: DiagramView> Editor<T> {
                 paint_scene_hiding(painter, scene, xf, &mut self.cache, opacity, dark, &hide);
             }
         }
+    }
+
+    /// With a perspective chosen, badges each element that has it with its value, or its name
+    /// when it has none, as [`Editor::marks_of`] picks them, at `now`. Painted after every fade,
+    /// so a badge reaching over a faded neighbour stays whole, and after the outlines of what's
+    /// selected, focused, or pointed at, so none runs through it. A badge is in the page's text
+    /// colour, or in its perspective's own colour, with a dashed border when it says so.
+    pub(super) fn paint_badges(
+        &self,
+        painter: &egui::Painter,
+        xf: Transform,
+        displayed: &[Laid<T>],
+        hidden: &tags::Hidden,
+        now: f64,
+        ui: &Ui,
+    ) {
+        let Some(name) = &self.perspective else {
+            return;
+        };
+        let (_, badged) = self.marks_of(name, displayed, hidden, now);
+        let paper = ui.visuals().extreme_bg_color;
         let colors = palette(ui);
         // In the arrows' text's font and size, scaled with the zoom as it is.
         let font_size = xf.len(hiero_core::look::ARROW_LABEL_SIZE);

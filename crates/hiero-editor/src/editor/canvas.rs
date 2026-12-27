@@ -312,6 +312,10 @@ impl<T: DiagramView> Editor<T> {
         }
         self.paint_link_hover(painter, xf, response, ui);
         if !self.viewing {
+            self.paint_outlines(painter, xf, &displayed, response, ui);
+        }
+        self.paint_badges(painter, xf, &displayed, &hidden, now, ui);
+        if !self.viewing {
             self.paint_overlays(painter, xf, &displayed, response, ui);
         }
     }

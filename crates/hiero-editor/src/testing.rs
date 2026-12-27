@@ -37,6 +37,8 @@ pub struct Window<T: DiagramView> {
     pub copied: Option<String>,
     /// The pointer's look after the last frame.
     pub cursor: egui::CursorIcon,
+    /// What the last frame drew, in the order it was drawn.
+    pub shapes: Vec<egui::Shape>,
     /// The time the next frame is drawn at, in seconds, when it's set.
     pub time: Option<f64>,
     /// The controls the last frame drew, by label, once `check_layout` asks for them.
@@ -63,6 +65,7 @@ impl<T: DiagramView> Window<T> {
             salt,
             copied: None,
             cursor: egui::CursorIcon::Default,
+            shapes: Vec::new(),
             time: None,
             controls: Vec::new(),
         };
@@ -86,6 +89,7 @@ impl<T: DiagramView> Window<T> {
         let mut output = self.ctx.run_ui(input, |ui| editor.ui(ui));
         output.textures_delta.clear();
         self.cursor = output.platform_output.cursor_icon;
+        self.shapes = output.shapes.into_iter().map(|s| s.shape).collect();
         if let Some(tree) = &output.platform_output.accesskit_update {
             self.controls = tree.nodes.iter().filter_map(|(_, n)| control(n)).collect();
         }
