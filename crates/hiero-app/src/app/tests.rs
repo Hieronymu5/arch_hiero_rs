@@ -368,3 +368,25 @@ fn the_latest_samples_replace_changed_ones_and_undo_brings_them_back() {
     app.undo();
     assert_eq!(elements(&app), count - 1);
 }
+
+#[test]
+fn a_c4_model_opens_to_edit_when_asked_and_ends_in_viewing() {
+    let (mut app, _dir) = app_viewing();
+    let model = hiero_registry::new_diagram(DiagramTypeId::C4Model, "Shop", None);
+    let id = model.meta.id.clone();
+    app.worker
+        .call(|reply| Request::Create {
+            diagram: model,
+            parent: None,
+            reply,
+        })
+        .unwrap();
+    let viewing = |app: &App| app.open.as_ref().unwrap().editor.viewing();
+    for end in [App::save_editing, App::cancel_editing] {
+        app.open_diagram(&id, false);
+        app.track_editing();
+        assert!(!viewing(&app));
+        end(&mut app);
+        assert!(viewing(&app));
+    }
+}

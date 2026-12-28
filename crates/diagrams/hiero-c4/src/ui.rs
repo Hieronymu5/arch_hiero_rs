@@ -412,11 +412,40 @@ impl DiagramView for C4 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hiero_editor::DiagramEditor;
+    use hiero_editor::testing::Window;
 
     #[test]
     fn the_help_says_how_to_choose_types() {
         assert_eq!(C4::HELP.lines().count(), 8);
         assert!(C4::HELP.contains("Container type"));
         assert!(C4::HELP.contains("in Settings"));
+    }
+    /// How far below the canvas's top edge a person at `y` has their head drawn, on opening.
+    fn head_below_the_edge(y: f64, viewing: bool) -> f32 {
+        let mut w = Window::<C4>::with(serde_json::json!([
+            { "id": "u", "kind": "person", "label": "Customer", "x": 40, "y": y },
+        ]));
+        if viewing {
+            w.editor.set_viewing(true);
+        }
+        w.frame(vec![], egui::Modifiers::NONE);
+        let canvas = w.ctx.read_response(w.salt.with("canvas")).unwrap().rect;
+        let head = w
+            .editor
+            .view()
+            .transform(canvas)
+            .pos(Point::new(40.0, y - 30.0));
+        head.y - canvas.top()
+    }
+
+    #[test]
+    fn a_persons_whole_head_shows_on_opening_however_near_the_top_they_are() {
+        for y in [40.0, 20.0, 0.0, -200.0, 200.0] {
+            for viewing in [false, true] {
+                let below = head_below_the_edge(y, viewing);
+                assert!(below >= 0.0, "at {y}, viewing {viewing}: {below}");
+            }
+        }
     }
 }

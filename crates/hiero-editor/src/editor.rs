@@ -377,9 +377,35 @@ fn zoom_by_keys(zoom: f32, steps: i32) -> f32 {
     to.clamp(ZOOM_MIN, ZOOM_MAX)
 }
 
+/// The canvas while editing (see `canvas_bounds`), with room for all of each element that's
+/// drawn, such as a C4 person's head above their box.
+fn canvas_of<T: DiagramView>(eng: &Engine<T>) -> Rect {
+    hiero_core::layout::canvas_bounds(
+        eng.layout()
+            .iter()
+            .flat_map(|e| [e.rect, T::drawn_rect(eng, e)]),
+    )
+}
+
+/// The top left of what editing first shows: the origin, or further up or left when something is
+/// drawn past it, so its start isn't cut off.
+fn editing_start<T: DiagramView>(eng: &Engine<T>) -> Point {
+    let drawn = hiero_core::tags::bounds_of(eng.layout().iter().map(|e| T::drawn_rect(eng, e)));
+    drawn.map_or_else(Point::default, |drawn| {
+        let area = viewed_area(drawn, drawn);
+        let past = |drawn: f64, start: f64| if drawn < 0.0 { start } else { 0.0 };
+        Point::new(past(drawn.x, area.x), past(drawn.y, area.y))
+    })
+}
+
 impl<T: DiagramView> Editor<T> {
     pub fn new(eng: Engine<T>, salt: Id) -> Self {
-        let view = View::default().with_paper(eng.canvas());
+        let mut view = View::default().with_paper(canvas_of(&eng));
+        let start = editing_start(&eng);
+        // The view starts on the origin.
+        #[expect(clippy::cast_possible_truncation, reason = "canvas pixels")]
+        let past = Vec2::new(start.x as f32, start.y as f32);
+        view.scroll -= past;
         Self {
             eng,
             view,
@@ -456,7 +482,7 @@ impl<T: DiagramView> Editor<T> {
     /// the pointer while something's dragged, and everything `viewport` shows now, so the paper
     /// fills it and what's on screen stays put as the canvas grows or shrinks.
     fn editing_paper(&self, viewport: egui::Rect) -> Rect {
-        let canvas = self.eng.canvas();
+        let canvas = canvas_of(&self.eng);
         let reach = self.dragging_on_canvas().then(|| {
             Rect::new(self.drag_pointer.x, self.drag_pointer.y, 0.0, 0.0)
                 .expand(hiero_core::geometry::CANVAS_MARGIN)

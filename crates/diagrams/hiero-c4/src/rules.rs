@@ -7,7 +7,8 @@ use hiero_core::engine::{
     Created, DiagramSettings, DiagramType, El, Engine, Laid, MovableLabel, Placement,
 };
 use hiero_core::file_check::{DescriptionRule, Field};
-use hiero_core::geometry::Size;
+use hiero_core::geometry::{GRID, Point, Rect, Size};
+use hiero_core::layout::{find_free_position, placement_area};
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo, NoColors};
 use serde_json::{Map, Value};
 
@@ -325,6 +326,18 @@ impl DiagramType for C4 {
 
     fn palette() -> &'static [KindInfo<C4Kind>] {
         &PALETTE
+    }
+
+    /// A free spot a grid step lower than usual, so a person's head shows above their box.
+    fn preferred_position(eng: &Engine<Self>, kind: &'static KindInfo<C4Kind>) -> Option<Point> {
+        let rects: Vec<Rect> = eng.layout().iter().map(|e| e.rect).collect();
+        let area = placement_area(&rects);
+        let lower = Rect {
+            y: area.y + GRID,
+            ..area
+        };
+        let size = Self::new_size_of(eng, kind);
+        Some(find_free_position(&rects, size, lower))
     }
 
     /// A container from one of the palette's container types starts as that type, named

@@ -135,7 +135,7 @@ impl<T: DiagramView> Editor<T> {
             return self.editing_paper(rect);
         }
         // The legend can reach past the canvas's edge, and the paper holds it, as it does the
-        // badges of the perspective shown, centred on their elements' corners.
+        // badges of the perspective shown, at their elements' corners.
         let badges: Vec<Rect> = self
             .eng
             .layout()
@@ -170,9 +170,14 @@ impl<T: DiagramView> Editor<T> {
             self.fit_view(fitted, rect, exact);
         } else if std::mem::take(&mut self.start_pending) {
             let zoom = f64::from(self.view.zoom);
+            let start = if self.viewing {
+                hiero_core::geometry::Point::new(area.x, area.y)
+            } else {
+                super::editing_start(&self.eng)
+            };
             let shown = Rect::new(
-                area.x,
-                area.y,
+                start.x,
+                start.y,
                 f64::from(rect.width()) / zoom,
                 f64::from(rect.height()) / zoom,
             );

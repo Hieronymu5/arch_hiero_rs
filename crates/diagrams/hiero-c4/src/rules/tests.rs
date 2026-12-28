@@ -402,3 +402,16 @@ fn arrows_are_called_relationships() {
         "Relationship from Customer to Banking added."
     );
 }
+
+#[test]
+fn one_added_from_the_palette_has_room_for_a_persons_head() {
+    let mut e = engine();
+    e.add_at_free_position(C4Kind::Person);
+    let first = e.laid(&id("id1")).unwrap().rect;
+    assert_eq!((first.x, first.y), (20.0, 40.0));
+    // The next goes beside it, not over it.
+    e.add_at_free_position(C4Kind::Person);
+    let next = e.laid(&id("id2")).unwrap().rect;
+    assert!(!next.overlaps(&first));
+    assert_eq!(next.y, 40.0);
+}
