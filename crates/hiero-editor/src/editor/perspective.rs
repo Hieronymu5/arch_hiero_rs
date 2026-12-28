@@ -199,7 +199,8 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// Where `element`'s badge is drawn for the perspective shown, in canvas pixels, if it has
-    /// one: centred on its top-right corner, as wide as its text in bold at the arrows' text
+    /// one: centred on its top-right corner, or for a type that tucks its badges, with only its
+    /// rounded end past the right edge. It's as wide as its text in bold at the arrows' text
     /// size, with its padding.
     pub(super) fn badge_rect(&self, element: &Laid<T>) -> Option<Rect> {
         let name = self.perspective.as_deref()?;
@@ -215,8 +216,9 @@ impl<T: DiagramView> Editor<T> {
         ) + 2.0 * badge_padding();
         let height = badge_height();
         let corner = T::badge_corner(&self.eng, element);
+        let past = if T::TUCKS_BADGES { height } else { width } / 2.0;
         Some(Rect::new(
-            corner.x - width / 2.0,
+            corner.x + past - width,
             corner.y - height / 2.0,
             width,
             height,
@@ -368,7 +370,7 @@ impl<T: DiagramView> Editor<T> {
                 None if perspective.dashed => (paper, Some(colors.text), colors.text),
                 None => (colors.text, None, paper),
             };
-            // The badge is on its own box's top-right corner, not above what stands on it.
+            // The badge is at its own box's top-right corner, not above what stands on it.
             let Some(at) = self.badge_rect(element) else {
                 continue;
             };

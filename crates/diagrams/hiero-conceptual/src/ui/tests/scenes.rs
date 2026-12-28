@@ -366,7 +366,7 @@ fn a_perspective_badge_is_drawn_over_its_elements_outlines() {
         .set_diagram_names([("d2".into(), "Inside".to_owned())].into());
     w.editor.set_perspective(Some("Security"));
     w.frame(vec![], Modifiers::NONE);
-    // How many shapes as wide as the element cross its badge's corner, drawn before the badge's
+    // How many shapes as wide as the element cross its badge, drawn before the badge's
     // text and after it.
     let around = |w: &Window| {
         let text = w
@@ -377,7 +377,7 @@ fn a_perspective_badge_is_drawn_over_its_elements_outlines() {
                 matches!(s, egui::Shape::Text(t) if t.galley.text() == "High" && t.pos.x > 400.0)
             })
             .expect("the badge is drawn");
-        // The badge is centred on the corner, wherever the panel beside the canvas leaves it.
+        // The badge is on the element's top edge, wherever the panel beside the canvas leaves it.
         let corner = w.shapes[text].visual_bounding_rect().center();
         let wide = |shapes: &[egui::Shape]| {
             let bounds = shapes.iter().map(egui::Shape::visual_bounding_rect);
@@ -401,4 +401,29 @@ fn a_perspective_badge_is_drawn_over_its_elements_outlines() {
     let (selected, over) = around(&w);
     assert!(selected > hovered, "the selection is drawn: {selected}");
     assert_eq!(over, 0, "nothing of it over the badge");
+}
+
+#[test]
+fn a_perspective_badge_has_only_its_rounded_end_past_its_element() {
+    let long = "Handles customers' personal data";
+    let mut w = Window::with(serde_json::json!([
+        { "id": "a1", "kind": "application", "label": "CRM", "x": 500, "y": 300,
+          "width": 400, "height": 200, "perspectives": [{ "name": "Security", "value": long }] },
+    ]));
+    w.editor.set_perspective(Some("Security"));
+    w.frame(vec![], Modifiers::NONE);
+    let text = w
+        .shapes
+        .iter()
+        .position(
+            |s| matches!(s, egui::Shape::Text(t) if t.galley.text() == long && t.pos.x > 400.0),
+        )
+        .expect("the badge is drawn");
+    let egui::Shape::Rect(badge) = &w.shapes[text - 1] else {
+        panic!("the badge is behind its text");
+    };
+    let (badge, corner) = (badge.rect, w.at(900.0, 300.0));
+    assert!((badge.center().y - corner.y).abs() < 0.5);
+    assert!((badge.right() - corner.x - badge.height() / 2.0).abs() < 0.5);
+    assert!(badge.width() > 100.0);
 }

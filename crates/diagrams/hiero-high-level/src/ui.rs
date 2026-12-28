@@ -13,6 +13,8 @@ use crate::model::{BlockArrow, Color, DESCRIPTION_MAX, HighLevel, HighLevelKind}
 use crate::scene::{drawn_arrows, scene_of};
 
 impl DiagramView for HighLevel {
+    const TUCKS_BADGES: bool = true;
+
     fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
         let kind = element.el.kind;
         let current = element.el.props.font_size_of(kind);

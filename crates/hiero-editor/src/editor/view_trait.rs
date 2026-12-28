@@ -173,7 +173,11 @@ pub trait DiagramView: DiagramType {
         link_mark_corner(element.rect)
     }
 
-    /// The corner a perspective's badge is centred on: the element's top-right one, or, for an
+    /// Whether a perspective's badge sits inside its element's right edge, only its rounded end
+    /// past it, rather than centred on the corner.
+    const TUCKS_BADGES: bool = false;
+
+    /// The corner a perspective's badge is centred on, or tucked into (see `TUCKS_BADGES`): the element's top-right one, or, for an
     /// element drawn smaller than its area, such as a physical figure, its drawing's.
     fn badge_corner(_eng: &Engine<Self>, element: &Laid<Self>) -> Point {
         Point::new(element.rect.right(), element.rect.y)

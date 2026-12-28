@@ -82,6 +82,8 @@ fn is_relation(eng: &Engine<Conceptual>, connection: &Conn<Conceptual>) -> bool 
 }
 
 impl DiagramView for Conceptual {
+    const TUCKS_BADGES: bool = true;
+
     fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
         let kind = element.el.kind;
         // A figure's name keeps its usual size, as in its properties.

@@ -6,7 +6,7 @@ prototype commit whose changes have been checked against this app and ported whe
 to the hash the script prints at its end, and add a line for each commit to
 `docs/prototype-sync-log.md`.
 
-Last synced: a843c57
+Last synced: f4ab5bc
 
 ## Where the prototype's code is here
 
