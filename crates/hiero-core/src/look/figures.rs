@@ -329,6 +329,11 @@ pub fn physical_figure(figure: PhysicalFigure, detail: &str) -> Vec<Node> {
             .iter()
             .map(|d| Node::path(*d, Paint::default()))
             .collect(),
+        PhysicalFigure::Icon => vec![Node::rect(
+            Rect::new(1.0, 1.0, 38.0, 38.0),
+            3.0,
+            Paint::default(),
+        )],
         PhysicalFigure::ContainerStack => {
             let mut nodes = vec![Node::path(container_stack::HULL, Paint::default())];
             nodes.extend(

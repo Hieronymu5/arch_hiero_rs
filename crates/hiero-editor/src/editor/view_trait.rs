@@ -5,7 +5,7 @@ use egui::{Pos2, Ui};
 use hiero_core::arrow_path::Bendable;
 use hiero_core::drawn_arrow::DrawnArrow;
 use hiero_core::engine::{Conn, DiagramType, Dir, El, Engine, LabelPart, Laid};
-use hiero_core::geometry::{Point, Rect};
+use hiero_core::geometry::{Point, Rect, Size};
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::{ArrowText, link_mark_corner};
 use hiero_core::model::{ConnectionId, KindInfo};
@@ -13,7 +13,7 @@ use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene};
 use hiero_core::text::MeasureText;
 
-use super::PropsCx;
+use super::{PalettePack, PropsCx};
 use crate::formatting::{ArrowFormatting, ElementFormatting, Format};
 use crate::paint::Transform;
 
@@ -289,6 +289,26 @@ pub trait DiagramView: DiagramType {
     /// Adds the palette's extra entry `index`: at `at`, where it was dropped or the pointer was
     /// when its key was pressed, or else where it goes by itself.
     fn add_palette_extra(_eng: &mut Engine<Self>, _index: usize, _at: Option<Point>) {}
+
+    /// The packs of entries the diagram adds to its palette, such as a physical diagram's AWS
+    /// icons. With any, the type's own are a group of their own, above them.
+    fn palette_packs(_eng: &Engine<Self>) -> Vec<PalettePack> {
+        Vec::new()
+    }
+
+    /// The icon of a pack's entry `id`, as a Base64 data URI.
+    fn pack_item_icon(_id: &str) -> Option<String> {
+        None
+    }
+
+    /// How large what a pack's entry `id` adds is.
+    fn pack_item_size(_eng: &Engine<Self>, _id: &str) -> Size {
+        Size::default()
+    }
+
+    /// Adds a pack's entry `id`, and selects it: at `at`, where it was dropped, or else at a
+    /// free spot.
+    fn add_pack_item(_eng: &mut Engine<Self>, _id: &str, _at: Option<Point>) {}
 
     /// Where the moving end of an arrow being dragged onto another element is drawn, for the
     /// pointer at `pointer` and its other end at `anchor`: at the pointer, unless the type's

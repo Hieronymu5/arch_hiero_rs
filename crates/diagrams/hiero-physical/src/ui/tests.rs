@@ -1,0 +1,102 @@
+use super::*;
+use crate::model::PhysicalColors;
+
+#[test]
+fn the_toolbar_colours_a_zone_blue_by_leaving_its_colour_out() {
+    let eng = Engine::<Physical>::new_diagram(PhysicalColors::default());
+    let zone = eng
+        .layout()
+        .iter()
+        .find(|l| l.el.kind.has_zone_color() && !is_stacked(&eng, &l.el))
+        .unwrap()
+        .clone();
+    let (current, choices) = Physical::element_formatting(&eng, &zone).color.unwrap();
+    let labels: Vec<&str> = choices.iter().map(|c| c.label.as_str()).collect();
+    assert_eq!(labels, ["Blue", "Red", "Yellow", "Green"]);
+    let red = Physical::with_format(&eng, &zone, &Format::Color("Red".into())).unwrap();
+    assert_eq!(red.props.zone_color, Some(ZoneColor::Red));
+    let blue = Physical::with_format(&eng, &zone, &Format::Color("Blue".into())).unwrap();
+    assert_eq!(blue.props.zone_color, None);
+    assert_eq!(
+        current,
+        zone.el.props.zone_color.map_or("Blue", |c| c.info().label)
+    );
+}
+
+#[test]
+fn the_toolbar_formats_any_zones_name() {
+    let eng = Engine::<Physical>::new_diagram(PhysicalColors::default());
+    let stacked = eng.layout().iter().find(|l| l.el.label == "Perimeter");
+    let zone = stacked.unwrap().clone();
+    let offered = Physical::element_formatting(&eng, &zone);
+    assert_eq!(offered.font_size.map(|(size, _)| size), Some(14));
+    assert_eq!(offered.vertical_align, Some(VerticalAlign::Bottom));
+    assert_eq!(offered.align, Some(TextAlign::Left));
+    assert!(offered.color.is_none(), "it takes its colour from below");
+    let with = |format| Physical::with_format(&eng, &zone, &format).unwrap().props;
+    let top = with(Format::VerticalAlign(VerticalAlign::Top));
+    assert_eq!(top.name_position, Some(NamePosition::Top));
+    let right = with(Format::Align(TextAlign::Right));
+    assert_eq!(right.name_align, Some(NameAlign::Right));
+    assert_eq!(with(Format::FontSize(20)).font_size, Some(20));
+}
+
+#[test]
+fn a_diagrams_packs_are_in_its_palette_and_an_elements_icons() {
+    let mut eng = Engine::<Physical>::new_diagram(PhysicalColors::default());
+    assert!(Physical::palette_packs(&eng).is_empty());
+    let choices = |eng: &_, kind| icon_choices(eng, kind, None).len();
+    assert_eq!(choices(&eng, PhysicalKind::Icon), 829);
+    assert_eq!(choices(&eng, PhysicalKind::Zone), 13);
+    let mut settings = hiero_core::engine::DiagramSettings::default();
+    IconPack::set(&mut settings.fields, &[IconPack::GoogleCloud]);
+    eng.set_settings(settings);
+    let packs = Physical::palette_packs(&eng);
+    assert_eq!(packs.len(), 1);
+    let labels: Vec<&str> = packs[0].groups.iter().map(|g| g.label).collect();
+    assert_eq!(labels, ["Products", "Categories"]);
+    let shown: usize = packs[0].groups.iter().map(|g| g.items.len()).sum();
+    assert_eq!(shown, 45);
+    assert_eq!(choices(&eng, PhysicalKind::Icon), 45);
+    // A zone is offered AWS's groups too, each icon then saying which pack it's from.
+    let zone = icon_choices(&eng, PhysicalKind::Zone, None);
+    assert!(zone.contains(&("aws-grp:region".into(), "Region (AWS Groups)".into())));
+}
+
+/// An editor on a physical diagram, driven by events.
+type Window = hiero_editor::testing::Window<Physical>;
+
+/// Where element `id` is drawn, on the canvas.
+fn rect(w: &Window, id: &str) -> hiero_core::geometry::Rect {
+    let laid = w.editor.eng.layout();
+    laid.iter().find(|l| l.el.id.as_str() == id).unwrap().rect
+}
+
+#[test]
+fn a_server_is_selected_with_a_box_and_renamed_by_double_clicking() {
+    let mut w = Window::with(serde_json::json!([
+        { "id": "n1", "kind": "network", "label": "Internet", "x": 40, "y": 40 },
+        { "id": "s1", "kind": "server", "label": "Web", "parentId": "n1", "x": 80, "y": 100 },
+    ]));
+    let (network, server) = (rect(&w, "n1"), rect(&w, "s1"));
+    // A box from outside the network to just past the server holds all of the server and
+    // only part of the network, so it selects only the server.
+    let from = w.at(network.x - 20.0, network.y - 20.0);
+    let to = w.at(
+        server.x + server.width + 10.0,
+        server.y + server.height + 10.0,
+    );
+    w.drag(
+        from,
+        to,
+        egui::PointerButton::Primary,
+        egui::Modifiers::NONE,
+    );
+    assert_eq!(w.selection(), ["s1"]);
+    // Double-clicking it edits its name, and Enter keeps the new one.
+    let centre = server.center();
+    w.double_click(w.at(centre.x, centre.y));
+    w.type_text("Web tier");
+    w.key(egui::Key::Enter);
+    assert_eq!(w.label("s1"), "Web tier");
+}

@@ -25,9 +25,9 @@ pub(crate) use figures::{actor_figure, actor_group_figure};
 pub use types::{
     ANNOTATION_DASH, ARROW_LABEL_SIZE, ARROWS, ASYNC_DASH, ArrowJoin, ArrowLook, ArrowTag,
     ArrowText, BACKGROUND, BOX_FILL, CAPTION, CAPTION_LINE_CHARS, CAPTION_MARGIN,
-    CAPTION_TECHNOLOGY, CONTAINER_NAME, CORNER_NAME, Caption, DESCRIPTION, DESCRIPTION_GAP,
-    DiagramColors, FIGURE_NAME, LabelPart, Look, LookElement, NAME, NameAt, PADDING_X,
-    PHYSICAL_FIGURE_NAME, SECTION_GAP, SECTION_NAME, Shape, TEXT, text_box,
+    CAPTION_TECHNOLOGY, CONTAINER_ICON, CONTAINER_ICON_NAME, CONTAINER_NAME, CORNER_NAME, Caption,
+    DESCRIPTION, DESCRIPTION_GAP, DiagramColors, FIGURE_NAME, LabelPart, Look, LookElement, NAME,
+    NameAt, PADDING_X, PHYSICAL_FIGURE_NAME, SECTION_GAP, SECTION_NAME, Shape, TEXT, text_box,
 };
 
 use crate::geometry::Rect;

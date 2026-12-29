@@ -34,6 +34,7 @@ mod inline;
 mod keyboard;
 mod layout;
 mod links;
+mod palette_packs;
 mod palette_panel;
 mod perspective;
 mod pointer;
@@ -44,6 +45,7 @@ mod tags;
 mod view_trait;
 
 pub use diagram_editor::DiagramEditor;
+pub use palette_packs::{PackGroup, PackItem, PalettePack};
 pub use props_cx::PropsCx;
 pub use settings::{
     Change, DetailsEdit, DiagramRequest, GridMode, Panels, ZOOMED_OUT_PERCENT,
@@ -168,7 +170,12 @@ enum Focus {
 
 /// A palette item being dragged onto the canvas.
 #[derive(Debug, Clone, Copy)]
-struct PaletteDrag(usize);
+enum PaletteDrag {
+    /// The entry at this place in the palette: the type's kinds, then its other entries.
+    Entry(usize),
+    /// One of a pack's, such as an AWS icon.
+    Item(PackItem),
+}
 
 /// The keys that add palette entries, in palette order: 1 to 9, 0, then A to Z.
 const PALETTE_KEYS: [Key; 36] = [
@@ -332,9 +339,9 @@ pub struct Editor<T: DiagramView> {
     /// What the sidebar last showed the properties of (see `properties_target`), to notice
     /// something else selected.
     side_target: Option<String>,
-    /// The palette entry being dragged, by its place in the palette, and where it was pressed,
+    /// The palette entry being dragged, and where it was pressed,
     /// to add it if it's let go there: a click.
-    palette_press: Option<(usize, Pos2)>,
+    palette_press: Option<(PaletteDrag, Pos2)>,
     salt: Id,
 }
 

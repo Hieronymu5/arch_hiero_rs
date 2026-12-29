@@ -8,7 +8,8 @@ use super::super::{
 };
 use super::Page;
 use crate::export::stencils::{CLOUD_STENCIL, SECTION_STENCIL};
-use crate::look::Look;
+use crate::figures::figure_rect;
+use crate::look::{CONTAINER_ICON, Look};
 
 /// The cell of element `e`.
 pub(in super::super) fn element_cell(page: &Page, e: &LookElement) -> String {
@@ -53,6 +54,9 @@ fn own_border(page: &Page, look: &Look) -> Style {
 fn physical_cells(page: &Page, e: &LookElement, figure: PhysicalFigure) -> String {
     let look = &e.look;
     let (left, top, parent) = page.place(e);
+    if let (PhysicalFigure::Icon, Some(icon)) = (figure, &look.icon) {
+        return icon_figure_cells(page, e, figure, icon);
+    }
     let style = own_border(page, look)
         .set(
             "shape",
@@ -108,6 +112,44 @@ fn physical_cells(page: &Page, e: &LookElement, figure: PhysicalFigure) -> Strin
     out
 }
 
+/// An icon pack's icon, over a cell with its name under it.
+fn icon_figure_cells(page: &Page, e: &LookElement, figure: PhysicalFigure, icon: &str) -> String {
+    let (left, top, parent) = page.place(e);
+    let style = base_style(page.colors, page.weight)
+        .set("fillColor", "none")
+        .set("strokeColor", "none")
+        .set("align", "center")
+        .set("verticalAlign", "top")
+        .num("spacingTop", figure.size().height + FIGURE_NAME_GAP)
+        .set("fontColor", e.look.text_color.as_deref().unwrap_or(TEXT))
+        .set("fontStyle", 1)
+        .num("fontSize", PHYSICAL_FIGURE_NAME.size);
+    let area = Rect::new(left, top, e.rect.width, e.rect.height);
+    format!(
+        "{}\n{}",
+        page.cell(e, &e.label, &style),
+        icon_cell(e, icon, &parent, figure_rect(area, figure))
+    )
+}
+
+/// The cell of element `e`'s icon, a Base64 data URI, at `rect` in `parent`. draw.io takes the
+/// URI without ";base64", as ";" ends a style's entry.
+fn icon_cell(e: &LookElement, icon: &str, parent: &str, rect: Rect) -> String {
+    let style = Style::new()
+        .set("shape", "image")
+        .set("image", icon.replace(";base64", ""))
+        .set("imageAspect", 1)
+        .set("html", 1)
+        .set("pointerEvents", 0);
+    cell(
+        &format!("{}-icon", e.id),
+        "",
+        &style.build(),
+        parent,
+        &rect_attributes(rect),
+    )
+}
+
 /// A line broken by its name.
 fn section_cell(page: &Page, e: &LookElement) -> String {
     let look = &e.look;
@@ -153,9 +195,13 @@ fn container_cell(page: &Page, e: &LookElement) -> String {
         .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT));
     // A name in a corner, such as a network's or a zone's, as in the editor.
     if matches!(look.name_at, NameAt::TopLeft | NameAt::BottomLeft) {
-        style = style.set("align", "left").set("spacingLeft", 10);
+        // Beside an icon in the same corner.
+        let beside_icon = look.icon.is_some() && look.name_at == NameAt::TopLeft;
+        style = style
+            .set("align", "left")
+            .set("spacingLeft", if beside_icon { 40 } else { 10 });
     }
-    if look.name_at == NameAt::TopRight {
+    if matches!(look.name_at, NameAt::TopRight | NameAt::BottomRight) {
         style = style.set("align", "right").set("spacingRight", 10);
     }
     // Centred in its header, past draw.io's own 2 px of spacing.
@@ -167,7 +213,7 @@ fn container_cell(page: &Page, e: &LookElement) -> String {
         let line = (look.name_size.unwrap_or(20.0) * 1.3).round();
         style = style.num("spacingTop", round2(((band - line) / 2.0 - 2.0).max(0.0)));
     }
-    let usual_size = if look.name_at == NameAt::BottomLeft {
+    let usual_size = if matches!(look.name_at, NameAt::BottomLeft | NameAt::BottomRight) {
         16.0
     } else {
         20.0
@@ -175,7 +221,10 @@ fn container_cell(page: &Page, e: &LookElement) -> String {
     let style = style
         .set(
             "verticalAlign",
-            if matches!(look.name_at, NameAt::BottomLeft | NameAt::BottomCenter) {
+            if matches!(
+                look.name_at,
+                NameAt::BottomLeft | NameAt::BottomRight | NameAt::BottomCenter
+            ) {
                 "bottom"
             } else {
                 "top"
@@ -184,7 +233,14 @@ fn container_cell(page: &Page, e: &LookElement) -> String {
         .set("fontStyle", 1)
         .num("fontSize", look.name_size.unwrap_or(usual_size));
     let label = container_label(e);
-    page.cell(e, &label, &style)
+    let container = page.cell(e, &label, &style);
+    match &look.icon {
+        Some(icon) => {
+            let icon = icon_cell(e, icon, &escape_xml(e.id.as_str()), CONTAINER_ICON);
+            format!("{container}\n{icon}")
+        }
+        None => container,
+    }
 }
 
 /// A container's name, and any description under it in a smaller regular font, at the size the

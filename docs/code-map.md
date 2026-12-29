@@ -65,6 +65,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   - `layout.rs`: the panels round the canvas (`sidebar_ui`, `docked_properties_ui`), and keeping
     the selection in view.
   - `palette_panel.rs`: the palette's buttons, keys, and icons.
+  - `palette_packs.rs`: the palette with icon packs, such as a physical diagram's AWS icons.
   - `properties.rs`: the properties panel round a type's own fields: its link, tags, and arrows
     sections, and what each press does (`Press`).
   - `canvas.rs`: a frame of the canvas, step by step; `canvas/hit.rs` is hit testing, and

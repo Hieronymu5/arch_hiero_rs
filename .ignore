@@ -6,5 +6,6 @@ crates/hiero-store/src/samples/
 crates/hiero-structurizr/tests/fixtures/
 crates/hiero-core/src/export/stencils.rs
 crates/diagrams/hiero-deployed/src/tech_stack_data.rs
+crates/diagrams/hiero-physical/assets/icons/
 Cargo.lock
 docs/prototype-sync-log.md

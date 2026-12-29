@@ -10,6 +10,7 @@ use super::{
     import_message, scene_of, untag_connections, untag_elements, validate_description,
     validate_name,
 };
+use hiero_core::icon_packs::IconPack;
 
 impl App {
     pub fn create(&mut self) {
@@ -21,6 +22,9 @@ impl App {
             hiero_registry::new_diagram(diagram_type, &form.name, Some(form.description.clone()));
         if let Some(subtype) = &form.subtype {
             diagram.set_subtype(subtype);
+        }
+        if diagram_type == DiagramTypeId::Physical {
+            IconPack::set(&mut diagram.fields, &form.icon_packs);
         }
         if let Some((for_type, content)) = &form.starting
             && Some(*for_type) == form.diagram_type
@@ -126,6 +130,9 @@ impl App {
         }
         if record.meta.diagram_type == DiagramTypeId::Archimate {
             record.set_flag(DOMAIN_LETTERS, form.domain_letters);
+        }
+        if record.meta.diagram_type == DiagramTypeId::Physical {
+            IconPack::set(&mut record.fields, &form.icon_packs);
         }
         for gone in open
             .record

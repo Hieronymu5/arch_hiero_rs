@@ -437,3 +437,37 @@ fn an_entity_has_attributes_and_its_diagram_shows_them() {
         "The diagram: “showEntityAttributes” must be true, or left out when it's false."
     );
 }
+
+#[test]
+fn a_physical_diagram_has_icon_packs_and_icons() {
+    const ZONE: &str = "/diagram/elements/2";
+    let mut file = physical();
+    set(D, "iconPacks", json!(["gcp", "aws"]))(&mut file);
+    set(ZONE, "iconId", json!("aws-grp:region"))(&mut file);
+    set(ZONE, "namePosition", json!("bottom"))(&mut file);
+    let diagram = diagram_from_file(&file).unwrap_or_else(|e| panic!("{e}"));
+    // In the packs' own order, whatever the file's.
+    assert_eq!(
+        diagram.fields.get("iconPacks"),
+        Some(&json!(["aws", "gcp"]))
+    );
+
+    let packs = |value| refused(physical(), set(D, "iconPacks", value));
+    assert_eq!(
+        packs(json!(["azure"])),
+        "The diagram: “iconPacks” must only contain: aws, aws-resources, aws-groups, gcp."
+    );
+    assert_eq!(
+        packs(json!(["aws", "aws"])),
+        "The diagram: “iconPacks” can’t list “aws” twice."
+    );
+    assert!(refused(conceptual(), set(D, "iconPacks", json!(["aws"]))).contains("iconPacks"));
+    assert!(
+        refused(physical(), set(ZONE, "iconId", json!("aws:not-real")))
+            .contains("isn’t a known icon")
+    );
+    assert_eq!(
+        refused(physical(), set(ZONE, "fontSize", json!(14))),
+        "“DMZ”: “fontSize” must be left out when it’s empty or the default."
+    );
+}

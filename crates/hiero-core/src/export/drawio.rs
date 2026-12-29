@@ -544,6 +544,7 @@ fn physical_stencil(figure: PhysicalFigure, detail: Option<&str>) -> &'static st
         PhysicalFigure::StorageArray => STORAGE_ARRAY_STENCIL,
         PhysicalFigure::VirtualMachine => VIRTUAL_MACHINE_STENCIL,
         PhysicalFigure::ContainerStack => CONTAINER_STENCIL,
+        PhysicalFigure::Icon => ICON_STENCIL,
     }
 }
 

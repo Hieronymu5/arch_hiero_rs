@@ -34,7 +34,7 @@ impl<T: DiagramView> Editor<T> {
         if let Some(payload) = response.dnd_release_payload::<PaletteDrag>()
             && let Some(p) = ui.input(|i| i.pointer.interact_pos())
         {
-            self.drop_palette_entry(payload.0, xf.world(p));
+            self.drop_palette_entry(*payload, xf.world(p));
             response.request_focus();
             return;
         }
@@ -87,8 +87,12 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
-    /// Adds the palette entry `index` at `world`, where it was let go.
-    fn drop_palette_entry(&mut self, index: usize, world: Point) {
+    /// Adds the palette's `entry` at `world`, where it was let go.
+    fn drop_palette_entry(&mut self, entry: PaletteDrag, world: Point) {
+        let index = match entry {
+            PaletteDrag::Entry(index) => index,
+            PaletteDrag::Item(item) => return self.add_pack_item(item, Some(world)),
+        };
         let kinds = T::palette().len();
         if index >= kinds {
             // One of the type's other entries, such as a note.

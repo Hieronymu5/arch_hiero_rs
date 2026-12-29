@@ -9,7 +9,7 @@ It draws these kinds of diagram:
 <!-- types: written by scripts/regen.sh, from DiagramTypeId -->
 - **Conceptual**: Actors, domains, applications, the components, processes, entities, and files in them, and jobs.
 - **Deployed Component**: Components in layers, such as network zones, with protocols, tech stacks, and instance counts.
-- **Physical**: Users, servers, databases, load balancers, firewalls, gateways, and storage in zones and networks.
+- **Physical**: Users, servers, databases, load balancers, firewalls, gateways, storage, and AWS and Google Cloud icons in zones and networks.
 - **C4**: The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its subtype (context, container, component, landscape, deployment, or dynamic) names the view.
 - **Flowchart**: The steps of a process, its decisions, starts, and ends, with optional swimlanes.
 - **Sequence**: Participants in a row, and the messages between them in time order, with activations and notes.

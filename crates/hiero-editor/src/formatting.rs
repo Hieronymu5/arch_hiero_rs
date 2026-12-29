@@ -29,6 +29,26 @@ impl TextAlign {
     }
 }
 
+/// Whether an element's name sits along its top or its bottom.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum VerticalAlign {
+    Top,
+    Bottom,
+}
+
+impl VerticalAlign {
+    pub const ALL: [Self; 2] = [Self::Top, Self::Bottom];
+
+    /// Its button's name, such as "Align top".
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Top => "Align top",
+            Self::Bottom => "Align bottom",
+        }
+    }
+}
+
 /// A colour offered for an element: its value as the type keeps it, its name, and its light
 /// fill and border, as `#rrggbb`, for its swatch.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,6 +64,8 @@ pub struct ColorChoice {
 pub struct ElementFormatting {
     /// Where its name sits, such as a lane's.
     pub align: Option<TextAlign>,
+    /// Whether its name is along its top or its bottom, such as a physical zone's.
+    pub vertical_align: Option<VerticalAlign>,
     /// Its font size, and the sizes to choose from, each with its name.
     pub font_size: Option<(u32, Vec<(u32, String)>)>,
     /// Its colour, and the colours to choose from.
@@ -107,6 +129,7 @@ impl Formatting {
     #[must_use]
     pub const fn is_empty(&self) -> bool {
         self.element.align.is_none()
+            && self.element.vertical_align.is_none()
             && self.element.font_size.is_none()
             && self.element.color.is_none()
             && self.element.symbol.is_none()
@@ -119,6 +142,7 @@ impl Formatting {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Format {
     Align(TextAlign),
+    VerticalAlign(VerticalAlign),
     FontSize(u32),
     Color(String),
     /// Drawn as its symbol, or as a box.

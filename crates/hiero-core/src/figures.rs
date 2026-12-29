@@ -297,6 +297,8 @@ pub enum PhysicalFigure {
     StorageArray,
     VirtualMachine,
     ContainerStack,
+    /// An icon pack's icon, such as Amazon EC2's, or an empty tile without one.
+    Icon,
 }
 
 /// The height of every physical diagram figure.
@@ -497,7 +499,7 @@ impl PhysicalFigure {
     /// The figure's size, such as for placing its name under it.
     pub const fn size(self) -> Size {
         let width = match self {
-            Self::User | Self::VirtualMachine | Self::LoadBalancer => 40.0,
+            Self::User | Self::VirtualMachine | Self::LoadBalancer | Self::Icon => 40.0,
             Self::Server => server::WIDTH,
             Self::DatabaseCylinder | Self::StorageArray => 48.0,
             Self::Firewall | Self::LowFirewall | Self::Gateway => 58.0,
@@ -517,6 +519,7 @@ impl PhysicalFigure {
         match self {
             Self::Server | Self::ContainerStack => (0.0, 32.0),
             Self::DatabaseCylinder | Self::VirtualMachine => (0.0, 24.0),
+            Self::Icon => (0.0, 28.0),
             _ => (0.0, self.size().height),
         }
     }

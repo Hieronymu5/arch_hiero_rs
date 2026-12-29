@@ -134,6 +134,17 @@ impl StoredDiagram {
         }
     }
 
+    /// Sets diagram field `key` to the ids in `value`, in the order `known` has them.
+    pub fn set_ids(&mut self, key: &str, value: &Value, known: &[&str]) {
+        let listed = value.as_array().map_or(&[][..], Vec::as_slice);
+        let ids: Vec<Value> = known
+            .iter()
+            .filter(|id| listed.iter().any(|v| v == *id))
+            .map(|id| Value::from(*id))
+            .collect();
+        self.set_field(key, Value::Array(ids));
+    }
+
     /// Sets a structured diagram field `key`, removing it when `value` is empty/null.
     pub fn set_field(&mut self, key: &str, value: Value) {
         if crate::file_check::is_empty(&value) {

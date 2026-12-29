@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 
 use egui::{Color32, Id, RichText, Ui};
+use hiero_core::icon_packs::IconPack;
 use hiero_core::model::{DiagramId, ElementId};
 use hiero_core::stored::StoredContent;
 
@@ -32,23 +33,27 @@ pub struct Change {
     pub fields: Option<BTreeMap<String, serde_json::Value>>,
 }
 
-/// The diagram's name and description typed in its properties, with nothing selected: what
-/// they are now, and the field typed in, so typing in one is undone in one step.
+/// The diagram's name, description, and icon packs as changed in its properties, with nothing
+/// selected: what they are now, and the field changed, so typing in one is undone in one step.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DetailsEdit {
     pub name: String,
     pub description: Option<String>,
+    /// The icon packs ticked, when it was those that changed.
+    pub icon_packs: Option<Vec<IconPack>>,
     pub group: String,
 }
 
 /// The diagram's Name and Description, shown in its properties while editing with nothing
 /// selected, typed into at once as Settings' are; what's typed while it isn't valid stays in
-/// the field, saying why, and isn't used. `salt` keeps the fields apart from others.
+/// the field, saying why, and isn't used. `packs` are the icon packs it has, for a type that can
+/// have them, to tick others. `salt` keeps the fields apart from others.
 pub fn diagram_details_form(
     ui: &mut Ui,
     salt: Id,
     name: &str,
     description: Option<&str>,
+    packs: Option<&[IconPack]>,
 ) -> Option<DetailsEdit> {
     use hiero_core::model::{validate_description, validate_name};
     ui.label(RichText::new("Diagram").weak());
@@ -67,6 +72,7 @@ pub fn diagram_details_form(
         edit = Some(DetailsEdit {
             name: typed.trim().to_owned(),
             description: description.map(str::to_owned),
+            icon_packs: None,
             group: "diagram-name".into(),
         });
     }
@@ -77,10 +83,27 @@ pub fn diagram_details_form(
         edit = Some(DetailsEdit {
             name: name.to_owned(),
             description: Some(typed.trim().to_owned()).filter(|d| !d.is_empty()),
+            icon_packs: None,
             group: "diagram-description".into(),
         });
     }
-    edit.filter(|e| e.name != name || e.description.as_deref() != description)
+    if let Some(packs) = packs {
+        let mut ticked = packs.to_vec();
+        widgets::label(ui, "Icon packs", false);
+        if widgets::icon_packs_field(ui, &mut ticked) {
+            let ids: Vec<&str> = ticked.iter().map(|p| p.id()).collect();
+            edit = Some(DetailsEdit {
+                name: name.to_owned(),
+                description: description.map(str::to_owned),
+                // Each tick is undone by itself.
+                group: format!("diagram-icon-packs:{}", ids.join(",")),
+                icon_packs: Some(ticked),
+            });
+        }
+    }
+    edit.filter(|e| {
+        e.name != name || e.description.as_deref() != description || e.icon_packs.is_some()
+    })
 }
 
 /// What's on the editing sidebar, kept in from its right edge as from its left, where the

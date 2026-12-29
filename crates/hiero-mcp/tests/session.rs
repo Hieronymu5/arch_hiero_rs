@@ -110,6 +110,14 @@ fn an_agent_builds_versions_and_exports_a_physical_diagram() {
         .await
         .unwrap();
     assert!(format!("{spec:?}").contains("Zones fill their network"));
+    // An icon's ids are too many for the types' list, so they have a resource of their own.
+    let icons = client
+        .read_resource(ReadResourceRequestParams::new(
+            "arch-hiero://types/physical/iconId",
+        ))
+        .await
+        .unwrap();
+    assert!(format!("{icons:?}").contains("aws:amazon-ec2"));
 
     // Create a physical diagram and find its Perimeter zone.
     let (ok, created) = call(

@@ -14,7 +14,7 @@ use serde_json::{Map, Value};
 
 use crate::color::is_hex_color;
 use crate::engine::DiagramType;
-use crate::model::{DiagramTypeId, LineWeight};
+use crate::model::{DiagramFieldKind, DiagramTypeId, LineWeight};
 
 mod content;
 mod fields;
@@ -27,7 +27,7 @@ pub use fields::{
     ROUTING_FIELD, SOURCE_ANCHOR_FIELD, TARGET_ANCHOR_FIELD, URL_MAX, VERTICES_FIELD,
     first_unknown, is_web_address,
 };
-use fields::{name, required_list, required_text};
+use fields::{name, required_list, required_text, text_list};
 pub use messages::{chars, is_empty, left_out, must_be, one_of};
 use messages::{missing, too_long};
 use tags::{check_arrow_tags, check_element_tags, check_scenes, check_tags};
@@ -193,10 +193,10 @@ pub fn check_diagram<T: DiagramType>(diagram: &Object) -> Result<(), String> {
     if let Some(key) = first_unknown(diagram, allowed) {
         return Err(at(format!("“{key}” isn’t a field a diagram has.")));
     }
-    // The type's own fields, such as a C4 diagram's Structurizr view, then every declared
-    // boolean flag field for this type.
+    // The type's own fields, such as a C4 diagram's Structurizr view, then its declared
+    // flags and lists.
     T::check_file_diagram(diagram, elements)?;
-    check_diagram_flags(diagram, T::ID)?;
+    check_declared_fields(diagram, T::ID)?;
     let subtype = diagram.get("subtype").and_then(Value::as_str);
     check_content_of::<T>(elements, connections, subtype)?;
     check_element_tags(elements, &tag_ids)?;
@@ -206,20 +206,43 @@ pub fn check_diagram<T: DiagramType>(diagram: &Object) -> Result<(), String> {
     Ok(())
 }
 
-/// Checks every boolean flag field declared on `diagram_type`: `true`, or left out when false.
-pub fn check_diagram_flags(diagram: &Object, diagram_type: DiagramTypeId) -> Result<(), String> {
+/// Checks the simple fields declared on `diagram_type`: a flag is `true`, or left out when
+/// false, and a list of ids has only known ones, each once.
+pub fn check_declared_fields(diagram: &Object, diagram_type: DiagramTypeId) -> Result<(), String> {
     for spec in diagram_type.diagram_field_specs() {
-        if spec.kind == crate::model::DiagramFieldKind::BoolFlag {
-            match diagram.get(spec.key) {
-                None | Some(Value::Bool(true)) => {}
-                Some(_) => {
-                    return Err(format!(
-                        "The diagram: “{}” must be true, or left out when it's false.",
-                        spec.key
-                    ));
-                }
+        let Some(value) = diagram.get(spec.key) else {
+            continue;
+        };
+        match spec.kind {
+            DiagramFieldKind::BoolFlag if *value != Value::Bool(true) => {
+                return Err(format!(
+                    "The diagram: “{}” must be true, or left out when it's false.",
+                    spec.key
+                ));
             }
+            DiagramFieldKind::Ids(known) => {
+                check_ids(spec.key, value, known).map_err(|m| format!("The diagram: {m}"))?;
+            }
+            DiagramFieldKind::BoolFlag | DiagramFieldKind::Object => {}
         }
+    }
+    Ok(())
+}
+
+/// Checks a list of some of the ids `known`, each once, in any order.
+fn check_ids(key: &str, value: &Value, known: &[&str]) -> Result<(), String> {
+    if is_empty(value) {
+        return Err(left_out(key));
+    }
+    let mut seen = Vec::new();
+    for id in text_list(key, value)? {
+        if !known.contains(&id) {
+            return Err(format!("“{key}” must only contain: {}.", known.join(", ")));
+        }
+        if seen.contains(&id) {
+            return Err(format!("“{key}” can’t list “{id}” twice."));
+        }
+        seen.push(id);
     }
     Ok(())
 }

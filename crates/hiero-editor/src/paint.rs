@@ -158,6 +158,19 @@ impl PaintCache {
     }
 }
 
+/// Paints the icon in a Base64 data URI at `rect` on screen, if it can be read.
+pub fn paint_icon_uri(
+    painter: &egui::Painter,
+    cache: &mut PaintCache,
+    uri: &str,
+    rect: egui::Rect,
+) {
+    if let Some(icon) = cache.icon(painter.ctx(), uri) {
+        let uv = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
+        painter.image(icon.id(), rect, uv, Color32::WHITE);
+    }
+}
+
 /// How many pixels across an SVG icon is drawn at, enough to stay sharp when zoomed in.
 const ICON_PIXELS: f32 = 160.0;
 

@@ -30,6 +30,7 @@ impl ModelEditor {
                     self.salt,
                     &self.name,
                     self.description.as_deref(),
+                    None,
                 ) {
                     self.name.clone_from(&edit.name);
                     self.description.clone_from(&edit.description);

@@ -195,6 +195,8 @@ From [physical.md](physical.md).
 - [x] Move either end of a selected arrow along its element's border, as a conceptual arrow's (see conceptual.md): drag the dot at its start or end near the border (`sourceAnchor`, `targetAnchor`); *Reset route* takes them away; in both exports, files, and the MCP server
 - [x] Where two arrows cross, one hops over the other on a 6 px semicircle (a horizontal piece over a vertical one, else the one drawn later), on the canvas and in SVG; close crossings share one flat-topped bridge, and none come within 14 px of an arrow's ends. Two arrows that only touch where one turns, as where one leaves a trunk it shares with another, don't cross, so neither hops. draw.io: `jumpStyle=arc;jumpSize=6`
 - [x] While editing with nothing selected: the toolbar's Line thickness (Thin, Medium, or Thick) before Download, each one undo step; and the Properties tab's Name and Description of the diagram, typed into at once, as Settings' are, typing in either one undo step
+- [x] Icon packs: AWS, AWS Resources, AWS Groups, and Google Cloud icons, in the palette under a filter, as `icon` elements, and in the corners of networks and zones; kept in SVG and draw.io, and offered by MCP (`iconId`, `icon_packs`, and the `arch-hiero://types/physical/iconId` resource)
+- [x] A zone's name's font size, and whether it's along the top or bottom, on the left, in the center, or on the right, in its properties and the toolbar
 
 ## Sequence
 

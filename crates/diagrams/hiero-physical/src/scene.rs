@@ -6,34 +6,40 @@ use std::collections::HashMap;
 
 use hiero_core::arrow_labels::{CONNECTOR_BOX_FONT_SIZE, PHYSICAL_TAG_BOX, box_placement_at};
 use hiero_core::arrow_path::{
-    AnchorContext, Bendable, End, entry_into_polyline, fraction_along_polyline,
-    point_along_polyline, polyline_length,
+    AnchorContext, Bendable, End, fraction_along_polyline, point_along_polyline, polyline_length,
 };
 use hiero_core::color::{black_or_white, border_for, readable_text};
 use hiero_core::drawn_arrow::{draw_with_arrows, ends_of};
-use hiero_core::engine::{Engine, LabelPart, Laid};
-use hiero_core::figures::{PhysicalFigure, figure_rect};
+use hiero_core::engine::{El, Engine, LabelPart, Laid};
+use hiero_core::figures::figure_rect;
 use hiero_core::geometry::{Point, Rect, round2};
 use hiero_core::look::{
     ArrowJoin, ArrowLook, ArrowTag, DiagramColors, Look, LookElement, NameAt, Shape, draw_element,
     figure_badge_rect, figure_name_bottom, physical_figure_bounds,
 };
 use hiero_core::model::{ConnectionId, ElementId};
+use hiero_core::name_align::NameAlign;
 use hiero_core::routing::{Route, Side, route_connections};
 use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};
 
-use crate::model::{BLUE_ZONE, GENERIC_DATABASE, Physical, PhysicalKind, ZoneColorInfo};
+use crate::icons::Icon;
+use crate::model::{
+    BLUE_ZONE, GENERIC_DATABASE, NamePosition, Physical, PhysicalKind, PhysicalProps, ZoneColorInfo,
+};
 use crate::rules::{database_of, figure_of, instance_count_of};
 use crate::zones::{holds_stack, is_stacked};
+
+mod firewalls;
+
+pub use firewalls::edge_firewalls;
+use firewalls::{firewall_points, firewall_rect};
 
 /// How far under a figure's name an arrow at its bottom ends, so it almost touches it.
 const NAME_CLEARANCE: f64 = 2.0;
 
-/// The size of a network's name, and a zone's on its own, in their top-left corners.
+/// The size of a network's name, in its top-left corner.
 const NETWORK_NAME_SIZE: f64 = 16.0;
-/// The size of a zone's name in a network, along its bottom.
-const ZONE_NAME_SIZE: f64 = 14.0;
 
 /// How thick networks' outlines and the lines between their zones are: half a pixel thinner
 /// than the diagram's lines, and at least 1.
@@ -42,10 +48,7 @@ pub fn network_line_width(weight: hiero_core::model::LineWeight) -> f64 {
 }
 
 /// The colours of a zone outside a network, in its own colour or blue. Unset otherwise.
-fn zone_color_of(
-    eng: &Engine<Physical>,
-    element: &hiero_core::engine::El<Physical>,
-) -> Option<ZoneColorInfo> {
+fn zone_color_of(eng: &Engine<Physical>, element: &El<Physical>) -> Option<ZoneColorInfo> {
     if !element.kind.has_zone_color() || is_stacked(eng, element) {
         return None;
     }
@@ -57,24 +60,51 @@ fn zone_color_of(
     )
 }
 
+/// Where a zone's name is drawn, at `position`, aligned as it says.
+fn zone_name_at(props: &PhysicalProps, position: NamePosition) -> NameAt {
+    match (position, props.name_align) {
+        (NamePosition::Top, None) => NameAt::TopLeft,
+        (NamePosition::Top, Some(NameAlign::Center)) => NameAt::TopMiddle,
+        (NamePosition::Top, Some(NameAlign::Right)) => NameAt::TopRight,
+        (NamePosition::Bottom, None) => NameAt::BottomLeft,
+        (NamePosition::Bottom, Some(NameAlign::Center)) => NameAt::BottomCenter,
+        (NamePosition::Bottom, Some(NameAlign::Right)) => NameAt::BottomRight,
+    }
+}
+
+/// Where a zone's name sits: at the top on its own, or at the bottom in a network, unless it
+/// says otherwise.
+pub fn zone_name_position(eng: &Engine<Physical>, zone: &El<Physical>) -> NamePosition {
+    let usual = if is_stacked(eng, zone) {
+        NamePosition::Bottom
+    } else {
+        NamePosition::Top
+    };
+    zone.props.name_position.unwrap_or(usual)
+}
+
 /// How an element looks.
 pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement {
     let colors = eng.colors();
     let kind = element.el.kind;
+    let props = &element.el.props;
+    let icon = props.icon().filter(|_| kind.has_icon()).map(Icon::uri);
     // Networks' outlines and the lines between their zones are thinner than other lines.
     let network_line = (holds_stack(eng, &element.el) || is_stacked(eng, &element.el))
         .then(|| network_line_width(eng.line_weight()));
     let look = if element.is_region {
         if let Some(zone) = zone_color_of(eng, &element.el) {
-            // A zone on its own: a rounded box with a dashed border, named top-left.
+            // A zone on its own: a rounded box with a dashed border, named top-left unless
+            // it says otherwise.
             Look {
                 fill: Some(zone.fill.into()),
                 text_color: Some(zone.border.into()),
                 border_color: Some(zone.border.into()),
                 dashed: true,
                 square: false,
-                name_at: NameAt::TopLeft,
-                name_size: Some(NETWORK_NAME_SIZE),
+                name_at: zone_name_at(props, zone_name_position(eng, &element.el)),
+                name_size: Some(f64::from(props.font_size())),
+                icon,
                 outline_on_top: holds_stack(eng, &element.el),
                 stroke_width: network_line,
                 ..Look::new(Shape::Container)
@@ -91,15 +121,16 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
                 fill: Some(fill),
                 text_color: Some(text),
                 square: true,
+                icon,
                 name_at: if kind == PhysicalKind::Zone {
-                    NameAt::BottomLeft
+                    zone_name_at(props, zone_name_position(eng, &element.el))
                 } else {
                     NameAt::TopLeft
                 },
                 // A network's name in the middle of its header, above its zones.
                 name_band: (kind == PhysicalKind::Network).then_some(element.header),
                 name_size: Some(if kind == PhysicalKind::Zone {
-                    ZONE_NAME_SIZE
+                    f64::from(props.font_size())
                 } else {
                     NETWORK_NAME_SIZE
                 }),
@@ -140,6 +171,7 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
             on_top: true,
             figure_text: database.map(|d| d.abbreviation.to_owned()),
             figure_badge: badge,
+            icon,
             // A shade of its fill, as the other types' borders are.
             border_color: Some(border_for(&fill)),
             fill: Some(fill),
@@ -410,57 +442,6 @@ fn entry_point(rect: Rect, outside: Point, inside: Point) -> Option<Point> {
     Some(Point::new(outside.x + dx * t, outside.y + dy * t))
 }
 
-/// Where arrows cross into zones that have a firewall: each arrow from outside such a zone,
-/// including a line that points both ways, at the point it enters. A line from one such zone
-/// into another crosses both at the same point.
-fn firewall_points(
-    eng: &Engine<Physical>,
-    layout: &[Laid<Physical>],
-    arrows: &[DrawnArrow],
-) -> Vec<(ConnectionId, Point)> {
-    let mut points = Vec::new();
-    for zone in layout
-        .iter()
-        .filter(|z| z.el.kind.has_firewall() && z.el.props.firewall)
-    {
-        let zone_id = &zone.el.id;
-        for arrow in arrows {
-            let source_in = within(eng, &arrow.source_id, zone_id);
-            let target_in = within(eng, &arrow.target_id, zone_id);
-            let ends = match (source_in, target_in) {
-                (false, true) => Some(false),
-                (true, false) if arrow.reverse.is_some() => Some(true),
-                _ => None,
-            };
-            let mut polyline = arrow.look.polyline();
-            let at = ends.and_then(|reversed| {
-                if reversed {
-                    polyline.reverse();
-                }
-                match polyline.as_slice() {
-                    [outside, inside] => entry_point(zone.rect, *outside, *inside),
-                    _ => entry_into_polyline(&polyline, zone.rect).map(|e| e.point),
-                }
-            });
-            if let Some(at) = at {
-                points.push((arrow.id.clone(), at));
-            }
-        }
-    }
-    points
-}
-
-/// The area of a zone's firewall, two bricks tall, centred on `at`.
-fn firewall_rect(at: Point) -> Rect {
-    let size = PhysicalFigure::LowFirewall.size();
-    Rect::new(
-        at.x - size.width / 2.0,
-        at.y - size.height / 2.0,
-        size.width,
-        size.height,
-    )
-}
-
 /// Moves an arrow's protocol and port off a zone's firewall that would hide them, to the middle
 /// of the longest stretch of the line between its ends and its firewalls, unless they've been
 /// moved along the line by hand.
@@ -505,41 +486,6 @@ fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [D
         tag.rect.x += middle.x - center.x;
         tag.rect.y += middle.y - center.y;
     }
-}
-
-/// The firewalls on the edges of zones that have one, where arrows come in
-/// ([`firewall_points`]), one at each point. They aren't elements, so they can't be selected;
-/// they come and go with the zone's Firewall property.
-pub fn edge_firewalls(
-    eng: &Engine<Physical>,
-    layout: &[Laid<Physical>],
-    arrows: &[DrawnArrow],
-) -> Vec<LookElement> {
-    let fill = PhysicalKind::Firewall.fill().of(eng.colors()).to_owned();
-    let mut points: Vec<(ConnectionId, Point)> = Vec::new();
-    for (id, at) in firewall_points(eng, layout, arrows) {
-        if !points.iter().any(|(_, p)| p.distance(at) < 1.0) {
-            points.push((id, at));
-        }
-    }
-    points
-        .into_iter()
-        .map(|(id, at)| LookElement {
-            id: ElementId::from(format!("{id}-firewall-{}-{}", at.x.round(), at.y.round())),
-            parent_id: None,
-            label: String::new(),
-            description: None,
-            look: Look {
-                detail_color: Some(black_or_white(&fill).to_owned()),
-                // Bordered and detailed in a shade of its fill, as a firewall element is.
-                border_color: Some(border_for(&fill)),
-                fill: Some(fill.clone()),
-                on_top: true,
-                ..Look::new(Shape::Physical(PhysicalFigure::LowFirewall))
-            },
-            rect: firewall_rect(at),
-        })
-        .collect()
 }
 
 /// The base colours the shared drawing uses: outlines in the lines colour, arrows in theirs.

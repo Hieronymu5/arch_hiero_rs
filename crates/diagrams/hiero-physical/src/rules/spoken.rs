@@ -9,6 +9,10 @@ pub(super) fn extra_details(eng: &PEngine, element: &PLaid) -> Vec<String> {
     if let Some(database) = database_of(&element.el) {
         parts.push(database.label.to_owned());
     }
+    let icon = element.el.props.icon();
+    if let Some(icon) = icon.filter(|i| i.label != element.el.label) {
+        parts.push(icon.label.to_owned());
+    }
     if let (Some(count), Some((_, noun))) =
         (instance_count_of(&element.el), element.el.kind.instances())
     {

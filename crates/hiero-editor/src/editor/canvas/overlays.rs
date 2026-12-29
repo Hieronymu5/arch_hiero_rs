@@ -176,7 +176,7 @@ impl<T: DiagramView> Editor<T> {
         if let Some(payload) = response.dnd_hover_payload::<PaletteDrag>()
             && let Some(p) = pointer
         {
-            self.paint_palette_ghost(&overlay, payload.0, p);
+            self.paint_palette_ghost(&overlay, *payload, p);
         }
     }
 
@@ -318,16 +318,19 @@ impl<T: DiagramView> Editor<T> {
 
     /// The palette entry `index` being dragged over the canvas, with the pointer at `p`: a box
     /// the size it would be, with its name.
-    fn paint_palette_ghost(&self, overlay: &Overlay<'_>, index: usize, p: Pos2) {
-        let entry = T::palette()
-            .get(index)
-            .map(|kind| (T::new_size_of(&self.eng, kind), kind.entry_label()))
-            .or_else(|| {
-                // One of the type's other entries, such as a note: a small box.
-                let extras = T::palette_extras(&self.eng);
-                let extra = extras.get(index.checked_sub(T::palette().len())?)?;
-                Some((Size::new(100.0, 32.0), extra.label))
-            });
+    fn paint_palette_ghost(&self, overlay: &Overlay<'_>, dragged: PaletteDrag, p: Pos2) {
+        let entry = match dragged {
+            PaletteDrag::Item(item) => Some((T::pack_item_size(&self.eng, item.id), item.label)),
+            PaletteDrag::Entry(index) => T::palette()
+                .get(index)
+                .map(|kind| (T::new_size_of(&self.eng, kind), kind.entry_label()))
+                .or_else(|| {
+                    // One of the type's other entries, such as a note: a small box.
+                    let extras = T::palette_extras(&self.eng);
+                    let extra = extras.get(index.checked_sub(T::palette().len())?)?;
+                    Some((Size::new(100.0, 32.0), extra.label))
+                }),
+        };
         let Some((size, label)) = entry else {
             return;
         };

@@ -2,6 +2,7 @@
 //! details.
 
 use hiero_core::engine::Conn;
+use hiero_core::icon_packs::{ICON_PACKS_FIELD, IconPack};
 
 use super::{
     ConnectionId, DiagramEditor, DiagramId, DiagramRequest, DiagramView, Editor, ElementId, Engine,
@@ -27,7 +28,7 @@ enum Press {
 }
 
 impl<T: DiagramView> Editor<T> {
-    /// What's selected's properties, or the diagram's name and description when nothing is,
+    /// What's selected's properties, or the diagram's own details when nothing is,
     /// scrolling; or, when the page shows the properties itself, where it's to draw them.
     pub(super) fn properties_ui(&mut self, ui: &mut Ui) -> Option<egui::Rect> {
         if !self.properties_panel {
@@ -43,9 +44,17 @@ impl<T: DiagramView> Editor<T> {
                         self.properties_body(ui);
                     } else if !self.viewing {
                         let (name, description) = &self.meta;
-                        if let Some(edit) =
-                            diagram_details_form(ui, self.salt, name, description.as_deref())
-                        {
+                        let packs = T::ID
+                            .diagram_fields()
+                            .contains(&ICON_PACKS_FIELD)
+                            .then(|| IconPack::of(&self.eng.settings().fields));
+                        if let Some(edit) = diagram_details_form(
+                            ui,
+                            self.salt,
+                            name,
+                            description.as_deref(),
+                            packs.as_deref(),
+                        ) {
                             self.meta = (edit.name.clone(), edit.description.clone());
                             self.details_typed = Some(edit);
                         }

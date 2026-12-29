@@ -6,7 +6,7 @@ prototype commit whose changes have been checked against this app and ported whe
 to the hash the script prints at its end, and add a line for each commit to
 `docs/prototype-sync-log.md`.
 
-Last synced: f4ab5bc
+Last synced: 13c79b5
 
 ## Where the prototype's code is here
 
@@ -41,6 +41,7 @@ search for its name: modules that port one say so in their docs ("A port of `uti
 | `utils/perspectives.ts`, `legend.ts`, `colors.ts`, `dark-canvas.ts`, `element-clipboard.ts`, `instance-count.ts`, `base64.ts` | `hiero-core/src/perspectives.rs`, `legend.rs`, `color.rs`, `dark.rs`, `clipboard.rs`, `count.rs`, `base64.rs` |
 | `utils/archimate-xml-import.ts` | `hiero-registry/src/archimate_xml.rs` |
 | `utils/diagram-trail.ts`, `diagram-sort.ts` | `hiero-app/src/trail.rs`, `list_sort.rs` |
+| `model/icon-packs.ts`, `aws-*.ts`, `gcp-*.ts` | `hiero-core/src/icon_packs.rs`, `diagrams/hiero-physical/src/icons.rs`, `assets/icons/` (generated) |
 | `model/theme.ts` | `hiero-editor/src/theme.rs` |
 | Styles (`*.scss`) | Nothing: the look is drawn in `scene.rs`/`look.rs` and egui. CSS-only fixes, such as hover borders, usually don't apply |
 

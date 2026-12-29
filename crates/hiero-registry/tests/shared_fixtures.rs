@@ -35,6 +35,13 @@ fn the_prototypes_valid_files_are_read() {
 /// type.
 const NOT_YET: &[&str] = &[];
 
+/// Messages that have changed since the fixtures were made, by case, as the prototype's own test
+/// of them has it.
+const CURRENT_MESSAGES: &[(&str, &str)] = &[(
+    "element kind: on a physical diagram",
+    "“Web”: “kind” must be one of: user, server, database, storage, firewall, load-balancer, gateway, network, zone, icon.",
+)];
+
 #[test]
 fn the_prototypes_invalid_files_are_refused_with_its_messages() {
     let dir = format!("{}/tests/fixtures/invalid", env!("CARGO_MANIFEST_DIR"));
@@ -54,7 +61,10 @@ fn the_prototypes_invalid_files_are_refused_with_its_messages() {
             if NOT_YET.contains(&name) {
                 continue;
             }
-            let expected = case["message"].as_str().unwrap();
+            let expected = CURRENT_MESSAGES
+                .iter()
+                .find(|(n, _)| *n == name)
+                .map_or_else(|| case["message"].as_str().unwrap(), |(_, m)| m);
             match diagram_from_file(&case["file"]) {
                 Ok(_) => wrong.push(format!("{name}: accepted; expected “{expected}”")),
                 Err(e) if e.0 != expected => {

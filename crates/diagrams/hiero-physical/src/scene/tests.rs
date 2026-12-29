@@ -1,7 +1,9 @@
 use super::*;
 use crate::drawio::to_drawio;
 use crate::model::PhysicalColors;
+use hiero_core::engine::DiagramType;
 use hiero_core::export::svg::scene_to_svg;
+use hiero_core::figures::PhysicalFigure;
 use hiero_core::text::EstimateText;
 
 static ESTIMATE: EstimateText = EstimateText;
@@ -291,4 +293,97 @@ fn a_zone_with_a_firewall_shows_one_where_each_arrow_comes_in() {
     let tag = moved.look.tag.as_ref().unwrap();
     assert_eq!(tag.rect.center(), moved.look.point_at(at));
     assert!(walls.iter().any(|w| w.rect.overlaps(&tag.rect)), "{tag:?}");
+}
+
+/// The starting diagram with a public subnet and an EC2 instance from the AWS packs.
+fn with_icons() -> Engine<Physical> {
+    let mut e = Engine::<Physical>::new_diagram(PhysicalColors::default()).with_measure(&ESTIMATE);
+    let icon = |id| crate::icons::icon(id).unwrap();
+    crate::rules::add_icon(&mut e, icon("aws-grp:public-subnet"), None);
+    let zone = e.selection[0].clone();
+    crate::rules::add_icon(&mut e, icon("aws:amazon-ec2"), None);
+    let added = e.selected().unwrap();
+    assert_eq!(
+        (added.el.kind, &*added.el.label),
+        (PhysicalKind::Icon, "Amazon EC2")
+    );
+    // It goes in the zone that was selected.
+    assert_eq!(added.el.parent_id, Some(zone));
+    e
+}
+
+#[test]
+fn icons_are_drawn_from_their_packs_in_both_exports() {
+    let e = with_icons();
+    let uri = crate::icons::icon("aws:amazon-ec2").unwrap().uri();
+    let svg = scene_to_svg("Cloud", &scene(&e));
+    assert!(svg.contains(&uri) && svg.contains(r#"width="40" height="40""#));
+    // The zone's, in its corner, with its name beside it.
+    let zone = e
+        .layout()
+        .iter()
+        .find(|l| l.el.label == "Public subnet")
+        .unwrap();
+    assert!(svg.contains(r#"width="24" height="24""#));
+    let x = hiero_core::geometry::fmt_num(zone.rect.x + 40.0);
+    assert!(svg.contains(&format!(r#"<text x="{x}""#)), "{svg}");
+
+    let xml = to_drawio(&e, "Cloud", None);
+    assert!(xml.contains(&uri.replace(";base64", "")) && !xml.contains(";base64"));
+    let parent = format!(r#"parent="{}""#, zone.id());
+    let corner = xml
+        .lines()
+        .skip_while(|l| !l.contains(&format!("{}-icon", zone.id())));
+    let corner: Vec<&str> = corner.take(2).collect();
+    assert!(corner[0].contains(&parent), "{corner:?}");
+    assert!(
+        corner[1].contains(r#"x="8" y="6" width="24" height="24""#),
+        "{corner:?}"
+    );
+}
+
+#[test]
+fn an_icon_without_one_is_an_empty_tile() {
+    let mut e = with_icons();
+    let mut bare = e.selected().unwrap().el.clone();
+    bare.props.icon_id = None;
+    let (id, parent) = (bare.id.clone(), bare.parent_id.clone());
+    Physical::apply_element(&mut e, &id, bare, parent);
+    let svg = scene_to_svg("Cloud", &scene(&e));
+    assert!(svg.contains(r#"width="38" height="38" rx="3""#), "{svg}");
+    let xml = to_drawio(&e, "Cloud", None);
+    assert!(xml.contains("shape=stencil(XVBL") && !xml.contains(&format!("{id}-icon")));
+}
+
+#[test]
+fn a_zones_name_goes_where_it_says() {
+    let mut e = Engine::<Physical>::new_diagram(PhysicalColors::default()).with_measure(&ESTIMATE);
+    let zone = e.elements()[2].clone();
+    let name_at = |e: &Engine<Physical>| look_of(e, e.laid(&zone.id).unwrap()).look.name_at;
+    assert_eq!(name_at(&e), NameAt::BottomLeft);
+    let mut with = zone.clone();
+    with.props.font_size = Some(20);
+    with.props.name_position = Some(NamePosition::Top);
+    with.props.name_align = Some(NameAlign::Right);
+    Physical::apply_element(&mut e, &zone.id, with.clone(), zone.parent_id.clone());
+    assert_eq!(name_at(&e), NameAt::TopRight);
+    let svg = scene_to_svg("Infra", &scene(&e));
+    assert!(svg.contains(r#"text-anchor="end" font-size="20""#), "{svg}");
+
+    with.props.name_position = Some(NamePosition::Bottom);
+    Physical::apply_element(&mut e, &zone.id, with, zone.parent_id.clone());
+    assert_eq!(name_at(&e), NameAt::BottomRight);
+    let xml = to_drawio(&e, "Infra", None);
+    let cell = xml
+        .lines()
+        .find(|l| l.contains(&format!(r#"id="{}""#, zone.id)))
+        .unwrap();
+    for part in [
+        "align=right",
+        "spacingRight=10",
+        "verticalAlign=bottom",
+        "fontSize=20",
+    ] {
+        assert!(cell.contains(part), "{part}: {cell}");
+    }
 }

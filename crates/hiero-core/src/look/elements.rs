@@ -2,7 +2,7 @@
 
 use crate::c4;
 use crate::figures::{
-    CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, PhysicalFigure, actor, cloud_path,
+    CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, PhysicalFigure, actor, cloud_path, figure_rect,
 };
 use crate::flowchart;
 use crate::geometry::{Point, Rect, fmt_num, round2};
@@ -13,9 +13,9 @@ use crate::text::{MeasureText, TextStyle, wrap_text};
 
 use super::figures::{component_figure, component_figure_top, figure_text, physical_figure};
 use super::types::{
-    BOX_FILL, CONTAINER_NAME, CORNER_NAME, DESCRIPTION, DESCRIPTION_GAP, DiagramColors,
-    FIGURE_NAME, LookElement, NAME, NameAt, PADDING_X, PHYSICAL_FIGURE_NAME, SECTION_GAP,
-    SECTION_NAME, Shape,
+    BOX_FILL, CONTAINER_ICON, CONTAINER_ICON_NAME, CONTAINER_NAME, CORNER_NAME, DESCRIPTION,
+    DESCRIPTION_GAP, DiagramColors, FIGURE_NAME, LookElement, NAME, NameAt, PADDING_X,
+    PHYSICAL_FIGURE_NAME, SECTION_GAP, SECTION_NAME, Shape,
 };
 
 /// Text lines anchored at `x`, the first line's box starting at `top`.
@@ -152,9 +152,16 @@ fn draw_container(
         height,
     } = element.rect;
     let center_x = x + width / 2.0;
-    let text_width = width - PADDING_X * 2.0;
+    // A name in the corner an icon is in goes beside it.
+    let beside_icon = look.icon.is_some() && look.name_at == NameAt::TopLeft;
+    let left = if beside_icon {
+        CONTAINER_ICON_NAME.x
+    } else {
+        PADDING_X
+    };
+    let text_width = width - left - PADDING_X;
     let border = border_of(element, colors);
-    let usual = if look.name_at == NameAt::BottomLeft {
+    let usual = if matches!(look.name_at, NameAt::BottomLeft | NameAt::BottomRight) {
         CORNER_NAME
     } else {
         CONTAINER_NAME
@@ -187,16 +194,22 @@ fn draw_container(
     let (text_x, top, anchor) = match look.name_at {
         NameAt::TopCenter => (center_x, y + 8.0, Anchor::Middle),
         NameAt::TopLeft | NameAt::TopMiddle | NameAt::TopRight => {
+            let gap = if beside_icon {
+                CONTAINER_ICON_NAME.y
+            } else {
+                4.0
+            };
             let top = look
                 .name_band
-                .map_or(y + 4.0, |band| y + ((band - name_height) / 2.0).max(4.0));
+                .map_or(y + gap, |band| y + ((band - name_height) / 2.0).max(4.0));
             match look.name_at {
                 NameAt::TopMiddle => (center_x, top, Anchor::Middle),
                 NameAt::TopRight => (x + width - PADDING_X, top, Anchor::End),
-                _ => (x + PADDING_X, top, Anchor::Start),
+                _ => (x + left, top, Anchor::Start),
             }
         }
         NameAt::BottomLeft => (x + PADDING_X, bottom_top, Anchor::Start),
+        NameAt::BottomRight => (x + width - PADDING_X, bottom_top, Anchor::End),
         NameAt::BottomCenter => (center_x, bottom_top, Anchor::Middle),
     };
     let mut text = text_lines(&name, text_x, top, style, anchor);
@@ -218,6 +231,14 @@ fn draw_container(
         .dashed(look.dashed.then_some((8.0, 4.0))),
     )];
     nodes.extend(colored(text, look.text_color.as_ref()));
+    nodes.extend(look.icon.clone().map(|uri| Node::Icon {
+        rect: Rect {
+            x: x + CONTAINER_ICON.x,
+            y: y + CONTAINER_ICON.y,
+            ..CONTAINER_ICON
+        },
+        uri,
+    }));
     nodes
 }
 
@@ -244,15 +265,22 @@ fn draw_physical(
     // The shapes inside it in its border's colour; its text keeps the detail colour.
     let mut children = physical_figure(figure, look.border_color.as_ref().unwrap_or(&detail));
     children.extend(figure_text(figure, look.figure_text.as_ref(), &detail));
-    let mut nodes = vec![Node::group(
-        Some(Point::new(round2(center_x - size.width / 2.0), round2(y))),
-        Paint::fill_stroke(
-            look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
-            border.clone(),
-            weight.width(),
+    let drawn = match (figure, &look.icon) {
+        (PhysicalFigure::Icon, Some(uri)) => Node::Icon {
+            rect: figure_rect(element.rect, figure),
+            uri: uri.clone(),
+        },
+        _ => Node::group(
+            Some(Point::new(round2(center_x - size.width / 2.0), round2(y))),
+            Paint::fill_stroke(
+                look.fill.clone().unwrap_or_else(|| BOX_FILL.into()),
+                border.clone(),
+                weight.width(),
+            ),
+            children,
         ),
-        children,
-    )];
+    };
+    let mut nodes = vec![drawn];
     // No background, so whatever is behind the name, such as its zone, shows through.
     nodes.extend(colored(
         text_lines(

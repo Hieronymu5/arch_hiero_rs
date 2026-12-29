@@ -13,7 +13,7 @@ use serde::Serialize;
 use serde_json::{Map, Value};
 
 use crate::file_check::colors_key;
-use crate::model::{DiagramId, DiagramMeta, DiagramTypeId, LineWeight};
+use crate::model::{DiagramFieldKind, DiagramId, DiagramMeta, DiagramTypeId, LineWeight};
 use crate::stored::{StoredConnection, StoredContent, StoredDiagram, StoredElement};
 use crate::tags::{DiagramScene, DiagramTag};
 
@@ -350,7 +350,7 @@ pub fn diagram_from_json(diagram: &Value) -> Result<StoredDiagram, DiagramFileEr
         .and_then(|w| LineWeight::parse(&w))
         .filter(|w| *w != diagram_type.default_line_weight());
     let now = crate::model::now_rfc3339();
-    Ok(StoredDiagram {
+    let mut stored = StoredDiagram {
         meta: DiagramMeta {
             id: DiagramId(id.to_owned()),
             diagram_type,
@@ -383,7 +383,16 @@ pub fn diagram_from_json(diagram: &Value) -> Result<StoredDiagram, DiagramFileEr
             elements,
             connections,
         },
-    })
+    };
+    // A list of ids has one order, whatever the file's.
+    for spec in diagram_type.diagram_field_specs() {
+        if let DiagramFieldKind::Ids(known) = spec.kind
+            && let Some(value) = stored.fields.get(spec.key).cloned()
+        {
+            stored.set_ids(spec.key, &value, known);
+        }
+    }
+    Ok(stored)
 }
 
 fn colors_from(map: &Map<String, Value>) -> BTreeMap<String, String> {

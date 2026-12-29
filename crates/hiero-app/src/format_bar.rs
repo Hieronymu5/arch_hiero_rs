@@ -6,7 +6,7 @@
 use egui::{Color32, RichText, Ui};
 use hiero_core::arrow_path::Routing;
 use hiero_editor::DiagramEditor;
-use hiero_editor::formatting::{ColorChoice, Format, Formatting, TextAlign};
+use hiero_editor::formatting::{ColorChoice, Format, Formatting, TextAlign, VerticalAlign};
 use hiero_editor::theme::palette;
 use hiero_editor::widgets::shown_color;
 
@@ -18,7 +18,7 @@ mod look;
 mod schemes;
 
 use arrows::{ARROW_MENU_WIDTH, PAYLOAD_WIDTH, arrow_menu, payload_menu};
-use icons::{align_icon, lines, routing_icon, symbol_icon};
+use icons::{align_icon, lines, routing_icon, symbol_icon, vertical_align_icon};
 pub use look::{DiagramLook, Restyle, entity_attributes_button, look_width, show_look};
 pub use schemes::scheme_picker;
 
@@ -67,6 +67,7 @@ pub fn width(ui: &Ui, formatting: &Formatting) -> f32 {
     let three = 3.0 * BUTTON.x + 2.0 * GAP;
     let groups = [
         element.align.map(|_| three),
+        element.vertical_align.map(|_| 2.0 * BUTTON.x + GAP),
         formatting.routing.map(|_| three),
         element
             .font_size
@@ -110,6 +111,22 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
             );
             if button.on_hover_text(align.label()).clicked() {
                 used = Some(Format::Align(align));
+            }
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some(current) = element.vertical_align {
+        for align in VerticalAlign::ALL {
+            let button = quiet_button(
+                ui,
+                BUTTON,
+                align.label(),
+                true,
+                Some(align == current),
+                |p, c, col| vertical_align_icon(p, c, col, align),
+            );
+            if button.on_hover_text(align.label()).clicked() {
+                used = Some(Format::VerticalAlign(align));
             }
         }
         ui.add_space(GROUP_GAP);

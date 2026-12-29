@@ -2,7 +2,7 @@
 
 use egui::Color32;
 use hiero_core::arrow_path::Routing;
-use hiero_editor::formatting::TextAlign;
+use hiero_editor::formatting::{TextAlign, VerticalAlign};
 
 /// The prototype's 18px icons are drawn on a 20-unit grid.
 pub(super) const ICON: f32 = 18.0;
@@ -65,6 +65,29 @@ pub(super) fn align_icon(
             &[(a.0, 5.0), (a.1, 5.0)],
             &[(b.0, 10.0), (b.1, 10.0)],
             &[(c.0, 15.0), (c.1, 15.0)],
+        ],
+    );
+}
+
+/// An arrow up to a line along the top, or down to one along the bottom.
+pub(super) fn vertical_align_icon(
+    painter: &egui::Painter,
+    center: egui::Pos2,
+    color: Color32,
+    align: VerticalAlign,
+) {
+    let y = |y: f32| match align {
+        VerticalAlign::Top => y,
+        VerticalAlign::Bottom => 20.0 - y,
+    };
+    lines(
+        painter,
+        center,
+        color,
+        &[
+            &[(3.0, y(4.0)), (17.0, y(4.0))],
+            &[(10.0, y(16.0)), (10.0, y(7.0))],
+            &[(6.5, y(10.5)), (10.0, y(7.0)), (13.5, y(10.5))],
         ],
     );
 }

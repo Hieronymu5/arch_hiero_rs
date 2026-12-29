@@ -3,19 +3,23 @@
 use egui::Ui;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
-use hiero_core::geometry::{Point, Rect};
+use hiero_core::geometry::{Point, Rect, Size};
+use hiero_core::icon_packs::IconPack;
 use hiero_core::look::link_mark_corner;
+use hiero_core::name_size::font_size_choices;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
-use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
+use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format, TextAlign, VerticalAlign};
 use hiero_editor::widgets::{self, checkbox, select, text_field};
-use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
+use hiero_editor::{ArrowLine, Bend, DiagramView, PackGroup, PackItem, PalettePack, PropsCx};
 
+use crate::icons::{self, Icon};
 use crate::model::{
-    DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, Physical, PhysicalArrow, ServerType,
-    ZoneColor,
+    DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, NameAlign, NamePosition, Physical,
+    PhysicalArrow, PhysicalKind, ServerType, ZoneColor,
 };
-use crate::scene::{drawn_arrows, scene_of, selection_box};
+use crate::rules::{add_icon, info};
+use crate::scene::{drawn_arrows, scene_of, selection_box, zone_name_position};
 use crate::zones::{is_stacked, stack_holder_of};
 
 /// Reads an instance count: empty is one; otherwise a whole number from 1 to 9999.
@@ -27,28 +31,133 @@ fn parse_count(text: &str) -> Result<Option<InstanceCount>, String> {
     InstanceCount::parse(text, MAX_INSTANCE_COUNT).map(Some)
 }
 
+/// The sizes to choose from for a zone's name, each with its name.
+fn size_choices(current: u32) -> Vec<(u32, String)> {
+    font_size_choices(current)
+        .into_iter()
+        .map(|size| (size, format!("{size} px")))
+        .collect()
+}
+
+/// The icons an element of `kind` can be given: those of the diagram's packs, and for a network
+/// or a zone, AWS's groups, or every pack's when it has none, and the one it has. By name,
+/// with its pack's when they're from more than one.
+fn icon_choices(
+    eng: &Engine<Physical>,
+    kind: PhysicalKind,
+    current: Option<&'static Icon>,
+) -> Vec<(String, String)> {
+    let mut packs = IconPack::of(&eng.settings().fields);
+    if kind != PhysicalKind::Icon && !packs.contains(&IconPack::AwsGroups) {
+        packs.push(IconPack::AwsGroups);
+    }
+    if packs.is_empty() {
+        packs = IconPack::ALL.to_vec();
+    }
+    let mut choices: Vec<&Icon> = packs.iter().flat_map(|p| icons::icons(*p)).collect();
+    if let Some(current) = current.filter(|c| !packs.contains(&c.pack)) {
+        choices.push(current);
+    }
+    choices.sort_by_cached_key(|i| i.label.to_lowercase());
+    let several = choices.iter().any(|i| i.pack != choices[0].pack);
+    choices
+        .into_iter()
+        .map(|i| {
+            let label = if several {
+                format!("{} ({})", i.label, i.pack.label())
+            } else {
+                i.label.to_owned()
+            };
+            (i.id.to_owned(), label)
+        })
+        .collect()
+}
+
+/// A zone's name's size and where it sits, changed in `with`. Returns the field changed.
+fn name_format_fields(
+    ui: &mut Ui,
+    cx: &PropsCx<'_, Physical>,
+    element: &Laid<Physical>,
+    with: &mut hiero_core::engine::El<Physical>,
+) -> Option<&'static str> {
+    let props = &element.el.props;
+    let mut field = None;
+    let size = props.font_size();
+    if let Some(Some(v)) = select(
+        ui,
+        cx.field_id(element.id(), "font-size"),
+        "Font size",
+        &Some(size),
+        None,
+        &size_choices(size),
+    ) {
+        with.props.font_size = Some(v);
+        field = Some("font-size");
+    }
+    if let Some(v) = select(
+        ui,
+        cx.field_id(element.id(), "name-position"),
+        "Vertical position",
+        &props.name_position,
+        Some("Default"),
+        &[
+            (NamePosition::Top, "Top".to_owned()),
+            (NamePosition::Bottom, "Bottom".to_owned()),
+        ],
+    ) {
+        with.props.name_position = v;
+        field = Some("name-position");
+    }
+    let aligned = [NameAlign::Center, NameAlign::Right]
+        .map(|align| (align, NameAlign::label(Some(align)).to_owned()));
+    if let Some(v) = select(
+        ui,
+        cx.field_id(element.id(), "name-align"),
+        "Horizontal position",
+        &props.name_align,
+        Some(NameAlign::label(None)),
+        &aligned,
+    ) {
+        with.props.name_align = v;
+        field = Some("name-align");
+    }
+    field
+}
+
 impl DiagramView for Physical {
     fn element_formatting(eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
+        let (kind, props) = (element.el.kind, &element.el.props);
+        let mut formatting = ElementFormatting::default();
+        if kind.has_name_format() {
+            formatting.align = Some(match props.name_align {
+                None => TextAlign::Left,
+                Some(NameAlign::Center) => TextAlign::Center,
+                Some(NameAlign::Right) => TextAlign::Right,
+            });
+            formatting.vertical_align = Some(match zone_name_position(eng, &element.el) {
+                NamePosition::Top => VerticalAlign::Top,
+                NamePosition::Bottom => VerticalAlign::Bottom,
+            });
+            let size = props.font_size();
+            formatting.font_size = Some((size, size_choices(size)));
+        }
         // A zone's colour, unless it's stacked and takes its colour from below, as in its
         // properties.
-        if !element.el.kind.has_zone_color() || is_stacked(eng, &element.el) {
-            return ElementFormatting::default();
+        if kind.has_zone_color() && !is_stacked(eng, &element.el) {
+            let blue = crate::model::BLUE_ZONE;
+            let choices = std::iter::once(blue)
+                .chain(ZoneColor::ALL.iter().map(|c| c.info()))
+                .map(|c| ColorChoice {
+                    value: c.label.to_owned(),
+                    label: c.label.to_owned(),
+                    fill: c.fill.to_owned(),
+                    border: c.border.to_owned(),
+                })
+                .collect();
+            let current = props.zone_color.map_or(blue, ZoneColor::info);
+            formatting.color = Some((current.label.to_owned(), choices));
         }
-        let blue = crate::model::BLUE_ZONE;
-        let choices = std::iter::once(blue)
-            .chain(ZoneColor::ALL.iter().map(|c| c.info()))
-            .map(|c| ColorChoice {
-                value: c.label.to_owned(),
-                label: c.label.to_owned(),
-                fill: c.fill.to_owned(),
-                border: c.border.to_owned(),
-            })
-            .collect();
-        let current = element.el.props.zone_color.map_or(blue, ZoneColor::info);
-        ElementFormatting {
-            color: Some((current.label.to_owned(), choices)),
-            ..ElementFormatting::default()
-        }
+        formatting
     }
 
     fn with_format(
@@ -56,19 +165,76 @@ impl DiagramView for Physical {
         element: &Laid<Self>,
         format: &Format,
     ) -> Option<hiero_core::engine::El<Self>> {
-        let Format::Color(value) = format else {
-            return None;
-        };
-        if !element.el.kind.has_zone_color() || is_stacked(eng, &element.el) {
-            return None;
-        }
+        let kind = element.el.kind;
         let mut with = element.el.clone();
-        with.props.zone_color = if *value == crate::model::BLUE_ZONE.label {
-            None
-        } else {
-            Some(*ZoneColor::ALL.iter().find(|c| c.info().label == value)?)
-        };
+        let props = &mut with.props;
+        match format {
+            Format::Color(value) if kind.has_zone_color() && !is_stacked(eng, &element.el) => {
+                props.zone_color = if *value == crate::model::BLUE_ZONE.label {
+                    None
+                } else {
+                    Some(*ZoneColor::ALL.iter().find(|c| c.info().label == value)?)
+                };
+            }
+            Format::Align(align) if kind.has_name_format() => {
+                props.name_align = match align {
+                    TextAlign::Left => None,
+                    TextAlign::Center => Some(NameAlign::Center),
+                    TextAlign::Right => Some(NameAlign::Right),
+                };
+            }
+            Format::VerticalAlign(align) if kind.has_name_format() => {
+                props.name_position = Some(match align {
+                    VerticalAlign::Top => NamePosition::Top,
+                    VerticalAlign::Bottom => NamePosition::Bottom,
+                });
+            }
+            Format::FontSize(size) if kind.has_name_format() => props.font_size = Some(*size),
+            _ => return None,
+        }
         Some(with)
+    }
+
+    fn palette_packs(eng: &Engine<Self>) -> Vec<PalettePack> {
+        let group = |pack: IconPack, category: &icons::Category| PackGroup {
+            label: category.label,
+            color: category.color,
+            items: icons::icons(pack)
+                .iter()
+                .filter(|i| i.category == category.value)
+                .map(|i| PackItem {
+                    id: i.id,
+                    label: i.label,
+                })
+                .collect(),
+        };
+        IconPack::of(&eng.settings().fields)
+            .into_iter()
+            .map(|pack| PalettePack {
+                id: pack.id(),
+                label: pack.label(),
+                groups: icons::categories(pack)
+                    .iter()
+                    .map(|c| group(pack, c))
+                    .collect(),
+            })
+            .collect()
+    }
+
+    fn pack_item_icon(id: &str) -> Option<String> {
+        icons::icon(id).map(Icon::uri)
+    }
+
+    fn pack_item_size(eng: &Engine<Self>, id: &str) -> Size {
+        icons::icon(id).map_or_else(Size::default, |icon| {
+            Self::new_size_of(eng, info(icon.kind()))
+        })
+    }
+
+    fn add_pack_item(eng: &mut Engine<Self>, id: &str, at: Option<Point>) {
+        if let Some(icon) = icons::icon(id) {
+            add_icon(eng, icon, at);
+        }
     }
 
     /// Its border, or a yellow fill itself, which would otherwise read as brown.
@@ -228,6 +394,24 @@ impl DiagramView for Physical {
                 field = Some("zone-color");
             }
         }
+        if kind.has_name_format()
+            && let Some(changed) = name_format_fields(ui, cx, element, &mut with)
+        {
+            field = Some(changed);
+        }
+        if kind.has_icon()
+            && let Some(v) = select(
+                ui,
+                cx.field_id(element.id(), "icon"),
+                "Icon",
+                &element.el.props.icon_id,
+                Some("None"),
+                &icon_choices(cx.eng, kind, element.el.props.icon()),
+            )
+        {
+            with.props.icon_id = v;
+            field = Some("icon");
+        }
         if kind.has_firewall() && checkbox(ui, &mut with.props.firewall, "Firewall").changed() {
             field = Some("firewall");
         }
@@ -318,67 +502,4 @@ impl DiagramView for Physical {
 pub type Arrow = PhysicalArrow;
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::model::PhysicalColors;
-
-    #[test]
-    fn the_toolbar_colours_a_zone_blue_by_leaving_its_colour_out() {
-        let eng = Engine::<Physical>::new_diagram(PhysicalColors::default());
-        let zone = eng
-            .layout()
-            .iter()
-            .find(|l| l.el.kind.has_zone_color() && !is_stacked(&eng, &l.el))
-            .unwrap()
-            .clone();
-        let (current, choices) = Physical::element_formatting(&eng, &zone).color.unwrap();
-        let labels: Vec<&str> = choices.iter().map(|c| c.label.as_str()).collect();
-        assert_eq!(labels, ["Blue", "Red", "Yellow", "Green"]);
-        let red = Physical::with_format(&eng, &zone, &Format::Color("Red".into())).unwrap();
-        assert_eq!(red.props.zone_color, Some(ZoneColor::Red));
-        let blue = Physical::with_format(&eng, &zone, &Format::Color("Blue".into())).unwrap();
-        assert_eq!(blue.props.zone_color, None);
-        assert_eq!(
-            current,
-            zone.el.props.zone_color.map_or("Blue", |c| c.info().label)
-        );
-    }
-
-    /// An editor on a physical diagram, driven by events.
-    type Window = hiero_editor::testing::Window<Physical>;
-
-    /// Where element `id` is drawn, on the canvas.
-    fn rect(w: &Window, id: &str) -> hiero_core::geometry::Rect {
-        let laid = w.editor.eng.layout();
-        laid.iter().find(|l| l.el.id.as_str() == id).unwrap().rect
-    }
-
-    #[test]
-    fn a_server_is_selected_with_a_box_and_renamed_by_double_clicking() {
-        let mut w = Window::with(serde_json::json!([
-            { "id": "n1", "kind": "network", "label": "Internet", "x": 40, "y": 40 },
-            { "id": "s1", "kind": "server", "label": "Web", "parentId": "n1", "x": 80, "y": 100 },
-        ]));
-        let (network, server) = (rect(&w, "n1"), rect(&w, "s1"));
-        // A box from outside the network to just past the server holds all of the server and
-        // only part of the network, so it selects only the server.
-        let from = w.at(network.x - 20.0, network.y - 20.0);
-        let to = w.at(
-            server.x + server.width + 10.0,
-            server.y + server.height + 10.0,
-        );
-        w.drag(
-            from,
-            to,
-            egui::PointerButton::Primary,
-            egui::Modifiers::NONE,
-        );
-        assert_eq!(w.selection(), ["s1"]);
-        // Double-clicking it edits its name, and Enter keeps the new one.
-        let centre = server.center();
-        w.double_click(w.at(centre.x, centre.y));
-        w.type_text("Web tier");
-        w.key(egui::Key::Enter);
-        assert_eq!(w.label("s1"), "Web tier");
-    }
-}
+mod tests;

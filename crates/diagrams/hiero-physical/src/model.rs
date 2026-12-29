@@ -5,9 +5,12 @@ use hiero_core::count::InstanceCount;
 use hiero_core::figures::PhysicalFigure;
 use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{ColorScheme, KindInfo};
+pub use hiero_core::name_align::NameAlign;
 use hiero_core::palette;
 use hiero_core::perspectives::Perspective;
 use serde::{Deserialize, Serialize};
+
+use crate::icons::{self, Icon};
 
 /// The physical diagram type.
 pub struct Physical;
@@ -24,7 +27,20 @@ pub enum PhysicalKind {
     Storage,
     Network,
     Zone,
+    /// An icon of one of the diagram's icon packs, such as Amazon EC2's.
+    Icon,
 }
+
+/// Where a zone's name sits.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum NamePosition {
+    Top,
+    Bottom,
+}
+
+/// The size of a zone's name unless it has its own.
+pub const ZONE_FONT_SIZE: u32 = 14;
 
 /// Which database a database is. Unset means a database of no particular kind.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -169,10 +185,35 @@ pub struct PhysicalProps {
     /// A zone behind a firewall: each arrow into it from outside shows one on its edge.
     #[serde(default, skip_serializing_if = "is_false")]
     pub firewall: bool,
+    /// The icon an icon element is drawn as, or the one in a network's or zone's top-left
+    /// corner, by its id in `icons`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_id: Option<String>,
+    /// The size of a zone's name in pixels. Unset means `ZONE_FONT_SIZE`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub font_size: Option<u32>,
+    /// Where a zone's name sits. Unset means at the bottom in a network, or else at the top.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name_position: Option<NamePosition>,
+    /// How a zone's name is aligned across it. Unset means left.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub name_align: Option<NameAlign>,
     /// Views of it from one angle each, such as "Security", shown while the diagram is
     /// viewed from one.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub perspectives: Vec<Perspective>,
+}
+
+impl PhysicalProps {
+    /// The size of a zone's name.
+    pub fn font_size(&self) -> u32 {
+        self.font_size.unwrap_or(ZONE_FONT_SIZE)
+    }
+
+    /// The icon it has, if any.
+    pub fn icon(&self) -> Option<&'static Icon> {
+        self.icon_id.as_deref().and_then(icons::icon)
+    }
 }
 
 fn is_false(value: &bool) -> bool {
@@ -301,6 +342,7 @@ const CONNECTED: &[PhysicalKind] = &[
     K::LoadBalancer,
     K::Gateway,
     K::Storage,
+    K::Icon,
 ];
 
 const fn figure_kind(kind: PhysicalKind, label: &'static str) -> KindInfo<PhysicalKind> {
@@ -312,7 +354,7 @@ const fn figure_kind(kind: PhysicalKind, label: &'static str) -> KindInfo<Physic
 }
 
 /// The elements offered in a physical diagram's palette.
-pub static PALETTE: [KindInfo<PhysicalKind>; 9] = [
+pub static PALETTE: [KindInfo<PhysicalKind>; 10] = [
     figure_kind(K::User, "User"),
     figure_kind(K::Server, "Server"),
     figure_kind(K::Database, "Database"),
@@ -334,11 +376,17 @@ pub static PALETTE: [KindInfo<PhysicalKind>; 9] = [
             K::LoadBalancer,
             K::Gateway,
             K::Storage,
+            K::Icon,
         ],
         header: Some(20.0),
         footer: Some(20.0),
         size: Some(ZONE_SIZE),
         ..KindInfo::new(K::Zone, "Zone")
+    },
+    // Offered as each of its packs' icons, rather than by itself.
+    KindInfo {
+        palette_hidden: true,
+        ..figure_kind(K::Icon, "Icon")
     },
 ];
 
@@ -351,6 +399,8 @@ pub enum Fill {
     Appliances,
     Networks,
     Zones,
+    /// White: an icon has colours of its own.
+    Plain,
 }
 
 impl Fill {
@@ -362,6 +412,7 @@ impl Fill {
             Self::Appliances => &c.appliances,
             Self::Networks => &c.networks,
             Self::Zones => &c.zones,
+            Self::Plain => hiero_core::look::BOX_FILL,
         }
     }
 }
@@ -375,6 +426,7 @@ impl PhysicalKind {
             Self::Firewall | Self::LoadBalancer | Self::Gateway => Fill::Appliances,
             Self::Network => Fill::Networks,
             Self::Zone => Fill::Zones,
+            Self::Icon => Fill::Plain,
         }
     }
 
@@ -388,6 +440,7 @@ impl PhysicalKind {
             Self::LoadBalancer => PhysicalFigure::LoadBalancer,
             Self::Gateway => PhysicalFigure::Gateway,
             Self::Storage => PhysicalFigure::StorageArray,
+            Self::Icon => PhysicalFigure::Icon,
             Self::Network | Self::Zone => return None,
         })
     }
@@ -411,6 +464,16 @@ impl PhysicalKind {
         matches!(self, Self::Zone)
     }
 
+    /// Whether it can have an icon of a pack.
+    pub const fn has_icon(self) -> bool {
+        matches!(self, Self::Icon | Self::Network | Self::Zone)
+    }
+
+    /// Whether its name's size, and where it sits, can be set.
+    pub const fn has_name_format(self) -> bool {
+        matches!(self, Self::Zone)
+    }
+
     pub const fn has_database_type(self) -> bool {
         matches!(self, Self::Database)
     }
@@ -422,7 +485,7 @@ impl PhysicalKind {
     /// What the instance count is called, and what each one is.
     pub const fn instances(self) -> Option<(&'static str, &'static str)> {
         match self {
-            Self::Server => Some(("Instance count", "instance")),
+            Self::Server | Self::Icon => Some(("Instance count", "instance")),
             Self::Database => Some(("Node count", "node")),
             _ => None,
         }
@@ -440,7 +503,7 @@ impl PhysicalKind {
 
 /// What agents can put in an element's and an arrow's `props`.
 pub const PROPS_DOC: &str = concat!(
-    "Element props: server {@server@}; database {@database@}; zone {@zone.firewall@; and, outside a network, @zone.zoneColor@}. Zones go in networks and fill them; users, servers, databases, load balancers, gateways, and storage go in zones; firewalls stand on their own. ",
+    "Element props: server {@server@}; database {@database@}; icon {@icon@}; network {@network@}; zone {@zone.firewall@, @zone.iconId@, @zone.fontSize@, @zone.namePosition@, @zone.nameAlign@; and, outside a network, @zone.zoneColor@}. An AWS or Google Cloud service is an icon element, labelled with its name; an AWS group, such as a VPC, a subnet, or a region, is a zone with its icon. The iconId of a service is its pack and its name in kebab case, such as aws:amazon-ec2, aws-res:amazon-vpc-internet-gateway, aws-grp:region, or gcp:cloud-run; arch-hiero://types/physical/iconId lists them all, and an unknown one is refused with those like it. The diagram's icon packs only set what the app's palette offers. Zones go in networks and fill them; users, servers, databases, load balancers, gateways, storage, and icons go in zones; firewalls stand on their own. ",
     "Arrow props: {@arrow@}; a new arrow starts with the target's usual protocol and port. ",
     hiero_core::arrow_routing_doc!(),
     " ",

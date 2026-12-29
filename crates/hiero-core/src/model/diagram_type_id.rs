@@ -5,6 +5,7 @@ use std::fmt;
 use serde::{Deserialize, Serialize};
 
 use super::{LineWeight, Noun};
+use crate::icon_packs::{ICON_PACKS_FIELD, IconPack};
 
 /// The kinds of diagram that can be created.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -128,6 +129,8 @@ pub enum DiagramFieldKind {
     BoolFlag,
     /// A structured JSON object omitted when empty/null.
     Object,
+    /// A list of some of these ids, each once, kept in this order and omitted when empty.
+    Ids(&'static [&'static str]),
 }
 
 /// Declarative descriptor for a diagram-level field owned by a diagram type.
@@ -161,6 +164,11 @@ const ARCHIMATE_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
 const CONCEPTUAL_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
     key: ENTITY_ATTRIBUTES_FIELD,
     kind: DiagramFieldKind::BoolFlag,
+}];
+
+const PHYSICAL_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
+    key: ICON_PACKS_FIELD,
+    kind: DiagramFieldKind::Ids(IconPack::IDS),
 }];
 
 impl DiagramTypeId {
@@ -251,7 +259,7 @@ impl DiagramTypeId {
                 "Components in layers, such as network zones, with protocols, tech stacks, and instance counts"
             }
             Self::Physical => {
-                "Users, servers, databases, load balancers, firewalls, gateways, and storage in zones and networks"
+                "Users, servers, databases, load balancers, firewalls, gateways, storage, and AWS and Google Cloud icons in zones and networks"
             }
             Self::C4 => {
                 "The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its `subtype` (`context`, `container`, `component`, `landscape`, `deployment`, or `dynamic`) names the view"
@@ -317,6 +325,7 @@ impl DiagramTypeId {
             Self::C4Model => C4_MODEL_FIELDS,
             Self::Archimate => ARCHIMATE_FIELDS,
             Self::Conceptual => CONCEPTUAL_FIELDS,
+            Self::Physical => PHYSICAL_FIELDS,
             _ => &[],
         }
     }
@@ -330,6 +339,7 @@ impl DiagramTypeId {
             Self::C4Model => &[WORKSPACE_FIELD],
             Self::Archimate => &[DOMAIN_LETTERS_FIELD],
             Self::Conceptual => &[ENTITY_ATTRIBUTES_FIELD],
+            Self::Physical => &[ICON_PACKS_FIELD],
             _ => &[],
         }
     }

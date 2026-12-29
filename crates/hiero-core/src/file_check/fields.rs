@@ -23,6 +23,12 @@ pub enum FieldRule {
         values: &'static [&'static str],
         default: Option<&'static str>,
     },
+    /// An id from a list too long to give in a message, such as an icon's: what's wrong with one
+    /// that isn't on it, by `problem`, and `what` it is to agents.
+    Known {
+        problem: fn(&str) -> Option<String>,
+        what: &'static str,
+    },
     /// A whole number from 2 to `max`: one is the default.
     Count { max: u32 },
     /// A count as `Count` is, or text for a minimum such as "50+" or a range such as "50-100",
@@ -223,7 +229,7 @@ pub(super) fn description(
 }
 
 /// A list of non-blank text.
-fn text_list<'a>(key: &str, value: &'a Value) -> Result<Vec<&'a str>, String> {
+pub(super) fn text_list<'a>(key: &str, value: &'a Value) -> Result<Vec<&'a str>, String> {
     let items = value.as_array().ok_or_else(|| must_be(key, "a list"))?;
     items
         .iter()
@@ -268,6 +274,12 @@ pub(super) fn field(object: &Object, field: &Field) -> Result<(), String> {
             }
             if !value.as_str().is_some_and(|s| values.contains(&s)) {
                 return Err(one_of(key, values));
+            }
+        }
+        FieldRule::Known { problem, .. } => {
+            let id = value.as_str().ok_or_else(|| must_be(key, "text"))?;
+            if let Some(message) = problem(id) {
+                return Err(message);
             }
         }
         FieldRule::CountOrRange { max } if value.is_string() => {

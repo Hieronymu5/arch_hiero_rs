@@ -8,7 +8,7 @@ use hiero_editor::fonts;
 use hiero_editor::theme::{
     choice_button, field_label, form_style, page_button, palette, row_button,
 };
-use hiero_editor::widgets::color_swatch;
+use hiero_editor::widgets::{color_swatch, icon_packs_field};
 
 use super::error_text;
 use super::grid::ruled_grid;
@@ -106,6 +106,12 @@ impl App {
         let description_ok = validate_description(&self.form.description);
         if let Err(message) = description_ok {
             ui.label(error_text(ui, message));
+        }
+        // Settings has them on its Appearance tab.
+        if adding && self.form.diagram_type == Some(DiagramTypeId::Physical) {
+            ui.add_space(FIELD_GAP);
+            field_label(ui, "Icon packs", false);
+            icon_packs_field(ui, &mut self.form.icon_packs);
         }
         name_ok.is_ok() && description_ok.is_ok() && self.form.diagram_type.is_some()
     }
@@ -257,6 +263,11 @@ impl App {
                 .weak(),
             );
             ui.checkbox(&mut self.form.domain_letters, "Show domain letters");
+        }
+        if meta.diagram_type == DiagramTypeId::Physical {
+            ui.add_space(14.0);
+            field_label(ui, "Icon packs", false);
+            icon_packs_field(ui, &mut self.form.icon_packs);
         }
         if let Some(shown) = &mut self.form.entity_attributes {
             ui.add_space(14.0);

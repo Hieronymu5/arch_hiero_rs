@@ -3,10 +3,13 @@
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{El, validate_label, validate_length};
 use hiero_core::model::ElementId;
+use hiero_core::name_size::validate_font_size;
 
 use super::{PEngine, database_of};
+use crate::icons;
 use crate::model::{
     GENERIC_DATABASE, MAX_INSTANCE_COUNT, PORT_MAX, PROTOCOL_MAX, Physical, PhysicalArrow,
+    ZONE_FONT_SIZE,
 };
 
 /// Moves the arrows to a database that use port `old`, its old type's, to `new`. Arrows given
@@ -72,6 +75,18 @@ pub(super) fn apply_element(
     if !kind.has_firewall() {
         with.props.firewall = false;
     }
+    if !kind.has_icon() {
+        with.props.icon_id = None;
+    }
+    let named = kind.has_name_format();
+    with.props.font_size = with
+        .props
+        .font_size
+        .filter(|s| named && *s != ZONE_FONT_SIZE);
+    if !named {
+        with.props.name_position = None;
+        with.props.name_align = None;
+    }
     with.description = None;
     let new_port = kind
         .has_database_type()
@@ -86,6 +101,10 @@ pub(super) fn apply_element(
 
 pub(super) fn validate_element(element: &El<Physical>) -> Result<(), String> {
     validate_label(&element.label)?;
+    validate_font_size(element.props.font_size())?;
+    if let Some(message) = element.props.icon_id.as_deref().and_then(icons::problem) {
+        return Err(message);
+    }
     match element.props.instance_count {
         Some(count) if !count.is_within(MAX_INSTANCE_COUNT) => {
             Err(InstanceCount::hint(MAX_INSTANCE_COUNT))

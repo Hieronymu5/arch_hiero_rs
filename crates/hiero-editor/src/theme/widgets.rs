@@ -81,12 +81,13 @@ pub fn choice_button(ui: &mut Ui, text: &str, height: f32, chosen: bool) -> egui
 /// A palette group's heading, as wide as `ui`, that opens and closes the group: its name,
 /// semibold, after a chevron pointing right while it's closed and down while it's open, with a
 /// stripe of `stripe` down its left side, such as the colour its elements share. Outlined, and
-/// in the accent while the pointer is over it.
+/// in the accent while the pointer is over it. `count`, how many it has, is at its right end.
 pub fn palette_group_button(
     ui: &mut Ui,
     text: &str,
     open: bool,
     stripe: Option<Color32>,
+    count: Option<usize>,
 ) -> egui::Response {
     const HEIGHT: f32 = 30.0;
     const STRIPE: f32 = 6.0;
@@ -167,6 +168,15 @@ pub fn palette_group_button(
             crate::fonts::font_id(14.0, Weight::SemiBold),
             color,
         );
+        if let Some(count) = count {
+            painter.text(
+                egui::pos2(rect.right() - 8.0, rect.center().y),
+                egui::Align2::RIGHT_CENTER,
+                count,
+                egui::FontId::proportional(11.0),
+                colors.text_muted,
+            );
+        }
         if response.has_focus() {
             painter.rect_stroke(
                 rect.expand(2.0),

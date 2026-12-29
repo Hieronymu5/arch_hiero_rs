@@ -117,6 +117,11 @@ pub trait TypeOps: Send + Sync {
     fn props_doc(&self) -> String;
     /// The values that props with a fixed list take, by prop name.
     fn prop_values(&self) -> BTreeMap<&'static str, Vec<PropValue>>;
+    /// The values of props whose list is too long to give with the type's others, such as a
+    /// physical element's `iconId`, by prop name.
+    fn long_prop_values(&self) -> BTreeMap<&'static str, Vec<PropValue>> {
+        BTreeMap::new()
+    }
     /// Applies agent edits, in order, all or nothing.
     fn apply(&self, diagram: &StoredDiagram, ops: &[EditOp]) -> Result<EditOutcome, EditError>;
 
@@ -166,6 +171,14 @@ pub trait TypeOps: Send + Sync {
                     Value::Null => diagram.set_flag(spec.key, false),
                     _ => return Err(format!("“{}” must be true or false.", spec.key)),
                 },
+                hiero_core::model::DiagramFieldKind::Ids(known) => {
+                    // Checked as given, before it's put in order.
+                    let given = Map::from_iter([(key.clone(), value.clone())]);
+                    if !file_check::is_empty(value) {
+                        file_check::check_declared_fields(&given, self.id())?;
+                    }
+                    diagram.set_ids(spec.key, value, known);
+                }
                 hiero_core::model::DiagramFieldKind::Object => {
                     diagram.set_field(spec.key, value.clone());
                 }
@@ -201,6 +214,10 @@ pub trait Drawn: DiagramType {
     fn prop_values() -> BTreeMap<&'static str, Vec<PropValue>> {
         BTreeMap::new()
     }
+    /// The values of props whose list is too long to give with the others, by prop name.
+    fn long_prop_values() -> BTreeMap<&'static str, Vec<PropValue>> {
+        BTreeMap::new()
+    }
     /// The sub type a diagram added for `element` starts as, and the element it starts with.
     fn sub_diagram(
         _element: &hiero_core::engine::El<Self>,
@@ -222,6 +239,16 @@ impl Drawn for Conceptual {
 }
 
 impl Drawn for Physical {
+    fn long_prop_values() -> BTreeMap<&'static str, Vec<PropValue>> {
+        let icons = hiero_physical::icons::all()
+            .map(|i| PropValue {
+                id: i.id,
+                label: i.label,
+                group: i.pack.label(),
+            })
+            .collect();
+        BTreeMap::from([("iconId", icons)])
+    }
     fn drawio(eng: &Engine<Self>, title: &str, heading: &Heading, _: Option<&Stamp>) -> String {
         hiero_physical::drawio::to_drawio(eng, title, Some(heading))
     }
@@ -437,7 +464,7 @@ impl<T: Drawn> TypeOps for Entry<T> {
             .map(hiero_core::stored::StoredElement::to_json)
             .collect();
         T::check_file_diagram(&fields, &elements)?;
-        file_check::check_diagram_flags(&fields, T::ID)
+        file_check::check_declared_fields(&fields, T::ID)
     }
 
     fn to_svg(
@@ -483,6 +510,10 @@ impl<T: Drawn> TypeOps for Entry<T> {
 
     fn prop_values(&self) -> BTreeMap<&'static str, Vec<PropValue>> {
         T::prop_values()
+    }
+
+    fn long_prop_values(&self) -> BTreeMap<&'static str, Vec<PropValue>> {
+        T::long_prop_values()
     }
 
     fn apply(&self, diagram: &StoredDiagram, ops: &[EditOp]) -> Result<EditOutcome, EditError> {

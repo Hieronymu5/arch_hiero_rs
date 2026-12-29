@@ -90,6 +90,10 @@ pub const PHYSICAL_FIGURE_NAME: TextStyle = TextStyle::new(13.0, Weight::Bold, 1
 pub const CONTAINER_NAME: TextStyle = TextStyle::new(20.0, Weight::Bold, 26.0, 1);
 /// A name in a container's bottom-left corner, such as a zone's, is smaller.
 pub const CORNER_NAME: TextStyle = TextStyle::new(16.0, Weight::Bold, 21.0, 1);
+/// An icon in a container's top-left corner: how far in from its left and top it is, its size,
+/// and where a name beside it starts and how far down it is.
+pub const CONTAINER_ICON: Rect = Rect::new(8.0, 6.0, 24.0, 24.0);
+pub const CONTAINER_ICON_NAME: Point = Point::new(40.0, 8.0);
 pub const DESCRIPTION: TextStyle = TextStyle::new(13.0, Weight::Regular, 17.0, 3);
 /// The space between a box's name and the description under it.
 pub const DESCRIPTION_GAP: f64 = 2.0;
@@ -145,6 +149,7 @@ pub enum NameAt {
     /// As `TopLeft`, but in the top-right corner.
     TopRight,
     BottomLeft,
+    BottomRight,
     /// Centred along the bottom, such as a domain's under what it holds.
     BottomCenter,
 }
@@ -176,7 +181,8 @@ pub struct Look {
     /// How opaque it's drawn, from 0 to 1, such as a C4 element that's see-through. Unset
     /// means opaque.
     pub opacity: Option<f64>,
-    /// An icon, as a Base64 image data URI, such as a C4 element's.
+    /// An icon, as a Base64 image data URI, such as a C4 element's, a physical diagram's icon,
+    /// or the one in a zone's top-left corner.
     pub icon: Option<String>,
     /// Draws a container's border again over what it holds.
     pub outline_on_top: bool,

@@ -9,16 +9,24 @@ use std::fmt::Write;
 
 use hiero_core::model::DiagramTypeId;
 
-use crate::{TypeOps, types};
+use crate::{PropValue, TypeOps, types};
 
 /// Where the files go, from the workspace's root.
 pub const REFERENCE_DIR: &str = ".agents/skills/arch-hiero-app/references/types";
 
-/// Each type's file name, such as `c4.md`, and its text.
+/// Each type's file name, such as `c4.md`, and its text, and those of its props' values too
+/// many to be in it, such as `physical-iconId.md`.
 pub fn agent_references() -> Vec<(String, String)> {
     types()
         .iter()
-        .map(|t| (format!("{}.md", t.id().as_str()), reference(*t)))
+        .flat_map(|t| {
+            let id = t.id().as_str();
+            let long = t
+                .long_prop_values()
+                .into_keys()
+                .filter_map(move |prop| Some((format!("{id}-{prop}.md"), long_values(*t, prop)?)));
+            std::iter::once((format!("{id}.md"), reference(*t))).chain(long)
+        })
         .collect()
 }
 
@@ -70,6 +78,34 @@ pub fn type_lists(
             Ok((path, format!("{before}{LIST_START}{list}{LIST_END}{after}")))
         })
         .collect()
+}
+
+/// A prop's values on a line for each group.
+fn by_group(values: &[PropValue]) -> String {
+    let mut groups: Vec<(&str, Vec<String>)> = Vec::new();
+    for v in values {
+        let entry = format!("`{}` {}", v.id, v.label);
+        match groups.iter_mut().find(|(g, _)| *g == v.group) {
+            Some((_, items)) => items.push(entry),
+            None => groups.push((v.group, vec![entry])),
+        }
+    }
+    let lines: Vec<String> = groups
+        .iter()
+        .map(|(group, items)| format!("- {group}: {}", items.join(", ")))
+        .collect();
+    lines.join("\n")
+}
+
+/// The values of the type's `prop`, as Markdown, for one with too many to give with the
+/// type's others.
+pub fn long_values(t: &dyn TypeOps, prop: &str) -> Option<String> {
+    let values = t.long_prop_values();
+    Some(format!(
+        "# {} `{prop}` values\n\n{}\n",
+        t.label(),
+        by_group(values.get(prop)?)
+    ))
 }
 
 fn reference(t: &dyn TypeOps) -> String {
@@ -142,20 +178,16 @@ fn reference(t: &dyn TypeOps) -> String {
     if !values.is_empty() {
         out.push_str("## Fixed values\n");
         for (prop, list) in &values {
-            let _ = writeln!(out, "\n`{prop}`, by group:\n");
-            let mut groups: Vec<(&str, Vec<String>)> = Vec::new();
-            for v in list {
-                let entry = format!("`{}` {}", v.id, v.label);
-                match groups.iter_mut().find(|(g, _)| *g == v.group) {
-                    Some((_, items)) => items.push(entry),
-                    None => groups.push((v.group, vec![entry])),
-                }
-            }
-            for (group, items) in groups {
-                let _ = writeln!(out, "- {}: {}", group, items.join(", "));
-            }
+            let _ = writeln!(out, "\n`{prop}`, by group:\n\n{}", by_group(list));
         }
         out.push('\n');
+    }
+    for prop in t.long_prop_values().keys() {
+        let _ = writeln!(
+            out,
+            "The values of `{prop}` are in [{0}-{prop}.md]({0}-{prop}.md).\n",
+            id.as_str()
+        );
     }
     let colors = t.color_fields();
     if !colors.is_empty() {
