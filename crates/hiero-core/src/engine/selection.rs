@@ -1,8 +1,8 @@
 //! Selecting elements and arrows, and what the selection can be put in.
 
 use super::{
-    Child, DiagramType, El, ElementId, Engine, HashSet, KindInfo, Laid, Placement, Point, Rect,
-    can_hold, child_placement_area, descendant_ids, find_free_position, placement_area,
+    Child, DiagramType, Dir, El, ElementId, Engine, HashSet, KindInfo, Laid, Placement, Point,
+    Rect, can_hold, child_placement_area, descendant_ids, find_free_position, placement_area,
 };
 
 impl<T: DiagramType> Engine<T> {
@@ -34,6 +34,28 @@ impl<T: DiagramType> Engine<T> {
     /// Whether the element is one of two or more selected, which move and are removed together.
     pub fn in_group(&self, id: &ElementId) -> bool {
         self.selection.len() > 1 && self.is_selected(id)
+    }
+
+    /// The element nearest to `id` in the direction `dir`, from centre to centre. How far one is
+    /// off to the side counts double, so one straight ahead comes before one at an angle.
+    pub fn closest_in_direction(&self, id: &ElementId, dir: Dir) -> Option<&Laid<T>> {
+        let from = self.laid(id)?.rect.center();
+        let ahead = dir.offset_by(1.0, false);
+        let mut best: Option<(f64, &Laid<T>)> = None;
+        for other in self.layout.iter().filter(|e| e.id() != id) {
+            let to = other.rect.center();
+            let (dx, dy) = (to.x - from.x, to.y - from.y);
+            let along = dx * ahead.x + dy * ahead.y;
+            if along <= 0.0 {
+                continue;
+            }
+            let aside = dx * ahead.y - dy * ahead.x;
+            let score = along.hypot(aside * 2.0);
+            if best.is_none_or(|(least, _)| score < least) {
+                best = Some((score, other));
+            }
+        }
+        best.map(|(_, element)| element)
     }
 
     /// Selects just this element.

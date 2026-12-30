@@ -100,3 +100,90 @@ fn a_server_is_selected_with_a_box_and_renamed_by_double_clicking() {
     w.key(egui::Key::Enter);
     assert_eq!(w.label("s1"), "Web tier");
 }
+
+/// Two servers side by side, and a third under the second.
+fn three_servers() -> Window {
+    Window::with(serde_json::json!([
+        { "id": "s1", "kind": "server", "label": "Web", "x": 100, "y": 100 },
+        { "id": "s2", "kind": "server", "label": "App", "x": 300, "y": 100 },
+        { "id": "s3", "kind": "server", "label": "DB", "x": 300, "y": 300 },
+    ]))
+}
+
+/// How far left each of the three servers is.
+fn lefts(w: &Window) -> [f64; 3] {
+    ["s1", "s2", "s3"].map(|id| rect(w, id).x)
+}
+
+#[test]
+fn the_arrow_keys_move_what_a_box_selected() {
+    let mut w = three_servers();
+    let [a, b, c] = lefts(&w);
+    let (first, second) = (rect(&w, "s1"), rect(&w, "s2"));
+    let from = w.at(first.x - 20.0, first.y - 20.0);
+    let to = w.at(
+        second.x + second.width + 10.0,
+        second.y + second.height + 10.0,
+    );
+    w.drag(
+        from,
+        to,
+        egui::PointerButton::Primary,
+        egui::Modifiers::NONE,
+    );
+    assert_eq!(w.selection(), ["s1", "s2"]);
+    w.key(egui::Key::ArrowRight);
+    assert_eq!(lefts(&w), [a + 10.0, b + 10.0, c]);
+    // Option leaves several as they are, and so does Cmd.
+    w.key_with(egui::Key::ArrowRight, egui::Modifiers::ALT);
+    w.key_with(egui::Key::ArrowRight, egui::Modifiers::COMMAND);
+    assert_eq!(w.selection(), ["s1", "s2"]);
+    assert_eq!(lefts(&w), [a + 10.0, b + 10.0, c]);
+}
+
+#[test]
+fn the_arrow_keys_move_whats_selected_when_nothing_has_the_focus() {
+    let mut w = three_servers();
+    let [a, b, c] = lefts(&w);
+    w.editor.eng.select(&"s1".into());
+    assert!(w.ctx.memory(|m| m.focused().is_none()));
+    w.key(egui::Key::ArrowRight);
+    w.key(egui::Key::ArrowRight);
+    assert_eq!(lefts(&w), [a + 20.0, b, c]);
+    // A control's arrow keys stay its own.
+    let control = egui::Id::unique("a control");
+    w.ctx.memory_mut(|m| m.request_focus(control));
+    let event = egui::Event::Key {
+        key: egui::Key::ArrowRight,
+        physical_key: None,
+        pressed: true,
+        repeat: false,
+        modifiers: egui::Modifiers::NONE,
+    };
+    w.frame(vec![event], egui::Modifiers::NONE);
+    assert_eq!(lefts(&w), [a + 20.0, b, c]);
+}
+
+#[test]
+fn option_and_an_arrow_key_go_to_the_closest_element_that_way() {
+    let mut w = three_servers();
+    let before = lefts(&w);
+    let centre = rect(&w, "s1").center();
+    w.click(w.at(centre.x, centre.y), egui::Modifiers::NONE);
+    for (key, reached) in [
+        (egui::Key::ArrowRight, "s2"),
+        (egui::Key::ArrowDown, "s3"),
+        // Nothing is further down.
+        (egui::Key::ArrowDown, "s3"),
+        (egui::Key::ArrowUp, "s2"),
+        (egui::Key::ArrowLeft, "s1"),
+    ] {
+        w.key_with(key, egui::Modifiers::ALT);
+        assert_eq!(w.selection(), [reached]);
+    }
+    assert_eq!(lefts(&w), before);
+    // It's focused too: the arrow keys alone move it.
+    w.key_with(egui::Key::ArrowRight, egui::Modifiers::ALT);
+    w.key(egui::Key::ArrowRight);
+    assert_eq!(lefts(&w), [before[0], before[1] + 10.0, before[2]]);
+}

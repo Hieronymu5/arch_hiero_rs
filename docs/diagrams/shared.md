@@ -49,6 +49,12 @@ with the arrow keys (Shift still moves five whole squares), or moved by an agent
 can't be resized to line up can still be centred over others, such as a load balancer over two
 servers. Sizes change in whole 20 px grid steps.
 
+The arrow keys move whatever is selected, one element or several, however it was selected: with a
+click, Tab, a selection box, or from the palette. They stay a control's own while it has the focus,
+and with nothing selected they scroll. Option (Alt) and an arrow key moves nothing: from the one
+element selected, it selects, focuses, and scrolls to the closest one that way
+(`Engine::closest_in_direction`: centre to centre, the distance to the side counting double).
+
 ## Colors
 
 Only colors that differ from the type's defaults are stored. Text on a fill is black or white,

@@ -230,3 +230,20 @@ fn descendants_include_grandchildren() {
     let found = descendant_ids(&els, &id("a"));
     assert_eq!(found, [id("b"), id("c")].into_iter().collect());
 }
+
+#[test]
+fn the_closest_element_in_a_direction_is_the_one_most_nearly_straight_ahead() {
+    let mut e = engine();
+    for (x, y) in [(0.0, 0.0), (300.0, 0.0), (200.0, 200.0), (-300.0, 0.0)] {
+        e.palette_drop(Kind::Item, Point::new(x + 1000.0, y + 1000.0));
+    }
+    let closest = |id: &str, dir| {
+        let found = e.closest_in_direction(&ElementId::from(id), dir);
+        found.map(|l| l.id().as_str().to_owned())
+    };
+    // The third is nearer, but well off to the side.
+    assert_eq!(closest("id1", Dir::Right).as_deref(), Some("id2"));
+    assert_eq!(closest("id1", Dir::Down).as_deref(), Some("id3"));
+    assert_eq!(closest("id1", Dir::Left).as_deref(), Some("id4"));
+    assert_eq!(closest("id1", Dir::Up), None);
+}

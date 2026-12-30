@@ -74,6 +74,16 @@ fn participants_change_places_by_dragging_or_with_the_arrow_keys() {
 }
 
 #[test]
+fn an_arrow_key_moves_selected_participants_together_not_past_each_other() {
+    let mut eng = engine();
+    eng.add_at_free_position(SequenceKind::Component);
+    eng.selection = vec!["id1".into(), "id2".into()];
+    eng.arrow_key(&"id1".into(), Dir::Right, false);
+    assert_eq!(row(&eng), ["User", "Application", "Component"]);
+    assert_eq!(eng.announcement, "User and Application moved.");
+}
+
+#[test]
 fn messages_repeat_go_to_the_sender_and_answer_calls() {
     let mut eng = engine();
     let (user, app) = (ElementId::from("id1"), ElementId::from("id2"));

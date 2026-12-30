@@ -1,8 +1,8 @@
 //! Keyboard input: moving the focus, nudging and removing, zooming, scrolling, and the clipboard.
 
 use super::{
-    ArrowEnd, Clip, DiagramEditor, DiagramView, Dir, Editor, Focus, FocusExists, Key, Laid, Rect,
-    SideTab, Ui, Vec2, ZOOM_MAX, ZOOM_MIN, zoom_by_keys,
+    ArrowEnd, Clip, DiagramEditor, DiagramView, Dir, Editor, ElementId, Focus, FocusExists, Key,
+    Laid, Rect, SideTab, Ui, Vec2, ZOOM_MAX, ZOOM_MIN, zoom_by_keys,
 };
 
 impl<T: DiagramView> Editor<T> {
@@ -51,7 +51,7 @@ impl<T: DiagramView> Editor<T> {
                 _ => None,
             };
             if let Some(dir) = dir {
-                self.direction_key(dir, modifiers.shift, rect);
+                self.direction_key(dir, modifiers, rect);
             } else if !self.viewing {
                 self.edit_key(key, modifiers, rect);
             }
@@ -78,8 +78,11 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// An arrow key: moves the selected arrow's end onto another element, or the arrow, or the
-    /// focused element or handle, and otherwise the canvas, as it always does while viewing.
-    fn direction_key(&mut self, dir: Dir, shift: bool, rect: egui::Rect) {
+    /// focused element or handle, or else what's selected, such as with a selection box, and
+    /// otherwise the canvas, as it always does while viewing. With Option (Alt), it goes to the
+    /// closest element that way instead of moving one.
+    fn direction_key(&mut self, dir: Dir, modifiers: egui::Modifiers, rect: egui::Rect) {
+        let shift = modifiers.shift;
         if self.viewing {
             self.scroll_key(dir, shift, rect);
             return;
@@ -106,18 +109,67 @@ impl<T: DiagramView> Editor<T> {
                 return;
             }
         }
-        match self.focus.clone() {
-            Focus::Element(id) if self.eng.element(&id).is_some() => {
-                if !self.eng.is_selected(&id) {
-                    self.eng.select(&id);
-                }
-                self.act(None, |eng| eng.arrow_key(&id, dir, shift));
-            }
+        let focused = match self.focus.clone() {
             Focus::Handle(id, corner) if self.eng.element(&id).is_some() => {
                 self.act(None, |eng| eng.resize_key(&id, corner, dir, shift));
+                return;
             }
-            _ => self.scroll_key(dir, shift, rect),
+            Focus::Element(id) if self.eng.element(&id).is_some() => Some(id),
+            _ => None,
+        };
+        // Any one of several selected moves them all.
+        let first = || self.eng.selected_elements().first().map(|e| e.id().clone());
+        let Some(id) = focused.or_else(first) else {
+            self.scroll_key(dir, shift, rect);
+            return;
+        };
+        if modifiers.command || modifiers.ctrl {
+            return;
         }
+        if modifiers.alt {
+            if !self.eng.in_group(&id) {
+                self.focus_closest(&id, dir, rect);
+            }
+            return;
+        }
+        if !self.eng.is_selected(&id) {
+            self.eng.select(&id);
+        }
+        self.act(None, |eng| eng.arrow_key(&id, dir, shift));
+    }
+
+    /// Selects and focuses the element closest to `from` in the direction `dir`, if there is
+    /// one, shows it, and says what it is.
+    fn focus_closest(&mut self, from: &ElementId, dir: Dir, rect: egui::Rect) {
+        let Some(next) = self.eng.closest_in_direction(from, dir).cloned() else {
+            return;
+        };
+        self.eng.select(next.id());
+        self.selection_before_focus = None;
+        self.focus = Focus::Element(next.id().clone());
+        self.eng.announcement = self.eng.accessible_label(&next);
+        self.reveal(next.rect, rect);
+    }
+
+    /// Whether an arrow key was pressed with elements selected and nothing focused, such as
+    /// after adding one from the palette: the canvas takes it then. Not under a dialog or an
+    /// open menu, nor when a control has the focus, whose key it is.
+    pub(super) fn takes_direction_key(&self, ui: &Ui) -> bool {
+        let ctx = ui.ctx();
+        !self.viewing
+            && !self.eng.selection.is_empty()
+            && ctx.memory(|m| m.focused().is_none() && m.top_modal_layer().is_none())
+            && !egui::Popup::is_any_open(ctx)
+            && ui.input(|i| {
+                [
+                    Key::ArrowLeft,
+                    Key::ArrowRight,
+                    Key::ArrowUp,
+                    Key::ArrowDown,
+                ]
+                .into_iter()
+                .any(|key| i.key_pressed(key))
+            })
     }
 
     /// Any other key while editing: moves the focus, or selects, renames, or removes.

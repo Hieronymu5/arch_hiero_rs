@@ -139,6 +139,10 @@ impl DiagramType for Sequence {
     /// Left and right change places with the participant beside it; up and down do nothing,
     /// as the participants stay in their row.
     fn element_key(eng: &mut Engine<Self>, id: &ElementId, dir: Dir, _shift: bool) -> bool {
+        // Several selected move together, as when they're dragged.
+        if eng.in_group(id) {
+            return false;
+        }
         if dir.is_across() {
             step_in_row(eng, id, dir);
         }

@@ -239,6 +239,9 @@ impl<T: DiagramView> Editor<T> {
         if !self.viewing && (response.has_focus() || ui.memory(|m| m.focused().is_none())) {
             self.clipboard_input(ui);
         }
+        if self.takes_direction_key(ui) {
+            response.request_focus();
+        }
         if response.has_focus() {
             let filter = egui::EventFilter {
                 tab: true,
