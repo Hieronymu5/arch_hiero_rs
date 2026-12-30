@@ -1,6 +1,7 @@
 use super::*;
 use crate::model::ZONE_FONT_SIZE;
 use crate::zones::stacked_in;
+use hiero_core::engine::Corner;
 use hiero_core::text::EstimateText;
 
 static ESTIMATE: EstimateText = EstimateText;
@@ -400,6 +401,16 @@ fn an_icon_dropped_in_a_zone_goes_in_it_and_an_aws_group_is_a_zone() {
         (PhysicalKind::Zone, "Region")
     );
     assert_eq!(region.props.icon_id.as_deref(), Some("aws-grp:region"));
+    // Round what's there, so an overlay, but not in a network.
+    assert!(region.props.overlay);
+    add_icon(
+        &mut e,
+        icon("aws-grp:public-subnet"),
+        Some(Point::new(300.0, 420.0)),
+    );
+    let subnet = e.selected().unwrap().el.clone();
+    assert_eq!(subnet.parent_id, Some(id("id2")));
+    assert!(!subnet.props.overlay);
 }
 
 #[test]
@@ -432,4 +443,69 @@ fn a_zones_usual_font_size_isnt_stored_and_an_unknown_icon_is_refused() {
     assert_eq!(e.element(&zone.id).unwrap().props.font_size, None);
     with.props.icon_id = Some("aws:not-real".into());
     assert!(Physical::validate_element(&with).is_err());
+}
+
+/// A zone with a server in it, and an overlay over both.
+fn with_overlay() -> PEngine {
+    let elements = serde_json::from_value(serde_json::json!([
+        { "id": "z1", "kind": "zone", "label": "Back", "x": 40, "y": 40, "width": 400, "height": 300 },
+        { "id": "z2", "kind": "zone", "label": "VPC", "overlay": true,
+          "x": 60, "y": 60, "width": 400, "height": 300 },
+        { "id": "s1", "kind": "server", "label": "Web", "parentId": "z2", "x": 100, "y": 100 },
+    ]));
+    Engine::new(elements.unwrap(), Vec::new(), PhysicalColors::default()).with_measure(&ESTIMATE)
+}
+
+#[test]
+fn an_overlay_holds_nothing() {
+    let mut e = with_overlay();
+    // What a file puts in one is on its own.
+    assert_eq!(e.laid(&id("s1")).unwrap().parent_label, None);
+    // What's dropped in one goes in the zone under it.
+    e.palette_drop(PhysicalKind::Server, Point::new(300.0, 200.0));
+    let dropped = e.selected().unwrap().el.clone();
+    assert_eq!(dropped.parent_id, Some(id("z1")));
+    // A zone made an overlay lets go of what it held.
+    let mut with = e.element(&id("z1")).unwrap().clone();
+    with.props.overlay = true;
+    Physical::apply_element(&mut e, &id("z1"), with, None);
+    assert_eq!(e.element(&dropped.id).unwrap().parent_id, None);
+}
+
+#[test]
+fn zones_outside_a_network_change_places_over_and_under_each_other() {
+    use crate::zones::{ZoneOrder, reorder_zone, zone_order};
+    let mut e = with_overlay();
+    let order = |e: &PEngine| {
+        let zones = e.layout().iter().filter(|l| l.el.kind.stacks());
+        zones.map(|l| l.el.id.0.clone()).collect::<Vec<_>>()
+    };
+    let ways = |backward, forward| Some(ZoneOrder { backward, forward });
+    assert_eq!(zone_order(&e, &id("z2")), ways(true, false));
+    reorder_zone(&mut e, &id("z2"), true);
+    assert_eq!(order(&e), ["z1", "z2"]);
+    reorder_zone(&mut e, &id("z2"), false);
+    assert_eq!(order(&e), ["z2", "z1"]);
+    assert_eq!(e.announcement, "VPC sent backward.");
+    assert_eq!(zone_order(&e, &id("z2")), ways(false, true));
+    // One in a network has its place in it.
+    assert_eq!(zone_order(&engine(), &id("id3")), None);
+}
+
+#[test]
+fn zones_and_networks_are_sized_in_half_grid_steps() {
+    let mut e = with_overlay();
+    e.resize_key(&id("z2"), Corner::BottomRight, Dir::Right, false);
+    e.resize_key(&id("z2"), Corner::BottomRight, Dir::Down, false);
+    assert_eq!(rect(&e, "z2"), Rect::new(60.0, 60.0, 410.0, 310.0));
+    let mut e = engine();
+    let before = rect(&e, "id2");
+    e.resize_key(&id("id2"), Corner::BottomRight, Dir::Down, false);
+    let after = rect(&e, "id2");
+    assert_eq!(after.height, before.height + 10.0);
+    let zones: f64 = stacked_in(&e, &id("id2"))
+        .iter()
+        .map(|z| z.rect.height)
+        .sum();
+    assert_eq!(zones, after.height - 40.0);
 }

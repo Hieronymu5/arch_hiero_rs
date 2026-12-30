@@ -185,6 +185,10 @@ pub struct PhysicalProps {
     /// A zone behind a firewall: each arrow into it from outside shows one on its edge.
     #[serde(default, skip_serializing_if = "is_false")]
     pub firewall: bool,
+    /// A zone outside a network drawn as only its border, which can lie over other zones: what's
+    /// put inside it isn't in it.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub overlay: bool,
     /// The icon an icon element is drawn as, or the one in a network's or zone's top-left
     /// corner, by its id in `icons`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -464,6 +468,11 @@ impl PhysicalKind {
         matches!(self, Self::Zone)
     }
 
+    /// Whether, outside a network, it can be an overlay: a border that holds nothing.
+    pub const fn has_overlay(self) -> bool {
+        matches!(self, Self::Zone)
+    }
+
     /// Whether it can have an icon of a pack.
     pub const fn has_icon(self) -> bool {
         matches!(self, Self::Icon | Self::Network | Self::Zone)
@@ -503,7 +512,7 @@ impl PhysicalKind {
 
 /// What agents can put in an element's and an arrow's `props`.
 pub const PROPS_DOC: &str = concat!(
-    "Element props: server {@server@}; database {@database@}; icon {@icon@}; network {@network@}; zone {@zone.firewall@, @zone.iconId@, @zone.fontSize@, @zone.namePosition@, @zone.nameAlign@; and, outside a network, @zone.zoneColor@}. An AWS or Google Cloud service is an icon element, labelled with its name; an AWS group, such as a VPC, a subnet, or a region, is a zone with its icon. The iconId of a service is its pack and its name in kebab case, such as aws:amazon-ec2, aws-res:amazon-vpc-internet-gateway, aws-grp:region, or gcp:cloud-run; arch-hiero://types/physical/iconId lists them all, and an unknown one is refused with those like it. The diagram's icon packs only set what the app's palette offers. Zones go in networks and fill them; users, servers, databases, load balancers, gateways, storage, and icons go in zones; firewalls stand on their own. ",
+    "Element props: server {@server@}; database {@database@}; icon {@icon@}; network {@network@}; zone {@zone.firewall@, @zone.iconId@, @zone.fontSize@, @zone.namePosition@, @zone.nameAlign@; and, outside a network, @zone.zoneColor@, @zone.overlay@}. An AWS or Google Cloud service is an icon element, labelled with its name; an AWS group, such as a VPC, a subnet, or a region, is a zone with its icon, and usually an overlay when it's outside a network and goes round other zones; zones added later are drawn over earlier ones. The iconId of a service is its pack and its name in kebab case, such as aws:amazon-ec2, aws-res:amazon-vpc-internet-gateway, aws-grp:region, or gcp:cloud-run; arch-hiero://types/physical/iconId lists them all, and an unknown one is refused with those like it. The diagram's icon packs only set what the app's palette offers. Zones go in networks and fill them; users, servers, databases, load balancers, gateways, storage, and icons go in zones; firewalls stand on their own. ",
     "Arrow props: {@arrow@}; a new arrow starts with the target's usual protocol and port. ",
     hiero_core::arrow_routing_doc!(),
     " ",

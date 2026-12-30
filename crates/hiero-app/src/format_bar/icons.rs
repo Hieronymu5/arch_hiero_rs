@@ -2,7 +2,7 @@
 
 use egui::Color32;
 use hiero_core::arrow_path::Routing;
-use hiero_editor::formatting::{TextAlign, VerticalAlign};
+use hiero_editor::formatting::{LayerOrder, TextAlign, VerticalAlign};
 
 /// The prototype's 18px icons are drawn on a 20-unit grid.
 pub(super) const ICON: f32 = 18.0;
@@ -89,6 +89,40 @@ pub(super) fn vertical_align_icon(
             &[(10.0, y(16.0)), (10.0, y(7.0))],
             &[(6.5, y(10.5)), (10.0, y(7.0)), (13.5, y(10.5))],
         ],
+    );
+}
+
+/// Two overlapping boxes, the one that's moved lightly filled: the one behind, or in front.
+pub(super) fn order_icon(
+    painter: &egui::Painter,
+    center: egui::Pos2,
+    color: Color32,
+    order: LayerOrder,
+) {
+    let at = |v: f32| match order {
+        LayerOrder::Backward => v,
+        LayerOrder::Forward => 20.0 - v,
+    };
+    let scale = ICON / 20.0;
+    let corner = |v: f32| center + egui::Vec2::splat(at(v) - 10.0) * scale;
+    painter.rect(
+        egui::Rect::from_two_pos(corner(3.0), corner(11.5)),
+        1.2 * scale,
+        color.gamma_multiply(0.2),
+        egui::Stroke::new(1.6 * scale, color),
+        egui::StrokeKind::Middle,
+    );
+    lines(
+        painter,
+        center,
+        color,
+        &[&[
+            (at(11.5), at(8.5)),
+            (at(17.0), at(8.5)),
+            (at(17.0), at(17.0)),
+            (at(8.5), at(17.0)),
+            (at(8.5), at(11.5)),
+        ]],
     );
 }
 

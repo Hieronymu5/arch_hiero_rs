@@ -6,7 +6,9 @@
 use egui::{Color32, RichText, Ui};
 use hiero_core::arrow_path::Routing;
 use hiero_editor::DiagramEditor;
-use hiero_editor::formatting::{ColorChoice, Format, Formatting, TextAlign, VerticalAlign};
+use hiero_editor::formatting::{
+    ColorChoice, Format, Formatting, LayerOrder, OrderChoices, TextAlign, VerticalAlign,
+};
 use hiero_editor::theme::palette;
 use hiero_editor::widgets::shown_color;
 
@@ -18,7 +20,7 @@ mod look;
 mod schemes;
 
 use arrows::{ARROW_MENU_WIDTH, PAYLOAD_WIDTH, arrow_menu, payload_menu};
-use icons::{align_icon, lines, routing_icon, symbol_icon, vertical_align_icon};
+use icons::{align_icon, lines, order_icon, routing_icon, symbol_icon, vertical_align_icon};
 pub use look::{DiagramLook, Restyle, entity_attributes_button, look_width, show_look};
 pub use schemes::scheme_picker;
 
@@ -75,6 +77,7 @@ pub fn width(ui: &Ui, formatting: &Formatting) -> f32 {
             .map(|(size, _)| font_size_width(ui, *size)),
         element.color.as_ref().map(|_| COLOR_WIDTH),
         element.symbol.map(|_| BUTTON.x),
+        element.order.map(|_| 2.0 * BUTTON.x + GAP),
         formatting.arrow.bidirectional.map(|_| BUTTON.x),
         formatting.arrow.payload.map(|_| PAYLOAD_WIDTH),
     ];
@@ -206,10 +209,32 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
         }
         ui.add_space(GROUP_GAP);
     }
+    if let Some(choices) = element.order
+        && let Some(order) = order_buttons(ui, choices)
+    {
+        used = Some(Format::Order(order));
+    }
     divider(ui);
     if let Some(format) = used {
         editor.apply_format(&format);
     }
+}
+
+/// Send backward and Bring forward, each only while there's something to go past. Returns the
+/// one clicked.
+fn order_buttons(ui: &mut Ui, choices: OrderChoices) -> Option<LayerOrder> {
+    let mut clicked = None;
+    for order in LayerOrder::ALL {
+        let enabled = choices.allows(order);
+        let button = quiet_button(ui, BUTTON, order.label(), enabled, None, |p, c, col| {
+            order_icon(p, c, col, order);
+        });
+        if button.on_hover_text(order.label()).clicked() && enabled {
+            clicked = Some(order);
+        }
+    }
+    ui.add_space(GROUP_GAP);
+    clicked
 }
 
 /// A divider between a group of controls and the downloads.

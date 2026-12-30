@@ -301,6 +301,10 @@ fn with_icons() -> Engine<Physical> {
     let icon = |id| crate::icons::icon(id).unwrap();
     crate::rules::add_icon(&mut e, icon("aws-grp:public-subnet"), None);
     let zone = e.selection[0].clone();
+    // Filled, to hold what's added next: as an overlay it wouldn't.
+    let mut filled = e.selected().unwrap().el.clone();
+    filled.props.overlay = false;
+    Physical::apply_element(&mut e, &zone, filled, None);
     crate::rules::add_icon(&mut e, icon("aws:amazon-ec2"), None);
     let added = e.selected().unwrap();
     assert_eq!(
@@ -386,4 +390,20 @@ fn a_zones_name_goes_where_it_says() {
     ] {
         assert!(cell.contains(part), "{part}: {cell}");
     }
+}
+
+#[test]
+fn an_overlay_is_drawn_as_only_its_border() {
+    let elements = serde_json::json!([
+        { "id": "z", "kind": "zone", "label": "VPC", "overlay": true, "x": 40, "y": 40 },
+    ]);
+    let e = Engine::<Physical>::new(
+        serde_json::from_value(elements).unwrap(),
+        Vec::new(),
+        PhysicalColors::default(),
+    )
+    .with_measure(&ESTIMATE);
+    let svg = scene_to_svg("Infra", &scene(&e));
+    assert!(svg.contains(r##"fill="none" stroke="#2d5f9e""##), "{svg}");
+    assert!(to_drawio(&e, "Infra", None).contains("fillColor=none"));
 }

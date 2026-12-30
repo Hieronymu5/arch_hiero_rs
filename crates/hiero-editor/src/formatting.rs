@@ -49,6 +49,44 @@ impl VerticalAlign {
     }
 }
 
+/// Drawn over the next one of its kind, or under the one before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LayerOrder {
+    Backward,
+    Forward,
+}
+
+impl LayerOrder {
+    pub const ALL: [Self; 2] = [Self::Backward, Self::Forward];
+
+    /// Its button's name, such as "Bring forward".
+    #[must_use]
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Backward => "Send backward",
+            Self::Forward => "Bring forward",
+        }
+    }
+}
+
+/// Which ways an element can go in the order it's drawn in.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct OrderChoices {
+    pub backward: bool,
+    pub forward: bool,
+}
+
+impl OrderChoices {
+    /// Whether it can go the way `order` does.
+    #[must_use]
+    pub const fn allows(self, order: LayerOrder) -> bool {
+        match order {
+            LayerOrder::Backward => self.backward,
+            LayerOrder::Forward => self.forward,
+        }
+    }
+}
+
 /// A colour offered for an element: its value as the type keeps it, its name, and its light
 /// fill and border, as `#rrggbb`, for its swatch.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,6 +111,8 @@ pub struct ElementFormatting {
     /// Whether an ArchiMate element is drawn as its symbol, for one that can be, and its
     /// kind's corner symbol, for the button.
     pub symbol: Option<(bool, ArchimateIcon)>,
+    /// Which ways it can go in the order it's drawn in, such as a physical zone's.
+    pub order: Option<OrderChoices>,
 }
 
 /// One choice in an arrow's dropdown, such as a kind of relationship: its value as the type
@@ -133,6 +173,7 @@ impl Formatting {
             && self.element.font_size.is_none()
             && self.element.color.is_none()
             && self.element.symbol.is_none()
+            && self.element.order.is_none()
             && self.routing.is_none()
             && self.arrow.is_empty()
     }
@@ -147,6 +188,8 @@ pub enum Format {
     Color(String),
     /// Drawn as its symbol, or as a box.
     Symbol(bool),
+    /// Drawn over the next one, or under the one before.
+    Order(LayerOrder),
     Routing(Routing),
     /// A choice in the arrow dropdown with this id.
     ArrowMenu(&'static str, String),

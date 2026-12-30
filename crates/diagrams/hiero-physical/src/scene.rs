@@ -20,7 +20,7 @@ use hiero_core::look::{
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::name_align::NameAlign;
 use hiero_core::routing::{Route, Side, route_connections};
-use hiero_core::scene::Scene;
+use hiero_core::scene::{Scene, placed_texts};
 use hiero_core::text::{MeasureText, Weight};
 
 use crate::icons::Icon;
@@ -28,7 +28,7 @@ use crate::model::{
     BLUE_ZONE, GENERIC_DATABASE, NamePosition, Physical, PhysicalKind, PhysicalProps, ZoneColorInfo,
 };
 use crate::rules::{database_of, figure_of, instance_count_of};
-use crate::zones::{holds_stack, is_stacked};
+use crate::zones::{holds_stack, is_overlay, is_stacked};
 
 mod firewalls;
 
@@ -97,7 +97,14 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
             // A zone on its own: a rounded box with a dashed border, named top-left unless
             // it says otherwise.
             Look {
-                fill: Some(zone.fill.into()),
+                fill: Some(
+                    if is_overlay(&element.el) {
+                        "none"
+                    } else {
+                        zone.fill
+                    }
+                    .into(),
+                ),
                 text_color: Some(zone.border.into()),
                 border_color: Some(zone.border.into()),
                 dashed: true,
@@ -197,6 +204,33 @@ pub fn selection_box(eng: &Engine<Physical>, element: &Laid<Physical>) -> Rect {
         }
         None => element.rect,
     }
+}
+
+/// How far either side of an overlay's border it can be picked.
+const OVERLAY_EDGE: f64 = 5.0;
+
+/// Whether `p` is on `element`, to pick it with the pointer: in the box it's selected in, or for
+/// an overlay, on its border or its name, so what's under it can be picked through it.
+pub fn is_at(eng: &Engine<Physical>, element: &Laid<Physical>, p: Point) -> bool {
+    if !is_overlay(&element.el) {
+        return selection_box(eng, element).contains_point(p);
+    }
+    let rect = element.rect;
+    if !rect.expand(OVERLAY_EDGE).contains_point(p) {
+        return false;
+    }
+    if !rect.expand(-OVERLAY_EDGE).contains_point(p) {
+        return true;
+    }
+    let drawn = draw_element(
+        &look_of(eng, element),
+        eng.measure(),
+        &base_colors(eng),
+        eng.line_weight(),
+    );
+    placed_texts(&drawn)
+        .iter()
+        .any(|text| text.rect(eng.measure()).contains_point(p))
 }
 
 /// An arrow as it's drawn.

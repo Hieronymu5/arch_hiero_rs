@@ -140,6 +140,27 @@ fn agents_give_c4_elements_looks_and_details_by_the_files_rules() {
 }
 
 #[test]
+fn agents_make_physical_overlays_which_hold_nothing() {
+    let diagram = new_diagram(DiagramTypeId::Physical, "Cloud", None);
+    let refused = ops(DiagramTypeId::Physical)
+        .apply(
+            &diagram,
+            &parse(json!([
+                {"op": "add_element", "ref": "vpc", "kind": "zone", "label": "VPC",
+                 "x": 1000, "y": 40, "props": {"overlay": true}},
+                {"op": "add_element", "kind": "server", "label": "Web", "parent_id": "vpc"}
+            ])),
+        )
+        .unwrap_err();
+    assert_eq!(refused.index, 1);
+    assert!(
+        refused.message.contains("it's an overlay"),
+        "{}",
+        refused.message
+    );
+}
+
+#[test]
 fn agents_build_a_physical_diagram_with_the_rules() {
     let diagram = new_diagram(DiagramTypeId::Physical, "Infra", None);
     let zone = diagram.content.elements[2].id.0.clone();

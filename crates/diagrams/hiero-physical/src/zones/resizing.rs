@@ -3,12 +3,12 @@
 use std::collections::HashMap;
 
 use hiero_core::engine::{El, ResizeLimits, descendant_ids};
-use hiero_core::geometry::{GRID, Point, Rect, Size, max_of, min_of};
+use hiero_core::geometry::{GRID, MOVE_STEP, Point, Rect, Size, max_of, min_of};
 use hiero_core::layout::{MIN_CONTAINER_SIZE, distribute};
 use hiero_core::model::ElementId;
 
 use super::{PEngine, PLaid, holds_stack, stack_holder_of, stacked_in};
-use crate::model::Physical;
+use crate::model::{Physical, PhysicalKind};
 
 /// What `zone` holds, each as big as it counts in it (see [`Physical::fit_height`]).
 fn held_by(eng: &PEngine, zone: &PLaid) -> Vec<Rect> {
@@ -77,6 +77,15 @@ fn zone_child_shift(eng: &PEngine, zone: &PLaid, next: Rect, base: Point) -> Poi
     )
 }
 
+/// The grid an element of `kind` is sized on: half a grid square for a network or a zone.
+pub fn resize_step(kind: PhysicalKind) -> f64 {
+    if kind.stacks() || kind.holds_stack() {
+        MOVE_STEP
+    } else {
+        GRID
+    }
+}
+
 /// Resizing a network resizes its zones too, in proportion. Resizing a zone in a network
 /// resizes the network to match.
 pub fn resized(
@@ -136,6 +145,7 @@ pub fn resized(
                 .map(|z| minimum_of(eng, z).height)
                 .collect::<Vec<_>>(),
             room(rect.height),
+            MOVE_STEP,
         );
         (rect, heights)
     } else {

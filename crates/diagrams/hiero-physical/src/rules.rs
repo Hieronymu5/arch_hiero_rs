@@ -3,7 +3,7 @@
 //! and a new element start with in `adding`, applying and checking an edit in `edits`, and what
 //! screen readers hear in `spoken`. How zones behave in their networks is in the crate's `zones`.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{
@@ -104,10 +104,15 @@ impl DiagramType for Physical {
     }
 
     /// Zones fill their network. An element in a container that can't hold its kind, such as
-    /// a firewall saved in a network, is shown on its own.
+    /// a firewall saved in a network, is shown on its own, as is one in an overlay.
     fn arrange(eng: &PEngine, elements: Vec<El<Physical>>) -> Vec<El<Physical>> {
         let kinds: HashMap<ElementId, PhysicalKind> =
             elements.iter().map(|e| (e.id.clone(), e.kind)).collect();
+        let overlays: HashSet<ElementId> = elements
+            .iter()
+            .filter(|e| zones::is_overlay(e))
+            .map(|e| e.id.clone())
+            .collect();
         let held: Vec<El<Physical>> = elements
             .into_iter()
             .map(|e| {
@@ -115,7 +120,8 @@ impl DiagramType for Physical {
                     .parent_id
                     .as_ref()
                     .and_then(|p| kinds.get(p))
-                    .is_none_or(|parent| info(*parent).can_contain.contains(&e.kind));
+                    .is_none_or(|parent| info(*parent).can_contain.contains(&e.kind))
+                    && !e.parent_id.as_ref().is_some_and(|p| overlays.contains(p));
                 if can_hold { e } else { e.with_parent(None) }
             })
             .collect();
@@ -127,6 +133,16 @@ impl DiagramType for Physical {
         holders.iter().fold(held, |elements, holder| {
             fill_with_stack(elements, holder, eng.measure())
         })
+    }
+
+    /// An overlay is only a border, over what's under it.
+    fn takes_nothing(container: &El<Physical>) -> Option<&'static str> {
+        zones::is_overlay(container).then_some("it's an overlay, only a border over other zones")
+    }
+
+    /// Networks and zones are sized in half grid steps, as figures are moved, so they line up.
+    fn resize_step(element: &El<Physical>) -> f64 {
+        zones::resize_step(element.kind)
     }
 
     /// Resizing a network resizes its zones too, in proportion. Resizing a zone in a network

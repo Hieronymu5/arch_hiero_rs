@@ -544,6 +544,12 @@ pub trait DiagramType: Sized + 'static {
         !info.can_contain.is_empty()
     }
 
+    /// Why `container` takes nothing, though its kind holds others, such as a zone that's only an
+    /// overlay over what's under it. `None` when it does.
+    fn takes_nothing(_container: &El<Self>) -> Option<&'static str> {
+        None
+    }
+
     /// The elements added when an element of `kind` is placed.
     fn created(
         eng: &mut Engine<Self>,

@@ -204,6 +204,10 @@ impl<T: DiagramView> DiagramEditor for Editor<T> {
         let Some(element) = self.eng.selected().cloned() else {
             return;
         };
+        if let Format::Order(order) = *format {
+            self.act(None, |eng| T::reorder(eng, element.id(), order));
+            return;
+        }
         let Some(with) = T::with_format(&self.eng, &element, format) else {
             return;
         };

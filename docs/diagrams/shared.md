@@ -47,7 +47,8 @@ perspectives are in [tags-and-scenes.md](../tags-and-scenes.md).
 Positions snap to 10 px, half the grid, when an element is placed, dragged, dropped, pasted, moved
 with the arrow keys (Shift still moves five whole squares), or moved by an agent, so one that
 can't be resized to line up can still be centred over others, such as a load balancer over two
-servers. Sizes change in whole 20 px grid steps.
+servers. Sizes change in whole 20 px grid steps, or
+half ones where the type says so (`DiagramType::resize_step`).
 
 The arrow keys move whatever is selected, one element or several, however it was selected: with a
 click, Tab, a selection box, or from the palette. They stay a control's own while it has the focus,

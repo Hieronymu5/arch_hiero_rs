@@ -2,7 +2,7 @@
 //! `utils/diagram-layout.ts`.
 
 use crate::geometry::{
-    CANVAS_MARGIN, GRID, MIN_CANVAS, Point, Rect, Size, max_of, min_of, snap, snap_by,
+    CANVAS_MARGIN, GRID, MIN_CANVAS, Point, Rect, Size, max_of, min_of, snap_by,
 };
 use crate::name_size::on_grid_by;
 
@@ -299,9 +299,9 @@ pub fn find_free_position(occupied: &[Rect], size: Size, area: Rect) -> Point {
 }
 
 /// Shares `total` among items of the given `sizes` in proportion. Where each meets the next is
-/// rounded to the grid. Each stays no smaller than its minimum, with the last ones giving up
+/// rounded to `step`, such as the grid. Each stays no smaller than its minimum, with the last ones giving up
 /// what that takes.
-pub fn distribute(sizes: &[f64], minimums: &[f64], total: f64) -> Vec<f64> {
+pub fn distribute(sizes: &[f64], minimums: &[f64], total: f64, step: f64) -> Vec<f64> {
     let sum: f64 = sizes.iter().sum();
     let mut before = 0.0;
     let mut start = 0.0;
@@ -313,7 +313,7 @@ pub fn distribute(sizes: &[f64], minimums: &[f64], total: f64) -> Vec<f64> {
             let end = if i == sizes.len() - 1 {
                 total
             } else {
-                snap(before * total / sum)
+                (before * total / sum / step).round() * step
             };
             let share = minimums[i].max(end - start);
             start = end;

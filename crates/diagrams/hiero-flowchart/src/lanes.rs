@@ -8,7 +8,7 @@
 use std::collections::HashMap;
 
 use hiero_core::engine::{Dir, El, Engine, Laid, Placement, ResizeLimits, descendant_ids};
-use hiero_core::geometry::{Point, Rect, Size, max_of};
+use hiero_core::geometry::{GRID, Point, Rect, Size, max_of};
 use hiero_core::layout::{
     ContainerRect, MIN_CONTAINER_SIZE, clamp_into, distribute, fit_container, snap_to_grid_by,
 };
@@ -384,6 +384,7 @@ pub fn resized(
                 })
                 .collect::<Vec<_>>(),
             room,
+            GRID,
         );
         (rect, lengths)
     } else {

@@ -89,13 +89,18 @@ fn fit_container_grows_around_children() {
 #[test]
 fn distribute_shares_in_proportion() {
     assert_eq!(
-        distribute(&[200.0, 200.0, 200.0], &[80.0, 80.0, 80.0], 900.0),
+        distribute(&[200.0, 200.0, 200.0], &[80.0, 80.0, 80.0], 900.0, GRID),
         vec![300.0, 300.0, 300.0]
     );
     // The minimum of the first is taken from the last.
     assert_eq!(
-        distribute(&[20.0, 380.0], &[100.0, 100.0], 400.0),
+        distribute(&[20.0, 380.0], &[100.0, 100.0], 400.0, GRID),
         vec![100.0, 300.0]
+    );
+    // Rounded to half the grid.
+    assert_eq!(
+        distribute(&[200.0, 200.0], &[80.0, 80.0], 430.0, 10.0),
+        vec![220.0, 210.0]
     );
 }
 

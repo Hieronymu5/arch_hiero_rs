@@ -27,7 +27,7 @@ networks (`onTop`).
 | `storage` | Storage | Three stacked disks | data | – | – |
 | `icon` | Icon | An icon pack's icon, 40×40, such as Amazon EC2's; an empty rounded tile without one | – | – | Icon, Instance count |
 | `network` | Network | Square region, name top-left (16 px) centred in its 40 px header, outline half a pixel thinner than the line weight (at least 1 px) | networks | zone | Icon |
-| `zone` | Zone | Square region, name bottom-left (14 px) in a network, with the line between it and the next as thin as the network's outline; on its own, rounded and dashed, its name top-left (14 px) and no footer. 20 px header and footer | zones | user, server, database, load-balancer, gateway, storage, icon | Color (only when outside a network), Font size, Vertical and Horizontal position, Icon |
+| `zone` | Zone | Square region, name bottom-left (14 px) in a network, with the line between it and the next as thin as the network's outline; on its own, rounded and dashed, its name top-left (14 px) and no footer, or an overlay (below). 20 px header and footer | zones | user, server, database, load-balancer, gateway, storage, icon | Color, Overlay, and Layer order (only when outside a network), Font size, Vertical and Horizontal position, Icon |
 
 Every figure kind (user through icon) can have arrows to every other figure kind. A figure's
 name is 13 px bold, 16 px a line, on at most two lines under it. A figure is selected and picked
@@ -43,13 +43,23 @@ Diagram page, in Settings' Appearance, or in the diagram's properties with nothi
 any, the palette is a filter over closed groups: *General* (the kinds above, with their keys), then
 each pack's categories, each with its color and count. The filter finds an icon by its name, its
 category, or its pack. Clicking an icon adds it, in the selected zone if there is one; dragging it
-puts it where it's dropped. An AWS group, such as a VPC, adds a zone with its icon, and any other
+puts it where it's dropped. An AWS group, such as a VPC, adds a zone with its icon, an overlay when it's outside a network, and any other
 icon an `icon` element, each named after it. The `icon` kind isn't in the palette by itself.
 An element keeps its icon whichever packs the diagram has. The 829 icons are in the crate's
 `assets/icons/`, written by `scripts/extract-icon-packs.py`, and read by `icons.rs`.
 
 **Icons in regions:** a network's or zone's icon is 24×24 in its top-left corner (8, 6), and a name
 in that corner starts beside it, 40 px in.
+
+**Overlays:** a zone outside a network with *Overlay (border only)* ticked is only its dashed border,
+its name, and its icon, with no fill, so it can go round other zones. It holds nothing: what's
+dropped in it goes in the zone under it, or on the canvas, and ticking it lets go of what the zone
+held. It's picked by its border (5 px either side) or its name, and what's under it through it. In a
+network, a zone fills its part whether or not it's ticked.
+
+**Layer order:** *Send backward* and *Bring forward*, in the toolbar and in the properties, change a
+zone outside a network with the one drawn before or after it, among those outside networks. It's
+their order in the file, so nothing else is stored.
 
 **Instances:** when a server's or an icon's instance count or a database's node count is more than 1, it's
 shown in a small black box with round ends and white text beside the figure's bottom-right
@@ -97,7 +107,8 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
    top, such as End User. Zones stacked above a new network (End User) are widened to span it.
 4. **Zone dropped on a network:** divides the network, under its other zones.
 5. **Resizing:** resizing a network shares its new height among its zones in proportion,
-   snapped to the grid (`distribute`). Resizing a zone inside a network resizes the network to
+   snapped to half the grid (`distribute`). Networks and zones are sized in 10 px steps, half a grid
+   square, so they line up with the figures (`resize_step`). Resizing a zone inside a network resizes the network to
    match, from either corner. A network can't shrink past what its zones need to hold their
    contents. A zone, in a network or on its own, can shrink from either corner down to room for
    what it holds, all together, with its header, padding, and footer, wherever in it they were:
@@ -132,6 +143,8 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
 | Database type | database | Select: (Database (DB)) / the table above |
 | Node count | database | As instance count |
 | Color | zone outside a network | Select: (Blue) / Red / Yellow / Green |
+| Overlay (border only) | zone outside a network | Checkbox |
+| Layer order | zone outside a network | Buttons: Send backward, Bring forward, each off when there's none to pass |
 | Font size | zone | Select; any whole size from 8 to 48 in a file. Unset means 14 |
 | Vertical position | zone | Select: (Default) / Top / Bottom. Unset means the bottom in a network, or else the top |
 | Horizontal position | zone | Select: (Left) / Center / Right |
@@ -200,10 +213,10 @@ The props, each with its values and what's left out for the default, are in the 
 [`references/types/physical.md`](../../.agents/skills/arch-hiero-app/references/types/physical.md#props),
 from the type's `PROPS_DOC` (a test checks it names every Rust field).
 
-Rust shape: `Element<PhysicalKind, PhysicalProps>`, a fieldless kind enum with `PhysicalProps { database_type, server_type, instance_count, zone_color, firewall, icon_id, font_size, name_position, name_align }` flattened beside it, and arrows as `Connection<PhysicalArrow { protocol, port }>`.
+Rust shape: `Element<PhysicalKind, PhysicalProps>`, a fieldless kind enum with `PhysicalProps { database_type, server_type, instance_count, zone_color, firewall, overlay, icon_id, font_size, name_position, name_align }` flattened beside it, and arrows as `Connection<PhysicalArrow { protocol, port }>`.
 
 ## Parity checklist
 
 - [ ] SVG and draw.io export that match the prototype — *the writers are line-by-line ports of the prototype's and are unit-tested, but haven't yet been compared with files the prototype exported*
 
-The 22 finished items are in [done.md](done.md#physical-diagram).
+The 23 finished items are in [done.md](done.md#physical-diagram).

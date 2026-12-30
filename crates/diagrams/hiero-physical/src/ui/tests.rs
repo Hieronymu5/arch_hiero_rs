@@ -187,3 +187,40 @@ fn option_and_an_arrow_key_go_to_the_closest_element_that_way() {
     w.key(egui::Key::ArrowRight);
     assert_eq!(lefts(&w), [before[0], before[1] + 10.0, before[2]]);
 }
+
+#[test]
+fn an_overlay_is_picked_by_its_border_or_name_and_what_is_under_it_through_it() {
+    let mut w = Window::with(serde_json::json!([
+        { "id": "z1", "kind": "zone", "label": "Back", "x": 40, "y": 40, "width": 400, "height": 300 },
+        { "id": "z2", "kind": "zone", "label": "VPC", "overlay": true,
+          "x": 100, "y": 100, "width": 400, "height": 300 },
+    ]));
+    for (x, y, picked) in [
+        (300.0, 250.0, Some("z1")),
+        (300.0, 397.0, Some("z2")),
+        (117.0, 114.0, Some("z2")),
+        // Inside only the overlay, there's nothing.
+        (470.0, 370.0, None),
+    ] {
+        w.click(w.at(x, y), egui::Modifiers::NONE);
+        assert_eq!(w.selection(), Vec::from_iter(picked), "at {x}, {y}");
+    }
+}
+
+#[test]
+fn the_toolbar_sends_a_zone_backward_and_brings_it_forward() {
+    use hiero_editor::DiagramEditor as _;
+    let mut w = Window::with(serde_json::json!([
+        { "id": "z1", "kind": "zone", "label": "Back", "x": 40, "y": 40 },
+        { "id": "z2", "kind": "zone", "label": "VPC", "overlay": true, "x": 100, "y": 100 },
+    ]));
+    let first = |w: &Window| w.editor.eng.elements()[0].id.0.clone();
+    w.editor.eng.select(&"z2".into());
+    w.check_layout();
+    let offered = w.editor.formatting().element.order.unwrap();
+    assert!(offered.backward && !offered.forward);
+    w.editor.apply_format(&Format::Order(LayerOrder::Backward));
+    assert_eq!(first(&w), "z2");
+    w.editor.apply_format(&Format::Order(LayerOrder::Forward));
+    assert_eq!(first(&w), "z1");
+}

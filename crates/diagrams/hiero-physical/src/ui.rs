@@ -6,10 +6,14 @@ use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
 use hiero_core::geometry::{Point, Rect, Size};
 use hiero_core::icon_packs::IconPack;
 use hiero_core::look::link_mark_corner;
+use hiero_core::model::ElementId;
 use hiero_core::name_size::font_size_choices;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
-use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format, TextAlign, VerticalAlign};
+use hiero_editor::formatting::{
+    ColorChoice, ElementFormatting, Format, LayerOrder, OrderChoices, TextAlign, VerticalAlign,
+};
+use hiero_editor::theme::row_button;
 use hiero_editor::widgets::{self, checkbox, select, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PackGroup, PackItem, PalettePack, PropsCx};
 
@@ -19,8 +23,8 @@ use crate::model::{
     PhysicalArrow, PhysicalKind, ServerType, ZoneColor,
 };
 use crate::rules::{add_icon, info};
-use crate::scene::{drawn_arrows, scene_of, selection_box, zone_name_position};
-use crate::zones::{is_stacked, stack_holder_of};
+use crate::scene::{drawn_arrows, is_at, scene_of, selection_box, zone_name_position};
+use crate::zones::{is_stacked, reorder_zone, stack_holder_of, zone_order};
 
 /// Reads an instance count: empty is one; otherwise a whole number from 1 to 9999.
 /// A count as typed, such as "3", "50+", or "50-100". Empty means one.
@@ -124,6 +128,36 @@ fn name_format_fields(
     field
 }
 
+/// Whether a zone outside a network is an overlay, changed in `with`, and buttons to change
+/// places with the zones over and under it. Returns whether the first changed.
+fn standalone_zone_fields(
+    ui: &mut Ui,
+    cx: &mut PropsCx<'_, Physical>,
+    element: &Laid<Physical>,
+    with: &mut hiero_core::engine::El<Physical>,
+) -> bool {
+    let changed = checkbox(ui, &mut with.props.overlay, "Overlay (border only)").changed();
+    let Some(order) = zone_order(cx.eng, element.id()) else {
+        return changed;
+    };
+    widgets::label(ui, "Layer order", false);
+    ui.horizontal(|ui| {
+        for (order, enabled) in [
+            (LayerOrder::Backward, order.backward),
+            (LayerOrder::Forward, order.forward),
+        ] {
+            let button = ui.add_enabled_ui(enabled, |ui| row_button(ui, order.label()));
+            if button.inner.clicked() {
+                let id = element.id().clone();
+                cx.apply(None, move |eng| {
+                    reorder_zone(eng, &id, order == LayerOrder::Forward);
+                });
+            }
+        }
+    });
+    changed
+}
+
 impl DiagramView for Physical {
     fn element_formatting(eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
         let (kind, props) = (element.el.kind, &element.el.props);
@@ -156,6 +190,10 @@ impl DiagramView for Physical {
                 .collect();
             let current = props.zone_color.map_or(blue, ZoneColor::info);
             formatting.color = Some((current.label.to_owned(), choices));
+            formatting.order = zone_order(eng, element.id()).map(|order| OrderChoices {
+                backward: order.backward,
+                forward: order.forward,
+            });
         }
         formatting
     }
@@ -193,6 +231,14 @@ impl DiagramView for Physical {
             _ => return None,
         }
         Some(with)
+    }
+
+    fn reorder(eng: &mut Engine<Self>, id: &ElementId, order: LayerOrder) {
+        reorder_zone(eng, id, order == LayerOrder::Forward);
+    }
+
+    fn is_at(eng: &Engine<Self>, element: &Laid<Self>, p: Point) -> bool {
+        is_at(eng, element, p)
     }
 
     fn palette_packs(eng: &Engine<Self>) -> Vec<PalettePack> {
@@ -392,6 +438,9 @@ impl DiagramView for Physical {
             ) {
                 with.props.zone_color = v;
                 field = Some("zone-color");
+            }
+            if standalone_zone_fields(ui, cx, element, &mut with) {
+                field = Some("overlay");
             }
         }
         if kind.has_name_format()

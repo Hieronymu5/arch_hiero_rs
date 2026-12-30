@@ -75,6 +75,9 @@ pub(super) fn apply_element(
     if !kind.has_firewall() {
         with.props.firewall = false;
     }
+    if !kind.has_overlay() {
+        with.props.overlay = false;
+    }
     if !kind.has_icon() {
         with.props.icon_id = None;
     }

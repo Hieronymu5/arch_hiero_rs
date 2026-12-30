@@ -8,6 +8,10 @@ to the hash the script prints at its end, and add a line for each commit to
 
 Last synced: 4c12d21
 
+Also ported on 2026-12-30, from the prototype's working tree before it was committed: overlay zones,
+zone layer order, and 10 px zone sizes. When they're committed there, compare that commit with
+the log's entry, port any difference, and take this paragraph out.
+
 ## Where the prototype's code is here
 
 Paths in the prototype are under `src/app/`, and here under `crates/`. Where a file isn't listed,

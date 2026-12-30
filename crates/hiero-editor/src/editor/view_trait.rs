@@ -8,13 +8,13 @@ use hiero_core::engine::{Conn, DiagramType, Dir, El, Engine, LabelPart, Laid};
 use hiero_core::geometry::{Point, Rect, Size};
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::{ArrowText, link_mark_corner};
-use hiero_core::model::{ConnectionId, KindInfo};
+use hiero_core::model::{ConnectionId, ElementId, KindInfo};
 use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene};
 use hiero_core::text::MeasureText;
 
 use super::{PalettePack, PropsCx};
-use crate::formatting::{ArrowFormatting, ElementFormatting, Format};
+use crate::formatting::{ArrowFormatting, ElementFormatting, Format, LayerOrder};
 use crate::paint::Transform;
 
 /// An arrow as drawn, for selecting it with the pointer.
@@ -165,6 +165,12 @@ pub trait DiagramView: DiagramType {
     /// pointer. A figure's reaches down to the end of its name, which may go below its area.
     fn drawn_rect(_eng: &Engine<Self>, element: &Laid<Self>) -> Rect {
         element.rect
+    }
+
+    /// Whether the pointer at `p` is on an element, to pick it: in the area it's drawn in,
+    /// unless some of that can be picked through, such as inside a physical diagram's overlay.
+    fn is_at(eng: &Engine<Self>, element: &Laid<Self>, p: Point) -> bool {
+        Self::drawn_rect(eng, element).contains_point(p)
     }
 
     /// Where the mark that says an element opens a diagram goes: its top-left corner. It's
@@ -342,6 +348,10 @@ pub trait DiagramView: DiagramType {
     ) -> Option<El<Self>> {
         None
     }
+
+    /// Draws the element `id` over the next one, or under the one before it, for a type that
+    /// offers it in `element_formatting`.
+    fn reorder(_eng: &mut Engine<Self>, _id: &ElementId, _order: LayerOrder) {}
 
     /// The controls the toolbar shows for the selected arrow `connection`, such as an
     /// ArchiMate relationship's kind, beside its line style.

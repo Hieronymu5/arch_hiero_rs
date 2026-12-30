@@ -117,7 +117,8 @@ pub(super) fn created(
     Created { added, existing }
 }
 
-/// Adds `icon` as an element with its name: a zone for an AWS group, or else an icon. It goes
+/// Adds `icon` as an element with its name: a zone for an AWS group, an overlay when it's
+/// outside a network, or else an icon. It goes
 /// where it was dropped, `at`, or else at a free spot.
 pub fn add_icon(eng: &mut PEngine, icon: &Icon, at: Option<Point>) {
     let kind = info(icon.kind());
@@ -136,6 +137,8 @@ pub fn add_icon(eng: &mut PEngine, icon: &Icon, at: Option<Point>) {
             if e.id == id {
                 icon.label.clone_into(&mut e.label);
                 e.props.icon_id = Some(icon.id.to_owned());
+                // An AWS group, such as a VPC, goes round what's there, unless it's in a network.
+                e.props.overlay = e.kind.has_overlay() && e.parent_id.is_none();
             }
             e
         })

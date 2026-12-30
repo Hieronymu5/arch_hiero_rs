@@ -190,7 +190,9 @@ impl<T: DiagramType> Engine<T> {
     ) -> Vec<&'a Laid<T>> {
         layout
             .iter()
-            .filter(|e| e.is_container && can_hold::<T>(e.info, child))
+            .filter(|e| {
+                e.is_container && can_hold::<T>(e.info, child) && T::takes_nothing(&e.el).is_none()
+            })
             .collect()
     }
 

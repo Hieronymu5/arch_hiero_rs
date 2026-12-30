@@ -18,8 +18,10 @@ use hiero_core::text::MeasureText;
 use crate::model::{DEFAULT_NETWORK_ZONES, Physical, PhysicalKind};
 
 mod resizing;
+mod standalone;
 
-pub use resizing::{resize_limits, resized};
+pub use resizing::{resize_limits, resize_step, resized};
+pub use standalone::{ZoneOrder, is_overlay, reorder_zone, zone_order};
 
 type PEngine = Engine<Physical>;
 type PLaid = Laid<Physical>;

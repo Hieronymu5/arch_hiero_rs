@@ -311,7 +311,9 @@ impl<T: DiagramType> Engine<T> {
             .fold(f64::NEG_INFINITY, f64::max);
         let bounds = Rect::new(left, top, right - left, bottom - top);
         let target = self.selected().filter(|s| {
-            s.is_container && roots.iter().all(|r| s.info.can_contain.contains(&r.kind))
+            s.is_container
+                && T::takes_nothing(&s.el).is_none()
+                && roots.iter().all(|r| s.info.can_contain.contains(&r.kind))
         });
         if let Some(target) = target {
             let siblings: Vec<Rect> = self

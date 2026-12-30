@@ -109,6 +109,15 @@ impl<T: DiagramType> Batch<'_, T> {
         self.tag_ids(given)
     }
 
+    /// Refuses to put anything in `parent` when it takes nothing, such as a physical overlay.
+    fn check_takes_elements(&self, parent: &ElementId) -> Result<(), String> {
+        let Some(problem) = self.eng.element(parent).and_then(T::takes_nothing) else {
+            return Ok(());
+        };
+        let name = self.eng.label_of(parent).unwrap_or_default();
+        Err(format!("nothing can go inside “{name}”: {problem}"))
+    }
+
     pub(super) fn add_element(&mut self, op: &AddElement) -> Result<String, String> {
         let AddElement {
             reference,
@@ -140,6 +149,7 @@ impl<T: DiagramType> Batch<'_, T> {
                     self.eng.label_of(parent).unwrap_or_default()
                 ));
             }
+            self.check_takes_elements(parent)?;
         }
         let before: Vec<ElementId> = self.eng.elements().iter().map(|e| e.id.clone()).collect();
         match (parent.clone(), x.zip(*y)) {
@@ -357,6 +367,7 @@ impl<T: DiagramType> Batch<'_, T> {
                     self.eng.label_of(parent).unwrap_or_default()
                 ));
             }
+            self.check_takes_elements(parent)?;
             // What the type has against it, such as a component in a component that isn't a
             // database or storage.
             if let Some(problem) =

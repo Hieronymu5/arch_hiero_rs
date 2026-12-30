@@ -52,7 +52,12 @@ impl<T: DiagramView> Editor<T> {
     fn names_on_canvas(&self, xf: &Transform) -> Vec<(String, egui::Rect)> {
         let layout = self.eng.layout();
         let elements = layout.iter().map(|e| {
-            let spot = crate::canvas_names::element_spot(xf.rect(e.rect));
+            let area = xf.rect(e.rect);
+            let mut spot = crate::canvas_names::element_spot(area);
+            // On the border of one that's picked through, such as a physical overlay.
+            if !T::is_at(&self.eng, e, xf.world(spot.center())) {
+                spot = spot.translate(area.center_top() - spot.center());
+            }
             (e.el.label.clone(), spot)
         });
         let texts =
