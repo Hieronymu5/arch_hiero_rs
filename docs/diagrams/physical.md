@@ -129,8 +129,9 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
    with a parent is drawn on its own.
 9. **Removing** a network's last zone removes the network too.
 10. **Zone firewalls:** a zone with **Firewall** ticked shows a firewall figure on its edge where
-    each arrow from outside the zone enters it, centred on the line and drawn over it. It's two
-    bricks tall, half a Firewall element's height, and has no name. An arrow drawn both ways
+    each arrow from outside the zone enters it, centred on the line and drawn over it. On the
+    zone's top or bottom edge it's 44×21, 3 rows of 4 bricks; on its left or right one it stands
+    upright, 21×44, 6 rows of 2. It has no name. An arrow drawn both ways
     counts as coming in. Arrows within the zone or going out don't get one. An overlay
     holds nothing, so what has its middle inside it counts as within it. These firewalls
     aren't elements: they can't be selected or moved, and follow the arrows. They're in the SVG

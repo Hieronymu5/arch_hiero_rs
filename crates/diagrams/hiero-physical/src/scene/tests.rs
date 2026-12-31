@@ -240,7 +240,7 @@ fn a_zone_with_a_firewall_shows_one_where_each_arrow_comes_in() {
     assert!(cross.abs() < 1e-6);
     // Drawn in the SVG and the draw.io file.
     assert!(scene_to_svg("Infra", &scene(&e)).len() > plain.len());
-    // Two bricks tall, rather than a firewall element's four, in draw.io too.
+    // Smaller than a firewall element's, in draw.io too, and lying down on the top edge.
     assert_eq!(
         walls[0].look.shape,
         Shape::Physical(PhysicalFigure::LowFirewall)
@@ -253,7 +253,7 @@ fn a_zone_with_a_firewall_shows_one_where_each_arrow_comes_in() {
         .skip_while(|l| !l.contains(&walls[0].id.to_string()))
         .nth(1)
         .unwrap();
-    assert!(cell.contains(r#"width="58" height="21""#), "{cell}");
+    assert!(cell.contains(r#"width="44" height="21""#), "{cell}");
 
     // The arrow going out, drawn both ways, now comes in too.
     let props = e.connection(&outgoing).unwrap().props.clone();
@@ -432,5 +432,10 @@ fn an_overlays_firewall_is_where_arrows_come_in_from_outside_it() {
     let walls = edge_firewalls(&e, e.layout(), &drawn_arrows(&e, e.layout()));
     assert_eq!(walls.len(), 1);
     assert!(walls[0].id.to_string().starts_with(&incoming.to_string()));
-    assert!((walls[0].rect.center().x - 240.0).abs() < 1e-6);
+    // Upright on the left edge, in draw.io too.
+    let rect = walls[0].rect;
+    assert!((rect.center().x - 240.0).abs() < 1e-6);
+    assert_eq!((rect.width, rect.height), (21.0, 44.0));
+    assert!(scene_to_svg("Infra", &scene(&e)).contains(r#"width="19" height="42""#));
+    assert!(to_drawio(&e, "Infra", None).contains(r#"width="21" height="44""#));
 }

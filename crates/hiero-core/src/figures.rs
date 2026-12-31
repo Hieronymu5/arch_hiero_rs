@@ -290,8 +290,10 @@ pub enum PhysicalFigure {
     Server,
     DatabaseCylinder,
     Firewall,
-    /// A firewall two bricks tall instead of four, as on a zone's edge.
+    /// A small firewall, as on a zone's top or bottom edge.
     LowFirewall,
+    /// A small firewall standing upright, as on a zone's left or right edge.
+    UprightFirewall,
     LoadBalancer,
     Gateway,
     StorageArray,
@@ -343,51 +345,78 @@ pub mod server {
 
 pub mod firewall {
     use super::Seg;
-    use crate::geometry::{Point, Rect};
-    pub const WIDTH: f64 = 58.0;
-    pub const MORTAR_WIDTH: f64 = 1.5;
-    /// A firewall's rows of bricks, and a low one's.
-    pub const ROWS: usize = 4;
-    pub const LOW_ROWS: usize = 2;
-    const ROW_HEIGHT: f64 = 9.5;
-    const PER_ROW: usize = 4;
+    use crate::geometry::{Point, Rect, Size};
 
-    /// The wall, `rows` bricks tall, inside a 1-pixel margin.
-    pub const fn body(rows: usize) -> Rect {
-        Rect::new(1.0, 1.0, 56.0, ROW_HEIGHT * rows as f64)
+    /// A brick wall inside a 1-pixel margin: its rows of bricks, how many are in each, how big
+    /// it is without the margin, and how wide its mortar is, thinner than its outline so the
+    /// bricks don't look crowded.
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub struct Wall {
+        pub rows: usize,
+        pub per_row: usize,
+        pub bricks: Size,
+        pub mortar_width: f64,
     }
 
-    /// The mortar between the bricks: the lines between rows, then the joints in each row.
-    /// Every other row starts with a half brick.
-    pub fn mortar(rows: usize) -> Vec<Seg> {
-        let wall = body(rows);
-        let row_height = ROW_HEIGHT;
-        let brick = wall.width / PER_ROW as f64;
-        let mut lines: Vec<Seg> = (0..rows - 1)
-            .map(|i| {
-                let y = wall.y + row_height * (i as f64 + 1.0);
-                Seg {
-                    from: Point::new(wall.x, y),
-                    to: Point::new(wall.x + wall.width, y),
-                }
-            })
-            .collect();
-        for row in 0..rows {
-            let y1 = wall.y + row_height * row as f64;
-            let (offset, joints) = if row % 2 == 1 {
-                (brick / 2.0, PER_ROW)
-            } else {
-                (brick, PER_ROW - 1)
-            };
-            for j in 0..joints {
-                let x = wall.x + offset + brick * j as f64;
-                lines.push(Seg {
-                    from: Point::new(x, y1),
-                    to: Point::new(x, y1 + row_height),
-                });
-            }
+    const fn wall(rows: usize, per_row: usize, (w, h): (f64, f64), mortar_width: f64) -> Wall {
+        Wall {
+            rows,
+            per_row,
+            bricks: Size::new(w, h),
+            mortar_width,
         }
-        lines
+    }
+
+    /// A firewall element's.
+    pub const FULL: Wall = wall(4, 4, (56.0, 38.0), 1.5);
+    /// The one on a zone's top or bottom edge.
+    pub const LOW: Wall = wall(3, 4, (42.0, 19.0), 1.2);
+    /// The one on a zone's left or right edge: upright, its rows still level.
+    pub const UPRIGHT: Wall = wall(6, 2, (19.0, 42.0), 1.2);
+
+    impl Wall {
+        /// Its size with the margin.
+        pub const fn size(self) -> Size {
+            Size::new(self.bricks.width + 2.0, self.bricks.height + 2.0)
+        }
+
+        /// The wall itself.
+        pub const fn body(self) -> Rect {
+            Rect::new(1.0, 1.0, self.bricks.width, self.bricks.height)
+        }
+
+        /// The mortar between the bricks: the lines between rows, then the joints in each row.
+        /// Every other row starts with a half brick.
+        pub fn mortar(self) -> Vec<Seg> {
+            let wall = self.body();
+            let row_height = wall.height / self.rows as f64;
+            let brick = wall.width / self.per_row as f64;
+            let mut lines: Vec<Seg> = (1..self.rows)
+                .map(|i| {
+                    let y = wall.y + row_height * i as f64;
+                    Seg {
+                        from: Point::new(wall.x, y),
+                        to: Point::new(wall.right(), y),
+                    }
+                })
+                .collect();
+            for row in 0..self.rows {
+                let y1 = wall.y + row_height * row as f64;
+                let (offset, joints) = if row % 2 == 1 {
+                    (brick / 2.0, self.per_row)
+                } else {
+                    (brick, self.per_row - 1)
+                };
+                for j in 0..joints {
+                    let x = wall.x + offset + brick * j as f64;
+                    lines.push(Seg {
+                        from: Point::new(x, y1),
+                        to: Point::new(x, y1 + row_height),
+                    });
+                }
+            }
+            lines
+        }
     }
 }
 
@@ -502,14 +531,12 @@ impl PhysicalFigure {
             Self::User | Self::VirtualMachine | Self::LoadBalancer | Self::Icon => 40.0,
             Self::Server => server::WIDTH,
             Self::DatabaseCylinder | Self::StorageArray => 48.0,
-            Self::Firewall | Self::LowFirewall | Self::Gateway => 58.0,
+            Self::Firewall | Self::Gateway => 58.0,
+            Self::LowFirewall => return firewall::LOW.size(),
+            Self::UprightFirewall => return firewall::UPRIGHT.size(),
             Self::ContainerStack => container_stack::WIDTH,
         };
-        let height = match self {
-            Self::LowFirewall => firewall::body(firewall::LOW_ROWS).height + 2.0,
-            _ => FIGURE_HEIGHT,
-        };
-        Size::new(width, height)
+        Size::new(width, FIGURE_HEIGHT)
     }
 
     /// The part of the figure's height, from its top, where arrows meet its left and right

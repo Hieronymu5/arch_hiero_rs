@@ -7,9 +7,47 @@ use hiero_core::figures::PhysicalFigure;
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::{Look, LookElement, Shape};
 use hiero_core::model::{ConnectionId, ElementId};
+use hiero_core::routing::Side;
 
 use super::{DrawnArrow, entry_point, within};
 use crate::model::{Physical, PhysicalKind};
+
+/// Where an arrow crosses into a zone that has a firewall.
+pub(super) struct FirewallPoint {
+    pub arrow: ConnectionId,
+    pub at: Point,
+    /// Whether it's on the zone's left or right edge, so its firewall stands upright.
+    pub upright: bool,
+}
+
+impl FirewallPoint {
+    const fn figure(&self) -> PhysicalFigure {
+        if self.upright {
+            PhysicalFigure::UprightFirewall
+        } else {
+            PhysicalFigure::LowFirewall
+        }
+    }
+
+    /// The area of its firewall, centred on it.
+    pub fn rect(&self) -> Rect {
+        let size = self.figure().size();
+        Rect::new(
+            self.at.x - size.width / 2.0,
+            self.at.y - size.height / 2.0,
+            size.width,
+            size.height,
+        )
+    }
+}
+
+/// Whether `at`, on an edge of `rect`, is on its left or right one, and not at a corner.
+fn on_a_side(rect: Rect, at: Point) -> bool {
+    let near = |a: f64, b: f64| (a - b).abs() < 1e-3;
+    (near(at.x, rect.x) || near(at.x, rect.right()))
+        && !near(at.y, rect.y)
+        && !near(at.y, rect.bottom())
+}
 
 /// Where arrows cross into zones that have a firewall: each arrow from outside such a zone,
 /// including a line that points both ways, at the point it enters. A line from one such zone
@@ -18,7 +56,7 @@ pub(super) fn firewall_points(
     eng: &Engine<Physical>,
     layout: &[Laid<Physical>],
     arrows: &[DrawnArrow],
-) -> Vec<(ConnectionId, Point)> {
+) -> Vec<FirewallPoint> {
     let mut points = Vec::new();
     for zone in layout
         .iter()
@@ -33,32 +71,27 @@ pub(super) fn firewall_points(
                 _ => None,
             };
             let mut polyline = arrow.look.polyline();
-            let at = ends.and_then(|reversed| {
+            let entry = ends.and_then(|reversed| {
                 if reversed {
                     polyline.reverse();
                 }
                 match polyline.as_slice() {
-                    [outside, inside] => entry_point(zone.rect, *outside, *inside),
-                    _ => entry_into_polyline(&polyline, zone.rect).map(|e| e.point),
+                    [outside, inside] => entry_point(zone.rect, *outside, *inside)
+                        .map(|at| (at, on_a_side(zone.rect, at))),
+                    _ => entry_into_polyline(&polyline, zone.rect)
+                        .map(|e| (e.point, matches!(e.side, Side::Left | Side::Right))),
                 }
             });
-            if let Some(at) = at {
-                points.push((arrow.id.clone(), at));
+            if let Some((at, upright)) = entry {
+                points.push(FirewallPoint {
+                    arrow: arrow.id.clone(),
+                    at,
+                    upright,
+                });
             }
         }
     }
     points
-}
-
-/// The area of a zone's firewall, two bricks tall, centred on `at`.
-pub(super) fn firewall_rect(at: Point) -> Rect {
-    let size = PhysicalFigure::LowFirewall.size();
-    Rect::new(
-        at.x - size.width / 2.0,
-        at.y - size.height / 2.0,
-        size.width,
-        size.height,
-    )
 }
 
 /// The firewalls on the edges of zones that have one, where arrows come in
@@ -70,16 +103,21 @@ pub fn edge_firewalls(
     arrows: &[DrawnArrow],
 ) -> Vec<LookElement> {
     let fill = PhysicalKind::Firewall.fill().of(eng.colors()).to_owned();
-    let mut points: Vec<(ConnectionId, Point)> = Vec::new();
-    for (id, at) in firewall_points(eng, layout, arrows) {
-        if !points.iter().any(|(_, p)| p.distance(at) < 1.0) {
-            points.push((id, at));
+    let mut points: Vec<FirewallPoint> = Vec::new();
+    for point in firewall_points(eng, layout, arrows) {
+        if !points.iter().any(|p| p.at.distance(point.at) < 1.0) {
+            points.push(point);
         }
     }
     points
         .into_iter()
-        .map(|(id, at)| LookElement {
-            id: ElementId::from(format!("{id}-firewall-{}-{}", at.x.round(), at.y.round())),
+        .map(|p| LookElement {
+            id: ElementId::from(format!(
+                "{}-firewall-{}-{}",
+                p.arrow,
+                p.at.x.round(),
+                p.at.y.round()
+            )),
             parent_id: None,
             label: String::new(),
             description: None,
@@ -89,9 +127,9 @@ pub fn edge_firewalls(
                 border_color: Some(border_for(&fill)),
                 fill: Some(fill.clone()),
                 on_top: true,
-                ..Look::new(Shape::Physical(PhysicalFigure::LowFirewall))
+                ..Look::new(Shape::Physical(p.figure()))
             },
-            rect: firewall_rect(at),
+            rect: p.rect(),
         })
         .collect()
 }

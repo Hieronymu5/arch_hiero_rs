@@ -230,18 +230,32 @@ pub(super) fn component_figure(shape: Shape, agent: bool, group: bool) -> Vec<No
     }
 }
 
+/// A line in a figure.
+fn line(s: &figures::Seg) -> Node {
+    Node::line(
+        Point::new(round2(s.from.x), round2(s.from.y)),
+        Point::new(round2(s.to.x), round2(s.to.y)),
+        Paint::default(),
+    )
+}
+
+/// A firewall, its mortar in `detail`.
+fn brick_wall(wall: figures::firewall::Wall, detail: &str) -> Vec<Node> {
+    vec![
+        Node::rect(wall.body(), 0.0, Paint::default()),
+        Node::group(
+            None,
+            Paint::stroke(detail, wall.mortar_width),
+            wall.mortar().iter().map(line).collect(),
+        ),
+    ]
+}
+
 /// A physical diagram's figure in its own coordinates, with its details in `detail`.
 pub fn physical_figure(figure: PhysicalFigure, detail: &str) -> Vec<Node> {
     use figures::{
         container_stack, database, firewall, gateway, load_balancer, server, storage_array, user,
         virtual_machine,
-    };
-    let line = |s: &figures::Seg| {
-        Node::line(
-            Point::new(round2(s.from.x), round2(s.from.y)),
-            Point::new(round2(s.to.x), round2(s.to.y)),
-            Paint::default(),
-        )
     };
     let circle = |c: Point, radius: f64| Node::Circle {
         center: c,
@@ -264,21 +278,9 @@ pub fn physical_figure(figure: PhysicalFigure, detail: &str) -> Vec<Node> {
                 server::LINES.iter().map(line).collect(),
             ),
         ],
-        PhysicalFigure::Firewall | PhysicalFigure::LowFirewall => {
-            let rows = if figure == PhysicalFigure::Firewall {
-                firewall::ROWS
-            } else {
-                firewall::LOW_ROWS
-            };
-            vec![
-                Node::rect(firewall::body(rows), 0.0, Paint::default()),
-                Node::group(
-                    None,
-                    Paint::stroke(detail, firewall::MORTAR_WIDTH),
-                    firewall::mortar(rows).iter().map(line).collect(),
-                ),
-            ]
-        }
+        PhysicalFigure::Firewall => brick_wall(firewall::FULL, detail),
+        PhysicalFigure::LowFirewall => brick_wall(firewall::LOW, detail),
+        PhysicalFigure::UprightFirewall => brick_wall(firewall::UPRIGHT, detail),
         PhysicalFigure::LoadBalancer => {
             let mut dots = vec![circle(load_balancer::INPUT, load_balancer::DOT_RADIUS)];
             dots.extend(

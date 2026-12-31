@@ -33,7 +33,7 @@ use crate::zones::{holds_stack, is_overlay, is_stacked};
 mod firewalls;
 
 pub use firewalls::edge_firewalls;
-use firewalls::{firewall_points, firewall_rect};
+use firewalls::{FirewallPoint, firewall_points};
 
 /// How far under a figure's name an arrow at its bottom ends, so it almost touches it.
 const NAME_CLEARANCE: f64 = 2.0;
@@ -456,11 +456,7 @@ fn entry_point(rect: Rect, outside: Point, inside: Point) -> Option<Point> {
 fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [DrawnArrow]) {
     let points = firewall_points(eng, layout, arrows);
     for arrow in arrows.iter_mut() {
-        let on_line: Vec<Point> = points
-            .iter()
-            .filter(|(id, _)| *id == arrow.id)
-            .map(|(_, p)| *p)
-            .collect();
+        let on_line: Vec<&FirewallPoint> = points.iter().filter(|p| p.arrow == arrow.id).collect();
         let path = arrow.look.polyline();
         // One moved by hand stays where it was put.
         if arrow.look.label_position.is_some() {
@@ -469,10 +465,7 @@ fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [D
         let Some(tag) = arrow.look.tag.as_mut() else {
             continue;
         };
-        if !on_line
-            .iter()
-            .any(|p| firewall_rect(*p).overlaps(&tag.rect))
-        {
+        if !on_line.iter().any(|p| p.rect().overlaps(&tag.rect)) {
             continue;
         }
         if polyline_length(&path) == 0.0 {
@@ -480,7 +473,7 @@ fn clear_tags(eng: &Engine<Physical>, layout: &[Laid<Physical>], arrows: &mut [D
         }
         let mut stops: Vec<f64> = on_line
             .iter()
-            .map(|p| fraction_along_polyline(&path, *p))
+            .map(|p| fraction_along_polyline(&path, p.at))
             .collect();
         stops.extend([0.0, 1.0]);
         stops.sort_by(f64::total_cmp);

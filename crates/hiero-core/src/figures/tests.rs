@@ -113,11 +113,19 @@ fn cloud_edge_point_moves_left_and_right_ends_across_to_the_cloud() {
 #[test]
 fn firewall_mortar_has_staggered_joints() {
     // 3 row lines, then 3 + 4 + 3 + 4 joints.
-    assert_eq!(firewall::mortar(firewall::ROWS).len(), 3 + 14);
-    assert_eq!(firewall::body(firewall::ROWS).bottom(), FIGURE_HEIGHT - 1.0);
-    // A low one: 1 row line, then 3 + 4 joints, in a figure half as tall.
-    assert_eq!(firewall::mortar(firewall::LOW_ROWS).len(), 1 + 7);
-    assert_eq!(PhysicalFigure::LowFirewall.size().height, 21.0);
+    assert_eq!(firewall::FULL.mortar().len(), 3 + 14);
+    assert_eq!(firewall::FULL.body().bottom(), FIGURE_HEIGHT - 1.0);
+    // A zone's: 2 row lines, then 3 + 4 + 3 joints.
+    assert_eq!(firewall::LOW.mortar().len(), 2 + 10);
+    assert_eq!(PhysicalFigure::LowFirewall.size(), Size::new(44.0, 21.0));
+    // Upright, its rows are still level: 5 lines, then 1 + 2 joints, three times.
+    let mortar = firewall::UPRIGHT.mortar();
+    assert_eq!(mortar.iter().filter(|s| s.from.y == s.to.y).count(), 5);
+    assert_eq!(mortar.len(), 5 + 9);
+    assert_eq!(
+        PhysicalFigure::UprightFirewall.size(),
+        Size::new(21.0, 44.0)
+    );
 }
 
 #[test]

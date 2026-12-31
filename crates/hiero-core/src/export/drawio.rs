@@ -486,7 +486,8 @@ fn physical_stencil(figure: PhysicalFigure, detail: Option<&str>) -> &'static st
         PhysicalFigure::Server => pick(SERVER_STENCIL_BLACK, SERVER_STENCIL_WHITE),
         PhysicalFigure::DatabaseCylinder => PHYSICAL_DATABASE_STENCIL,
         PhysicalFigure::Firewall => pick(FIREWALL_STENCIL_BLACK, FIREWALL_STENCIL_WHITE),
-        PhysicalFigure::LowFirewall => pick(LOW_FIREWALL_STENCIL_BLACK, LOW_FIREWALL_STENCIL_WHITE),
+        PhysicalFigure::LowFirewall => walls::low_firewall(white),
+        PhysicalFigure::UprightFirewall => walls::upright_firewall(white),
         PhysicalFigure::LoadBalancer => {
             pick(LOAD_BALANCER_STENCIL_BLACK, LOAD_BALANCER_STENCIL_WHITE)
         }
@@ -725,6 +726,7 @@ pub fn diagram_to_drawio(
 
 mod cells;
 mod legend;
+mod walls;
 
 use cells::{Page, arrow_cells, element_cell};
 

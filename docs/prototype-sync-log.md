@@ -78,3 +78,4 @@ On 2026-12-31: `225d802` (overlay zones filled at 30% opacity, and "Overlay" for
 On 2026-12-31: `bbf20ed` (Overlay toggle in the toolbar for zones outside a network): `ElementFormatting::overlay`, `Format::Overlay`, `overlay_icon`.
 On 2026-12-31: `ea641c9` (overlays are picked anywhere in them, not only by their border and name): the physical `is_at` is gone. Figures are still picked before zones here.
 On 2026-12-31: `464cca9` (firewalls on overlays' edges, going by what has its middle inside): `within` in the physical `scene.rs`. Last synced Angular commit: `464cca9`.
+On 2026-12-31: `3c2a649` (smaller zone firewalls, upright on a zone's left and right edges): `firewall::{Wall,LOW,UPRIGHT}`, `PhysicalFigure::UprightFirewall`, `FirewallPoint`, `export/drawio/walls.rs`. Last synced Angular commit: `3c2a649`.
