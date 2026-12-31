@@ -20,7 +20,7 @@ use hiero_core::look::{
 use hiero_core::model::{ConnectionId, ElementId};
 use hiero_core::name_align::NameAlign;
 use hiero_core::routing::{Route, Side, route_connections};
-use hiero_core::scene::{Scene, placed_texts};
+use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};
 
 use crate::icons::Icon;
@@ -202,33 +202,6 @@ pub fn selection_box(eng: &Engine<Physical>, element: &Laid<Physical>) -> Rect {
 
 /// How opaque an overlay's fill is, so what's under it shows through.
 const OVERLAY_FILL_OPACITY: f64 = 0.3;
-
-/// How far either side of an overlay's border it can be picked.
-const OVERLAY_EDGE: f64 = 5.0;
-
-/// Whether `p` is on `element`, to pick it with the pointer: in the box it's selected in, or for
-/// an overlay, on its border or its name, so what's under it can be picked through it.
-pub fn is_at(eng: &Engine<Physical>, element: &Laid<Physical>, p: Point) -> bool {
-    if !is_overlay(&element.el) {
-        return selection_box(eng, element).contains_point(p);
-    }
-    let rect = element.rect;
-    if !rect.expand(OVERLAY_EDGE).contains_point(p) {
-        return false;
-    }
-    if !rect.expand(-OVERLAY_EDGE).contains_point(p) {
-        return true;
-    }
-    let drawn = draw_element(
-        &look_of(eng, element),
-        eng.measure(),
-        &base_colors(eng),
-        eng.line_weight(),
-    );
-    placed_texts(&drawn)
-        .iter()
-        .any(|text| text.rect(eng.measure()).contains_point(p))
-}
 
 /// An arrow as it's drawn.
 #[derive(Debug, Clone)]
@@ -441,16 +414,20 @@ fn point_along_polyline_exact(points: &[Point], fraction: f64) -> Point {
     points.last().copied().unwrap_or_default()
 }
 
-/// Whether `id` is `zone` or inside it.
-fn within(eng: &Engine<Physical>, id: &ElementId, zone: &ElementId) -> bool {
+/// Whether `id` is `zone` or inside it. An overlay holds nothing, so what's inside it is what
+/// has its middle there.
+fn within(eng: &Engine<Physical>, id: &ElementId, zone: &Laid<Physical>) -> bool {
     let mut current = Some(id);
     while let Some(id) = current {
-        if id == zone {
+        if id == zone.id() {
             return true;
         }
         current = eng.element(id).and_then(|e| e.parent_id.as_ref());
     }
-    false
+    is_overlay(&zone.el)
+        && eng
+            .laid(id)
+            .is_some_and(|e| zone.rect.contains_point(meet_rect(eng, e).center()))
 }
 
 /// Where the line from `outside` to `inside` enters `rect`.

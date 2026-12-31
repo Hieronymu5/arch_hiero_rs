@@ -23,7 +23,7 @@ use crate::model::{
     PhysicalArrow, PhysicalKind, ServerType, ZoneColor,
 };
 use crate::rules::{add_icon, info};
-use crate::scene::{drawn_arrows, is_at, scene_of, selection_box, zone_name_position};
+use crate::scene::{drawn_arrows, scene_of, selection_box, zone_name_position};
 use crate::zones::{is_stacked, reorder_zone, stack_holder_of, zone_order};
 
 /// Reads an instance count: empty is one; otherwise a whole number from 1 to 9999.
@@ -190,6 +190,7 @@ impl DiagramView for Physical {
                 .collect();
             let current = props.zone_color.map_or(blue, ZoneColor::info);
             formatting.color = Some((current.label.to_owned(), choices));
+            formatting.overlay = kind.has_overlay().then_some(props.overlay);
             formatting.order = zone_order(eng, element.id()).map(|order| OrderChoices {
                 backward: order.backward,
                 forward: order.forward,
@@ -214,6 +215,9 @@ impl DiagramView for Physical {
                     Some(*ZoneColor::ALL.iter().find(|c| c.info().label == value)?)
                 };
             }
+            Format::Overlay(on) if kind.has_overlay() && !is_stacked(eng, &element.el) => {
+                props.overlay = *on;
+            }
             Format::Align(align) if kind.has_name_format() => {
                 props.name_align = match align {
                     TextAlign::Left => None,
@@ -235,10 +239,6 @@ impl DiagramView for Physical {
 
     fn reorder(eng: &mut Engine<Self>, id: &ElementId, order: LayerOrder) {
         reorder_zone(eng, id, order == LayerOrder::Forward);
-    }
-
-    fn is_at(eng: &Engine<Self>, element: &Laid<Self>, p: Point) -> bool {
-        is_at(eng, element, p)
     }
 
     fn palette_packs(eng: &Engine<Self>) -> Vec<PalettePack> {

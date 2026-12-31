@@ -111,6 +111,8 @@ pub struct ElementFormatting {
     /// Whether an ArchiMate element is drawn as its symbol, for one that can be, and its
     /// kind's corner symbol, for the button.
     pub symbol: Option<(bool, ArchimateIcon)>,
+    /// Whether it's an overlay, for one that can be, such as a physical zone outside a network.
+    pub overlay: Option<bool>,
     /// Which ways it can go in the order it's drawn in, such as a physical zone's.
     pub order: Option<OrderChoices>,
 }
@@ -173,6 +175,7 @@ impl Formatting {
             && self.element.font_size.is_none()
             && self.element.color.is_none()
             && self.element.symbol.is_none()
+            && self.element.overlay.is_none()
             && self.element.order.is_none()
             && self.routing.is_none()
             && self.arrow.is_empty()
@@ -188,6 +191,8 @@ pub enum Format {
     Color(String),
     /// Drawn as its symbol, or as a box.
     Symbol(bool),
+    /// Made an overlay, or solid.
+    Overlay(bool),
     /// Drawn over the next one, or under the one before.
     Order(LayerOrder),
     Routing(Routing),

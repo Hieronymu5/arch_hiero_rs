@@ -55,8 +55,9 @@ in that corner starts beside it, 40 px in.
 opacity (`fill-opacity` in SVG, `fillOpacity` in draw.io), its border, name, and icon staying solid,
 so it can go round other zones. It holds nothing: what's
 dropped in it goes in the zone under it, or on the canvas, and ticking it lets go of what the zone
-held. It's picked by its border (5 px either side) or its name, and what's under it through it. In a
-network, a zone fills its part whether or not it's ticked.
+held. It's picked anywhere in it, as any zone, the topmost zone first and figures before zones. The
+toolbar has an *Overlay* toggle too, for a zone outside a network. In a network, a zone fills its
+part whether or not it's ticked.
 
 **Layer order:** *Send backward* and *Bring forward*, in the toolbar and in the properties, change a
 zone outside a network with the one drawn before or after it, among those outside networks. It's
@@ -130,7 +131,8 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
 10. **Zone firewalls:** a zone with **Firewall** ticked shows a firewall figure on its edge where
     each arrow from outside the zone enters it, centred on the line and drawn over it. It's two
     bricks tall, half a Firewall element's height, and has no name. An arrow drawn both ways
-    counts as coming in. Arrows within the zone or going out don't get one. These firewalls
+    counts as coming in. Arrows within the zone or going out don't get one. An overlay
+    holds nothing, so what has its middle inside it counts as within it. These firewalls
     aren't elements: they can't be selected or moved, and follow the arrows. They're in the SVG
     and draw.io exports too. (Not in the prototype.)
 
@@ -144,7 +146,7 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
 | Database type | database | Select: (Database (DB)) / the table above |
 | Node count | database | As instance count |
 | Color | zone outside a network | Select: (Blue) / Red / Yellow / Green |
-| Overlay | zone outside a network | Checkbox |
+| Overlay | zone outside a network | Checkbox, and a toggle in the toolbar |
 | Layer order | zone outside a network | Buttons: Send backward, Bring forward, each off when there's none to pass |
 | Font size | zone | Select; any whole size from 8 to 48 in a file. Unset means 14 |
 | Vertical position | zone | Select: (Default) / Top / Bottom. Unset means the bottom in a network, or else the top |

@@ -35,7 +35,9 @@ impl<T: DiagramView> Editor<T> {
         } else {
             BTreeSet::new()
         };
-        let hit = |e: &&Laid<T>| !hidden.contains(&e.el.id) && T::is_at(&self.eng, e, p);
+        let hit = |e: &&Laid<T>| {
+            !hidden.contains(&e.el.id) && T::drawn_rect(&self.eng, e).contains_point(p)
+        };
         layout
             .iter()
             .rev()

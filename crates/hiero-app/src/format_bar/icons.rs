@@ -126,6 +126,33 @@ pub(super) fn order_icon(
     );
 }
 
+/// A rounded box cut from corner to corner, its upper left half lightly filled.
+pub(super) fn overlay_icon(painter: &egui::Painter, center: egui::Pos2, color: Color32) {
+    let scale = ICON / 20.0;
+    let at = |x: f32, y: f32| center + egui::vec2(x - 10.0, y - 10.0) * scale;
+    let half = [
+        (3.7, 16.3),
+        (3.0, 14.5),
+        (3.0, 5.5),
+        (3.7, 3.7),
+        (5.5, 3.0),
+        (14.5, 3.0),
+        (16.3, 3.7),
+    ];
+    painter.add(egui::Shape::convex_polygon(
+        half.map(|(x, y)| at(x, y)).to_vec(),
+        color.gamma_multiply(0.25),
+        egui::Stroke::NONE,
+    ));
+    painter.rect_stroke(
+        egui::Rect::from_two_pos(at(3.0, 3.0), at(17.0, 17.0)),
+        2.5 * scale,
+        egui::Stroke::new(1.6 * scale, color),
+        egui::StrokeKind::Middle,
+    );
+    lines(painter, center, color, &[&[(3.7, 16.3), (16.3, 3.7)]]);
+}
+
 /// An arrow drawn straight, elbowed, or curved, up to the right.
 pub(super) fn routing_icon(
     painter: &egui::Painter,

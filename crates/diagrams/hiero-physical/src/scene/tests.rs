@@ -411,3 +411,26 @@ fn an_overlay_is_filled_see_through_with_a_solid_border() {
     let drawio = to_drawio(&e, "Infra", None);
     assert!(drawio.contains("fillColor=#dae8fc") && drawio.contains("fillOpacity=30"));
 }
+
+#[test]
+fn an_overlays_firewall_is_where_arrows_come_in_from_outside_it() {
+    let elements = serde_json::json!([
+        { "id": "u1", "kind": "user", "label": "Outside", "x": 40, "y": 120 },
+        { "id": "ov", "kind": "zone", "label": "VPC", "overlay": true, "firewall": true,
+          "x": 240, "y": 60, "width": 360, "height": 200 },
+        { "id": "s1", "kind": "server", "label": "Web", "x": 300, "y": 120 },
+        { "id": "s2", "kind": "server", "label": "App", "x": 460, "y": 120 },
+    ]);
+    let mut e = Engine::<Physical>::new(
+        serde_json::from_value(elements).unwrap(),
+        vec![],
+        PhysicalColors::default(),
+    )
+    .with_measure(&ESTIMATE);
+    let incoming = e.add_connection(&"u1".into(), &"s1".into()).unwrap();
+    e.add_connection(&"s1".into(), &"s2".into()).unwrap();
+    let walls = edge_firewalls(&e, e.layout(), &drawn_arrows(&e, e.layout()));
+    assert_eq!(walls.len(), 1);
+    assert!(walls[0].id.to_string().starts_with(&incoming.to_string()));
+    assert!((walls[0].rect.center().x - 240.0).abs() < 1e-6);
+}

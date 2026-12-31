@@ -24,10 +24,9 @@ pub(super) fn firewall_points(
         .iter()
         .filter(|z| z.el.kind.has_firewall() && z.el.props.firewall)
     {
-        let zone_id = &zone.el.id;
         for arrow in arrows {
-            let source_in = within(eng, &arrow.source_id, zone_id);
-            let target_in = within(eng, &arrow.target_id, zone_id);
+            let source_in = within(eng, &arrow.source_id, zone);
+            let target_in = within(eng, &arrow.target_id, zone);
             let ends = match (source_in, target_in) {
                 (false, true) => Some(false),
                 (true, false) if arrow.reverse.is_some() => Some(true),

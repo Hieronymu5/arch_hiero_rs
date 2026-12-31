@@ -86,7 +86,7 @@ impl<T: DiagramView> Editor<T> {
     /// The element under a world point: figures and boxes over the containers they're in.
     pub(in crate::editor) fn element_at(eng: &Engine<T>, p: Point) -> Option<&Laid<T>> {
         let layout = eng.layout();
-        let hit = |e: &&Laid<T>| T::is_at(eng, e, p);
+        let hit = |e: &&Laid<T>| T::drawn_rect(eng, e).contains_point(p);
         layout
             .iter()
             .rev()

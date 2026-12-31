@@ -185,12 +185,6 @@ pub trait DiagramView: DiagramType {
         element.rect
     }
 
-    /// Whether the pointer at `p` is on an element, to pick it: in the area it's drawn in,
-    /// unless some of that can be picked through, such as inside a physical diagram's overlay.
-    fn is_at(eng: &Engine<Self>, element: &Laid<Self>, p: Point) -> bool {
-        Self::drawn_rect(eng, element).contains_point(p)
-    }
-
     /// Where the mark that says an element opens a diagram goes: its top-left corner. It's
     /// usually just inside the element's top-right corner.
     fn link_mark_at(_eng: &Engine<Self>, element: &Laid<Self>) -> Point {

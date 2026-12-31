@@ -189,18 +189,18 @@ fn option_and_an_arrow_key_go_to_the_closest_element_that_way() {
 }
 
 #[test]
-fn an_overlay_is_picked_by_its_border_or_name_and_what_is_under_it_through_it() {
+fn an_overlay_is_picked_anywhere_in_it_when_its_on_top() {
     let mut w = Window::with(serde_json::json!([
         { "id": "z1", "kind": "zone", "label": "Back", "x": 40, "y": 40, "width": 400, "height": 300 },
         { "id": "z2", "kind": "zone", "label": "VPC", "overlay": true,
           "x": 100, "y": 100, "width": 400, "height": 300 },
     ]));
     for (x, y, picked) in [
-        (300.0, 250.0, Some("z1")),
-        (300.0, 397.0, Some("z2")),
-        (117.0, 114.0, Some("z2")),
-        // Inside only the overlay, there's nothing.
-        (470.0, 370.0, None),
+        (60.0, 200.0, Some("z1")),
+        // Over both, the one on top.
+        (300.0, 250.0, Some("z2")),
+        (470.0, 370.0, Some("z2")),
+        (600.0, 500.0, None),
     ] {
         w.click(w.at(x, y), egui::Modifiers::NONE);
         assert_eq!(w.selection(), Vec::from_iter(picked), "at {x}, {y}");
@@ -223,4 +223,23 @@ fn the_toolbar_sends_a_zone_backward_and_brings_it_forward() {
     assert_eq!(first(&w), "z2");
     w.editor.apply_format(&Format::Order(LayerOrder::Forward));
     assert_eq!(first(&w), "z1");
+}
+
+#[test]
+fn the_toolbar_makes_a_zone_outside_a_network_an_overlay() {
+    use hiero_editor::DiagramEditor as _;
+    let mut w = Window::with(serde_json::json!([
+        { "id": "z1", "kind": "zone", "label": "VPC", "x": 40, "y": 40 },
+        { "id": "n1", "kind": "network", "label": "LAN", "x": 40, "y": 400 },
+        { "id": "z2", "kind": "zone", "label": "App", "parentId": "n1", "x": 40, "y": 440 },
+    ]));
+    let offered = |w: &Window| w.editor.formatting().element.overlay;
+    w.editor.eng.select(&"z2".into());
+    assert_eq!(offered(&w), None);
+    w.editor.eng.select(&"z1".into());
+    assert_eq!(offered(&w), Some(false));
+    for on in [true, false] {
+        w.editor.apply_format(&Format::Overlay(on));
+        assert_eq!(offered(&w), Some(on));
+    }
 }

@@ -20,7 +20,9 @@ mod look;
 mod schemes;
 
 use arrows::{ARROW_MENU_WIDTH, PAYLOAD_WIDTH, arrow_menu, payload_menu};
-use icons::{align_icon, lines, order_icon, routing_icon, symbol_icon, vertical_align_icon};
+use icons::{
+    align_icon, lines, order_icon, overlay_icon, routing_icon, symbol_icon, vertical_align_icon,
+};
 pub use look::{DiagramLook, Restyle, entity_attributes_button, look_width, show_look};
 pub use schemes::scheme_picker;
 
@@ -77,6 +79,7 @@ pub fn width(ui: &Ui, formatting: &Formatting) -> f32 {
             .map(|(size, _)| font_size_width(ui, *size)),
         element.color.as_ref().map(|_| COLOR_WIDTH),
         element.symbol.map(|_| BUTTON.x),
+        element.overlay.map(|_| BUTTON.x),
         element.order.map(|_| 2.0 * BUTTON.x + GAP),
         formatting.arrow.bidirectional.map(|_| BUTTON.x),
         formatting.arrow.payload.map(|_| PAYLOAD_WIDTH),
@@ -206,6 +209,13 @@ pub fn show(ui: &mut Ui, editor: &mut dyn DiagramEditor, formatting: &Formatting
         );
         if button.on_hover_text("Display as symbol").clicked() {
             used = Some(Format::Symbol(!on));
+        }
+        ui.add_space(GROUP_GAP);
+    }
+    if let Some(on) = element.overlay {
+        let button = quiet_button(ui, BUTTON, "Overlay", true, Some(on), overlay_icon);
+        if button.on_hover_text("Overlay").clicked() {
+            used = Some(Format::Overlay(!on));
         }
         ui.add_space(GROUP_GAP);
     }

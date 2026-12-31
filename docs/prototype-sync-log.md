@@ -75,3 +75,6 @@ On 2026-12-30, from the prototype's uncommitted changes on `4c12d21` (physical o
 On 2026-12-31: `26bc783` (breaks cyclical imports, adds a cycle check): only moves code there, so no port.
 On 2026-12-31: `0d65147` (physical overlay zones, layer order, 10 px zone sizes): the changes ported on 2026-12-30 before they were committed; compared, with no difference to port.
 On 2026-12-31: `225d802` (overlay zones filled at 30% opacity, and "Overlay" for the checkbox): `fill_opacity` on `Paint` and `Look`, `OVERLAY_FILL_OPACITY`. Last synced Angular commit: `225d802`.
+On 2026-12-31: `bbf20ed` (Overlay toggle in the toolbar for zones outside a network): `ElementFormatting::overlay`, `Format::Overlay`, `overlay_icon`.
+On 2026-12-31: `ea641c9` (overlays are picked anywhere in them, not only by their border and name): the physical `is_at` is gone. Figures are still picked before zones here.
+On 2026-12-31: `464cca9` (firewalls on overlays' edges, going by what has its middle inside): `within` in the physical `scene.rs`. Last synced Angular commit: `464cca9`.
