@@ -393,7 +393,7 @@ fn a_zones_name_goes_where_it_says() {
 }
 
 #[test]
-fn an_overlay_is_drawn_as_only_its_border() {
+fn an_overlay_is_filled_see_through_with_a_solid_border() {
     let elements = serde_json::json!([
         { "id": "z", "kind": "zone", "label": "VPC", "overlay": true, "x": 40, "y": 40 },
     ]);
@@ -404,6 +404,10 @@ fn an_overlay_is_drawn_as_only_its_border() {
     )
     .with_measure(&ESTIMATE);
     let svg = scene_to_svg("Infra", &scene(&e));
-    assert!(svg.contains(r##"fill="none" stroke="#2d5f9e""##), "{svg}");
-    assert!(to_drawio(&e, "Infra", None).contains("fillColor=none"));
+    assert!(
+        svg.contains(r##"fill="#dae8fc" fill-opacity="0.3" stroke="#2d5f9e""##),
+        "{svg}"
+    );
+    let drawio = to_drawio(&e, "Infra", None);
+    assert!(drawio.contains("fillColor=#dae8fc") && drawio.contains("fillOpacity=30"));
 }

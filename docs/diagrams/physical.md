@@ -51,8 +51,9 @@ An element keeps its icon whichever packs the diagram has. The 829 icons are in 
 **Icons in regions:** a network's or zone's icon is 24×24 in its top-left corner (8, 6), and a name
 in that corner starts beside it, 40 px in.
 
-**Overlays:** a zone outside a network with *Overlay (border only)* ticked is only its dashed border,
-its name, and its icon, with no fill, so it can go round other zones. It holds nothing: what's
+**Overlays:** a zone outside a network with *Overlay* ticked has its color's fill at 30%
+opacity (`fill-opacity` in SVG, `fillOpacity` in draw.io), its border, name, and icon staying solid,
+so it can go round other zones. It holds nothing: what's
 dropped in it goes in the zone under it, or on the canvas, and ticking it lets go of what the zone
 held. It's picked by its border (5 px either side) or its name, and what's under it through it. In a
 network, a zone fills its part whether or not it's ticked.
@@ -143,7 +144,7 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
 | Database type | database | Select: (Database (DB)) / the table above |
 | Node count | database | As instance count |
 | Color | zone outside a network | Select: (Blue) / Red / Yellow / Green |
-| Overlay (border only) | zone outside a network | Checkbox |
+| Overlay | zone outside a network | Checkbox |
 | Layer order | zone outside a network | Buttons: Send backward, Bring forward, each off when there's none to pass |
 | Font size | zone | Select; any whole size from 8 to 48 in a file. Unset means 14 |
 | Vertical position | zone | Select: (Default) / Top / Bottom. Unset means the bottom in a network, or else the top |

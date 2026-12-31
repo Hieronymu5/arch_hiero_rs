@@ -90,7 +90,7 @@ pub(super) fn file_fields(kind: PhysicalKind) -> &'static [Field] {
                         },
                     ),
                     Field::new("firewall", FieldRule::True).noted("each arrow from outside the zone shows a firewall where it crosses the zone's edge").unset("none"),
-                    Field::new("overlay", FieldRule::True).noted("only its border is drawn, over other zones, and what's inside it isn't in it, so it holds nothing").unset("a filled zone"),
+                    Field::new("overlay", FieldRule::True).noted("its fill is see-through, 30% opaque, to go over other zones, and what's inside it isn't in it, so it holds nothing").unset("a solid zone"),
                     CORNER_ICON,
                     Field::new(
                         "fontSize",

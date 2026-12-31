@@ -353,9 +353,14 @@ impl Ctx<'_> {
 
     fn fill_of(&mut self, paint: &Paint) -> Color32 {
         let tone = paint.tone.unwrap_or_default();
-        match paint.fill.as_deref() {
+        let fill = match paint.fill.as_deref() {
             Some(hex) => self.shade(hex, tone),
             None => self.tone(Color32::BLACK),
+        };
+        #[expect(clippy::cast_possible_truncation, reason = "an opacity")]
+        match paint.fill_opacity {
+            Some(opacity) => fill.gamma_multiply(opacity.clamp(0.0, 1.0) as f32),
+            None => fill,
         }
     }
 

@@ -6,7 +6,7 @@ use hiero_core::model::ElementId;
 use super::PEngine;
 use crate::model::Physical;
 
-/// Whether `zone` is an overlay: outside a network, only a border, which holds nothing. One put
+/// Whether `zone` is an overlay: outside a network, see-through, and holding nothing. One put
 /// in a network fills its part of it as any other, until it's taken out.
 pub fn is_overlay(zone: &El<Physical>) -> bool {
     zone.kind.has_overlay() && zone.props.overlay && zone.parent_id.is_none()

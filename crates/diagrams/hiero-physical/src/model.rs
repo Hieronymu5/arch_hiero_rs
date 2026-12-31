@@ -196,7 +196,7 @@ pub struct PhysicalProps {
     /// A zone behind a firewall: each arrow into it from outside shows one on its edge.
     #[serde(default, skip_serializing_if = "is_false")]
     pub firewall: bool,
-    /// A zone outside a network drawn as only its border, which can lie over other zones: what's
+    /// A zone outside a network with a see-through fill, which can lie over other zones: what's
     /// put inside it isn't in it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub overlay: bool,

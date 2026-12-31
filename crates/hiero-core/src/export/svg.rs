@@ -19,6 +19,9 @@ fn paint_attrs(out: &mut String, paint: &Paint) {
     if let Some(fill) = &paint.fill {
         let _ = write!(out, r#" fill="{fill}""#);
     }
+    if let Some(opacity) = paint.fill_opacity {
+        let _ = write!(out, r#" fill-opacity="{}""#, n(opacity));
+    }
     if let Some(stroke) = &paint.stroke {
         let _ = write!(out, r#" stroke="{stroke}""#);
     }

@@ -135,9 +135,9 @@ impl DiagramType for Physical {
         })
     }
 
-    /// An overlay is only a border, over what's under it.
+    /// An overlay is see-through, over what's under it.
     fn takes_nothing(container: &El<Physical>) -> Option<&'static str> {
-        zones::is_overlay(container).then_some("it's an overlay, only a border over other zones")
+        zones::is_overlay(container).then_some("it's an overlay, which only lies over other zones")
     }
 
     /// Networks and zones are sized in half grid steps, as figures are moved, so they line up.

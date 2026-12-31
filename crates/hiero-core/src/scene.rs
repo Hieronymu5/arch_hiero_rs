@@ -23,6 +23,9 @@ pub enum Tone {
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Paint {
     pub fill: Option<String>,
+    /// How opaque a shape's fill is, from 0 to 1, its stroke staying solid, such as a physical
+    /// overlay's. Unset inherits, and means opaque at the top.
+    pub fill_opacity: Option<f64>,
     pub stroke: Option<String>,
     pub stroke_width: Option<f64>,
     /// Dash and gap lengths, such as `(8, 4)`.
@@ -64,6 +67,12 @@ impl Paint {
         self
     }
 
+    /// This paint, its fill `opacity` opaque.
+    pub fn fill_opacity(mut self, opacity: Option<f64>) -> Self {
+        self.fill_opacity = opacity;
+        self
+    }
+
     /// This paint, recoloured on the dark canvas as `tone`.
     pub fn toned(mut self, tone: Tone) -> Self {
         self.tone = Some(tone);
@@ -74,6 +83,7 @@ impl Paint {
     pub fn over(&self, parent: &Paint) -> Paint {
         Paint {
             fill: self.fill.clone().or_else(|| parent.fill.clone()),
+            fill_opacity: self.fill_opacity.or(parent.fill_opacity),
             stroke: self.stroke.clone().or_else(|| parent.stroke.clone()),
             stroke_width: self.stroke_width.or(parent.stroke_width),
             dash: self.dash.or(parent.dash),

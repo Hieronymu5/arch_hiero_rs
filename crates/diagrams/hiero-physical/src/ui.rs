@@ -136,7 +136,7 @@ fn standalone_zone_fields(
     element: &Laid<Physical>,
     with: &mut hiero_core::engine::El<Physical>,
 ) -> bool {
-    let changed = checkbox(ui, &mut with.props.overlay, "Overlay (border only)").changed();
+    let changed = checkbox(ui, &mut with.props.overlay, "Overlay").changed();
     let Some(order) = zone_order(cx.eng, element.id()) else {
         return changed;
     };

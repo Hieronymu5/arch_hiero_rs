@@ -199,6 +199,9 @@ fn container_cell(page: &Page, e: &LookElement) -> String {
     style = style
         .set("fillColor", look.fill.as_deref().unwrap_or(&colors.domains))
         .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT));
+    if let Some(opacity) = look.fill_opacity {
+        style = style.num("fillOpacity", round2(opacity * 100.0));
+    }
     // A name in a corner, such as a network's or a zone's, as in the editor.
     if matches!(look.name_at, NameAt::TopLeft | NameAt::BottomLeft) {
         // Beside an icon in the same corner.

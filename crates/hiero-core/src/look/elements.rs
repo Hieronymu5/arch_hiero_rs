@@ -166,6 +166,7 @@ fn draw_container(
             border.clone(),
             look.stroke_width.unwrap_or(weight.width()),
         )
+        .fill_opacity(look.fill_opacity)
         .dashed(look.dashed.then_some((8.0, 4.0))),
     )];
     nodes.extend(colored(text, look.text_color.as_ref()));

@@ -184,6 +184,9 @@ pub struct Look {
     pub on_top: bool,
     /// Its fill. Unset means white, or the domain colour for a container.
     pub fill: Option<String>,
+    /// How opaque a container's fill is, from 0 to 1, its border and text staying solid. Unset
+    /// means opaque.
+    pub fill_opacity: Option<f64>,
     /// The colour of its text. Unset means the usual dark text.
     pub text_color: Option<String>,
     /// The colour of text inside a physical figure, such as a database's "PSQL", and of its
@@ -221,6 +224,7 @@ impl Look {
             name_band: None,
             on_top: false,
             fill: None,
+            fill_opacity: None,
             text_color: None,
             detail_color: None,
             figure_text: None,

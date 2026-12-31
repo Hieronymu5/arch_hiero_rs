@@ -97,14 +97,8 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
             // A zone on its own: a rounded box with a dashed border, named top-left unless
             // it says otherwise.
             Look {
-                fill: Some(
-                    if is_overlay(&element.el) {
-                        "none"
-                    } else {
-                        zone.fill
-                    }
-                    .into(),
-                ),
+                fill: Some(zone.fill.into()),
+                fill_opacity: is_overlay(&element.el).then_some(OVERLAY_FILL_OPACITY),
                 text_color: Some(zone.border.into()),
                 border_color: Some(zone.border.into()),
                 dashed: true,
@@ -205,6 +199,9 @@ pub fn selection_box(eng: &Engine<Physical>, element: &Laid<Physical>) -> Rect {
         None => element.rect,
     }
 }
+
+/// How opaque an overlay's fill is, so what's under it shows through.
+const OVERLAY_FILL_OPACITY: f64 = 0.3;
 
 /// How far either side of an overlay's border it can be picked.
 const OVERLAY_EDGE: f64 = 5.0;
