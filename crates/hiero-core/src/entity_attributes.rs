@@ -6,18 +6,19 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::export::svg::escape_xml;
-use crate::file_check::{Fields, chars, must_be};
-use crate::geometry::{Point, Rect, Size, fmt_num, round2};
-use crate::look::{
-    DESCRIPTION_GAP, LookElement, NAME, PADDING_X, box_text_height, description_style, text_lines,
+use crate::draw_style::{
+    DESCRIPTION, DESCRIPTION_GAP, ElementView, NAME, PADDING_X, box_text_height, description_style,
+    text_lines,
 };
+use crate::drawio_xml::escape_xml;
+use crate::field_rules::{Fields, chars, must_be};
+use crate::geometry::{Point, Rect, Size, fmt_num, round2};
 use crate::name_size::on_grid;
 use crate::scene::{Anchor, Node, Paint};
 use crate::text::{EstimateText, MeasureText, TextStyle, Weight, wrap_text};
 
 /// The diagram field that shows entities' attributes, left out when they're hidden.
-pub const SHOW_ENTITY_ATTRIBUTES: &str = "showEntityAttributes";
+pub const SHOW_ENTITY_ATTRIBUTES: &str = crate::model::ENTITY_ATTRIBUTES_FIELD;
 /// The most characters an attribute's name can have.
 pub const NAME_MAX: usize = 80;
 /// The most characters an attribute's type can have.
@@ -315,7 +316,7 @@ fn fitted(text: &str, width: f64, size: f64, weight: Weight, measure: &dyn Measu
 /// the left and its type in a column, the name bold when it's required and the whole row lighter
 /// when it isn't, each cut short with "…" when it doesn't fit.
 pub fn draw_rows(
-    element: &LookElement,
+    element: &ElementView<'_>,
     attributes: &[EntityAttribute],
     border: &str,
     measure: &dyn MeasureText,
@@ -325,9 +326,9 @@ pub fn draw_rows(
     let center_x = x + width / 2.0;
     let inner = width - PADDING_X * 2.0;
     let name_style = look.name_size.map_or(NAME, name_style);
-    let name = wrap_text(&element.label, inner, name_style, measure);
+    let name = wrap_text(element.label, inner, name_style, measure);
     let description_style = description_style(look.description_size);
-    let description = match element.description.as_deref().map(str::trim) {
+    let description = match element.description.map(str::trim) {
         Some(d) if !d.is_empty() => wrap_text(d, inner, description_style, measure),
         _ => Vec::new(),
     };
@@ -408,24 +409,21 @@ pub fn draw_rows(
 /// A box showing `attributes` as draw.io's HTML: its name and description centred over a line,
 /// then a row for each, its name bold when it's required and lighter when it isn't, and any types
 /// in a column.
-pub fn drawio_html(element: &LookElement, attributes: &[EntityAttribute], border: &str) -> String {
+pub fn drawio_html(
+    element: &ElementView<'_>,
+    attributes: &[EntityAttribute],
+    border: &str,
+) -> String {
     let look = &element.look;
-    let name = format!("<b>{}</b>", escape_xml(&element.label));
-    let description = element
-        .description
-        .as_deref()
-        .map(str::trim)
-        .unwrap_or_default();
+    let name = format!("<b>{}</b>", escape_xml(element.label));
+    let description = element.description.map(str::trim).unwrap_or_default();
     let header = if description.is_empty() {
         name
     } else {
         let lines: Vec<String> = description.lines().map(escape_xml).collect();
         format!(
             r#"{name}<br><span style="font-size: {}px; font-weight: normal">{}</span>"#,
-            fmt_num(
-                look.description_size
-                    .unwrap_or(crate::look::DESCRIPTION.size)
-            ),
+            fmt_num(look.description_size.unwrap_or(DESCRIPTION.size)),
             lines.join("<br>")
         )
     };

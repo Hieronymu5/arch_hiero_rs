@@ -11,7 +11,7 @@ use super::schemes::{SCHEME_WIDTH, scheme_menu};
 use super::{
     BUTTON, DIVIDER_MARGIN, DROPDOWN_GAP, DROPDOWN_PADDING, GAP, GROUP_GAP, divider, menu_text,
 };
-use crate::pages::{CHEVRON, chevron, quiet_button};
+use crate::ui_controls::{CHEVRON, chevron, quiet_button};
 
 /// The diagram's own look, offered while editing with nothing selected: its line thickness,
 /// and a conceptual diagram's colours, every one by key, to switch between its schemes.

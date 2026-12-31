@@ -1,5 +1,5 @@
 use super::*;
-use crate::look::{Look, Shape};
+use crate::look::{Look, LookElement, Shape};
 use crate::scene::placed_texts;
 
 fn attribute(name: &str, data_type: &str, keys: &str) -> EntityAttribute {
@@ -55,7 +55,14 @@ fn types_line_up_halfway_or_after_a_long_name() {
 
 #[test]
 fn it_draws_each_rows_keys_name_and_type_dimming_optional_ones() {
-    let nodes = draw(&customer(0.0), &EstimateText, "#000", LineWeight::Medium);
+    let table = customer(0.0);
+    let nodes = draw(
+        &table.view(),
+        &table.look.attributes,
+        &EstimateText,
+        "#000",
+        LineWeight::Medium,
+    );
     let texts: Vec<String> = placed_texts(&nodes).into_iter().map(|t| t.text).collect();
     assert_eq!(
         texts,
@@ -90,7 +97,14 @@ fn it_draws_each_rows_keys_name_and_type_dimming_optional_ones() {
 
 #[test]
 fn it_exports_as_draw_ios_own_table() {
-    let cells = drawio_cells(&customer(0.0), (10.0, 20.0), "1", Style::new());
+    let table = customer(0.0);
+    let cells = drawio_cells(
+        &table.view(),
+        &table.look.attributes,
+        (10.0, 20.0),
+        "1",
+        Style::new(),
+    );
     // The table, and three rows of a row and its three cells.
     assert_eq!(cells.len(), 1 + 3 * 4);
     assert!(cells[0].contains("shape=table;startSize=34;"));

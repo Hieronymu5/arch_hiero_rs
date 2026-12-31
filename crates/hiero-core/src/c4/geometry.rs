@@ -6,8 +6,8 @@ use super::{
     MOBILE_FRAME_END, MOBILE_FRAME_SIDE, PADDING_X, PERSON_CIRCLE_RADIUS, PERSON_FIGURE_TOP,
     PERSON_TEXT_GAP, TERMINAL_TOP, actor,
 };
+use crate::draw_style::{LINK_MARK_GAP, LINK_MARK_INSET, LINK_MARK_SIZE, link_mark_corner};
 use crate::geometry::{Point, Rect, round2};
-use crate::look::{LINK_MARK_GAP, LINK_MARK_INSET, LINK_MARK_SIZE, link_mark_corner};
 use crate::routing::Side;
 
 /// Where a person's shoulders meet their circle, left then right, for a person whose circle

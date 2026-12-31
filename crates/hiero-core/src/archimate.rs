@@ -13,8 +13,8 @@ pub use drawio::drawio_cell;
 pub use icons::{ArchimateIcon, Part, PartFill, palette_icon};
 pub use symbols::{BELOW_NAME, OutlinePart, Symbol, outline_parts};
 
+use crate::draw_style::{ElementView, text_lines};
 use crate::geometry::{Point, Rect, fmt_num, round2};
-use crate::look::{LookElement, text_lines};
 use crate::model::LineWeight;
 use crate::routing::Side;
 use crate::scene::{Anchor, Node, Paint};
@@ -166,7 +166,7 @@ pub fn icon_origin(shape: ArchimateShape, width: f64) -> Point {
 /// of the corner symbol and of a symbol's lines: in the bottom-right corner of a box that has a
 /// symbol (further in on a motivation box), and on each symbol where it has room.
 pub fn link_mark_at(shape: ArchimateShape, rect: Rect, has_icon: bool) -> Point {
-    use crate::look::{LINK_MARK_INSET as INSET, LINK_MARK_SIZE as SIZE};
+    use crate::draw_style::{LINK_MARK_INSET as INSET, LINK_MARK_SIZE as SIZE};
     let (width, height) = (rect.width, rect.height);
     let bottom_corner = |right: f64, bottom: f64| {
         Point::new(
@@ -436,7 +436,7 @@ pub fn name_lines(
 
 /// An element drawn: its outline in its fill, its domain letter, its symbol, and its name.
 pub fn draw(
-    element: &LookElement,
+    element: &ElementView<'_>,
     figure: ArchimateFigure,
     measure: &dyn MeasureText,
     border: &str,
@@ -444,11 +444,8 @@ pub fn draw(
 ) -> Vec<Node> {
     let rect = element.rect;
     let look = &element.look;
-    let border = look
-        .border_color
-        .clone()
-        .unwrap_or_else(|| border.to_owned());
-    let fill = look.fill.clone().unwrap_or_else(|| "#ffffff".into());
+    let border = look.border_color.unwrap_or(border).to_owned();
+    let fill = look.fill.unwrap_or("#ffffff").to_owned();
     let width = look.stroke_width.unwrap_or_else(|| weight.width());
     let outline_fill = match figure.shape {
         ArchimateShape::Grouping => "none".to_owned(),
@@ -513,7 +510,7 @@ pub fn draw(
             parts,
         ));
     }
-    let name = name_lines(figure, rect.width, rect.height, &element.label, measure);
+    let name = name_lines(figure, rect.width, rect.height, element.label, measure);
     if !name.lines.is_empty() {
         let text = text_lines(
             &name.lines,
@@ -524,9 +521,7 @@ pub fn draw(
         );
         nodes.push(Node::group(
             None,
-            look.text_color
-                .clone()
-                .map_or_else(Paint::default, Paint::fill),
+            look.text_color.map_or_else(Paint::default, Paint::fill),
             text,
         ));
     }

@@ -2,11 +2,10 @@
 //! a row for each attribute, with its keys, name, and type each in a column. A port of the
 //! prototype's `utils/erd/table-drawing.ts` and `utils/diagram-drawio/table.ts`.
 
+use crate::draw_style::{BOX_FILL, ElementView, TEXT};
+use crate::drawio_xml::{Style, cell, escape_xml, rect_attributes};
 use crate::entity_attributes::EntityAttribute;
-use crate::export::drawio::{Style, cell, rect_attributes};
-use crate::export::svg::escape_xml;
 use crate::geometry::{Point, Rect, Size, round2};
-use crate::look::{BOX_FILL, LookElement, TEXT};
 use crate::model::LineWeight;
 use crate::scene::{Anchor, Node, Paint};
 use crate::text::{EstimateText, MeasureText, Weight};
@@ -103,16 +102,16 @@ fn dimmed(nodes: Vec<Node>) -> Node {
 /// The nodes of a table, its outline as thick as `weight`: its name in a band of its fill, and
 /// its look's attributes in rows under it.
 pub fn draw(
-    element: &LookElement,
+    element: &ElementView<'_>,
+    attributes: &[EntityAttribute],
     measure: &dyn MeasureText,
     borders: &str,
     weight: LineWeight,
 ) -> Vec<Node> {
     let Rect { width, height, .. } = element.rect;
     let look = &element.look;
-    let attributes = &look.attributes;
-    let border = look.border_color.as_deref().unwrap_or(borders);
-    let fill = look.fill.as_deref().unwrap_or(BOX_FILL);
+    let border = look.border_color.unwrap_or(borders);
+    let fill = look.fill.unwrap_or(BOX_FILL);
     let key_width = key_column_width(attributes, measure);
     let type_x = type_column_x(attributes, width, measure);
     let line = |from: (f64, f64), to: (f64, f64)| {
@@ -145,7 +144,7 @@ pub fn draw(
         Anchor::Middle,
         NAME_SIZE,
         Weight::Bold,
-        element.label.clone(),
+        element.label,
     ));
     for (i, attribute) in attributes.iter().enumerate() {
         let y = HEADER + i as f64 * ROW + 16.0;
@@ -185,17 +184,17 @@ pub fn draw(
 /// cell for its keys, when the table has any, its name, and its type, so it can be edited there
 /// as any other. `style` is the diagram's base style, with the table's border colour.
 pub(crate) fn drawio_cells(
-    element: &LookElement,
+    element: &ElementView<'_>,
+    attributes: &[EntityAttribute],
     (left, top): (f64, f64),
     parent: &str,
     style: Style,
 ) -> Vec<String> {
     let Rect { width, height, .. } = element.rect;
     let look = &element.look;
-    let attributes = &look.attributes;
     let id = element.id.as_str();
     let html = |text: &str| escape_xml(&escape_xml(text));
-    let border = look.border_color.as_deref().unwrap_or("inherit");
+    let border = look.border_color.unwrap_or("inherit");
     let mut table = style
         .set("shape", "table")
         .num("startSize", HEADER)
@@ -208,14 +207,14 @@ pub(crate) fn drawio_cells(
         .set("align", "center")
         .set("fontStyle", BOLD)
         .num("fontSize", NAME_SIZE)
-        .set("fillColor", look.fill.as_deref().unwrap_or(BOX_FILL))
+        .set("fillColor", look.fill.unwrap_or(BOX_FILL))
         .set("swimlaneFillColor", BOX_FILL);
     if look.dashed {
         table = table.set("dashed", 1);
     }
     let mut cells = vec![cell(
         id,
-        &html(&element.label),
+        &html(element.label),
         &table.build(),
         parent,
         &rect_attributes(Rect::new(left, top, width, height)),

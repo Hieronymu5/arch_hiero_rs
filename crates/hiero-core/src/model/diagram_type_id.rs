@@ -120,7 +120,7 @@ pub const COMPACT_FIELD: &str = "compact";
 pub const STRUCTURIZR_VIEW_FIELD: &str = "structurizrView";
 pub const WORKSPACE_FIELD: &str = "workspace";
 pub const DOMAIN_LETTERS_FIELD: &str = "showDomainLetters";
-pub const ENTITY_ATTRIBUTES_FIELD: &str = crate::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
+pub const ENTITY_ATTRIBUTES_FIELD: &str = "showEntityAttributes";
 
 /// What kind of value a diagram-level field holds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

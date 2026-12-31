@@ -397,11 +397,7 @@ pub fn figure_badge_rect(area: Rect, figure: PhysicalFigure, text_width: f64) ->
     )
 }
 
-/// How big the mark is that shows an element opens another diagram, how far in from its
-/// area's top-right corner it usually is, and how far it stands off a shape it sits outside.
-pub const LINK_MARK_SIZE: f64 = 12.0;
-pub const LINK_MARK_INSET: f64 = 6.0;
-pub const LINK_MARK_GAP: f64 = 4.0;
+pub use crate::draw_style::{LINK_MARK_GAP, LINK_MARK_INSET, LINK_MARK_SIZE, link_mark_corner};
 
 /// How thick the link mark's lines are, and how thick while its element is hovered.
 pub const LINK_MARK_WIDTH: f64 = 1.25;
@@ -409,15 +405,6 @@ pub const LINK_MARK_BOLD_WIDTH: f64 = 2.25;
 
 /// How much thicker a hovered element's lines are than its own.
 pub const HOVER_EXTRA_WIDTH: f64 = 2.0;
-
-/// Where the link mark usually goes on an element drawn in `area`: its top-left corner, just
-/// inside the area's top-right corner.
-pub fn link_mark_corner(area: Rect) -> Point {
-    Point::new(
-        area.right() - LINK_MARK_INSET - LINK_MARK_SIZE,
-        area.y + LINK_MARK_INSET,
-    )
-}
 
 /// The mark that shows an element opens another diagram: a box with an arrow leaving it, with
 /// its top-left corner `at`, drawn in `color`, with thicker lines when `bold`.

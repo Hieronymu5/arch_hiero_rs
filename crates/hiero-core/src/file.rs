@@ -12,10 +12,17 @@ use std::io::{Cursor, Read, Write};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::file_check::colors_key;
 use crate::model::{DiagramFieldKind, DiagramId, DiagramMeta, DiagramTypeId, LineWeight};
 use crate::stored::{StoredConnection, StoredContent, StoredDiagram, StoredElement};
 use crate::tags::{DiagramScene, DiagramTag};
+
+/// The key a type's colours are kept under in a file: physical diagrams use their own.
+pub fn colors_key(diagram_type: DiagramTypeId) -> &'static str {
+    match diagram_type {
+        DiagramTypeId::Physical => "physicalColors",
+        _ => "colors",
+    }
+}
 
 /// What the JSON file says it is, so a file from something else isn't taken for a diagram.
 pub const DIAGRAM_FILE_FORMAT: &str = "arch-hiero-diagram";

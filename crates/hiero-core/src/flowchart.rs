@@ -7,10 +7,11 @@
 //! The scene and the draw.io file both come from here, so the editor, the SVG export, and
 //! draw.io agree.
 
-use crate::export::drawio::{Style, cell, rect_attributes};
-use crate::export::svg::escape_xml;
+use crate::draw_style::{
+    ElementView, LINK_MARK_INSET, LINK_MARK_SIZE, PADDING_X, TEXT, text_lines,
+};
+use crate::drawio_xml::{Style, cell, escape_xml, rect_attributes};
 use crate::geometry::{Point, Rect, fmt_num, round2};
-use crate::look::{LINK_MARK_INSET, LINK_MARK_SIZE, LookElement, PADDING_X, TEXT, text_lines};
 use crate::model::LineWeight;
 use crate::routing::Side;
 use crate::scene::{Anchor, Node, Paint};
@@ -519,7 +520,7 @@ impl FlowShape {
 
 /// The nodes that draw a flowchart element, with lines as thick as `weight`. `border` is used when the element sets no border colour.
 pub fn draw(
-    element: &LookElement,
+    element: &ElementView<'_>,
     shape: FlowShape,
     measure: &dyn MeasureText,
     border: &str,
@@ -527,11 +528,8 @@ pub fn draw(
 ) -> Vec<Node> {
     let rect = element.rect;
     let look = &element.look;
-    let border = look
-        .border_color
-        .clone()
-        .unwrap_or_else(|| border.to_owned());
-    let fill = look.fill.clone().unwrap_or_else(|| "#ffffff".into());
+    let border = look.border_color.unwrap_or(border).to_owned();
+    let fill = look.fill.unwrap_or("#ffffff").to_owned();
     let line = weight.width();
     let mut nodes = vec![Node::path(
         shape.outline(rect),
@@ -550,7 +548,7 @@ pub fn draw(
     let style = shape.text_style();
     let lines = (area.height / style.line_height).floor().max(1.0) as usize;
     let name = wrap_text(
-        &element.label,
+        element.label,
         area.width,
         style.with_max_lines(lines.min(style.max_lines)),
         measure,
@@ -568,8 +566,8 @@ pub fn draw(
         )
     };
     if !text.is_empty() {
-        nodes.push(match &look.text_color {
-            Some(color) => Node::group(None, Paint::fill(color.clone()), text),
+        nodes.push(match look.text_color {
+            Some(color) => Node::group(None, Paint::fill(color), text),
             None => Node::group(None, Paint::default(), text),
         });
     }
@@ -578,7 +576,7 @@ pub fn draw(
 
 /// The draw.io cell for a flowchart element at `left`, `top` in `parent`.
 pub fn drawio_cell(
-    element: &LookElement,
+    element: &ElementView<'_>,
     shape: FlowShape,
     (left, top): (f64, f64),
     parent: &str,
@@ -587,7 +585,7 @@ pub fn drawio_cell(
 ) -> String {
     let look = &element.look;
     let rect = element.rect;
-    let border = look.border_color.as_deref().unwrap_or(border);
+    let border = look.border_color.unwrap_or(border);
     let style = shape.text_style();
     let line = weight.width();
     let base = Style::new()
@@ -595,8 +593,8 @@ pub fn drawio_cell(
         .set("whiteSpace", "wrap")
         .set("strokeColor", border)
         .num("strokeWidth", line)
-        .set("fillColor", look.fill.as_deref().unwrap_or("#ffffff"))
-        .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT))
+        .set("fillColor", look.fill.unwrap_or("#ffffff"))
+        .set("fontColor", look.text_color.unwrap_or(TEXT))
         .num("fontSize", style.size)
         .set("fontStyle", u8::from(style.weight != Weight::Regular));
     let style = match shape {
@@ -652,7 +650,7 @@ pub fn drawio_cell(
     };
     cell(
         element.id.as_str(),
-        &escape_xml(&escape_xml(&element.label)),
+        &escape_xml(&escape_xml(element.label)),
         &style.build(),
         parent,
         &rect_attributes(Rect::new(left, top, rect.width, rect.height)),

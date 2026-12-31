@@ -17,6 +17,7 @@ mod structurizr_import;
 mod structurizr_tab;
 mod tags_tab;
 mod trail;
+mod ui_controls;
 mod window_buttons;
 mod worker;
 mod zoom_memory;

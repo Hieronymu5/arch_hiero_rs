@@ -10,13 +10,14 @@ use hiero_core::figures::actors;
 use hiero_core::geometry::{Point, Rect, fmt_num, round2};
 use hiero_core::look::{BACKGROUND, PADDING_X, TEXT, actors_figure, text_lines};
 use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::name_size::{FittedText, fit_description, fit_description_where};
+use hiero_core::name_size::{
+    FittedText, NAME_PADDING, fit_description, fit_description_where, line_height,
+};
 use hiero_core::routing::{ConnectionEnds, route_connections};
 use hiero_core::scene::{Anchor, Node, Paint, Scene};
 use hiero_core::text::{MeasureText, TextStyle, Weight, wrap_text};
 
 use crate::model::{HighLevel, HighLevelKind};
-use crate::rules::{NAME_PADDING, line_height};
 
 /// The corner radius of blocks and groups.
 pub const RADIUS: f64 = 8.0;

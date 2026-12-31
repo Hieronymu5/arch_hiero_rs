@@ -724,7 +724,14 @@ pub trait DiagramType: Sized + 'static {
 
     /// `PROPS_DOC` with its marks filled in from the tables that check the fields.
     fn props_doc() -> String {
-        crate::props_doc::filled::<Self>()
+        crate::props_doc::fill(Self::PROPS_DOC, |owner| match owner {
+            "arrow" => Self::ARROW_FIELDS,
+            "extra" => Self::EXTRA_FIELDS,
+            _ => Self::kinds()
+                .into_iter()
+                .find(|k| serde_json::to_value(k.kind).is_ok_and(|name| name == owner))
+                .map_or(&[][..], |k| Self::file_fields(k.kind)),
+        })
     }
 
     /// Any fields only some elements of a kind have, checked by `more_file_fields`.
@@ -754,7 +761,7 @@ pub trait DiagramType: Sized + 'static {
             push(k);
         }
         if Self::HAS_ARROW_ROUTING {
-            for f in crate::file_check::ARROW_ROUTING_FIELDS {
+            for f in crate::field_rules::ARROW_ROUTING_FIELDS {
                 push(f.key);
             }
         }

@@ -21,7 +21,7 @@ use hiero_registry::structurizr_import::{
 };
 use hiero_store::Store;
 
-use crate::pages::error_text;
+use crate::ui_controls::error_text;
 
 /// The choices that decide which diagrams an import makes.
 #[derive(Debug, Clone, PartialEq, Eq)]

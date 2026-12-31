@@ -10,41 +10,28 @@
 use crate::model::ColorScheme;
 use std::collections::BTreeMap;
 
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 use crate::color::is_hex_color;
 use crate::engine::DiagramType;
 use crate::model::{DiagramFieldKind, DiagramTypeId, LineWeight};
 
 mod content;
-mod fields;
-mod messages;
 mod tags;
 
-pub use content::{check_content, check_content_of};
-pub use fields::{
+pub use crate::field_rules::{
     ARROW_ROUTING_FIELDS, DescriptionRule, Field, FieldRule, Fields, LABEL_POSITION_FIELD,
-    ROUTING_FIELD, SOURCE_ANCHOR_FIELD, TARGET_ANCHOR_FIELD, URL_MAX, VERTICES_FIELD,
-    first_unknown, is_web_address,
+    ROUTING_FIELD, SOURCE_ANCHOR_FIELD, TARGET_ANCHOR_FIELD, URL_MAX, VERTICES_FIELD, chars,
+    first_unknown, is_empty, is_web_address, left_out, must_be, one_of,
 };
+use crate::field_rules::{Object, fields, messages};
+pub use crate::file::colors_key;
+pub use content::{check_content, check_content_of};
 use fields::{name, required_list, required_text, text_list};
-pub use messages::{chars, is_empty, left_out, must_be, one_of};
 use messages::{missing, too_long};
 use tags::{check_arrow_tags, check_element_tags, check_scenes, check_tags};
 
-type Object = Map<String, Value>;
-
-/// The longest diagram name, element name, and diagram description.
-const NAME_MAX: usize = 100;
 const DIAGRAM_DESCRIPTION_MAX: usize = 1000;
-
-/// The key a type's colours are kept under in a file: physical diagrams use their own.
-pub fn colors_key(diagram_type: DiagramTypeId) -> &'static str {
-    match diagram_type {
-        DiagramTypeId::Physical => "physicalColors",
-        _ => "colors",
-    }
-}
 
 // Messages
 

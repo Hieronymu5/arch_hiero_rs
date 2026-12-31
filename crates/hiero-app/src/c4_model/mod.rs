@@ -40,8 +40,11 @@ mod side;
 mod tree;
 mod views;
 
-use tree::{TREE_NAME_SIZE, TREE_TYPE_SIZE};
 use views::{palette_colors, palette_for};
+
+/// The size of an element's name in the model tree, and of its type under it.
+const TREE_NAME_SIZE: f32 = 14.0;
+const TREE_TYPE_SIZE: f32 = 12.0;
 
 /// What shows beside the tree.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

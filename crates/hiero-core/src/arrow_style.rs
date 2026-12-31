@@ -4,8 +4,8 @@
 use std::borrow::Cow;
 
 use crate::crows_foot::Cardinality;
+use crate::draw_style::BACKGROUND;
 use crate::geometry::{Point, fmt_num, round2};
-use crate::look::BACKGROUND;
 use crate::scene::{Anchor, Node, Paint};
 
 fn n(v: f64) -> String {

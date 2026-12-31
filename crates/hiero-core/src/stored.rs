@@ -9,7 +9,48 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 use crate::model::{Connection, ConnectionId, DiagramMeta, Element, ElementId, LineWeight};
-use crate::tags::{DiagramScene, DiagramTag};
+
+/// A named set of a diagram's elements, shown or hidden together, in the order the tags play.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct DiagramTag {
+    pub id: String,
+    /// Unique within the diagram, ignoring case.
+    pub name: String,
+}
+
+/// A named view of a diagram showing the elements of some of its tags, in the order the scenes
+/// are stepped through.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct DiagramScene {
+    pub id: String,
+    /// Unique within the diagram, ignoring case.
+    pub name: String,
+    /// The ids of the diagram's tags the scene shows, each once, at least one, in the order of
+    /// the diagram's tags.
+    pub tags: Vec<String>,
+}
+
+/// What a diagram is besides its elements and arrows that can change how they're drawn and
+/// what they allow: its sub type, such as a C4 diagram's "dynamic", left out at its type's
+/// first, and its type's own diagram-level fields, such as a C4 diagram's `compact` (see
+/// [`DiagramTypeId::diagram_fields`](crate::model::DiagramTypeId::diagram_fields)).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct DiagramSettings {
+    pub subtype: Option<String>,
+    pub fields: BTreeMap<String, Value>,
+}
+
+impl DiagramSettings {
+    /// Whether the diagram's sub type is `id`.
+    pub fn is_subtype(&self, id: &str) -> bool {
+        self.subtype.as_deref() == Some(id)
+    }
+
+    /// Whether its own field `key` is `true`, such as a C4 diagram's `compact`.
+    pub fn flag(&self, key: &str) -> bool {
+        self.fields.get(key).and_then(Value::as_bool) == Some(true)
+    }
+}
 
 /// Keys that are columns of their own rather than properties.
 const ELEMENT_KEYS: [&str; 9] = [
@@ -113,8 +154,8 @@ impl StoredDiagram {
 
     /// What the diagram is besides its content that changes how it's drawn and what it allows:
     /// its sub type and its type's own fields.
-    pub fn settings(&self) -> crate::engine::DiagramSettings {
-        crate::engine::DiagramSettings {
+    pub fn settings(&self) -> DiagramSettings {
+        DiagramSettings {
             subtype: self.subtype.clone(),
             fields: self.fields.clone(),
         }
@@ -147,7 +188,7 @@ impl StoredDiagram {
 
     /// Sets a structured diagram field `key`, removing it when `value` is empty/null.
     pub fn set_field(&mut self, key: &str, value: Value) {
-        if crate::file_check::is_empty(&value) {
+        if crate::field_rules::is_empty(&value) {
             self.fields.remove(key);
         } else {
             self.fields.insert(key.to_owned(), value);

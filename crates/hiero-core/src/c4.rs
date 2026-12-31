@@ -18,9 +18,11 @@ pub use geometry::{
     person_top_point, pipe_edge_point, pipe_rx,
 };
 
+use crate::draw_style::{
+    CORNER_NAME, DESCRIPTION, ElementLook, ElementView, NAME, PADDING_X, text_lines,
+};
 use crate::figures::actor;
 use crate::geometry::{Point, Rect, fmt_num, round2};
-use crate::look::{CORNER_NAME, DESCRIPTION, LookElement, NAME, PADDING_X, text_lines};
 use crate::model::LineWeight;
 use crate::scene::{Anchor, Node, Paint};
 use crate::text::{MeasureText, TextStyle, Weight, wrap_text};
@@ -152,7 +154,7 @@ fn scaled(style: TextStyle, scale: f64) -> TextStyle {
 }
 
 /// How much larger than usual an element's text is drawn: its name size over the usual 16.
-pub(super) fn text_scale(element: &LookElement) -> f64 {
+pub(super) fn text_scale(element: &ElementView<'_>) -> f64 {
     element.look.name_size.map_or(1.0, |size| size / NAME.size)
 }
 
@@ -192,14 +194,13 @@ impl Text {
 
 /// The text inside an element, wrapped to its text area: the name on up to two lines, the
 /// type, and as much of the description as fits under them.
-fn inside_text(element: &LookElement, area: Rect, measure: &dyn MeasureText) -> Text {
+fn inside_text(element: &ElementView<'_>, area: Rect, measure: &dyn MeasureText) -> Text {
     let scale = text_scale(element);
     let (name_style, kind_style) = (scaled(NAME, scale), scaled(TYPE_LINE, scale));
-    let name = wrap_text(&element.label, area.width, name_style, measure);
+    let name = wrap_text(element.label, area.width, name_style, measure);
     let kind = element
         .look
         .type_line
-        .as_deref()
         .filter(|t| !t.is_empty())
         .map(|t| wrap_text(t, area.width, kind_style, measure))
         .unwrap_or_default();
@@ -209,11 +210,7 @@ fn inside_text(element: &LookElement, area: Rect, measure: &dyn MeasureText) -> 
         description: Vec::new(),
         kind_style,
     };
-    if let Some(d) = element
-        .description
-        .as_deref()
-        .filter(|d| !d.trim().is_empty())
-    {
+    if let Some(d) = element.description.filter(|d| !d.trim().is_empty()) {
         let room = area.height - text.height(name_style) - TEXT_GAP;
         let lines = (room / DESCRIPTION.line_height).floor().max(0.0) as usize;
         if lines > 0 {
@@ -225,23 +222,21 @@ fn inside_text(element: &LookElement, area: Rect, measure: &dyn MeasureText) -> 
 
 /// A boundary's text, in its bottom-left corner: the name and type, and the description on
 /// one line.
-fn corner_text(element: &LookElement, measure: &dyn MeasureText) -> Text {
+fn corner_text(element: &ElementView<'_>, measure: &dyn MeasureText) -> Text {
     let width = (element.rect.width - PADDING_X * 2.0).max(0.0);
     let scale = text_scale(element);
     let kind_style = scaled(TYPE_LINE, scale).with_max_lines(1);
     Text {
-        name: wrap_text(&element.label, width, scaled(CORNER_NAME, scale), measure),
+        name: wrap_text(element.label, width, scaled(CORNER_NAME, scale), measure),
         kind: element
             .look
             .type_line
-            .as_deref()
             .filter(|t| !t.is_empty())
             .map(|t| wrap_text(t, width, kind_style, measure))
             .unwrap_or_default(),
         kind_style,
         description: element
             .description
-            .as_deref()
             .filter(|d| !d.trim().is_empty())
             .map(|d| wrap_text(d, width, DESCRIPTION.with_max_lines(1), measure))
             .unwrap_or_default(),
@@ -258,7 +253,7 @@ fn f(v: f64) -> String {
 /// The nodes that draw a C4 element, with lines as thick as `weight`. `border` is used when
 /// the element sets no border colour.
 pub fn draw(
-    element: &LookElement,
+    element: &ElementView<'_>,
     shape: C4Shape,
     measure: &dyn MeasureText,
     border: &str,
@@ -266,19 +261,17 @@ pub fn draw(
 ) -> Vec<Node> {
     let rect = element.rect;
     let look = &element.look;
-    let border = look
-        .border_color
-        .clone()
-        .unwrap_or_else(|| border.to_owned());
-    let fill = look.fill.clone().unwrap_or_else(|| {
-        if shape == C4Shape::Boundary {
-            "none".into()
+    let border = look.border_color.unwrap_or(border).to_owned();
+    let fill = look
+        .fill
+        .unwrap_or(if shape == C4Shape::Boundary {
+            "none"
         } else {
-            "#ffffff".into()
-        }
-    });
+            "#ffffff"
+        })
+        .to_owned();
     let line = weight.width();
-    let icon = look.icon.as_deref();
+    let icon = look.icon;
     let pen = Pen {
         rect,
         fill,
@@ -310,8 +303,8 @@ pub fn draw(
         text.nodes(area.x + area.width / 2.0, top, name, Anchor::Middle)
     };
     if !text.is_empty() {
-        nodes.push(match &look.text_color {
-            Some(color) => Node::group(None, Paint::fill(color.clone()), text),
+        nodes.push(match look.text_color {
+            Some(color) => Node::group(None, Paint::fill(color), text),
             None => Node::group(None, Paint::default(), text),
         });
     }
@@ -336,7 +329,7 @@ pub fn draw(
 }
 
 /// A border's dashes for `look`, `line` wide: long for dashed, short for dotted, or none.
-pub(super) fn border_dash(look: &crate::look::Look, line: f64) -> Option<(f64, f64)> {
+pub(super) fn border_dash(look: &ElementLook<'_>, line: f64) -> Option<(f64, f64)> {
     if look.dotted {
         Some((line, line * 2.0))
     } else if look.dashed {

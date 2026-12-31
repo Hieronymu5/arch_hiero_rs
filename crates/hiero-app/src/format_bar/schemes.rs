@@ -6,7 +6,7 @@ use egui::{Color32, RichText, Ui};
 use hiero_editor::widgets::shown_color;
 
 use super::{BUTTON, DROPDOWN_GAP, DROPDOWN_PADDING, menu_text};
-use crate::pages::{CHEVRON, chevron, quiet_button};
+use crate::ui_controls::{CHEVRON, chevron, quiet_button};
 
 /// How a scheme's four key colours are drawn, each a dot overlapping the last.
 struct Dots {

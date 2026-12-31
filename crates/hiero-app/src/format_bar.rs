@@ -12,7 +12,7 @@ use hiero_editor::formatting::{
 use hiero_editor::theme::palette;
 use hiero_editor::widgets::shown_color;
 
-use crate::pages::{CHEVRON, chevron, quiet_button};
+use crate::ui_controls::{CHEVRON, chevron, quiet_button};
 
 mod arrows;
 mod icons;

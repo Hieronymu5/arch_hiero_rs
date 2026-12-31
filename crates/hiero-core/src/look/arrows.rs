@@ -11,15 +11,76 @@ use crate::arrow_labels::{
 use crate::arrow_path::{ArrowGeometry, LinePieces, straight_line};
 use crate::arrow_style::end_nodes;
 use crate::color::readable_text;
-use crate::geometry::{Point, round2};
+use crate::geometry::{Point, Rect, round2};
 use crate::model::LineWeight;
 use crate::scene::{Anchor, Marker, Node, Paint};
 use crate::text::{MeasureText, TextStyle, Weight, wrap_text};
 
 use super::types::{
-    ANNOTATION_DASH, ARROW_LABEL_SIZE, ASYNC_DASH, ArrowLook, ArrowTag, BACKGROUND, DiagramColors,
-    LookElement, Shape,
+    ANNOTATION_DASH, ARROW_LABEL_SIZE, ASYNC_DASH, ArrowLook, ArrowTag, ArrowText, BACKGROUND,
+    DiagramColors, LabelPart, LookElement, Shape, text_box,
 };
+
+impl ArrowLook {
+    /// The boxes of its labels that can be moved along it, by which they are: its text,
+    /// caption, or tag, and its transformation box.
+    pub fn label_rects(&self, measure: &dyn MeasureText) -> Vec<(LabelPart, Rect)> {
+        let mut rects: Vec<(LabelPart, Rect)> = self
+            .text_rects(measure)
+            .into_iter()
+            .filter_map(|(text, rect)| match text {
+                ArrowText::Label | ArrowText::Description => Some((LabelPart::Label, rect)),
+                ArrowText::Transformation => Some((LabelPart::Transformation, rect)),
+                ArrowText::Connector => None,
+            })
+            .collect();
+        rects.extend(self.tag.iter().map(|t| (LabelPart::Label, t.rect)));
+        rects
+    }
+
+    /// Where the arrow's texts are drawn, each with the text it shows, so double-clicking one
+    /// can type it in place.
+    pub fn text_rects(&self, measure: &dyn MeasureText) -> Vec<(ArrowText, Rect)> {
+        let mut rects = Vec::new();
+        if let Some(label) = self.label.as_ref().filter(|l| !l.is_empty()) {
+            let (x, align, lines) = label_text_lines(
+                self.label_place(),
+                ARROW_LABEL_SIZE,
+                arrow_label_lines(label, measure),
+            );
+            let anchor = anchor_of(align);
+            let boxes: Vec<Rect> = lines
+                .iter()
+                .map(|(line, y)| {
+                    let width = measure.width(line, ARROW_LABEL_SIZE, Weight::Regular);
+                    text_box(Point::new(x, *y), width, ARROW_LABEL_SIZE, anchor)
+                })
+                .collect();
+            if let Some(first) = boxes.first() {
+                let union = boxes.iter().fold(*first, |u, b| {
+                    let (left, top) = (u.x.min(b.x), u.y.min(b.y));
+                    let right = u.right().max(b.right());
+                    let bottom = u.bottom().max(b.bottom());
+                    Rect::new(left, top, right - left, bottom - top)
+                });
+                rects.push((ArrowText::Label, union));
+            }
+        }
+        if let Some((_, rect)) = &self.connector {
+            rects.push((ArrowText::Connector, *rect));
+        }
+        if let Some((_, rect)) = &self.transformation {
+            rects.push((ArrowText::Transformation, *rect));
+        }
+        if let Some(caption) = &self.caption {
+            rects.push((
+                ArrowText::Description,
+                caption.rect(self.caption_at(), measure),
+            ));
+        }
+        rects
+    }
+}
 
 /// A box of text with its label centred, as an arrow's tag, with corners of `radius` and its
 /// border as thick as `weight`.

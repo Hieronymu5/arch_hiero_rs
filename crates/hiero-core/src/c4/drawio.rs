@@ -6,28 +6,22 @@ use super::{
     MOBILE_CORNER, MOBILE_FRAME_END, MOBILE_FRAME_SIDE, PERSON_CIRCLE_RADIUS, PERSON_STENCIL,
     ROBOT_STENCIL, folder_tab_width, hexagon_point, pipe_rx,
 };
-use crate::export::drawio::{Style, cell, rect_attributes};
-use crate::export::svg::escape_xml;
+use crate::draw_style::{ElementView, NAME, PADDING_X, TEXT};
+use crate::drawio_xml::{Style, cell, escape_xml, rect_attributes};
 use crate::geometry::{Rect, round2};
-use crate::look::{LookElement, NAME, PADDING_X};
 use crate::model::LineWeight;
 
 /// An element's text as draw.io HTML: the name in bold, then the type and description in
 /// smaller text, each line break kept.
-pub fn drawio_label(element: &LookElement) -> String {
-    let mut out = format!("<b>{}</b>", escape_xml(&element.label));
-    if let Some(t) = &element.look.type_line {
+pub fn drawio_label(element: &ElementView<'_>) -> String {
+    let mut out = format!("<b>{}</b>", escape_xml(element.label));
+    if let Some(t) = element.look.type_line {
         out.push_str(&format!(
             r#"<br><span style="font-size: 11px">{}</span>"#,
             escape_xml(t)
         ));
     }
-    if let Some(d) = element
-        .description
-        .as_deref()
-        .map(str::trim)
-        .filter(|d| !d.is_empty())
-    {
+    if let Some(d) = element.description.map(str::trim).filter(|d| !d.is_empty()) {
         let lines: Vec<String> = d.lines().map(escape_xml).collect();
         out.push_str(&format!(
             r#"<br><span style="font-size: 13px">{}</span>"#,
@@ -40,7 +34,7 @@ pub fn drawio_label(element: &LookElement) -> String {
 /// The draw.io cells for a C4 element at `left`, `top` in `parent`: its own cell, which
 /// arrows attach to, then any details drawn over it as its children, such as a browser's bar.
 pub fn drawio_cells(
-    element: &LookElement,
+    element: &ElementView<'_>,
     shape: C4Shape,
     (left, top): (f64, f64),
     parent: &str,
@@ -57,8 +51,8 @@ pub fn drawio_cells(
     let c4 = Cells {
         element,
         shape,
-        fill: look.fill.as_deref().unwrap_or(fill),
-        border: look.border_color.as_deref().unwrap_or(border),
+        fill: look.fill.unwrap_or(fill),
+        border: look.border_color.unwrap_or(border),
         weight,
     };
     let base = c4.base_style();
@@ -98,7 +92,7 @@ pub fn drawio_cells(
 
 /// An element whose cells are being made, and what it's drawn in.
 struct Cells<'a> {
-    element: &'a LookElement,
+    element: &'a ElementView<'a>,
     shape: C4Shape,
     fill: &'a str,
     border: &'a str,
@@ -150,10 +144,7 @@ impl Cells<'_> {
             .set("strokeColor", self.border)
             .num("strokeWidth", self.weight.width())
             .set("fillColor", self.fill)
-            .set(
-                "fontColor",
-                look.text_color.as_deref().unwrap_or(crate::look::TEXT),
-            )
+            .set("fontColor", look.text_color.unwrap_or(TEXT))
             .num("fontSize", look.name_size.unwrap_or(NAME.size))
             .num("spacingLeft", area.x)
             .num("spacingRight", rect.width - area.right())

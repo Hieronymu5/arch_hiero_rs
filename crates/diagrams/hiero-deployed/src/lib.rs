@@ -9,6 +9,7 @@ pub mod rules;
 pub mod scene;
 pub mod tech_stack;
 mod tech_stack_data;
+mod tech_stack_types;
 #[cfg(feature = "ui")]
 pub mod ui;
 

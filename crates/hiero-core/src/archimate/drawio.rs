@@ -1,9 +1,8 @@
 //! Exporting ArchiMate 4 shapes and symbols to draw.io.
 
-use crate::export::drawio::{Style, cell, rect_attributes};
-use crate::export::svg::escape_xml;
+use crate::draw_style::{ElementView, TEXT};
+use crate::drawio_xml::{Style, cell, escape_xml, rect_attributes};
 use crate::geometry::Rect;
-use crate::look::{LookElement, TEXT};
 use crate::model::LineWeight;
 
 use super::{ArchimateFigure, ArchimateShape, Symbol};
@@ -11,7 +10,7 @@ use super::{ArchimateFigure, ArchimateShape, Symbol};
 /// The draw.io cells for an element at `left`, `top` in `parent`: one of draw.io's ArchiMate 3
 /// shapes, and its domain letter in a cell of its own inside it.
 pub fn drawio_cell(
-    element: &LookElement,
+    element: &ElementView<'_>,
     figure: ArchimateFigure,
     (left, top): (f64, f64),
     parent: &str,
@@ -20,7 +19,7 @@ pub fn drawio_cell(
 ) -> String {
     let look = &element.look;
     let rect = element.rect;
-    let stroke = look.border_color.as_deref().unwrap_or(border);
+    let stroke = look.border_color.unwrap_or(border);
     let width = look.stroke_width.unwrap_or_else(|| weight.width());
     let geometry = rect_attributes(Rect::new(left, top, rect.width, rect.height));
     if figure.shape.is_junction() {
@@ -72,17 +71,17 @@ pub fn drawio_cell(
     let fill = if grouping {
         "none"
     } else {
-        look.fill.as_deref().unwrap_or("#ffffff")
+        look.fill.unwrap_or("#ffffff")
     };
     let style = style
         .set("fillColor", fill)
         .set("strokeColor", stroke)
         .num("strokeWidth", width)
-        .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT))
+        .set("fontColor", look.text_color.unwrap_or(TEXT))
         .set("fontSize", 13);
     let mut out = cell(
         element.id.as_str(),
-        &escape_xml(&escape_xml(&element.label)),
+        &escape_xml(&escape_xml(element.label)),
         &style.build(),
         parent,
         &geometry,
@@ -94,7 +93,7 @@ pub fn drawio_cell(
 /// A symbol's draw.io cell: draw.io's own ArchiMate 3 symbol where it has one, with its name
 /// under the small ones.
 fn drawio_symbol_cell(
-    element: &LookElement,
+    element: &ElementView<'_>,
     figure: ArchimateFigure,
     symbol: Symbol,
     geometry: &str,
@@ -150,10 +149,10 @@ fn drawio_symbol_cell(
             .set("verticalAlign", "top");
     }
     let style = style
-        .set("fillColor", look.fill.as_deref().unwrap_or("#ffffff"))
+        .set("fillColor", look.fill.unwrap_or("#ffffff"))
         .set("strokeColor", stroke)
         .num("strokeWidth", width)
-        .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT))
+        .set("fontColor", look.text_color.unwrap_or(TEXT))
         .set("fontSize", 13);
     let style = match (figure.holds, symbol) {
         (false, _) => style,
@@ -167,7 +166,7 @@ fn drawio_symbol_cell(
     };
     let mut out = cell(
         element.id.as_str(),
-        &escape_xml(&escape_xml(&element.label)),
+        &escape_xml(&escape_xml(element.label)),
         &style.build(),
         parent,
         geometry,
@@ -177,7 +176,7 @@ fn drawio_symbol_cell(
 }
 
 /// The cell of an element's domain letter, inside it, after a line break; nothing without one.
-fn letter_cell(element: &LookElement, figure: ArchimateFigure, stroke: &str) -> String {
+fn letter_cell(element: &ElementView<'_>, figure: ArchimateFigure, stroke: &str) -> String {
     let mut out = String::new();
     if let Some(letter) = figure.letter {
         let style = Style::new()

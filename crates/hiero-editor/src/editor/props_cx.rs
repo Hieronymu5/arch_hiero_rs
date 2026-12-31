@@ -2,16 +2,23 @@
 
 use egui::{Id, RichText, Ui};
 use hiero_core::arrow_path::{
-    ANCHOR_MARGIN, ArrowRoute, BEND_SNAP, ConnectionAnchor, Routing, is_near_rect_perimeter,
+    ANCHOR_MARGIN, BEND_SNAP, Bendable, ConnectionAnchor, Routing, is_near_rect_perimeter,
     prune_invalid_elbow_vertices, snap_anchor_on_rect,
 };
 use hiero_core::engine::{ArrowEnd, Conn, DiagramType, El, Engine, Laid, validate_label};
 use hiero_core::geometry::{Point, Rect};
 use hiero_core::model::{ConnectionId, ElementId};
 
-use super::{Bend, DiagramView};
 use crate::theme::page_button;
 use crate::widgets::{self, select, text_field};
+
+/// An arrow's line that can be bent through corners, and the arrow whose corners they are,
+/// which for a physical arrow drawn on the line of one back the other way is that one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Bend {
+    pub id: ConnectionId,
+    pub line: Bendable,
+}
 
 /// A change to apply from a properties panel.
 pub(super) type Op<T> = Box<dyn FnOnce(&mut Engine<T>)>;
@@ -71,61 +78,7 @@ pub struct PropsCx<'a, T: DiagramType> {
     pub(super) salt: Id,
 }
 
-impl<T: DiagramView> PropsCx<'_, T> {
-    /// The arrow's line style, Straight, Elbowed, or Curved, with a hint on adding corners,
-    /// and Reset Route while it has any, for a type whose arrows bend; then where its labels
-    /// are along it, for those that can be moved.
-    pub fn routing_field(&mut self, ui: &mut Ui, connection: &Conn<T>) {
-        let lines = T::arrow_lines(self.eng, self.eng.layout(), None);
-        let Some(bend) = lines
-            .into_iter()
-            .find(|l| l.id == connection.id)
-            .and_then(|l| l.bend)
-        else {
-            return;
-        };
-        let geometry = &bend.line.geometry;
-        let mut routing = geometry.routing;
-        widgets::label(ui, "Line style", false);
-        let mut changed = false;
-        ui.horizontal(|ui| {
-            for option in Routing::ALL {
-                changed |= ui
-                    .radio_value(&mut routing, option, option.label())
-                    .changed();
-            }
-        });
-        if changed {
-            self.apply(None, routing_change(&bend, routing));
-        }
-        ui.label(
-            RichText::new(
-                "Drag a line endpoint along an element’s border to move it, or onto another \
-                 element to reconnect. Drag any point on the line to add a corner; double-click \
-                 a corner to remove it.",
-            )
-            .weak()
-            .small(),
-        );
-        if (!geometry.vertices.is_empty() || geometry.pinned)
-            && page_button(ui, "Reset route", false).clicked()
-        {
-            let id = bend.id.clone();
-            let routing = geometry.routing;
-            self.apply(None, move |eng| {
-                eng.set_arrow_route(
-                    &id,
-                    ArrowRoute {
-                        routing,
-                        ..ArrowRoute::default()
-                    },
-                    "route reset",
-                );
-            });
-        }
-        self.label_position_fields(ui, connection);
-    }
-
+impl<T: DiagramType> PropsCx<'_, T> {
     /// For each of the arrow's labels that can be moved along it, such as its caption, a slider
     /// from its start, 0%, to its end, 100%, with Reset while it's been moved.
     pub fn label_position_fields(&mut self, ui: &mut Ui, connection: &Conn<T>) {

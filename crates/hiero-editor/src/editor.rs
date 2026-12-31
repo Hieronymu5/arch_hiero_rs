@@ -45,14 +45,15 @@ mod tags;
 mod view_trait;
 
 pub use diagram_editor::DiagramEditor;
-pub use palette_packs::{PackGroup, PackItem, PalettePack};
-pub use props_cx::PropsCx;
+pub use props_cx::{Bend, PropsCx};
 pub use settings::{
     Change, DetailsEdit, DiagramRequest, GridMode, Panels, ZOOMED_OUT_PERCENT,
     diagram_details_form, forget_field, grid_mode, panels, set_grid_mode, set_panels,
     sidebar_content,
 };
-pub use view_trait::{ArrowLine, Bend, DiagramView, PaletteExtra, Slide, texts_of};
+pub use view_trait::{
+    ArrowLine, DiagramView, PackGroup, PackItem, PaletteExtra, PalettePack, Slide, texts_of,
+};
 
 use links::LinkMarks;
 use perspective::badge_height;

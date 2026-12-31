@@ -7,14 +7,10 @@ use hiero_structurizr::model::views::{ModelTreeNode, TreeKind, deployment_tree, 
 
 use super::ModelEditor;
 use super::editor::TreeButton;
+use crate::ui_controls::{TREE_INDENT, TREE_TOGGLE, leaf_marker, tree_toggle};
 
 /// The extra room between the elements in the model tree, each a name over its type.
 pub(super) const TREE_GAP: f32 = 2.0;
-
-/// The size of an element's name in the model tree, and of its type under it.
-pub(super) const TREE_NAME_SIZE: f32 = 14.0;
-
-pub(super) const TREE_TYPE_SIZE: f32 = 12.0;
 
 impl ModelEditor {
     /// Expands the tree down to `id`.
@@ -86,9 +82,9 @@ impl ModelEditor {
             // As the diagram list's tree: each level indented, a boxed + or − that shows or
             // hides what an element holds, and a boxed − beside one that holds nothing, unless
             // nothing in the tree holds anything.
-            ui.add_space(depth as f32 * crate::pages::TREE_INDENT);
+            ui.add_space(depth as f32 * TREE_INDENT);
             let marker = if marked {
-                crate::pages::TREE_TOGGLE + ui.spacing().item_spacing.x
+                TREE_TOGGLE + ui.spacing().item_spacing.x
             } else {
                 0.0
             };
@@ -102,16 +98,16 @@ impl ModelEditor {
             if marked {
                 // In the middle of the row, beside the button.
                 ui.vertical(|ui| {
-                    ui.add_space((button.height() - crate::pages::TREE_TOGGLE) / 2.0);
+                    ui.add_space((button.height() - TREE_TOGGLE) / 2.0);
                     if node.children.is_empty() {
-                        crate::pages::leaf_marker(ui);
+                        leaf_marker(ui);
                     } else {
                         let hint = if expanded {
                             format!("Hide what {} holds", node.name)
                         } else {
                             format!("Show what {} holds", node.name)
                         };
-                        if crate::pages::tree_toggle(ui, expanded, &hint).clicked() {
+                        if tree_toggle(ui, expanded, &hint).clicked() {
                             *toggled = Some(node.id.clone());
                         }
                     }

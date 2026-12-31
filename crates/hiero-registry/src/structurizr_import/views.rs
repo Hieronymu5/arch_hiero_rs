@@ -3,10 +3,10 @@
 use super::{
     ColorScheme, Context, Converted, DIAGRAM_FILE_FORMAT, DIAGRAM_FILE_VERSION, DiagramFileError,
     GROUP_SEPARATOR_PROPERTY, HashMap, HashSet, ImportReport, InteractionStyle, JSON_SCALE, Map,
-    ModelEntry, ModelType, ModelView, RelationshipView, StoredDiagram, Value, ViewIn, ViewKind,
-    Workspace, animation_tags, arrow_routing, boundary_id, boundary_look, boundary_of,
-    built_in_tags, c4_element, compare_orders, diagram_from_file, diagram_of, element_style,
-    index_model, is_deployed, js_round, json, label_position, laid_out, limits, ops,
+    ModelEntry, ModelType, ModelView, Offset, RelationshipView, StoredDiagram, Value, ViewIn,
+    ViewKind, Workspace, animation_tags, arrow_routing, boundary_id, boundary_look, boundary_of,
+    built_in_tags, c4_element, compare_orders, diagram_from_file, diagram_of, element_ids,
+    element_style, index_model, is_deployed, js_round, json, label_position, laid_out, limits, ops,
     relationship_style, text,
 };
 
@@ -454,14 +454,6 @@ pub(super) fn placed_vertices(connections: &mut [Value], placed: Option<Offset>)
     }
 }
 
-/// The diagram's element for each model element, the last that stands for it.
-pub(super) fn element_ids(model_ids: &[(String, String)]) -> HashMap<&str, &str> {
-    model_ids
-        .iter()
-        .map(|(e, m)| (m.as_str(), e.as_str()))
-        .collect()
-}
-
 pub(super) fn kinds_of(elements: &[Map<String, Value>]) -> HashMap<String, String> {
     elements
         .iter()
@@ -652,6 +644,3 @@ pub(super) fn dynamic_connections(
     }
     connections
 }
-
-/// How far elements placed where the JSON put them were moved, across and down.
-pub(super) type Offset = (f64, f64);

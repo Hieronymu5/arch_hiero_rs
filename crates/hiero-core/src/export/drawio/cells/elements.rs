@@ -23,17 +23,23 @@ pub(in super::super) fn element_cell(page: &Page, e: &LookElement) -> String {
         }
         Shape::Physical(figure) => physical_cells(page, e, figure),
         Shape::C4(shape) => {
-            crate::c4::drawio_cells(e, shape, (left, top), &parent, borders, weight).join("\n")
+            crate::c4::drawio_cells(&e.view(), shape, (left, top), &parent, borders, weight)
+                .join("\n")
         }
         Shape::Flow(shape) => {
-            crate::flowchart::drawio_cell(e, shape, (left, top), &parent, borders, weight)
+            crate::flowchart::drawio_cell(&e.view(), shape, (left, top), &parent, borders, weight)
         }
         Shape::Archimate(figure) => {
-            crate::archimate::drawio_cell(e, figure, (left, top), &parent, borders, weight)
+            crate::archimate::drawio_cell(&e.view(), figure, (left, top), &parent, borders, weight)
         }
-        Shape::Table => {
-            crate::table::drawio_cells(e, (left, top), &parent, own_border(page, look)).join("\n")
-        }
+        Shape::Table => crate::table::drawio_cells(
+            &e.view(),
+            &look.attributes,
+            (left, top),
+            &parent,
+            own_border(page, look),
+        )
+        .join("\n"),
         Shape::Section => section_cell(page, e),
         Shape::Container => container_cell(page, e),
         Shape::Box if !look.attributes.is_empty() => attributes_cell(page, e),
@@ -279,7 +285,7 @@ fn attributes_cell(page: &Page, e: &LookElement) -> String {
     let look = &e.look;
     let Page { colors, .. } = *page;
     let border = look.border_color.as_deref().unwrap_or(&colors.borders);
-    let html = crate::entity_attributes::drawio_html(e, &look.attributes, border);
+    let html = crate::entity_attributes::drawio_html(&e.view(), &look.attributes, border);
     let style = rounded(own_border(page, look))
         .set("verticalAlign", "top")
         .set("align", "left")

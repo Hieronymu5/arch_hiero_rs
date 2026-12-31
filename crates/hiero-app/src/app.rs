@@ -22,7 +22,7 @@ use crate::notifications::Kind;
 use crate::worker::{Event, Request, Worker};
 
 pub use exports::ExportFormat;
-pub use forms::{DetailsForm, DetailsTab, RemovedSubDiagram, TagsForm};
+pub use forms::{C4Form, DetailsForm, DetailsTab, RemovedSubDiagram, TagsForm, scope_label};
 pub use hiero_core::entity_attributes::SHOW_ENTITY_ATTRIBUTES;
 pub use hiero_core::model::DOMAIN_LETTERS_FIELD as DOMAIN_LETTERS;
 pub use look::{diagram_look, has_entity_attributes, shown_entity_attributes};

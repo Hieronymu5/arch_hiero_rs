@@ -1,8 +1,8 @@
 //! The diagram-type view contract: how a diagram type draws its scene, exposes arrows for
 //! picking and sliding, provides palette extras, and renders its properties.
 
-use egui::{Pos2, Ui};
-use hiero_core::arrow_path::Bendable;
+use egui::{Pos2, RichText, Ui};
+use hiero_core::arrow_path::{ArrowRoute, Routing};
 use hiero_core::drawn_arrow::DrawnArrow;
 use hiero_core::engine::{Conn, DiagramType, Dir, El, Engine, LabelPart, Laid};
 use hiero_core::geometry::{Point, Rect, Size};
@@ -13,9 +13,35 @@ use hiero_core::perspectives::Perspective;
 use hiero_core::scene::{Node, Scene};
 use hiero_core::text::MeasureText;
 
-use super::{PalettePack, PropsCx};
+use super::{Bend, PropsCx, routing_change};
 use crate::formatting::{ArrowFormatting, ElementFormatting, Format, LayerOrder};
 use crate::paint::Transform;
+use crate::theme::page_button;
+use crate::widgets;
+
+/// An entry of a pack: its id, as the type knows it, and its name.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct PackItem {
+    pub id: &'static str,
+    pub label: &'static str,
+}
+
+/// Entries of a pack under one heading, such as AWS's "Compute".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PackGroup {
+    pub label: &'static str,
+    /// The colour of the stripe down its heading's left side.
+    pub color: &'static str,
+    pub items: Vec<PackItem>,
+}
+
+/// A pack a diagram has in its palette, such as AWS's.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PalettePack {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub groups: Vec<PackGroup>,
+}
 
 /// An arrow as drawn, for selecting it with the pointer.
 #[derive(Debug, Clone, PartialEq)]
@@ -30,14 +56,6 @@ pub struct ArrowLine {
     pub labels: Vec<(LabelPart, Rect)>,
     /// For an arrow that can be bent through corners: its line, to drag them on.
     pub bend: Option<Bend>,
-}
-
-/// An arrow's line that can be bent through corners, and the arrow whose corners they are,
-/// which for a physical arrow drawn on the line of one back the other way is that one.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Bend {
-    pub id: ConnectionId,
-    pub line: Bendable,
 }
 
 impl ArrowLine {
@@ -383,6 +401,62 @@ pub fn texts_of<'a>(
                 .map(|(field, rect)| (id.clone(), field, rect))
         })
         .collect()
+}
+
+impl<T: DiagramView> PropsCx<'_, T> {
+    /// The arrow's line style, Straight, Elbowed, or Curved, with a hint on adding corners,
+    /// and Reset Route while it has any, for a type whose arrows bend; then where its labels
+    /// are along it, for those that can be moved.
+    pub fn routing_field(&mut self, ui: &mut Ui, connection: &Conn<T>) {
+        let lines = T::arrow_lines(self.eng, self.eng.layout(), None);
+        let Some(bend) = lines
+            .into_iter()
+            .find(|l| l.id == connection.id)
+            .and_then(|l| l.bend)
+        else {
+            return;
+        };
+        let geometry = &bend.line.geometry;
+        let mut routing = geometry.routing;
+        widgets::label(ui, "Line style", false);
+        let mut changed = false;
+        ui.horizontal(|ui| {
+            for option in Routing::ALL {
+                changed |= ui
+                    .radio_value(&mut routing, option, option.label())
+                    .changed();
+            }
+        });
+        if changed {
+            self.apply(None, routing_change(&bend, routing));
+        }
+        ui.label(
+            RichText::new(
+                "Drag a line endpoint along an element’s border to move it, or onto another \
+                 element to reconnect. Drag any point on the line to add a corner; double-click \
+                 a corner to remove it.",
+            )
+            .weak()
+            .small(),
+        );
+        if (!geometry.vertices.is_empty() || geometry.pinned)
+            && page_button(ui, "Reset route", false).clicked()
+        {
+            let id = bend.id.clone();
+            let routing = geometry.routing;
+            self.apply(None, move |eng| {
+                eng.set_arrow_route(
+                    &id,
+                    ArrowRoute {
+                        routing,
+                        ..ArrowRoute::default()
+                    },
+                    "route reset",
+                );
+            });
+        }
+        self.label_position_fields(ui, connection);
+    }
 }
 
 /// Implements `DiagramView::LINE_TEXT`, `arrow_text`, and `with_arrow_text` for a diagram type

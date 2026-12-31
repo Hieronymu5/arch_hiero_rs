@@ -21,7 +21,7 @@ fn the_link_mark_stays_clear_of_what_tops_a_shape() {
 
 use super::*;
 use crate::export::svg::scene_to_svg;
-use crate::look::{Look, Shape};
+use crate::look::{Look, LookElement, Shape};
 use crate::routing::Side;
 use crate::scene::Scene;
 use crate::text::EstimateText;
@@ -59,7 +59,7 @@ fn svg(nodes: Vec<Node>) -> String {
 fn shows_the_name_type_and_description_inside() {
     let e = element(C4Shape::Terminal, Rect::new(40.0, 40.0, 240.0, 160.0));
     let out = svg(draw(
-        &e,
+        &e.view(),
         C4Shape::Terminal,
         &EstimateText,
         "#000000",
@@ -89,7 +89,7 @@ fn services_are_hexagons_that_arrows_meet_on_their_slants() {
     // the width.
     assert_eq!(hexagon_point(rect), 60.0);
     let out = svg(draw(
-        &element(C4Shape::Hexagon, rect),
+        &element(C4Shape::Hexagon, rect).view(),
         C4Shape::Hexagon,
         &EstimateText,
         "#000000",
@@ -111,7 +111,7 @@ fn services_are_hexagons_that_arrows_meet_on_their_slants() {
     assert_eq!(top(210.0), Point::new(210.0, 40.0));
     // draw.io's hexagon with the same point.
     let cells = drawio_cells(
-        &element(C4Shape::Hexagon, rect),
+        &element(C4Shape::Hexagon, rect).view(),
         C4Shape::Hexagon,
         (0.0, 0.0),
         "1",
@@ -125,7 +125,7 @@ fn services_are_hexagons_that_arrows_meet_on_their_slants() {
 fn queues_are_cylinders_on_their_side_that_arrows_meet_on_their_ends() {
     let rect = Rect::new(0.0, 0.0, 240.0, 140.0);
     let out = svg(draw(
-        &element(C4Shape::Pipe, rect),
+        &element(C4Shape::Pipe, rect).view(),
         C4Shape::Pipe,
         &EstimateText,
         "#000000",
@@ -153,7 +153,7 @@ fn queues_are_cylinders_on_their_side_that_arrows_meet_on_their_ends() {
     assert_eq!(top(120.0), Point::new(120.0, 0.0));
     assert!(top(2.0).y > 30.0, "{:?}", top(2.0));
     let cells = drawio_cells(
-        &element(C4Shape::Pipe, rect),
+        &element(C4Shape::Pipe, rect).view(),
         C4Shape::Pipe,
         (0.0, 0.0),
         "1",
@@ -171,7 +171,7 @@ fn people_are_a_box_with_their_head_and_shoulders_in_a_circle_on_top() {
     e.look.type_line = Some("[Person]".into());
     e.description = Some("Banks online.".into());
     let out = svg(draw(
-        &e,
+        &e.view(),
         C4Shape::Person,
         &EstimateText,
         "#1e1e1e",
@@ -214,7 +214,7 @@ fn people_are_a_box_with_their_head_and_shoulders_in_a_circle_on_top() {
         Point::new(170.0, 0.0)
     );
     let cells = drawio_cells(
-        &e,
+        &e.view(),
         C4Shape::Person,
         (0.0, 0.0),
         "1",
@@ -243,7 +243,7 @@ fn boundaries_put_their_text_in_the_bottom_left_corner() {
     e.look.fill = None;
     e.look.type_line = Some("[Software System]".into());
     let out = svg(draw(
-        &e,
+        &e.view(),
         C4Shape::Boundary,
         &EstimateText,
         "#000000",
@@ -258,7 +258,7 @@ fn boundaries_put_their_text_in_the_bottom_left_corner() {
 fn draws_the_same_shapes_in_drawio() {
     let e = element(C4Shape::Browser, Rect::new(40.0, 40.0, 240.0, 160.0));
     let cells = drawio_cells(
-        &e,
+        &e.view(),
         C4Shape::Browser,
         (40.0, 40.0),
         "1",
@@ -270,7 +270,7 @@ fn draws_the_same_shapes_in_drawio() {
     assert!(cells.contains(r#"id="e-bar""#));
     assert!(cells.contains(r#"parent="e""#));
     let cylinder = drawio_cells(
-        &element(C4Shape::Cylinder, Rect::new(0.0, 0.0, 240.0, 160.0)),
+        &element(C4Shape::Cylinder, Rect::new(0.0, 0.0, 240.0, 160.0)).view(),
         C4Shape::Cylinder,
         (0.0, 0.0),
         "1",
@@ -285,7 +285,14 @@ fn a_robot_keeps_its_name_and_figure_in_drawio() {
     let cells = |shape| {
         let rect = Rect::new(0.0, 0.0, 240.0, 160.0);
         let e = element(shape, rect);
-        drawio_cells(&e, shape, (0.0, 0.0), "1", "#000000", LineWeight::Medium)
+        drawio_cells(
+            &e.view(),
+            shape,
+            (0.0, 0.0),
+            "1",
+            "#000000",
+            LineWeight::Medium,
+        )
     };
     let (person, robot) = (cells(C4Shape::Person), cells(C4Shape::Robot));
     // Its box, with its name, and its circle, holding a bot.

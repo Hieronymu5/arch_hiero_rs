@@ -156,7 +156,7 @@ pub fn first_unknown(object: &Object, allowed: impl Fn(&str) -> bool) -> Option<
 }
 
 /// A required, non-blank text field.
-pub(super) fn required_text<'a>(object: &'a Object, key: &str) -> Result<&'a str, String> {
+pub(crate) fn required_text<'a>(object: &'a Object, key: &str) -> Result<&'a str, String> {
     match object.get(key) {
         None => Err(missing(key)),
         Some(Value::String(s)) if is_blank(s) => Err(blank(key)),
@@ -166,7 +166,7 @@ pub(super) fn required_text<'a>(object: &'a Object, key: &str) -> Result<&'a str
 }
 
 /// A name: required, not blank, and at most 100 characters.
-pub(super) fn name(object: &Object, key: &str) -> Result<(), String> {
+pub(crate) fn name(object: &Object, key: &str) -> Result<(), String> {
     match object.get(key) {
         None => Err(missing(key)),
         Some(Value::String(s)) if is_blank(s) => Err("Enter a name.".into()),
@@ -176,14 +176,14 @@ pub(super) fn name(object: &Object, key: &str) -> Result<(), String> {
     }
 }
 
-pub(super) fn required_number(object: &Object, key: &str) -> Result<f64, String> {
+pub(crate) fn required_number(object: &Object, key: &str) -> Result<f64, String> {
     match object.get(key) {
         None => Err(missing(key)),
         Some(value) => value.as_f64().ok_or_else(|| must_be(key, "a number")),
     }
 }
 
-pub(super) fn required_list<'a>(object: &'a Object, key: &str) -> Result<&'a [Value], String> {
+pub(crate) fn required_list<'a>(object: &'a Object, key: &str) -> Result<&'a [Value], String> {
     match object.get(key) {
         None => Err(missing(key)),
         Some(Value::Array(items)) => Ok(items),
@@ -192,7 +192,7 @@ pub(super) fn required_list<'a>(object: &'a Object, key: &str) -> Result<&'a [Va
 }
 
 /// An optional size: a number greater than 0.
-pub(super) fn size(object: &Object, key: &str) -> Result<(), String> {
+pub(crate) fn size(object: &Object, key: &str) -> Result<(), String> {
     match object.get(key) {
         None => Ok(()),
         Some(value) if is_empty(value) => Err(left_out(key)),
@@ -206,7 +206,7 @@ pub(super) fn size(object: &Object, key: &str) -> Result<(), String> {
 
 /// An optional description: text, which may be empty, within `max` characters and `max_lines`
 /// lines.
-pub(super) fn description(
+pub(crate) fn description(
     object: &Object,
     max: usize,
     max_lines: Option<usize>,
@@ -229,7 +229,7 @@ pub(super) fn description(
 }
 
 /// A list of non-blank text.
-pub(super) fn text_list<'a>(key: &str, value: &'a Value) -> Result<Vec<&'a str>, String> {
+pub(crate) fn text_list<'a>(key: &str, value: &'a Value) -> Result<Vec<&'a str>, String> {
     let items = value.as_array().ok_or_else(|| must_be(key, "a list"))?;
     items
         .iter()
@@ -242,7 +242,7 @@ pub(super) fn text_list<'a>(key: &str, value: &'a Value) -> Result<Vec<&'a str>,
 }
 
 /// Checks one field of an element or arrow, if it's there or required.
-pub(super) fn field(object: &Object, field: &Field) -> Result<(), String> {
+pub(crate) fn field(object: &Object, field: &Field) -> Result<(), String> {
     let key = field.key;
     let Some(value) = object.get(key) else {
         return match field.rule {
@@ -372,44 +372,50 @@ pub(super) fn field(object: &Object, field: &Field) -> Result<(), String> {
                 previous = Some((id, at));
             }
         }
-        FieldRule::Points => {
-            let points = value
-                .as_array()
-                .ok_or_else(|| must_be(key, "a list of points with x and y"))?;
-            for (i, point) in points.iter().enumerate() {
-                let point = point
-                    .as_object()
-                    .ok_or_else(|| format!("“{key}”[{i}] must be an object with x and y."))?;
-                if let Some(unknown) = point.keys().find(|k| !matches!(k.as_str(), "x" | "y")) {
-                    return Err(format!(
-                        "“{key}”[{i}] has a field “{unknown}” that isn’t known."
-                    ));
-                }
-                for axis in ["x", "y"] {
-                    if !point.get(axis).is_some_and(Value::is_number) {
-                        return Err(format!("“{key}”[{i}].{axis} must be a number."));
-                    }
-                }
+        FieldRule::Points => check_points(key, value)?,
+        FieldRule::Anchor => check_anchor(key, value)?,
+    }
+    Ok(())
+}
+
+fn check_points(key: &str, value: &Value) -> Result<(), String> {
+    let points = value
+        .as_array()
+        .ok_or_else(|| must_be(key, "a list of points with x and y"))?;
+    for (i, point) in points.iter().enumerate() {
+        let point = point
+            .as_object()
+            .ok_or_else(|| format!("“{key}”[{i}] must be an object with x and y."))?;
+        if let Some(unknown) = point.keys().find(|k| !matches!(k.as_str(), "x" | "y")) {
+            return Err(format!(
+                "“{key}”[{i}] has a field “{unknown}” that isn’t known."
+            ));
+        }
+        for axis in ["x", "y"] {
+            if !point.get(axis).is_some_and(Value::is_number) {
+                return Err(format!("“{key}”[{i}].{axis} must be a number."));
             }
         }
-        FieldRule::Anchor => {
-            let anchor = value
-                .as_object()
-                .ok_or_else(|| must_be(key, "an object with side and offset"))?;
-            if let Some(unknown) = first_unknown(anchor, |k| matches!(k, "side" | "offset")) {
-                return Err(format!("“{key}” has a field “{unknown}” that isn’t known."));
-            }
-            let side = anchor.get("side").and_then(Value::as_str);
-            if !side.is_some_and(|s| matches!(s, "top" | "right" | "bottom" | "left")) {
-                return Err(format!(
-                    "“{key}”: “side” must be top, right, bottom, or left."
-                ));
-            }
-            let offset = anchor.get("offset").and_then(Value::as_f64);
-            if !offset.is_some_and(|o| (0.0..=1.0).contains(&o)) {
-                return Err(format!("“{key}”: “offset” must be a number from 0 to 1."));
-            }
-        }
+    }
+    Ok(())
+}
+
+fn check_anchor(key: &str, value: &Value) -> Result<(), String> {
+    let anchor = value
+        .as_object()
+        .ok_or_else(|| must_be(key, "an object with side and offset"))?;
+    if let Some(unknown) = first_unknown(anchor, |k| matches!(k, "side" | "offset")) {
+        return Err(format!("“{key}” has a field “{unknown}” that isn’t known."));
+    }
+    let side = anchor.get("side").and_then(Value::as_str);
+    if !side.is_some_and(|s| matches!(s, "top" | "right" | "bottom" | "left")) {
+        return Err(format!(
+            "“{key}”: “side” must be top, right, bottom, or left."
+        ));
+    }
+    let offset = anchor.get("offset").and_then(Value::as_f64);
+    if !offset.is_some_and(|o| (0.0..=1.0).contains(&o)) {
+        return Err(format!("“{key}”: “offset” must be a number from 0 to 1."));
     }
     Ok(())
 }

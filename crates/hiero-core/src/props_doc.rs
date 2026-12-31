@@ -4,23 +4,14 @@
 
 use std::fmt::Write;
 
-use crate::engine::DiagramType;
-use crate::file_check::{Field, FieldRule};
+use crate::field_rules::{Field, FieldRule};
 use crate::name_size::{FONT_SIZE_MAX, FONT_SIZE_MIN};
 
-/// `T`'s `PROPS_DOC`, its marks filled in from the tables that check its fields. `@arrow@` is
-/// every field of `ARROW_FIELDS` and `@arrow.label@` one of them. An element's go by its kind,
-/// as `@zone@` or `@zone.firewall@`, and those of `EXTRA_FIELDS` by `extra`. A mark that names
-/// nothing stays, which `props_doc_tests.rs` finds.
-pub fn filled<T: DiagramType>() -> String {
-    let fields_of = |owner: &str| match owner {
-        "arrow" => T::ARROW_FIELDS,
-        "extra" => T::EXTRA_FIELDS,
-        _ => T::kinds()
-            .into_iter()
-            .find(|k| serde_json::to_value(k.kind).is_ok_and(|name| name == owner))
-            .map_or(&[][..], |k| T::file_fields(k.kind)),
-    };
+/// `template`, its marks filled in from `fields_of`. `@arrow@` is every field of `ARROW_FIELDS`
+/// and `@arrow.label@` one of them. An element's go by its kind, as `@zone@` or `@zone.firewall@`,
+/// and those of `EXTRA_FIELDS` by `extra`. A mark that names nothing stays, which
+/// `props_doc_tests.rs` finds.
+pub fn fill(template: &str, fields_of: impl Fn(&str) -> &'static [Field]) -> String {
     let fill = |mark: &str| {
         let (owner, key) = match mark.split_once('.') {
             Some((owner, key)) => (owner, Some(key)),
@@ -38,7 +29,7 @@ pub fn filled<T: DiagramType>() -> String {
         }
     };
     // Every second part is between two `@`s.
-    T::PROPS_DOC
+    template
         .split('@')
         .enumerate()
         .map(|(i, part)| {
@@ -171,7 +162,7 @@ mod tests {
             )
             .noted("shown along the line"),
             Field::new("agent", FieldRule::True),
-            crate::file_check::LABEL_POSITION_FIELD,
+            crate::field_rules::LABEL_POSITION_FIELD,
         ];
         let docs: Vec<String> = fields.iter().map(field_doc).collect();
         assert_eq!(

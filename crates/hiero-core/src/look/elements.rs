@@ -18,32 +18,7 @@ use super::types::{
     PHYSICAL_FIGURE_NAME, SECTION_GAP, SECTION_NAME, Shape,
 };
 
-/// Text lines anchored at `x`, the first line's box starting at `top`.
-pub fn text_lines(
-    lines: &[String],
-    x: f64,
-    top: f64,
-    style: TextStyle,
-    anchor: Anchor,
-) -> Vec<Node> {
-    lines
-        .iter()
-        .enumerate()
-        .map(|(i, line)| {
-            let baseline = top
-                + i as f64 * style.line_height
-                + (style.line_height - style.size) / 2.0
-                + style.size * 0.8;
-            Node::text(
-                Point::new(x, round2(baseline)),
-                anchor,
-                style.size,
-                style.weight,
-                line.clone(),
-            )
-        })
-        .collect()
-}
+pub use crate::draw_style::{box_text_height, description_style, text_lines};
 
 /// Nodes in `color`, or in the scene's text colour when unset.
 fn colored(nodes: Vec<Node>, color: Option<&String>) -> Vec<Node> {
@@ -59,51 +34,6 @@ fn r(x: f64, y: f64, w: f64, h: f64) -> Rect {
     Rect::new(x, y, w, h)
 }
 
-/// The usual description style, or in its own `size`, on lines 1.3 times as tall.
-pub fn description_style(size: Option<f64>) -> TextStyle {
-    match size {
-        Some(size) => TextStyle {
-            size,
-            line_height: (size * 1.3).round(),
-            ..DESCRIPTION
-        },
-        None => DESCRIPTION,
-    }
-}
-
-/// The height of a box's name and the description under it, as `draw_element` draws them in
-/// a box `width` wide: the name in bold on up to two lines, in its own `name_size` when it has
-/// one, and the description in regular on up to three, in its own `description_size` when it
-/// has one.
-pub fn box_text_height(
-    label: &str,
-    description: Option<&str>,
-    width: f64,
-    measure: &dyn MeasureText,
-    name_size: Option<f64>,
-    description_size: Option<f64>,
-) -> f64 {
-    let text_width = width - PADDING_X * 2.0;
-    // As `draw_element` sets a name in its own size.
-    let style = match name_size {
-        Some(size) => TextStyle {
-            size,
-            line_height: (size * 1.5).round(),
-            ..NAME
-        },
-        None => NAME,
-    };
-    let name = wrap_text(label, text_width, style, measure).len() as f64 * style.line_height;
-    match description {
-        Some(d) if !d.is_empty() => {
-            let style = description_style(description_size);
-            let lines = wrap_text(d, text_width, style, measure).len() as f64;
-            name + DESCRIPTION_GAP + lines * style.line_height
-        }
-        _ => name,
-    }
-}
-
 /// The nodes that draw one element, with lines as thick as `weight`.
 pub fn draw_element(
     element: &LookElement,
@@ -114,12 +44,20 @@ pub fn draw_element(
     match element.look.shape {
         Shape::Container => draw_container(element, measure, colors, weight),
         Shape::Section => draw_section(element, measure, colors, weight),
-        Shape::C4(shape) => c4::draw(element, shape, measure, &colors.borders, weight),
-        Shape::Flow(shape) => flowchart::draw(element, shape, measure, &colors.borders, weight),
-        Shape::Archimate(figure) => {
-            crate::archimate::draw(element, figure, measure, &colors.borders, weight)
+        Shape::C4(shape) => c4::draw(&element.view(), shape, measure, &colors.borders, weight),
+        Shape::Flow(shape) => {
+            flowchart::draw(&element.view(), shape, measure, &colors.borders, weight)
         }
-        Shape::Table => crate::table::draw(element, measure, &colors.borders, weight),
+        Shape::Archimate(figure) => {
+            crate::archimate::draw(&element.view(), figure, measure, &colors.borders, weight)
+        }
+        Shape::Table => crate::table::draw(
+            &element.view(),
+            &element.look.attributes,
+            measure,
+            &colors.borders,
+            weight,
+        ),
         Shape::Physical(figure) => draw_physical(element, figure, measure, colors, weight),
         Shape::Actor | Shape::Database | Shape::Storage | Shape::File => {
             draw_figure(element, measure, colors, weight)
@@ -347,7 +285,7 @@ fn draw_with_attributes(
         weight.width(),
     );
     let (divider, text) =
-        crate::entity_attributes::draw_rows(element, &look.attributes, &border, measure);
+        crate::entity_attributes::draw_rows(&element.view(), &look.attributes, &border, measure);
     let mut nodes = vec![Node::rect(element.rect, 6.0, paint), divider];
     nodes.extend(colored(text, look.text_color.as_ref()));
     nodes

@@ -8,7 +8,7 @@ use hiero_editor::widgets::PreviewGroup;
 
 use super::icons::ICON;
 use super::{BUTTON, DROPDOWN_GAP, DROPDOWN_PADDING, menu_text};
-use crate::pages::{CHEVRON, chevron, quiet_button};
+use crate::ui_controls::{CHEVRON, chevron, quiet_button};
 
 /// An arrow dropdown's preview: its line shorter than the menu's, at the prototype's scale,
 /// with its ends' shapes kept their size, so the button is narrow.

@@ -12,18 +12,12 @@ mod list;
 mod theme_picker;
 mod view_controls;
 
-use egui::{RichText, Ui};
-use hiero_editor::theme::{CONTENT_INSET, palette};
+use egui::Ui;
+use hiero_editor::theme::CONTENT_INSET;
 use hiero_store::Status;
 
 use crate::brand::TypeTone;
-pub(crate) use grid::{TREE_INDENT, TREE_TOGGLE, leaf_marker, ruled_grid, tree_toggle};
-pub(crate) use view_controls::{CHEVRON, chevron, quiet_button};
-
-/// `text` as an error is shown.
-pub(crate) fn error_text(ui: &Ui, text: &str) -> RichText {
-    RichText::new(text).color(palette(ui).error)
-}
+use crate::ui_controls::error_text;
 
 /// The margin egui's central panel keeps around a page.
 const PAGE_MARGIN: f32 = 8.0;

@@ -8,10 +8,11 @@ mod tags;
 use egui::{Align, Color32, Layout, Ui};
 use hiero_core::model::DiagramTypeId;
 use hiero_editor::editor::{GridMode, Panels, grid_mode, panels, set_grid_mode, set_panels};
-use hiero_editor::theme::{DOWNLOAD_ICON, download_icon, palette};
+use hiero_editor::theme::{DOWNLOAD_ICON, download_icon};
 use hiero_editor::{DiagramEditor, fonts};
 
 use crate::app::ExportFormat;
+use crate::ui_controls::{CHEVRON, chevron, quiet_button};
 use icons::{grid_icon, help_icon, magnifier_icon, panels_icon};
 use tags::{CurrentTag, tag_buttons};
 
@@ -30,7 +31,6 @@ const DOWNLOAD_WIDTH: f32 = 2.0 * DOWNLOAD_PADDING + DOWNLOAD_ICON + DOWNLOAD_GA
 /// before it's cut short; and the size of the chevron after it.
 const NAME_PADDING: f32 = 6.0;
 const NAME_MAX: f32 = 160.0;
-pub(crate) const CHEVRON: f32 = 10.0;
 
 /// The toolbar's quiet controls on the right: while editing, the formatting controls for
 /// what's selected (see `format_bar`), or with nothing selected, the diagram's own look, as
@@ -334,65 +334,4 @@ fn name_and_chevron(
     painter.galley(egui::pos2(at.x, at.y - size.y / 2.0), galley, color);
     let after = egui::pos2(at.x + size.x + 4.0 + CHEVRON / 2.0, at.y);
     chevron(painter, after, color);
-}
-
-/// Paints a chevron pointing down, centred on `at`, as after a dropdown's contents.
-pub(crate) fn chevron(painter: &egui::Painter, at: egui::Pos2, color: Color32) {
-    painter.line(
-        vec![
-            at + egui::vec2(-3.0, -1.5),
-            at + egui::vec2(0.0, 1.5),
-            at + egui::vec2(3.0, -1.5),
-        ],
-        egui::Stroke::new(1.5, color),
-    );
-}
-
-/// A quiet toolbar button, set apart from the buttons that change the diagram: no face, its
-/// icon in the muted text colour, shaded in the accent while hovered, or while `pressed` is
-/// `Some(true)` for a toggle. One that can't be used is faded but stays focusable, so focus
-/// stays put at the least and the most zoom; its clicks are for the caller to ignore.
-pub(crate) fn quiet_button(
-    ui: &mut Ui,
-    size: egui::Vec2,
-    label: &str,
-    enabled: bool,
-    pressed: Option<bool>,
-    icon: impl FnOnce(&egui::Painter, egui::Pos2, Color32),
-) -> egui::Response {
-    let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
-    let response = response.on_hover_cursor(if enabled {
-        egui::CursorIcon::PointingHand
-    } else {
-        egui::CursorIcon::NotAllowed
-    });
-    response.widget_info(|| match pressed {
-        Some(on) => egui::WidgetInfo::selected(egui::Role::Button, enabled, on, label),
-        None => egui::WidgetInfo::labeled(egui::Role::Button, enabled, label),
-    });
-    let colors = palette(ui);
-    let painter = ui.painter();
-    let shaded = enabled && (response.hovered() || pressed == Some(true));
-    let color = if !enabled {
-        colors.text_muted.gamma_multiply(0.45)
-    } else if shaded {
-        painter.rect_filled(
-            rect,
-            egui::CornerRadius::same(12),
-            colors.accent.gamma_multiply(0.12),
-        );
-        colors.accent
-    } else {
-        colors.text_muted
-    };
-    if response.has_focus() {
-        painter.rect_stroke(
-            rect,
-            egui::CornerRadius::same(12),
-            egui::Stroke::new(2.0, colors.accent),
-            egui::StrokeKind::Inside,
-        );
-    }
-    icon(painter, rect.center(), color);
-    response
 }

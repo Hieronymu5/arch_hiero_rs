@@ -10,12 +10,11 @@ use hiero_core::drawn_arrow::{DrawnArrow, bend_on_outlines, draw_with_arrows, en
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
 use hiero_core::geometry::{Point, round2};
 use hiero_core::look::{ArrowJoin, ArrowLook, DiagramColors, Look, LookElement, Shape};
-use hiero_core::model::ElementId;
+use hiero_core::model::{DOMAIN_LETTERS_FIELD as DOMAIN_LETTERS, ElementId};
 use hiero_core::routing::{Side, route_connections_centred};
 use hiero_core::scene::Scene;
 
 use crate::model::{Archimate, ArchimateKind, LINES, LineStyle};
-use crate::rules::DOMAIN_LETTERS;
 
 /// The colours the shared drawing code takes: black lines, as ArchiMate draws them.
 pub fn colors() -> DiagramColors {

@@ -4,36 +4,14 @@
 
 use hiero_core::geometry::Point;
 
+#[cfg(test)]
+use super::PackGroup;
 use super::{
-    DiagramView, Editor, Focus, PaletteDrag, RichText, Ui, heading, palette,
+    DiagramView, Editor, Focus, PackItem, PaletteDrag, PalettePack, RichText, Ui, heading, palette,
     palette_button_with_room,
 };
 use crate::paint::paint_icon_uri;
 use crate::theme::palette_group_button;
-
-/// An entry of a pack: its id, as the type knows it, and its name.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PackItem {
-    pub id: &'static str,
-    pub label: &'static str,
-}
-
-/// Entries of a pack under one heading, such as AWS's "Compute".
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PackGroup {
-    pub label: &'static str,
-    /// The colour of the stripe down its heading's left side.
-    pub color: &'static str,
-    pub items: Vec<PackItem>,
-}
-
-/// A pack a diagram has in its palette, such as AWS's.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PalettePack {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub groups: Vec<PackGroup>,
-}
 
 /// The heading of the type's own entries.
 const GENERAL: &str = "General";

@@ -474,21 +474,20 @@ impl Context<'_, '_> {
     }
 }
 
+mod dynamic;
 mod elements;
 mod layout;
 mod views;
 mod workspace;
 
+use dynamic::{dynamic_view_to_c4, dynamic_view_to_sequence, generated_landscape};
 use elements::{
     boundary_id, boundary_look, boundary_of, c4_element, has_shape_size, is_built_in, is_deployed,
     is_drawable_icon, js_round, object, participant, size_of, snap, text,
 };
-use layout::{
-    animation_tags, compare_orders, diagram_of, dynamic_view_to_c4, dynamic_view_to_sequence,
-    generated_landscape, laid_out,
-};
+use layout::{Offset, animation_tags, compare_orders, diagram_of, element_ids, laid_out};
 pub use views::model_view_diagram;
-use views::{Offset, element_ids, is_async, ordered_steps, static_view_to_diagram};
+use views::{is_async, ordered_steps, static_view_to_diagram};
 pub use workspace::{stable_ids, workspace_to_diagrams};
 
 #[cfg(test)]

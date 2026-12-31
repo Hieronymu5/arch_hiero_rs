@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::file_check::{Fields, chars, must_be, one_of};
+use crate::field_rules::{Fields, chars, must_be, one_of};
 
 /// A view of an element or relationship from one angle, such as "Security". One with a `url`
 /// is dynamic: its value is fetched from there.

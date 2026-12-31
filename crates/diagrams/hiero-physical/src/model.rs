@@ -4,6 +4,7 @@ use hiero_core::arrow_path::{ConnectionAnchor, Routing};
 use hiero_core::count::InstanceCount;
 use hiero_core::figures::PhysicalFigure;
 use hiero_core::geometry::{Point, Size};
+use hiero_core::icon_packs::IconPack;
 use hiero_core::model::{ColorScheme, KindInfo};
 pub use hiero_core::name_align::NameAlign;
 use hiero_core::palette;
@@ -29,6 +30,16 @@ pub enum PhysicalKind {
     Zone,
     /// An icon of one of the diagram's icon packs, such as Amazon EC2's.
     Icon,
+}
+
+impl PhysicalKind {
+    /// The kind of element added for `icon`: a zone for an AWS group, such as a VPC.
+    pub const fn for_icon(icon: &Icon) -> Self {
+        match icon.pack {
+            IconPack::AwsGroups => Self::Zone,
+            _ => Self::Icon,
+        }
+    }
 }
 
 /// Where a zone's name sits.

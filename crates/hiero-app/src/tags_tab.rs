@@ -18,7 +18,7 @@ use hiero_editor::fonts;
 use hiero_editor::theme::{danger_button, field_label, form_style, page_button, row_button};
 
 use crate::app::App;
-use crate::pages::{error_text, ruled_grid};
+use crate::ui_controls::{error_text, ruled_grid};
 
 /// Names in a sentence: "A", "A and B", or "A, B, and C".
 fn list_of(names: &[String]) -> String {

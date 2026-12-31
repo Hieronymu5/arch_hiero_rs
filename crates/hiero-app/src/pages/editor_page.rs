@@ -287,7 +287,7 @@ impl App {
                 scenes: open.record.scenes.clone(),
                 ..TagsForm::default()
             },
-            c4: crate::structurizr_tab::C4Form::of(&open.record),
+            c4: crate::app::C4Form::of(&open.record),
             domain_letters: open.record.fields.get(crate::app::DOMAIN_LETTERS)
                 == Some(&serde_json::Value::Bool(true)),
             entity_attributes: crate::app::has_entity_attributes(&open.record).then(|| {

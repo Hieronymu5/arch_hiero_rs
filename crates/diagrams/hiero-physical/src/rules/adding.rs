@@ -121,7 +121,7 @@ pub(super) fn created(
 /// outside a network, or else an icon. It goes
 /// where it was dropped, `at`, or else at a free spot.
 pub fn add_icon(eng: &mut PEngine, icon: &Icon, at: Option<Point>) {
-    let kind = info(icon.kind());
+    let kind = info(PhysicalKind::for_icon(icon));
     match at {
         Some(point) => eng.palette_drop_entry(kind, point),
         None => eng.add_entry_at_free_position(kind),

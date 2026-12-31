@@ -273,7 +273,7 @@ impl DiagramView for Physical {
 
     fn pack_item_size(eng: &Engine<Self>, id: &str) -> Size {
         icons::icon(id).map_or_else(Size::default, |icon| {
-            Self::new_size_of(eng, info(icon.kind()))
+            Self::new_size_of(eng, info(PhysicalKind::for_icon(icon)))
         })
     }
 

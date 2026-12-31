@@ -3,16 +3,13 @@
 //! diagram's environment, the system or container it's of, and its automatic layout. Each left
 //! blank is worked out from the diagram on export. They're kept in the diagram's `fields`.
 
-use std::collections::BTreeMap;
-
 use egui::{RichText, Ui};
-use hiero_core::stored::StoredDiagram;
 use hiero_editor::fonts;
 use hiero_editor::theme::{field_label, form_style};
-use serde_json::{Map, Value, json};
+use serde_json::Value;
 
-use crate::app::App;
-use crate::pages::error_text;
+use crate::app::{App, scope_label};
+use crate::ui_controls::error_text;
 
 /// The directions an automatic layout can run, as Structurizr names them, and their labels.
 const DIRECTIONS: [(&str, &str); 4] = [
@@ -21,156 +18,6 @@ const DIRECTIONS: [(&str, &str); 4] = [
     ("LeftRight", "Left to right"),
     ("RightLeft", "Right to left"),
 ];
-/// The most a rank's or a node's gap can be, in Structurizr's pixels.
-const MAX_SEPARATION: i64 = 2000;
-
-/// A C4 diagram's own settings as they're edited on the Settings page.
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct C4Form {
-    pub compact: bool,
-    pub key: String,
-    pub environment: String,
-    /// The element the view is of, by id: none to work it out.
-    pub scope: Option<String>,
-    /// Whether the view lays itself out in Structurizr.
-    pub lays_out: bool,
-    pub direction: String,
-    pub rank_separation: String,
-    pub node_separation: String,
-}
-
-impl C4Form {
-    /// The settings `diagram` has.
-    pub fn of(diagram: &StoredDiagram) -> Self {
-        let fields = &diagram.fields;
-        let view = fields.get("structurizrView").and_then(Value::as_object);
-        let text = |key: &str| {
-            view.and_then(|v| v.get(key))
-                .and_then(Value::as_str)
-                .unwrap_or_default()
-                .to_owned()
-        };
-        let layout = view
-            .and_then(|v| v.get("automaticLayout"))
-            .and_then(Value::as_object);
-        let gap = |key: &str| {
-            layout
-                .and_then(|l| l.get(key))
-                .map(ToString::to_string)
-                .unwrap_or_default()
-        };
-        Self {
-            compact: fields.get("compact").and_then(Value::as_bool) == Some(true),
-            key: text("key"),
-            environment: text("environment"),
-            scope: view
-                .and_then(|v| v.get("scopeId"))
-                .and_then(Value::as_str)
-                .map(str::to_owned),
-            lays_out: layout.is_some(),
-            direction: layout
-                .and_then(|l| l.get("rankDirection"))
-                .and_then(Value::as_str)
-                .unwrap_or("TopBottom")
-                .to_owned(),
-            rank_separation: gap("rankSeparation"),
-            node_separation: gap("nodeSeparation"),
-        }
-    }
-
-    /// What's wrong with the view key, if anything.
-    pub fn key_problem(&self) -> Option<String> {
-        let key = self.key.trim();
-        if key.chars().count() > 100 {
-            Some("A view key must be 100 characters or fewer.".into())
-        } else if !key
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
-        {
-            Some("A view key can only have letters, digits, hyphens and underscores.".into())
-        } else {
-            None
-        }
-    }
-
-    /// What's wrong with the environment, if anything.
-    pub fn environment_problem(&self) -> Option<String> {
-        (self.environment.trim().chars().count() > 100)
-            .then(|| "An environment must be 100 characters or fewer.".into())
-    }
-
-    /// What's wrong with a gap as typed, if anything.
-    pub fn gap_problem(&self, typed: &str) -> Option<String> {
-        let typed = typed.trim();
-        if !self.lays_out || typed.is_empty() {
-            return None;
-        }
-        (!typed
-            .parse::<i64>()
-            .is_ok_and(|v| (0..=MAX_SEPARATION).contains(&v)))
-        .then(|| format!("Enter a whole number from 0 to {MAX_SEPARATION}."))
-    }
-
-    /// Whether everything typed is valid, so it can be saved.
-    pub fn is_valid(&self) -> bool {
-        self.key_problem().is_none()
-            && self.environment_problem().is_none()
-            && self.gap_problem(&self.rank_separation).is_none()
-            && self.gap_problem(&self.node_separation).is_none()
-    }
-
-    /// The diagram's own fields with these settings, for a diagram of `subtype` whose elements
-    /// have `ids`: each left out when it's blank, or doesn't apply to the sub type.
-    pub fn fields(&self, subtype: &str, ids: &[&str]) -> BTreeMap<String, Value> {
-        let mut fields = BTreeMap::new();
-        if self.compact {
-            fields.insert("compact".into(), Value::Bool(true));
-        }
-        let mut view = Map::new();
-        let key = self.key.trim();
-        if !key.is_empty() {
-            view.insert("key".into(), json!(key));
-        }
-        let environment = self.environment.trim();
-        if subtype == "deployment" && !environment.is_empty() {
-            view.insert("environment".into(), json!(environment));
-        }
-        if let Some(scope) = self
-            .scope
-            .as_deref()
-            .filter(|s| scope_label(subtype).is_some() && ids.contains(s))
-        {
-            view.insert("scopeId".into(), json!(scope));
-        }
-        if self.lays_out {
-            let mut layout = Map::new();
-            layout.insert("rankDirection".into(), json!(self.direction));
-            for (key, typed) in [
-                ("rankSeparation", &self.rank_separation),
-                ("nodeSeparation", &self.node_separation),
-            ] {
-                if let Ok(value) = typed.trim().parse::<i64>() {
-                    layout.insert(key.into(), json!(value));
-                }
-            }
-            view.insert("automaticLayout".into(), Value::Object(layout));
-        }
-        if !view.is_empty() {
-            fields.insert("structurizrView".into(), Value::Object(view));
-        }
-        fields
-    }
-}
-
-/// What the view of a diagram of `subtype` is of, named: a system for a context or container
-/// view, a container for a component view, and nothing for the others.
-fn scope_label(subtype: &str) -> Option<&'static str> {
-    match subtype {
-        "" | "context" | "container" => Some("System"),
-        "component" => Some("Container"),
-        _ => None,
-    }
-}
 
 impl App {
     /// Compact, on a C4 diagram's Appearance tab.

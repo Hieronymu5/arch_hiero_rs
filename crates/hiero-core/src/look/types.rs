@@ -7,14 +7,16 @@ use crate::arrow_labels::{LabelPlacement, label_placement, label_placement_along
 use crate::arrow_path::{ArrowGeometry, point_along_polyline};
 use crate::arrow_style::RelationEnd;
 use crate::c4::C4Shape;
+pub use crate::draw_style::{
+    BACKGROUND, BOX_FILL, CORNER_NAME, DESCRIPTION, DESCRIPTION_GAP, ElementLook, ElementView,
+    NAME, PADDING_X, TEXT,
+};
 use crate::figures::PhysicalFigure;
 use crate::flowchart::FlowShape;
 use crate::geometry::{Point, Rect, round2};
 use crate::model::{ArrowPayload, ColorScheme, ConnectionId, ElementId};
 use crate::scene::{Anchor, Node, Paint, Tone};
 use crate::text::{MeasureText, TextStyle, Weight};
-
-use super::arrows::{anchor_of, arrow_label_lines, label_text_lines};
 
 /// The colours conceptual diagrams are drawn in, also the base the physical diagram's exports
 /// draw over.
@@ -74,29 +76,15 @@ impl ColorScheme for DiagramColors {
 /// The colour of arrows, their lines and heads, in every type of diagram.
 pub const ARROWS: &str = "#333333";
 
-/// The colours of the page behind a drawing, and of text that sets none.
-pub const BACKGROUND: &str = "#ffffff";
-pub const TEXT: &str = "#1b1f24";
-pub const BOX_FILL: &str = "#ffffff";
-
-/// Horizontal padding inside a box.
-pub const PADDING_X: f64 = 10.0;
-
-pub const NAME: TextStyle = TextStyle::new(16.0, Weight::Bold, 24.0, 2);
 /// The name under a figure sits on a tighter line.
 pub const FIGURE_NAME: TextStyle = NAME.with_line_height(20.0);
 /// A physical figure's name, under it: smaller than a box's.
 pub const PHYSICAL_FIGURE_NAME: TextStyle = TextStyle::new(13.0, Weight::Bold, 16.0, 2);
 pub const CONTAINER_NAME: TextStyle = TextStyle::new(20.0, Weight::Bold, 26.0, 1);
-/// A name in a container's bottom-left corner, such as a zone's, is smaller.
-pub const CORNER_NAME: TextStyle = TextStyle::new(16.0, Weight::Bold, 21.0, 1);
 /// An icon in a container's top-left corner: how far in from its left and top it is, its size,
 /// and where a name beside it starts and how far down it is.
 pub const CONTAINER_ICON: Rect = Rect::new(8.0, 6.0, 24.0, 24.0);
 pub const CONTAINER_ICON_NAME: Point = Point::new(40.0, 8.0);
-pub const DESCRIPTION: TextStyle = TextStyle::new(13.0, Weight::Regular, 17.0, 3);
-/// The space between a box's name and the description under it.
-pub const DESCRIPTION_GAP: f64 = 2.0;
 pub const SECTION_NAME: TextStyle = CONTAINER_NAME;
 /// The gap between a section's name and its line on either side.
 pub const SECTION_GAP: f64 = 8.0;
@@ -254,6 +242,31 @@ pub struct LookElement {
     pub rect: Rect,
 }
 
+impl LookElement {
+    /// A shape-independent borrowed view of this element for shape renderers and draw.io exporters.
+    pub fn view(&self) -> ElementView<'_> {
+        ElementView {
+            id: &self.id,
+            label: &self.label,
+            description: self.description.as_deref(),
+            rect: self.rect,
+            look: ElementLook {
+                fill: self.look.fill.as_deref(),
+                border_color: self.look.border_color.as_deref(),
+                text_color: self.look.text_color.as_deref(),
+                stroke_width: self.look.stroke_width,
+                dashed: self.look.dashed,
+                dotted: self.look.dotted,
+                opacity: self.look.opacity,
+                icon: self.look.icon.as_deref(),
+                name_size: self.look.name_size,
+                description_size: self.look.description_size,
+                type_line: self.look.type_line.as_deref(),
+            },
+        }
+    }
+}
+
 /// A box of text in its own colours, such as an arrow's protocol and port or a figure's
 /// instance count.
 #[derive(Debug, Clone, PartialEq)]
@@ -363,13 +376,7 @@ impl ArrowJoin {
     }
 }
 
-/// An arrow's label that can be moved along its line: its text, caption, or tag, or a
-/// conceptual arrow's transformation box.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum LabelPart {
-    Label,
-    Transformation,
-}
+pub use crate::arrow_path::LabelPart;
 
 /// An arrow's text that can be typed in place on the canvas.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -461,65 +468,6 @@ impl ArrowLook {
             Some(p) => label_placement_along(&self.polyline(), f64::from(p)),
             None => label_placement(self.from, self.start_toward()),
         }
-    }
-
-    /// The boxes of its labels that can be moved along it, by which they are: its text,
-    /// caption, or tag, and its transformation box.
-    pub fn label_rects(&self, measure: &dyn MeasureText) -> Vec<(LabelPart, Rect)> {
-        let mut rects: Vec<(LabelPart, Rect)> = self
-            .text_rects(measure)
-            .into_iter()
-            .filter_map(|(text, rect)| match text {
-                ArrowText::Label | ArrowText::Description => Some((LabelPart::Label, rect)),
-                ArrowText::Transformation => Some((LabelPart::Transformation, rect)),
-                ArrowText::Connector => None,
-            })
-            .collect();
-        rects.extend(self.tag.iter().map(|t| (LabelPart::Label, t.rect)));
-        rects
-    }
-
-    /// Where the arrow's texts are drawn, each with the text it shows, so double-clicking one
-    /// can type it in place.
-    pub fn text_rects(&self, measure: &dyn MeasureText) -> Vec<(ArrowText, Rect)> {
-        let mut rects = Vec::new();
-        if let Some(label) = self.label.as_ref().filter(|l| !l.is_empty()) {
-            let (x, align, lines) = label_text_lines(
-                self.label_place(),
-                ARROW_LABEL_SIZE,
-                arrow_label_lines(label, measure),
-            );
-            let anchor = anchor_of(align);
-            let boxes: Vec<Rect> = lines
-                .iter()
-                .map(|(line, y)| {
-                    let width = measure.width(line, ARROW_LABEL_SIZE, Weight::Regular);
-                    text_box(Point::new(x, *y), width, ARROW_LABEL_SIZE, anchor)
-                })
-                .collect();
-            if let Some(first) = boxes.first() {
-                let union = boxes.iter().fold(*first, |u, b| {
-                    let (left, top) = (u.x.min(b.x), u.y.min(b.y));
-                    let right = u.right().max(b.right());
-                    let bottom = u.bottom().max(b.bottom());
-                    Rect::new(left, top, right - left, bottom - top)
-                });
-                rects.push((ArrowText::Label, union));
-            }
-        }
-        if let Some((_, rect)) = &self.connector {
-            rects.push((ArrowText::Connector, *rect));
-        }
-        if let Some((_, rect)) = &self.transformation {
-            rects.push((ArrowText::Transformation, *rect));
-        }
-        if let Some(caption) = &self.caption {
-            rects.push((
-                ArrowText::Description,
-                caption.rect(self.caption_at(), measure),
-            ));
-        }
-        rects
     }
 }
 

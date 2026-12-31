@@ -3,27 +3,13 @@
 use std::fmt::Write as _;
 
 use crate::base64;
+pub use crate::drawio_xml::escape_xml;
 use crate::geometry::fmt_num;
 use crate::scene::{Anchor, Marker, Node, Paint, Scene};
 use crate::text::FONT_FAMILY;
 
 /// Space kept around the drawing.
 pub const MARGIN: f64 = 20.0;
-
-/// Escapes text for XML content and attributes.
-pub fn escape_xml(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        match c {
-            '&' => out.push_str("&amp;"),
-            '<' => out.push_str("&lt;"),
-            '>' => out.push_str("&gt;"),
-            '"' => out.push_str("&quot;"),
-            _ => out.push(c),
-        }
-    }
-    out
-}
 
 fn n(value: f64) -> String {
     fmt_num(value)

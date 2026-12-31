@@ -13,19 +13,20 @@ use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
+pub use crate::arrow_path::LabelPart;
 use crate::arrow_path::{ArrowRoute, ConnectionAnchor, Routing};
-use crate::file_check::{DescriptionRule, Field};
+use crate::field_rules::{DescriptionRule, Field};
 use crate::geometry::{GRID, MOVE_STEP, Point, Rect, Size, fmt_num, snap_by};
 use crate::layout::{
     ContainerRect, MIN_CONTAINER_SIZE, MIN_ELEMENT_SIZE, canvas_bounds, child_placement_area,
     clamp_into, content_area, find_free_position, fit_container, placement_area, resize_element,
     resize_from_top_left, snap_to_grid_by,
 };
-pub use crate::look::LabelPart;
 use crate::model::{
     ColorScheme, Connection, ConnectionId, ContainerLook, DiagramTypeId, Element, ElementId,
     KindInfo, LineWeight, Resizable,
 };
+pub use crate::stored::DiagramSettings;
 use crate::text::{MeasureText, font_metrics};
 
 /// A diagram type's element.
@@ -88,28 +89,6 @@ pub fn validate_length(field: &str, text: &str, max: usize) -> Result<(), String
         Err(format!("{field} must be {max} characters or fewer."))
     } else {
         Ok(())
-    }
-}
-
-/// What a diagram is besides its elements and arrows that can change how they're drawn and
-/// what they allow: its sub type, such as a C4 diagram's "dynamic", left out at its type's
-/// first, and its type's own diagram-level fields, such as a C4 diagram's `compact` (see
-/// [`DiagramTypeId::diagram_fields`](crate::model::DiagramTypeId::diagram_fields)).
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct DiagramSettings {
-    pub subtype: Option<String>,
-    pub fields: std::collections::BTreeMap<String, Value>,
-}
-
-impl DiagramSettings {
-    /// Whether the diagram's sub type is `id`.
-    pub fn is_subtype(&self, id: &str) -> bool {
-        self.subtype.as_deref() == Some(id)
-    }
-
-    /// Whether its own field `key` is `true`, such as a C4 diagram's `compact`.
-    pub fn flag(&self, key: &str) -> bool {
-        self.fields.get(key).and_then(Value::as_bool) == Some(true)
     }
 }
 

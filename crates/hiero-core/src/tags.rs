@@ -16,34 +16,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::geometry::Rect;
+pub use crate::stored::{DiagramScene, DiagramTag};
 use crate::stored::{StoredConnection, StoredContent, StoredDiagram, StoredElement};
 
 /// The longest a tag's or a scene's name can be, in characters.
 pub const TAG_NAME_MAX: usize = 40;
-
-/// A named set of a diagram's elements, shown or hidden together, in the order the tags play.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DiagramTag {
-    pub id: String,
-    /// Unique within the diagram, ignoring case.
-    pub name: String,
-}
-
-/// A named view of a diagram showing the elements of some of its tags, in the order the scenes
-/// are stepped through.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct DiagramScene {
-    pub id: String,
-    /// Unique within the diagram, ignoring case.
-    pub name: String,
-    /// The ids of the diagram's tags the scene shows, each once, at least one, in the order of
-    /// the diagram's tags.
-    pub tags: Vec<String>,
-}
 
 /// A new random id for a tag or a scene.
 pub fn new_id() -> String {

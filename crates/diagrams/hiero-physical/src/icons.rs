@@ -8,8 +8,6 @@ use std::sync::LazyLock;
 use hiero_core::base64;
 use hiero_core::icon_packs::IconPack;
 
-use crate::model::PhysicalKind;
-
 /// An icon of a pack.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Icon {
@@ -121,14 +119,6 @@ impl Icon {
             "data:image/svg+xml;base64,{}",
             base64::encode(self.svg.as_bytes())
         )
-    }
-
-    /// The kind of element added for it: a zone for an AWS group, such as a VPC.
-    pub const fn kind(&self) -> PhysicalKind {
-        match self.pack {
-            IconPack::AwsGroups => PhysicalKind::Zone,
-            _ => PhysicalKind::Icon,
-        }
     }
 
     /// The protocol and port a new arrow to it starts with, when it isn't HTTPS on 443.

@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 
-pub(super) fn missing(key: &str) -> String {
+pub(crate) fn missing(key: &str) -> String {
     format!("“{key}” is missing.")
 }
 
@@ -10,7 +10,7 @@ pub fn must_be(key: &str, what: &str) -> String {
     format!("“{key}” must be {what}.")
 }
 
-pub(super) fn blank(key: &str) -> String {
+pub(crate) fn blank(key: &str) -> String {
     format!("“{key}” must not be blank.")
 }
 
@@ -22,7 +22,7 @@ pub fn left_out(key: &str) -> String {
     format!("“{key}” must be left out when it’s empty or the default.")
 }
 
-pub(super) fn too_long(name: &str, max: usize) -> String {
+pub(crate) fn too_long(name: &str, max: usize) -> String {
     format!("{name} must be {max} characters or fewer.")
 }
 
@@ -36,12 +36,12 @@ fn article(label: &str) -> &'static str {
 }
 
 /// A kind's label with its article, such as "an Actor" or "a User".
-pub(super) fn a(label: &str) -> String {
+pub(crate) fn a(label: &str) -> String {
     format!("{} {label}", article(label).to_lowercase())
 }
 
 /// A kind's label with its article, capitalised, such as "An Actor".
-pub(super) fn capital_a(label: &str) -> String {
+pub(crate) fn capital_a(label: &str) -> String {
     format!("{} {label}", article(label))
 }
 
@@ -49,7 +49,7 @@ pub fn chars(text: &str) -> usize {
     text.chars().count()
 }
 
-pub(super) fn is_blank(text: &str) -> bool {
+pub(crate) fn is_blank(text: &str) -> bool {
     text.trim().is_empty()
 }
 

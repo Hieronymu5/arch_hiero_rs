@@ -12,7 +12,6 @@ crates/hiero-core/src/auto_layout/layers.rs order_layers
 crates/hiero-core/src/engine/layout.rs lay_out
 crates/hiero-core/src/export/drawio/legend.rs cells
 crates/hiero-core/src/export/svg.rs write_node
-crates/hiero-core/src/file_check/fields.rs field
 crates/hiero-core/src/look/arrows.rs draw_arrows
 crates/hiero-core/src/routing.rs route_connections_centred
 crates/hiero-registry/src/archimate_xml.rs build_diagram

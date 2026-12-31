@@ -199,8 +199,8 @@ fn arrows_end_on_round_and_slanted_outlines() {
     );
 }
 
-fn element(shape: FlowShape) -> LookElement {
-    LookElement {
+fn element(shape: FlowShape) -> crate::look::LookElement {
+    crate::look::LookElement {
         id: "e".into(),
         parent_id: None,
         label: "Check stock".into(),
@@ -231,7 +231,7 @@ fn draws_each_shape_with_its_name_inside() {
         FlowShape::Note,
     ] {
         let nodes = draw(
-            &element(shape),
+            &element(shape).view(),
             shape,
             &ESTIMATE,
             "#000000",
@@ -258,7 +258,7 @@ fn draws_each_shape_with_its_name_inside() {
 fn exports_each_shape_as_its_drawio_shape() {
     let xml = |shape| {
         drawio_cell(
-            &element(shape),
+            &element(shape).view(),
             shape,
             (0.0, 0.0),
             "1",
