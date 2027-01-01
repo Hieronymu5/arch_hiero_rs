@@ -1,5 +1,6 @@
 //! Painting each kind of node in a scene.
 
+use egui::epaint::tessellator::path::rounded_rectangle;
 use egui::epaint::{CircleShape, EllipseShape, RectShape};
 use egui::{Color32, CornerRadius, Pos2, Shape, Stroke, StrokeKind, Vec2};
 use hiero_core::geometry::{Point, Rect};
@@ -95,15 +96,8 @@ fn paint_rect(ctx: &mut Ctx<'_>, rect: Rect, rx: f64, paint: &Paint, offset: Poi
     match (paint.dash, stroke) {
         (Some((dash, gap)), Some(stroke)) => {
             ctx.painter.add(RectShape::filled(r, radius, fill));
-            let corners = [
-                r.left_top(),
-                r.right_top(),
-                r.right_bottom(),
-                r.left_bottom(),
-                r.left_top(),
-            ];
             ctx.painter.extend(Shape::dashed_line(
-                &corners,
+                &outline(r, radius),
                 stroke,
                 ctx.xf.len(dash),
                 ctx.xf.len(gap),
@@ -119,6 +113,14 @@ fn paint_rect(ctx: &mut Ctx<'_>, rect: Rect, rx: f64, paint: &Paint, offset: Poi
             ));
         }
     }
+}
+
+/// The closed outline of `r` with round corners, clockwise, for a dashed border.
+fn outline(r: egui::Rect, radius: CornerRadius) -> Vec<Pos2> {
+    let mut points = Vec::new();
+    rounded_rectangle(&mut points, egui::epaint::RoundedRect::new(r, radius));
+    points.extend(points.first().copied());
+    points
 }
 
 /// Where a line from `a` stops, with a head `size` long at `tip`: inside the head, so its end
@@ -323,5 +325,14 @@ mod tests {
         assert_eq!(line_end(a, tip, 12.0, true), Pos2::new(98.0, 5.0));
         // A line as short as its head doesn't turn back.
         assert_eq!(line_end(a, Pos2::new(18.0, 5.0), 12.0, true), a);
+    }
+
+    #[test]
+    fn a_dashed_border_follows_round_corners() {
+        let r = egui::Rect::from_min_size(Pos2::ZERO, Vec2::new(100.0, 60.0));
+        let round = outline(r, CornerRadius::same(12));
+        assert_eq!(round.first(), round.last());
+        assert!(round.iter().all(|p| p.distance(r.left_top()) > 4.0));
+        assert!(outline(r, CornerRadius::ZERO).contains(&r.left_top()));
     }
 }
