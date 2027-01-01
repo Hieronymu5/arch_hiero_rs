@@ -30,11 +30,11 @@ use crate::widgets::{self, PROPERTIES_ITEM_SIZE, heading, properties_heading, se
 
 mod canvas;
 mod diagram_editor;
+mod file_drop;
 mod inline;
 mod keyboard;
 mod layout;
 mod links;
-mod palette_packs;
 mod palette_panel;
 mod perspective;
 mod pointer;
@@ -51,9 +51,7 @@ pub use settings::{
     diagram_details_form, forget_field, grid_mode, panels, set_grid_mode, set_panels,
     sidebar_content,
 };
-pub use view_trait::{
-    ArrowLine, DiagramView, PackGroup, PackItem, PaletteExtra, PalettePack, Slide, texts_of,
-};
+pub use view_trait::{ArrowLine, DiagramView, PaletteExtra, Slide, texts_of};
 
 use links::LinkMarks;
 use perspective::badge_height;
@@ -169,14 +167,10 @@ enum Focus {
     End(ConnectionId, ArrowEnd),
 }
 
-/// A palette item being dragged onto the canvas.
+/// The entry being dragged onto the canvas, by its place in the palette: the type's kinds, then
+/// its other entries.
 #[derive(Debug, Clone, Copy)]
-enum PaletteDrag {
-    /// The entry at this place in the palette: the type's kinds, then its other entries.
-    Entry(usize),
-    /// One of a pack's, such as an AWS icon.
-    Item(PackItem),
-}
+struct PaletteDrag(usize);
 
 /// The keys that add palette entries, in palette order: 1 to 9, 0, then A to Z.
 const PALETTE_KEYS: [Key; 36] = [

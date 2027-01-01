@@ -5,7 +5,7 @@ use egui::{Pos2, RichText, Ui};
 use hiero_core::arrow_path::{ArrowRoute, Routing};
 use hiero_core::drawn_arrow::DrawnArrow;
 use hiero_core::engine::{Conn, DiagramType, Dir, El, Engine, LabelPart, Laid};
-use hiero_core::geometry::{Point, Rect, Size};
+use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::{ArrowText, link_mark_corner};
 use hiero_core::model::{ConnectionId, ElementId, KindInfo};
@@ -18,30 +18,6 @@ use crate::formatting::{ArrowFormatting, ElementFormatting, Format, LayerOrder};
 use crate::paint::Transform;
 use crate::theme::page_button;
 use crate::widgets;
-
-/// An entry of a pack: its id, as the type knows it, and its name.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct PackItem {
-    pub id: &'static str,
-    pub label: &'static str,
-}
-
-/// Entries of a pack under one heading, such as AWS's "Compute".
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PackGroup {
-    pub label: &'static str,
-    /// The colour of the stripe down its heading's left side.
-    pub color: &'static str,
-    pub items: Vec<PackItem>,
-}
-
-/// A pack a diagram has in its palette, such as AWS's.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PalettePack {
-    pub id: &'static str,
-    pub label: &'static str,
-    pub groups: Vec<PackGroup>,
-}
 
 /// An arrow as drawn, for selecting it with the pointer.
 #[derive(Debug, Clone, PartialEq)]
@@ -308,25 +284,18 @@ pub trait DiagramView: DiagramType {
     /// when its key was pressed, or else where it goes by itself.
     fn add_palette_extra(_eng: &mut Engine<Self>, _index: usize, _at: Option<Point>) {}
 
-    /// The packs of entries the diagram adds to its palette, such as a physical diagram's AWS
-    /// icons. With any, the type's own are a group of their own, above them.
-    fn palette_packs(_eng: &Engine<Self>) -> Vec<PalettePack> {
-        Vec::new()
-    }
+    /// Whether files dropped on the canvas do something: see `drop_files`.
+    const TAKES_FILES: bool = false;
 
-    /// The icon of a pack's entry `id`, as a Base64 data URI.
-    fn pack_item_icon(_id: &str) -> Option<String> {
+    /// Takes `files`, each its name and what's in it, dropped on the canvas at `at`. Returns
+    /// what was wrong with them, if anything was.
+    fn drop_files(
+        _eng: &mut Engine<Self>,
+        _files: &[(String, Vec<u8>)],
+        _at: Point,
+    ) -> Option<String> {
         None
     }
-
-    /// How large what a pack's entry `id` adds is.
-    fn pack_item_size(_eng: &Engine<Self>, _id: &str) -> Size {
-        Size::default()
-    }
-
-    /// Adds a pack's entry `id`, and selects it: at `at`, where it was dropped, or else at a
-    /// free spot.
-    fn add_pack_item(_eng: &mut Engine<Self>, _id: &str, _at: Option<Point>) {}
 
     /// Where the moving end of an arrow being dragged onto another element is drawn, for the
     /// pointer at `pointer` and its other end at `anchor`: at the pointer, unless the type's

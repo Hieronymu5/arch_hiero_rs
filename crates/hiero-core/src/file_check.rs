@@ -27,7 +27,7 @@ pub use crate::field_rules::{
 use crate::field_rules::{Object, fields, messages};
 pub use crate::file::colors_key;
 pub use content::{check_content, check_content_of};
-use fields::{name, required_list, required_text, text_list};
+use fields::{name, required_list, required_text};
 use messages::{missing, too_long};
 use tags::{check_arrow_tags, check_element_tags, check_scenes, check_tags};
 
@@ -194,7 +194,7 @@ pub fn check_diagram<T: DiagramType>(diagram: &Object) -> Result<(), String> {
 }
 
 /// Checks the simple fields declared on `diagram_type`: a flag is `true`, or left out when
-/// false, and a list of ids has only known ones, each once.
+/// false.
 pub fn check_declared_fields(diagram: &Object, diagram_type: DiagramTypeId) -> Result<(), String> {
     for spec in diagram_type.diagram_field_specs() {
         let Some(value) = diagram.get(spec.key) else {
@@ -207,29 +207,8 @@ pub fn check_declared_fields(diagram: &Object, diagram_type: DiagramTypeId) -> R
                     spec.key
                 ));
             }
-            DiagramFieldKind::Ids(known) => {
-                check_ids(spec.key, value, known).map_err(|m| format!("The diagram: {m}"))?;
-            }
             DiagramFieldKind::BoolFlag | DiagramFieldKind::Object => {}
         }
-    }
-    Ok(())
-}
-
-/// Checks a list of some of the ids `known`, each once, in any order.
-fn check_ids(key: &str, value: &Value, known: &[&str]) -> Result<(), String> {
-    if is_empty(value) {
-        return Err(left_out(key));
-    }
-    let mut seen = Vec::new();
-    for id in text_list(key, value)? {
-        if !known.contains(&id) {
-            return Err(format!("“{key}” must only contain: {}.", known.join(", ")));
-        }
-        if seen.contains(&id) {
-            return Err(format!("“{key}” can’t list “{id}” twice."));
-        }
-        seen.push(id);
     }
     Ok(())
 }

@@ -439,35 +439,57 @@ fn an_entity_has_attributes_and_its_diagram_shows_them() {
 }
 
 #[test]
-fn a_physical_diagram_has_icon_packs_and_icons() {
+fn a_physical_diagram_has_icons() {
     const ZONE: &str = "/diagram/elements/2";
+    const ICON: &str = "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=";
     let mut file = physical();
-    set(D, "iconPacks", json!(["gcp", "aws"]))(&mut file);
-    set(ZONE, "iconId", json!("aws-grp:region"))(&mut file);
+    set(ZONE, "icon", json!(ICON))(&mut file);
     set(ZONE, "namePosition", json!("bottom"))(&mut file);
     let diagram = diagram_from_file(&file).unwrap_or_else(|e| panic!("{e}"));
-    // In the packs' own order, whatever the file's.
     assert_eq!(
-        diagram.fields.get("iconPacks"),
-        Some(&json!(["aws", "gcp"]))
+        diagram.content.elements[2].props.get("icon"),
+        Some(&json!(ICON))
     );
-
-    let packs = |value| refused(physical(), set(D, "iconPacks", value));
-    assert_eq!(
-        packs(json!(["azure"])),
-        "The diagram: “iconPacks” must only contain: aws, aws-resources, aws-groups, gcp."
-    );
-    assert_eq!(
-        packs(json!(["aws", "aws"])),
-        "The diagram: “iconPacks” can’t list “aws” twice."
-    );
-    assert!(refused(conceptual(), set(D, "iconPacks", json!(["aws"]))).contains("iconPacks"));
+    for bad in [json!("aws:amazon-ec2"), json!(3)] {
+        assert!(
+            refused(physical(), set(ZONE, "icon", bad)).contains("as a Base64 data URI"),
+            "an icon is an image"
+        );
+    }
+    // What has no icon can't be given one.
     assert!(
-        refused(physical(), set(ZONE, "iconId", json!("aws:not-real")))
-            .contains("isn’t a known icon")
+        refused(
+            conceptual(),
+            set("/diagram/elements/0", "icon", json!(ICON))
+        )
+        .contains("icon")
     );
     assert_eq!(
         refused(physical(), set(ZONE, "fontSize", json!(14))),
         "“DMZ”: “fontSize” must be left out when it’s empty or the default."
     );
+}
+
+#[test]
+fn a_file_from_when_there_were_icon_packs_is_read_without_them() {
+    const ZONE: &str = "/diagram/elements/2";
+    let plain = diagram_from_file(&physical()).unwrap();
+    let mut file = physical();
+    set(D, "iconPacks", json!(["aws"]))(&mut file);
+    set(ZONE, "iconId", json!("aws-grp:region"))(&mut file);
+    assert_eq!(diagram_from_file(&file).unwrap(), plain);
+    // Nor does a diagram kept since then put them in a file.
+    let mut kept = plain.clone();
+    kept.fields.insert("iconPacks".into(), json!(["aws"]));
+    let props = &mut kept.content.elements[2].props;
+    props.insert("iconId".into(), json!("aws-grp:region"));
+    assert_eq!(
+        hiero_core::file::diagram_to_json(&kept),
+        hiero_core::file::diagram_to_json(&plain)
+    );
+    assert!(refused(conceptual(), set(D, "iconPacks", json!(["aws"]))).contains("iconPacks"));
+    // What isn't a diagram at all is refused as ever.
+    for not_one in [json!([]), json!({ "diagram": 3 }), json!("text")] {
+        assert!(diagram_from_file(&not_one).is_err());
+    }
 }

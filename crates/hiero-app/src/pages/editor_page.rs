@@ -294,7 +294,6 @@ impl App {
                 open.record.fields.get(crate::app::SHOW_ENTITY_ATTRIBUTES)
                     == Some(&serde_json::Value::Bool(true))
             }),
-            icon_packs: hiero_core::icon_packs::IconPack::of(&open.record.fields),
             removed: open.removals.clone(),
             from_viewing,
         };

@@ -16,7 +16,6 @@ use hiero_core::look::figure_name_bottom;
 use hiero_core::model::{DiagramTypeId, ElementId, KindInfo};
 use hiero_core::text::MeasureText;
 
-use crate::icons::Icon;
 use crate::model::{
     DATABASE_PROTOCOL, GENERIC_DATABASE, PALETTE, Physical, PhysicalArrow, PhysicalColors,
     PhysicalKind, PhysicalProps,
@@ -28,7 +27,6 @@ mod edits;
 mod fields;
 mod spoken;
 
-pub use adding::add_icon;
 use adding::{created, drop_position, new_size_of, starting_elements};
 use edits::{apply_element, validate_arrow, validate_element};
 use fields::{ARROW_FIELDS, file_fields};
@@ -269,8 +267,8 @@ impl DiagramType for Physical {
         }]
     }
 
-    /// TCP on its database's port for a database, the kind's own for storage, an icon's
-    /// service's, such as TCP 5432 for Amazon RDS, or HTTPS 443.
+    /// TCP on its database's port for a database, the kind's own for storage, or HTTPS
+    /// 443.
     fn new_arrow(eng: &PEngine, _source: &ElementId, target: &ElementId) -> PhysicalArrow {
         let Some(target) = eng.element(target) else {
             return PhysicalArrow {
@@ -287,13 +285,7 @@ impl DiagramType for Physical {
                 ..PhysicalArrow::default()
             };
         }
-        let icon = target
-            .props
-            .icon()
-            .filter(|_| target.kind == PhysicalKind::Icon);
-        let (protocol, port) = icon
-            .and_then(Icon::arrow_defaults)
-            .unwrap_or(target.kind.arrow_defaults());
+        let (protocol, port) = target.kind.arrow_defaults();
         PhysicalArrow {
             protocol: protocol.into(),
             port: port.into(),

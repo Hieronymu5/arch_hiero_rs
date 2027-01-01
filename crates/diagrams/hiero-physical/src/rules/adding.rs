@@ -9,7 +9,6 @@ use hiero_core::layout::{
 use hiero_core::model::{Element, ElementId, KindInfo};
 
 use super::{PEngine, PLaid, info};
-use crate::icons::Icon;
 use crate::model::{DEFAULT_NETWORK_ZONES, Physical, PhysicalKind, PhysicalProps, ZONE_SIZE};
 use crate::zones::{keep_inside, span_across, stack_template, starting_stack};
 
@@ -115,38 +114,6 @@ pub(super) fn created(
     let mut added = vec![element];
     added.extend(stacked);
     Created { added, existing }
-}
-
-/// Adds `icon` as an element with its name: a zone for an AWS group, an overlay when it's
-/// outside a network, or else an icon. It goes
-/// where it was dropped, `at`, or else at a free spot.
-pub fn add_icon(eng: &mut PEngine, icon: &Icon, at: Option<Point>) {
-    let kind = info(PhysicalKind::for_icon(icon));
-    match at {
-        Some(point) => eng.palette_drop_entry(kind, point),
-        None => eng.add_entry_at_free_position(kind),
-    }
-    let Some(id) = eng.selected_id().cloned() else {
-        return;
-    };
-    let elements = eng
-        .elements()
-        .iter()
-        .cloned()
-        .map(|mut e| {
-            if e.id == id {
-                icon.label.clone_into(&mut e.label);
-                e.props.icon_id = Some(icon.id.to_owned());
-                // An AWS group, such as a VPC, goes round what's there, unless it's in a network.
-                e.props.overlay = e.kind.has_overlay() && e.parent_id.is_none();
-            }
-            e
-        })
-        .collect();
-    eng.set_elements(elements);
-    if let Some(added) = eng.element(&id).cloned() {
-        eng.announcement = format!("{} added.", Physical::describe(eng, &added));
-    }
 }
 
 /// A network takes the size of the network it copies, or is grown to hold its zones.

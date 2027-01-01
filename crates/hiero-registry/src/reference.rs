@@ -14,19 +14,11 @@ use crate::{PropValue, TypeOps, types};
 /// Where the files go, from the workspace's root.
 pub const REFERENCE_DIR: &str = ".agents/skills/arch-hiero-app/references/types";
 
-/// Each type's file name, such as `c4.md`, and its text, and those of its props' values too
-/// many to be in it, such as `physical-iconId.md`.
+/// Each type's file name, such as `c4.md`, and its text.
 pub fn agent_references() -> Vec<(String, String)> {
     types()
         .iter()
-        .flat_map(|t| {
-            let id = t.id().as_str();
-            let long = t
-                .long_prop_values()
-                .into_keys()
-                .filter_map(move |prop| Some((format!("{id}-{prop}.md"), long_values(*t, prop)?)));
-            std::iter::once((format!("{id}.md"), reference(*t))).chain(long)
-        })
+        .map(|t| (format!("{}.md", t.id().as_str()), reference(*t)))
         .collect()
 }
 
@@ -95,17 +87,6 @@ fn by_group(values: &[PropValue]) -> String {
         .map(|(group, items)| format!("- {group}: {}", items.join(", ")))
         .collect();
     lines.join("\n")
-}
-
-/// The values of the type's `prop`, as Markdown, for one with too many to give with the
-/// type's others.
-pub fn long_values(t: &dyn TypeOps, prop: &str) -> Option<String> {
-    let values = t.long_prop_values();
-    Some(format!(
-        "# {} `{prop}` values\n\n{}\n",
-        t.label(),
-        by_group(values.get(prop)?)
-    ))
 }
 
 fn reference(t: &dyn TypeOps) -> String {
@@ -181,13 +162,6 @@ fn reference(t: &dyn TypeOps) -> String {
             let _ = writeln!(out, "\n`{prop}`, by group:\n\n{}", by_group(list));
         }
         out.push('\n');
-    }
-    for prop in t.long_prop_values().keys() {
-        let _ = writeln!(
-            out,
-            "The values of `{prop}` are in [{0}-{prop}.md]({0}-{prop}.md).\n",
-            id.as_str()
-        );
     }
     let colors = t.color_fields();
     if !colors.is_empty() {

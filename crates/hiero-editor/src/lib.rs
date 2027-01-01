@@ -16,6 +16,6 @@ pub mod view;
 pub mod widgets;
 
 pub use editor::{
-    ArrowLine, Bend, Change, DiagramEditor, DiagramRequest, DiagramView, Editor, PackGroup,
-    PackItem, PaletteExtra, PalettePack, PropsCx, Slide, texts_of,
+    ArrowLine, Bend, Change, DiagramEditor, DiagramRequest, DiagramView, Editor, PaletteExtra,
+    PropsCx, Slide, texts_of,
 };

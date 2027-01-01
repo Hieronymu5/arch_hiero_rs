@@ -118,7 +118,7 @@ fn physical_cells(page: &Page, e: &LookElement, figure: PhysicalFigure) -> Strin
     out
 }
 
-/// An icon pack's icon, over a cell with its name under it.
+/// An element's icon, over a cell with its name under it.
 fn icon_figure_cells(page: &Page, e: &LookElement, figure: PhysicalFigure, icon: &str) -> String {
     let (left, top, parent) = page.place(e);
     let style = base_style(page.colors, page.weight)

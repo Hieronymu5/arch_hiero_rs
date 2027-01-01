@@ -29,7 +29,7 @@ pub mod flowchart;
 pub mod geometry;
 pub mod highlight;
 pub mod history;
-pub mod icon_packs;
+pub mod icon;
 pub mod layout;
 pub mod legend;
 pub mod look;

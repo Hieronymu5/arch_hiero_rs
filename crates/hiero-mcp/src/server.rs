@@ -219,17 +219,6 @@ impl ServerHandler for HieroServer {
                 .with_mime_type("text/markdown")
             })
             .collect();
-        for t in types() {
-            for prop in t.long_prop_values().keys() {
-                resources.push(
-                    Resource::new(
-                        format!("arch-hiero://types/{}/{prop}", t.id().as_str()),
-                        format!("{} diagram {prop} values", t.label()),
-                    )
-                    .with_mime_type("text/markdown"),
-                );
-            }
-        }
         let list = self.with_store(|s| s.list()).unwrap_or_default();
         for s in list {
             let id = s.meta.id.as_str();
@@ -257,17 +246,6 @@ impl ServerHandler for HieroServer {
         let uri = request.uri.clone();
         let not_found = || ErrorData::invalid_params(format!("There's no resource {uri}."), None);
         if let Some(t) = uri.strip_prefix("arch-hiero://types/") {
-            // A prop's values, too many to give with the type's others.
-            if let Some((t, prop)) = t.split_once('/') {
-                let list = DiagramTypeId::parse(t)
-                    .and_then(|t| hiero_registry::reference::long_values(ops(t), prop))
-                    .ok_or_else(not_found)?;
-                return Ok(ReadResourceResult::new(vec![ResourceContents::text(
-                    list,
-                    uri.clone(),
-                )])
-                .into());
-            }
             let spec = SPECS
                 .iter()
                 .find(|(id, _)| id.as_str() == t)

@@ -2,7 +2,6 @@
 //! details.
 
 use hiero_core::engine::Conn;
-use hiero_core::icon_packs::{ICON_PACKS_FIELD, IconPack};
 
 use super::{
     ConnectionId, DiagramEditor, DiagramId, DiagramRequest, DiagramView, Editor, ElementId, Engine,
@@ -44,17 +43,9 @@ impl<T: DiagramView> Editor<T> {
                         self.properties_body(ui);
                     } else if !self.viewing {
                         let (name, description) = &self.meta;
-                        let packs = T::ID
-                            .diagram_fields()
-                            .contains(&ICON_PACKS_FIELD)
-                            .then(|| IconPack::of(&self.eng.settings().fields));
-                        if let Some(edit) = diagram_details_form(
-                            ui,
-                            self.salt,
-                            name,
-                            description.as_deref(),
-                            packs.as_deref(),
-                        ) {
+                        if let Some(edit) =
+                            diagram_details_form(ui, self.salt, name, description.as_deref())
+                        {
                             self.meta = (edit.name.clone(), edit.description.clone());
                             self.details_typed = Some(edit);
                         }

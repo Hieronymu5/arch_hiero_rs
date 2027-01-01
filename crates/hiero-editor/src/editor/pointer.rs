@@ -38,6 +38,7 @@ impl<T: DiagramView> Editor<T> {
             response.request_focus();
             return;
         }
+        self.take_dropped_files(ui, response, xf);
         let (pressed, pan_pressed, down, released, pos, modifiers) = ui.input(|i| {
             let p = &i.pointer;
             (
@@ -87,12 +88,8 @@ impl<T: DiagramView> Editor<T> {
         }
     }
 
-    /// Adds the palette's `entry` at `world`, where it was let go.
-    fn drop_palette_entry(&mut self, entry: PaletteDrag, world: Point) {
-        let index = match entry {
-            PaletteDrag::Entry(index) => index,
-            PaletteDrag::Item(item) => return self.add_pack_item(item, Some(world)),
-        };
+    /// Adds the palette's entry dragged at `world`, where it was let go.
+    fn drop_palette_entry(&mut self, PaletteDrag(index): PaletteDrag, world: Point) {
         let kinds = T::palette().len();
         if index >= kinds {
             // One of the type's other entries, such as a note.

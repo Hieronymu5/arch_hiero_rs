@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 
 pub use hiero_core::file_check::is_web_address;
 use hiero_core::file_check::{Fields, chars, left_out, must_be, one_of};
+use hiero_core::icon::icon_problem;
 use hiero_core::perspectives::check_perspectives;
 use serde_json::{Map, Value};
 
@@ -46,8 +47,6 @@ const MODEL_ID_MAX: usize = 200;
 const LABEL_MAX: usize = 100;
 const PROPERTY_NAME_MAX: usize = 200;
 const PROPERTY_VALUE_MAX: usize = 2000;
-/// An icon, as a data URI: room for a small image, such as one shrunk to 96 pixels.
-const ICON_MAX: usize = 60_000;
 const VIEW_KEY_MAX: usize = 100;
 const ENVIRONMENT_MAX: usize = 100;
 const STEP_ORDER_MAX: usize = 20;
@@ -69,24 +68,6 @@ fn is_lower_hex(text: &str) -> bool {
         && text[1..]
             .chars()
             .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
-}
-
-/// Whether `text` is an image as a Base64 data URI: PNG, JPEG, GIF, WebP, or SVG.
-fn is_icon(text: &str) -> bool {
-    let Some(rest) = text.strip_prefix("data:image/") else {
-        return false;
-    };
-    let Some(data) = ["png", "jpeg", "gif", "webp", "svg+xml"]
-        .iter()
-        .find_map(|t| rest.strip_prefix(t)?.strip_prefix(";base64,"))
-    else {
-        return false;
-    };
-    let body = data.trim_end_matches('=');
-    !body.is_empty()
-        && body
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || c == '+' || c == '/')
 }
 
 /// Checks what an element or relationship carries from a Structurizr model: its model id; its
@@ -176,14 +157,10 @@ fn check_look(boundary: bool, at: &Fields<'_>) -> Result<(), String> {
         }
     }
     at.optional_one_of("borderStyle", &["dashed", "dotted"], Some("solid"))?;
-    if let Some(icon) = at.optional("icon")? {
-        let Some(icon) = icon.as_str().filter(|i| is_icon(i)) else {
-            return at
-                .fail("“icon” must be a PNG, JPEG, GIF, WebP, or SVG image as a Base64 data URI.");
-        };
-        if icon.len() > ICON_MAX {
-            return at.fail(format!("“icon” can be at most {ICON_MAX} characters."));
-        }
+    if let Some(icon) = at.optional("icon")?
+        && let Some(problem) = icon_problem(icon.as_str().unwrap_or_default())
+    {
+        return at.fail(problem);
     }
     if let Some(opacity) = at.optional("opacity")? {
         if opacity.as_f64() == Some(100.0) {

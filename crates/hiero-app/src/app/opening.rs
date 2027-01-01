@@ -1,7 +1,5 @@
 //! Opening a diagram, editing and saving it, undo and redo, and reloading changes made elsewhere.
 
-use hiero_core::icon_packs::IconPack;
-
 use super::{
     App, DiagramId, DiagramSnapshot, Dialog, Duration, Event, Instant, Kind, LeftAs, OpenDiagram,
     OpenError, Outcome, Page, Record, Request, StoreError, TYPING_DELAY, UndoStack, editor_for,
@@ -149,8 +147,7 @@ impl App {
         let id = open.record.meta.id.clone();
         let mut typing = false;
         let mut befores = Vec::new();
-        // The name and description typed in the properties: typing in either is one step, as is
-        // ticking an icon pack.
+        // The name and description typed in the properties: typing in either is one step.
         if let Some(details) = &details {
             typing = true;
             befores.push((
@@ -179,10 +176,6 @@ impl App {
         if let Some(details) = details {
             open.record.meta.name = details.name;
             open.record.meta.description = details.description;
-            if let Some(packs) = details.icon_packs {
-                IconPack::set(&mut open.record.fields, &packs);
-                open.editor.set_settings(open.shown_settings());
-            }
         }
         if let Some(name) = renamed {
             open.record.meta.name = name;

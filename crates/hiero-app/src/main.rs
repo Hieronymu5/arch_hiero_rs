@@ -7,6 +7,7 @@ mod brand;
 mod c4_model;
 mod devtools;
 mod editors;
+mod file_drag;
 mod format;
 mod format_bar;
 mod list_sort;
@@ -188,7 +189,8 @@ impl eframe::App for Shell {
         }
     }
 
-    fn raw_input_hook(&mut self, _ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+    fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
+        file_drag::follow(ctx, raw_input);
         if let Self::Running(_, dev) = self {
             dev.raw_input(raw_input);
         }

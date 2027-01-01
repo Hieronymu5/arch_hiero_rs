@@ -2,7 +2,6 @@
 
 use hiero_core::file_check::{Field, FieldRule, LABEL_POSITION_FIELD};
 
-use crate::icons;
 use crate::model::{MAX_INSTANCE_COUNT, PORT_MAX, PROTOCOL_MAX, PhysicalKind, ZONE_FONT_SIZE};
 
 pub(super) const ARROW_FIELDS: &[Field] = &[
@@ -35,13 +34,7 @@ pub(super) fn file_fields(kind: PhysicalKind) -> &'static [Field] {
         },
     )
     .noted("how many there are, or a database's nodes");
-    const ICON: Field = Field::new(
-        "iconId",
-        FieldRule::Known {
-            problem: icons::problem,
-            what: "an icon's id",
-        },
-    );
+    const ICON: Field = Field::new("icon", FieldRule::Icon);
     const CORNER_ICON: Field = ICON.noted("in its top-left corner").unset("none");
     match kind {
         PhysicalKind::Database => {

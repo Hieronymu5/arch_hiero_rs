@@ -25,7 +25,7 @@ networks (`onTop`).
 | `load-balancer` | Load Balancer | Circle with a small circle on its left joined to three on its right | appliances | – | – |
 | `gateway` | Gateway | Box with twelve tiny network ports, in two rows of six | appliances | – | – |
 | `storage` | Storage | Three stacked disks | data | – | – |
-| `icon` | Icon | An icon pack's icon, 40×40, such as Amazon EC2's; an empty rounded tile without one | – | – | Icon, Instance count |
+| `icon` | Icon | An image of its own, 40×40, such as a cloud service's logo; an empty rounded tile without one | – | – | Icon, Instance count |
 | `network` | Network | Square region, name top-left (16 px) centred in its 40 px header, outline half a pixel thinner than the line weight (at least 1 px) | networks | zone | Icon |
 | `zone` | Zone | Square region, name bottom-left (14 px) in a network, with the line between it and the next as thin as the network's outline; on its own, rounded and dashed, its name top-left (14 px) and no footer, or an overlay (below). 20 px header and footer | zones | user, server, database, load-balancer, gateway, storage, icon | Color, Overlay, and Layer order (only when outside a network), Font size, Vertical and Horizontal position, Icon |
 
@@ -37,16 +37,15 @@ than its whole area; its link mark, the perspective badge, and the round handle 
 arrow go on that box. In a zone, a figure counts only down to its name's end (on a 10 px grid),
 unless it was given a height, so a zone fits round what's drawn of it.
 
-**Icon packs:** a diagram's `iconPacks` (any of `aws`, `aws-resources`, `aws-groups`, and `gcp`,
-in that order, left out when empty) add those icons to its palette. They're ticked on the Add
-Diagram page, in Settings' Appearance, or in the diagram's properties with nothing selected. With
-any, the palette is a filter over closed groups: *General* (the kinds above, with their keys), then
-each pack's categories, each with its color and count. The filter finds an icon by its name, its
-category, or its pack. Clicking an icon adds it, in the selected zone if there is one; dragging it
-puts it where it's dropped. An AWS group, such as a VPC, adds a zone with its icon, an overlay when it's outside a network, and any other
-icon an `icon` element, each named after it. The `icon` kind isn't in the palette by itself.
-An element keeps its icon whichever packs the diagram has. The 829 icons are in the crate's
-`assets/icons/`, written by `scripts/extract-icon-packs.py`, and read by `icons.rs`.
+**Icons:** an element's `icon` is an image as a Base64 data URI, at most 60,000 characters, as a C4
+element's (`hiero_core::icon`). It's set by dropping SVG files from outside the app
+(`icon_drop.rs`): one on an icon replaces it, one in the top-left 48×44 of a network or zone becomes
+its corner icon, and one anywhere else adds an `icon` element there, named after the file
+(`redis-cache.svg` is "Redis cache"). Several at once are each an element, 140 px apart. One dropped
+on the properties goes to the selected element. Scripts, `foreignObject`, event handlers, and
+`javascript:` links are taken out, and a file that isn't an SVG, or is too large, says so. The `icon`
+kind isn't in the palette. There are no icons built in: the AWS and Google Cloud packs are gone, and
+an older file's or diagram's `iconPacks` and `iconId` are ignored, so its icons are empty tiles.
 
 **Icons in regions:** a network's or zone's icon is 24×24 in its top-left corner (8, 6), and a name
 in that corner starts beside it, 40 px in.
@@ -153,7 +152,7 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
 | Font size | zone | Select; any whole size from 8 to 48 in a file. Unset means 14 |
 | Vertical position | zone | Select: (Default) / Top / Bottom. Unset means the bottom in a network, or else the top |
 | Horizontal position | zone | Select: (Left) / Center / Right |
-| Icon | icon, network, zone | Select: (None) / the icons of the diagram's packs, or every pack's when it has none; for a network or zone, AWS's groups too |
+| Icon | icon, network, zone | The icon and *Clear*, or a hint; an SVG file dropped anywhere on the panel sets it |
 | Firewall | zone | Checkbox: a firewall where each arrow comes in (rule 10) |
 | Parent | figures that can be held | A select of the zones |
 | Arrows list and Add arrow to | figure kinds | Same as conceptual |
@@ -173,7 +172,6 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
 - A new arrow starts with the target's defaults:
   - a database: `TCP` on the database type's port
   - storage: `TCP 445` (SMB)
-  - an icon: its service's, such as `TCP 5432` for Amazon RDS (`Icon::arrow_defaults`)
   - anything else: `HTTPS 443`
 - Changing a database's type moves the arrows to it that use the old type's port to the new
   type's port. Arrows given another port keep it (new in Rust).
@@ -218,7 +216,7 @@ The props, each with its values and what's left out for the default, are in the 
 [`references/types/physical.md`](../../.agents/skills/arch-hiero-app/references/types/physical.md#props),
 from the type's `PROPS_DOC` (a test checks it names every Rust field).
 
-Rust shape: `Element<PhysicalKind, PhysicalProps>`, a fieldless kind enum with `PhysicalProps { database_type, server_type, instance_count, zone_color, firewall, overlay, icon_id, font_size, name_position, name_align }` flattened beside it, and arrows as `Connection<PhysicalArrow { protocol, port }>`.
+Rust shape: `Element<PhysicalKind, PhysicalProps>`, a fieldless kind enum with `PhysicalProps { database_type, server_type, instance_count, zone_color, firewall, overlay, icon, font_size, name_position, name_align }` flattened beside it, and arrows as `Connection<PhysicalArrow { protocol, port }>`.
 
 ## Parity checklist
 

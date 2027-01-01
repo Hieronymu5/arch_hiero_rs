@@ -2,7 +2,6 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use hiero_core::icon_packs::IconPack;
 use hiero_core::model::{DiagramId, DiagramTypeId, ElementId, LineWeight};
 use hiero_core::stored::{StoredContent, StoredDiagram};
 use hiero_core::tags::{DiagramScene, DiagramTag, scene_problem, tag_name_problem};
@@ -291,8 +290,6 @@ pub struct DetailsForm {
     /// For a conceptual diagram whose entities have attributes, whether it shows them; None
     /// for any other, which offers no choice.
     pub entity_attributes: Option<bool>,
-    /// The icon packs in a physical diagram's palette.
-    pub icon_packs: Vec<IconPack>,
     /// The sub diagrams removed, deleted when the diagram's changes are saved.
     pub removed: Vec<RemovedSubDiagram>,
     /// Whether Settings was opened while viewing, to go back to viewing when nothing's changed.

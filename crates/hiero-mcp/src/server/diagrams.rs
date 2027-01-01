@@ -126,12 +126,6 @@ pub struct DetailsParams {
     /// when false.
     #[serde(default)]
     pub show_entity_attributes: Option<bool>,
-    /// The icon packs in a physical diagram's palette in the app, replacing those it has: any of
-    /// "aws", "aws-resources", "aws-groups", and "gcp", or [] for none. An element can have any
-    /// pack's icon (its iconId) either way. A diagram's JSON has them in "iconPacks", left out
-    /// when there are none.
-    #[serde(default)]
-    pub icon_packs: Option<Vec<String>>,
     /// How a C4 diagram is exported as a Structurizr view, replacing what it has: {key?
     /// (letters, digits, hyphens, underscores), environment? (a deployment diagram's, such as
     /// "Live"), scopeId? (the id of the system, or for a component diagram the container, it's
@@ -302,7 +296,7 @@ impl HieroServer {
     }
 
     #[tool(
-        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr), whether an ArchiMate diagram shows domain letters, whether a conceptual diagram shows its entities' attributes, or a physical diagram's icon packs. Its type can't be changed."
+        description = "Changes a diagram's name, description, colors, line weight (how thick elements' lines are), subtype (such as a C4 diagram's level), tags (named sets of elements shown or hidden together), scenes (views showing some of the tags, stepped through while viewing), a C4 diagram's compact mode and Structurizr view (how it's exported to Structurizr), whether an ArchiMate diagram shows domain letters, or whether a conceptual diagram shows its entities' attributes. Its type can't be changed."
     )]
     pub async fn update_diagram_details(
         &self,
@@ -359,12 +353,6 @@ impl HieroServer {
                 field_updates.insert(
                     hiero_core::model::ENTITY_ATTRIBUTES_FIELD.into(),
                     Value::Bool(show),
-                );
-            }
-            if let Some(packs) = p.icon_packs {
-                field_updates.insert(
-                    hiero_core::icon_packs::ICON_PACKS_FIELD.into(),
-                    packs.into(),
                 );
             }
             if let Some(view) = &p.structurizr_view {

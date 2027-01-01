@@ -4,14 +4,11 @@ use hiero_core::arrow_path::{ConnectionAnchor, Routing};
 use hiero_core::count::InstanceCount;
 use hiero_core::figures::PhysicalFigure;
 use hiero_core::geometry::{Point, Size};
-use hiero_core::icon_packs::IconPack;
 use hiero_core::model::{ColorScheme, KindInfo};
 pub use hiero_core::name_align::NameAlign;
 use hiero_core::palette;
 use hiero_core::perspectives::Perspective;
 use serde::{Deserialize, Serialize};
-
-use crate::icons::{self, Icon};
 
 /// The physical diagram type.
 pub struct Physical;
@@ -28,18 +25,8 @@ pub enum PhysicalKind {
     Storage,
     Network,
     Zone,
-    /// An icon of one of the diagram's icon packs, such as Amazon EC2's.
+    /// An image of its own, such as a cloud service's logo.
     Icon,
-}
-
-impl PhysicalKind {
-    /// The kind of element added for `icon`: a zone for an AWS group, such as a VPC.
-    pub const fn for_icon(icon: &Icon) -> Self {
-        match icon.pack {
-            IconPack::AwsGroups => Self::Zone,
-            _ => Self::Icon,
-        }
-    }
 }
 
 /// Where a zone's name sits.
@@ -200,10 +187,10 @@ pub struct PhysicalProps {
     /// put inside it isn't in it.
     #[serde(default, skip_serializing_if = "is_false")]
     pub overlay: bool,
-    /// The icon an icon element is drawn as, or the one in a network's or zone's top-left
-    /// corner, by its id in `icons`.
+    /// What an icon element is drawn as, or the icon in a network's or zone's top-left corner:
+    /// an image as a Base64 data URI.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub icon_id: Option<String>,
+    pub icon: Option<String>,
     /// The size of a zone's name in pixels. Unset means `ZONE_FONT_SIZE`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub font_size: Option<u32>,
@@ -223,11 +210,6 @@ impl PhysicalProps {
     /// The size of a zone's name.
     pub fn font_size(&self) -> u32 {
         self.font_size.unwrap_or(ZONE_FONT_SIZE)
-    }
-
-    /// The icon it has, if any.
-    pub fn icon(&self) -> Option<&'static Icon> {
-        self.icon_id.as_deref().and_then(icons::icon)
     }
 }
 
@@ -398,7 +380,7 @@ pub static PALETTE: [KindInfo<PhysicalKind>; 10] = [
         size: Some(ZONE_SIZE),
         ..KindInfo::new(K::Zone, "Zone")
     },
-    // Offered as each of its packs' icons, rather than by itself.
+    // Added by dropping an SVG file on the canvas, rather than from the palette.
     KindInfo {
         palette_hidden: true,
         ..figure_kind(K::Icon, "Icon")
@@ -484,7 +466,7 @@ impl PhysicalKind {
         matches!(self, Self::Zone)
     }
 
-    /// Whether it can have an icon of a pack.
+    /// Whether it can have an icon.
     pub const fn has_icon(self) -> bool {
         matches!(self, Self::Icon | Self::Network | Self::Zone)
     }
@@ -523,7 +505,7 @@ impl PhysicalKind {
 
 /// What agents can put in an element's and an arrow's `props`.
 pub const PROPS_DOC: &str = concat!(
-    "Element props: server {@server@}; database {@database@}; icon {@icon@}; network {@network@}; zone {@zone.firewall@, @zone.iconId@, @zone.fontSize@, @zone.namePosition@, @zone.nameAlign@; and, outside a network, @zone.zoneColor@, @zone.overlay@}. An AWS or Google Cloud service is an icon element, labelled with its name; an AWS group, such as a VPC, a subnet, or a region, is a zone with its icon, and usually an overlay when it's outside a network and goes round other zones; zones added later are drawn over earlier ones. The iconId of a service is its pack and its name in kebab case, such as aws:amazon-ec2, aws-res:amazon-vpc-internet-gateway, aws-grp:region, or gcp:cloud-run; arch-hiero://types/physical/iconId lists them all, and an unknown one is refused with those like it. The diagram's icon packs only set what the app's palette offers. Zones go in networks and fill them; users, servers, databases, load balancers, gateways, storage, and icons go in zones; firewalls stand on their own. ",
+    "Element props: server {@server@}; database {@database@}; icon {@icon@}; network {@network@}; zone {@zone.firewall@, @zone.icon@, @zone.fontSize@, @zone.namePosition@, @zone.nameAlign@; and, outside a network, @zone.zoneColor@, @zone.overlay@}. A cloud service or a product with a logo is an icon element, labelled with its name; a VPC, a subnet, or a region is a zone, and usually an overlay when it's outside a network and goes round other zones; zones added later are drawn over earlier ones. There are no icons built in: an icon is an image you give, a small SVG by preference, and without one an icon element is an empty tile. Zones go in networks and fill them; users, servers, databases, load balancers, gateways, storage, and icons go in zones; firewalls stand on their own. ",
     "Arrow props: {@arrow@}; a new arrow starts with the target's usual protocol and port. ",
     hiero_core::arrow_routing_doc!(),
     " ",

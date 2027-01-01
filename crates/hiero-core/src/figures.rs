@@ -299,7 +299,7 @@ pub enum PhysicalFigure {
     StorageArray,
     VirtualMachine,
     ContainerStack,
-    /// An icon pack's icon, such as Amazon EC2's, or an empty tile without one.
+    /// An image of the element's own, or an empty tile without one.
     Icon,
 }
 

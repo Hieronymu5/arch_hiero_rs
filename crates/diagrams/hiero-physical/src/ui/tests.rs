@@ -41,28 +41,6 @@ fn the_toolbar_formats_any_zones_name() {
     assert_eq!(with(Format::FontSize(20)).font_size, Some(20));
 }
 
-#[test]
-fn a_diagrams_packs_are_in_its_palette_and_an_elements_icons() {
-    let mut eng = Engine::<Physical>::new_diagram(PhysicalColors::default());
-    assert!(Physical::palette_packs(&eng).is_empty());
-    let choices = |eng: &_, kind| icon_choices(eng, kind, None).len();
-    assert_eq!(choices(&eng, PhysicalKind::Icon), 829);
-    assert_eq!(choices(&eng, PhysicalKind::Zone), 13);
-    let mut settings = hiero_core::engine::DiagramSettings::default();
-    IconPack::set(&mut settings.fields, &[IconPack::GoogleCloud]);
-    eng.set_settings(settings);
-    let packs = Physical::palette_packs(&eng);
-    assert_eq!(packs.len(), 1);
-    let labels: Vec<&str> = packs[0].groups.iter().map(|g| g.label).collect();
-    assert_eq!(labels, ["Products", "Categories"]);
-    let shown: usize = packs[0].groups.iter().map(|g| g.items.len()).sum();
-    assert_eq!(shown, 45);
-    assert_eq!(choices(&eng, PhysicalKind::Icon), 45);
-    // A zone is offered AWS's groups too, each icon then saying which pack it's from.
-    let zone = icon_choices(&eng, PhysicalKind::Zone, None);
-    assert!(zone.contains(&("aws-grp:region".into(), "Region (AWS Groups)".into())));
-}
-
 /// An editor on a physical diagram, driven by events.
 type Window = hiero_editor::testing::Window<Physical>;
 
@@ -242,4 +220,41 @@ fn the_toolbar_makes_a_zone_outside_a_network_an_overlay() {
         w.editor.apply_format(&Format::Overlay(on));
         assert_eq!(offered(&w), Some(on));
     }
+}
+
+#[test]
+fn an_svg_is_dropped_on_the_canvas_or_in_the_properties() {
+    use hiero_editor::DiagramEditor as _;
+    const SVG: &str = r#"<svg viewBox="0 0 24 24"><rect width="24" height="24"/></svg>"#;
+    let mut w = Window::with(serde_json::json!([
+        { "id": "z1", "kind": "zone", "label": "VPC", "x": 40, "y": 40 },
+    ]));
+    let icon = |w: &Window, id: &str| w.editor.eng.element(&id.into()).unwrap().props.icon.clone();
+    w.drop_file(w.at(300.0, 400.0), "redis-cache.svg", SVG);
+    let added = w.editor.eng.selected().unwrap().el.clone();
+    assert_eq!(added.label, "Redis cache");
+    assert!(added.props.icon.is_some());
+    // One undo step, with the icon and its name in it.
+    assert_eq!(w.editor.take_changes().len(), 1);
+    // Anything else says why it isn't taken.
+    w.drop_file(w.at(300.0, 400.0), "photo.png", "");
+    assert!(w.editor.take_notice().unwrap().contains("Only SVG"));
+    assert!(w.editor.take_changes().is_empty());
+    // In the properties, it's the selected element's.
+    w.editor.eng.select(&"z1".into());
+    w.settle();
+    w.check_layout();
+    let canvas = w.ctx.read_response(w.salt.with("canvas")).unwrap().rect;
+    let panel = if canvas.left() > 100.0 {
+        egui::pos2(canvas.left() / 2.0, canvas.center().y)
+    } else {
+        egui::pos2(
+            f32::midpoint(canvas.right(), hiero_editor::testing::SIZE.x),
+            canvas.center().y,
+        )
+    };
+    w.drop_file(panel, "vpc.svg", SVG);
+    assert!(icon(&w, "z1").is_some());
+    assert_eq!(w.editor.eng.elements().len(), 2);
+    w.check_layout();
 }

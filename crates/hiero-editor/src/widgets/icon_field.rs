@@ -1,11 +1,9 @@
 //! An icon chosen from a file, and shown.
 
 use egui::{Id, RichText, Ui};
+use hiero_core::icon::{ICON_MAX, is_svg_name, svg_icon};
 
-use super::error_color;
-
-/// The longest an icon's data URI can be.
-pub const ICON_MAX: usize = 60_000;
+use super::{error_color, label as field_label};
 
 /// Asks for an image file, and gives it as a data URI, or why it can't be an icon; nothing when
 /// none is chosen.
@@ -144,3 +142,94 @@ pub fn icon_field(
 
 /// How many points across an icon is shown in a form.
 const ICON_PREVIEW: f32 = 24.0;
+
+/// An icon set by dropping an SVG file anywhere on the panel it's in: the icon, and Clear, or
+/// what to do when there's none, with why a file can't be one under it. Returns the icon
+/// dropped, or `Some(None)` when it's cleared.
+pub fn svg_drop_field(
+    ui: &mut Ui,
+    id: Id,
+    label: &str,
+    current: Option<&str>,
+) -> Option<Option<String>> {
+    let problem_id = id.with("icon-problem");
+    let mut changed = None;
+    // The part of the panel that shows, above, beside, and below the field.
+    let panel = ui.clip_rect();
+    let (over, files) = ui.input(|i| {
+        let over = i.pointer.latest_pos().is_some_and(|p| panel.contains(p));
+        let hovering = over && !i.raw.hovered_files.is_empty();
+        let dropped = over.then(|| i.raw.dropped_files.clone());
+        (hovering, dropped.unwrap_or_default())
+    });
+    if let Some(file) = files.first() {
+        match read_svg(file.as_ref()) {
+            Ok(icon) => {
+                changed = Some(Some(icon));
+                ui.data_mut(|d| d.remove::<String>(problem_id));
+            }
+            Err(problem) => {
+                ui.data_mut(|d| d.insert_temp(problem_id, problem));
+            }
+        }
+    }
+    field_label(ui, label, false);
+    let colors = crate::theme::palette(ui);
+    let frame = egui::Frame::new().inner_margin(8).show(ui, |ui| {
+        ui.set_width(ui.available_width());
+        let Some(uri) = current else {
+            // Wraps, so it never widens the panel.
+            ui.label(RichText::new("Drop an .svg file here to set a custom icon").weak());
+            return;
+        };
+        ui.horizontal(|ui| {
+            // As tall as Clear, so the icon and its name are level with it.
+            ui.set_min_height(28.0);
+            icon_preview(ui, uri, DROP_PREVIEW);
+            ui.label(RichText::new("Custom icon").weak());
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                let clear = crate::theme::row_button(ui, "Clear").on_hover_text("Remove the icon");
+                if clear.clicked() {
+                    changed = Some(None);
+                    ui.data_mut(|d| d.remove::<String>(problem_id));
+                }
+            });
+        });
+    });
+    let rect = frame.response.rect;
+    let border = if over { colors.accent } else { colors.border };
+    if over {
+        ui.painter()
+            .rect_filled(rect, 6.0, colors.accent.gamma_multiply(0.1));
+    }
+    ui.painter().extend(egui::Shape::dashed_line(
+        &[
+            rect.left_top(),
+            rect.right_top(),
+            rect.right_bottom(),
+            rect.left_bottom(),
+            rect.left_top(),
+        ],
+        egui::Stroke::new(1.0, border),
+        4.0,
+        3.0,
+    ));
+    if let Some(problem) = ui.data(|d| d.get_temp::<String>(problem_id)) {
+        ui.label(RichText::new(problem).color(error_color(ui)).small());
+    }
+    changed
+}
+
+/// The SVG file dropped, as an icon, or why it can't be one.
+fn read_svg(file: &dyn egui::DroppedFile) -> Result<String, String> {
+    if !is_svg_name(&file.path().to_string_lossy()) {
+        return Err("Only SVG files can be dropped as icons.".into());
+    }
+    let bytes = file
+        .bytes()
+        .map_err(|_| "That file couldn't be read.".to_owned())?;
+    svg_icon(&String::from_utf8_lossy(&bytes))
+}
+
+/// How many points across a dropped icon is shown in its field.
+const DROP_PREVIEW: f32 = 20.0;

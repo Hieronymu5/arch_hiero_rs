@@ -9,6 +9,7 @@ use super::messages::{
 };
 use super::{NAME_MAX, Object};
 use crate::count::InstanceCount;
+use crate::icon::icon_problem;
 
 /// The longest web address.
 pub const URL_MAX: usize = 2000;
@@ -23,12 +24,8 @@ pub enum FieldRule {
         values: &'static [&'static str],
         default: Option<&'static str>,
     },
-    /// An id from a list too long to give in a message, such as an icon's: what's wrong with one
-    /// that isn't on it, by `problem`, and `what` it is to agents.
-    Known {
-        problem: fn(&str) -> Option<String>,
-        what: &'static str,
-    },
+    /// An image as a Base64 data URI (see [`icon_problem`]).
+    Icon,
     /// A whole number from 2 to `max`: one is the default.
     Count { max: u32 },
     /// A count as `Count` is, or text for a minimum such as "50+" or a range such as "50-100",
@@ -276,9 +273,8 @@ pub(crate) fn field(object: &Object, field: &Field) -> Result<(), String> {
                 return Err(one_of(key, values));
             }
         }
-        FieldRule::Known { problem, .. } => {
-            let id = value.as_str().ok_or_else(|| must_be(key, "text"))?;
-            if let Some(message) = problem(id) {
+        FieldRule::Icon => {
+            if let Some(message) = icon_problem(value.as_str().unwrap_or_default()) {
                 return Err(message);
             }
         }

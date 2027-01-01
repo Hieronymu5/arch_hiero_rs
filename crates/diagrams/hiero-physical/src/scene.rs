@@ -23,7 +23,6 @@ use hiero_core::routing::{Route, Side, route_connections};
 use hiero_core::scene::Scene;
 use hiero_core::text::{MeasureText, Weight};
 
-use crate::icons::Icon;
 use crate::model::{
     BLUE_ZONE, GENERIC_DATABASE, NamePosition, Physical, PhysicalKind, PhysicalProps, ZoneColorInfo,
 };
@@ -88,7 +87,7 @@ pub fn look_of(eng: &Engine<Physical>, element: &Laid<Physical>) -> LookElement 
     let colors = eng.colors();
     let kind = element.el.kind;
     let props = &element.el.props;
-    let icon = props.icon().filter(|_| kind.has_icon()).map(Icon::uri);
+    let icon = props.icon.clone().filter(|_| kind.has_icon());
     // Networks' outlines and the lines between their zones are thinner than other lines.
     let network_line = (holds_stack(eng, &element.el) || is_stacked(eng, &element.el))
         .then(|| network_line_width(eng.line_weight()));

@@ -2,7 +2,9 @@
 
 use std::collections::BTreeSet;
 
-use hiero_core::file::{DiagramFileError, SubDiagram, diagram_from_json, read_zip_files};
+use hiero_core::file::{
+    DiagramFileError, SubDiagram, diagram_from_json, read_zip_files, without_icon_packs,
+};
 use hiero_core::file_check;
 use hiero_core::model::{DiagramId, LineWeight};
 use hiero_core::stored::StoredDiagram;
@@ -13,6 +15,11 @@ use crate::ops;
 /// The diagram in a parsed diagram file, if the file follows every rule in
 /// `hiero_core::file_check`. Otherwise, the message for the first rule it breaks.
 pub fn diagram_from_file(file: &Value) -> Result<StoredDiagram, DiagramFileError> {
+    let mut file = file.clone();
+    if let Some(diagram) = file.get_mut("diagram") {
+        without_icon_packs(diagram);
+    }
+    let file = &file;
     let (diagram, diagram_type) = file_check::check_file(file).map_err(DiagramFileError)?;
     let ops = ops(diagram_type);
     ops.check_file_diagram(diagram).map_err(DiagramFileError)?;

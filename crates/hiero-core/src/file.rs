@@ -12,7 +12,7 @@ use std::io::{Cursor, Read, Write};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use crate::model::{DiagramFieldKind, DiagramId, DiagramMeta, DiagramTypeId, LineWeight};
+use crate::model::{DiagramId, DiagramMeta, DiagramTypeId, LineWeight};
 use crate::stored::{StoredConnection, StoredContent, StoredDiagram, StoredElement};
 use crate::tags::{DiagramScene, DiagramTag};
 
@@ -74,7 +74,7 @@ struct FileDiagram<'a> {
     scenes: &'a [DiagramScene],
     /// The type's own diagram-level fields, such as a C4 diagram's `structurizrView`.
     #[serde(flatten)]
-    fields: &'a BTreeMap<String, Value>,
+    fields: BTreeMap<&'a str, &'a Value>,
     elements: Vec<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     connections: Option<Vec<Value>>,
@@ -100,6 +100,29 @@ pub struct SubDiagram {
     pub diagram: StoredDiagram,
 }
 
+/// A physical diagram's icon packs, and an element's icon from one, from before icons were
+/// images of its own. There are no packs now, so neither is kept: an old file is read, and an old
+/// diagram written, without them.
+const PACKS_FIELD: &str = "iconPacks";
+const PACK_ICON_FIELD: &str = "iconId";
+
+/// A parsed file's `diagram` without the icon packs and pack icons an older physical diagram
+/// had, which aren't fields any more.
+pub fn without_icon_packs(diagram: &mut Value) {
+    if diagram.get("type").and_then(Value::as_str) != Some(DiagramTypeId::Physical.as_str()) {
+        return;
+    }
+    if let Some(diagram) = diagram.as_object_mut() {
+        diagram.remove(PACKS_FIELD);
+    }
+    let elements = diagram.get_mut("elements").and_then(Value::as_array_mut);
+    for element in elements.into_iter().flatten() {
+        if let Some(element) = element.as_object_mut() {
+            element.remove(PACK_ICON_FIELD);
+        }
+    }
+}
+
 /// The diagram as the JSON object a file's `diagram` key holds.
 pub fn diagram_to_json(diagram: &StoredDiagram) -> Value {
     serde_json::to_value(file_diagram(diagram)).expect("diagrams serialise")
@@ -121,12 +144,24 @@ fn file_diagram(diagram: &StoredDiagram) -> FileDiagram<'_> {
         subtype: diagram.subtype.as_deref(),
         tags: &diagram.tags,
         scenes: &diagram.scenes,
-        fields: &diagram.fields,
+        // Only those the type has now: a diagram kept since before its packs went may have more.
+        fields: diagram
+            .fields
+            .iter()
+            .map(|(key, value)| (key.as_str(), value))
+            .filter(|(key, _)| meta.diagram_type.diagram_fields().contains(key))
+            .collect(),
         elements: diagram
             .content
             .elements
             .iter()
             .map(StoredElement::to_json)
+            .map(|mut element| {
+                if physical && let Some(fields) = element.as_object_mut() {
+                    fields.remove(PACK_ICON_FIELD);
+                }
+                element
+            })
             .collect(),
         // A type without arrows keeps having no list of them.
         connections: meta.diagram_type.has_arrows().then(|| {
@@ -357,7 +392,7 @@ pub fn diagram_from_json(diagram: &Value) -> Result<StoredDiagram, DiagramFileEr
         .and_then(|w| LineWeight::parse(&w))
         .filter(|w| *w != diagram_type.default_line_weight());
     let now = crate::model::now_rfc3339();
-    let mut stored = StoredDiagram {
+    let stored = StoredDiagram {
         meta: DiagramMeta {
             id: DiagramId(id.to_owned()),
             diagram_type,
@@ -391,14 +426,6 @@ pub fn diagram_from_json(diagram: &Value) -> Result<StoredDiagram, DiagramFileEr
             connections,
         },
     };
-    // A list of ids has one order, whatever the file's.
-    for spec in diagram_type.diagram_field_specs() {
-        if let DiagramFieldKind::Ids(known) = spec.kind
-            && let Some(value) = stored.fields.get(spec.key).cloned()
-        {
-            stored.set_ids(spec.key, &value, known);
-        }
-    }
     Ok(stored)
 }
 

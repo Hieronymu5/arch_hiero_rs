@@ -378,70 +378,14 @@ fn instance_counts_are_validated() {
 }
 
 #[test]
-fn an_icon_dropped_in_a_zone_goes_in_it_and_an_aws_group_is_a_zone() {
-    let mut e = engine();
-    let icon = |id| crate::icons::icon(id).unwrap();
-    add_icon(
-        &mut e,
-        icon("aws:amazon-ec2"),
-        Some(Point::new(300.0, 420.0)),
-    );
-    let ec2 = e.selected().unwrap().el.clone();
-    assert_eq!(ec2.kind, PhysicalKind::Icon);
-    assert_eq!(ec2.parent_id, Some(id("id3")));
-    assert!(e.announcement.contains("Amazon EC2"), "{}", e.announcement);
-    add_icon(
-        &mut e,
-        icon("aws-grp:region"),
-        Some(Point::new(1200.0, 420.0)),
-    );
-    let region = e.selected().unwrap().el.clone();
-    assert_eq!(
-        (region.kind, &*region.label),
-        (PhysicalKind::Zone, "Region")
-    );
-    assert_eq!(region.props.icon_id.as_deref(), Some("aws-grp:region"));
-    // Round what's there, so an overlay, but not in a network.
-    assert!(region.props.overlay);
-    add_icon(
-        &mut e,
-        icon("aws-grp:public-subnet"),
-        Some(Point::new(300.0, 420.0)),
-    );
-    let subnet = e.selected().unwrap().el.clone();
-    assert_eq!(subnet.parent_id, Some(id("id2")));
-    assert!(!subnet.props.overlay);
-}
-
-#[test]
-fn an_arrow_to_an_icon_starts_with_its_services_protocol() {
-    let mut e = engine();
-    e.select(&id("id3"));
-    e.add_at_free_position(PhysicalKind::Server);
-    let server = e.selection[0].clone();
-    for (icon, tag) in [
-        ("aws:amazon-redshift", "TCP:5439"),
-        ("aws:amazon-efs", "NFS:2049"),
-        ("gcp:alloydb", "TCP:5432"),
-        ("gcp:cloud-run", "HTTPS:443"),
-    ] {
-        e.select(&id("id3"));
-        add_icon(&mut e, crate::icons::icon(icon).unwrap(), None);
-        let added = e.selection[0].clone();
-        let arrow = e.add_connection(&server, &added).unwrap();
-        assert_eq!(e.connection(&arrow).unwrap().props.tag(), tag, "{icon}");
-    }
-}
-
-#[test]
-fn a_zones_usual_font_size_isnt_stored_and_an_unknown_icon_is_refused() {
+fn a_zones_usual_font_size_isnt_stored_and_an_icon_must_be_an_image() {
     let mut e = engine();
     let zone = e.element(&id("id3")).unwrap().clone();
     let mut with = zone.clone();
     with.props.font_size = Some(ZONE_FONT_SIZE);
     Physical::apply_element(&mut e, &zone.id, with.clone(), zone.parent_id.clone());
     assert_eq!(e.element(&zone.id).unwrap().props.font_size, None);
-    with.props.icon_id = Some("aws:not-real".into());
+    with.props.icon = Some("aws:amazon-ec2".into());
     assert!(Physical::validate_element(&with).is_err());
 }
 

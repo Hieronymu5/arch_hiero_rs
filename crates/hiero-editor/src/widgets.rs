@@ -4,7 +4,6 @@
 use egui::{Id, RichText, Ui};
 use hiero_core::arrow_style::LinePreview;
 use hiero_core::file_check::is_web_address;
-use hiero_core::icon_packs::IconPack;
 
 use crate::paint::paint_line_preview;
 use crate::theme::{field_label, palette};
@@ -12,7 +11,7 @@ use crate::theme::{field_label, palette};
 mod icon_field;
 mod perspectives_field;
 
-pub use icon_field::{ICON_MAX, choose_icon, icon_field, icon_preview};
+pub use icon_field::{choose_icon, icon_field, icon_preview, svg_drop_field};
 pub use perspectives_field::perspectives_field;
 
 /// The space above each field, between it and the one before: compact, as properties panels
@@ -70,25 +69,6 @@ pub fn checkbox(ui: &mut Ui, checked: &mut bool, text: &str) -> egui::Response {
 /// Forgets what was typed in the field `id`, so it shows the stored value again.
 pub fn reset_field(ui: &Ui, id: Id) {
     ui.data_mut(|d| d.remove::<String>(id));
-}
-
-/// A checkbox for each icon pack, ticked for those in `packs`, under what they're for. Returns
-/// whether one was changed; `packs` stay in order.
-pub fn icon_packs_field(ui: &mut Ui, packs: &mut Vec<IconPack>) -> bool {
-    ui.label(egui::RichText::new("Add cloud icon libraries to the Elements palette.").weak());
-    let mut changed = false;
-    for pack in IconPack::ALL {
-        let mut on = packs.contains(&pack);
-        if ui.checkbox(&mut on, pack.label()).changed() {
-            packs.retain(|p| *p != pack);
-            if on {
-                packs.push(pack);
-                packs.sort();
-            }
-            changed = true;
-        }
-    }
-    changed
 }
 
 /// A labelled select. `options` pairs each value with its label; `none` is the label of the

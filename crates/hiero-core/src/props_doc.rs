@@ -5,6 +5,7 @@
 use std::fmt::Write;
 
 use crate::field_rules::{Field, FieldRule};
+use crate::icon::ICON_MAX;
 use crate::name_size::{FONT_SIZE_MAX, FONT_SIZE_MIN};
 
 /// `template`, its marks filled in from `fields_of`. `@arrow@` is every field of `ARROW_FIELDS`
@@ -83,7 +84,11 @@ fn values_and_limit(field: &Field) -> (String, Option<String>) {
             let values: Vec<String> = values.iter().map(|v| format!("\"{v}\"")).collect();
             (values.join(" | "), None)
         }
-        FieldRule::Known { what, .. } => (what.to_owned(), None),
+        FieldRule::Icon => (
+            "a PNG, JPEG, GIF, WebP, or SVG image as a data URI, \"data:image/svg+xml;base64,...\""
+                .to_owned(),
+            Some(format!("≤ {ICON_MAX}")),
+        ),
         FieldRule::Count { max } => (format!("1-{max}"), None),
         FieldRule::CountOrRange { max } => (
             format!("1-{max}, or text for a minimum \"50+\" or a range \"50-100\""),

@@ -2,11 +2,11 @@
 
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{El, validate_label, validate_length};
+use hiero_core::icon::icon_problem;
 use hiero_core::model::ElementId;
 use hiero_core::name_size::validate_font_size;
 
 use super::{PEngine, database_of};
-use crate::icons;
 use crate::model::{
     GENERIC_DATABASE, MAX_INSTANCE_COUNT, PORT_MAX, PROTOCOL_MAX, Physical, PhysicalArrow,
     ZONE_FONT_SIZE,
@@ -79,7 +79,7 @@ pub(super) fn apply_element(
         with.props.overlay = false;
     }
     if !kind.has_icon() {
-        with.props.icon_id = None;
+        with.props.icon = None;
     }
     let named = kind.has_name_format();
     with.props.font_size = with
@@ -105,7 +105,7 @@ pub(super) fn apply_element(
 pub(super) fn validate_element(element: &El<Physical>) -> Result<(), String> {
     validate_label(&element.label)?;
     validate_font_size(element.props.font_size())?;
-    if let Some(message) = element.props.icon_id.as_deref().and_then(icons::problem) {
+    if let Some(message) = element.props.icon.as_deref().and_then(icon_problem) {
         return Err(message);
     }
     match element.props.instance_count {

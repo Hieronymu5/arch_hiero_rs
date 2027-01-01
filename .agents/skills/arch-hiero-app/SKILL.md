@@ -13,7 +13,7 @@ Arch Hiero is a desktop app that draws these types of architecture diagram, amon
 | --- | --- | --- |
 | `conceptual` | Actors, domains, applications, the components, processes, entities, and files in them, and jobs | Labelled, with a connector (interface), manual or automated, one- or two-way |
 | `deployed-component` | Components in layers, such as network zones, with protocols, tech stacks, and instance counts | None |
-| `physical` | Users, servers, databases, load balancers, firewalls, gateways, storage, and AWS and Google Cloud icons in zones and networks | Protocol and port |
+| `physical` | Users, servers, databases, load balancers, firewalls, gateways, storage, and icons of your own in zones and networks | Protocol and port |
 | `c4` | The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its `subtype` (`context`, `container`, `component`, `landscape`, `deployment`, or `dynamic`) names the view | Relationships: dashed, with a description and technology |
 | `flowchart` | The steps of a process, its decisions, starts, and ends, with optional swimlanes | Flows, with a label such as Yes or No |
 | `sequence` | Participants in a row, and the messages between them in time order, with activations and notes | Messages, to another participant or the same one |

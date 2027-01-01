@@ -3,8 +3,7 @@
 use egui::Ui;
 use hiero_core::count::InstanceCount;
 use hiero_core::engine::{Conn, DiagramType, Engine, Laid};
-use hiero_core::geometry::{Point, Rect, Size};
-use hiero_core::icon_packs::IconPack;
+use hiero_core::geometry::{Point, Rect};
 use hiero_core::look::link_mark_corner;
 use hiero_core::model::ElementId;
 use hiero_core::name_size::font_size_choices;
@@ -15,14 +14,13 @@ use hiero_editor::formatting::{
 };
 use hiero_editor::theme::row_button;
 use hiero_editor::widgets::{self, checkbox, select, text_field};
-use hiero_editor::{ArrowLine, Bend, DiagramView, PackGroup, PackItem, PalettePack, PropsCx};
+use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
 
-use crate::icons::{self, Icon};
+use crate::icon_drop::drop_svgs;
 use crate::model::{
     DatabaseType, GENERIC_DATABASE, MAX_INSTANCE_COUNT, NameAlign, NamePosition, Physical,
-    PhysicalArrow, PhysicalKind, ServerType, ZoneColor,
+    PhysicalArrow, ServerType, ZoneColor,
 };
-use crate::rules::{add_icon, info};
 use crate::scene::{drawn_arrows, scene_of, selection_box, zone_name_position};
 use crate::zones::{is_stacked, reorder_zone, stack_holder_of, zone_order};
 
@@ -40,40 +38,6 @@ fn size_choices(current: u32) -> Vec<(u32, String)> {
     font_size_choices(current)
         .into_iter()
         .map(|size| (size, format!("{size} px")))
-        .collect()
-}
-
-/// The icons an element of `kind` can be given: those of the diagram's packs, and for a network
-/// or a zone, AWS's groups, or every pack's when it has none, and the one it has. By name,
-/// with its pack's when they're from more than one.
-fn icon_choices(
-    eng: &Engine<Physical>,
-    kind: PhysicalKind,
-    current: Option<&'static Icon>,
-) -> Vec<(String, String)> {
-    let mut packs = IconPack::of(&eng.settings().fields);
-    if kind != PhysicalKind::Icon && !packs.contains(&IconPack::AwsGroups) {
-        packs.push(IconPack::AwsGroups);
-    }
-    if packs.is_empty() {
-        packs = IconPack::ALL.to_vec();
-    }
-    let mut choices: Vec<&Icon> = packs.iter().flat_map(|p| icons::icons(*p)).collect();
-    if let Some(current) = current.filter(|c| !packs.contains(&c.pack)) {
-        choices.push(current);
-    }
-    choices.sort_by_cached_key(|i| i.label.to_lowercase());
-    let several = choices.iter().any(|i| i.pack != choices[0].pack);
-    choices
-        .into_iter()
-        .map(|i| {
-            let label = if several {
-                format!("{} ({})", i.label, i.pack.label())
-            } else {
-                i.label.to_owned()
-            };
-            (i.id.to_owned(), label)
-        })
         .collect()
 }
 
@@ -241,46 +205,15 @@ impl DiagramView for Physical {
         reorder_zone(eng, id, order == LayerOrder::Forward);
     }
 
-    fn palette_packs(eng: &Engine<Self>) -> Vec<PalettePack> {
-        let group = |pack: IconPack, category: &icons::Category| PackGroup {
-            label: category.label,
-            color: category.color,
-            items: icons::icons(pack)
-                .iter()
-                .filter(|i| i.category == category.value)
-                .map(|i| PackItem {
-                    id: i.id,
-                    label: i.label,
-                })
-                .collect(),
-        };
-        IconPack::of(&eng.settings().fields)
-            .into_iter()
-            .map(|pack| PalettePack {
-                id: pack.id(),
-                label: pack.label(),
-                groups: icons::categories(pack)
-                    .iter()
-                    .map(|c| group(pack, c))
-                    .collect(),
-            })
-            .collect()
-    }
+    const TAKES_FILES: bool = true;
 
-    fn pack_item_icon(id: &str) -> Option<String> {
-        icons::icon(id).map(Icon::uri)
-    }
-
-    fn pack_item_size(eng: &Engine<Self>, id: &str) -> Size {
-        icons::icon(id).map_or_else(Size::default, |icon| {
-            Self::new_size_of(eng, info(PhysicalKind::for_icon(icon)))
-        })
-    }
-
-    fn add_pack_item(eng: &mut Engine<Self>, id: &str, at: Option<Point>) {
-        if let Some(icon) = icons::icon(id) {
-            add_icon(eng, icon, at);
-        }
+    /// SVG files, as icons.
+    fn drop_files(
+        eng: &mut Engine<Self>,
+        files: &[(String, Vec<u8>)],
+        at: Point,
+    ) -> Option<String> {
+        drop_svgs(eng, files, at)
     }
 
     /// Its border, or a yellow fill itself, which would otherwise read as brown.
@@ -449,16 +382,14 @@ impl DiagramView for Physical {
             field = Some(changed);
         }
         if kind.has_icon()
-            && let Some(v) = select(
+            && let Some(icon) = widgets::svg_drop_field(
                 ui,
                 cx.field_id(element.id(), "icon"),
                 "Icon",
-                &element.el.props.icon_id,
-                Some("None"),
-                &icon_choices(cx.eng, kind, element.el.props.icon()),
+                element.el.props.icon.as_deref(),
             )
         {
-            with.props.icon_id = v;
+            with.props.icon = icon;
             field = Some("icon");
         }
         if kind.has_firewall() && checkbox(ui, &mut with.props.firewall, "Firewall").changed() {

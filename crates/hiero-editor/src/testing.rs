@@ -75,7 +75,28 @@ impl<T: DiagramView> Window<T> {
 
     /// Draws one frame, given `events` and the keys held.
     pub fn frame(&mut self, events: Vec<Event>, modifiers: Modifiers) {
+        self.frame_with(events, modifiers, Vec::new());
+    }
+
+    /// Drops the file `name`, holding `text`, at `at`, from outside the app.
+    pub fn drop_file(&mut self, at: Pos2, name: &str, text: &str) {
+        let file = TestFile {
+            path: name.into(),
+            text: text.into(),
+        };
+        let moved = vec![Event::PointerMoved(at)];
+        self.frame_with(moved, Modifiers::NONE, vec![std::sync::Arc::new(file)]);
+        self.frame(vec![], Modifiers::NONE);
+    }
+
+    fn frame_with(
+        &mut self,
+        events: Vec<Event>,
+        modifiers: Modifiers,
+        dropped_files: Vec<egui::DroppedFileHandle>,
+    ) {
         let input = RawInput {
+            dropped_files,
             screen_rect: Some(egui::Rect::from_min_size(Pos2::ZERO, SIZE)),
             events: [Event::ModifiersChanged(modifiers)]
                 .into_iter()
@@ -249,6 +270,23 @@ impl<T: DiagramView> Window<T> {
                 "{label}: the connect handle covers a resize handle"
             );
         }
+    }
+}
+
+/// A file to drop, which isn't on disk.
+#[derive(Debug)]
+struct TestFile {
+    path: std::path::PathBuf,
+    text: String,
+}
+
+impl egui::DroppedFile for TestFile {
+    fn path(&self) -> &std::path::Path {
+        &self.path
+    }
+
+    fn bytes(&self) -> Result<Vec<u8>, String> {
+        Ok(self.text.clone().into_bytes())
     }
 }
 

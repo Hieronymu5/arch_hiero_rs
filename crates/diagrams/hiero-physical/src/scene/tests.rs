@@ -295,33 +295,34 @@ fn a_zone_with_a_firewall_shows_one_where_each_arrow_comes_in() {
     assert!(walls.iter().any(|w| w.rect.overlaps(&tag.rect)), "{tag:?}");
 }
 
-/// The starting diagram with a public subnet and an EC2 instance from the AWS packs.
+/// An image, as an element's icon.
+const ICON: &str = "data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=";
+
+/// The starting diagram with a public subnet, and an EC2 instance in it, each with an icon.
 fn with_icons() -> Engine<Physical> {
     let mut e = Engine::<Physical>::new_diagram(PhysicalColors::default()).with_measure(&ESTIMATE);
-    let icon = |id| crate::icons::icon(id).unwrap();
-    crate::rules::add_icon(&mut e, icon("aws-grp:public-subnet"), None);
-    let zone = e.selection[0].clone();
-    // Filled, to hold what's added next: as an overlay it wouldn't.
-    let mut filled = e.selected().unwrap().el.clone();
-    filled.props.overlay = false;
-    Physical::apply_element(&mut e, &zone, filled, None);
-    crate::rules::add_icon(&mut e, icon("aws:amazon-ec2"), None);
-    let added = e.selected().unwrap();
-    assert_eq!(
-        (added.el.kind, &*added.el.label),
-        (PhysicalKind::Icon, "Amazon EC2")
-    );
+    for (kind, label) in [
+        (PhysicalKind::Zone, "Public subnet"),
+        (PhysicalKind::Icon, "Amazon EC2"),
+    ] {
+        e.add_entry_at_free_position(crate::rules::info(kind));
+        let id = e.selection[0].clone();
+        e.replace(&id, |mut added| {
+            label.clone_into(&mut added.label);
+            added.props.icon = Some(ICON.into());
+            added
+        });
+    }
     // It goes in the zone that was selected.
-    assert_eq!(added.el.parent_id, Some(zone));
+    assert!(e.selected().unwrap().el.parent_id.is_some());
     e
 }
 
 #[test]
-fn icons_are_drawn_from_their_packs_in_both_exports() {
+fn icons_are_drawn_in_both_exports() {
     let e = with_icons();
-    let uri = crate::icons::icon("aws:amazon-ec2").unwrap().uri();
     let svg = scene_to_svg("Cloud", &scene(&e));
-    assert!(svg.contains(&uri) && svg.contains(r#"width="40" height="40""#));
+    assert!(svg.contains(ICON) && svg.contains(r#"width="40" height="40""#));
     // The zone's, in its corner, with its name beside it.
     let zone = e
         .layout()
@@ -333,7 +334,7 @@ fn icons_are_drawn_from_their_packs_in_both_exports() {
     assert!(svg.contains(&format!(r#"<text x="{x}""#)), "{svg}");
 
     let xml = to_drawio(&e, "Cloud", None);
-    assert!(xml.contains(&uri.replace(";base64", "")) && !xml.contains(";base64"));
+    assert!(xml.contains(&ICON.replace(";base64", "")) && !xml.contains(";base64"));
     let parent = format!(r#"parent="{}""#, zone.id());
     let corner = xml
         .lines()
@@ -350,7 +351,7 @@ fn icons_are_drawn_from_their_packs_in_both_exports() {
 fn an_icon_without_one_is_an_empty_tile() {
     let mut e = with_icons();
     let mut bare = e.selected().unwrap().el.clone();
-    bare.props.icon_id = None;
+    bare.props.icon = None;
     let (id, parent) = (bare.id.clone(), bare.parent_id.clone());
     Physical::apply_element(&mut e, &id, bare, parent);
     let svg = scene_to_svg("Cloud", &scene(&e));

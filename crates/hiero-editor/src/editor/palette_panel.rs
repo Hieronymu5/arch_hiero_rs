@@ -6,6 +6,7 @@ use super::{
     paint_nodes, palette, palette_button, palette_button_with_room, palette_entry_for_key,
     palette_shortcut,
 };
+use crate::theme::palette_group_button;
 
 impl<T: DiagramView> Editor<T> {
     /// A palette entry's key, a number or a letter, adds it where the pointer is on the canvas,
@@ -74,11 +75,7 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// The colour of the palette entry at `index`: the one set for it, or the type's.
-    pub(super) fn entry_color(
-        &self,
-        index: usize,
-        kind: &'static KindInfo<T::Kind>,
-    ) -> Option<String> {
+    fn entry_color(&self, index: usize, kind: &'static KindInfo<T::Kind>) -> Option<String> {
         match &self.palette_colors {
             Some(colors) => colors.get(&index).cloned(),
             None => T::palette_color(&self.eng, kind),
@@ -87,7 +84,7 @@ impl<T: DiagramView> Editor<T> {
 
     /// The palette's button for the entry at `index`, `label`led, which adds it when clicked,
     /// or where it's dragged to.
-    pub(super) fn palette_entry(
+    fn palette_entry(
         &mut self,
         ui: &mut Ui,
         index: usize,
@@ -100,7 +97,7 @@ impl<T: DiagramView> Editor<T> {
         let icon = T::palette_icon(&self.eng, kind);
         let stripe = self.palette_stripe(ui, color.as_deref());
         let response = ui
-            .dnd_drag_source(id, PaletteDrag::Entry(index), |ui| match &icon {
+            .dnd_drag_source(id, PaletteDrag(index), |ui| match &icon {
                 Some(_) => palette_button_with_room(ui, label, 28.0, PALETTE_ICON + 8.0),
                 None => palette_button(ui, label, 28.0, stripe),
             })
@@ -109,7 +106,7 @@ impl<T: DiagramView> Editor<T> {
             self.paint_palette_icon(ui, response.rect, &icon);
         }
         paint_key(ui, index, response.rect);
-        self.keep_press(ui, id, PaletteDrag::Entry(index));
+        self.keep_press(ui, id, PaletteDrag(index));
         if response.clicked() {
             self.add_entry(kind);
         }
@@ -117,7 +114,7 @@ impl<T: DiagramView> Editor<T> {
 
     /// A palette stripe's `color` as the canvas shows it: on the dark canvas in its dark
     /// colour, unless it's a yellow fill, which stays bright rather than turning brown.
-    pub(super) fn palette_stripe(&self, ui: &Ui, color: Option<&str>) -> Option<Color32> {
+    fn palette_stripe(&self, ui: &Ui, color: Option<&str>) -> Option<Color32> {
         let color = color.filter(|c| hiero_core::color::is_hex_color(c))?;
         let [r, g, b] = hiero_core::color::channels(color);
         let [r, g, b] = if dark_canvas(ui.ctx()) && !hiero_core::color::is_yellow_fill(color) {
@@ -129,7 +126,7 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// Paints a palette entry's symbol at the left of its button `rect`.
-    pub(super) fn paint_palette_icon(&mut self, ui: &Ui, rect: egui::Rect, icon: &[Node]) {
+    fn paint_palette_icon(&mut self, ui: &Ui, rect: egui::Rect, icon: &[Node]) {
         let origin = egui::pos2(rect.left() + 10.0, rect.center().y - PALETTE_ICON / 2.0);
         let scene = Scene {
             nodes: Vec::new(),
@@ -168,7 +165,7 @@ impl<T: DiagramView> Editor<T> {
 
     /// Keeps where `entry`, whose button is `id`, was pressed. A drag source starts
     /// dragging as soon as it's pressed, so a click is a drag let go where it started.
-    pub(super) fn keep_press(&mut self, ui: &Ui, id: Id, entry: PaletteDrag) {
+    fn keep_press(&mut self, ui: &Ui, id: Id, entry: PaletteDrag) {
         if ui.ctx().is_being_dragged(id)
             && self.palette_press.is_none()
             && let Some(at) = ui.input(|i| i.pointer.interact_pos())
@@ -184,16 +181,12 @@ impl<T: DiagramView> Editor<T> {
             return;
         }
         // Taken once it's let go, wherever that is.
-        let Some((entry, from)) = self.palette_press.take() else {
+        let Some((PaletteDrag(index), from)) = self.palette_press.take() else {
             return;
         };
         if at.is_none_or(|to| to.distance(from) >= CLICK_SLOP) {
             return;
         }
-        let index = match entry {
-            PaletteDrag::Entry(index) => index,
-            PaletteDrag::Item(item) => return self.add_pack_item(item, None),
-        };
         if let Some(extra) = index.checked_sub(T::palette().len()) {
             self.add_extra(extra);
         } else if let Some((_, kind, _)) = self
@@ -209,10 +202,6 @@ impl<T: DiagramView> Editor<T> {
     /// filter for a type whose groups close, each group, and the type's other entries.
     pub(super) fn palette_ui(&mut self, ui: &mut Ui) {
         self.click_released(ui);
-        let packs = T::palette_packs(&self.eng);
-        if !packs.is_empty() {
-            return self.packs_ui(ui, packs);
-        }
         let headings = self.palette_offered.is_none();
         let collapsible = headings && T::PALETTE_COLLAPSIBLE;
         let query = if collapsible {
@@ -264,7 +253,7 @@ impl<T: DiagramView> Editor<T> {
     }
 
     /// The filter over the palette, outlined as the properties' fields are.
-    pub(super) fn filter_field(&mut self, ui: &mut Ui) {
+    fn filter_field(&mut self, ui: &mut Ui) {
         let filter = ui
             .scope(|ui| {
                 crate::theme::form_style(ui);
@@ -298,7 +287,22 @@ impl<T: DiagramView> Editor<T> {
             let first = colors.next().flatten();
             first.filter(|f| colors.all(|c| c.as_ref() == Some(f)))
         };
-        self.group_toggle(ui, text, text, shared.as_deref(), None, searching)
+        // Which groups are open, for every diagram of the type while the app runs.
+        let open_id = Id::unique("hiero-editor.palette-open").with(T::ID);
+        let mut open: std::collections::BTreeSet<String> =
+            ui.data(|d| d.get_temp(open_id)).unwrap_or_default();
+        let stripe = self.palette_stripe(ui, shared.as_deref());
+        let is_open = searching || open.contains(text);
+        if palette_group_button(ui, text, is_open, stripe).clicked() && !searching {
+            if is_open {
+                open.remove(text);
+            } else {
+                open.insert(text.to_owned());
+            }
+            ui.data_mut(|d| d.insert_temp(open_id, open));
+            return !is_open;
+        }
+        is_open
     }
 
     /// The button for the type's other entry at `i`, such as a note: after its kinds, with the
@@ -310,7 +314,7 @@ impl<T: DiagramView> Editor<T> {
         let response = ui
             .add_enabled_ui(extra.enabled, |ui| {
                 if extra.enabled {
-                    ui.dnd_drag_source(id, PaletteDrag::Entry(index), |ui| {
+                    ui.dnd_drag_source(id, PaletteDrag(index), |ui| {
                         palette_button(ui, extra.label, 28.0, stripe)
                     })
                     .response
@@ -322,7 +326,7 @@ impl<T: DiagramView> Editor<T> {
             .on_hover_text(extra.hover);
         paint_key(ui, index, response.rect);
         if extra.enabled {
-            self.keep_press(ui, id, PaletteDrag::Entry(index));
+            self.keep_press(ui, id, PaletteDrag(index));
             if response.clicked() {
                 self.add_extra(i);
             }
