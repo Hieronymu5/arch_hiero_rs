@@ -6,6 +6,9 @@ use hiero_core::archimate::ArchimateIcon;
 use hiero_core::arrow_path::Routing;
 use hiero_core::arrow_style::LinePreview;
 use hiero_core::model::ArrowPayload;
+use hiero_core::name_align::NameAlign;
+use hiero_core::name_size::font_size_choices;
+use hiero_core::palette::FillColors;
 
 /// Where an element's name sits across it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -25,6 +28,27 @@ impl TextAlign {
             Self::Left => "Align left",
             Self::Center => "Align center",
             Self::Right => "Align right",
+        }
+    }
+}
+
+/// Unset, a name is aligned left.
+impl From<Option<NameAlign>> for TextAlign {
+    fn from(align: Option<NameAlign>) -> Self {
+        match align {
+            None => Self::Left,
+            Some(NameAlign::Center) => Self::Center,
+            Some(NameAlign::Right) => Self::Right,
+        }
+    }
+}
+
+impl From<TextAlign> for Option<NameAlign> {
+    fn from(align: TextAlign) -> Self {
+        match align {
+            TextAlign::Left => None,
+            TextAlign::Center => Some(NameAlign::Center),
+            TextAlign::Right => Some(NameAlign::Right),
         }
     }
 }
@@ -95,6 +119,29 @@ pub struct ColorChoice {
     pub label: String,
     pub fill: String,
     pub border: String,
+}
+
+impl ColorChoice {
+    /// The colour called `label`, which is also its value.
+    #[must_use]
+    pub fn new(label: &str, colors: FillColors) -> Self {
+        Self {
+            value: label.to_owned(),
+            label: label.to_owned(),
+            fill: colors.fill.to_owned(),
+            border: colors.border.to_owned(),
+        }
+    }
+}
+
+/// The font sizes offered for a name now `current` pixels, each with its name, such as
+/// "16 px".
+#[must_use]
+pub fn font_sizes(current: u32) -> Vec<(u32, String)> {
+    font_size_choices(current)
+        .into_iter()
+        .map(|s| (s, format!("{s} px")))
+        .collect()
 }
 
 /// The formatting an element's type offers for it, each left out when it has none.

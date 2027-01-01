@@ -56,6 +56,20 @@ pub const ORANGE: FillColors = FillColors {
     border: "#b46504",
 };
 
+/// Purple: a flowchart's input and output, and a colour a high level conceptual diagram's elements
+/// can take.
+pub const PURPLE: FillColors = FillColors {
+    fill: "#e1d5e7",
+    border: "#6c4fb3",
+};
+
+/// Teal: a flowchart's documents and data stores, and a colour a high level conceptual
+/// diagram's elements can take.
+pub const TEAL: FillColors = FillColors {
+    fill: "#d9eef1",
+    border: "#22727d",
+};
+
 /// Red: a physical diagram's red zone, and in a C4 diagram a software system outside the
 /// organisation.
 pub const RED: FillColors = FillColors {

@@ -137,6 +137,16 @@ pub struct ZoneColorInfo {
     pub border: &'static str,
 }
 
+impl ZoneColorInfo {
+    /// Its fill and border.
+    pub const fn colors(self) -> palette::FillColors {
+        palette::FillColors {
+            fill: self.fill,
+            border: self.border,
+        }
+    }
+}
+
 pub const BLUE_ZONE: ZoneColorInfo = ZoneColorInfo {
     label: "Blue",
     fill: palette::BLUE.fill,

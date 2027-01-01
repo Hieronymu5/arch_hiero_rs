@@ -41,12 +41,7 @@ impl DiagramView for Sequence {
     fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
         let choices = ParticipantColor::CHOICES
             .into_iter()
-            .map(|c| ColorChoice {
-                value: ParticipantColor::label(c).to_owned(),
-                label: ParticipantColor::label(c).to_owned(),
-                fill: ParticipantColor::colors(c).fill.to_owned(),
-                border: ParticipantColor::colors(c).border.to_owned(),
-            })
+            .map(|c| ColorChoice::new(ParticipantColor::label(c), ParticipantColor::colors(c)))
             .collect();
         ElementFormatting {
             color: Some((
@@ -212,17 +207,17 @@ impl DiagramView for Sequence {
                 }
             });
         }
-        widgets::label(ui, "Color (and its lifeline's)", false);
-        ui.horizontal_wrapped(|ui| {
-            for value in ParticipantColor::CHOICES {
-                if ui
-                    .radio_value(&mut with.props.color, value, ParticipantColor::label(value))
-                    .changed()
-                {
-                    field = Some("color");
-                }
-            }
-        });
+        if let Some(color) = widgets::color_choices(
+            ui,
+            cx.field_id(element.id(), "color"),
+            "Color (and its lifeline's)",
+            element.el.props.color,
+            ParticipantColor::CHOICES
+                .map(|c| (c, ParticipantColor::label(c), ParticipantColor::colors(c))),
+        ) {
+            with.props.color = color;
+            field = Some("color");
+        }
         if let Some(field) = field {
             cx.commit(element, with, None, field);
         }

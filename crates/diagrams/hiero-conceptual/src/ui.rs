@@ -10,11 +10,10 @@ use hiero_core::geometry::{Point, Rect};
 use hiero_core::legend::{LegendBeside, Stamp};
 use hiero_core::look::ArrowText;
 use hiero_core::model::ConnectionId;
-use hiero_core::name_size::font_size_choices;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
 use hiero_editor::formatting::{
-    ArrowChoice, ArrowFormatting, ArrowMenu, ElementFormatting, Format,
+    ArrowChoice, ArrowFormatting, ArrowMenu, ElementFormatting, Format, font_sizes,
 };
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, Bend, DiagramView, PropsCx};
@@ -424,14 +423,6 @@ impl DiagramView for Conceptual {
 
 /// Keeps the arrow type in scope for callers that build arrows by hand.
 pub type Arrow = ConceptualArrow;
-
-/// The font sizes offered for an element whose size is `current`, each named as "16 px".
-fn font_sizes(current: u32) -> Vec<(u32, String)> {
-    font_size_choices(current)
-        .into_iter()
-        .map(|s| (s, format!("{s} px")))
-        .collect()
-}
 
 #[cfg(test)]
 mod tests;

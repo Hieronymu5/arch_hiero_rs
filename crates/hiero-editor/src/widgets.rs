@@ -4,6 +4,7 @@
 use egui::{Id, RichText, Ui};
 use hiero_core::arrow_style::LinePreview;
 use hiero_core::file_check::is_web_address;
+use hiero_core::palette::FillColors;
 
 use crate::paint::paint_line_preview;
 use crate::theme::{field_label, palette};
@@ -393,7 +394,7 @@ pub fn shown_color(ui: &Ui, hex: &str) -> egui::Color32 {
 
 /// A radio button for a colour named `label`, followed by a small swatch of it: its `fill` and
 /// `border`, as the mode showing draws them. Returns whether it was picked.
-pub fn color_choice(ui: &mut Ui, checked: bool, label: &str, fill: &str, border: &str) -> bool {
+fn color_choice(ui: &mut Ui, checked: bool, label: &str, fill: &str, border: &str) -> bool {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
         let picked = ui.radio(checked, label).clicked() && !checked;
@@ -408,6 +409,33 @@ pub fn color_choice(ui: &mut Ui, checked: bool, label: &str, fill: &str, border:
         picked
     })
     .inner
+}
+
+/// The colours an element can take under `label`, two to a row, each with a swatch of its fill
+/// and border: `choices` are its value, name, and colours. Returns the one picked.
+pub fn color_choices<C: PartialEq>(
+    ui: &mut Ui,
+    id: egui::Id,
+    label: &str,
+    current: C,
+    choices: impl IntoIterator<Item = (C, &'static str, FillColors)>,
+) -> Option<C> {
+    self::label(ui, label, false);
+    let mut picked = None;
+    egui::Grid::new(id)
+        .num_columns(2)
+        .spacing([24.0, 4.0])
+        .show(ui, |ui| {
+            for (i, (value, name, colors)) in choices.into_iter().enumerate() {
+                if color_choice(ui, value == current, name, colors.fill, colors.border) {
+                    picked = Some(value);
+                }
+                if i % 2 == 1 {
+                    ui.end_row();
+                }
+            }
+        });
+    picked
 }
 
 /// A swatch of the diagram's colour `hex`, as the mode showing draws it, that opens a picker of

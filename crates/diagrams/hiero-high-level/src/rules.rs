@@ -34,7 +34,7 @@ pub fn group_header(element: &El<HighLevel>, width: f64, measure: &dyn MeasureTe
 const BLOCK_COLOR: Field = Field::new(
     "color",
     FieldRule::OneOf {
-        values: &["green", "red", "yellow", "grey"],
+        values: &["green", "red", "yellow", "orange", "purple", "teal", "grey"],
         default: Some("blue"),
     },
 );
@@ -42,7 +42,7 @@ const BLOCK_COLOR: Field = Field::new(
 const GROUP_COLOR: Field = Field::new(
     "color",
     FieldRule::OneOf {
-        values: &["blue", "green", "red", "yellow"],
+        values: &["blue", "green", "red", "yellow", "orange", "purple", "teal"],
         default: Some("grey"),
     },
 );

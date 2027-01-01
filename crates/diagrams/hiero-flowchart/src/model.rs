@@ -9,7 +9,7 @@ use hiero_core::arrow_path::{ConnectionAnchor, Routing};
 use hiero_core::flowchart::FlowShape;
 use hiero_core::geometry::{Point, Size};
 use hiero_core::model::{KindInfo, Resizable};
-use hiero_core::palette::{BLUE, FillColors, GREEN, GREY, ORANGE, RED, YELLOW};
+use hiero_core::palette::{BLUE, FillColors, GREEN, GREY, ORANGE, PURPLE, RED, TEAL, YELLOW};
 use serde::{Deserialize, Serialize};
 
 /// The flowchart diagram type.
@@ -184,16 +184,6 @@ impl FlowColor {
     }
 }
 
-/// Input and output's purple.
-pub const PURPLE: FillColors = FillColors {
-    fill: "#e1d5e7",
-    border: "#6c4fb3",
-};
-/// Documents' and data stores' teal.
-pub const TEAL: FillColors = FillColors {
-    fill: "#d9eef1",
-    border: "#22727d",
-};
 /// A connector's white.
 pub const WHITE: FillColors = FillColors {
     fill: "#ffffff",

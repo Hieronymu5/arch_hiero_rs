@@ -22,11 +22,7 @@ impl DiagramView for Flowchart {
         let props = &element.el.props;
         // A pool's or lane's title alignment; a step's colour.
         if element.el.kind.is_swimlane() {
-            let align = match props.name_align {
-                None => TextAlign::Left,
-                Some(NameAlign::Center) => TextAlign::Center,
-                Some(NameAlign::Right) => TextAlign::Right,
-            };
+            let align = TextAlign::from(props.name_align);
             return ElementFormatting {
                 align: Some(align),
                 ..ElementFormatting::default()
@@ -37,12 +33,7 @@ impl DiagramView for Flowchart {
         };
         let choices = FlowColor::CHOICES
             .into_iter()
-            .map(|c| ColorChoice {
-                value: c.label().to_owned(),
-                label: c.label().to_owned(),
-                fill: c.colors().fill.to_owned(),
-                border: c.colors().border.to_owned(),
-            })
+            .map(|c| ColorChoice::new(c.label(), c.colors()))
             .collect();
         ElementFormatting {
             color: Some((current.label().to_owned(), choices)),
@@ -58,11 +49,7 @@ impl DiagramView for Flowchart {
         let mut with = element.el.clone();
         match format {
             Format::Align(align) if element.el.kind.is_swimlane() => {
-                with.props.name_align = match align {
-                    TextAlign::Left => None,
-                    TextAlign::Center => Some(NameAlign::Center),
-                    TextAlign::Right => Some(NameAlign::Right),
-                };
+                with.props.name_align = (*align).into();
             }
             Format::Color(value) if element.el.props.color_of(element.el.kind).is_some() => {
                 with.props.color = Some(
@@ -150,30 +137,17 @@ impl DiagramView for Flowchart {
         } else if cx.name_field(ui, element, &mut with) {
             field = Some("label");
         }
-        if let Some(current) = element.el.props.color_of(element.el.kind) {
-            widgets::label(ui, "Color", false);
-            // Three to a row, so they fit the panel.
-            egui::Grid::new(cx.field_id(element.id(), "color"))
-                .num_columns(3)
-                .spacing([12.0, 4.0])
-                .show(ui, |ui| {
-                    for (i, value) in FlowColor::CHOICES.into_iter().enumerate() {
-                        let colors = value.colors();
-                        if widgets::color_choice(
-                            ui,
-                            value == current,
-                            value.label(),
-                            colors.fill,
-                            colors.border,
-                        ) {
-                            with.props.color = Some(value);
-                            field = Some("color");
-                        }
-                        if i % 3 == 2 {
-                            ui.end_row();
-                        }
-                    }
-                });
+        if let Some(current) = element.el.props.color_of(element.el.kind)
+            && let Some(color) = widgets::color_choices(
+                ui,
+                cx.field_id(element.id(), "color"),
+                "Color",
+                current,
+                FlowColor::CHOICES.map(|c| (c, c.label(), c.colors())),
+            )
+        {
+            with.props.color = Some(color);
+            field = Some("color");
         }
         if element.el.kind == FlowchartKind::Pool {
             widgets::label(ui, "Lanes run", false);

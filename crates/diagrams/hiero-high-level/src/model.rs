@@ -7,7 +7,7 @@
 
 use hiero_core::geometry::Size;
 use hiero_core::model::{ContainerLook, KindInfo, Resizable};
-use hiero_core::palette::{BLUE, FillColors, GREEN, GREY, RED, YELLOW};
+use hiero_core::palette::{BLUE, FillColors, GREEN, GREY, ORANGE, PURPLE, RED, TEAL, YELLOW};
 use hiero_core::perspectives::Perspective;
 use serde::{Deserialize, Serialize};
 
@@ -56,12 +56,24 @@ pub enum Color {
     Green,
     Red,
     Yellow,
+    Orange,
+    Purple,
+    Teal,
     Grey,
 }
 
 impl Color {
     /// Every choice, in the order offered.
-    pub const CHOICES: [Self; 5] = [Self::Blue, Self::Green, Self::Red, Self::Yellow, Self::Grey];
+    pub const CHOICES: [Self; 8] = [
+        Self::Blue,
+        Self::Green,
+        Self::Red,
+        Self::Yellow,
+        Self::Orange,
+        Self::Purple,
+        Self::Teal,
+        Self::Grey,
+    ];
 
     pub const fn label(self) -> &'static str {
         match self {
@@ -69,6 +81,9 @@ impl Color {
             Self::Green => "Green",
             Self::Red => "Red",
             Self::Yellow => "Yellow",
+            Self::Orange => "Orange",
+            Self::Purple => "Purple",
+            Self::Teal => "Teal",
             Self::Grey => "Grey",
         }
     }
@@ -80,6 +95,9 @@ impl Color {
             Self::Green => "green",
             Self::Red => "red",
             Self::Yellow => "yellow",
+            Self::Orange => "orange",
+            Self::Purple => "purple",
+            Self::Teal => "teal",
             Self::Grey => "grey",
         }
     }
@@ -91,6 +109,9 @@ impl Color {
             Self::Green => GREEN,
             Self::Red => RED,
             Self::Yellow => YELLOW,
+            Self::Orange => ORANGE,
+            Self::Purple => PURPLE,
+            Self::Teal => TEAL,
             Self::Grey => GREY,
         }
     }

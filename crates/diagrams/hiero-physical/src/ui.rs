@@ -127,11 +127,7 @@ impl DiagramView for Physical {
         let (kind, props) = (element.el.kind, &element.el.props);
         let mut formatting = ElementFormatting::default();
         if kind.has_name_format() {
-            formatting.align = Some(match props.name_align {
-                None => TextAlign::Left,
-                Some(NameAlign::Center) => TextAlign::Center,
-                Some(NameAlign::Right) => TextAlign::Right,
-            });
+            formatting.align = Some(TextAlign::from(props.name_align));
             formatting.vertical_align = Some(match zone_name_position(eng, &element.el) {
                 NamePosition::Top => VerticalAlign::Top,
                 NamePosition::Bottom => VerticalAlign::Bottom,
@@ -145,12 +141,7 @@ impl DiagramView for Physical {
             let blue = crate::model::BLUE_ZONE;
             let choices = std::iter::once(blue)
                 .chain(ZoneColor::ALL.iter().map(|c| c.info()))
-                .map(|c| ColorChoice {
-                    value: c.label.to_owned(),
-                    label: c.label.to_owned(),
-                    fill: c.fill.to_owned(),
-                    border: c.border.to_owned(),
-                })
+                .map(|c| ColorChoice::new(c.label, c.colors()))
                 .collect();
             let current = props.zone_color.map_or(blue, ZoneColor::info);
             formatting.color = Some((current.label.to_owned(), choices));
@@ -183,11 +174,7 @@ impl DiagramView for Physical {
                 props.overlay = *on;
             }
             Format::Align(align) if kind.has_name_format() => {
-                props.name_align = match align {
-                    TextAlign::Left => None,
-                    TextAlign::Center => Some(NameAlign::Center),
-                    TextAlign::Right => Some(NameAlign::Right),
-                };
+                props.name_align = (*align).into();
             }
             Format::VerticalAlign(align) if kind.has_name_format() => {
                 props.name_position = Some(match align {
@@ -357,17 +344,16 @@ impl DiagramView for Physical {
             }
         }
         if kind.has_zone_color() && !is_stacked(cx.eng, &element.el) {
-            let options: Vec<(ZoneColor, String)> = ZoneColor::ALL
-                .iter()
-                .map(|c| (*c, c.info().label.to_owned()))
-                .collect();
-            if let Some(v) = select(
+            let blue = (None, crate::model::BLUE_ZONE);
+            let choices = std::iter::once(blue)
+                .chain(ZoneColor::ALL.map(|c| (Some(c), c.info())))
+                .map(|(value, info)| (value, info.label, info.colors()));
+            if let Some(v) = widgets::color_choices(
                 ui,
                 cx.field_id(element.id(), "zone-color"),
                 "Color",
-                &element.el.props.zone_color,
-                Some("Blue"),
-                &options,
+                element.el.props.zone_color,
+                choices,
             ) {
                 with.props.zone_color = v;
                 field = Some("zone-color");

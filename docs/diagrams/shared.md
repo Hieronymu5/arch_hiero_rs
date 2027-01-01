@@ -17,7 +17,8 @@ perspectives are in [tags-and-scenes.md](../tags-and-scenes.md).
   margin at each corner), or as near the middle as keeps it 40 px from other straight arrows on
   those sides. When they don't overlap, or there's no room, it goes direct: arrows that meet the
   same side are spread evenly along it at positions 1/(n+1), and sorted by where their other end
-  is, so they don't cross. An arrow from an element to itself isn't drawn.
+  is, so they don't cross. An arrow from an element to itself
+  loops round one of its corners, in the types that have them (`arrow_path/self_loop.rs`).
 - **Line styles (`hiero_core::arrow_path`):** an arrow's *Line style* is Straight
   (the default), Elbowed (right angles, rounded with 6 px corners, leaving each side square for
   20 px), or Curved (a natural cubic spline through its corners). Its corners (`vertices`, as
@@ -25,6 +26,9 @@ perspectives are in [tags-and-scenes.md](../tags-and-scenes.md).
   corner there and drags it; a corner's dot drags it; double-clicking one, or dropping it on
   another, takes it away. Corners snap to the 10 px grid, and an elbowed line's stay on its
   right angles; switching to Elbowed drops the corners an elbowed line can't pass through.
+  Corners inside either element, such as after it was moved onto them, are kept but not used,
+  and a line whose corner is behind an end goes 20 px out of that end first, round the element
+  if need be, so it never turns back on itself or enters an element from inside.
   With corners, each end meets the side of its element facing the nearest corner. When both
   ends move by the same amount, such as when they're moved together, their container is, or a
   type's rules shift them (a lane or zone moved), the corners go with them, while dragging too;
@@ -61,6 +65,9 @@ element selected, it selects, focuses, and scrolls to the closest one that way
 Only colors that differ from the type's defaults are stored. Text on a fill is black or white,
 whichever has more contrast (WCAG). This uses
 `hiero_core::color::readable_text`.
+
+An element's colors are offered in its properties as radio buttons, two to a row, each with a
+swatch of its fill and border (`widgets::color_choices`).
 
 In dark mode, the scheme dots and the color swatches (a physical diagram's too) show the
 colors as the dark canvas draws them, with a hint saying so; the pickers still set the light

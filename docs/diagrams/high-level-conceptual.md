@@ -1,6 +1,6 @@
 # Conceptual - High Level diagram
 
-**Type id:** `high-level-conceptual` · **Has arrows:** yes (wide block arrows) · **Custom colors:** no (five fixed colors per element) · **Line weight:** medium by default
+**Type id:** `high-level-conceptual` · **Has arrows:** yes (wide block arrows) · **Custom colors:** no (eight fixed colors per element) · **Line weight:** medium by default
 **Rust crate:** `crates/diagrams/hiero-high-level`
 **Reference:** none (no prototype: new in the Rust app)
 
@@ -40,7 +40,7 @@ Groups not in another group are drawn behind blocks not in one.
 |---|---|---|
 | Name | all | Required, at most 100 characters |
 | Description | all | Optional, multi-line, at most 500 characters. Stored as the element's `description`, left out when blank. |
-| Color | all | Radio: *Blue*, *Green*, *Red*, *Yellow*, or *Grey*. Stored as `color`, left out for the kind's own: blue for a block or actors, grey for a group. |
+| Color | all | Radio, with a swatch of each: *Blue*, *Green*, *Red*, *Yellow*, *Orange*, *Purple*, *Teal*, or *Grey*. Stored as `color`, left out for the kind's own: blue for a block or actors, grey for a group. |
 | Font size | all | A select of 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, and 32 px. Stored as `fontSize`, left out for the kind's own: 14 for a block or actors, 16 for a group. Agents and files can set any whole size from 8 to 48. |
 | Border | block, group | Radio: *Solid* or *Dashed* (8 on, 4 off). Stored as `dashed: true`, left out for solid. |
 | Parent | all | The group it sits in, or none |
@@ -50,7 +50,7 @@ sets the width of every border and of the arrows' outlines.
 
 ## Colors
 
-The colors are fixed: the same blue, green, red, and yellow as the other types, and a grey.
+The colors are fixed: the same ones as the other types.
 Text is the usual dark text.
 
 | Color | Fill | Border |
@@ -59,6 +59,9 @@ Text is the usual dark text.
 | Green | `#d5e8d4` | `#356b24` |
 | Red | `#f8cecc` | `#9c3530` |
 | Yellow | `#fff2cc` | `#9a7210` |
+| Orange | `#ffe6cc` | `#b46504` |
+| Purple | `#e1d5e7` | `#6c4fb3` |
+| Teal | `#d9eef1` | `#22727d` |
 | Grey | `#f5f5f5` | `#666666` |
 
 ## Arrows

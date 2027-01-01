@@ -190,15 +190,7 @@ impl DiagramView for C4 {
     fn element_formatting(_eng: &Engine<Self>, element: &Laid<Self>) -> ElementFormatting {
         let choices = Color::CHOICES
             .into_iter()
-            .map(|c| {
-                let colors = Color::colors(c);
-                ColorChoice {
-                    value: Color::label(c).to_owned(),
-                    label: Color::label(c).to_owned(),
-                    fill: colors.fill.to_owned(),
-                    border: colors.border.to_owned(),
-                }
-            })
+            .map(|c| ColorChoice::new(Color::label(c), Color::colors(c)))
             .collect();
         ElementFormatting {
             color: Some((Color::label(element.el.props.color).to_owned(), choices)),
@@ -283,17 +275,16 @@ impl DiagramView for C4 {
         }
         field = type_fields(ui, cx, element, &mut with).or(field);
         field = text_fields(ui, cx, element, &mut with).or(field);
-        widgets::label(ui, "Color", false);
-        ui.horizontal_wrapped(|ui| {
-            for value in Color::CHOICES {
-                if ui
-                    .radio_value(&mut with.props.color, value, Color::label(value))
-                    .changed()
-                {
-                    field = Some("color");
-                }
-            }
-        });
+        if let Some(color) = widgets::color_choices(
+            ui,
+            cx.field_id(element.id(), "color"),
+            "Color",
+            element.el.props.color,
+            Color::CHOICES.map(|c| (c, Color::label(c), Color::colors(c))),
+        ) {
+            with.props.color = color;
+            field = Some("color");
+        }
         let parent = cx.parent_field(ui, element, false);
         if parent.is_some() {
             field = Some("parent");

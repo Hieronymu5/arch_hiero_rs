@@ -2,10 +2,9 @@
 
 use egui::Ui;
 use hiero_core::engine::{Conn, Engine, Laid, validate_length};
-use hiero_core::name_size::font_size_choices;
 use hiero_core::scene::Scene;
 use hiero_editor::Slide;
-use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format};
+use hiero_editor::formatting::{ColorChoice, ElementFormatting, Format, font_sizes};
 use hiero_editor::widgets::{self, text_field};
 use hiero_editor::{ArrowLine, DiagramView, PropsCx};
 
@@ -20,12 +19,7 @@ impl DiagramView for HighLevel {
         let current = element.el.props.font_size_of(kind);
         let choices = Color::CHOICES
             .into_iter()
-            .map(|c| ColorChoice {
-                value: c.label().to_owned(),
-                label: c.label().to_owned(),
-                fill: c.colors().fill.to_owned(),
-                border: c.colors().border.to_owned(),
-            })
+            .map(|c| ColorChoice::new(c.label(), c.colors()))
             .collect();
         ElementFormatting {
             align: None,
@@ -94,10 +88,7 @@ impl DiagramView for HighLevel {
         // The name's size, right after the name it applies to: the usual sizes, and this
         // element's own when it's another, such as an agent set.
         let current = props.font_size_of(kind);
-        let options: Vec<(u32, String)> = font_size_choices(current)
-            .into_iter()
-            .map(|s| (s, format!("{s} px")))
-            .collect();
+        let options = font_sizes(current);
         if let Some(Some(size)) = widgets::select(
             ui,
             cx.field_id(element.id(), "font-size"),
@@ -122,16 +113,16 @@ impl DiagramView for HighLevel {
             with.description = Some(description).filter(|d| !d.trim().is_empty());
             field = Some("description");
         }
-        widgets::label(ui, "Color", false);
-        let mut color = props.color_of(kind);
-        ui.horizontal_wrapped(|ui| {
-            for value in Color::CHOICES {
-                if ui.radio_value(&mut color, value, value.label()).changed() {
-                    with.props.color = Some(color);
-                    field = Some("color");
-                }
-            }
-        });
+        if let Some(color) = widgets::color_choices(
+            ui,
+            cx.field_id(element.id(), "color"),
+            "Color",
+            props.color_of(kind),
+            Color::CHOICES.map(|c| (c, c.label(), c.colors())),
+        ) {
+            with.props.color = Some(color);
+            field = Some("color");
+        }
         // Actors are figures, with no border to dash.
         if kind != HighLevelKind::Actors {
             widgets::label(ui, "Border", false);
@@ -188,14 +179,6 @@ impl DiagramView for HighLevel {
             format!("From {other}")
         }
     }
-}
-
-/// The font sizes offered for an element whose size is `current`, each named as "16 px".
-fn font_sizes(current: u32) -> Vec<(u32, String)> {
-    font_size_choices(current)
-        .into_iter()
-        .map(|s| (s, format!("{s} px")))
-        .collect()
 }
 
 #[cfg(test)]
