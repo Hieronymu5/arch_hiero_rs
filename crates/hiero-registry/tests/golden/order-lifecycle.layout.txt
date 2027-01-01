@@ -1,0 +1,8 @@
+start	40 80 40 40	Start
+new	160 60 160 80	New
+draft	160 240 160 80	Draft
+ready-to-pay	440 60 160 80	Ready to Pay
+paid	720 60 160 80	Paid
+shipped	1000 60 160 80	Shipped
+cancelled	720 240 160 80	Cancelled
+end	1260 80 40 40	End

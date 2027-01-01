@@ -63,6 +63,10 @@ const SPECS: [(DiagramTypeId, &str); DiagramTypeId::ALL.len()] = [
         include_str!("../../../docs/diagrams/sequence.md"),
     ),
     (
+        DiagramTypeId::State,
+        include_str!("../../../docs/diagrams/state.md"),
+    ),
+    (
         DiagramTypeId::HighLevelConceptual,
         include_str!("../../../docs/diagrams/high-level-conceptual.md"),
     ),

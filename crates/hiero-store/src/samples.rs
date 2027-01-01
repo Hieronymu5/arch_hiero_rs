@@ -18,6 +18,7 @@ pub const SAMPLES: &[&str] = &[
     include_str!("samples/online-order.json"),
     include_str!("samples/enterprise-architecture-overview.json"),
     include_str!("samples/oauth-2-0-login.json"),
+    include_str!("samples/order-lifecycle.json"),
     include_str!("samples/erd-bakery-coffee-shop.json"),
     include_str!("samples/arch-hiero.json"),
     include_str!("samples/arch-hiero-angular-application-view.json"),

@@ -203,6 +203,9 @@ impl<T: DiagramView> Editor<T> {
         let Some(element) = self.eng.layout().iter().find(|e| e.id() == id).cloned() else {
             return;
         };
+        if !T::names_in_place(&element) {
+            return;
+        }
         let area = T::drawn_rect(&self.eng, &element);
         // What's drawn inside it is the text of the elements it holds.
         let inner: Vec<Rect> = self

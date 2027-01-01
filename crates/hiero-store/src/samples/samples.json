@@ -98,7 +98,7 @@
       "y": 40
     },
     {
-      "color": "yellow",
+      "color": "teal",
       "description": "Physical",
       "height": 100,
       "id": "ee813422-102e-493a-bc89-500f9fddaf1f",
@@ -123,7 +123,7 @@
       ]
     },
     {
-      "color": "yellow",
+      "color": "teal",
       "description": "Deployed Component",
       "height": 100,
       "id": "d6b09167-bb63-4458-8fe9-b0c8319a02df",
@@ -231,7 +231,7 @@
       "id": "6364247d-11db-4153-8c99-99beb1afcd68",
       "kind": "group",
       "label": "Behaviour",
-      "width": 460,
+      "width": 680,
       "x": 980,
       "y": 260
     },
@@ -257,7 +257,8 @@
           "description": "Order fulfillment workflow for engineers and analysts.",
           "value": "Engineer"
         }
-      ]
+      ],
+      "color": "purple"
     },
     {
       "description": "Sequence",
@@ -281,7 +282,33 @@
           "description": "Detailed OAuth 2.0 token exchange for developers.",
           "value": "Engineer"
         }
-      ]
+      ],
+      "color": "purple"
+    },
+    {
+      "description": "State",
+      "height": 100,
+      "id": "d1a6a000-0000-4000-8000-000000000019",
+      "kind": "block",
+      "label": "Order Lifecycle",
+      "parentId": "6364247d-11db-4153-8c99-99beb1afcd68",
+      "width": 200,
+      "x": 1440,
+      "y": 320,
+      "subDiagramId": "d1a6a000-0000-4000-8000-000000000018",
+      "perspectives": [
+        {
+          "name": "Features",
+          "description": "State transitions with Start/End circles and self-loops.",
+          "value": "Routing"
+        },
+        {
+          "name": "Audience",
+          "description": "Order status lifecycle for engineers and product teams.",
+          "value": "Engineer"
+        }
+      ],
+      "color": "purple"
     },
     {
       "id": "0aa008c5-324c-458f-b901-21bdb78cded4",
@@ -472,7 +499,8 @@
           "description": "The data behind orders, menu, and stock for engineers and analysts.",
           "value": "Engineer"
         }
-      ]
+      ],
+      "color": "yellow"
     },
     {
       "id": "d1a6a000-0000-4000-8000-000000000016",
@@ -496,7 +524,8 @@
           "description": "How the Rust app stores diagrams in SQLite, for engineers.",
           "value": "Engineer"
         }
-      ]
+      ],
+      "color": "yellow"
     }
   ],
   "connections": []

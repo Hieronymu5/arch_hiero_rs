@@ -1,0 +1,174 @@
+{
+  "id": "d1a6a000-0000-4000-8000-000000000018",
+  "name": "Order Lifecycle",
+  "type": "state",
+  "description": "Lifecycle states of an e-commerce order from draft to fulfillment or cancellation.",
+  "createdAt": "2027-01-01T09:00:00.000Z",
+  "updatedAt": "2027-01-01T09:00:00.000Z",
+  "elements": [
+    {
+      "id": "start",
+      "kind": "start",
+      "label": "Start",
+      "x": 40,
+      "y": 80
+    },
+    {
+      "id": "new",
+      "kind": "state",
+      "label": "New",
+      "description": "Order created",
+      "color": "grey",
+      "x": 160,
+      "y": 60
+    },
+    {
+      "id": "draft",
+      "kind": "state",
+      "label": "Draft",
+      "description": "Saved for later",
+      "color": "grey",
+      "x": 160,
+      "y": 240
+    },
+    {
+      "id": "ready-to-pay",
+      "kind": "state",
+      "label": "Ready to Pay",
+      "description": "Awaiting payment",
+      "color": "yellow",
+      "x": 440,
+      "y": 60
+    },
+    {
+      "id": "paid",
+      "kind": "state",
+      "label": "Paid",
+      "description": "Payment captured",
+      "x": 720,
+      "y": 60
+    },
+    {
+      "id": "shipped",
+      "kind": "state",
+      "label": "Shipped",
+      "description": "In transit to buyer",
+      "color": "green",
+      "x": 1000,
+      "y": 60
+    },
+    {
+      "id": "cancelled",
+      "kind": "state",
+      "label": "Cancelled",
+      "description": "Voided or refunded",
+      "color": "red",
+      "x": 720,
+      "y": 240
+    },
+    {
+      "id": "end",
+      "kind": "end",
+      "label": "End",
+      "x": 1260,
+      "y": 80
+    }
+  ],
+  "connections": [
+    {
+      "id": "t-start",
+      "sourceId": "start",
+      "targetId": "new"
+    },
+    {
+      "id": "t-place",
+      "sourceId": "new",
+      "targetId": "ready-to-pay",
+      "label": "Place Order"
+    },
+    {
+      "id": "t-save",
+      "sourceId": "new",
+      "targetId": "draft",
+      "label": "Save Draft"
+    },
+    {
+      "id": "t-submit",
+      "sourceId": "draft",
+      "targetId": "ready-to-pay",
+      "label": "Submit Order",
+      "routing": "elbow",
+      "sourceAnchor": {
+        "side": "right",
+        "offset": 0.5
+      },
+      "targetAnchor": {
+        "side": "bottom",
+        "offset": 0.25
+      },
+      "labelPosition": 25
+    },
+    {
+      "id": "t-retry",
+      "sourceId": "ready-to-pay",
+      "targetId": "ready-to-pay",
+      "label": "Retry Payment",
+      "routing": "elbow"
+    },
+    {
+      "id": "t-pay",
+      "sourceId": "ready-to-pay",
+      "targetId": "paid",
+      "label": "Pay"
+    },
+    {
+      "id": "t-cancel",
+      "sourceId": "ready-to-pay",
+      "targetId": "cancelled",
+      "label": "Cancel",
+      "routing": "elbow",
+      "sourceAnchor": {
+        "side": "bottom",
+        "offset": 0.75
+      },
+      "targetAnchor": {
+        "side": "left",
+        "offset": 0.5
+      },
+      "labelPosition": 75
+    },
+    {
+      "id": "t-ship",
+      "sourceId": "paid",
+      "targetId": "shipped",
+      "label": "Ship"
+    },
+    {
+      "id": "t-refund",
+      "sourceId": "paid",
+      "targetId": "cancelled",
+      "label": "Refund"
+    },
+    {
+      "id": "t-deliver",
+      "sourceId": "shipped",
+      "targetId": "end",
+      "label": "Deliver"
+    },
+    {
+      "id": "t-close",
+      "sourceId": "cancelled",
+      "targetId": "end",
+      "label": "Close",
+      "routing": "elbow",
+      "sourceAnchor": {
+        "side": "right",
+        "offset": 0.5
+      },
+      "targetAnchor": {
+        "side": "bottom",
+        "offset": 0.5
+      }
+    }
+  ]
+}

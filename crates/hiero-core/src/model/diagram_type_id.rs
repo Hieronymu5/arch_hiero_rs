@@ -20,6 +20,9 @@ pub enum DiagramTypeId {
     Flowchart,
     /// The messages participants send each other over time, one under the other.
     Sequence,
+    /// The states a thing can be in, such as an order, and the actions that take it from one
+    /// to another.
+    State,
     /// A landscape at a glance: applications in groups, groups in groups, and wide arrows
     /// between them.
     HighLevelConceptual,
@@ -94,7 +97,8 @@ const _: () = {
             DiagramTypeId::Physical => DiagramTypeId::C4,
             DiagramTypeId::C4 => DiagramTypeId::Flowchart,
             DiagramTypeId::Flowchart => DiagramTypeId::Sequence,
-            DiagramTypeId::Sequence => DiagramTypeId::HighLevelConceptual,
+            DiagramTypeId::Sequence => DiagramTypeId::State,
+            DiagramTypeId::State => DiagramTypeId::HighLevelConceptual,
             DiagramTypeId::HighLevelConceptual => DiagramTypeId::C4Model,
             DiagramTypeId::C4Model => DiagramTypeId::Archimate,
             DiagramTypeId::Archimate => DiagramTypeId::Erd,
@@ -165,13 +169,14 @@ const CONCEPTUAL_FIELDS: &[DiagramFieldSpec] = &[DiagramFieldSpec {
 
 impl DiagramTypeId {
     /// Every diagram type, in menu order.
-    pub const ALL: [Self; 10] = [
+    pub const ALL: [Self; 11] = [
         Self::Conceptual,
         Self::DeployedComponent,
         Self::Physical,
         Self::C4,
         Self::Flowchart,
         Self::Sequence,
+        Self::State,
         Self::HighLevelConceptual,
         Self::C4Model,
         Self::Archimate,
@@ -218,6 +223,7 @@ impl DiagramTypeId {
             Self::C4 => "c4",
             Self::Flowchart => "flowchart",
             Self::Sequence => "sequence",
+            Self::State => "state",
             Self::HighLevelConceptual => "high-level-conceptual",
             Self::C4Model => "c4-model",
             Self::Archimate => "archimate",
@@ -233,6 +239,7 @@ impl DiagramTypeId {
             Self::C4 => "C4",
             Self::Flowchart => "Flowchart",
             Self::Sequence => "Sequence",
+            Self::State => "State",
             Self::HighLevelConceptual => "Conceptual - High Level",
             Self::C4Model => "C4 Model",
             Self::Archimate => "ArchiMate 4",
@@ -262,6 +269,9 @@ impl DiagramTypeId {
             Self::Sequence => {
                 "Participants in a row, and the messages between them in time order, with activations and notes"
             }
+            Self::State => {
+                "The states a thing can be in, such as an order, with starts, ends, forks, joins, and groups laid over them"
+            }
             Self::HighLevelConceptual => {
                 "A landscape at a glance: blocks in groups, groups in groups or empty, each with its own color, font size, and border"
             }
@@ -288,6 +298,7 @@ impl DiagramTypeId {
             Self::C4 => "Relationships: dashed, with a description and technology",
             Self::Flowchart => "Flows, with a label such as Yes or No",
             Self::Sequence => "Messages, to another participant or the same one",
+            Self::State => "Transitions, each with its action; a state can lead to itself",
             Self::HighLevelConceptual => "Wide arrows, one way or both",
             Self::C4Model => "In its model",
             Self::Archimate => "ArchiMate's eleven kinds of relationship",
@@ -340,20 +351,21 @@ impl DiagramTypeId {
         matches!(self, Self::Sequence)
     }
 
-    /// What the type calls its arrows: C4 calls them relationships, and a sequence diagram
-    /// messages.
+    /// What the type calls its arrows: C4 calls them relationships, a sequence diagram
+    /// messages, and a state diagram transitions.
     pub const fn arrow_noun(self) -> Noun {
         match self {
             Self::C4 | Self::C4Model | Self::Archimate | Self::Erd => {
                 Noun::new("relationship", "relationships")
             }
             Self::Sequence => Noun::new("message", "messages"),
+            Self::State => Noun::new("transition", "transitions"),
             _ => Noun::new("arrow", "arrows"),
         }
     }
 
     /// How thick elements' lines are unless a diagram chooses otherwise: deployed component
-    /// diagrams are drawn thin, and the C4, flowchart, sequence, and high level conceptual types,
+    /// diagrams are drawn thin, and the C4, flowchart, sequence, state, and high level conceptual types,
     /// which came after the setting, medium.
     pub const fn default_line_weight(self) -> LineWeight {
         match self {
@@ -362,6 +374,7 @@ impl DiagramTypeId {
             Self::C4
             | Self::Flowchart
             | Self::Sequence
+            | Self::State
             | Self::HighLevelConceptual
             | Self::C4Model
             | Self::Archimate

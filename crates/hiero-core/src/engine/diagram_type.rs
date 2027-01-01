@@ -653,6 +653,17 @@ pub trait DiagramType: Sized + 'static {
         source.id() != target.id() && source.info.connects_to.contains(&target.el.kind)
     }
 
+    /// Why an arrow can't go from `source` to `target` beside `others`, each an arrow's ends,
+    /// though `can_connect` allows it: such as a state diagram's fork, which only one
+    /// transition leads to. Files and agents are told it in these words. None when it can.
+    fn arrow_problem(
+        _source: (&str, Self::Kind),
+        _target: (&str, Self::Kind),
+        _others: &mut dyn Iterator<Item = (&str, &str)>,
+    ) -> Option<&'static str> {
+        None
+    }
+
     /// What `target` is called in the list of elements `source` can draw an arrow to: its
     /// label, with its kind when `source` can draw arrows to more than one.
     fn arrow_target_label(source: &Laid<Self>, target: &Laid<Self>) -> String {

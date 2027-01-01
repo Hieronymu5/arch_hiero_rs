@@ -1711,6 +1711,7 @@ dependencies = [
  "hiero-physical",
  "hiero-registry",
  "hiero-sequence",
+ "hiero-state",
  "hiero-store",
  "hiero-structurizr",
  "image",
@@ -1869,6 +1870,7 @@ dependencies = [
  "hiero-high-level",
  "hiero-physical",
  "hiero-sequence",
+ "hiero-state",
  "hiero-store",
  "hiero-structurizr",
  "roxmltree 0.20.0",
@@ -1879,6 +1881,17 @@ dependencies = [
 
 [[package]]
 name = "hiero-sequence"
+version = "1.12.27"
+dependencies = [
+ "egui",
+ "hiero-core",
+ "hiero-editor",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "hiero-state"
 version = "1.12.27"
 dependencies = [
  "egui",

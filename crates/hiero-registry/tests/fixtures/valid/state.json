@@ -1,0 +1,100 @@
+{
+  "format": "arch-hiero-diagram",
+  "version": 1,
+  "diagram": {
+    "id": "state-1",
+    "name": "Order lifecycle",
+    "type": "state",
+    "description": "States an order moves through from draft to completion.",
+    "createdAt": "2026-12-31T10:00:00.000Z",
+    "updatedAt": "2026-12-31T10:30:00.000Z",
+    "elements": [
+      {
+        "id": "start",
+        "kind": "start",
+        "label": "Start",
+        "x": 20,
+        "y": 140
+      },
+      {
+        "id": "draft",
+        "kind": "state",
+        "label": "Draft",
+        "description": "Customer is still editing items.",
+        "color": "grey",
+        "x": 120,
+        "y": 120
+      },
+      {
+        "id": "pending",
+        "kind": "state",
+        "label": "Pending",
+        "color": "yellow",
+        "x": 380,
+        "y": 120
+      },
+      {
+        "id": "paid",
+        "kind": "state",
+        "label": "Paid",
+        "description": "Payment confirmed and ready to ship.",
+        "color": "green",
+        "x": 640,
+        "y": 120
+      },
+      {
+        "id": "cancelled",
+        "kind": "state",
+        "label": "Cancelled",
+        "color": "red",
+        "x": 380,
+        "y": 300
+      },
+      {
+        "id": "end",
+        "kind": "end",
+        "label": "End",
+        "x": 860,
+        "y": 140
+      }
+    ],
+    "connections": [
+      {
+        "id": "t0",
+        "sourceId": "start",
+        "targetId": "draft"
+      },
+      {
+        "id": "t1",
+        "sourceId": "draft",
+        "targetId": "pending",
+        "label": "Submit"
+      },
+      {
+        "id": "t2",
+        "sourceId": "pending",
+        "targetId": "paid",
+        "label": "Capture payment"
+      },
+      {
+        "id": "t3",
+        "sourceId": "pending",
+        "targetId": "cancelled",
+        "label": "Cancel",
+        "routing": "elbow"
+      },
+      {
+        "id": "t4",
+        "sourceId": "pending",
+        "targetId": "pending",
+        "label": "Retry payment",
+        "routing": "elbow"
+      },
+      {
+        "id": "t5",
+        "sourceId": "paid",
+        "targetId": "end"
+      }
+    ]
+  }
+}

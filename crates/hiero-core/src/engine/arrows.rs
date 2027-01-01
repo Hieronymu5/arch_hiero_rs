@@ -11,10 +11,50 @@ impl<T: DiagramType> Engine<T> {
     }
 
     pub fn can_connect(&self, source: &ElementId, target: &ElementId) -> bool {
+        self.can_join(source, target, None)
+    }
+
+    /// Whether an arrow can go from `source` to `target`, beside every other one but `moving`.
+    fn can_join(
+        &self,
+        source: &ElementId,
+        target: &ElementId,
+        moving: Option<&ConnectionId>,
+    ) -> bool {
         match (self.laid(source), self.laid(target)) {
-            (Some(s), Some(t)) => T::can_connect(self, s, t),
+            (Some(s), Some(t)) => self.can_join_laid(s, t, moving),
             _ => self.can_connect_to_arrow(source, target),
         }
+    }
+
+    /// As [`Self::can_join`], between two elements.
+    fn can_join_laid(
+        &self,
+        source: &Laid<T>,
+        target: &Laid<T>,
+        moving: Option<&ConnectionId>,
+    ) -> bool {
+        T::can_connect(self, source, target) && self.arrow_problem(source, target, moving).is_none()
+    }
+
+    /// Why an arrow can't go from `source` to `target` beside the others, `moving` left out,
+    /// though their kinds can be joined (see [`DiagramType::arrow_problem`]).
+    pub fn arrow_problem(
+        &self,
+        source: &Laid<T>,
+        target: &Laid<T>,
+        moving: Option<&ConnectionId>,
+    ) -> Option<&'static str> {
+        let mut others = self
+            .connections
+            .iter()
+            .filter(|c| Some(&c.id) != moving)
+            .map(|c| (c.source_id.as_str(), c.target_id.as_str()));
+        T::arrow_problem(
+            (source.id().as_str(), source.el.kind),
+            (target.id().as_str(), target.el.kind),
+            &mut others,
+        )
     }
 
     /// Adds an arrow, after the others, unless it's to the same element or one like it is
@@ -159,7 +199,7 @@ impl<T: DiagramType> Engine<T> {
         let mut options: Vec<(ElementId, String)> = self
             .layout
             .iter()
-            .filter(|e| T::can_connect(self, selected, e) && !existing.contains(e.id()))
+            .filter(|e| self.can_join_laid(selected, e, None) && !existing.contains(e.id()))
             .map(|e| (e.id().clone(), T::arrow_target_label(selected, e)))
             .collect();
         options.sort_by_key(|o| o.1.to_lowercase());
@@ -189,7 +229,7 @@ impl<T: DiagramType> Engine<T> {
             .rev()
             .find(|e| {
                 (T::SELF_ARROWS_BY_DRAG || e.id() != source)
-                    && T::can_connect(self, laid, e)
+                    && self.can_join_laid(laid, e, None)
                     && T::connect_area(self, e).contains_point(point)
             })
             .map(|e| e.id().clone());
@@ -215,7 +255,7 @@ impl<T: DiagramType> Engine<T> {
             return true;
         }
         let repeated = T::repeated_arrows(self.settings.subtype.as_deref());
-        self.can_connect(source, target)
+        self.can_join(source, target, Some(id))
             && (source != target || T::SELF_ARROWS)
             && (repeated
                 || !self

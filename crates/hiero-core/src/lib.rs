@@ -41,6 +41,7 @@ pub mod perspectives;
 pub mod props_doc;
 pub mod routing;
 pub mod scene;
+pub mod state_shapes;
 pub mod stored;
 pub mod table;
 pub mod tags;

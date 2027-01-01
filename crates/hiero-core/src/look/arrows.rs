@@ -43,17 +43,15 @@ impl ArrowLook {
     pub fn text_rects(&self, measure: &dyn MeasureText) -> Vec<(ArrowText, Rect)> {
         let mut rects = Vec::new();
         if let Some(label) = self.label.as_ref().filter(|l| !l.is_empty()) {
-            let (x, align, lines) = label_text_lines(
-                self.label_place(),
-                ARROW_LABEL_SIZE,
-                arrow_label_lines(label, measure),
-            );
+            let size = self.text_size();
+            let (x, align, lines) =
+                label_text_lines(self.label_place(), size, arrow_label_lines(label, measure));
             let anchor = anchor_of(align);
             let boxes: Vec<Rect> = lines
                 .iter()
                 .map(|(line, y)| {
-                    let width = measure.width(line, ARROW_LABEL_SIZE, Weight::Regular);
-                    text_box(Point::new(x, *y), width, ARROW_LABEL_SIZE, anchor)
+                    let width = measure.width(line, size, Weight::Regular);
+                    text_box(Point::new(x, *y), width, size, anchor)
                 })
                 .collect();
             if let Some(first) = boxes.first() {
@@ -307,14 +305,14 @@ pub fn draw_arrows(
         };
         let (x, align, lines) = label_text_lines(
             a.label_place(),
-            ARROW_LABEL_SIZE,
+            a.text_size(),
             arrow_label_lines(label, measure),
         );
         for (text, y) in lines {
             nodes.push(Node::Text {
                 at: Point::new(round2(x), round2(y)),
                 anchor: anchor_of(align),
-                size: ARROW_LABEL_SIZE,
+                size: a.text_size(),
                 weight: Weight::Regular,
                 text,
                 fill: None,

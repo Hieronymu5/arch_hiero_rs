@@ -22,7 +22,8 @@ crates/
     hiero-<type>/          model.rs, rules.rs, scene.rs, drawio.rs (UI-free) + ui.rs. Larger
                            rules are in rules/ by topic: fields, edits, spoken, ... A
                            notation's shapes are in hiero-core (c4.rs, flowchart.rs,
-                           archimate.rs, table.rs and crows_foot.rs)
+                           archimate.rs, table.rs, crows_foot.rs, and
+                           state_shapes.rs)
     hiero-archimate/       also model/relations.rs (its kinds of relationship)
     hiero-conceptual/      also arrows.rs, rules/figure.rs (what's drawn as a figure)
     hiero-deployed/        also layout.rs, tech_stack(_data).rs + assets/tech/*.png (generated)
@@ -68,6 +69,7 @@ Each type's feature spec, and what's left of its checklist (finished items are i
 - `docs/diagrams/c4.md`: C4
 - `docs/diagrams/flowchart.md`: Flowchart
 - `docs/diagrams/sequence.md`: Sequence
+- `docs/diagrams/state.md`: State
 - `docs/diagrams/high-level-conceptual.md`: Conceptual - High Level
 - `docs/diagrams/c4-model.md`: C4 Model
 - `docs/diagrams/archimate.md`: ArchiMate 4

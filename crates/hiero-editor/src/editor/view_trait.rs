@@ -217,6 +217,17 @@ pub trait DiagramView: DiagramType {
         arrow.clone()
     }
 
+    /// Whether an element can open another diagram, so its properties offer to link it to one.
+    fn can_link(_element: &Laid<Self>) -> bool {
+        true
+    }
+
+    /// Whether an element's name is typed in place, as it's drawn: not a state diagram's start,
+    /// whose name isn't.
+    fn names_in_place(_element: &Laid<Self>) -> bool {
+        true
+    }
+
     /// Whether an element is a section, a heading across a stage of the diagram, which a
     /// scene shown scrolls into view.
     fn is_section(_element: &Laid<Self>) -> bool {

@@ -176,7 +176,10 @@ impl<T: DiagramView> Editor<T> {
             press = Some(Press::RemoveSelection);
         }
         T::element_properties(ui, cx, element);
-        press = self.link_section(ui, cx, element).or(press);
+        // One that already opens a diagram, such as from a file, can still be unlinked.
+        if T::can_link(element) || self.opens(&element.el).is_some() {
+            press = self.link_section(ui, cx, element).or(press);
+        }
         if !T::ID.tags_hold_arrows()
             && let Some((tag, on)) = self.tags_section(ui, &element.el.tags)
         {

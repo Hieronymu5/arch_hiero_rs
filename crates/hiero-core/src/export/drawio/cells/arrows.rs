@@ -226,7 +226,7 @@ fn labelled(style: Style, arrow: &DrawioArrow, label: &str, points: &str) -> Edg
         .label_position
         .map_or((a.from, -1.0), |at| (a.point_at(at), drawio_along(at)));
     let style = style
-        .set("fontSize", 13)
+        .num("fontSize", a.text_size())
         .set("fontColor", TEXT)
         .set("labelBackgroundColor", "none")
         .set(

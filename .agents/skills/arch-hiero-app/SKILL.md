@@ -17,6 +17,7 @@ Arch Hiero is a desktop app that draws these types of architecture diagram, amon
 | `c4` | The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its `subtype` (`context`, `container`, `component`, `landscape`, `deployment`, or `dynamic`) names the view | Relationships: dashed, with a description and technology |
 | `flowchart` | The steps of a process, its decisions, starts, and ends, with optional swimlanes | Flows, with a label such as Yes or No |
 | `sequence` | Participants in a row, and the messages between them in time order, with activations and notes | Messages, to another participant or the same one |
+| `state` | The states a thing can be in, such as an order, with starts, ends, forks, joins, and groups laid over them | Transitions, each with its action; a state can lead to itself |
 | `high-level-conceptual` | A landscape at a glance: blocks in groups, groups in groups or empty, each with its own color, font size, and border | Wide arrows, one way or both |
 | `c4-model` | A whole Structurizr workspace: one model, every view drawn from it (context, each system's containers, each container's components, each environment's deployment), with no elements of its own | In its model |
 | `archimate` | An enterprise architecture in ArchiMate 4: elements of its seven domains, nested to show what's part of what | ArchiMate's eleven kinds of relationship |

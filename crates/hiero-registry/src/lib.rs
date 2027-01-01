@@ -33,6 +33,7 @@ use hiero_flowchart::Flowchart;
 use hiero_high_level::HighLevel;
 use hiero_physical::Physical;
 use hiero_sequence::Sequence;
+use hiero_state::State;
 use serde::Serialize;
 use serde_json::{Map, Value};
 
@@ -531,6 +532,15 @@ impl Drawn for Archimate {
     }
 }
 
+impl Drawn for State {
+    fn drawio(eng: &Engine<Self>, title: &str, heading: &Heading, _: Option<&Stamp>) -> String {
+        hiero_state::drawio::to_drawio(eng, title, Some(heading))
+    }
+    fn scene(eng: &Engine<Self>) -> Scene {
+        hiero_state::scene::scene(eng)
+    }
+}
+
 impl Drawn for Erd {
     fn drawio(eng: &Engine<Self>, title: &str, heading: &Heading, _: Option<&Stamp>) -> String {
         hiero_erd::drawio::to_drawio(eng, title, Some(heading))
@@ -548,6 +558,7 @@ static FLOWCHART: Entry<Flowchart> = Entry(PhantomData);
 static SEQUENCE: Entry<Sequence> = Entry(PhantomData);
 static HIGH_LEVEL: Entry<HighLevel> = Entry(PhantomData);
 static ARCHIMATE: Entry<Archimate> = Entry(PhantomData);
+static STATE: Entry<State> = Entry(PhantomData);
 static ERD: Entry<Erd> = Entry(PhantomData);
 
 /// Every diagram type, in menu order.
@@ -568,6 +579,7 @@ pub fn ops(id: DiagramTypeId) -> &'static dyn TypeOps {
         DiagramTypeId::C4Model => &c4_model::C4_MODEL,
         DiagramTypeId::Archimate => &ARCHIMATE,
         DiagramTypeId::Erd => &ERD,
+        DiagramTypeId::State => &STATE,
     }
 }
 

@@ -16,6 +16,7 @@ use crate::flowchart::FlowShape;
 use crate::geometry::{Point, Rect, round2};
 use crate::model::{ArrowPayload, ColorScheme, ConnectionId, ElementId};
 use crate::scene::{Anchor, Node, Paint, Tone};
+use crate::state_shapes::StateShape;
 use crate::text::{MeasureText, TextStyle, Weight};
 
 /// The colours conceptual diagrams are drawn in, also the base the physical diagram's exports
@@ -122,6 +123,8 @@ pub enum Shape {
     Archimate(ArchimateFigure),
     /// A database table: a band with its name in its fill, and its attributes in rows under it.
     Table,
+    /// A state diagram's start, end, fork, or join, with no name.
+    State(StateShape),
 }
 
 /// Where a container's name sits.
@@ -161,6 +164,11 @@ pub struct Look {
     pub description_size: Option<f64>,
     /// Square corners on a container.
     pub square: bool,
+    /// How round a box's or container's corners are, in pixels. Unset means the usual 6.
+    pub corner_radius: Option<f64>,
+    /// Parts a box's name, in its upper half, from its description, in its lower half, by a
+    /// line across. Without a description there's no line.
+    pub divider: bool,
     /// Its border colour, such as a shade of its fill. Unset means the borders colour.
     pub border_color: Option<String>,
     pub dashed: bool,
@@ -214,6 +222,8 @@ impl Look {
             name_size: None,
             description_size: None,
             square: false,
+            corner_radius: None,
+            divider: false,
             border_color: None,
             dashed: false,
             dotted: false,
@@ -244,6 +254,20 @@ pub struct LookElement {
     pub description: Option<String>,
     pub look: Look,
     pub rect: Rect,
+}
+
+/// A box's or container's usual corners.
+pub const CORNER_RADIUS: f64 = 6.0;
+
+impl Look {
+    /// How round its corners are.
+    pub fn radius(&self) -> f64 {
+        if self.square {
+            0.0
+        } else {
+            self.corner_radius.unwrap_or(CORNER_RADIUS)
+        }
+    }
 }
 
 impl LookElement {
@@ -322,6 +346,8 @@ pub struct ArrowLook {
     /// How thick its line is, and its head 10 px rather than 12, such as a physical diagram's
     /// arrows, as thick as the diagram's lines. Unset means 2 px.
     pub stroke_width: Option<f64>,
+    /// The size of its text, in pixels. Unset means [`ARROW_LABEL_SIZE`].
+    pub label_size: Option<f64>,
     /// How far along the line, from 0 at its start to 100 at its end, its text, caption, or tag
     /// has been moved, as Structurizr's relationship `position`. Unset, it's where the type puts
     /// it: text beside the start, a caption or tag on the middle.
@@ -464,6 +490,11 @@ impl ArrowLook {
     pub fn caption_at(&self) -> Point {
         self.label_position
             .map_or_else(|| self.middle(), |p| self.point_at(p))
+    }
+
+    /// The size its text is drawn in.
+    pub fn text_size(&self) -> f64 {
+        self.label_size.unwrap_or(ARROW_LABEL_SIZE)
     }
 
     /// Where its text goes: along the line where it's been moved to, or beside the start.

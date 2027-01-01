@@ -320,6 +320,13 @@ fn check_arrow<'a, T: DiagramType>(
             a(target.info.label)
         )));
     }
+    if let Some(problem) = T::arrow_problem(
+        (source_id, source.info.kind),
+        (target_id, target.info.kind),
+        &mut pairs.iter().copied(),
+    ) {
+        return Err(at(problem.to_owned()));
+    }
     if !pairs.insert((source_id, target_id)) && !T::repeated_arrows(subtype) {
         return Err(at(format!(
             "There’s already {} from “{}” to “{}”.",

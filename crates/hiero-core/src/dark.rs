@@ -26,6 +26,7 @@ pub fn map(rgb: [u8; 3], tone: Tone) -> [u8; 3] {
     match tone {
         Tone::Paper => PAPER,
         Tone::Light => rgb,
+        Tone::Inverse => rgb.map(|c| 255 - c),
         Tone::Element => {
             let inverted = rgb.map(|c| {
                 let c = f64::from(c) / 255.0;
@@ -81,5 +82,6 @@ mod tests {
     fn white_is_the_paper() {
         assert_eq!(map([255, 255, 255], Tone::Element), PAPER);
         assert_eq!(map([0, 0, 0], Tone::Paper), PAPER);
+        assert_eq!(map([0, 0, 0], Tone::Inverse), [255; 3]);
     }
 }

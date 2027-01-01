@@ -12,6 +12,7 @@ use hiero_flowchart::Flowchart;
 use hiero_high_level::HighLevel;
 use hiero_physical::Physical;
 use hiero_sequence::Sequence;
+use hiero_state::State;
 
 /// An editor for `diagram`, of its type.
 pub fn editor_for(diagram: &StoredDiagram) -> Result<Box<dyn DiagramEditor>, ContentError> {
@@ -42,6 +43,7 @@ pub fn editor_for(diagram: &StoredDiagram) -> Result<Box<dyn DiagramEditor>, Con
         DiagramTypeId::Archimate => {
             Box::new(Editor::<Archimate>::from_stored(content, colors, salt)?)
         }
+        DiagramTypeId::State => Box::new(Editor::<State>::from_stored(content, colors, salt)?),
         DiagramTypeId::Erd => Box::new(Editor::<Erd>::from_stored(content, colors, salt)?),
         // A C4 model's page is its own: a tree of its model, and the views drawn from it.
         DiagramTypeId::C4Model => {
@@ -76,6 +78,7 @@ mod tests {
             check_every_layout::<HighLevel>,
             check_every_layout::<Archimate>,
             check_every_layout::<Erd>,
+            check_every_layout::<State>,
         ];
         for check in checks {
             check();

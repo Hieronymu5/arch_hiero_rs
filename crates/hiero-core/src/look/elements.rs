@@ -58,6 +58,7 @@ pub fn draw_element(
             &colors.borders,
             weight,
         ),
+        Shape::State(shape) => shape.draw(&element.view(), weight),
         Shape::Physical(figure) => draw_physical(element, figure, measure, colors, weight),
         Shape::Actor | Shape::Database | Shape::Storage | Shape::File => {
             draw_figure(element, measure, colors, weight)
@@ -160,7 +161,7 @@ fn draw_container(
     ));
     let mut nodes = vec![Node::rect(
         element.rect,
-        if look.square { 0.0 } else { 6.0 },
+        look.radius(),
         Paint::fill_stroke(
             look.fill.clone().unwrap_or_else(|| colors.domains.clone()),
             border.clone(),
@@ -364,20 +365,38 @@ fn draw_box(
     let outline = if cloud {
         Node::path(
             cloud_path(r(x + 1.0, y + 1.0, width - 2.0, height - 2.0)),
-            paint,
+            paint.clone(),
         )
     } else {
-        Node::rect(element.rect, 6.0, paint)
+        Node::rect(element.rect, look.radius(), paint.clone())
+    };
+    let mut nodes = vec![outline];
+    let name_height = name.len() as f64 * name_style.line_height;
+    let (top, under) = if look.divider && !description.is_empty() {
+        // Each in the middle of its half.
+        let middle = round2(y + height / 2.0);
+        nodes.push(Node::line(
+            Point::new(x, middle),
+            Point::new(x + width, middle),
+            Paint::stroke(border, weight.width()),
+        ));
+        let half = height / 2.0;
+        let description_height = description.len() as f64 * description_style.line_height;
+        (
+            y + (half - name_height) / 2.0,
+            middle + (half - description_height) / 2.0,
+        )
+    } else {
+        (top, top + name_height + gap)
     };
     let mut text = text_lines(&name, center_x, top, name_style, Anchor::Middle);
     text.extend(text_lines(
         &description,
         center_x,
-        top + name.len() as f64 * name_style.line_height + gap,
+        under,
         description_style,
         Anchor::Middle,
     ));
-    let mut nodes = vec![outline];
     nodes.extend(colored(text, look.text_color.as_ref()));
     nodes
 }

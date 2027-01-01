@@ -113,6 +113,7 @@ fn every_props_field_is_in_its_types_props_doc() {
         ("sequence", check::<hiero_sequence::Sequence>()),
         ("high level", check::<hiero_high_level::HighLevel>()),
         ("archimate", check::<hiero_archimate::Archimate>()),
+        ("state", check::<hiero_state::State>()),
         ("erd", check::<hiero_erd::Erd>()),
     ];
     // Every type with elements is listed above: the C4 Model type has none of its own.

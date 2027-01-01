@@ -526,6 +526,7 @@ pub fn drawn_arrows(
                     dotted: false,
                     geometry: (!plain).then(|| geometry.clone()),
                     stroke_width: None,
+                    label_size: None,
                     label_position: eng.label_position_of(c, LabelPart::Label),
                     transformation_position,
                     ends: entities.then(|| props.entity_relation.ends()),

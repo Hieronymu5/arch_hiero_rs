@@ -4,7 +4,7 @@ use super::super::{
     BACKGROUND, BOX_FILL, CLOUD_DROP, CLOUD_TEXT_INSET, FIGURE_NAME_GAP, LookElement, NameAt,
     PHYSICAL_FIGURE_NAME, PhysicalFigure, Rect, SECTION_NAME_GAP, Shape, Style, TEXT, base_style,
     cell, container_description, database, escape_xml, figure_style, fmt_num, font_metrics,
-    physical_figure_stencil, rect_attributes, round2, rounded, with_spacing,
+    physical_figure_stencil, rect_attributes, round2, rounded, rounded_by, with_spacing,
 };
 use super::Page;
 use crate::export::stencils::{CLOUD_STENCIL, SECTION_STENCIL};
@@ -40,9 +40,17 @@ pub(in super::super) fn element_cell(page: &Page, e: &LookElement) -> String {
             own_border(page, look),
         )
         .join("\n"),
+        Shape::State(shape) => shape
+            .drawio_cells(&e.view(), (left, top), &parent, weight)
+            .join("\n"),
         Shape::Section => section_cell(page, e),
         Shape::Container => container_cell(page, e),
         Shape::Box if !look.attributes.is_empty() => attributes_cell(page, e),
+        Shape::Box
+            if look.divider && e.description.as_ref().is_some_and(|d| !d.trim().is_empty()) =>
+        {
+            divided_cell(page, e)
+        }
         Shape::Box | Shape::Cloud => box_cell(page, e),
     }
 }
@@ -184,7 +192,7 @@ fn container_cell(page: &Page, e: &LookElement) -> String {
     style = if look.square {
         style.set("rounded", 0)
     } else {
-        rounded(style)
+        rounded_by(style, look.radius())
     };
     style = style
         .set("container", 1)
@@ -301,6 +309,56 @@ fn attributes_cell(page: &Page, e: &LookElement) -> String {
     page.cell(e, &html, &style)
 }
 
+/// A box with its name in its upper half and its description in its lower, a line between them:
+/// a table of two rows, as draw.io's own text can't be parted.
+fn divided_cell(page: &Page, e: &LookElement) -> String {
+    let look = &e.look;
+    let Page { colors, weight, .. } = *page;
+    let border = look.border_color.as_deref().unwrap_or(&colors.borders);
+    let name_size = look.name_size.unwrap_or(16.0);
+    let description_size = look
+        .description_size
+        .unwrap_or(crate::look::DESCRIPTION.size);
+    let upper = (e.rect.height / 2.0).round();
+    let description = e.description.as_deref().map(str::trim).unwrap_or_default();
+    let lines: Vec<String> = description.lines().map(escape_xml).collect();
+    let row = |height: f64, extra: &str, size: f64, text: &str| {
+        format!(
+            r#"<tr><td style="height:{}px;padding:4px 8px;text-align:center;vertical-align:middle;{extra}font-size:{}px">{text}</td></tr>"#,
+            fmt_num(height),
+            fmt_num(size),
+        )
+    };
+    let html = format!(
+        r#"<table style="width:100%;height:{}px;border-collapse:collapse;table-layout:fixed">{}{}</table>"#,
+        fmt_num(e.rect.height),
+        row(
+            upper,
+            &format!(
+                "border-bottom:{}px solid {};",
+                fmt_num(weight.width()),
+                escape_xml(border)
+            ),
+            name_size,
+            &format!("<b>{}</b>", escape_xml(&e.label)),
+        ),
+        row(
+            e.rect.height - upper,
+            "",
+            description_size,
+            &lines.join("<br>"),
+        ),
+    );
+    let style = rounded_by(own_border(page, look), look.radius())
+        .set("verticalAlign", "middle")
+        .set("align", "center")
+        .set("spacing", 0)
+        .set("fillColor", look.fill.as_deref().unwrap_or(BOX_FILL))
+        .set("fontColor", look.text_color.as_deref().unwrap_or(TEXT))
+        .num("fontSize", name_size);
+    page.cell(e, &html, &style)
+}
+
 /// A box or a cloud, with its name and any description inside it.
 fn box_cell(page: &Page, e: &LookElement) -> String {
     let look = &e.look;
@@ -329,7 +387,7 @@ fn box_cell(page: &Page, e: &LookElement) -> String {
             .num("spacingRight", inset)
             .num("spacingTop", round2(6.0 + e.rect.height * CLOUD_DROP * 2.0))
     } else {
-        with_spacing(rounded(style))
+        with_spacing(rounded_by(style, look.radius()))
     };
     if look.text_at_top {
         style = style

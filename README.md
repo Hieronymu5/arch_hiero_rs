@@ -13,6 +13,7 @@ It draws these kinds of diagram:
 - **C4**: The C4 model: people, systems, containers (websites, services, queues, databases, and more), and components, in boundaries. Its subtype (context, container, component, landscape, deployment, or dynamic) names the view.
 - **Flowchart**: The steps of a process, its decisions, starts, and ends, with optional swimlanes.
 - **Sequence**: Participants in a row, and the messages between them in time order, with activations and notes.
+- **State**: The states a thing can be in, such as an order, with starts, ends, forks, joins, and groups laid over them.
 - **Conceptual - High Level**: A landscape at a glance: blocks in groups, groups in groups or empty, each with its own color, font size, and border.
 - **C4 Model**: A whole Structurizr workspace: one model, every view drawn from it (context, each system's containers, each container's components, each environment's deployment), with no elements of its own.
 - **ArchiMate 4**: An enterprise architecture in ArchiMate 4: elements of its seven domains, nested to show what's part of what.

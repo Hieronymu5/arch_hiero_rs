@@ -96,6 +96,14 @@ impl<T: DiagramType> Batch<'_, T> {
         self.tag_ids(given)
     }
 
+    /// Why an arrow can't join `source` and `target`, when it's for the arrows already there.
+    fn arrow_problem(&self, source: &ElementId, target: &ElementId) -> Option<&'static str> {
+        let source = self.eng.laid(source)?;
+        let target = self.eng.laid(target)?;
+        T::can_connect(&self.eng, source, target)
+            .then(|| self.eng.arrow_problem(source, target, None))?
+    }
+
     pub(super) fn add_connection(&mut self, op: &AddConnection) -> Result<String, String> {
         let AddConnection {
             reference,
@@ -115,12 +123,16 @@ impl<T: DiagramType> Batch<'_, T> {
         let source = self.end_id(source_id)?;
         let target = self.end_id(target_id)?;
         if !self.eng.can_connect(&source, &target) {
-            return Err(format!(
+            let refusal = format!(
                 "{} can't go from “{}” to “{}”",
                 T::ID.arrow_noun().with_article(),
                 self.eng.end_label(&source),
                 self.eng.end_label(&target)
-            ));
+            );
+            return Err(match self.arrow_problem(&source, &target) {
+                Some(problem) => format!("{refusal}: {problem}"),
+                None => refusal,
+            });
         }
         let id = self.eng.add_connection(&source, &target).ok_or_else(|| {
             format!(

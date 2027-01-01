@@ -85,3 +85,8 @@ On 2026-12-31: `b2fcd04` (SVG files dropped on a physical diagram's canvas or pr
 On 2026-12-31: `19f9684` (the AWS and Google Cloud icon packs removed): `icon_packs.rs`, `icons.rs`, `palette_packs.rs`, MCP's `icon_packs`, and the `iconId` resource are gone. Unlike the prototype, a file with `iconPacks` or `iconId` is still read, without them (`without_icon_packs`).
 On 2026-12-31: `00d35dc` (a container's ship with shorter ends and a narrower bridge, 54 wide): `container_stack`.
 On 2026-12-31: `e4153c3` (a gateway with twelve small ports in two rows): `gateway::ports`, and its draw.io stencil in `figure_stencils.rs`. Last synced Angular commit: `e4153c3`.
+On 2027-01-01: `10e5927` (one color picker, two to a row with a swatch beside each name): `widgets::color_choices`, and `ColorChoice::new` for the toolbar, for C4, flowchart, high level, physical zones, sequence, and state.
+On 2027-01-01: `0b1bfd4` (no hairpins in elbowed arrows, ERD corner handles, self-loops shared): `strip_collinear` and `detour` in `arrow_path/elbow.rs`, `arrow_path/self_loop.rs`. ERD corners already had handles here; a test now covers it.
+On 2027-01-01: `28fc755`, `608f209`, `db5f5da` (State diagrams, with forks, joins, and groups): `hiero-state`, `state_shapes.rs`, `DiagramType::arrow_problem`, `Look::divider`, `ArrowLook::label_size`. Unlike the prototype, a state's corners are as round without a description as with one in exports, and an upright bar with no stored size is 20 × 120.
+On 2027-01-01: `509f059` (the Order Lifecycle sample, and orange, purple, and teal for high level diagrams).
+On 2027-01-01: `53504d5` (labels moved along their lines in the Order Lifecycle sample): `scripts/import-samples.py`. Last synced Angular commit: `53504d5`.

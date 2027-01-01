@@ -11,7 +11,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
 | A props field of a type's elements or arrows | `diagrams/hiero-<type>/src/model.rs` (`<Type>Props`, `<Type>Arrow`, and `PROPS_DOC`; shared text is in `hiero-core/src/props_doc.rs`), its `rules/fields.rs`, or `rules.rs` for a type with no such file (`file_fields` / `ARROW_FIELDS`), with `HAS_ARROW_ROUTING` in `rules.rs` (where `PROPS_DOC` says `@arrow@`, `@zone@`, or `@zone.firewall@`, the text is made from those tables and each field's `noted` and `unset`), its `ui.rs` properties panel (`hiero-conceptual`'s arrows are in `ui/arrow_form.rs`, `hiero-sequence`'s messages and notes in `ui/messages.rs`), `docs/diagrams/<type>.md`, then `scripts/regen.sh` (`props_doc_tests.rs` checks both serde fields and `declared_prop_keys()`) |
 | A diagram-level field (e.g. `compact`, `showDomainLetters`) | `hiero-core/src/model/diagram_type_id.rs` (`diagram_field_specs` / `diagram_fields`), `hiero-core/src/stored.rs` (`flag` / `set_flag`), `hiero-registry/src/lib.rs` (`TypeOps::apply_fields`), and `hiero-mcp/src/server/diagrams.rs` |
 | What a type allows (nesting, connections, sizes) | `diagrams/hiero-<type>/src/rules.rs` (its `DiagramType` impl; shared arrow-routing boilerplate uses `hiero_core::arrow_route_methods!`). Sizes are in `rules/sizes.rs` for `hiero-conceptual`, what's added in `rules/adding.rs` for `hiero-physical` and `hiero-deployed`, pools and lanes in `rules/pools.rs` for `hiero-flowchart`, and the row in `rules/row.rs` for `hiero-sequence` |
-| What an edit keeps, changes with it, or is refused for | `diagrams/hiero-<type>/src/rules/edits.rs` (`apply_element`, `validate_element`, `validate_arrow`, `normalized_arrow`), or `rules.rs` for `hiero-high-level`, `hiero-archimate`, and `hiero-erd` |
+| What an edit keeps, changes with it, or is refused for | `diagrams/hiero-<type>/src/rules/edits.rs` (`apply_element`, `validate_element`, `validate_arrow`, `normalized_arrow`), or `rules.rs` for `hiero-high-level`, `hiero-archimate`, `hiero-erd`, and `hiero-state`; why an arrow is refused for those already there is `DiagramType::arrow_problem` |
 | What a type tells screen readers | `diagrams/hiero-<type>/src/rules/spoken.rs` (`kind_description`, `extra_details`, `arrow_title`), or `rules.rs` for the same three |
 | How a type draws | `diagrams/hiero-<type>/src/scene.rs`; shared looks in `hiero-core/src/look.rs` (`look/`), shared arrow markers/previews in `hiero-core/src/arrow_style.rs`, crow's feet in `hiero-core/src/crows_foot.rs`, and C4, flowchart, ArchiMate, and database table shapes in `hiero-core/src/{c4,flowchart,archimate,table}.rs` |
 | A type's draw.io export | `diagrams/hiero-<type>/src/drawio.rs`, the shared writer `hiero-core/src/export/drawio.rs` (`drawio/{cells,legend}.rs`; `cells/`: `elements.rs`, `arrows.rs`, and `on_line.rs`, what's on an arrow's line) |
@@ -35,7 +35,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `auto_layout/layers.rs`: the layered layout (`layered_layout`) for diagrams with no positions.
 
 ### Arrows (`hiero-core/src/`)
-- `arrow_path.rs` (`arrow_path/{anchors,elbow,curved,polyline}.rs`): a line's shape (straight,
+- `arrow_path.rs` (`arrow_path/{anchors,elbow,curved,polyline,self_loop}.rs`): a line's shape (straight,
   elbow, curved), its corners, and ends pinned along borders (`ConnectionAnchor`,
   `snap_anchor_on_rect`).
 - `arrow_style.rs`: generic arrow end markers (`RelationEnd`), line previews (`LinePreview`),
@@ -52,7 +52,8 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   `export/svg.rs` writes it.
 - `look.rs` (`look/{types,elements,figures,arrows}.rs`): boxes, names, descriptions, link
   marks, and badges. `archimate.rs` (`archimate/{symbols,icons,drawio}.rs`), `c4.rs`
-  (`c4/{geometry,shapes,drawio}.rs`), `flowchart.rs`, `table.rs`, `crows_foot.rs`: notation shapes. `text.rs`: measuring text with
+  (`c4/{geometry,shapes,drawio}.rs`), `flowchart.rs`, `table.rs`, `crows_foot.rs`,
+  `state_shapes.rs`: notation shapes. `text.rs`: measuring text with
   the bundled Inter font. `dark.rs`: recolouring for the dark canvas. `legend.rs`: the legend.
 - `perspectives.rs`, `tags.rs`, `entity_attributes.rs`, `highlight.rs`, `props_doc.rs`: shared
   models and macros.
@@ -87,6 +88,7 @@ Each module's first doc line says more. Tests sit in a `tests.rs` beside the mod
   sections are in `app/`: `opening.rs` (open, edit, save, undo), `linked.rs` (the diagrams elements open), `diagrams.rs` (create,
   import, delete, settings), `databases.rs`, `versions.rs`, `exports.rs`, `snapshot.rs` (a C4 model's), `forms.rs`
   (the Add diagram and Settings forms), and `look.rs` (what the toolbar offers of a diagram's look).
+- `formatting.rs`: what types offer the toolbar, and helpers for it (`ColorChoice::new`, `font_sizes`).
 - `format_bar.rs`: the toolbar's formatting controls. In `format_bar/`: `arrows.rs` (arrow menus),
   `look.rs` (the diagram's own look), `schemes.rs` (both color scheme pickers), and `icons.rs`.
 - `pages.rs`: what the pages share. Its sections are in `pages/`: `header.rs` (the top bar),

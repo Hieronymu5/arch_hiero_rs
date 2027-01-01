@@ -165,7 +165,9 @@ impl TypeTone {
             | DiagramTypeId::Conceptual
             | DiagramTypeId::HighLevelConceptual
             | DiagramTypeId::Archimate => Self::Blue,
-            DiagramTypeId::Flowchart | DiagramTypeId::Sequence => Self::Yellow,
+            DiagramTypeId::Flowchart | DiagramTypeId::Sequence | DiagramTypeId::State => {
+                Self::Yellow
+            }
             DiagramTypeId::Physical | DiagramTypeId::DeployedComponent | DiagramTypeId::Erd => {
                 Self::Green
             }
@@ -400,6 +402,7 @@ mod tests {
             (D::Archimate, TypeTone::Blue),
             (D::Flowchart, TypeTone::Yellow),
             (D::Sequence, TypeTone::Yellow),
+            (D::State, TypeTone::Yellow),
             (D::Physical, TypeTone::Green),
             (D::DeployedComponent, TypeTone::Green),
             (D::Erd, TypeTone::Green),

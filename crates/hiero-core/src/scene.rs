@@ -16,6 +16,8 @@ pub enum Tone {
     /// Its light colour on the dark canvas too, such as the white chip behind a logo, so a
     /// dark logo still shows.
     Light,
+    /// Inverted in full, such as a state diagram's black start, drawn white.
+    Inverse,
 }
 
 /// Fill and stroke, inherited from groups as in SVG. `None` inherits; a fill of `"none"`

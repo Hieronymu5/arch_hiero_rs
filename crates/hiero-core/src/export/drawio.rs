@@ -21,8 +21,8 @@ use crate::legend::{
 };
 pub use crate::legend::{Legend, LegendBeside, LegendIcon, LegendLine, Stamp, Swatch};
 use crate::look::{
-    ArrowLook, DiagramColors, LookElement, NameAt, PHYSICAL_FIGURE_NAME, Shape, arrow_label_lines,
-    container_description,
+    ArrowLook, CORNER_RADIUS, DiagramColors, LookElement, NameAt, PHYSICAL_FIGURE_NAME, Shape,
+    arrow_label_lines, container_description,
 };
 use crate::model::{ArrowPayload, ConnectionId, ElementId, LineWeight};
 use crate::text::{MeasureText, font_metrics};
@@ -109,10 +109,15 @@ fn base_style(colors: &DiagramColors, weight: LineWeight) -> Style {
 }
 
 fn rounded(style: Style) -> Style {
+    rounded_by(style, CORNER_RADIUS)
+}
+
+/// `style` with corners of `radius`, which draw.io takes as a diameter.
+fn rounded_by(style: Style, radius: f64) -> Style {
     style
         .set("rounded", 1)
         .set("absoluteArcSize", 1)
-        .set("arcSize", 12)
+        .num("arcSize", radius * 2.0)
 }
 
 fn with_spacing(style: Style) -> Style {
