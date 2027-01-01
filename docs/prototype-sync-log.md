@@ -90,3 +90,4 @@ On 2027-01-01: `0b1bfd4` (no hairpins in elbowed arrows, ERD corner handles, sel
 On 2027-01-01: `28fc755`, `608f209`, `db5f5da` (State diagrams, with forks, joins, and groups): `hiero-state`, `state_shapes.rs`, `DiagramType::arrow_problem`, `Look::divider`, `ArrowLook::label_size`. Unlike the prototype, a state's corners are as round without a description as with one in exports, and an upright bar with no stored size is 20 × 120.
 On 2027-01-01: `509f059` (the Order Lifecycle sample, and orange, purple, and teal for high level diagrams).
 On 2027-01-01: `53504d5` (labels moved along their lines in the Order Lifecycle sample): `scripts/import-samples.py`. Last synced Angular commit: `53504d5`.
+On 2027-01-01: tags and five scenes in the Order Lifecycle sample: ported from `public/data/diagrams.json` before they were committed there; compare when they are.

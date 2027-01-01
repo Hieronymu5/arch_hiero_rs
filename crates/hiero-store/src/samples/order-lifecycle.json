@@ -11,7 +11,10 @@
       "kind": "start",
       "label": "Start",
       "x": 40,
-      "y": 80
+      "y": 80,
+      "tags": [
+        "state-create"
+      ]
     },
     {
       "id": "new",
@@ -20,7 +23,10 @@
       "description": "Order created",
       "color": "grey",
       "x": 160,
-      "y": 60
+      "y": 60,
+      "tags": [
+        "state-create"
+      ]
     },
     {
       "id": "draft",
@@ -29,7 +35,10 @@
       "description": "Saved for later",
       "color": "grey",
       "x": 160,
-      "y": 240
+      "y": 240,
+      "tags": [
+        "state-draft"
+      ]
     },
     {
       "id": "ready-to-pay",
@@ -38,7 +47,10 @@
       "description": "Awaiting payment",
       "color": "yellow",
       "x": 440,
-      "y": 60
+      "y": 60,
+      "tags": [
+        "state-checkout"
+      ]
     },
     {
       "id": "paid",
@@ -46,7 +58,10 @@
       "label": "Paid",
       "description": "Payment captured",
       "x": 720,
-      "y": 60
+      "y": 60,
+      "tags": [
+        "state-paid"
+      ]
     },
     {
       "id": "shipped",
@@ -55,7 +70,10 @@
       "description": "In transit to buyer",
       "color": "green",
       "x": 1000,
-      "y": 60
+      "y": 60,
+      "tags": [
+        "state-ship"
+      ]
     },
     {
       "id": "cancelled",
@@ -64,14 +82,20 @@
       "description": "Voided or refunded",
       "color": "red",
       "x": 720,
-      "y": 240
+      "y": 240,
+      "tags": [
+        "state-cancel"
+      ]
     },
     {
       "id": "end",
       "kind": "end",
       "label": "End",
       "x": 1260,
-      "y": 80
+      "y": 80,
+      "tags": [
+        "state-end"
+      ]
     }
   ],
   "connections": [
@@ -169,6 +193,89 @@
         "side": "bottom",
         "offset": 0.5
       }
+    }
+  ],
+  "tags": [
+    {
+      "id": "state-create",
+      "name": "Create order"
+    },
+    {
+      "id": "state-draft",
+      "name": "Save draft"
+    },
+    {
+      "id": "state-checkout",
+      "name": "Checkout & retry"
+    },
+    {
+      "id": "state-paid",
+      "name": "Capture payment"
+    },
+    {
+      "id": "state-ship",
+      "name": "Ship & deliver"
+    },
+    {
+      "id": "state-cancel",
+      "name": "Cancel & refund"
+    },
+    {
+      "id": "state-end",
+      "name": "Complete"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene-state-new",
+      "name": "New order",
+      "tags": [
+        "state-create"
+      ]
+    },
+    {
+      "id": "scene-state-draft",
+      "name": "Save & submit draft",
+      "tags": [
+        "state-create",
+        "state-draft",
+        "state-checkout"
+      ]
+    },
+    {
+      "id": "scene-state-happy",
+      "name": "Happy path",
+      "tags": [
+        "state-create",
+        "state-checkout",
+        "state-paid",
+        "state-ship",
+        "state-end"
+      ]
+    },
+    {
+      "id": "scene-state-cancel",
+      "name": "Cancellation & refund",
+      "tags": [
+        "state-create",
+        "state-checkout",
+        "state-paid",
+        "state-cancel",
+        "state-end"
+      ]
+    },
+    {
+      "id": "scene-state-all",
+      "name": "Full lifecycle",
+      "tags": [
+        "state-create",
+        "state-draft",
+        "state-checkout",
+        "state-paid",
+        "state-ship",
+        "state-cancel",
+        "state-end"
+      ]
     }
   ]
 }
