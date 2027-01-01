@@ -86,3 +86,23 @@ fn double_clicking_a_table_names_it_in_place() {
     w.settle();
     assert_eq!(w.label("person"), "customer");
 }
+
+#[test]
+fn a_selected_relationships_corner_goes_with_a_double_click() {
+    use egui::{Modifiers, Vec2};
+    let mut w = hiero_editor::testing::Window::<Erd>::with_arrows(
+        serde_json::json!([
+            { "id": "person", "kind": "table", "label": "person", "x": 40, "y": 60 },
+            { "id": "team", "kind": "table", "label": "team", "x": 440, "y": 260 },
+        ]),
+        serde_json::json!([
+            { "id": "r", "sourceId": "person", "targetId": "team", "routing": "elbow",
+              "vertices": [{ "x": 300, "y": 80 }] },
+        ]),
+    );
+    let corner = w.screen(Point::new(300.0, 80.0), Vec2::ZERO);
+    w.click(corner, Modifiers::NONE);
+    w.settle();
+    w.double_click(corner);
+    assert!(w.editor.eng.connections()[0].props.vertices.is_empty());
+}

@@ -404,3 +404,93 @@ fn routing_is_left_out_of_files_when_straight() {
     assert_eq!(Routing::from_key("curved"), Some(Routing::Curved));
     assert!(Routing::default().is_straight());
 }
+
+#[test]
+fn a_line_that_turns_straight_back_loses_its_hairpins() {
+    let corners = [
+        p(80.0, 70.0),
+        p(80.0, 100.0),
+        p(200.0, 100.0),
+        p(200.0, 110.0),
+        p(200.0, 100.0),
+        p(180.0, 100.0),
+    ];
+    assert_eq!(
+        strip_collinear(&corners),
+        [p(80.0, 70.0), p(80.0, 100.0), p(180.0, 100.0)]
+    );
+    // However little is left of it, a line has two ends.
+    assert_eq!(strip_collinear(&[p(1.0, 1.0), p(1.0, 1.0)]).len(), 2);
+}
+
+/// Two boxes near each other, the second down and to the right of the first.
+fn near() -> AnchorContext {
+    AnchorContext::new(
+        Rect::new(20.0, 10.0, 120.0, 60.0),
+        Rect::new(180.0, 70.0, 120.0, 60.0),
+    )
+}
+
+fn near_geometry(vertices: &[Point], ctx: &AnchorContext) -> ArrowGeometry {
+    build_arrow_geometry(
+        p(80.0, 70.0),
+        Side::Bottom,
+        p(180.0, 100.0),
+        Side::Left,
+        Routing::Elbow,
+        vertices,
+        Some(ctx),
+    )
+}
+
+#[test]
+fn an_elbowed_arrow_ignores_corners_inside_its_elements() {
+    let set = [p(80.0, 100.0), p(200.0, 110.0)];
+    let line = near_geometry(&set, &near());
+    assert_eq!(line.elbow_bends, [p(80.0, 100.0)]);
+    assert_eq!(line.path, "M80 70 L80 94 Q80 100 86 100 L180 100");
+    // With none outside them, it bends by itself, and keeps them for when they're clear again.
+    let inside = [p(200.0, 110.0)];
+    let line = near_geometry(&inside, &near());
+    assert_eq!(line.path, near_geometry(&[], &near()).path);
+    assert_eq!(line.vertices, inside);
+}
+
+#[test]
+fn an_elbowed_arrow_enters_a_pinned_side_from_outside() {
+    let route = ArrowRoute {
+        source_anchor: Some(ConnectionAnchor {
+            side: Side::Bottom,
+            offset: 0.5,
+        }),
+        target_anchor: Some(ConnectionAnchor {
+            side: Side::Left,
+            offset: 0.5,
+        }),
+        ..ArrowRoute::default()
+    };
+    let ctx = near().pinned(&route);
+    // The corner is behind the left side it ends on, so it goes round to enter it.
+    let corners = corners_of(&near_geometry(&[p(200.0, 140.0)], &ctx));
+    let [.., before, end] = corners[..] else {
+        panic!("{corners:?}")
+    };
+    assert_eq!(end, p(180.0, 100.0));
+    assert!(
+        before.x < end.x && (before.y - end.y).abs() < 0.5,
+        "{corners:?}"
+    );
+    // Straight behind it, it goes round the element by its nearer edge.
+    let corners = corners_of(&near_geometry(&[p(340.0, 100.0)], &ctx));
+    let [.., before, end] = corners[..] else {
+        panic!("{corners:?}")
+    };
+    assert_eq!((before, end), (p(160.0, 100.0), p(180.0, 100.0)));
+    assert!(
+        corners.iter().any(|c| (c.y - 50.0).abs() < 0.5),
+        "{corners:?}"
+    );
+    // And out of a start whose corner is behind it.
+    let corners = corners_of(&near_geometry(&[p(80.0, -40.0)], &ctx));
+    assert_eq!(corners[1], p(80.0, 90.0), "{corners:?}");
+}

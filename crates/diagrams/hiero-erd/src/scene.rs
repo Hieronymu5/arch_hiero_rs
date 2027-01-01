@@ -5,19 +5,18 @@
 use std::collections::{BTreeMap, HashMap};
 
 use hiero_core::arrow_path::{
-    AnchorContext, ArrowGeometry, BaseRoute, Bendable, Routing, anchor_point_on_rect,
-    build_arrow_geometry,
+    AnchorContext, Bendable, Routing, build_arrow_geometry, of_its_own_accord, self_loop,
 };
 use hiero_core::arrow_style::RelationEnd;
 use hiero_core::drawn_arrow::{DrawnArrow, draw_with_arrows, ends_of, rects_of};
 use hiero_core::engine::{Conn, Engine, LabelPart, Laid};
-use hiero_core::geometry::{Point, Rect};
+use hiero_core::geometry::Point;
 use hiero_core::look::{ArrowLook, DiagramColors, Look, LookElement, Shape, TEXT};
 use hiero_core::model::{ConnectionId, ElementId};
-use hiero_core::routing::{Route, Side, route_connections};
+use hiero_core::routing::{Route, route_connections};
 use hiero_core::scene::Scene;
 
-use crate::model::{Erd, Relationship};
+use crate::model::Erd;
 
 /// The colours the shared drawing code takes: relationships in the diagram's ink.
 pub fn colors() -> DiagramColors {
@@ -45,80 +44,6 @@ pub fn look_of(element: &Laid<Erd>) -> LookElement {
         },
         rect: element.rect,
     }
-}
-
-/// `geometry` without the corners it was built through: those it goes round by itself aren't
-/// ones the user can drag or remove.
-fn of_its_own_accord(mut geometry: ArrowGeometry) -> ArrowGeometry {
-    geometry.vertices.clear();
-    geometry.segment_spans.fill(0);
-    geometry
-}
-
-/// How far a table's relationship to itself goes out from its corner, and each next round of
-/// four one more.
-const LOOP_REACH: f64 = 30.0;
-const LOOP_STEP: f64 = 14.0;
-/// How far from the corner it meets the table's top or bottom, and its side.
-const LOOP_ALONG: f64 = 30.0;
-const LOOP_SIDE: f64 = 14.0;
-
-/// The corners a table's relationships to itself take in turn, each with its two sides.
-const LOOP_CORNERS: [(Side, Side); 4] = [
-    (Side::Top, Side::Right),
-    (Side::Bottom, Side::Right),
-    (Side::Top, Side::Left),
-    (Side::Bottom, Side::Left),
-];
-
-/// A relationship from a table to itself, such as an employee's manager: a loop round one of
-/// its corners, the `index`th of the table's. It always has corners, as a straight line would
-/// run under the table.
-///
-/// Also returns the corner it goes round, unless it has corners set by hand.
-fn self_relationship(arrow: &Relationship, table: Rect, index: usize) -> (Bendable, Option<Point>) {
-    let (across, side) = LOOP_CORNERS[index % LOOP_CORNERS.len()];
-    let reach = LOOP_REACH + LOOP_STEP * (index / LOOP_CORNERS.len()) as f64;
-    let (edge_x, out_x) = if side == Side::Right {
-        (table.right(), 1.0)
-    } else {
-        (table.x, -1.0)
-    };
-    let (edge_y, out_y) = if across == Side::Top {
-        (table.y, -1.0)
-    } else {
-        (table.bottom(), 1.0)
-    };
-    let (from, from_side) = arrow.source_anchor.map_or(
-        (Point::new(edge_x - out_x * LOOP_ALONG, edge_y), across),
-        |anchor| anchor_point_on_rect(table, anchor),
-    );
-    let (to, to_side) = arrow.target_anchor.map_or(
-        (Point::new(edge_x, edge_y - out_y * LOOP_SIDE), side),
-        |anchor| anchor_point_on_rect(table, anchor),
-    );
-    let base = BaseRoute {
-        from,
-        from_side,
-        to,
-        to_side,
-        context: None,
-    };
-    let routing = if arrow.routing == Routing::Curved {
-        Routing::Curved
-    } else {
-        Routing::Elbow
-    };
-    let corner = arrow
-        .vertices
-        .is_empty()
-        .then(|| Point::new(edge_x + out_x * reach, edge_y + out_y * reach));
-    let mut geometry = match corner {
-        Some(corner) => of_its_own_accord(base.geometry(routing, &[corner])),
-        None => base.geometry(routing, &arrow.vertices),
-    };
-    geometry.pinned = arrow.source_anchor.is_some() || arrow.target_anchor.is_some();
-    (Bendable { geometry, base }, corner)
 }
 
 /// How far apart the bends of relationships between the same two tables are: room for text.
@@ -227,7 +152,7 @@ pub fn drawn_with_corners(
             let (source, target) = (*rects.get(&c.source_id)?, *rects.get(&c.target_id)?);
             if c.source_id == c.target_id {
                 let index = loops.entry(&c.source_id).or_default();
-                let (bend, corner) = self_relationship(&c.props, source, *index);
+                let (bend, corner) = self_loop(&eng.route_of(c), source, *index);
                 *index += 1;
                 return Some((drawn_arrow(eng, c, bend), corner));
             }

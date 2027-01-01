@@ -7,7 +7,6 @@ crates/diagrams/hiero-conceptual/src/scene.rs
 crates/diagrams/hiero-flowchart/src/lanes.rs
 crates/diagrams/hiero-sequence/src/timeline.rs
 crates/hiero-core/src/archimate/symbols.rs
-crates/hiero-core/src/arrow_jumps.rs
 crates/hiero-core/src/auto_layout.rs
 crates/hiero-core/src/auto_layout/layers.rs
 crates/hiero-core/src/engine.rs

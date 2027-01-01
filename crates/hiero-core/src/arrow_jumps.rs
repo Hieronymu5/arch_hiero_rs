@@ -2,7 +2,9 @@
 //! the other on a small semicircle. A horizontal leg jumps over a vertical one, so grids of
 //! elbowed arrows all arch the same way; otherwise the arrow drawn later jumps.
 
-use crate::arrow_path::{ArrowGeometry, LinePieces, LineShape, Routing, split_cubic};
+use crate::arrow_path::{
+    ArrowGeometry, LinePieces, LineShape, Routing, split_cubic, strip_collinear,
+};
 use crate::geometry::{Point, Rect, fmt_num, round2};
 
 /// The radius of each bridge's semicircle, in pixels.
@@ -588,24 +590,6 @@ fn subcurve(p0: Point, c1: Point, c2: Point, p3: Point, t0: f64, t1: f64) -> [Po
     }
     let (_, part) = split_cubic(p0, left[0], left[1], left[2], t0 / t1);
     part
-}
-
-fn strip_collinear(points: &[Point]) -> Vec<Point> {
-    if points.len() <= 2 {
-        return points.to_vec();
-    }
-    let mut out = vec![points[0]];
-    for i in 1..points.len() - 1 {
-        let a = out[out.len() - 1];
-        let (b, c) = (points[i], points[i + 1]);
-        let same_x = (a.x - b.x).abs() < 0.5 && (b.x - c.x).abs() < 0.5;
-        let same_y = (a.y - b.y).abs() < 0.5 && (b.y - c.y).abs() < 0.5;
-        if !same_x && !same_y {
-            out.push(b);
-        }
-    }
-    out.push(points[points.len() - 1]);
-    out
 }
 
 #[cfg(test)]

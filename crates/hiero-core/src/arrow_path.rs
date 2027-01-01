@@ -6,6 +6,7 @@ mod anchors;
 mod curved;
 mod elbow;
 mod polyline;
+mod self_loop;
 
 pub use anchors::{
     ANCHOR_MARGIN, AnchorContext, ConnectionAnchor, EndResolver, anchor_point_on_rect,
@@ -20,6 +21,9 @@ pub use polyline::{
     tangent_along_polyline, vertex_insert_index, with_inserted_vertex, with_moved_vertex,
     without_vertex,
 };
+
+pub(crate) use elbow::strip_collinear;
+pub use self_loop::{of_its_own_accord, self_loop};
 
 use serde::{Deserialize, Serialize};
 

@@ -4,7 +4,7 @@ use crate::geometry::{Point, Rect, round2};
 use crate::routing::Side;
 
 use super::anchors::{AnchorContext, Anchored, orthogonal_anchored_end, pinned_end, pinned_ends};
-use super::polyline::point_along_polyline;
+use super::polyline::{point_along_polyline, strictly_inside};
 use super::{
     ArrowGeometry, End, LinePieces, LineShape, Routing, bounds_of_points, collinear, num,
     polyline_path, rounded, same_x, same_y,
@@ -147,19 +147,79 @@ fn simplify_orthogonal_with_spans(points: &[Point], spans: &[usize]) -> (Vec<Poi
     (out, out_spans)
 }
 
-/// `points` without corners in a straight run, so the rounded path doesn't turn back on itself.
-fn strip_collinear(points: &[Point]) -> Vec<Point> {
-    if points.len() <= 2 {
-        return points.to_vec();
-    }
-    let mut out = vec![points[0]];
-    for i in 1..points.len() - 1 {
-        if !collinear(out[out.len() - 1], points[i], points[i + 1]) {
-            out.push(points[i]);
+/// `points` without repeated ones, corners in a straight run, or stretches that turn straight
+/// back on themselves, so neither the rounded path nor its jumps have a hairpin in them.
+pub(crate) fn strip_collinear(points: &[Point]) -> Vec<Point> {
+    let mut out: Vec<Point> = Vec::new();
+    for &point in points {
+        if out.last().is_some_and(|last| point.distance(*last) < 0.5) {
+            continue;
+        }
+        while let [.., a, b] = out[..]
+            && collinear(a, b, point)
+        {
+            out.pop();
+        }
+        if out.last().is_none_or(|last| point.distance(*last) >= 0.5) {
+            out.push(point);
         }
     }
-    out.push(points[points.len() - 1]);
+    // A line always has two ends.
+    if let (1, Some(last)) = (out.len(), points.last().filter(|_| points.len() > 1)) {
+        out.push(*last);
+    }
     out
+}
+
+/// Whether `other` is behind an end at `anchor` on `side`: on its element's side of it.
+fn behind_side(side: Side, anchor: Point, other: Point) -> bool {
+    match side {
+        Side::Left => other.x > anchor.x + 0.5,
+        Side::Right => other.x < anchor.x - 0.5,
+        Side::Top => other.y > anchor.y + 0.5,
+        Side::Bottom => other.y < anchor.y - 0.5,
+    }
+}
+
+/// The corners between an arrow's end at `at`, on `side` of `rect`, and a corner set by hand
+/// at `vertex` behind it, from the end: out of the element first, then to the corner, round
+/// the element by its nearer edge when the corner is straight behind the end.
+fn detour(side: Side, at: Point, vertex: Point, rect: Option<Rect>) -> [Option<Point>; 3] {
+    let out = match side {
+        Side::Right | Side::Bottom => ELBOW_STUB,
+        Side::Left | Side::Top => -ELBOW_STUB,
+    };
+    if is_horizontal(side) {
+        let x = at.x + out;
+        let stub = Point::new(x, at.y);
+        match rect.filter(|_| same_y(at, vertex)) {
+            Some(r) => {
+                let clear = if at.y <= r.center().y {
+                    r.y - ELBOW_STUB
+                } else {
+                    r.bottom() + ELBOW_STUB
+                };
+                let over = [Point::new(x, clear), Point::new(vertex.x, clear)];
+                [Some(stub), Some(over[0]), Some(over[1])]
+            }
+            None => [Some(stub), Some(Point::new(x, vertex.y)), None],
+        }
+    } else {
+        let y = at.y + out;
+        let stub = Point::new(at.x, y);
+        match rect.filter(|_| same_x(at, vertex)) {
+            Some(r) => {
+                let clear = if at.x <= r.center().x {
+                    r.x - ELBOW_STUB
+                } else {
+                    r.right() + ELBOW_STUB
+                };
+                let over = [Point::new(clear, y), Point::new(clear, vertex.y)];
+                [Some(stub), Some(over[0]), Some(over[1])]
+            }
+            None => [Some(stub), Some(Point::new(vertex.x, y)), None],
+        }
+    }
 }
 
 fn elbow_from_corners(
@@ -194,11 +254,34 @@ fn elbow_from_corners(
     }
 }
 
+/// An elbowed arrow through the corners set by hand, but for those inside either element, such
+/// as after it was moved onto one: the line would dive into it and turn its head round.
 pub(super) fn elbow_geometry(
     from: Point,
     from_side: Side,
     to: Point,
     to_side: Side,
+    vertices: &[Point],
+    ctx: Option<&AnchorContext>,
+) -> ArrowGeometry {
+    let clear: Vec<Point> = vertices
+        .iter()
+        .copied()
+        .filter(|v| {
+            ctx.is_none_or(|c| !strictly_inside(c.source, *v) && !strictly_inside(c.target, *v))
+        })
+        .collect();
+    let mut geometry = elbow_through((from, from_side), (to, to_side), &clear, ctx);
+    if clear.is_empty() {
+        // They're still the arrow's, for when the element moves away again.
+        geometry.vertices = vertices.to_vec();
+    }
+    geometry
+}
+
+fn elbow_through(
+    (from, from_side): (Point, Side),
+    (to, to_side): (Point, Side),
     vertices: &[Point],
     ctx: Option<&AnchorContext>,
 ) -> ArrowGeometry {
@@ -282,7 +365,13 @@ pub(super) fn elbow_geometry(
     let pieces = anchors.len() - 1;
     for i in 0..pieces {
         let (a, b) = (anchors[i], anchors[i + 1]);
-        let points = if same_x(a, b) || same_y(a, b) {
+        let points: Vec<Point> = if i == 0 && behind_side(start.side, a, b) {
+            let corners = detour(start.side, a, b, ctx.map(|c| c.source));
+            corners.into_iter().flatten().chain([b]).collect()
+        } else if i == pieces - 1 && behind_side(end.side, b, a) {
+            let corners = detour(end.side, b, a, ctx.map(|c| c.target));
+            corners.into_iter().rev().flatten().chain([b]).collect()
+        } else if same_x(a, b) || same_y(a, b) {
             vec![b]
         } else {
             let across_first = if i == 0 {

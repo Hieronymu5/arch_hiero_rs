@@ -166,7 +166,8 @@ pub(super) fn corners_of(geom: &ArrowGeometry) -> Vec<Point> {
     corners
 }
 
-fn strictly_inside(rect: Rect, p: Point) -> bool {
+/// Whether `p` is inside `rect`, more than a pixel clear of its borders.
+pub(super) fn strictly_inside(rect: Rect, p: Point) -> bool {
     p.x > rect.x + 1.0
         && p.x < rect.right() - 1.0
         && p.y > rect.y + 1.0
