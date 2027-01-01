@@ -82,16 +82,32 @@
 <g fill="#0b3d91">
 <text x="160" y="365.9" text-anchor="middle" font-size="13" font-weight="700">Load Balancer</text>
 </g>
-<g transform="translate(126 580)" fill="#c5e0b4" stroke="#518129" stroke-width="1">
-<path d="M1 27H42V7H50V27H67Q66 39 56 39H9Q2 39 1 27Z"/>
-<rect x="18" y="11" width="8" height="8"/>
-<rect x="26" y="11" width="8" height="8"/>
-<rect x="34" y="11" width="8" height="8"/>
-<rect x="10" y="19" width="8" height="8"/>
-<rect x="18" y="19" width="8" height="8"/>
-<rect x="26" y="19" width="8" height="8"/>
-<rect x="34" y="19" width="8" height="8"/>
-<rect x="50" y="19" width="8" height="8"/>
+<g transform="translate(133 580)" fill="#c5e0b4" stroke="#518129" stroke-width="1">
+<path d="M1 29.5H35V9.5H41V29.5H53Q52.5 39 46 39H6Q1.5 39 1 29.5Z"/>
+<rect x="7" y="25.5" width="4" height="4"/>
+<rect x="7" y="21.5" width="4" height="4"/>
+<rect x="11" y="25.5" width="4" height="4"/>
+<rect x="11" y="21.5" width="4" height="4"/>
+<rect x="11" y="17.5" width="4" height="4"/>
+<rect x="15" y="25.5" width="4" height="4"/>
+<rect x="15" y="21.5" width="4" height="4"/>
+<rect x="15" y="17.5" width="4" height="4"/>
+<rect x="19" y="25.5" width="4" height="4"/>
+<rect x="19" y="21.5" width="4" height="4"/>
+<rect x="19" y="17.5" width="4" height="4"/>
+<rect x="23" y="25.5" width="4" height="4"/>
+<rect x="23" y="21.5" width="4" height="4"/>
+<rect x="27" y="25.5" width="4" height="4"/>
+<rect x="27" y="21.5" width="4" height="4"/>
+<rect x="27" y="17.5" width="4" height="4"/>
+<rect x="31" y="25.5" width="4" height="4"/>
+<rect x="31" y="21.5" width="4" height="4"/>
+<rect x="31" y="17.5" width="4" height="4"/>
+<rect x="41" y="25.5" width="4" height="4"/>
+<rect x="41" y="21.5" width="4" height="4"/>
+<rect x="45" y="25.5" width="4" height="4"/>
+<rect x="45" y="21.5" width="4" height="4"/>
+<rect x="45" y="17.5" width="4" height="4"/>
 </g>
 <g fill="#0b3d91">
 <text x="160" y="635.9" text-anchor="middle" font-size="13" font-weight="700">Spring Boot</text>
@@ -132,16 +148,32 @@
 <g fill="#0b3d91">
 <text x="440" y="365.9" text-anchor="middle" font-size="13" font-weight="700">Load Balancer</text>
 </g>
-<g transform="translate(406 580)" fill="#c5e0b4" stroke="#518129" stroke-width="1">
-<path d="M1 27H42V7H50V27H67Q66 39 56 39H9Q2 39 1 27Z"/>
-<rect x="18" y="11" width="8" height="8"/>
-<rect x="26" y="11" width="8" height="8"/>
-<rect x="34" y="11" width="8" height="8"/>
-<rect x="10" y="19" width="8" height="8"/>
-<rect x="18" y="19" width="8" height="8"/>
-<rect x="26" y="19" width="8" height="8"/>
-<rect x="34" y="19" width="8" height="8"/>
-<rect x="50" y="19" width="8" height="8"/>
+<g transform="translate(413 580)" fill="#c5e0b4" stroke="#518129" stroke-width="1">
+<path d="M1 29.5H35V9.5H41V29.5H53Q52.5 39 46 39H6Q1.5 39 1 29.5Z"/>
+<rect x="7" y="25.5" width="4" height="4"/>
+<rect x="7" y="21.5" width="4" height="4"/>
+<rect x="11" y="25.5" width="4" height="4"/>
+<rect x="11" y="21.5" width="4" height="4"/>
+<rect x="11" y="17.5" width="4" height="4"/>
+<rect x="15" y="25.5" width="4" height="4"/>
+<rect x="15" y="21.5" width="4" height="4"/>
+<rect x="15" y="17.5" width="4" height="4"/>
+<rect x="19" y="25.5" width="4" height="4"/>
+<rect x="19" y="21.5" width="4" height="4"/>
+<rect x="19" y="17.5" width="4" height="4"/>
+<rect x="23" y="25.5" width="4" height="4"/>
+<rect x="23" y="21.5" width="4" height="4"/>
+<rect x="27" y="25.5" width="4" height="4"/>
+<rect x="27" y="21.5" width="4" height="4"/>
+<rect x="27" y="17.5" width="4" height="4"/>
+<rect x="31" y="25.5" width="4" height="4"/>
+<rect x="31" y="21.5" width="4" height="4"/>
+<rect x="31" y="17.5" width="4" height="4"/>
+<rect x="41" y="25.5" width="4" height="4"/>
+<rect x="41" y="21.5" width="4" height="4"/>
+<rect x="45" y="25.5" width="4" height="4"/>
+<rect x="45" y="21.5" width="4" height="4"/>
+<rect x="45" y="17.5" width="4" height="4"/>
 </g>
 <g fill="#0b3d91">
 <text x="440" y="635.9" text-anchor="middle" font-size="13" font-weight="700">Spring Boot</text>
@@ -180,10 +212,19 @@
 </g>
 <g transform="translate(271 740)" fill="#f8cecc" stroke="#b14d4f" stroke-width="1">
 <rect x="1" y="1" width="56" height="38" rx="3"/>
-<g fill="#b14d4f" stroke="#b14d4f" stroke-width="1.5">
-<path d="M9 26H11.5V23.5H14.5V26H17V32H9Z"/>
-<path d="M23 26H25.5V23.5H28.5V26H31V32H23Z"/>
-<path d="M37 26H39.5V23.5H42.5V26H45V32H37Z"/>
+<g fill="#b14d4f" stroke="#b14d4f" stroke-width="0.75">
+<path d="M7 21H8.25V19.75H9.75V21H11V24H7Z"/>
+<path d="M15 21H16.25V19.75H17.75V21H19V24H15Z"/>
+<path d="M23 21H24.25V19.75H25.75V21H27V24H23Z"/>
+<path d="M31 21H32.25V19.75H33.75V21H35V24H31Z"/>
+<path d="M39 21H40.25V19.75H41.75V21H43V24H39Z"/>
+<path d="M47 21H48.25V19.75H49.75V21H51V24H47Z"/>
+<path d="M7 29H8.25V27.75H9.75V29H11V32H7Z"/>
+<path d="M15 29H16.25V27.75H17.75V29H19V32H15Z"/>
+<path d="M23 29H24.25V27.75H25.75V29H27V32H23Z"/>
+<path d="M31 29H32.25V27.75H33.75V29H35V32H31Z"/>
+<path d="M39 29H40.25V27.75H41.75V29H43V32H39Z"/>
+<path d="M47 29H48.25V27.75H49.75V29H51V32H47Z"/>
 </g>
 </g>
 <g fill="#0b3d91">
@@ -206,14 +247,14 @@
 <line x1="437.24" y1="298.45" x2="436.92" y2="310" stroke="#333333" stroke-width="1" marker-end="url(#small-arrowhead)"/>
 <rect x="189" y="440" width="25" height="20" rx="10" fill="#000000"/>
 <text x="201.5" y="454.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">10</text>
-<rect x="209" y="600" width="36" height="20" rx="10" fill="#000000"/>
-<text x="227" y="614.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">50+</text>
+<rect x="202" y="600" width="36" height="20" rx="10" fill="#000000"/>
+<text x="220" y="614.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">50+</text>
 <rect x="188" y="760" width="20" height="20" rx="10" fill="#000000"/>
 <text x="198" y="774.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3</text>
 <rect x="469" y="440" width="25" height="20" rx="10" fill="#000000"/>
 <text x="481.5" y="454.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">10</text>
-<rect x="489" y="600" width="36" height="20" rx="10" fill="#000000"/>
-<text x="507" y="614.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">50+</text>
+<rect x="482" y="600" width="36" height="20" rx="10" fill="#000000"/>
+<text x="500" y="614.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">50+</text>
 <rect x="468" y="760" width="20" height="20" rx="10" fill="#000000"/>
 <text x="478" y="774.2" text-anchor="middle" font-size="12" font-weight="600" fill="#ffffff">3</text>
 <rect x="273.5" y="119" width="53" height="14" rx="3" fill="#eeeeee" stroke="#333333" stroke-width="0.5"/>

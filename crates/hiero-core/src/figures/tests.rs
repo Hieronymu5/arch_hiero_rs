@@ -130,5 +130,19 @@ fn firewall_mortar_has_staggered_joints() {
 
 #[test]
 fn gateway_ports_have_tabs() {
-    assert_eq!(gateway::ports()[0], "M9 26H11.5V23.5H14.5V26H17V32H9Z");
+    let ports: Vec<String> = gateway::ports().map(gateway::port_path).collect();
+    assert_eq!(ports.len(), 12);
+    assert_eq!(ports[0], "M7 21H8.25V19.75H9.75V21H11V24H7Z");
+    assert!(ports[11].starts_with("M47 29"));
+}
+
+#[test]
+fn a_container_ships_squares_rest_on_its_deck_beside_its_bridge() {
+    let squares: Vec<Rect> = container_stack::squares().collect();
+    assert_eq!(squares.len(), 24);
+    for (i, s) in squares.iter().enumerate() {
+        assert!(s.right() <= 35.0 || s.x >= 41.0, "{s:?} is on the bridge");
+        let on_deck = (s.bottom() - container_stack::DECK_Y).abs() < 1e-9;
+        assert!(on_deck || s.bottom() == squares[i - 1].y, "{s:?} floats");
+    }
 }

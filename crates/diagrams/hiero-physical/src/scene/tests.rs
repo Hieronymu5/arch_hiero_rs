@@ -413,7 +413,7 @@ fn an_overlay_is_filled_see_through_with_a_solid_border() {
 }
 
 #[test]
-fn an_overlays_firewall_is_where_arrows_come_in_from_outside_it() {
+fn a_firewall_is_where_arrows_come_in_to_what_is_over_a_zone_and_not_in_it() {
     let elements = serde_json::json!([
         { "id": "u1", "kind": "user", "label": "Outside", "x": 40, "y": 120 },
         { "id": "ov", "kind": "zone", "label": "VPC", "overlay": true, "firewall": true,
@@ -438,4 +438,12 @@ fn an_overlays_firewall_is_where_arrows_come_in_from_outside_it() {
     assert_eq!((rect.width, rect.height), (21.0, 44.0));
     assert!(scene_to_svg("Infra", &scene(&e)).contains(r#"width="19" height="42""#));
     assert!(to_drawio(&e, "Infra", None).contains(r#"width="21" height="44""#));
+    // The same when it's solid.
+    e.replace(&"ov".into(), |mut z| {
+        z.props.overlay = false;
+        z
+    });
+    assert_eq!(e.element(&"s1".into()).unwrap().parent_id, None);
+    let walls = edge_firewalls(&e, e.layout(), &drawn_arrows(&e, e.layout()));
+    assert_eq!(walls.len(), 1);
 }

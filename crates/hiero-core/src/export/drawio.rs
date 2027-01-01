@@ -486,15 +486,15 @@ fn physical_stencil(figure: PhysicalFigure, detail: Option<&str>) -> &'static st
         PhysicalFigure::Server => pick(SERVER_STENCIL_BLACK, SERVER_STENCIL_WHITE),
         PhysicalFigure::DatabaseCylinder => PHYSICAL_DATABASE_STENCIL,
         PhysicalFigure::Firewall => pick(FIREWALL_STENCIL_BLACK, FIREWALL_STENCIL_WHITE),
-        PhysicalFigure::LowFirewall => walls::low_firewall(white),
-        PhysicalFigure::UprightFirewall => walls::upright_firewall(white),
+        PhysicalFigure::LowFirewall => figure_stencils::low_firewall(white),
+        PhysicalFigure::UprightFirewall => figure_stencils::upright_firewall(white),
         PhysicalFigure::LoadBalancer => {
             pick(LOAD_BALANCER_STENCIL_BLACK, LOAD_BALANCER_STENCIL_WHITE)
         }
-        PhysicalFigure::Gateway => pick(GATEWAY_STENCIL_BLACK, GATEWAY_STENCIL_WHITE),
+        PhysicalFigure::Gateway => figure_stencils::gateway(white),
         PhysicalFigure::StorageArray => STORAGE_ARRAY_STENCIL,
         PhysicalFigure::VirtualMachine => VIRTUAL_MACHINE_STENCIL,
-        PhysicalFigure::ContainerStack => CONTAINER_STENCIL,
+        PhysicalFigure::ContainerStack => figure_stencils::container(),
         PhysicalFigure::Icon => ICON_STENCIL,
     }
 }
@@ -725,8 +725,8 @@ pub fn diagram_to_drawio(
 }
 
 mod cells;
+mod figure_stencils;
 mod legend;
-mod walls;
 
 use cells::{Page, arrow_cells, element_cell};
 

@@ -79,3 +79,7 @@ On 2026-12-31: `bbf20ed` (Overlay toggle in the toolbar for zones outside a netw
 On 2026-12-31: `ea641c9` (overlays are picked anywhere in them, not only by their border and name): the physical `is_at` is gone. Figures are still picked before zones here.
 On 2026-12-31: `464cca9` (firewalls on overlays' edges, going by what has its middle inside): `within` in the physical `scene.rs`. Last synced Angular commit: `464cca9`.
 On 2026-12-31: `3c2a649` (smaller zone firewalls, upright on a zone's left and right edges): `firewall::{Wall,LOW,UPRIGHT}`, `PhysicalFigure::UprightFirewall`, `FirewallPoint`, `export/drawio/walls.rs`. Last synced Angular commit: `3c2a649`.
+On 2026-12-31: `385f2fb` (firewalls on solid zones too, for what's over them but not held by them): `within` in the physical `scene.rs`.
+On 2026-12-31: `650845f`, `bc59f6d` (a container's ship with a slimmer hull and 24 small squares, stacked two or three high): `container_stack::squares`, and its draw.io stencil in `export/drawio/figure_stencils.rs` (was `walls.rs`). Last synced Angular commit: `bc59f6d`.
+On 2026-12-31: `00d35dc` (a container's ship with shorter ends and a narrower bridge, 54 wide): `container_stack`.
+On 2026-12-31: `e4153c3` (a gateway with twelve small ports in two rows): `gateway::ports`, and its draw.io stencil in `figure_stencils.rs`.

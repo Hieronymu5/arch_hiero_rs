@@ -305,8 +305,7 @@ pub fn physical_figure(figure: PhysicalFigure, detail: &str) -> Vec<Node> {
                 None,
                 Paint::fill_stroke(detail, detail, gateway::DETAIL_WIDTH),
                 gateway::ports()
-                    .into_iter()
-                    .map(|d| Node::path(d, Paint::default()))
+                    .map(|p| Node::path(gateway::port_path(p), Paint::default()))
                     .collect(),
             ),
         ],
@@ -338,11 +337,7 @@ pub fn physical_figure(figure: PhysicalFigure, detail: &str) -> Vec<Node> {
         )],
         PhysicalFigure::ContainerStack => {
             let mut nodes = vec![Node::path(container_stack::HULL, Paint::default())];
-            nodes.extend(
-                container_stack::SQUARES
-                    .iter()
-                    .map(|s| Node::rect(*s, 0.0, Paint::default())),
-            );
+            nodes.extend(container_stack::squares().map(|s| Node::rect(s, 0.0, Paint::default())));
             nodes
         }
     }

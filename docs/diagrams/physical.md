@@ -19,11 +19,11 @@ networks (`onTop`).
 | Kind | Label | Figure | Fill | Can contain | Extra properties |
 |---|---|---|---|---|---|
 | `user` | User | Person (same as the conceptual actor) | users | – | – |
-| `server` | Server | Tall box with three lines (physical) / cube (virtual machine) / container ship carrying squares (container) | servers | – | Server type, Instance count |
+| `server` | Server | Tall box with three lines (physical) / cube (virtual machine) / container ship with 4 px squares stacked two or three high round its bridge (container) | servers | – | Server type, Instance count |
 | `database` | Database | Cylinder with an abbreviation (PSQL, MySQL, ORCL, Mongo, MSSQL, Cass, DB) | data | – | Database type, Node count |
 | `firewall` | Firewall | Brick wall | appliances | – | – |
 | `load-balancer` | Load Balancer | Circle with a small circle on its left joined to three on its right | appliances | – | – |
-| `gateway` | Gateway | Box with three small ports on its left | appliances | – | – |
+| `gateway` | Gateway | Box with twelve tiny network ports, in two rows of six | appliances | – | – |
 | `storage` | Storage | Three stacked disks | data | – | – |
 | `icon` | Icon | An icon pack's icon, 40×40, such as Amazon EC2's; an empty rounded tile without one | – | – | Icon, Instance count |
 | `network` | Network | Square region, name top-left (16 px) centred in its 40 px header, outline half a pixel thinner than the line weight (at least 1 px) | networks | zone | Icon |
@@ -132,8 +132,9 @@ half grid steps, as in every type ([shared.md](shared.md#moving-and-sizing)).
     each arrow from outside the zone enters it, centred on the line and drawn over it. On the
     zone's top or bottom edge it's 44×21, 3 rows of 4 bricks; on its left or right one it stands
     upright, 21×44, 6 rows of 2. It has no name. An arrow drawn both ways
-    counts as coming in. Arrows within the zone or going out don't get one. An overlay
-    holds nothing, so what has its middle inside it counts as within it. These firewalls
+    counts as coming in. Arrows within the zone or going out don't get one. What has
+    its middle inside the zone counts as within it even when the zone doesn't hold it, as with an
+    overlay or a zone drawn round others. These firewalls
     aren't elements: they can't be selected or moved, and follow the arrows. They're in the SVG
     and draw.io exports too. (Not in the prototype.)
 

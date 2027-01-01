@@ -454,20 +454,33 @@ pub mod virtual_machine {
     ];
 }
 
+/// A container ship, its squares stacked on its deck around the bridge, which rises from the
+/// deck as part of the hull's outline.
 pub mod container_stack {
     use crate::geometry::Rect;
-    pub const WIDTH: f64 = 68.0;
-    pub const HULL: &str = "M1 27H42V7H50V27H67Q66 39 56 39H9Q2 39 1 27Z";
-    pub const SQUARES: [Rect; 8] = [
-        Rect::new(18.0, 11.0, 8.0, 8.0),
-        Rect::new(26.0, 11.0, 8.0, 8.0),
-        Rect::new(34.0, 11.0, 8.0, 8.0),
-        Rect::new(10.0, 19.0, 8.0, 8.0),
-        Rect::new(18.0, 19.0, 8.0, 8.0),
-        Rect::new(26.0, 19.0, 8.0, 8.0),
-        Rect::new(34.0, 19.0, 8.0, 8.0),
-        Rect::new(50.0, 19.0, 8.0, 8.0),
+    pub const WIDTH: f64 = 54.0;
+    pub const HULL: &str = "M1 29.5H35V9.5H41V29.5H53Q52.5 39 46 39H6Q1.5 39 1 29.5Z";
+    pub const DECK_Y: f64 = 29.5;
+    const SQUARE: f64 = 4.0;
+    /// Each stack's left edge and how many squares high it is; the bridge is from 35 to 41.
+    const STACKS: [(f64, u8); 9] = [
+        (7.0, 2),
+        (11.0, 3),
+        (15.0, 3),
+        (19.0, 3),
+        (23.0, 2),
+        (27.0, 3),
+        (31.0, 3),
+        (41.0, 2),
+        (45.0, 3),
     ];
+
+    /// The squares, a stack at a time, each from the deck up.
+    pub fn squares() -> impl Iterator<Item = Rect> {
+        STACKS.into_iter().flat_map(|(x, height)| {
+            (1..=height).map(move |i| Rect::new(x, DECK_Y - SQUARE * f64::from(i), SQUARE, SQUARE))
+        })
+    }
 }
 
 pub mod load_balancer {
@@ -491,38 +504,7 @@ pub mod load_balancer {
     pub const DETAIL_WIDTH: f64 = 1.5;
 }
 
-pub mod gateway {
-    use crate::geometry::{Rect, fmt_num};
-    pub const WIDTH: f64 = 58.0;
-    pub const BODY: Rect = Rect::new(1.0, 1.0, 56.0, 38.0);
-    pub const CORNER: f64 = 3.0;
-    pub const DETAIL_WIDTH: f64 = 1.5;
-
-    /// Each port's outline: a square slightly wider than tall, with a tab on top.
-    pub fn ports() -> Vec<String> {
-        [9.0, 23.0, 37.0]
-            .into_iter()
-            .map(|x: f64| {
-                let y = 26.0;
-                let (width, height) = (8.0, 6.0);
-                let (tab_w, tab_h) = (3.0, 2.5);
-                let tab_left = x + (width - tab_w) / 2.0;
-                format!(
-                    "M{} {}H{}V{}H{}V{}H{}V{}H{}Z",
-                    fmt_num(x),
-                    fmt_num(y),
-                    fmt_num(tab_left),
-                    fmt_num(y - tab_h),
-                    fmt_num(tab_left + tab_w),
-                    fmt_num(y),
-                    fmt_num(x + width),
-                    fmt_num(y + height),
-                    fmt_num(x)
-                )
-            })
-            .collect()
-    }
-}
+pub mod gateway;
 
 impl PhysicalFigure {
     /// The figure's size, such as for placing its name under it.

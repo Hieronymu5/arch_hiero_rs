@@ -414,8 +414,8 @@ fn point_along_polyline_exact(points: &[Point], fraction: f64) -> Point {
     points.last().copied().unwrap_or_default()
 }
 
-/// Whether `id` is `zone` or inside it. An overlay holds nothing, so what's inside it is what
-/// has its middle there.
+/// Whether `id` is `zone` or inside it: held by it, or with its middle there, as in an overlay,
+/// which holds nothing, or a zone drawn round others.
 fn within(eng: &Engine<Physical>, id: &ElementId, zone: &Laid<Physical>) -> bool {
     let mut current = Some(id);
     while let Some(id) = current {
@@ -424,10 +424,8 @@ fn within(eng: &Engine<Physical>, id: &ElementId, zone: &Laid<Physical>) -> bool
         }
         current = eng.element(id).and_then(|e| e.parent_id.as_ref());
     }
-    is_overlay(&zone.el)
-        && eng
-            .laid(id)
-            .is_some_and(|e| zone.rect.contains_point(meet_rect(eng, e).center()))
+    eng.laid(id)
+        .is_some_and(|e| zone.rect.contains_point(meet_rect(eng, e).center()))
 }
 
 /// Where the line from `outside` to `inside` enters `rect`.
